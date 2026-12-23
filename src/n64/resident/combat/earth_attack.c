@@ -3,8 +3,8 @@
 #include "encounter_pose.h"
 #include "stage_sound.h"
 
-extern Actor *field_802C1900;
-extern byte *field_802E829C;
+extern Actor *encounter_actor;
+extern byte *earth_boss_file;
 extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
 extern void camera_shake_single_tick(void);
 extern void reaction_moving_object_push(void);
@@ -15,7 +15,7 @@ extern void earth_boss_step_dust(void);
  * documented Earth encounter route. */
 extern int overlay_target_802EF288(void);
 extern int view_scale;
-extern int field_8009FC54;
+extern int camera_shake_level;
 extern short field_800ED938;
 
 extern int actor_top_fixed(Actor *a);
@@ -96,10 +96,10 @@ void earth_boss_ground_slam(void)
     int i, frame;
     u32 *stream, word;
 
-    scene_select_pose_stream(field_802E829C, 4);
+    scene_select_pose_stream(earth_boss_file, 4);
     stream = (u32 *)g_current_controller->stream;
     field_800ED938 = 1;
-    field_8010BCA0->frame = 0;
+    earth_boss_pose->frame = 0;
     do {
         frame = encounter_pose_step_forward();
         if (frame == 28) {
@@ -111,7 +111,7 @@ void earth_boss_ground_slam(void)
             controller_clone_alloc(0x15, camera_shake_single_tick);
             D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             D_802C1188.trigger.control15 = 1;
-            sfx_play_tagged(0xBA, 0, sfx_pan_at_fixed_x(field_802C1900->x), &D_802C1188.trigger);
+            sfx_play_tagged(0xBA, 0, sfx_pan_at_fixed_x(encounter_actor->x), &D_802C1188.trigger);
             if (!overlay_target_802EF288() && view_scale == 0x200) {
                 for (i = 0; i < 15; i++)
                     controller_clone_alloc(0x15, earth_falling_fragment);
@@ -121,9 +121,9 @@ void earth_boss_ground_slam(void)
             g_current_controller->args[6] = 11;
             controller_clone_alloc(0x15, earth_boss_step_dust);
             pad_schedule_pulses(5, 60, 6, 3, 0, 6, 5, 2);
-            g_current_controller->actor = field_802C1900;
+            g_current_controller->actor = encounter_actor;
         }
-        if (frame >= 28 && field_8009FC54 && g_player_controller->action != 0x503 &&
+        if (frame >= 28 && camera_shake_level && g_player_controller->action != 0x503 &&
             overlay_target_802EF288() && !g_player_controller->airborne_ticks) {
             g_player_controller->args[6] = player_actor->x;
             g_player_controller->saved_entry = reaction_moving_object_push;

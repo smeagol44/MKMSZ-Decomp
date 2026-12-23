@@ -9,7 +9,7 @@ extern int strike_query(int, int);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
 extern int actor_left_view(Actor *, int);
-extern byte *field_800AF340[];
+extern byte *strike_lists_by_kind[];
 extern void quan_chi_thrown_effect_impact(void);
 
 void quan_chi_thrown_effect_flight(void)
@@ -21,7 +21,7 @@ void quan_chi_thrown_effect_flight(void)
     do {
         animation_rate_advance();
         controller_wait(1);
-        r = strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x68), 0);
+        r = strike_query(*(int *)(strike_lists_by_kind[g_current_controller->actor->kind] + 0x68), 0);
         if (r == 0x8000) break;
     } while (!actor_left_view(g_current_controller->actor, 0x50));
     if (r == 0x8000) {

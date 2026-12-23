@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
-extern short field_800C11B2;
+extern short scripted_uppercut_state;
 extern Controller *field_802909E0;
 #define ABSD(a, b) (((a) - (b)) < 0 ? ((b) - (a)) : ((a) - (b)))
 int special_can_scripted_uppercut(void)
@@ -10,7 +10,7 @@ int special_can_scripted_uppercut(void)
     Controller *c;
     Actor *a;
 
-    if (field_800C11B2 == 2) {
+    if (scripted_uppercut_state == 2) {
         for (i = 0; i < 4; i++) {
             c = controller_find_masked(i + 2, 0xFFFF);
             if (c) {

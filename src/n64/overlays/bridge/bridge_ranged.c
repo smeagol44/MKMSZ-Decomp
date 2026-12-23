@@ -2,9 +2,9 @@
 #include "action_calls.h"
 #include "encounter_pose.h"
 extern int D_802F2204;
-extern int bridge_802F2214;
-extern Controller *bridge_802F2228;
-extern Actor *field_802C19C8;
+extern int bridge_boss_file;
+extern Controller *bridge_boss;
+extern Actor *bridge_boss_actor;
 extern void reaction_knockdown(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
@@ -34,9 +34,9 @@ extern struct {
 /* Both projections use pose record 2 and the facing of 802C19C8.
  * The display correction below independently tests the process actor. */
 #define PROJECT_X(result) {                                               \
-    int offset = OFFSET(field_801AE460[2].x);                             \
-    int flip = field_802C19C8->render;                                    \
-    int ax = field_802C19C8->x;                                           \
+    int offset = OFFSET(bridge_boss_pose[2].x);                             \
+    int flip = bridge_boss_actor->render;                                    \
+    int ax = bridge_boss_actor->x;                                           \
     if (!(flip & 0x10))                                                   \
         (result) = (u32)ax - offset;                                      \
     else                                                                  \
@@ -68,14 +68,14 @@ void bridge_boss_beam(void)
     u32 *stream, word;
 
     g_current_controller->action = 0;
-    scene_select_pose_stream((byte *)bridge_802F2214, 2);
+    scene_select_pose_stream((byte *)bridge_boss_file, 2);
     stream = (u32 *)g_current_controller->stream;
-    field_801AE460->frame = 0;
+    bridge_boss_pose->frame = 0;
     do {
         tick++;
         px = &field_802F1E28.x;
         set_display_x(px);
-        field_802F1E28.y = (int)((u32)OFFSET(field_801AE460[2].y) + field_802C19C8->y) >> 8;
+        field_802F1E28.y = (int)((u32)OFFSET(bridge_boss_pose[2].y) + bridge_boss_actor->y) >> 8;
         frame = encounter_pose_step_forward();
         if (frame == 12) {
             if (sfx_descriptor_status(0x21C) != 3)
@@ -97,7 +97,7 @@ void bridge_boss_beam(void)
         if (((frame >= 14) & (tick >= 21)) && bridge_test_pose_region(field_802F2150, 0) == 0x8000 &&
             g_player_controller->health && !(contacts++ & 1)) {
             PROJECT_X(x);
-            x += field_802C19C8->render & 0x10 ? -0x8A00U : 0x8A00U;
+            x += bridge_boss_actor->render & 0x10 ? -0x8A00U : 0x8A00U;
             delta = (u32)x - player_actor->x;
             if (delta < 0)
                 delta = (u32)player_actor->x - x;
@@ -109,7 +109,7 @@ void bridge_boss_beam(void)
                 biased = distance + 511;
             distance = biased >> 9;
             distance = 108 - distance;
-            y = field_802C19C8->y;
+            y = bridge_boss_actor->y;
             delta = (u32)player_actor->body_height << 9;
             y += (u32)delta;
             delta = (u32)distance << 9;
@@ -129,5 +129,5 @@ void bridge_boss_beam(void)
                            1));
     sfx_stop_descriptor(0x21C);
     field_802F1E28.field3C = 0;
-    bridge_802F2228->args[0] = field_802F2168[difficulty];
+    bridge_boss->args[0] = field_802F2168[difficulty];
 }

@@ -15,7 +15,7 @@ extern signed char sfx_pan_from_view(void);
 extern void player_set_horizontal_velocity(Actor *, u32);
 extern void sfx_play_player_2_or_1d(void), action_begin(Actor *);
 extern short field_802ECCC8, field_800C11B4;
-extern byte field_8009F988[], field_8009F9E8[];
+extern byte input_map_empty[], input_map_standing[];
 
 void player_enter_crouch(void)
 {
@@ -76,7 +76,7 @@ void fighter_turn_in_place(void)
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
     actor_clear_motion(g_current_controller->actor);
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     animation_select_stream(0, 3);
     animation_play_phase(2);
 }
@@ -112,7 +112,7 @@ void actor_release_attachment(Controller *c)
 
 void actor_restore_normal_input(void)
 {
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F9E8);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_standing);
 }
 
 /* The second attachment alone honors render bit 7. Unlink before
@@ -219,7 +219,7 @@ void enemy_launch_ground_strike(void)
 }
 
 extern int action_run_strike_window(int, int, int, int, int, int);
-extern u16 field_802ECD88;
+extern u16 strike_was_blocked;
 extern void combo_finish(void);
 
 void fire_god_uppercut(void)
@@ -235,7 +235,7 @@ void fire_god_uppercut(void)
     g_current_controller->strike_index = 12;
     action_run_strike_window(0, 2, 0x10E, 0x4B, 1, 12);
     g_current_controller->action = 0x603;
-    if (field_802ECD88 == 1) controller_wait(10);
+    if (strike_was_blocked == 1) controller_wait(10);
     g_current_controller->action = 0x603;
     animation_play_phase(4);
     combo_finish();

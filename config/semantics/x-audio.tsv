@@ -1,7 +1,7 @@
 scope	start	class	subsystem	evidence	contract	limits
 global	80090D3C	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Append an optional aligned DMA load, loop-state command on flag 2 and ADPCM decode, then clear decode flags.	-
 global	80091E90	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Pull source frames with quantized rate and fractional carry, or copy unchanged on bypass.	-
-global	8009207C	partial	Audio	docs/campaigns/omega/10/omega10-audio.md	Bind the input, reset, select bypass or set rate bits and forward other parameters.	The role of the separate flag at +0x30 set by mode 9 remains open.
+global	8009207C	established	Audio	docs/campaigns/sigma/sigma8.md	Library routine alResampleParam (ultralib audio/resample.c). Sets the source filter, resets the state, starts a voice, sets the pitch or ratio, or passes the parameter on to the source.	-
 global	80092E50	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Copy a positive count of bytes in ascending order from the first argument to the second.	-
 global	800915F0	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Pull an active voice, supply mix destinations, program both ramps on reset and advance the source offset and elapsed count.	-
 global	80091C74	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Advance one level by a 16.16 factor raised to the number of complete eight-sample groups.	-

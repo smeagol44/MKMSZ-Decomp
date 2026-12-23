@@ -8,10 +8,10 @@ extern int actor_top_fixed(Actor *);
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int raw_file_load(int, void *);
-extern byte field_8009F988[];
-extern short field_800C255A;
+extern byte input_map_empty[];
+extern short loading_text_active;
 extern byte *field_801AE470;
-extern byte field_801AE580[];
+extern byte scene_floor_active[];
 extern u16 g_stage_selector;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void draw_load_wait_text(void), camera_shake_single_tick(void), reaction_hazard_hit(void), run_particle_emitter(void);
@@ -49,8 +49,8 @@ typedef struct {
 extern Record48 *scene_objects;
 extern RecordB8 *scene_floors;
 extern Record3C *scene_blocks;
-extern u32 field_802E72C4;
-extern ParticleEmitter field_802F5C98, field_802F5D18;
+extern u32 flying_monk_file;
+extern ParticleEmitter monk_emitter_1, monk_emitter_2;
 extern int field_802F59CC[], field_802F5A84[], field_802F5AC4[], field_802F5BBC[], field_802F5BF4[];
 extern int field_802F5AB8, field_802F59D8, field_802F5AD0;
 extern short field_802F5DD8[];
@@ -148,16 +148,16 @@ void earth_run_pillar(void)
             controller_clone_alloc(0x15, draw_load_wait_text);
             controller_wait(4);
             arena_rewind((u32)field_801AE470);
-            field_802E72C4 = arena_bump_alloc(file_unpacked_size(0x24));
-            raw_file_load(0x24, (void *)field_802E72C4);
-            field_802F5C98.countdown = 0x7FF0FFFF;
-            field_800C255A = 0;
-            field_802F5C98.threshold = 0;
-            g_current_controller->arg0 = (int)&field_802F5C98;
+            flying_monk_file = arena_bump_alloc(file_unpacked_size(0x24));
+            raw_file_load(0x24, (void *)flying_monk_file);
+            monk_emitter_1.countdown = 0x7FF0FFFF;
+            loading_text_active = 0;
+            monk_emitter_1.threshold = 0;
+            g_current_controller->arg0 = (int)&monk_emitter_1;
             controller_clone_alloc(0x15, run_particle_emitter);
-            field_802F5D18.countdown = 0x7FF0FFFF;
-            field_802F5D18.threshold = 0;
-            g_current_controller->arg0 = (int)&field_802F5D18;
+            monk_emitter_2.countdown = 0x7FF0FFFF;
+            monk_emitter_2.threshold = 0;
+            g_current_controller->arg0 = (int)&monk_emitter_2;
             controller_clone_alloc(0x15, run_particle_emitter);
             g_current_controller->arg0 = 0;
             g_current_controller->arg1 = (struct Pickup *)0x120E00;
@@ -228,8 +228,8 @@ void earth_run_pillar(void)
                 g_current_controller->args[7] = 1;
                 controller_clone_alloc(0x15, camera_shake_single_tick);
             } else if ((player_actor->y >> 8) == scene_floors[r[1]].y) {
-                actor_set_input_map(player_actor, (int)field_8009F988);
-                field_800BF308 = 1;
+                actor_set_input_map(player_actor, (int)input_map_empty);
+                special_lock = 1;
                 actor_clear_motion(player_actor);
                 g_player_controller->args[6] = (u32)r;
                 g_player_controller->saved_entry = earth_player_platform_launch;
@@ -237,9 +237,9 @@ void earth_run_pillar(void)
                 if (r == field_802F5BBC || r == field_802F5BF4)
                     sp2C = 1;
                 if (r[11] != 0) {
-                    field_801AE580[r[1]] = 0;
+                    scene_floor_active[r[1]] = 0;
                     controller_wait(0x3C);
-                    field_801AE580[r[1]] = 1;
+                    scene_floor_active[r[1]] = 1;
                 }
             }
         }
@@ -268,8 +268,8 @@ void earth_run_pillar(void)
                             if (result >= 0x1D && result <= 0x1E &&
                                 (player_actor->y >> 8) == scene_floors[r[1]].y) {
                                 actor_clear_motion(player_actor);
-                                actor_set_input_map(player_actor, (int)field_8009F988);
-                                field_800BF308 = 1;
+                                actor_set_input_map(player_actor, (int)input_map_empty);
+                                special_lock = 1;
                                 g_player_controller->args[6] = result - 0x1C;
                                 install_action(g_player_controller, earth_player_pose_on_pillar);
                             }

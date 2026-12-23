@@ -9,8 +9,8 @@ extern void combo_finish(void);
 extern void boss_scripted_defeat(void);
 extern void pickup_action(void);
 extern void enemy_decide(void);
-extern u16 field_800BF308;
-extern int field_800EEC1C;
+extern u16 special_lock;
+extern int gameplay_hold;
 
 void action_exit(Actor *actor)
 {
@@ -19,8 +19,8 @@ void action_exit(Actor *actor)
     }
     actor_clear_motion(actor);
     combo_finish();
-    field_800BF308 = 0;
-    if (g_current_controller == g_player_controller && field_800EEC1C) {
+    special_lock = 0;
+    if (g_current_controller == g_player_controller && gameplay_hold) {
         g_current_controller->request = 0;
         RESUME(pickup_action);
     }

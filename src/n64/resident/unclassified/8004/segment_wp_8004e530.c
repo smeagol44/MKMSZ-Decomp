@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern byte *controller_opponent_side(Controller *);
 extern void blood_start_for_victim(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
@@ -16,7 +16,7 @@ void reaction_light_stagger(void)
     blood_start_for_victim();
     gameplay_sfx_wrapper(20, 0, sfx_pan_from_view());
     sfx_play_random_kind_sound(2, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
-    func_80053028(0, (int)reaction_airborne_knockdown, 2, 0);
+    reaction_preamble(0, (int)reaction_airborne_knockdown, 2, 0);
     actor_set_velocity_from_opponent(g_current_controller, a, 0x4F333);
     animation_select_stream(0, 28);
     animation_advance((byte *)a);

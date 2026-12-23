@@ -8,8 +8,8 @@ void wess_unload_bank(void)
     if (field_800A7F88) {
         wess_stop_all();
         wess_disable_playback();
-        field_800A7FD0[0]->shutdown(sequence_state);
-        field_800A7FD0[WESS_DRIVER_N64]->shutdown(sequence_state);
+        wess_drivers[0]->shutdown(sequence_state);
+        wess_drivers[WESS_DRIVER_N64]->shutdown(sequence_state);
         wess_release_owned_bank();
         field_800A7F88 = 0;
     }

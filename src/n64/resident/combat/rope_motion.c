@@ -27,7 +27,7 @@ extern Texture textures[];
 
 typedef struct { int x, y, z, pad; } Vec4;
 #define C g_current_controller
-#define ROPE field_80111FF0[index]
+#define ROPE moving_records[index]
 #define ACTOR TARGET_RECORD(Actor, actor)
 #define BLOCK(n) scene_blocks[work->parts[n]].y
 #define OBJECT(n) scene_objects[work->parts[n]]

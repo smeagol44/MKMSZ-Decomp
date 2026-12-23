@@ -30,7 +30,7 @@ extern char field_800A9430[], field_800A9454[]; /* 32 spaces, 32 zeros */
         if (value < 999) \
             value = value * 10 + *text - '0';
 
-int text_format(TextSink sink, char *out, const char *start, VariadicCursor values)
+int _Printf(TextSink sink, char *out, const char *start, VariadicCursor values)
 {
     TextFormat format;
     char prefix[32];
@@ -47,7 +47,7 @@ int text_format(TextSink sink, char *out, const char *start, VariadicCursor valu
         if (!c)
             return format.total;
         ++text;
-        for (format.flags = 0; (found = string_find_char(field_800B4188, *text)) != 0; ++text)
+        for (format.flags = 0; (found = libc_strchr(field_800B4188, *text)) != 0; ++text)
             format.flags |= field_800B4190[found - field_800B4188];
         if (*text == '*') {
             format.width = VARIADIC_WORD(values, int);
@@ -70,12 +70,12 @@ int text_format(TextSink sink, char *out, const char *start, VariadicCursor valu
                 NUMBER(format.precision)
             }
         }
-        format.size = string_find_char(field_800B41A8, *text) ? *text++ : 0;
+        format.size = libc_strchr(field_800B41A8, *text) ? *text++ : 0;
         if (format.size == 'l' && *text == 'l') {
             format.size = 'L';
             ++text;
         }
-        text_convert(&format, &values, *text, prefix);
+        _Putfld(&format, &values, *text, prefix);
         format.width -= format.prefix_length + format.prefix_zeros + format.text_length
                         + format.text_zeros + format.tail_length + format.tail_zeros;
         if (!(format.flags & FORMAT_LEFT))

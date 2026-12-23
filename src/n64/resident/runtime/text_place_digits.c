@@ -6,7 +6,7 @@ extern char field_800B43B0[]; /* "0" */
 #define WANTS_POINT(format) ((format)->precision > 0 || (format)->flags & FORMAT_ALTERNATE)
 
 /* Lay out rounded digits as a plain number or with an exponent. */
-void text_place_digits(TextFormat *format, char kind, char *digits, short count, short exponent)
+void _Genld(TextFormat *format, char kind, char *digits, short count, short exponent)
 {
     if (count <= 0) {
         count = 1;
@@ -31,11 +31,11 @@ void text_place_digits(TextFormat *format, char kind, char *digits, short count,
             format->precision += exponent;
             if (format->precision < count)
                 count = format->precision;
-            copy_bytes_forward(&format->text[format->text_length], digits,
+            libc_memcpy(&format->text[format->text_length], digits,
                                format->tail_length = count);
             format->tail_zeros = format->precision - count;
         } else if (count < exponent) {
-            copy_bytes_forward(&format->text[format->text_length], digits, count);
+            libc_memcpy(&format->text[format->text_length], digits, count);
             format->text_length += count;
             format->text_zeros = exponent - count;
             if (WANTS_POINT(format)) {
@@ -44,14 +44,14 @@ void text_place_digits(TextFormat *format, char kind, char *digits, short count,
             }
             format->tail_zeros = format->precision;
         } else {
-            copy_bytes_forward(&format->text[format->text_length], digits, exponent);
+            libc_memcpy(&format->text[format->text_length], digits, exponent);
             format->text_length += exponent;
             count -= exponent;
             if (WANTS_POINT(format))
                 format->text[format->text_length++] = '.';
             if (format->precision < count)
                 count = format->precision;
-            copy_bytes_forward(&format->text[format->text_length], digits + exponent, count);
+            libc_memcpy(&format->text[format->text_length], digits + exponent, count);
             format->text_length += count;
             format->text_zeros = format->precision - count;
         }
@@ -69,7 +69,7 @@ void text_place_digits(TextFormat *format, char kind, char *digits, short count,
         if (format->precision > 0) {
             if (format->precision < --count)
                 count = format->precision;
-            copy_bytes_forward(&format->text[format->text_length], digits, count);
+            libc_memcpy(&format->text[format->text_length], digits, count);
             format->text_length += count;
             format->text_zeros = format->precision - count;
         }

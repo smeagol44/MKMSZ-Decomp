@@ -3,8 +3,8 @@ extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern int strike_query(int, int);
 extern void animation_step_secondary_at_word(u16 words, short index);
 extern void special_slide_recover(Actor *actor);
-extern byte *field_800AF340[];
-extern u16 field_802ECD88;
+extern byte *strike_lists_by_kind[];
+extern u16 strike_was_blocked;
 void special_slide(void)
 {
     Actor *a = g_current_controller->actor;
@@ -21,8 +21,8 @@ void special_slide(void)
         controller_wait(1);
         animation_rate_advance();
         if (g_current_controller->args[6] < 21 &&
-            (strike_query(*(int *)(field_800AF340[a->kind] + 0x40), 0) & 0xFFFF) == 0x8000) {
-            if (field_802ECD88) break;
+            (strike_query(*(int *)(strike_lists_by_kind[a->kind] + 0x40), 0) & 0xFFFF) == 0x8000) {
+            if (strike_was_blocked) break;
             animation_step_secondary_at_word(2, 2);
             player_set_horizontal_velocity((byte *)a, (int)a->velocity_x >> 1);
             controller_wait(3);

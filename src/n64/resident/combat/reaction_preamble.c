@@ -6,7 +6,7 @@ extern void reaction_begin_facing_opponent(void), reaction_begin_facing_x(void),
 
 extern int field_802F6368, field_802F63E8, field_802F6468;
 extern int field_802F64E8, field_802F6568, field_802F65E8;
-extern Process field_800A1300[], field_800A132C[], field_800A13A4[];
+extern Process field_800A1300[], block_hook_by_kind[], hit_hook_by_kind[];
 
 /* Reaction preamble. The two callback slots are passed as o32 words. */
 void reaction_preamble(int mode_word, int airborne, int subtype_word, int finish)
@@ -42,13 +42,13 @@ void reaction_preamble(int mode_word, int airborne, int subtype_word, int finish
         reaction_begin_facing_opponent();
         g_current_controller->hit_streak++;
         g_current_controller->combo_hits = 0;
-        handler = field_800A132C[g_current_controller->actor->kind];
+        handler = block_hook_by_kind[g_current_controller->actor->kind];
         goto dispatch;
     case 2:
         g_current_controller->action = 0x503;
         reaction_begin_facing_x();
     common:
-        handler = field_800A13A4[g_current_controller->actor->kind];
+        handler = hit_hook_by_kind[g_current_controller->actor->kind];
     dispatch:
         if (handler)
             handler();

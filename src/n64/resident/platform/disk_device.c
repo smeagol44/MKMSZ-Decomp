@@ -1,29 +1,29 @@
 #include "pi_device.h"
 
-extern PiDevice field_802C1A10;
+extern PiDevice LeoDiskHandle;
 
 /* Describe the disk drive, set the timing of its bus domain and put it on
  * the device list. */
-PiDevice *pi_open_disk(void)
+PiDevice *osLeoDiskInit(void)
 {
     unsigned saved;
 
-    field_802C1A10.type = PI_DEVICE_DISK;
-    field_802C1A10.base = 0xA5000000;
-    field_802C1A10.latency = 3;
-    field_802C1A10.pulse = 6;
-    field_802C1A10.page = 6;
-    field_802C1A10.release = 2;
-    field_802C1A10.domain = 1;
-    PI_WORD(0xA4600024) = field_802C1A10.latency;
-    PI_WORD(0xA4600028) = field_802C1A10.pulse;
-    PI_WORD(0xA460002C) = field_802C1A10.page;
-    PI_WORD(0xA4600030) = field_802C1A10.release;
-    bzero(&field_802C1A10.transfer, sizeof(field_802C1A10.transfer));
+    LeoDiskHandle.type = PI_DEVICE_DISK;
+    LeoDiskHandle.base = 0xA5000000;
+    LeoDiskHandle.latency = 3;
+    LeoDiskHandle.pulse = 6;
+    LeoDiskHandle.page = 6;
+    LeoDiskHandle.release = 2;
+    LeoDiskHandle.domain = 1;
+    PI_WORD(0xA4600024) = LeoDiskHandle.latency;
+    PI_WORD(0xA4600028) = LeoDiskHandle.pulse;
+    PI_WORD(0xA460002C) = LeoDiskHandle.page;
+    PI_WORD(0xA4600030) = LeoDiskHandle.release;
+    bzero(&LeoDiskHandle.transfer, sizeof(LeoDiskHandle.transfer));
     saved = __osDisableInt();
-    field_802C1A10.next = field_800A8F9C;
-    field_800A8F9C = &field_802C1A10;
-    field_8010BCEC = &field_802C1A10;
+    LeoDiskHandle.next = __osPiTable;
+    __osPiTable = &LeoDiskHandle;
+    __osDiskHandle = &LeoDiskHandle;
     __osRestoreInt(saved);
-    return &field_802C1A10;
+    return &LeoDiskHandle;
 }

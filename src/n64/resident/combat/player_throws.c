@@ -1,11 +1,11 @@
 #include "action_calls.h"
 #include "damage.h"
-extern Actor *field_802C1900;
+extern Actor *encounter_actor;
 extern void camera_shake_unit_amplitude(void), fighter_get_up(int);
 extern void sfx_play_hit_39_or_40(void), spawn_throw_dust_wide(void), spawn_knockdown_dust(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
-/* The player is pushed away from the actor in field_802C1900 and back. */
+/* The player is pushed away from the actor in encounter_actor and back. */
 void earth_player_throw_reaction(void)
 {
     u16 damage;
@@ -15,7 +15,7 @@ void earth_player_throw_reaction(void)
         player_actor->draw_offset_y = 0;
         player_actor->roll = 0;
         if (render & 0x20) player_actor->render = render ^ 0x30;
-        if (field_802C1900->render & 0x10)
+        if (encounter_actor->render & 0x10)
             *(short *)&player_actor->draw_priority = -3;
         else
             player_actor->draw_priority = 0;
@@ -27,7 +27,7 @@ void earth_player_throw_reaction(void)
     }
     animation_advance((byte *)g_current_controller->actor);
     player_set_horizontal_velocity((byte *)player_actor,
-                                   field_802C1900->render & 0x10 ? -0x32666 : 0x32666);
+                                   encounter_actor->render & 0x10 ? -0x32666 : 0x32666);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 13, 0xB47AE, 0x7851, 2, -1);
     if ((short)damage == 0x19) {
@@ -43,7 +43,7 @@ void earth_player_throw_reaction(void)
     g_current_controller->actor = player_actor;
     controller_clone_alloc(0x15, spawn_throw_dust_wide);
     player_set_horizontal_velocity((byte *)player_actor,
-                                   field_802C1900->render & 0x10 ? -0x32666 : 0x32666);
+                                   encounter_actor->render & 0x10 ? -0x32666 : 0x32666);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 13, -0xB47AE, 0x7851, 2, -1);
     gameplay_sfx_wrapper(0x10, 0, sfx_pan_from_view());
@@ -55,6 +55,6 @@ void earth_player_throw_reaction(void)
         animation_advance((byte *)player_actor);
         action_exit(player_actor);
     }
-    field_800BF308 = 0;
+    special_lock = 0;
     fighter_get_up(0x21);
 }

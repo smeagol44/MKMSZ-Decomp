@@ -30,10 +30,10 @@ extern int osSendMesg(void *, void *, int);
 extern int osRecvMesg(Queue *queue, void *message, int wait);
 extern void osYieldThread(void);
 extern void __osResetGlobalIntMask(unsigned mask), __osSetGlobalIntMask(unsigned mask);
-extern int pi_write_device_word(PiDevice *device, unsigned address, unsigned value);
-extern int pi_read_device_word(PiDevice *device, unsigned address, unsigned *out);
+extern int osEPiRawWriteIo(PiDevice *device, unsigned address, unsigned value);
+extern int osEPiRawReadIo(PiDevice *device, unsigned address, unsigned *out);
 
-void pi_manage_devices(PiManager *manager)
+void __osDevMgrMain(PiManager *manager)
 {
     PiRequest *request = 0;
     void *access, *interrupt;
@@ -54,17 +54,17 @@ void pi_manage_devices(PiManager *manager)
             pending = transfer->mode == 2 && request->device->transfer.command == 0;
             osRecvMesg(manager->access, &access, 1);
             __osResetGlobalIntMask(0x100401);
-            pi_write_device_word(request->device, 0x5000510, transfer->control | 0x80000000);
+            osEPiRawWriteIo(request->device, 0x5000510, transfer->control | 0x80000000);
         next_block:
             osRecvMesg(manager->interrupts, &interrupt, 1);
             transfer = &request->device->transfer;
             block = &transfer->blocks[transfer->block];
             if (block->error == 0x1D) {
-                pi_write_device_word(request->device, 0x5000510, transfer->control | 0x10000000);
-                pi_write_device_word(request->device, 0x5000510, transfer->control);
-                pi_read_device_word(request->device, 0x5000508, &status);
+                osEPiRawWriteIo(request->device, 0x5000510, transfer->control | 0x10000000);
+                osEPiRawWriteIo(request->device, 0x5000510, transfer->control);
+                osEPiRawReadIo(request->device, 0x5000508, &status);
                 if (status & 0x2000000)
-                    pi_write_device_word(request->device, 0x5000510, transfer->control | 0x1000000);
+                    osEPiRawWriteIo(request->device, 0x5000510, transfer->control | 0x1000000);
                 block->error = 4;
                 PI_WORD(PI_STATUS) = 2;
                 __osSetGlobalIntMask(0x100C01);

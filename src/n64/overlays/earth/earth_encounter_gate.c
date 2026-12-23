@@ -17,8 +17,8 @@ typedef struct {
 
 extern Region *scene_objects;
 extern Record3C *scene_blocks;
-extern int field_800EEC1C;
-extern byte field_802C1870[];
+extern int gameplay_hold;
+extern byte music_track_params[];
 extern short field_802F5E38;
 extern void camera_shake_single_tick(void);
 extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
@@ -72,7 +72,7 @@ void earth_run_encounter_gate(void)
                (((g_player_controller->action != 0x303) & (g_player_controller->action != 0x305)) &&
                 ((g_player_controller->action != 0x307) & (g_player_controller->action != 0x30E))))
             controller_wait(2);
-        field_800EEC1C = 1;
+        gameplay_hold = 1;
         g_player_controller->request = 0;
         install_action(g_player_controller, pickup_action);
         sfx_play_panned(0xCA, 0, sfx_pan_at_world_x(scene_objects[0x40A].frame[5]));
@@ -83,15 +83,15 @@ void earth_run_encounter_gate(void)
         g_current_controller->args[6] = 1;
         g_current_controller->args[7] = 1;
         controller_clone_alloc(0x15, camera_shake_single_tick);
-        field_800BF308 = 0;
-        field_800EEC1C = 0;
+        special_lock = 0;
+        gameplay_hold = 0;
         scene_blocks[32].x = saved0;
         scene_blocks[32].y = saved4;
     } else {
         RESET();
     }
     wess_stop_tag(1);
-    wess_play_tagged_event_with_params(0x21F, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x21F, 1, (int)music_track_params);
     controller_clone_alloc(0x15, earth_boss_start);
     controller_clone_alloc(0x15, earth_boss_lift_cycle);
     scene_trigger[12].active = 1;

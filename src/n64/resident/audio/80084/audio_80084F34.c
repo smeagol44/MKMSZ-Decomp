@@ -9,11 +9,11 @@ void wess_reset_gates(SequenceTrack *track)
 
     if (idx == 0xFF) {
         count = ((unsigned char *)&field_800A801C)[3];
-        value = (track->slotIndex + field_800A818C)->gates;
+        value = (track->slotIndex + wess_slots)->gates;
         while (count--)
             *value++ = 0xFF;
     } else {
-        value = (track->slotIndex + field_800A818C)->gates + idx;
+        value = (track->slotIndex + wess_slots)->gates + idx;
         *value = 0xFF;
     }
 }

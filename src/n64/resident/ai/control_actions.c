@@ -1,7 +1,7 @@
 #include "frame_origin.h"
 #include "actors.h"
-extern short field_802E7DE8, difficulty, field_800A3148[];
-extern u32 field_800A405C[], field_8009FBF0;
+extern short floor_ice_active, difficulty, field_800A3148[];
+extern u32 field_800A405C[], backdrop_hidden;
 extern void controller_wait(int), enemy_end_action(void), enemy_band_near(void);
 extern void enemy_advance_until_near(short *, int), special_transfer(int);
 extern void player_move_roundhouse(void), enemy_run_random_action(u32), combo_finish(void);
@@ -12,7 +12,7 @@ extern void func_8007077C(int), actor_pool_reset(void);
 void enemy_approach(void)
 {
     short value;
-    if (field_802E7DE8) {
+    if (floor_ice_active) {
         controller_wait(1);
         enemy_end_action();
     }
@@ -79,6 +79,6 @@ void actor_reset_world_state(void)
 {
     func_8007077C(0);
     actor_pool_reset();
-    field_8009FBF0 = 0;
+    backdrop_hidden = 0;
     field_802C1968.word = 0;
 }

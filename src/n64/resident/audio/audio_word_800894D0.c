@@ -1,1 +1,1 @@
-void synth_clear_players(int *word) { *word = 0; }
+void alSynDelete(int *word) { *word = 0; }

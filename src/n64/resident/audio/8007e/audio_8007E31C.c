@@ -43,7 +43,7 @@ int wess_load_bank(void *rom, int buffer, int length)
         return field_800A7F88;
     }
     sequence_state = &field_800BA528;
-    sequence_state->voiceCount = field_800A800C;
+    sequence_state->voiceCount = wess_voice_limit;
     sequence_state->elapsed = &wess_elapsed;
     sequence_state->table = &field_800BA4E0;
     sequence_state->bank = &field_800BA508;
@@ -82,7 +82,7 @@ int wess_load_bank(void *rom, int buffer, int length)
     }
 
     sequence_state->slots = (SequenceSlot *)cursor;
-    cursor += field_800A8014 * sizeof(SequenceSlot);
+    cursor += wess_slot_count * sizeof(SequenceSlot);
     sequence_state->tracks = (SequenceTrack *)cursor;
     cursor += field_800A8018 * sizeof(SequenceTrack);
     sequence_state->voices = (SequenceVoice *)cursor;
@@ -92,9 +92,9 @@ int wess_load_bank(void *rom, int buffer, int length)
         sequence_state->voices[i].index = i;
     }
     sequence_state->markers = (AudioMarker *)cursor;
-    cursor += field_800A8024 * sizeof(AudioMarker);
+    cursor += wess_marker_count * sizeof(AudioMarker);
     sequence_state->indexCount = field_800A8028;
-    for (i = 0; i < (unsigned)field_800A8014; i++) {
+    for (i = 0; i < (unsigned)wess_slot_count; i++) {
         sequence_state->slots[i].gates = (unsigned char *)cursor;
         cursor += field_800A801C;
         ALIGN_WORD(cursor);
@@ -116,8 +116,8 @@ int wess_load_bank(void *rom, int buffer, int length)
         sequence_state->tracks[i].stackEnd = (unsigned *)cursor;
     }
     ALIGN_WORD(cursor);
-    field_800A7FD0[0]->initialize(sequence_state);
-    field_800A7FD0[WESS_DRIVER_N64]->initialize(sequence_state);
+    wess_drivers[0]->initialize(sequence_state);
+    wess_drivers[WESS_DRIVER_N64]->initialize(sequence_state);
     field_800A7F98 = cursor;
     field_800A7F88 = 1;
     wess_enable_playback();

@@ -1,6 +1,6 @@
 #include "audio_synth.h"
 
-void audio_insert_after(void *address, void *after)
+void alLink(void *address, void *after)
 {
     PairLink *node = address;
     PairLink *prev = after;

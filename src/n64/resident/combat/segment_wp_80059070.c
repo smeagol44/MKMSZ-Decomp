@@ -1,7 +1,7 @@
 #include "target_access.h"
 #include "floor_search.h"
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int), fighter_fall_and_recover(void);
+extern void reaction_preamble(int, int, int, int), fighter_fall_and_recover(void);
 extern FloorSearchRow *scene_floors;
 
 void reaction_lifted_and_shaken(void)
@@ -12,7 +12,7 @@ void reaction_lifted_and_shaken(void)
     y = TARGET_AT(u32, scene_floors, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
     n = 0;
     sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
-    func_80053028(0, 0, 1, 0);
+    reaction_preamble(0, 0, 1, 0);
     g_current_controller->action = 0x61E;
     animation_select_stream(0, 0x31);
     animation_rate_init(2);

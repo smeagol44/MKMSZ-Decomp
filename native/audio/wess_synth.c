@@ -1,6 +1,6 @@
 /* Host replacement for the stock software synthesizer and RSP audio task.
- * The parameter handling follows the matched voice filter (synth_pull_voice,
- * 80090FD0, and synth_mix_voice, 800915F0) and rate filter (synth_pull_rate,
+ * The parameter handling follows the matched voice filter (alEnvmixerPull,
+ * 80090FD0, and _pullSubFrame, 800915F0) and rate filter (alResamplePull,
  * 80091E90): squared levels, the resident equal-power pan table, ramps that
  * multiply every eight samples, a rate quantized to 1/32768 and limited to
  * 1.99996, and updates applied at the sample of the player callback. The
@@ -51,7 +51,7 @@ static int targets(const WessSynth *synth, const WessSynthVoice *v, int b)
     return v->level * synth->bank->pan_gain[b ? 127 - v->pan : v->pan] >> 15;
 }
 
-/* The update branch shared by ramps and control bytes in synth_pull_voice. */
+/* The update branch shared by ramps and control bytes in alEnvmixerPull. */
 static void settle_levels(const WessSynth *synth, WessSynthVoice *v)
 {
     if (v->elapsed >= v->duration) {
@@ -61,8 +61,8 @@ static void settle_levels(const WessSynth *synth, WessSynthVoice *v)
         v->levelA = (float)v->targetA;
         v->levelB = (float)v->targetB;
     } else {
-        v->levelA = (float)(int16_t)synth_advance_level(v->levelA, v->elapsed, v->wholeA, (uint16_t)v->fractionA);
-        v->levelB = (float)(int16_t)synth_advance_level(v->levelB, v->elapsed, v->wholeB, (uint16_t)v->fractionB);
+        v->levelA = (float)(int16_t)_getVol(v->levelA, v->elapsed, v->wholeA, (uint16_t)v->fractionA);
+        v->levelB = (float)(int16_t)_getVol(v->levelB, v->elapsed, v->wholeB, (uint16_t)v->fractionB);
     }
     if (v->levelA == 0) v->levelA = 1;
     if (v->levelB == 0) v->levelB = 1;
@@ -160,10 +160,10 @@ void wess_synth_render(WessSynth *synth, float *out, int frames)
             short fraction;
             v->resetMix = 0;
             v->targetA = targets(synth, v, 0);
-            v->wholeA = synth_build_ramp(v->levelA, v->targetA, v->duration, &fraction);
+            v->wholeA = _getRate(v->levelA, v->targetA, v->duration, &fraction);
             v->fractionA = fraction;
             v->targetB = targets(synth, v, 1);
-            v->wholeB = synth_build_ramp(v->levelB, v->targetB, v->duration, &fraction);
+            v->wholeB = _getRate(v->levelB, v->targetB, v->duration, &fraction);
             v->fractionB = fraction;
             v->ramp_samples = 0;
         }

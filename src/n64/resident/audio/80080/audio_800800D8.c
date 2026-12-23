@@ -11,7 +11,7 @@ void wess_apply_event_pause(int id, int mode)
 
     if (wess_has_event(id)) {
         wess_enter_critical();
-        count = field_800A8014;
+        count = wess_slot_count;
         active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
@@ -26,7 +26,7 @@ void wess_apply_event_pause(int id, int mode)
                             if (*index != WESS_NO_TRACK) {
                                 track = sequence_state->tracks + *index;
                                 wess_pause_track(track, slot);
-                                if (mode == 1) field_800A7FD0[track->driver]->muteVoices(track);
+                                if (mode == 1) wess_drivers[track->driver]->muteVoices(track);
                                 if (!--tracks) break;
                             }
                             index++;

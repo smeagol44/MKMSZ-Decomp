@@ -2,7 +2,7 @@
 
 extern const double field_800B3D60;
 extern float wess_pitch_ratio(int);
-extern void synth_set_voice_rate(void *, SynthVoice *, float);
+extern void alSynSetPitch(void *, SynthVoice *, float);
 
 void wess_change_pitch(SequenceTrack *track)
 {
@@ -18,8 +18,8 @@ void wess_change_pitch(SequenceTrack *track)
     track->pitchBend = value;
     remaining = track->voiceCount;
     if (remaining) {
-        count = field_800BCA80;
-        voice = field_800BCA7C;
+        count = wess_voice_count;
+        voice = wess_voices;
         if (count--) {
             scale = field_800B3D60;
             do {
@@ -33,7 +33,7 @@ void wess_change_pitch(SequenceTrack *track)
                     ratio = wess_pitch_ratio(voice->wave->tuningCents + adjust +
                                           (voice->key - voice->subpatch->key) * 100 -
                                           voice->subpatch->fine);
-                    synth_set_voice_rate(field_800A8210, voice->index + field_800BA460, ratio);
+                    alSynSetPitch(alGlobals, voice->index + wess_synth_voices, ratio);
                     if (!--remaining) break;
                 }
                 voice++;

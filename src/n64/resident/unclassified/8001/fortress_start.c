@@ -5,7 +5,7 @@
 #include "actor_slots.h"
 
 extern int pad_read_sample_word(int), display_wait_for_swap_idle(int);
-extern void stage_state_init(void), title_menu_run(void), wess_stop_all(void);
+extern void stage_state_init(void), stage_save_menu_run(void), wess_stop_all(void);
 extern void story_show_book_or_credits(short), stage_loading_panel_process(void);
 extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
@@ -21,22 +21,22 @@ extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), s
 extern void enemy_command_interpret(void), mark_nearest_enemy_by_x(void), cull_offscreen_enemies(void), gameplay_hud(void);
 extern void actor_separation_process(void), draw_item_status_loop(void), stage_enable_gameplay(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char), wess_play_tagged_event_with_params(int, int, int);
-extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
-extern short field_800A5FA4, field_800A5FA6, field_802C1140;
-extern u16 field_800A5FA8, field_802E6E54;
-extern byte field_80291C0C, field_802C1870[];
-extern int field_8009A8E4, stage_id, field_8009A9C8, field_8011200C;
-extern int field_802E72C8, field_8009A618, field_8009A61C, field_8009A9D0, view_scale;
-extern byte *field_80291C10, *pickup_resources, *field_80111EA8, *field_802E82B4, *field_802E6E40;
-extern byte *field_801AE714, *field_802C1BFC, *field_800C271C, *field_802E7DC4, *field_802E83E4;
+extern short g_stage_selector, stage_reload_pending, loading_text_active, field_8009A8A0;
+extern short effects_volume, music_volume, enemy_command_signals;
+extern u16 difficulty_setting, field_802E6E54;
+extern byte field_80291C0C, music_track_params[];
+extern int view_height_above_floor, stage_id, frame_hold_count, player_experience;
+extern int stage_setup_count, field_8009A618, field_8009A61C, frame_loop_enabled, view_scale;
+extern byte *player_package, *pickup_resources, *field_80111EA8, *field_802E82B4, *scene_tree;
+extern byte *field_801AE714, *prison_intro_file, *field_800C271C, *field_802E7DC4, *field_802E83E4;
 extern byte *field_800C255C, *field_800C25B8, *field_802C19C0;
-extern u32 field_802E822C;
-extern Bounds *scene_objects, *field_8011152C;
+extern u32 stage_arena_mark;
+extern Bounds *scene_objects, *fortress_boss_pose;
 extern byte field_800BF28C[], field_802C1B60[], field_800B182C[], field_800B1808[], field_8009A8AC[];
 extern byte field_802C1A00[], field_802E82A0[], field_800B33A8[], field_800B3C88[];
-extern byte *field_800C11E4;
-extern Actor *field_802C0DA0, *field_802C1900;
-extern int field_80111E44[3], field_8009A630;
+extern byte *enemy_command_script;
+extern Actor *scene_actors, *encounter_actor;
+extern int view_position[3], scene_object_count;
 
 extern void overlay_target_802ECE30(void), fortress_target_802EEDD0(void);
 extern void fortress_target_802EEED4(void), fortress_target_802EEF50(void);
@@ -63,26 +63,26 @@ void stage_start_fortress(void)
 
     stage_state_init();
     if (!g_stage_selector && !field_80291C0C)
-        title_menu_run();
+        stage_save_menu_run();
     field_80291C0C = 0;
-    if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (pad_read_sample_word(1) & 4)) {
-        field_802E72C8 = 0;
+    if (player_experience == 0x4E20 && g_stage_selector == 1 && (pad_read_sample_word(1) & 4)) {
+        stage_setup_count = 0;
         g_stage_selector = 8;
-    } else if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (pad_read_sample_word(1) & 1)) {
-        field_802E72C8 = 0;
+    } else if (player_experience == 0x4E20 && g_stage_selector == 1 && (pad_read_sample_word(1) & 1)) {
+        stage_setup_count = 0;
         g_stage_selector = 9;
     }
 
     wess_stop_all();
     if (g_stage_selector == 0) {
-        field_800C11F8 = 0;
+        stage_reload_pending = 0;
         g_stage_selector = 1;
     }
-    if (!field_802E72C8 && g_stage_selector == 8)
+    if (!stage_setup_count && g_stage_selector == 8)
         story_show_book_or_credits(0xB);
-    if (!field_802E72C8 && g_stage_selector == 9)
+    if (!stage_setup_count && g_stage_selector == 9)
         story_show_book_or_credits(field_8009A8A0 ? 0xC : 0x15);
-    if (!field_802E72C8) {
+    if (!stage_setup_count) {
         g_current_controller->arg0 = 9;
         if (g_stage_selector >= 8)
             g_current_controller->arg0 = g_stage_selector + 2;
@@ -92,11 +92,11 @@ void stage_start_fortress(void)
     controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 9;
-    field_8009A9C8 = 3;
+    frame_hold_count = 3;
     draw_begin_frame();
     draw_begin_frame();
     release_transient_image_slots();
-    if (!field_802E72C8) {
+    if (!stage_setup_count) {
         if (g_stage_selector < 8) {
             arena_hard_reset();
             arena_cursor_reset();
@@ -117,7 +117,7 @@ void stage_start_fortress(void)
             func_80064930();
             LOAD(0x46, table);
             stage_set_texture_package((int *)table);
-            LOAD(0x87, field_80291C10);
+            LOAD(0x87, player_package);
             LOAD(0x43, pickup_resources);
             fortress_target_802EEED4();
         } else {
@@ -132,22 +132,22 @@ void stage_start_fortress(void)
             func_80064930();
             LOAD(0x6D, table);
             stage_set_texture_package((int *)table);
-            LOAD(0x87, field_80291C10);
+            LOAD(0x87, player_package);
             if (g_stage_selector == 8) {
-                LOAD(0x93, field_802C1BFC);
+                LOAD(0x93, prison_intro_file);
                 LOAD(0x1E, field_801AE714);
-                field_802C1140 = 1;
+                enemy_command_signals = 1;
             } else {
                 LOAD(0x96, field_802C19C0);
                 LOAD(0x6A, pickup_resources);
                 LOAD(0x67, fortress_802F1774);
-                field_802C1140 = 2;
+                enemy_command_signals = 2;
             }
         }
-        field_802E822C = arena_next_payload_peek();
-        field_802E72C8 = 1;
+        stage_arena_mark = arena_next_payload_peek();
+        stage_setup_count = 1;
     } else {
-        arena_rewind(field_802E822C);
+        arena_rewind(stage_arena_mark);
     }
     LOAD(0x42, field_80111EA8);
     if (g_stage_selector < 8) {
@@ -186,42 +186,42 @@ common:
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
     actor_reset_world_state();
     list = &active_actors;
-    *list = field_802C0DA0 = actor_alloc();
-    field_802C0DA0 = actor_alloc();
-    actor_list_insert(field_802C0DA0, list);
+    *list = scene_actors = actor_alloc();
+    scene_actors = actor_alloc();
+    actor_list_insert(scene_actors, list);
     g_player_controller = 0;
     player_actor = 0;
-    field_802C0DA0->render = 0x80;
-    field_802C0DA0->leaf_model = 1;
-    field_802C0DA0->base = field_802E6E40;
-    field_802C0DA0->bounds = scene_objects;
+    scene_actors->render = 0x80;
+    scene_actors->leaf_model = 1;
+    scene_actors->base = scene_tree;
+    scene_actors->bounds = scene_objects;
     stage_create_player();
     if (ENCOUNTER)
         player_actor->render ^= 0x10;
     if (g_stage_selector == 9) {
-        saved = field_8009A630;
+        saved = scene_object_count;
         LOAD(0x68, extra);
         LOAD(0x69, field_800C271C);
-        scene_link_tables(extra, 0, &field_8011152C, field_802C1A00, field_802E82A0);
-        field_802C0DA0 = actor_alloc();
-        actor_list_insert(field_802C0DA0, &active_actors);
-        field_802C0DA0->render = 0x80;
-        field_802C0DA0->flags = 0x60;
-        field_802C0DA0->leaf_model = 1;
-        ((ActorScale *)field_802C0DA0)->x = 0x31;
-        ((ActorScale *)field_802C0DA0)->y = 0x31;
-        field_802C0DA0->base = field_802E6E40;
-        field_802C0DA0->bounds = field_8011152C;
-        field_802C0DA0->x = 0;
-        field_802C0DA0->y = 0xBB800;
-        field_802C0DA0->z = 0;
-        field_802C0DA0->yaw = 0x400;
-        field_802C1900 = field_802C0DA0;
-        field_8009A630 = saved;
+        scene_link_tables(extra, 0, &fortress_boss_pose, field_802C1A00, field_802E82A0);
+        scene_actors = actor_alloc();
+        actor_list_insert(scene_actors, &active_actors);
+        scene_actors->render = 0x80;
+        scene_actors->flags = 0x60;
+        scene_actors->leaf_model = 1;
+        ((ActorScale *)scene_actors)->x = 0x31;
+        ((ActorScale *)scene_actors)->y = 0x31;
+        scene_actors->base = scene_tree;
+        scene_actors->bounds = fortress_boss_pose;
+        scene_actors->x = 0;
+        scene_actors->y = 0xBB800;
+        scene_actors->z = 0;
+        scene_actors->yaw = 0x400;
+        encounter_actor = scene_actors;
+        scene_object_count = saved;
     }
-    field_80111E44[0] = (u32)player_actor->x - field_80111DF0.bias_x - ((u32)field_80111DF0.width << 7);
-    field_80111E44[1] = (u32)player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - ((u32)field_80111DF0.height << 7);
-    field_80111E44[2] = (u32)player_actor->z - ((u32)view_scale << 8);
+    view_position[0] = (u32)player_actor->x - stage_camera.bias_x - ((u32)stage_camera.width << 7);
+    view_position[1] = (u32)player_actor->y - view_height_above_floor - stage_camera.bias_y - ((u32)stage_camera.height << 7);
+    view_position[2] = (u32)player_actor->z - ((u32)view_scale << 8);
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
     controller_clone_alloc(0x15, scene_update_layer_origins);
@@ -230,12 +230,12 @@ common:
     controller_clone_alloc(0x70, enemy_command_interpret);
     if (g_stage_selector < 8) {
         fortress_target_802EEF50();
-        field_800C11E4 = field_800B33A8;
+        enemy_command_script = field_800B33A8;
         controller_clone_alloc(0x15, mark_nearest_enemy_by_x);
         controller_clone_alloc(0x15, cull_offscreen_enemies);
     } else {
         fortress_target_802EEDD0();
-        field_800C11E4 = field_800B3C88;
+        enemy_command_script = field_800B3C88;
     }
     palette_upload(field_800B182C, 0x100, 0x8A, 0);
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
@@ -244,25 +244,25 @@ common:
     controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
-    difficulty = field_800A5FA8;
+    difficulty = difficulty_setting;
     controller_clone_alloc(0x101, stage_fade_in);
-    field_800C255A = 0;
-    field_8009A9D0 = 1;
-    wess_queue_music_level(field_800A5FA6 * 127 / 100);
-    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
-    message = (int *)field_802C1870;
+    loading_text_active = 0;
+    frame_loop_enabled = 1;
+    wess_queue_music_level(music_volume * 127 / 100);
+    wess_queue_sfx_level(effects_volume * 127 / 100);
+    message = (int *)music_track_params;
     *message = 0x100;
-    field_802C1870[11] = 1;
+    music_track_params[11] = 1;
     if (g_stage_selector < 8) {
         if (ENCOUNTER)
-            wess_play_tagged_event_with_params(g_stage_selector != 4 ? 0x23F : 0x240, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(g_stage_selector != 4 ? 0x23F : 0x240, 1, (int)music_track_params);
         else
-            wess_play_tagged_event_with_params(0x23E, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x23E, 1, (int)music_track_params);
     } else if (g_stage_selector == 8) {
-        wess_queue_music_level((signed char)field_800A5FA6);
+        wess_queue_music_level((signed char)music_volume);
         wess_play_tagged_event_with_params(0x246, 1, (int)message);
     } else {
-        wess_queue_music_level(field_800A5FA6 * 80 / 100);
+        wess_queue_music_level(music_volume * 80 / 100);
         wess_play_tagged_event_with_params(0x247, 1, (int)message);
     }
     controller_clone_alloc(0x75, stage_enable_gameplay);

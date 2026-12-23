@@ -4,12 +4,12 @@
 extern int embedded_image_decode_dispatch(byte *);
 extern void controller_wait(int), presentation_setup(int, int, int);
 extern void text_draw_repeated_digit_aligned(int, int, int, byte *);
-extern byte *field_80112014, *field_800EEB8C, *field_80291C10;
+extern byte *decode_buffer, *decode_cursor, *player_package;
 extern byte field_800B163C[], field_800B15B0[];
 extern u32 texture_mode, lives;
 extern short field_800A5FA2;
-extern u16 field_800A5F54[];
-extern Controller *field_801AE548;
+extern u16 health_by_kind[];
+extern Controller *boss_controller;
 
 typedef struct {
     int pixelOffset;
@@ -21,15 +21,15 @@ extern HudFrame *field_800B8D10, *field_800B8D14, *field_800B8D18;
 /* Only the table of first offsets stays at the original resource base.
  * Reload the current base and use a byte offset at each indirection. */
 #define HUD_LOAD(frame, offset, slot, setMode) { \
-    byte *base = field_80291C10; \
+    byte *base = player_package; \
     int list = *(int *)(resource + offset); \
     int cell = *(int *)(base + list); \
     HudFrame *image = (HudFrame *)(base + *(int *)(base + cell)); \
-    field_800EEB8C = field_80112014; \
+    decode_cursor = decode_buffer; \
     frame = image; \
     embedded_image_decode_dispatch(base + image->pixelOffset); \
     if (setMode) texture_mode = 1; \
-    init_texture_8bpp((int)field_80112014, (frame->width + 3) & ~3, frame->height, slot); \
+    init_texture_8bpp((int)decode_buffer, (frame->width + 3) & ~3, frame->height, slot); \
 }
 
 /* Texture rectangles read the first color four times. The last two
@@ -85,7 +85,7 @@ extern HudFrame *field_800B8D10, *field_800B8D14, *field_800B8D18;
     draw_submit_by_texture(0); \
 }
 
-#define OPPONENT_MAX ((short)field_800A5F54[field_801AE548->actor->kind])
+#define OPPONENT_MAX ((short)health_by_kind[boss_controller->actor->kind])
 #define COLOR(amount, max, scale) ((int)(((u32)(amount) << 8) * (scale)) / (max) >> 8)
 
 /* The order of division, tenfold scaling and the final shift matters.
@@ -123,7 +123,7 @@ void gameplay_hud(void)
 
     g_current_controller->type = 0x12;
     palette_upload(field_800B163C, 0x100, 0x90, 0);
-    resource = field_80291C10;
+    resource = player_package;
     HUD_LOAD(field_800B8D08, 0xFAC, 0x12, 0);
     HUD_LOAD(field_800B8D0C, 0xFB0, 0x13, 0);
     HUD_LOAD(field_800B8D10, 0xFB4, 0x14, 0);
@@ -165,8 +165,8 @@ void gameplay_hud(void)
             ice--;
         if (ice < g_player_controller->mana)
             ice++;
-        if (field_801AE548) {
-            FOLLOW_HEALTH(opponentHealth, field_801AE548->health);
+        if (boss_controller) {
+            FOLLOW_HEALTH(opponentHealth, boss_controller->health);
         }
 
         if (playerHealth == lastHealth && !motion)
@@ -221,7 +221,7 @@ integrate:
 
             HEALTH_WIDTH(playerHealth, METER_FULL);
             if (width) {
-                z = field_800BF304;
+                z = view_focal_length;
                 METER_BEGIN();
                 color[0][0] = color[0][1] = color[0][2] =
                     color[1][0] = color[1][1] = color[1][2] = 0;
@@ -236,7 +236,7 @@ integrate:
                 METER_DRAW(originX - 123, pixelY - 118, pixelY - 112);
             }
 
-            if (field_801AE548) {
+            if (boss_controller) {
                 for (corner = 0; corner < 4; corner++) {
                     color[corner][0] = 255;
                     color[corner][1] = 255;
@@ -255,7 +255,7 @@ integrate:
 
                 HEALTH_WIDTH(opponentHealth, OPPONENT_MAX);
                 if (width) {
-                    z = field_800BF304;
+                    z = view_focal_length;
                     METER_BEGIN();
                     color[0][0] = color[0][1] = color[0][2] =
                         color[1][0] = color[1][1] = color[1][2] = 0;
@@ -276,7 +276,7 @@ integrate:
 
             width = (int)((u32)(field_800B8D18->width - 4) * ((int)((u32)ice << 8) / METER_FULL)) >> 8;
             if (width) {
-                z = field_800BF304;
+                z = view_focal_length;
                 METER_BEGIN();
                 color[0][0] = color[3][0] = color[0][1] = color[3][1] = 0;
                 color[0][2] = color[1][2] = color[2][2] = color[3][2] =

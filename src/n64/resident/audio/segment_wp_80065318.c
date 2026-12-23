@@ -3,7 +3,7 @@
 extern int D_8009A944;
 signed char sfx_attenuate_level(int slot, int x)
 {
-    int level = field_800A1730[slot].primary.word;
+    int level = sound_descriptors[slot].primary.word;
     int p;
     x = (int)((u32)x + D_8009A944) >> 3;
     p = x + 63;

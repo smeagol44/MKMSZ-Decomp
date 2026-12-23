@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern int view_scale;
-extern int D_800C11FC;
+extern int stage_min_y;
 
 void wind_track_boss_view_scale(void)
 {
@@ -23,7 +23,7 @@ void wind_track_boss_view_scale(void)
         target = ((target - 0x16000) >> 8) + 0x208;
         if (c->health == 0) {
             target = 1000;
-            D_800C11FC = -0xC9900;
+            stage_min_y = -0xC9900;
         }
         if (target < scale)
             scale -= 2;

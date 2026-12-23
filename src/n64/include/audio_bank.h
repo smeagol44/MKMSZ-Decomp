@@ -2,8 +2,8 @@
 #include "sequence.h"
 
 extern int field_800A7F88;
-extern int field_800A800C, field_800A8018, field_800A801C, field_800A8020;
-extern int field_800A8024, field_800A8028, field_800A802C;
+extern int wess_voice_limit, field_800A8018, field_800A801C, field_800A8020;
+extern int wess_marker_count, field_800A8028, field_800A802C;
 extern AudioStream *field_800A7F80;
 extern SequenceState field_800BA528;
 extern SequenceTable field_800BA4E0;

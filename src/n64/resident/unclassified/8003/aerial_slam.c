@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "restart.h"
-extern short field_802E83E0;
+extern short separation_pause;
 extern void actor_set_velocity_from_opponent(Controller *c, Actor *a, int v);
 extern void throw_victim_get_up(void);
 extern void throw_victim_slammed(void);
@@ -38,7 +38,7 @@ void enemy_leaping_slam(void)
         actor->x = (u32)g_player_controller->actor->x + 1;
     actor->velocity_y = 0x50000;
     actor->acceleration_y = 0xA000;
-    field_802E83E0 = 0x60;
+    separation_pause = 0x60;
     do {
         if (hit != 0x8000)
             hit = strike_test_contact_by_index(g_current_controller->actor, 0x13);
@@ -79,7 +79,7 @@ void enemy_leaping_slam(void)
             actor_clear_motion(actor);
             actor->y = g_current_controller->floor_y;
             if (pass == 1) {
-                field_802E83E0 = 0;
+                separation_pause = 0;
                 actor_install_reaction((int) throw_victim_get_up, g_player_controller);
                 RESUME(fighter_land_and_exit);
             }
@@ -98,5 +98,5 @@ void enemy_leaping_slam(void)
         actor_clear_motion(actor);
         actor_install_reaction((int) throw_victim_get_up, g_player_controller);
     }
-    field_802E83E0 = 0;
+    separation_pause = 0;
 }

@@ -2,10 +2,10 @@
 
 /* Reset the drive's transfer sequencer and hand the interrupt line back
  * to the parallel interface. */
-void disk_stop_transfer(void)
+void __osLeoAbnormalResume(void)
 {
     unsigned status;
-    DiskTransfer *transfer = &field_8010BCEC->transfer;
+    DiskTransfer *transfer = &__osDiskHandle->transfer;
 
     while (status = PI_WORD(PI_STATUS), status & 3)
         ;
@@ -15,5 +15,5 @@ void disk_stop_transfer(void)
     PI_WORD(DISK_CONTROL) = transfer->control;
     __osLeoResume();
     PI_WORD(PI_STATUS) = 2;
-    field_800A8FD0 |= 0x100401;
+    __OSGlobalIntMask |= 0x100401;
 }

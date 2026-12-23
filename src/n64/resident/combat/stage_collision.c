@@ -6,7 +6,7 @@
 
 extern int D_80290998, D_802C0D58, field_801AE6F0, field_802C1884;
 extern short D_802ECD80;
-extern signed char field_801AE580[], field_800C2458[];
+extern signed char scene_floor_active[], scene_block_active[];
 extern ContactFloor *scene_floors;
 extern void fighter_fall_process(void);
 int actor_resolve_block_contact(Block *, Actor *, Controller *);
@@ -38,8 +38,8 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
     if (c->rope_cooldown)
         c->rope_cooldown--;
     if (c == g_player_controller && !(actor->flags & 0x4000) && c->health) {
-        for (i = 0; i < D_80291C04 && !c->rope_cooldown; i++) {
-            found = actor_check_rope_contact(&field_80111FF0[i], actor, i, c);
+        for (i = 0; i < moving_record_count && !c->rope_cooldown; i++) {
+            found = actor_check_rope_contact(&moving_records[i], actor, i, c);
             if (found)
                 break;
         }
@@ -55,7 +55,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
         field_802C1884 = 0x7FFF0000;
         D_802ECD80 = 0;
         for (i = 0; i < D_80290998; i++) {
-            if (field_801AE580[i]) {
+            if (scene_floor_active[i]) {
                 found = actor_resolve_floor_contact(&scene_floors[i], actor, c, i);
                 if (found)
                     break;
@@ -69,7 +69,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
         } else {
             if (!c->rope_attached) {
                 for (i = 0; i < field_801AE6F0; i++) {
-                    found = path_try_attach_actor(&field_802C0FA8[i], actor, c, i);
+                    found = path_try_attach_actor(&stage_motion_path[i], actor, c, i);
                     if (found)
                         break;
                 }
@@ -85,7 +85,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
     c->side_contact = 0;
     if (!(actor->flags & 0x8000)) {
         for (i = 0; i < D_802C0D58; i++) {
-            if (field_800C2458[i] && actor_resolve_block_contact(&scene_blocks[i], actor, c))
+            if (scene_block_active[i] && actor_resolve_block_contact(&scene_blocks[i], actor, c))
                 break;
         }
     }
@@ -105,7 +105,7 @@ int actor_pair_spans_block(Actor *a, Actor *b)
     volatile int edge;
 
     for (i = 0; i < D_802C0D58; i++) {
-        if (!field_800C2458[i])
+        if (!scene_block_active[i])
             continue;
         right = scene_blocks[i].x;
         top = scene_blocks[i].y;

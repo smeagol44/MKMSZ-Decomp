@@ -1,7 +1,7 @@
 #include "scene_geometry.h"
 #include "draw_queue.h"
 
-extern u16 field_8009F71C;
+extern u16 wind_dust_alpha;
 
 /* GCC schedules the preceding corner's depth load with the next X.
  * The last color write overlaps the search flag clear. */
@@ -36,7 +36,7 @@ void scene_emit_alpha_faces(SceneObject *o, int shift, byte *tiles, u32 payload)
     f = o->faces;
     count = o->count;
     for (i = 0; i < count; i++, f++) {
-        node = field_802C1BB8;
+        node = draw_node_cursor;
         a = &points[f->corners[0].index];
         b = &points[f->corners[1].index];
         c = &points[f->corners[2].index];
@@ -54,7 +54,7 @@ void scene_emit_alpha_faces(SceneObject *o, int shift, byte *tiles, u32 payload)
         if (area <= 0) continue;
         node->texture = f->corners[0].value;
         node->mode = 0x404240;
-        alpha = *(short *)&field_8009F71C;
+        alpha = *(short *)&wind_dust_alpha;
         CORNER(0, a, (void)0);
         CORNER(1, b, za = a->z);
         CORNER(2, c, zb = b->z);
@@ -63,21 +63,21 @@ void scene_emit_alpha_faces(SceneObject *o, int shift, byte *tiles, u32 payload)
         /* The sole caller loads 8009F718, set to 2 or 4. */
         key = layer + ((za + zb + zc + zd) >> 4 >> shift);
         /* The free node is already filled, even at the queue limit. */
-        if (field_802E8234 < DRAW_SUBMIT_LIMIT) {
+        if (draw_node_count < DRAW_SUBMIT_LIMIT) {
             key &= DRAW_BUCKET_MASK;
-            p = &field_802D0E40[key];
+            p = &draw_buckets[key];
             while (p->next) {
-                if (p->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {
+                if (p->next->texture == ((volatile DrawNode *)draw_node_cursor)->texture) {
                     found = 1;
                     break;
                 }
                 p = p->next;
             }
-            if (!found) p = &field_802D0E40[key];
-            field_802C1BB8->next = p->next;
-            p->next = field_802C1BB8;
-            field_802C1BB8++;
-            field_802E8234++;
+            if (!found) p = &draw_buckets[key];
+            draw_node_cursor->next = p->next;
+            p->next = draw_node_cursor;
+            draw_node_cursor++;
+            draw_node_count++;
         }
     }
 }

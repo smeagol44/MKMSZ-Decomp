@@ -1,7 +1,7 @@
 #include "actors.h"
 extern u32 controller_other_player_action(Controller *c);
-extern short field_8009AFF6;
-extern byte field_800BF2E4;
+extern short input_tape_mode;
+extern byte enemies_held;
 extern u16 field_802E82B0;
 extern Process *field_800A4364[];
 
@@ -13,9 +13,9 @@ void enemy_poll_reactions(void)
     Process *tbl;
     Process *p;
 
-    flag = field_8009AFF6;
+    flag = input_tape_mode;
     *(u32 *)&c->saved_entry |= 0x40000000;
-    if (flag == 0 && field_800BF2E4 == 0 && c->health != 0 &&
+    if (flag == 0 && enemies_held == 0 && c->health != 0 &&
         !(g_player_controller->trait_flags & 0x1000) && field_802E82B0 == 0) {
         do { id = controller_other_player_action(c); } while (0);
         if (id != 0) {

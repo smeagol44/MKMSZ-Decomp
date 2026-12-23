@@ -4,7 +4,7 @@
 void draw_scale_node_rgb(DrawNode *node)
 {
     int i;
-    int brightness = field_800C1F80[0];
+    int brightness = draw_brightness_table[0];
     for (i = 0; i < 4; i++) {
         int r = node->vertices.fields[i].r, g = node->vertices.fields[i].g, b = node->vertices.fields[i].b;
         node->vertices.fields[i].r = (r * brightness) / DRAW_RGB_UNITY;

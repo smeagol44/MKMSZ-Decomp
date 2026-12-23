@@ -2,14 +2,14 @@
 
 extern FloorSearchRow *scene_floors;
 extern int D_80290998;
-extern signed char field_801AE580[];
+extern signed char scene_floor_active[];
 
 int find_floor_by_span(int width, int x, int y)
 {
     short best = -1;
     short i;
     for (i = 0; i < D_80290998; i++) {
-        if (!field_801AE580[i])
+        if (!scene_floor_active[i])
             continue;
         if (x - (width >> 1) < scene_floors[i].x + scene_floors[i].points[0].dx)
             continue;

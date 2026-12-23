@@ -5,7 +5,7 @@ extern void sfx_play_random_sound(int, int, int, signed char);
 extern void actor_step_with_partner(int, int);
 extern void actor_remove_attachments(void), animation_skip_phase(void);
 extern void fire_god_advance_effect(void);
-extern byte *field_800AF340[];
+extern byte *strike_lists_by_kind[];
 void fire_god_advance(void)
 {
     int result = 0x4000;
@@ -26,7 +26,7 @@ void fire_god_advance(void)
         actor_step_with_partner(0x5C00, 0);
         for (j = 0; j < 2; j++) {
             if (result == 0x4000)
-                result = (u16)strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x38), 0);
+                result = (u16)strike_query(*(int *)(strike_lists_by_kind[g_current_controller->actor->kind] + 0x38), 0);
             if (result == 0x8000) break;
             controller_wait(1);
         }

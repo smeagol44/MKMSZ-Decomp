@@ -1,7 +1,7 @@
 #include "audio_synth.h"
 extern int osSetIntMask(int);
 
-void synth_register_player(void *storage, AudioPlayer *player)
+void alSynAddPlayer(void *storage, AudioPlayer *player)
 {
     Synth *synth = storage;
     int mask = osSetIntMask(1);

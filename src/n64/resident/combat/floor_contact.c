@@ -10,7 +10,7 @@
 extern void sfx_play_panned(int slot, int arg, int value);
 extern int sqrt_unsigned_via_float(unsigned int);
 extern int stage_id;
-extern int field_802C1884, stage_lower_bound, field_80111E20;
+extern int field_802C1884, stage_lower_bound, trigger_window_max_y;
 extern void player_catch_floor_end_process(void);
 
 typedef struct { int x, y, z, w; } Vec4;
@@ -197,7 +197,7 @@ search:
         if ((f->flags & 0x4000) && c == g_player_controller) {
             stage_lower_bound = f->lower_bound << 8;
             if (f->field98 == 0)
-                field_80111E20 = f->lower_bound << 8;
+                trigger_window_max_y = f->lower_bound << 8;
         }
         return 1;
     }

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "texture_table.h"
-extern int *D_802C0F90;
-extern int *field_802C1790;
+extern int *stage_texture_group;
+extern int *stage_texture_package;
 extern void cycle_texture_frames(void);
 extern int stage_id;
 
@@ -39,7 +39,7 @@ static __inline__ TextureHeader *next_frame(TextureHeader *p)
 
 void launch_texture_groups(int offset)
 {
-    TextureHeader *p = (TextureHeader *)D_802C0F90;
+    TextureHeader *p = (TextureHeader *)stage_texture_group;
     TextureHeader *start;
     int frame, group = 0, frame_count;
     int slot;
@@ -51,7 +51,7 @@ void launch_texture_groups(int offset)
     frame = 1;
     do {
         frame_count = 1;
-        while (frame < *field_802C1790 && slot == p->slot) {
+        while (frame < *stage_texture_package && slot == p->slot) {
             frame++;
             frame_count++;
             p = next_frame(p);
@@ -105,5 +105,5 @@ void launch_texture_groups(int offset)
         group++;
         slot = p->slot;
         start = p;
-    } while (frame < *field_802C1790);
+    } while (frame < *stage_texture_package);
 }

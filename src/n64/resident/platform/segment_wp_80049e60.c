@@ -5,7 +5,7 @@ extern u32 input_history_press_ring(u32 **out);
 extern u32 input_history_release_ring(u32 **out);
 extern u16 actor_history_side(Actor *a);
 extern u16 input_test_extra_buttons(Actor *a, u16 x, u16 y);
-extern volatile u32 field_802C0CE8;
+extern volatile u32 game_clock;
 
 int combo_match_history(u16 x, u16 y, u16 *list)
 {
@@ -20,7 +20,7 @@ int combo_match_history(u16 x, u16 y, u16 *list)
     Actor *a;
 
     a = g_current_controller->actor;
-    now = field_802C0CE8;
+    now = game_clock;
 
     if (input_test_extra_buttons(a, x, y) == 2)
         return 0x4000;

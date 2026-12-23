@@ -6,9 +6,9 @@
 
 extern byte field_802F5E20[];
 extern short D_800A5F50, field_802F5E38, field_802F5DA2;
-extern int field_8009FC54, field_802F5E24, field_802F5E28, field_802F5E40;
-extern int *field_802C1790;
-extern byte field_800C2458[], field_801AE580[];
+extern int camera_shake_level, field_802F5E24, field_802F5E28, field_802F5E40;
+extern int *stage_texture_package;
+extern byte scene_block_active[], scene_floor_active[];
 extern byte earth_802F5520;
 extern u16 g_stage_selector;
 extern short field_802F5974[];
@@ -40,17 +40,17 @@ void earth_setup_stage_processes(void)
     *(short *)field_802F5E20 = 1;
     D_800A5F50 = 2;
     field_802F5E38 = 0;
-    field_8009FC54 = 0;
+    camera_shake_level = 0;
     field_802F5E24 = 0;
     field_802F5DA2 = (difficulty + 2) * 512;
-    if (*field_802C1790 > 0)
+    if (*stage_texture_package > 0)
         launch_texture_groups(0);
     one = 1;
-    p = field_800C2458;
+    p = scene_block_active;
     for (i = 255; i >= 0; i--)
         p[i] = one;
     one = 1;
-    p = field_801AE580;
+    p = scene_floor_active;
     for (i = 255; i >= 0; i--)
         p[i] = one;
     for (i = 399; i >= 0; i--)
@@ -59,7 +59,7 @@ void earth_setup_stage_processes(void)
         field_801AE720[2].value = 0;
         field_801AE720[1].value = 0;
     }
-    field_801AE580[0x29] = 0;
+    scene_floor_active[0x29] = 0;
     rope_start_all();
     for (i = 0; i < 4; i++)
         scene_objects[field_802F5974[i]].frame = 0;

@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern int field_802C0FF0;
+extern int front_layer;
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
 extern void burst_particle(void);
@@ -48,7 +48,7 @@ void effect_water_splash(void)
     g_current_controller->actor->flags = 0x2002;
     g_current_controller->actor->palette = palette - 0x80;
     g_current_controller->actor->body_height = 0;
-    g_current_controller->actor->layer = field_802C0FF0;
+    g_current_controller->actor->layer = front_layer;
     *(short *)&g_current_controller->actor->draw_priority = -1;
     actor = g_current_controller->actor;
     actor->channels[0][0] = actor->channels[0][1] = actor->channels[0][2] = actor->channels[0][3] =
@@ -112,7 +112,7 @@ void water_spawn_splash_burst(void)
     g_current_controller->actor->flags = 0x3022;
     g_current_controller->actor->palette = palette - 0x80;
     g_current_controller->actor->body_height = 0x6C;
-    g_current_controller->actor->layer = field_802C0FF0;
+    g_current_controller->actor->layer = front_layer;
     entry = *(u32 *)entry;
     g_current_controller->stream = pickup_resources + entry;
     actor_list_insert(g_current_controller->actor, &active_actors);

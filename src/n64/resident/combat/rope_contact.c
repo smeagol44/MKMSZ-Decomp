@@ -9,7 +9,7 @@ extern void player_catch_floor_end_process(void);
 #define LAST_X (actor->previous_x >> 8)
 #define NEAR (X - rope_x >= 0 ? X - rope_x < 32 : rope_x - X < 32)
 
-/* Called from the player contact scan with r == &field_80111FF0[index].
+/* Called from the player contact scan with r == &moving_records[index].
  * Active ropes assume an initialized working copy, a live 0x180 + index
  * controller and valid links. A new attachment also needs actor bounds. */
 int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controller *c)
@@ -98,13 +98,13 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
 
     /* Attachment X uses point 1 of the working copy, including on
      * records with more than two points. Keep the low product word. */
-    if ((actor->y >> 8) > D_80111530[index].y + D_80111530[index].points[1].dy)
-        rope_x = D_80111530[index].x + D_80111530[index].points[1].dx;
+    if ((actor->y >> 8) > moving_record_starts[index].y + moving_record_starts[index].points[1].dy)
+        rope_x = moving_record_starts[index].x + moving_record_starts[index].points[1].dx;
     else {
         register int product __asm__("$2");
-        offset = (actor->y >> 8) - D_80111530[index].y;
+        offset = (actor->y >> 8) - moving_record_starts[index].y;
         product = (u32)offset * LOOKUP()->rope_direction_x;
-        rope_x = (product >> 17) + D_80111530[index].x;
+        rope_x = (product >> 17) + moving_record_starts[index].x;
     }
 
     if ((int)(0U - unit[0]) <= 0 &&
@@ -134,7 +134,7 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
     height = (actor->y >> 8) - 24;
     height -= bounds->size.pair.height;
     rope->rope_grip_y = height;
-    height -= (field_80111FF0[index].y + field_80111FF0[index].points[0].dy);
+    height -= (moving_records[index].y + moving_records[index].points[0].dy);
     height += 24;
     /* Reuse previous for Y relative to the first point. Splitting
      * the two lifetimes changes the register chosen for rope_x. */

@@ -6,7 +6,7 @@
 extern Trigger *scene_trigger;
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void reaction_delayed_stumble(void);
 
 extern short field_802F20D8[];
@@ -52,7 +52,7 @@ void bridge_scan_contact_zones(void)
             if (!result) {
                 player_actor->render &= 0xFFEF;
                 controller_apply_damage(g_player_controller, &damage);
-                actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+                actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
                 actor_install_reaction((int)reaction_delayed_stumble, g_player_controller);
                 g_current_controller->args[3] = 8;
                 g_current_controller->args[2] = 0;
@@ -90,7 +90,7 @@ void bridge_scan_contact_zones(void)
                 if (!result) {
                     target->actor->render &= 0xFFEF;
                     controller_apply_damage(target, &damage);
-                    actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+                    actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
                     actor_install_reaction((int)reaction_grid_launch, target);
                     g_current_controller->args[3] = 8;
                     g_current_controller->args[2] = 0;

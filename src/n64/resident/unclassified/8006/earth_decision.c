@@ -2,8 +2,8 @@
 #include "earth_anchor.h"
 
 extern short D_800C25A2;
-extern Controller *field_800C11CC;
-extern byte *field_802E829C;
+extern Controller *earth_boss;
+extern byte *earth_boss_file;
 extern int actor_faces_player(void);
 extern void scene_play_poses_backward(void);
 extern void scene_select_pose_stream(byte *base, int index);
@@ -36,8 +36,8 @@ void earth_boss_decide(void)
         return;
     }
     if (g_current_controller->action == 0x305 && (actor_faces_player() & 0xFFFF) == 0x8000) {
-        scene_select_pose_stream(field_802E829C, 1);
-        field_8010BCA0->frame = swap_word(((u32 *)g_current_controller->stream)[1]);
+        scene_select_pose_stream(earth_boss_file, 1);
+        earth_boss_pose->frame = swap_word(((u32 *)g_current_controller->stream)[1]);
         scene_play_poses_backward();
     }
     g_current_controller->action = 0x100;
@@ -45,12 +45,12 @@ void earth_boss_decide(void)
     if (((g_player_controller->action == 0x302) | (g_player_controller->action == 0x106)) ||
         g_player_controller->action == 0x107 || g_player_controller->action == 0x108 || ACTION_210_OR_215())
         react = 1;
-    if (overlay_target_802EF288() || (int)field_800C11CC->args[1] >= D_800C25A2) {
+    if (overlay_target_802EF288() || (int)earth_boss->args[1] >= D_800C25A2) {
         earth_boss_ground_slam();
-        field_800C11CC->args[1] = 0;
+        earth_boss->args[1] = 0;
         return;
     }
-    field_800C11CC->args[1] = 0;
+    earth_boss->args[1] = 0;
     if (distance < 0x4650 || ACTION_210_OR_215()) {
         if (react)
             earth_boss_low_strike();

@@ -13,7 +13,7 @@ void transform_install_rotation(void *coefficients)
         for (column = 0; column < 3; column++) {
             short fixed;
             field_802C1768.m[row][column] = fixed = in[row][column];
-            field_801114F8[row][column] = value = fixed * (1.0f / Q12_ONE);
+            installed_rotation[row][column] = value = fixed * (1.0f / Q12_ONE);
             if (value == 1.0f) field_80111DBC |= 1 << bit;
             else if (value == 0.0f) field_80111DBC |= 2 << bit;
             bit += 2;

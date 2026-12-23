@@ -11,8 +11,8 @@ void wess_change_sustain(SequenceTrack *track)
         track->releaseOnKeyUp = 1;
         remaining = track->voiceCount;
         if (remaining) {
-            voice = field_800BCA7C;
-            count = field_800BCA80;
+            voice = wess_voices;
+            count = wess_voice_count;
             while (count--) {
                 if (voice->active && !voice->releasing &&
                     voice->trackIndex == track->index && voice->pendingRelease) {

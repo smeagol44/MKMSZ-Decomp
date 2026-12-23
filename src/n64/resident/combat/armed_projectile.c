@@ -3,8 +3,8 @@
 
 extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
 extern signed char field_800A0320;
-extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802C0FA4;
-extern int field_802C0FF0, field_802E7E08, field_800A0FC0[];
+extern int mirror_frame_ticks, field_800A1604, effect_spawn_x, effect_spawn_z;
+extern int front_layer, effect_spawn_y, field_800A0FC0[];
 extern int actor_left_view(Actor *a, int margin);
 extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
@@ -38,20 +38,20 @@ void grunt_shot_process(void)
     else
         sfx_play_panned(0x22C, 0, sfx_pan_from_view());
 
-    field_80111DB8 = g_current_controller->arg0;
+    effect_spawn_x = g_current_controller->arg0;
     if (source->render & 0x10)
-        field_80111DB8 = -field_80111DB8;
+        effect_spawn_x = -effect_spawn_x;
     field_800A1604 = 0;
     mirror_frame_ticks = 2;
     D_802C0FF4 = 4;
     D_800C244C = -8;
     D_802909E8 = 0x80;
     D_802E8224 = 6;
-    field_802C0FA4 = ACTOR->z;
-    g_current_controller->arg0 = ACTOR->x + ((u32)field_80111DB8 << 8);
-    field_802E7E08 = (int)g_current_controller->arg1;
+    effect_spawn_z = ACTOR->z;
+    g_current_controller->arg0 = ACTOR->x + ((u32)effect_spawn_x << 8);
+    effect_spawn_y = (int)g_current_controller->arg1;
     g_current_controller->arg1 = (struct Pickup *)ACTOR->y;
-    g_current_controller->args[0] = field_802C0FA4;
+    g_current_controller->args[0] = effect_spawn_z;
 
     if ((kind == 0x15) | (kind == 0x17)) {
         r = 0;
@@ -76,9 +76,9 @@ void grunt_shot_process(void)
     D_800C244C = -1;
     D_802909E8 = 0x80;
     D_802E8224 = 6;
-    g_current_controller->arg0 = ACTOR->x + ((u32)field_80111DB8 << 8);
-    g_current_controller->arg1 = (struct Pickup *)(ACTOR->y + ((u32)field_802E7E08 << 8));
-    g_current_controller->args[0] = field_802C0FA4;
+    g_current_controller->arg0 = ACTOR->x + ((u32)effect_spawn_x << 8);
+    g_current_controller->arg1 = (struct Pickup *)(ACTOR->y + ((u32)effect_spawn_y << 8));
+    g_current_controller->args[0] = effect_spawn_z;
     g_current_controller->args[2] = r;
     g_current_controller->args[3] = g;
     g_current_controller->args[4] = b;
@@ -87,7 +87,7 @@ void grunt_shot_process(void)
     spawn_effect_from_actor(kind, 6, 0x46, 90, 90, &texture, field_800A0FC0[kind]);
     ACTOR->y = ((ACTOR->y >> 8) + SHOT->y) << 8;
     ACTOR->draw_offset_y = SHOT->draw_offset_y;
-    ACTOR->layer = field_802C0FF0;
+    ACTOR->layer = front_layer;
     *(short *)&ACTOR->draw_priority = -1;
     if (g_current_controller->args[1] == 0x10) {
         ACTOR->velocity_x = -SHOT->vx;

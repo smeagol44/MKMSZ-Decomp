@@ -5,7 +5,7 @@
 #include "action_calls.h"
 #include "target_access.h"
 extern Actor *actor_alloc(void);
-extern int field_802C0CE8;
+extern int game_clock;
 
 #define GHOST TARGET_RECORD(Actor, trail[i])
 
@@ -32,7 +32,7 @@ void player_afterimages(void)
                 GHOST->red_scale = 128;
                 GHOST->green_scale = 128;
                 GHOST->blue_scale = 128;
-                saved[i] = field_802C0CE8;
+                saved[i] = game_clock;
                 actor_list_insert(trail[i], &active_actors);
             }
             for (j = 0; j < 8; j++)

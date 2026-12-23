@@ -2,7 +2,7 @@
  * observations; callee names are analysis labels. */
 #include "action_calls.h"
 extern void controller_remove_masked(u16, u16);
-extern byte field_802C1870[];
+extern byte music_track_params[];
 extern signed char field_802C187B;
 extern int random_uniform(int);
 extern void wait_for_pickup_handoff(void), track_actor_x_window(void), water_god_defeat_splash(void);
@@ -86,9 +86,9 @@ void water_god_defeat_sequence(void)
     g_current_controller->args[1] = 0x20000;
     g_current_controller->arg1 = (struct Pickup *)g_current_controller->actor;
     controller_clone_alloc(0x15, track_actor_x_window);
-    *(int *)field_802C1870 = 0x100;
+    *(int *)music_track_params = 0x100;
     field_802C187B = 1;
-    wess_play_tagged_event_with_params(0x229, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x229, 1, (int)music_track_params);
     frame = 0;
     if (g_current_controller->actor->flags & 0x20) {
         g_current_controller->actor->flags &= ~0x20;

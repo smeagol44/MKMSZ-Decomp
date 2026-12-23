@@ -1,7 +1,7 @@
 extern const double field_800B3FC8, field_800B3FD0, field_800B3FD8;
 
 /* Finite inputs. The ramp uses the same normalization on a positive ratio. */
-double synth_split_exponent(double value, int *exponent)
+double _frexpf(double value, int *exponent)
 {
     double magnitude;
     *exponent = 0;

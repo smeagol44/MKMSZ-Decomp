@@ -10,10 +10,10 @@
 
 extern Trigger *scene_trigger;
 extern u16 field_802F6624[3]; /* controller types 1, 2 and 3 */
-extern ParticleEmitter field_802F62A4;
+extern ParticleEmitter wind_arena_source;
 extern int field_802F62E8, field_802F62F0; /* the same emitter's threshold and x */
 extern short field_802F6888;
-extern int view_offset, field_802C0FF0;
+extern int view_offset, front_layer;
 extern int trigger_contains_actor(Actor *, int *);
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern signed char sfx_pan_at_fixed_x(int);
@@ -37,9 +37,9 @@ void wind_pull_and_tear_actors(void)
         for (i = 0; i < 3; i++) {
             c = controller_find_masked(field_802F6624[i], 0xFFFF);
             if (c && trigger_contains_actor(c->actor, (int *)&PULL)) {
-                field_802F62A4.threshold = 7;
-                field_802F62A4.y = PULL.y - 200;
-                field_802F62A4.z = 0;
+                wind_arena_source.threshold = 7;
+                wind_arena_source.y = PULL.y - 200;
+                wind_arena_source.z = 0;
                 pull = PULL.width;
                 pull <<= 8;
                 /* The containment test includes the right edge, where this
@@ -59,7 +59,7 @@ void wind_pull_and_tear_actors(void)
         for (i = 0; i < 3; i++) {
             c = controller_find_masked(field_802F6624[i], 0xFFFF);
             if (c && trigger_contains_actor(c->actor, (int *)&TEAR)) {
-                c->actor->layer = field_802C0FF0 + 1;
+                c->actor->layer = front_layer + 1;
                 SELF->args[2] = c->actor->z;
                 SELF->args[3] = 32;
                 SELF->arg0 = actor_left_fixed(c->actor);

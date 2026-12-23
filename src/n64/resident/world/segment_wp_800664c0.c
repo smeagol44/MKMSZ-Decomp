@@ -2,11 +2,11 @@
 #include "earth_regions.h"
 #include "encounter_pose.h"
 
-extern EncounterPose *field_8010BCA0;
-extern int field_8009A8D8;
+extern EncounterPose *earth_boss_pose;
+extern int earth_boss_active;
 extern short D_800C114E;
-extern Controller *field_800C11CC;
-extern Actor *field_802C1900;
+extern Controller *earth_boss;
+extern Actor *encounter_actor;
 extern void earth_boss_lift_reaction(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -17,10 +17,10 @@ extern void earth_boss_lift_reaction(void);
 
 int earth_check_boss_lift_contact(void)
 {
-    if (field_8009A8D8) {
-        if (ABS((field_802C1900->x >> 8) - LIFT.x) < 166 &&
-            LIFT.y > ((int)(SCALED_Y(field_8010BCA0[1].y) + field_802C1900->y) >> 8) - 20) {
-            install_action(field_800C11CC, earth_boss_lift_reaction);
+    if (earth_boss_active) {
+        if (ABS((encounter_actor->x >> 8) - LIFT.x) < 166 &&
+            LIFT.y > ((int)(SCALED_Y(earth_boss_pose[1].y) + encounter_actor->y) >> 8) - 20) {
+            install_action(earth_boss, earth_boss_lift_reaction);
             return 1;
         }
         return 0;

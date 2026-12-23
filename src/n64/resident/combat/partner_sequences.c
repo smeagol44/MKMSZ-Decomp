@@ -10,11 +10,11 @@
 
 #define PARTNER TARGET_RECORD(Actor, other)
 #define CHILD TARGET_RECORD(Controller, saved)
-#define STRIKES field_800AF340[g_current_controller->actor->kind]
+#define STRIKES strike_lists_by_kind[g_current_controller->actor->kind]
 
-extern int *field_800AF340[];
-extern int field_80111DB8, field_802C0FA4, field_802E7E08;
-extern u16 field_802ECD88;
+extern int *strike_lists_by_kind[];
+extern int effect_spawn_x, effect_spawn_z, effect_spawn_y;
+extern u16 strike_was_blocked;
 extern int palette_acquire(byte *source, short count, short mode);
 extern int random_uniform(unsigned int n);
 extern int stage_id;
@@ -147,15 +147,15 @@ void quan_chi_launch_flying_effect(void)
     actor_step_with_partner(0, 0);
     controller_wait(4);
     if (actor->render & 0x10)
-        field_80111DB8 = actor->x - 0x5A00;
+        effect_spawn_x = actor->x - 0x5A00;
     else
-        field_80111DB8 = actor->x + 0x5A00;
-    field_802E7E08 = g_current_controller->actor->y - 0x9000;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = actor->x + 0x5A00;
+    effect_spawn_y = g_current_controller->actor->y - 0x9000;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->arg1 = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
     if (strike_query(STRIKES[0x10], 0) != 0x8000 &&
         (actor_step_with_partner(0, 0), controller_wait(4),
          strike_query(STRIKES[0x11], 0) != 0x8000)) {
@@ -165,7 +165,7 @@ void quan_chi_launch_flying_effect(void)
         install_action(PARTNER->owner, quan_chi_flying_effect);
     } else {
         g_current_controller->attachment = 0;
-        if (field_802ECD88 == 1)
+        if (strike_was_blocked == 1)
             install_action(PARTNER->owner, quan_chi_flying_effect_leave);
         else
             install_action(PARTNER->owner, quan_chi_flying_effect_hold);
@@ -205,15 +205,15 @@ void quan_chi_burst_attack(void)
             sfx_play_panned(0x13, 0, sfx_pan_from_view());
     } while (tick < 7);
     if (actor->render & 0x10)
-        field_80111DB8 = actor->x - 0x5000;
+        effect_spawn_x = actor->x - 0x5000;
     else
-        field_80111DB8 = actor->x + 0x5000;
-    field_802E7E08 = g_current_controller->actor->y - 0x8000;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = actor->x + 0x5000;
+    effect_spawn_y = g_current_controller->actor->y - 0x8000;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->arg1 = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
     g_current_controller->attachment = 0;
     install_action(PARTNER->owner, run_detached_projectile);
     controller_wait(0x3C);
@@ -248,15 +248,15 @@ void quan_chi_throw_effect_airborne(int ticks)
     controller_wait(2);
     current = g_current_controller->actor;
     if (current->render & 0x10)
-        field_80111DB8 = current->x - 0x9600;
+        effect_spawn_x = current->x - 0x9600;
     else
-        field_80111DB8 = current->x + 0x9600;
-    field_802E7E08 = g_current_controller->actor->y - 0xC000;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = current->x + 0x9600;
+    effect_spawn_y = g_current_controller->actor->y - 0xC000;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->arg1 = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
     saved = g_current_controller;
     other = saved->attachment;
     g_current_controller = PARTNER->owner;
@@ -305,15 +305,15 @@ void quan_chi_throw_effect(void)
     controller_wait(2);
     current = g_current_controller->actor;
     if (current->render & 0x10)
-        field_80111DB8 = current->x - 0x2800;
+        effect_spawn_x = current->x - 0x2800;
     else
-        field_80111DB8 = current->x + 0x2800;
-    field_802E7E08 = g_current_controller->actor->y - 0xB800;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = current->x + 0x2800;
+    effect_spawn_y = g_current_controller->actor->y - 0xB800;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->arg1 = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
     saved = g_current_controller;
     other = saved->attachment;
     g_current_controller = PARTNER->owner;
@@ -406,13 +406,13 @@ void shinnok_three_phase_throw(void)
             controller_wait(2);
             actor_step_with_partner(dx, dy);
             controller_wait(2);
-            if ((strike_query(field_800AF340[g_current_controller->actor->kind][index], 0U) & 0xFFFF) == 0x8000) {
+            if ((strike_query(strike_lists_by_kind[g_current_controller->actor->kind][index], 0U) & 0xFFFF) == 0x8000) {
                 g_current_controller->attachment = 0;
                 install_action(PARTNER->owner, shinnok_thrown_effect_impact);
             } else {
                 actor_step_with_partner(dx, dy);
                 controller_wait(2);
-                if ((strike_query(field_800AF340[g_current_controller->actor->kind][index + 1], 0U) & 0xFFFF) == 0x8000) {
+                if ((strike_query(strike_lists_by_kind[g_current_controller->actor->kind][index + 1], 0U) & 0xFFFF) == 0x8000) {
                     g_current_controller->attachment = 0;
                     install_action(PARTNER->owner, shinnok_thrown_effect_impact);
                 } else {

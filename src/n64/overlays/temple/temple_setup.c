@@ -5,10 +5,10 @@
 
 #include "actor_slots.h"
 
-extern int *field_802C1790;
-extern int field_8009FC54, field_802F19E8;
-extern short field_800C11B2, field_802C1A8C, field_8009FBE8, g_stage_selector;
-extern byte field_800C2458[], field_801AE580[], *pickup_resources;
+extern int *stage_texture_package;
+extern int camera_shake_level, field_802F19E8;
+extern short scripted_uppercut_state, field_802C1A8C, view_limits_locked, g_stage_selector;
+extern byte scene_block_active[], scene_floor_active[], *pickup_resources;
 extern Trigger *scene_trigger, *scene_blocks;
 extern struct Pickup temple_records[];
 extern void launch_texture_groups(int), rope_start_all(void);
@@ -33,18 +33,18 @@ void temple_setup_stage_processes(void)
     byte *p;
     int value;
 
-    field_800C11B2 = 0;
-    field_8009FC54 = 0;
-    if (*field_802C1790 > 0)
+    scripted_uppercut_state = 0;
+    camera_shake_level = 0;
+    if (*stage_texture_package > 0)
         launch_texture_groups(0);
     value = 1;
-    p = field_800C2458;
+    p = scene_block_active;
     for (i = 255; i >= 0; --i)
         p[i] = value;
-    field_800C2458[13] = 0;
-    field_800C2458[12] = 0;
+    scene_block_active[13] = 0;
+    scene_block_active[12] = 0;
     value = 1;
-    p = field_801AE580;
+    p = scene_floor_active;
     for (i = 255; i >= 0; --i)
         p[i] = value;
     for (i = 399; i >= 0; --i)
@@ -67,11 +67,11 @@ void temple_setup_stage_processes(void)
         controller_clone_alloc(0x15, temple_watch_exit_triggers);
     }
 
-    field_800C2458[16] = 1;
-    field_800C2458[15] = 0;
-    field_800C2458[14] = 0;
-    field_800C2458[7] = 0;
-    field_800C2458[6] = 0;
+    scene_block_active[16] = 1;
+    scene_block_active[15] = 0;
+    scene_block_active[14] = 0;
+    scene_block_active[7] = 0;
+    scene_block_active[6] = 0;
     START_COLUMN(0x137, 0);
     START_COLUMN(0x138, 60);
     START_COLUMN(0x139, 60);
@@ -83,7 +83,7 @@ void temple_setup_stage_processes(void)
     if (g_stage_selector == 1)
         controller_clone_alloc(0x15, temple_wait_for_trigger_13_action);
     else
-        field_8009FBE8 = 0;
+        view_limits_locked = 0;
     controller_clone_alloc(0x15, temple_monitor_gates);
 
     if (difficulty <= 0)

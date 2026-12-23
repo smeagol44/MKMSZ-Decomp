@@ -1,6 +1,6 @@
 #include "actors.h"
-extern Actor *D_802C19C8;
-extern Controller *bridge_802F2228;
+extern Actor *bridge_boss_actor;
+extern Controller *bridge_boss;
 extern byte D_802F2172;
 extern byte D_802F220C;
 extern int random_uniform(int);
@@ -10,14 +10,14 @@ void bridge_boss_choose_attack(void)
     int d, dist, r;
     if (g_player_controller->action == 0x502)
         return;
-    d = player_actor->x - D_802C19C8->x;
+    d = player_actor->x - bridge_boss_actor->x;
     if (d < 0)
-        d = D_802C19C8->x - player_actor->x;
+        d = bridge_boss_actor->x - player_actor->x;
     dist = d >> 8;
     r = random_uniform(1000);
-    if (dist > 0x50 && (short)bridge_802F2228->health < 25 && ++D_802F2172 >= 4) {
+    if (dist > 0x50 && (short)bridge_boss->health < 25 && ++D_802F2172 >= 4) {
         D_802F2172 = 0;
-        bridge_802F2228->args[2] = 1;
+        bridge_boss->args[2] = 1;
         bridge_boss_approach();
         bridge_boss_choose_attack();
     }

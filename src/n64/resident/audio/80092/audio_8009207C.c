@@ -1,6 +1,6 @@
 #include "audio_filter.h"
 
-int synth_rate_parameter(void *storage, int mode, void *arg)
+int alResampleParam(void *storage, int mode, void *arg)
 {
     /* Keep the rate-specific stores separate from the base pointer in a0. */
     register RateFilter *filter __asm__("$3") = storage;

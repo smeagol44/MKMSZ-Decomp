@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int field_802C0FF0;
+extern int front_layer;
 extern void actor_align_animation_helper(Actor *, Actor *);
 Actor *projectile_stage_actor(Actor *a, int arg1, int arg2, Controller *owner)
 {
@@ -12,7 +12,7 @@ Actor *projectile_stage_actor(Actor *a, int arg1, int arg2, Controller *owner)
     old = prev;
     old->kind = a->kind;
     g->attachment = old;
-    old->layer = field_802C0FF0 + 1;
+    old->layer = front_layer + 1;
     if (a->tag == 1) old->tag = 0x700; else old->tag = 0x800;
     actor_align_animation_helper(a, old);
     g_current_controller->args[6] = (u32)old;

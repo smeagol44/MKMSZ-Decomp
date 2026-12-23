@@ -3,15 +3,15 @@
 void wess_replay_captured_notes(short sequence, unsigned char index, SequenceTrack *track)
 {
     int i;
-    for (i = 0; i < field_800BCAF0.count; i++) {
-        if (index == field_800BCAF0.entries[i].index &&
-            sequence == field_800BCAF0.entries[i].sequence &&
-            field_800BCAF0.entries[i].patch) {
-            wess_select_voice(track, field_800BCAF0.entries[i].patch,
-                          field_800BCAF0.entries[i].wave,
-                          field_800BCAF0.entries[i].key,
-                          field_800BCAF0.entries[i].velocity);
-            field_800BCAF0.entries[i].patch = 0;
+    for (i = 0; i < wess_note_capture_storage.count; i++) {
+        if (index == wess_note_capture_storage.entries[i].index &&
+            sequence == wess_note_capture_storage.entries[i].sequence &&
+            wess_note_capture_storage.entries[i].patch) {
+            wess_select_voice(track, wess_note_capture_storage.entries[i].patch,
+                          wess_note_capture_storage.entries[i].wave,
+                          wess_note_capture_storage.entries[i].key,
+                          wess_note_capture_storage.entries[i].velocity);
+            wess_note_capture_storage.entries[i].patch = 0;
         }
     }
 }

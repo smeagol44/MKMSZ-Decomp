@@ -3,9 +3,9 @@ extern Controller *controller_find_masked(u16 type, u16 mask);
 extern void controller_wait(int ticks);
 extern void stage_reload_with_fade(void);
 extern short g_stage_selector;
-extern short field_800C11F8;
-extern int field_802E72C8;
-extern short D_801AE4C0;
+extern short stage_reload_pending;
+extern int stage_setup_count;
+extern short saved_player_health;
 
 void fortress_wait_for_guards(void)
 {
@@ -15,10 +15,10 @@ void fortress_wait_for_guards(void)
         controller_wait(2);
     if (g_stage_selector == 8) {
         g_current_controller->arg0 = 0;
-        field_802E72C8 = 0;
+        stage_setup_count = 0;
         g_stage_selector = 9;
-        field_800C11F8 = 1;
-        D_801AE4C0 = g_player_controller->health;
+        stage_reload_pending = 1;
+        saved_player_health = g_player_controller->health;
         stage_reload_with_fade();
     }
 }

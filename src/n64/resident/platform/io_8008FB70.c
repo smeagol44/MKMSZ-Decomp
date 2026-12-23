@@ -1,5 +1,5 @@
 #include "library_diagnostic.h"
 
-void library_diagnostic_stub(char *message, char *file, int line)
+void libultra_assert(char *message, char *file, int line)
 {
 }

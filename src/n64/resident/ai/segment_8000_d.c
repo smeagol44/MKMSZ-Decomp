@@ -19,8 +19,8 @@ extern int decision_test_player_height(int);
 extern void enemy_poll_until_yes(int, Process);
 extern void enemy_act_uppercut(void);
 extern void decision_test_player_low_61(void);
-extern u32 field_8009A640;
-extern u32 field_802C0CE8;
+extern u32 water_god_vanish_time;
+extern u32 game_clock;
 extern void enemy_play_vanish(void);
 extern int fighter_wall_ahead(Controller *, int, int);
 extern void throw_run_by_kind(void);
@@ -139,10 +139,10 @@ void enemy_advance_then_uppercut_faller(void)
 
 void enemy_act_water_god_vanish(void)
 {
-    if ((int) (field_802C0CE8 - field_8009A640) < 0xC8) {
+    if ((int) (game_clock - water_god_vanish_time) < 0xC8) {
         enemy_end_action();
     }
-    field_8009A640 = field_802C0CE8;
+    water_god_vanish_time = game_clock;
     enemy_play_vanish();
     enemy_end_action();
 }
@@ -153,7 +153,7 @@ void enemy_act_throw(void)
 
     temp_v0 = player_floor_test();
     if ((temp_v0 == 0x4000) && ((throw_find_target(g_current_controller->actor, 0x50) & 0xFFFF) == 0x8000) && (fighter_wall_ahead(g_current_controller, 0x104, 0) == temp_v0)) {
-        field_802C194C = g_player_controller;
+        throw_victim = g_player_controller;
         throw_run_by_kind();
     }
     enemy_end_action();

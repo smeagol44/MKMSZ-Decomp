@@ -22,7 +22,7 @@ extern int __osBlockSum(PadDevice *device, PadByte page, unsigned short *sum, Pa
 
 /* Free the pages of a file that lie in one bank. The last link read goes
  * to `last`, so the caller can continue in the bank it names. */
-int pak_release_chain(PadDevice *device, PageLinks *links, PadByte first,
+int __osPfsReleasePages(PadDevice *device, PageLinks *links, PadByte first,
                       unsigned short *sum, PadByte bank, PageLink *last, int release_first)
 {
     PageLink next, previous;

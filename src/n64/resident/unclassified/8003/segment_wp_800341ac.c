@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern int stage_id;
-extern byte D_8009F9A0[];
+extern byte input_map_somersault[];
 extern void fighter_land_vertical_jump(void);
 
 #define IN_UPDRAFT(c) (*(short *)((byte *)(c) + 0x6D4))
@@ -18,7 +18,7 @@ void fighter_fall_to_floor(Actor *actor)
             g_current_controller->stream += 4;
             animation_advance((byte *)g_current_controller->actor);
             g_current_controller->args[4] = 0;
-            actor_set_input_map(g_current_controller->actor, (int)D_8009F9A0);
+            actor_set_input_map(g_current_controller->actor, (int)input_map_somersault);
             actor_run_airborne_motion(g_current_controller->actor, 13, 13, 13, 2, -1);
             fighter_land_vertical_jump();
             action_exit(g_current_controller->actor);

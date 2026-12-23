@@ -4,7 +4,7 @@
 typedef struct { int available; int pad[4]; } DrawRelease;
 extern void display_request_schedule(void);
 extern void display_start_sp_task(void *task);
-extern int func_8008A800(void *);
+extern int osSpTaskYielded(void *);
 extern void *D_8009A53C;
 extern short D_800BF35E;
 extern volatile unsigned short D_800C11E8;
@@ -17,7 +17,7 @@ void display_handle_sp_completion(void)
         if (D_800BF35E != 0) {
             D_8009A53C = 0;
         } else {
-            if (func_8008A800(&D_8009A548) == 0) {
+            if (osSpTaskYielded(&D_8009A548) == 0) {
                 D_800C11E8 = 0;
                 field_802C1B44[D_800EEC24].available = 1;
                 D_800EEC24 = -1;

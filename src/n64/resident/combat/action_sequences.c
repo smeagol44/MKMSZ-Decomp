@@ -11,7 +11,7 @@ extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern int strike_test_contact_by_index(Actor *, int);
 extern void actor_clear_motion(Actor *), fighter_show_in_front(void);
 extern void actor_set_input_map(Actor *, int);
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern Controller *controller_clone_alloc(int, Process);
 extern Controller *controller_find_masked(u16, u16);
 extern void camera_shake_single_tick(void), assassin_2_projectile(void), enemy_projectile_with_rebound(void);
@@ -27,7 +27,7 @@ void action_begin(Actor *actor)
     actor->flags |= 4;
     fighter_show_in_front();
     g_current_controller->control_flags |= 0x10;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
 }
 
 static __inline__ void start_sound(void)

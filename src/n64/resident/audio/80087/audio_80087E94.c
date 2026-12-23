@@ -5,8 +5,8 @@ void wess_note_off(SequenceTrack *track)
     static int count;
     static SequenceVoice *voice;
 
-    voice = field_800BCA7C;
-    count = field_800BCA80;
+    voice = wess_voices;
+    count = wess_voice_count;
     while (count--) {
         /* Explicit byte dereference preserves IDO's comparison order. */
         if (voice->active && !voice->releasing &&

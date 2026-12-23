@@ -1,3 +1,3 @@
 #include "sequence.h"
 
-extern int field_800A8024;
+extern int wess_marker_count;

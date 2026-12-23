@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void camera_shake_one_tick(void);
 extern int controller_opponent_side(Controller *);
 extern Controller *g_player_controller;
@@ -14,7 +14,7 @@ void reaction_straight_up_launch(void)
     if (g_current_controller == g_player_controller) {
         pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
     }
-    func_80053028(0, 0, 4, 0);
+    reaction_preamble(0, 0, 4, 0);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;

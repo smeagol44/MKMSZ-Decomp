@@ -2,7 +2,7 @@
 #include "motion_status.h"
 extern void controller_exit_current(void);
 extern void install_action(Controller *p, Process entry);
-void input_run_combo_entry(u16 mode, Process entry)
+void input_install_owner_action(u16 mode, Process entry)
 {
     Controller *c;
     u16 r;

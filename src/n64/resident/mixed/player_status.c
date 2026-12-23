@@ -4,18 +4,18 @@
 
 extern void actor_remove_attachments(void), actor_apply_normal_palette(void), pickup_action(void);
 extern void approach_reaction(void), history_push_attack(void), prison_bridge_boss_defeated(void);
-extern byte field_8009F988[];
-extern int field_800EEC1C, field_800C25BC;
+extern byte input_map_empty[];
+extern int gameplay_hold, field_800C25BC;
 extern short field_802ECCC8, field_800C11B4, field_800C1F68, field_801AE47C;
-extern u16 field_800A5FA0;
-extern Controller *field_800C11DC;
+extern u16 active_items;
+extern Controller *prison_bridge_boss;
 
 void wait_for_pickup_handoff(void)
 {
     do {
         controller_wait(1);
     } while (g_player_controller->action != 0x303 || g_player_controller->airborne_ticks);
-    field_800EEC1C = 1;
+    gameplay_hold = 1;
     g_player_controller->request = 0;
     actor_apply_normal_palette();
     actor_remove_attachments();
@@ -26,13 +26,13 @@ void wait_for_pickup_handoff(void)
 void quan_chi_defeat_player_process(void)
 {
     g_player_controller->request = 0;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     do {
         controller_wait(1);
     } while (g_player_controller->action != 0x303);
     g_player_controller->request = 0;
-    field_800EEC1C = 1;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    gameplay_hold = 1;
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     actor_install_reaction((int)approach_reaction, g_player_controller);
     field_800C25BC = 1;
     controller_exit_current();
@@ -58,7 +58,7 @@ void reaction_reset_victim(void)
         g_player_controller->actor->flags &= ~0x2000;
         g_player_controller->actor->red_scale = 128;
         g_player_controller->actor->green_scale = 128;
-        field_800A5FA0 &= ~ITEM_USE_EYE;
+        active_items &= ~ITEM_USE_EYE;
         g_player_controller->actor->blue_scale = 128;
     }
     actor_remove_attachments();
@@ -66,8 +66,8 @@ void reaction_reset_victim(void)
     g_current_controller->strike_index = 0;
     g_current_controller->field6C8 = 0;
     actor_clear_motion(actor);
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
-    field_800BF308 = 1;
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
+    special_lock = 1;
     history_push_attack();
 }
 
@@ -76,12 +76,12 @@ void prison_bridge_boss_apply_damage(int amount)
     int delta = (int)((u32)amount * (6 - difficulty)) >> 2;
     u16 remaining;
     if (delta <= 0) delta = 1;
-    remaining = field_800C11DC->health - delta;
-    field_800C11DC->health = remaining;
+    remaining = prison_bridge_boss->health - delta;
+    prison_bridge_boss->health = remaining;
     if ((short)remaining <= 0) {
-        field_800C11DC->health = 0;
-        if (g_current_controller != field_800C11DC) {
-            install_action(field_800C11DC, prison_bridge_boss_defeated);
+        prison_bridge_boss->health = 0;
+        if (g_current_controller != prison_bridge_boss) {
+            install_action(prison_bridge_boss, prison_bridge_boss_defeated);
             return;
         }
         RESUME_WITH_TARGET(prison_bridge_boss_defeated);
@@ -94,7 +94,7 @@ void expire_strength_urn(void)
 {
     controller_wait(180);
     field_801AE47C = 0;
-    field_800A5FA0 &= ~ITEM_USE_STRENGTH;
+    active_items &= ~ITEM_USE_STRENGTH;
     controller_exit_current();
 }
 
@@ -110,7 +110,7 @@ void expire_eye(void)
     g_player_controller->actor->red_scale = 128;
     g_player_controller->actor->green_scale = 128;
     last = g_player_controller->actor;
-    field_800A5FA0 &= ~ITEM_USE_EYE;
+    active_items &= ~ITEM_USE_EYE;
     last->blue_scale = 128;
     controller_exit_current();
 }
@@ -121,14 +121,14 @@ void expire_formula_on_zero_health(void)
         controller_wait(1);
     } while (g_player_controller->health);
     g_player_controller->trait_flags &= ~PLAYER_FORMULA;
-    field_800A5FA0 &= ~ITEM_USE_FORMULA;
+    active_items &= ~ITEM_USE_FORMULA;
     controller_exit_current();
 }
 
 void expire_shield(void)
 {
     controller_wait(1800);
-    field_800A5FA0 &= ~ITEM_USE_SHIELD;
+    active_items &= ~ITEM_USE_SHIELD;
     g_player_controller->trait_flags &= ~PLAYER_SHIELD;
     controller_exit_current();
 }

@@ -13,7 +13,7 @@ typedef struct {
 
 typedef int (*ComboCondition)(void);
 
-extern Actor *actor_802E83DC;
+extern Actor *second_fighter_actor;
 extern u16 *field_8009AF98[];
 extern short field_802E8294[], field_802E7E04[], field_800C11D0[];
 extern short field_800C1240[], field_800C11EE[];
@@ -103,7 +103,7 @@ u16 combo_match_input(int *cursor)
         g_current_controller->combo_event = record->timing & 0xF;
         /* Only the first pointer in each pair is used. */
         history = field_8009AF98[g_current_controller->combo_event * 2];
-        if (actor_802E83DC == g_current_controller->actor)
+        if (second_fighter_actor == g_current_controller->actor)
             history++;
         if (*history) {
             /* Count active inputs except the last accepted event. */

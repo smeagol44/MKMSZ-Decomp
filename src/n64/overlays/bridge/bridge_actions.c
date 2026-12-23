@@ -2,7 +2,7 @@
 #include "action_calls.h"
 #include "encounter_pose.h"
 extern byte field_800A132A;
-extern int bridge_802F2214;
+extern int bridge_boss_file;
 extern EncounterRegion bridge_802F2138;
 extern void scene_select_pose_stream(int, int), reaction_uppercut_launch(void);
 void bridge_boss_uppercut(void)
@@ -11,9 +11,9 @@ void bridge_boss_uppercut(void)
     int triggered = 0, frame;
     u32 *stream, word;
     damage = 16;
-    scene_select_pose_stream(bridge_802F2214, 5);
+    scene_select_pose_stream(bridge_boss_file, 5);
     stream = (u32 *)g_current_controller->stream;
-    field_801AE460->frame = 0;
+    bridge_boss_pose->frame = 0;
     do {
         frame = encounter_pose_step_forward();
         if (((!triggered) & (frame >= 5)) && frame < 9 &&

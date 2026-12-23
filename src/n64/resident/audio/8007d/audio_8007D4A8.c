@@ -8,9 +8,9 @@ extern char field_80098340[];
 extern char D_80098270[], D_80098340[], field_800A94D0[];
 extern unsigned char field_800B3D04[];
 extern void audio_recycle_dma(void);
-extern int ai_pcm_enqueue(void *, unsigned);
-extern unsigned func_8008A3C0(void);
-extern AudioCommand *synth_render_frame(AudioCommand *, unsigned *, unsigned, int);
+extern int osAiSetNextBuffer(void *, unsigned);
+extern unsigned osAiGetLength(void);
+extern AudioCommand *alAudioFrame(AudioCommand *, unsigned *, unsigned, int);
 
 int audio_build_task(AudioFrame *frame)
 {
@@ -21,15 +21,15 @@ int audio_build_task(AudioFrame *frame)
     unsigned framePadding[2];
 
     audio_recycle_dma();
-    output = func_8008FAC0(frame->samples);
+    output = osVirtualToPhysical(frame->samples);
     if (field_800A7F70) {
         /* The original ignores a full AI FIFO. */
-        ai_pcm_enqueue(field_800A7F70->samples, field_800A7F70->length * 4);
+        osAiSetNextBuffer(field_800A7F70->samples, field_800A7F70->length * 4);
     }
     /* AI reports bytes remaining. Each PCM frame uses four bytes. */
-    frame->length = ((field_800BA454 - (func_8008A3C0() >> 2) + field_800A8004) & 0xFFF0) + 16;
+    frame->length = ((field_800BA454 - (osAiGetLength() >> 2) + field_800A8004) & 0xFFF0) + 16;
     if (frame->length < field_800BA450) frame->length = field_800BA450;
-    end = synth_render_frame(field_800BA3E0.commands[field_800A7F68], &count, output, frame->length);
+    end = alAudioFrame(field_800BA3E0.commands[field_800A7F68], &count, output, frame->length);
     if (count > field_800BA45C) audio_report_diagnostic(field_800B3D04, 0, 0);
 
     frame->task.type = 2;

@@ -96,10 +96,10 @@ void sfx_stop_all(void) { wess_stop_all(); }
  * bridge 802F0FB0, fire 802EF4B4 / 802EF4F4. */
 int sfx_descriptor_status(int slot)
 {
-    return wess_event_status(field_800A1730[slot].sequence);
+    return wess_event_status(sound_descriptors[slot].sequence);
 }
 
 int sfx_descriptor_level(int slot)
 {
-    return (signed char)field_800A1730[slot].primary.bytes.level;
+    return (signed char)sound_descriptors[slot].primary.bytes.level;
 }

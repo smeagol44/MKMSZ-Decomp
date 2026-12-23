@@ -10,8 +10,8 @@ extern Decision field_8009A720, field_8009A718, field_8009A710, field_8009A708, 
     field_8009A6F8;
 extern u32 field_8009A864, field_8009A6E4, field_8009A850, field_8009A82C, field_8009A834,
     field_800A3948[];
-extern short field_8009AFF6;
-extern byte field_800BF2E4;
+extern short input_tape_mode;
+extern byte enemies_held;
 extern u16 field_802C19CE;
 extern void enemy_restart_on_chance(Decision *), enemy_run_random_action(u32);
 extern int player_floor_test(void), enemy_level_chance(u32 *), player_is_low(void),
@@ -120,7 +120,7 @@ void enemy_jump_toward_by_level(void)
 void enemy_idle_random(void)
 {
     int ticks = 1200;
-    if (!g_current_controller->engage_blocked && !field_8009AFF6 && !field_800BF2E4) {
+    if (!g_current_controller->engage_blocked && !input_tape_mode && !enemies_held) {
         field_802C19CE--;
         ticks = (u16)(random_uniform(64) + 47);
     }
@@ -131,7 +131,7 @@ void enemy_roll_idle(void)
 {
     int level = difficulty + g_current_controller->difficulty_bias;
     Decision *decision;
-    if (g_current_controller->engage_blocked || field_8009AFF6 || field_800BF2E4)
+    if (g_current_controller->engage_blocked || input_tape_mode || enemies_held)
         decision = &field_8009A720;
     else if (level < 0)
         decision = &field_8009A718;

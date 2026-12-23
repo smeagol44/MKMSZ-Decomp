@@ -3,14 +3,14 @@
 #include "stage_sound.h"
 #include "trigger_switch.h"
 #include "event_region.h"
-extern int field_8009A8DC;
-extern byte field_802C0C80;
+extern int prison_bridge_boss_active;
+extern byte bridge_boss_active;
 extern void reaction_hazard_hit_process(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
 extern void bridge_flicker_objects(void);
 extern Trigger *scene_blocks;
-extern signed char D_800C2458[];
+extern signed char scene_block_active[];
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define REGION scene_objects[regions[i]]
 #define TRIGGER scene_blocks[ids[i]]
@@ -64,8 +64,8 @@ void bridge_hazard_regions(void)
                     break;
                 }
             }
-            if (state[i] == 0) D_800C2458[ids[i]] = 1;
-            else if (state[i] == 2) D_800C2458[ids[i]] = 0;
+            if (state[i] == 0) scene_block_active[ids[i]] = 1;
+            else if (state[i] == 2) scene_block_active[ids[i]] = 0;
         }
         distance >>= 2;
         if (state[nearest] == 2) {
@@ -82,14 +82,14 @@ void bridge_hazard_regions(void)
             wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
         }
         for (i = 0; i < 2; i++) {
-            if (REGION.y == y && D_800C2458[ids[i]] && player_actor->y > ((TRIGGER.y - TRIGGER.height) * 256) &&
+            if (REGION.y == y && scene_block_active[ids[i]] && player_actor->y > ((TRIGGER.y - TRIGGER.height) * 256) &&
                 (REGION.x * 256) <= actor_right_fixed(player_actor) && (REGION.x * 256) >= actor_left_fixed(player_actor) &&
                 ((g_player_controller->action != 0x502) & (g_player_controller->action != 0x509))) {
                 if (!active) {
                     active = i + 1;
                     sfx_play_panned(0x117, 0, sfx_pan_at_world_x(REGION.x));
                     controller_apply_damage(g_player_controller, &damage);
-                    if (field_8009A8DC || field_802C0C80) {
+                    if (prison_bridge_boss_active || bridge_boss_active) {
                         if (!i) g_player_controller->args[6] = (scene_objects[regions[0]].x * 256) - 0x6400;
                         else g_player_controller->args[6] = (REGION.x * 256) + 0x6400;
                     } else g_player_controller->args[6] = REGION.x * 256;

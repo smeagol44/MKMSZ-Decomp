@@ -3,9 +3,9 @@
 #include "stage_sound.h"
 
 extern Trigger *scene_trigger;
-extern byte *field_80291C10;
+extern byte *player_package;
 extern short temple_intro_line, field_802F1A80;
-extern int field_800EEC1C;
+extern int gameplay_hold;
 extern u32 particle_arena_payload;
 extern StageSound temple_intro_sound;
 
@@ -28,14 +28,14 @@ void temple_play_intro(void)
     trigger_window.fade_step = 8;
 
     palette_offset = 0x458D0;
-    palette = palette_acquire(field_80291C10 + palette_offset, 256, 0);
+    palette = palette_acquire(player_package + palette_offset, 256, 0);
     /* This selector publishes the actor at controller +6E0. See the
      * input lock and stage census in docs/campaigns/omega/11/omega11-temple.md. Reuse
      * the address temporary for the bank-relative stream offset. */
-    offset = (u32)field_80291C10;
-    actor_from_selector((u32 *)offset, 0, field_80291C10, 1);
+    offset = (u32)player_package;
+    actor_from_selector((u32 *)offset, 0, player_package, 1);
     offset = *(u32 *)offset;
-    g_current_controller->stream = field_80291C10 + offset;
+    g_current_controller->stream = player_package + offset;
     g_current_controller->actor->texture_copy = 0x21;
     g_current_controller->actor->palette = palette - 0x80;
     g_current_controller->actor->render = 0x50;
@@ -63,11 +63,11 @@ void temple_play_intro(void)
         controller_wait(2);
     }
     sfx_play_tagged(0x43, 3, sfx_pan_from_view(), &temple_intro_sound.trigger);
-    offset = *(u32 *)(field_80291C10 + 0xC);
-    g_current_controller->stream = field_80291C10 + offset;
+    offset = *(u32 *)(player_package + 0xC);
+    g_current_controller->stream = player_package + offset;
     animation_play_phase(2);
-    offset = *(u32 *)(field_80291C10 + 0xAC);
-    g_current_controller->stream = field_80291C10 + offset;
+    offset = *(u32 *)(player_package + 0xAC);
+    g_current_controller->stream = player_package + offset;
     animation_rate_init(2);
 
     /* The tag update takes the full 20-byte payload. Hold the volume
@@ -92,7 +92,7 @@ void temple_play_intro(void)
     trigger_window.fade = 1024;
     trigger_window.fade_step = 64;
     field_802F1A80 = 0;
-    field_800EEC1C = 0;
+    gameplay_hold = 0;
     arena_rewind(particle_arena_payload);
     controller_exit_current();
 }

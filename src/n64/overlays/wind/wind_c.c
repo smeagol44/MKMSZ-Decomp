@@ -61,17 +61,17 @@ extern Record3C *scene_blocks;
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
 extern RecordB8 *scene_floors;
-extern u16 field_800C2406;
+extern u16 usable_key_mask;
 extern int field_802F6860, stage_lower_bound;
-extern int D_801AE43C, D_800BF2E0, D_800C11FC, D_800A1684;
-extern int field_8009FBF8, field_8009FC08, field_8009FBF0, field_802F60A4, field_802F60A8;
+extern int stage_max_x, stage_min_x, stage_min_y, D_800A1684;
+extern int view_divisor_override, view_scale_override, backdrop_hidden, field_802F60A4, field_802F60A8;
 extern short field_802F6870;
 extern void stage_begin_scene_change(int);
 /* wind_dispatch_trigger_event and wind_apply_window_trigger read the trigger from a0; the empty
  * wind_trigger_stub shows no argument use. */
 extern void wind_trigger_stub(void), wind_dispatch_trigger_event(Trigger *), wind_apply_window_trigger(Trigger *);
 extern u32 stage_awards;
-extern u16 field_8009F71C;
+extern u16 wind_dust_alpha;
 extern short field_802F5FEC[];
 extern RegionPair field_802F6088[], field_802F6090[];
 extern void scene_advance_from_source(int, int);
@@ -86,23 +86,23 @@ extern int random_uniform(int);
 extern int trigger_contains_actor(Actor *, Box *);
 extern void reaction_uppercut_launch(void), reaction_grid_launch(void);
 
-extern int field_8009FBF4, field_8009FBFC, field_8009FC00, field_8009FC04;
-extern int field_8009FC0C, field_8009FC10, view_divisor, field_802E72C8;
+extern int view_divisor_target, view_divisor_duration, view_divisor_default, view_scale_target;
+extern int view_scale_duration, view_scale_default, view_divisor, stage_setup_count;
 extern signed char D_800EED7A, D_802C11B0, D_802ECE28, field_802F688A, wind_802F60A0;
 extern int field_802F6210, field_802F62E8;
 extern u32 field_802E7DF0;
 extern byte *pickup_resources;
-extern int *field_802C1790;
-extern byte D_800C2458[], D_801AE580[];
+extern int *stage_texture_package;
+extern byte scene_block_active[], scene_floor_active[];
 extern RegionPair field_802F5F4C[];
-extern int D_80291C04;
-extern byte *field_80291C10;
-extern Rec D_80111530[];
-extern Rec *field_80111FF0;
+extern int moving_record_count;
+extern byte *player_package;
+extern Rec moving_record_starts[];
+extern Rec *moving_records;
 extern byte field_800B19D8[];
-extern Record80 field_802F62A4, field_802F6324, field_802F63A4, field_802F6424, field_802F64A4, field_802F6524, field_802F65A4;
+extern Record80 wind_arena_source, wind_source_1, wind_source_2, wind_source_3, wind_source_4, wind_source_5, wind_source_6;
 extern int D_8009FBEC;
-extern byte field_802C1870[];
+extern byte music_track_params[];
 extern signed char field_802C187B;
 extern short field_802F664C[];
 extern short D_800A5F50;
@@ -132,27 +132,27 @@ void wind_setup_stage_processes(void)
     D_802C11B0 = 0;
     D_802ECE28 = 0;
     field_802F688A = 0;
-    D_800C11FC = 0x80010000;
+    stage_min_y = 0x80010000;
     stage_lower_bound = 0x7F000000;
-    D_801AE43C = 0x7FFF0000;
-    field_8009FBF4 = 0xC8;
-    field_8009FC00 = 0xC8;
-    D_800BF2E0 = 0x80010000;
-    field_8009FC00 = view_divisor;
-    field_8009FBF8 = 0;
-    field_8009FBFC = 0;
-    field_8009FC08 = 0;
-    field_8009FC04 = 0x200;
-    field_8009FC10 = 0x200;
-    field_8009FC0C = 0;
-    field_8009FC10 = 0x190;
-    if (field_802E72C8 != 0) {
+    stage_max_x = 0x7FFF0000;
+    view_divisor_target = 0xC8;
+    view_divisor_default = 0xC8;
+    stage_min_x = 0x80010000;
+    view_divisor_default = view_divisor;
+    view_divisor_override = 0;
+    view_divisor_duration = 0;
+    view_scale_override = 0;
+    view_scale_target = 0x200;
+    view_scale_default = 0x200;
+    view_scale_duration = 0;
+    view_scale_default = 0x190;
+    if (stage_setup_count != 0) {
         wind_restore_selector_triggers();
     } else {
         wind_reset_pickups();
         g_stage_selector = 1;
     }
-    field_802E72C8++;
+    stage_setup_count++;
     if (wind_802F60A0 && g_stage_selector < 6) {
         wind_802F60A0 = 0;
         inventory_remove_all(0xF);
@@ -160,46 +160,46 @@ void wind_setup_stage_processes(void)
     }
     pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x81));
     raw_file_load(0x81, pickup_resources);
-    if (*field_802C1790 > 0)
+    if (*stage_texture_package > 0)
         launch_texture_groups(0);
     for (i = 0; i < 0x100; i++) {
-        D_800C2458[i] = 1;
-        D_801AE580[i] = 1;
+        scene_block_active[i] = 1;
+        scene_floor_active[i] = 1;
     }
     if (g_stage_selector >= 3 && g_stage_selector < 9) {
         REGION(field_802F5F4C[0].index).y += 0x4E20;
         REGION(field_802F5F4C[1].index).y += 0x4E20;
         REGION(field_802F5F4C[2].index).y += 0x4E20;
         REGION(field_802F5F4C[3].index).y += 0x4E20;
-        field_8009FC10 = 0x28A;
+        view_scale_default = 0x28A;
         scene_floors[14].y -= 0x9858;
         scene_trigger[22].active = 0;
-        field_802C0FA8[1].active = 0;
+        stage_motion_path[1].active = 0;
     }
     if (g_stage_selector < 9) {
-        if (D_80291C04 > 0) {
-            byte *base = field_80291C10;
+        if (moving_record_count > 0) {
+            byte *base = player_package;
             int *p = (int *)(base + *(int *)(base + 0xF88));
             int v = embedded_image_decode_dispatch(base + *p++);
             byte *q;
 
             init_texture_8bpp(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
-            q = field_80291C10 + p[2];
+            q = player_package + p[2];
             /* The volatile read keeps the ROM's full-word load into i; a plain
              * read is narrowed to lh. */
             i = *(volatile int *)q;
             palette_upload(q + 4, (short)i, 0x8F, 0);
         }
-        for (i = 0; i < D_80291C04; i++) {
+        for (i = 0; i < moving_record_count; i++) {
             for (j = 0; j < 8; j++)
-                D_80111530[i].parts[j] = field_80111FF0[i].parts[j];
-            D_80111530[i].flags = field_80111FF0[i].flags;
-            D_80111530[i].w = field_80111FF0[i].w;
-            D_80111530[i].active = field_80111FF0[i].active;
-            if (field_80111FF0[i].active)
-                D_80111530[i].active = 1;
+                moving_record_starts[i].parts[j] = moving_records[i].parts[j];
+            moving_record_starts[i].flags = moving_records[i].flags;
+            moving_record_starts[i].w = moving_records[i].w;
+            moving_record_starts[i].active = moving_records[i].active;
+            if (moving_records[i].active)
+                moving_record_starts[i].active = 1;
             g_current_controller->args[6] = i;
-            g_current_controller->args[7] = (u32)&D_80111530[i];
+            g_current_controller->args[7] = (u32)&moving_record_starts[i];
             controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
         }
         controller_clone_alloc(0x16, wind_run_gusts);
@@ -216,36 +216,36 @@ void wind_setup_stage_processes(void)
         controller_clone_alloc(0x15, wind_update_trigger_sound);
         controller_clone_alloc(0x15, wind_pull_and_tear_actors);
         palette = palette_acquire(field_800B19D8, 0x100, 0);
-        field_802F6324.palette = palette;
-        field_802F63A4.palette = palette;
-        field_802F6424.palette = palette;
-        field_802F64A4.palette = palette;
-        field_802F6524.palette = palette;
-        field_802F65A4.palette = palette;
-        field_802F62A4.palette = palette;
-        field_802F62A4.field18 = 0x12C;
+        wind_source_1.palette = palette;
+        wind_source_2.palette = palette;
+        wind_source_3.palette = palette;
+        wind_source_4.palette = palette;
+        wind_source_5.palette = palette;
+        wind_source_6.palette = palette;
+        wind_arena_source.palette = palette;
+        wind_arena_source.field18 = 0x12C;
         D_8009FBEC = 2;
-        g_current_controller->arg0 = (int)&field_802F6324;
+        g_current_controller->arg0 = (int)&wind_source_1;
         controller_clone_alloc(0x49, run_particle_emitter);
-        g_current_controller->arg0 = (int)&field_802F63A4;
+        g_current_controller->arg0 = (int)&wind_source_2;
         controller_clone_alloc(0x49, run_particle_emitter);
-        g_current_controller->arg0 = (int)&field_802F6424;
+        g_current_controller->arg0 = (int)&wind_source_3;
         controller_clone_alloc(0x49, run_particle_emitter);
-        g_current_controller->arg0 = (int)&field_802F64A4;
+        g_current_controller->arg0 = (int)&wind_source_4;
         controller_clone_alloc(0x49, run_particle_emitter);
-        g_current_controller->arg0 = (int)&field_802F6524;
+        g_current_controller->arg0 = (int)&wind_source_5;
         controller_clone_alloc(0x49, run_particle_emitter);
-        g_current_controller->arg0 = (int)&field_802F65A4;
+        g_current_controller->arg0 = (int)&wind_source_6;
         controller_clone_alloc(0x49, run_particle_emitter);
-        g_current_controller->arg0 = (int)&field_802F62A4;
+        g_current_controller->arg0 = (int)&wind_arena_source;
         controller_clone_alloc(0x49, run_particle_emitter);
         field_802F62E8 = 0;
         field_802E7DF0 = arena_bump_alloc(file_unpacked_size(0x8B));
         raw_file_load(0x8B, (void *)field_802E7DF0);
         if (g_stage_selector >= 2) {
-            *(int *)field_802C1870 = 0x100;
+            *(int *)music_track_params = 0x100;
             field_802C187B = 1;
-            wess_play_tagged_event_with_params(0x216, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x216, 1, (int)music_track_params);
         }
     } else {
         controller_clone_alloc(0x15, wind_start_boss_arena);
@@ -256,7 +256,7 @@ void wind_setup_stage_processes(void)
     controller_clone_alloc(0x4D, view_blend_process);
     controller_clone_alloc(0x15, watch_player_fall);
     if (g_stage_selector == 9) {
-        field_8009F71C = 4;
+        wind_dust_alpha = 4;
         /* Reusing i and j here gives the ROM register choice in both loops. */
         i = 0;
         while ((j = field_802F664C[i++]) >= 0)
@@ -284,9 +284,9 @@ void wind_scan_scene_triggers(void)
             && ((player_actor->y > stage_lower_bound + 0x40000 && field_802F6860 == 0)
                 || (player_actor->y > -0x7AF00 && field_802F6860 != 0)))
             stage_begin_scene_change(0x11);
-        trigger_window.min_x = D_800BF2E0;
-        trigger_window.max_x = D_801AE43C;
-        trigger_window.min_y = D_800C11FC;
+        trigger_window.min_x = stage_min_x;
+        trigger_window.max_x = stage_max_x;
+        trigger_window.min_y = stage_min_y;
         trigger_window.max_y = stage_lower_bound;
         COPY_POS(29, 523);
         COPY_POS(30, 530);
@@ -300,11 +300,11 @@ void wind_scan_scene_triggers(void)
         COPY_POS(70, 906);
         old_x_mode = trigger_window.x_mode;
         old_y_mode = trigger_window.y_mode;
-        field_800C2406 = 0;
-        field_8009FBF8 = 0;
-        field_8009FC08 = 0;
+        usable_key_mask = 0;
+        view_divisor_override = 0;
+        view_scale_override = 0;
         D_800A1684 = 0;
-        field_8009FBF0 = 0;
+        backdrop_hidden = 0;
         field_802F60A4 = 0;
         field_802F60A8 = 0;
         field_802F6870 = 0;
@@ -430,7 +430,7 @@ void wind_run_avalanche(void)
             arena_rewind((u32)ticks);
             controller_exit_current();
         }
-        field_802C0FA8[2].minimum += 0x3C0;
+        stage_motion_path[2].minimum += 0x3C0;
         box->width = 0x40;
         box->height = 0x40;
         box->x += 0xE;
@@ -453,7 +453,7 @@ void wind_run_award_doors(void)
     for (i = 0; field_802F5FEC[i] != -1; i++)
         scene_objects[field_802F5FEC[i]].flags |= 0x100;
     ((int *)scene_trigger)[0x8C0 / 4] = 0;
-    field_8009F71C = 0;
+    wind_dust_alpha = 0;
     for (i = 0; field_802F6088[i].index != -1; i++) {
         scene_objects[field_802F6088[i].index].frame_index = 1;
         scene_objects[field_802F6088[i].index].origin_x = scene_objects[field_802F6088[i].index].x;
@@ -508,16 +508,16 @@ extern int strike_test_contact_by_index(Actor *, int);
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void fighter_show_in_front(void), camera_shake_single_tick(void), debris_run_piece_f90(void);
 extern void debris_run_piece_fbc(void), debris_run_piece_f98(void);
 extern void wess_stop_tag(int), transition_to_mapped_stage(void), wind_hold_view_near_point(void);
 extern signed char sfx_pan_at_world_x(int);
-extern int field_800C11A0, field_802F60AC, field_802F69DC;
-extern short field_802F60A2;
+extern int debris_floor_y, field_802F60AC, field_802F69DC;
+extern short wind_player_lifted;
 
-void inventory_use_effect(void)
+void wind_boss_defeat_sequence(void)
 {
     int local20;
     int saved_y;
@@ -535,14 +535,14 @@ void inventory_use_effect(void)
     __asm__("" : "=r"(counter));
 
     a = g_current_controller->actor;
-    field_802F60A2 = 0;
+    wind_player_lifted = 0;
     condition_met = 0;
     local20 = -0x4000;
     a->flags |= 4;
     fighter_show_in_front();
     flag = 0;
     g_current_controller->control_flags |= 0x10;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     g_current_controller->action = 0x117;
     g_current_controller->floor_y = a->y;
     animation_select_stream(1, 3);
@@ -569,37 +569,37 @@ void inventory_use_effect(void)
     /* Keep the y and z stores in both arms. GCC merges the tails but
      * schedules the flag separately from the coordinate calculation. */
     if (a->x < player_actor->x) {
-        field_802F62A4.field18 = -0x1F4;
-        field_802F62A4.x = (a->x >> 8) + 0x960;
-        field_802F62A4.y = (a->y >> 8) + 0x32;
-        field_802F62A4.z = 0;
+        wind_arena_source.field18 = -0x1F4;
+        wind_arena_source.x = (a->x >> 8) + 0x960;
+        wind_arena_source.y = (a->y >> 8) + 0x32;
+        wind_arena_source.z = 0;
     } else {
-        field_802F62A4.field18 = 0x1F4;
-        field_802F62A4.x = (a->x >> 8) - 0x960;
-        field_802F62A4.y = (a->y >> 8) + 0x32;
-        field_802F62A4.z = 0;
+        wind_arena_source.field18 = 0x1F4;
+        wind_arena_source.x = (a->x >> 8) - 0x960;
+        wind_arena_source.y = (a->y >> 8) + 0x32;
+        wind_arena_source.z = 0;
     }
-    field_802F62A4.threshold = 7;
-    field_802F6324.y = (a->y >> 8) + 0xC8;
-    field_802F6324.z = a->z >> 8;
-    field_802F6324.threshold = 7;
-    field_802F63A4.y = (a->y >> 8) + 0xC8;
+    wind_arena_source.threshold = 7;
+    wind_source_1.y = (a->y >> 8) + 0xC8;
+    wind_source_1.z = a->z >> 8;
+    wind_source_1.threshold = 7;
+    wind_source_2.y = (a->y >> 8) + 0xC8;
     dx1 = 0xE;
-    field_802F63A4.z = a->z >> 8;
-    field_802F63A4.threshold = 7;
-    field_802F6424.y = (a->y >> 8) + 0xC8;
-    field_802F6424.z = a->z >> 8;
-    field_802F6424.threshold = 7;
-    field_802F64A4.y = (a->y >> 8) + 0xC8;
-    field_802F64A4.z = a->z >> 8;
-    field_802F64A4.threshold = 7;
-    field_802F6524.y = (a->y >> 8) + 0xC8;
-    field_802F6524.z = a->z >> 8;
-    field_802F6524.threshold = 7;
-    field_802F65A4.y = (a->y >> 8) + 0xC8;
-    field_802F65A4.z = a->z >> 8;
+    wind_source_2.z = a->z >> 8;
+    wind_source_2.threshold = 7;
+    wind_source_3.y = (a->y >> 8) + 0xC8;
+    wind_source_3.z = a->z >> 8;
+    wind_source_3.threshold = 7;
+    wind_source_4.y = (a->y >> 8) + 0xC8;
+    wind_source_4.z = a->z >> 8;
+    wind_source_4.threshold = 7;
+    wind_source_5.y = (a->y >> 8) + 0xC8;
+    wind_source_5.z = a->z >> 8;
+    wind_source_5.threshold = 7;
+    wind_source_6.y = (a->y >> 8) + 0xC8;
+    wind_source_6.z = a->z >> 8;
     dx0 = -0xE;
-    field_802F65A4.threshold = 7;
+    wind_source_6.threshold = 7;
     g_current_controller->args[6] = 0x2000;
     g_current_controller->args[7] = 1;
     controller_clone_alloc(0x103, camera_shake_single_tick);
@@ -611,14 +611,14 @@ void inventory_use_effect(void)
             int n = random_uniform(2);
             gameplay_sfx_wrapper(n + 0x6F, 0, sfx_pan_at_world_x(REGION(field_802F664C[0]).x));
         }
-        field_8009F71C += 4;
-        if ((short)field_8009F71C > 0x80) {
+        wind_dust_alpha += 4;
+        if ((short)wind_dust_alpha > 0x80) {
             if (!flag) {
-                field_802F60A2 = 0;
+                wind_player_lifted = 0;
                 flag = 1;
             }
             D_800EED7A = 1;
-            field_8009F71C = 0x80;
+            wind_dust_alpha = 0x80;
         }
         x1 += dx1;
         x0 += dx0;
@@ -630,35 +630,35 @@ void inventory_use_effect(void)
             dx0 = -dx0;
         if (x0 < (a->x >> 8) - 0x96)
             dx0 = -dx0;
-        field_802F6324.x = x1;
-        field_802F63A4.x = x1;
-        field_802F6424.x = x1;
-        field_802F64A4.x = x0;
-        field_802F6524.x = x0;
-        field_802F65A4.x = x0;
+        wind_source_1.x = x1;
+        wind_source_2.x = x1;
+        wind_source_3.x = x1;
+        wind_source_4.x = x0;
+        wind_source_5.x = x0;
+        wind_source_6.x = x0;
         animation_advance((byte *)a);
         wind_boss_hover(&local20, saved_y, 2);
-        if (field_802F60A2 && player_actor->y < (int)0xFFEF4AE0) {
+        if (wind_player_lifted && player_actor->y < (int)0xFFEF4AE0) {
             condition_met = 1;
             break;
         }
-    } while ((saved_y && ticks-- > 0) || field_802F60A2);
+    } while ((saved_y && ticks-- > 0) || wind_player_lifted);
     pad_schedule_pulses(0x1E, 0x3C, 0xA, 4, 0, 6, 5, 2);
     field_802F60AC = 0;
     D_800EED7A = 0;
-    field_802F6324.threshold = 0;
-    field_802F63A4.threshold = 0;
-    field_802F6424.threshold = 0;
-    field_802F64A4.threshold = 0;
-    field_802F6524.threshold = 0;
-    field_802F65A4.threshold = 0;
-    field_802F62A4.threshold = 0;
+    wind_source_1.threshold = 0;
+    wind_source_2.threshold = 0;
+    wind_source_3.threshold = 0;
+    wind_source_4.threshold = 0;
+    wind_source_5.threshold = 0;
+    wind_source_6.threshold = 0;
+    wind_arena_source.threshold = 0;
     if ((D_802C11B0 != 0) | ((condition_met ^ 1) != 0)) {
         wess_stop_tag(1);
         controller_wait(2);
-        *(int *)field_802C1870 = 0x100;
+        *(int *)music_track_params = 0x100;
         field_802C187B = 1;
-        wess_play_tagged_event_with_params(0x219, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(0x219, 1, (int)music_track_params);
         controller_remove_masked(0x103, 0xFFFF);
         g_current_controller->arg0 = 0x12C;
         g_current_controller->arg1 = (struct Pickup *)a->x;
@@ -680,7 +680,7 @@ void inventory_use_effect(void)
         half = fixed >> 1;
         g_current_controller->arg0 = 0;
         g_current_controller->args[7] = half + (fixed >> 2);
-        field_800C11A0 = field_802F69DC;
+        debris_floor_y = field_802F69DC;
         g_current_controller->args[6] = a->x - 0x1400;
         controller_clone_alloc(0x15, debris_run_piece_f90);
         g_current_controller->args[6] = a->x + 0x1400;
@@ -733,12 +733,12 @@ void wind_boss_suction_attack(int *arg0, int arg1)
     off = 0x172;
     if (a->render & 0x10)
         off = -0x172;
-    PLACE(field_802F6324, -0x1E);
-    PLACE(field_802F63A4, -0x1E);
-    PLACE(field_802F6424, -0x1E);
-    PLACE(field_802F64A4, 0x1E);
-    PLACE(field_802F6524, 0x1E);
-    PLACE(field_802F65A4, 0x1E);
+    PLACE(wind_source_1, -0x1E);
+    PLACE(wind_source_2, -0x1E);
+    PLACE(wind_source_3, -0x1E);
+    PLACE(wind_source_4, 0x1E);
+    PLACE(wind_source_5, 0x1E);
+    PLACE(wind_source_6, 0x1E);
     for (i = 0; i < 0x14; i++) {
         animation_advance((byte *)a);
         wind_boss_hover(arg0, arg1, 2);
@@ -781,11 +781,11 @@ void wind_boss_suction_attack(int *arg0, int arg1)
         animation_advance((byte *)a);
         wind_boss_hover(arg0, arg1, 2);
     }
-    field_802F6324.threshold = 0;
-    field_802F63A4.threshold = 0;
-    field_802F6424.threshold = 0;
-    field_802F64A4.threshold = 0;
-    field_802F6524.threshold = 0;
-    field_802F65A4.threshold = 0;
+    wind_source_1.threshold = 0;
+    wind_source_2.threshold = 0;
+    wind_source_3.threshold = 0;
+    wind_source_4.threshold = 0;
+    wind_source_5.threshold = 0;
+    wind_source_6.threshold = 0;
     animation_select_stream(1, 0);
 }

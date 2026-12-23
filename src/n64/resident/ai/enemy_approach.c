@@ -12,7 +12,7 @@ extern void enemy_poll_reactions(void);
 extern int enemy_floor_ahead(int, int);
 extern int actor_faces_player(void);
 extern void enemy_turn_then_end(void);
-extern short field_802E7DE8;
+extern short floor_ice_active;
 extern void actor_start_run(void);
 
 int enemy_advance_until_near(u16 *count, short limit)
@@ -31,7 +31,7 @@ int enemy_advance_until_near(u16 *count, short limit)
             enemy_movement_hook_stub();
             animation_rate_advance();
             enemy_poll_reactions();
-            if (field_802E7DE8) {
+            if (floor_ice_active) {
                 controller_wait(1);
                 enemy_end_action();
             }
@@ -58,7 +58,7 @@ int enemy_run_until_near(u16 count, short limit)
             enemy_movement_hook_stub();
             animation_rate_advance();
             enemy_poll_reactions();
-            if (field_802E7DE8) {
+            if (floor_ice_active) {
                 controller_wait(1);
                 enemy_end_action();
             }

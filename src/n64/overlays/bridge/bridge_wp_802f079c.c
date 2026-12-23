@@ -1,13 +1,13 @@
 #include "action_calls.h"
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-extern byte D_802C0C80;
-extern Actor *D_802C19C8;
+extern byte bridge_boss_active;
+extern Actor *bridge_boss_actor;
 
 void bridge_boss_push_player_out(void)
 {
     int d;
-    while (D_802C0C80) {
-        d = D_802C19C8->x - player_actor->x;
+    while (bridge_boss_active) {
+        d = bridge_boss_actor->x - player_actor->x;
         if (ABS(d) < 0x5DC0 &&
             (g_player_controller->action != 0x210) & (g_player_controller->action != 0x503)) {
             if (d > 0) {

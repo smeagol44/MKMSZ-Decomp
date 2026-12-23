@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern int field_800C11A0;
+extern int debris_floor_y;
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
 extern Actor *actor_alloc(void);
@@ -16,7 +16,7 @@ void burst_particle(void)
     Actor *source, *particle;
 
     x = c->args[6];
-    c->floor_y = field_800C11A0 + 0xD800u;
+    c->floor_y = debris_floor_y + 0xD800u;
     y = c->args[7];
     z = c->args[2];
     parent = (Controller *)c->arg0;

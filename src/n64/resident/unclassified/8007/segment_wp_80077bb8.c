@@ -9,7 +9,7 @@ typedef struct {
 } Prim;
 extern Prim *draw_peek_node(void);
 extern void draw_submit_by_texture(int);
-extern int field_800BF304;
+extern int view_focal_length;
 
 #define VERTEX(n, vx, vy)          \
     p->v[n].x = vx;                \
@@ -28,7 +28,7 @@ void menu_draw_level_bar(int x, int y, int w, int h)
     Prim *p;
     int z;
     int x1, y1;
-    z = field_800BF304;
+    z = view_focal_length;
     p = draw_peek_node();
     p->kind = 1;
     p->combine = 2;

@@ -2,9 +2,9 @@
 #include "action_calls.h"
 #include "encounter_pose.h"
 
-extern Controller *field_800C11DC;
-extern Actor *field_802C1900;
-extern byte *field_802C1AB8;
+extern Controller *prison_bridge_boss;
+extern Actor *encounter_actor;
+extern byte *prison_bridge_boss_file;
 extern EncounterRegion field_800A4DF8[], field_800A4E10[];
 extern int field_802C1010;
 /* The 0x20 and 0x21 routes in 8006F1CC select Bridge. */
@@ -25,16 +25,16 @@ extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
 extern void scene_select_pose_stream(byte *, int);
 extern void pickup_action(void);
 extern void bridge_802F0D08(void), bridge_802F0DF8(void);
-extern void func_8006D004(void);
+extern void bridge_emit_attack_effects(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define SCALED(word) ((u32)((int)((u32)(word) * 0x70) >> 8) << 8)
-#define MIRRORED() (field_802C1900->render & 0x10)
+#define MIRRORED() (encounter_actor->render & 0x10)
 
 static __inline__ int anchor_x(void)
 {
-    u32 offset = SCALED(field_802ECD70[9].x);
-    u32 x = field_802C1900->x;
+    u32 offset = SCALED(prison_bridge_boss_pose[9].x);
+    u32 x = encounter_actor->x;
 
     if (!MIRRORED())
         return x - offset;
@@ -48,7 +48,7 @@ static __inline__ int anchor_x(void)
     distance <<= 6; \
     distance /= 512; \
     distance = 108 - distance; \
-    dest = (field_802C1900->y + ((u32)player->body_height << 9)) - ((u32)distance << 9)
+    dest = (encounter_actor->y + ((u32)player->body_height << 9)) - ((u32)distance << 9)
 
 static __inline__ int swap_word(u32 u)
 {
@@ -57,8 +57,8 @@ static __inline__ int swap_word(u32 u)
 
 static __inline__ int anchor_pixel_x(int shift)
 {
-    u32 offset = SCALED(field_802ECD70[9].x);
-    u32 x = field_802C1900->x;
+    u32 offset = SCALED(prison_bridge_boss_pose[9].x);
+    u32 x = encounter_actor->x;
 
     if (!MIRRORED())
         return (int)(x - offset + shift) >> 8;
@@ -84,9 +84,9 @@ void bridge_boss_place_emitter(void)
         shift = 0x7800;
     }
     /* The +6F8 argument word here carries a Y coordinate. */
-    g_current_controller->arg1 = (struct Pickup *)(SCALED(field_802ECD70[9].y) + field_802C1900->y);
+    g_current_controller->arg1 = (struct Pickup *)(SCALED(prison_bridge_boss_pose[9].y) + encounter_actor->y);
     bridge_802F1E40.field34[0] = anchor_pixel_x(shift);
-    bridge_802F1E40.field34[1] = (int)(SCALED(field_802ECD70[9].y) + field_802C1900->y - 0x1200) >> 8;
+    bridge_802F1E40.field34[1] = (int)(SCALED(prison_bridge_boss_pose[9].y) + encounter_actor->y - 0x1200) >> 8;
     bridge_802F1E40.field34[2] = 0;
     bridge_802F1E40.field24 = 7;
     controller_exit_current();
@@ -104,7 +104,7 @@ void bridge_boss_kind_20_ranged(void)
     register u32 seed4 __asm__("$20");
     u32 tick, pulse;
 
-    scene_select_pose_stream(field_802C1AB8, 15);
+    scene_select_pose_stream(prison_bridge_boss_file, 15);
     /* 8006EC18 and 8006EDE4 test s4 and s1 before their first increments.
      * Keep the capture after 80067CD0, which does not touch either. */
     __asm__ __volatile__("" : "=r"(seed1), "=r"(seed4));
@@ -113,7 +113,7 @@ void bridge_boss_kind_20_ranged(void)
     hits = 0;
     loops = 6;
     stream = (u32 *)g_current_controller->stream;
-    field_802ECD70->frame = 0;
+    prison_bridge_boss_pose->frame = 0;
     do {
         frame = encounter_pose_step_forward();
         if (((frame == 9) | (frame == 11)) && encounter_test_pose_region(field_800A4DF8, 1) == 0x8000) {
@@ -124,7 +124,7 @@ void bridge_boss_kind_20_ranged(void)
                 else
                     damage = 5;
                 controller_apply_damage(g_player_controller, &damage);
-                if (field_802C1900->x > player_actor->x)
+                if (encounter_actor->x > player_actor->x)
                     g_player_controller->args[6] = -2;
                 else
                     g_player_controller->args[6] = 2;
@@ -140,15 +140,15 @@ void bridge_boss_kind_20_ranged(void)
             if (!(pulse & 3))
                 sfx_play_panned(random_uniform(3) + 0x218, 0, 0);
             field_802C1010 = 1;
-            controller_clone_alloc(0x15, func_8006D004);
+            controller_clone_alloc(0x15, bridge_emit_attack_effects);
         }
         if ((frame >= 12) & (loops > 0)) {
             loops--;
-            field_802ECD70->frame = 7;
+            prison_bridge_boss_pose->frame = 7;
         }
         controller_wait(2);
     } while (frame < swap_word(stream[1]) - 1);
-    field_800C11DC->args[0] = 30;
+    prison_bridge_boss->args[0] = 30;
 }
 
 void bridge_boss_kind_21_ranged(void)
@@ -161,12 +161,12 @@ void bridge_boss_kind_21_ranged(void)
     Actor *player;
     int count;
 
-    scene_select_pose_stream(field_802C1AB8, 15);
+    scene_select_pose_stream(prison_bridge_boss_file, 15);
     hits = 0;
     count = 0;
     loops = 6;
     stream = (u32 *)g_current_controller->stream;
-    field_802ECD70->frame = 0;
+    prison_bridge_boss_pose->frame = 0;
     do {
         count++;
         frame = encounter_pose_step_forward();
@@ -185,11 +185,11 @@ void bridge_boss_kind_21_ranged(void)
         }
         if ((frame >= 12) & (loops > 0)) {
             loops--;
-            field_802ECD70->frame = 7;
+            prison_bridge_boss_pose->frame = 7;
         }
         controller_wait(2);
     } while (frame < swap_word(stream[1]) - 1);
     bridge_802F1E40.field24 = 0;
     sfx_stop_descriptor(0x211);
-    field_800C11DC->args[0] = 30;
+    prison_bridge_boss->args[0] = 30;
 }

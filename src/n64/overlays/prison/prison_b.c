@@ -21,10 +21,10 @@ typedef struct {
 extern Block *scene_objects;
 extern Trigger *scene_blocks;
 extern CounterView field_801AE724[];
-extern byte field_800C2458[];
-extern int field_800C11A0;
-extern int field_802C0FF0;
-extern int field_800EEC1C;
+extern byte scene_block_active[];
+extern int debris_floor_y;
+extern int front_layer;
+extern int gameplay_hold;
 extern short field_802F2448[], field_802F2454[];
 extern int field_802F26E8[];
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
@@ -77,7 +77,7 @@ void prison_run_crusher(void)
     id = field_802F2448[slot];
     k = field_802F2454[slot];
     field_802F26E8[slot] = 1;
-    field_800C2458[k] = 0;
+    scene_block_active[k] = 0;
     for (;;) {
         r = scene_advance_from_source(id, 0x34);
         if (r == 0x10) {
@@ -112,7 +112,7 @@ void prison_run_crusher(void)
                 gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_world_x(REC.x));
                 player_actor->flags |= 0x8020;
                 ARG(5) = 0x12;
-                field_802C0FF0 = 6;
+                front_layer = 6;
                 ARG(4) = player_actor->z;
                 ARG(0) = actor_left_fixed(player_actor);
                 ARG(1) = actor_right_fixed(player_actor);
@@ -121,7 +121,7 @@ void prison_run_crusher(void)
                 controller_clone_alloc(0x15, spawn_contact_burst)->actor = player_actor;
                 sum = actor_top_fixed(player_actor) + actor_bottom_fixed(player_actor);
                 half = sum >> 1;
-                field_800C11A0 = g_player_controller->floor_y;
+                debris_floor_y = g_player_controller->floor_y;
                 ARG(0) = 0;
                 g_current_controller->args[7] = half + (sum >> 2);
                 g_current_controller->args[6] = player_actor->x - 0x1400;
@@ -138,7 +138,7 @@ void prison_run_crusher(void)
                 controller_clone_alloc(0x15, debris_run_piece_fbc);
                 g_player_controller->action = 0x502;
                 g_player_controller->health = 0;
-                field_800EEC1C = 1;
+                gameplay_hold = 1;
                 player_actor->flags |= 0x100;
                 g_player_controller->request = 0;
                 player_actor->velocity_x = 0;
@@ -152,7 +152,7 @@ void prison_run_crusher(void)
             }
         }
         if (r == 0x10 && DIST(REC.x, player_actor->x >> 8) < 1000) {
-            field_800C2458[k] = 1;
+            scene_block_active[k] = 1;
             gameplay_sfx_wrapper(0x114, 0, sfx_pan_at_world_x(REC.x));
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
@@ -175,7 +175,7 @@ void prison_run_crusher(void)
             TRIG.y -= 0xD1;
         if (r == 0x21) {
             TRIG.y += 0x12A;
-            field_800C2458[k] = 0;
+            scene_block_active[k] = 0;
         }
         if (r == 0xF && OVERLAPS(player_actor) &&
             actor_top_fixed(player_actor) - (player_actor->body_height << 9) < -0x6400) {

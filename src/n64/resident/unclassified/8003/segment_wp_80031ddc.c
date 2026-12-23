@@ -1,9 +1,9 @@
 #include "actors.h"
 extern Controller *player_find_nearest_opponent(void);
-extern byte field_802C0C80;
-extern int field_8009A8DC;
-extern Actor *field_802C19C8;
-extern Actor *field_802C1900;
+extern byte bridge_boss_active;
+extern int prison_bridge_boss_active;
+extern Actor *bridge_boss_actor;
+extern Actor *encounter_actor;
 int controller_opponent_side(Controller *c)
 {
     Controller *o;
@@ -13,12 +13,12 @@ int controller_opponent_side(Controller *c)
     }
     o = player_find_nearest_opponent();
     if (!o) {
-        if (field_802C0C80) {
-            if (field_802C19C8->x > g_player_controller->actor->x) return 0x8000;
+        if (bridge_boss_active) {
+            if (bridge_boss_actor->x > g_player_controller->actor->x) return 0x8000;
             return 0x4000;
         }
-        if (field_8009A8DC) {
-            if (field_802C1900->x > g_player_controller->actor->x) return 0x8000;
+        if (prison_bridge_boss_active) {
+            if (encounter_actor->x > g_player_controller->actor->x) return 0x8000;
             return 0x4000;
         }
         return 0x5555;

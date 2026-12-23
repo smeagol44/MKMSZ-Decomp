@@ -5,12 +5,12 @@
 
 extern int D_802ECD7C;
 extern short g_stage_selector;
-extern byte field_800C2458[], field_801AE580[];
+extern byte scene_block_active[], scene_floor_active[];
 extern Trigger *scene_trigger;
 
 void temple_end_boss_defeat(void)
 {
-    field_800C2458[5] = 0;
+    scene_block_active[5] = 0;
 }
 
 void temple_open_shaft(void)
@@ -24,11 +24,11 @@ void temple_open_shaft(void)
         if (g_player_controller->actor->y <= 0x7000 && g_stage_selector < 2)
             continue;
 
-        field_80111FF0[0].active = 1;
-        D_80111530[0].active = 1;
-        D_80111530[0].w = 2;
-        field_800C2458[6] = field_800C2458[7] = field_800C2458[14] = field_800C2458[15] = 1;
-        field_801AE580[6] = 0;
+        moving_records[0].active = 1;
+        moving_record_starts[0].active = 1;
+        moving_record_starts[0].w = 2;
+        scene_block_active[6] = scene_block_active[7] = scene_block_active[14] = scene_block_active[15] = 1;
+        scene_floor_active[6] = 0;
         D_802ECD7C = target;
 
         scene_objects[299].flags = 0;

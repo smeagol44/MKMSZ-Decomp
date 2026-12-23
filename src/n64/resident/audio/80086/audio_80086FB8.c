@@ -12,8 +12,8 @@ void wess_change_level(SequenceTrack *track)
     track->level = value;
     remaining = track->voiceCount;
     if (remaining) {
-        count = field_800BCA80;
-        voice = field_800BCA7C;
+        count = wess_voice_count;
+        voice = wess_voices;
         while (count--) {
             if (voice->active && voice->trackIndex == track->index) {
                 if (track->kind == WESS_SFX) {
@@ -23,7 +23,7 @@ void wess_change_level(SequenceTrack *track)
                     volume = (unsigned)voice->velocity * voice->subpatch->level *
                              track->level * field_800A81F0 >> 13;
                 }
-                synth_ramp_voice_level(field_800A8210, &field_800BA460[voice->index], (short)volume, 1000);
+                alSynSetVol(alGlobals, &wess_synth_voices[voice->index], (short)volume, 1000);
                 if (!--remaining) break;
             }
             voice++;

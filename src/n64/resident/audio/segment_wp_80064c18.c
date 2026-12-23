@@ -10,12 +10,12 @@ void sfx_play_panned(int slot, int tag, int pan)
     int unused[8];
     SoundTrigger *params = &D_802C1188.trigger;
     params->flags = SFX_LEVEL_PAN_BEND;
-    params->level = field_800A1730[slot].primary.bytes.level + random_spread(field_800A1730[slot].levelRange);
+    params->level = sound_descriptors[slot].primary.bytes.level + random_spread(sound_descriptors[slot].levelRange);
     params->pan = pan;
-    params->pitchBend = field_800A1730[slot].baseBend + random_spread(field_800A1730[slot].bendRange);
+    params->pitchBend = sound_descriptors[slot].baseBend + random_spread(sound_descriptors[slot].bendRange);
     critical_enter_stub();
     critical_leave_stub();
-    wess_play_tagged_event_with_params(field_800A1730[slot].sequence, tag, (int)params);
+    wess_play_tagged_event_with_params(sound_descriptors[slot].sequence, tag, (int)params);
     critical_enter_stub();
     critical_leave_stub();
 }

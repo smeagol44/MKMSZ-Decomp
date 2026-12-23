@@ -12,7 +12,7 @@ int wess_measure_bank(void *rom)
         return field_800A7F88;
     }
     sequence_state = &field_800BA528;
-    sequence_state->voiceCount = field_800A800C;
+    sequence_state->voiceCount = wess_voice_limit;
     sequence_state->elapsed = &wess_elapsed;
     sequence_state->table = &field_800BA4E0;
     sequence_state->bank = &field_800BA508;
@@ -33,15 +33,15 @@ int wess_measure_bank(void *rom)
     sequence_state->bank->payload = (unsigned char *)8;
     size = sequence_state->table->size + 8;
     sequence_state->slots = (SequenceSlot *)size;
-    size += field_800A8014 * sizeof(SequenceSlot);
+    size += wess_slot_count * sizeof(SequenceSlot);
     sequence_state->tracks = (SequenceTrack *)size;
     size += field_800A8018 * sizeof(SequenceTrack);
     sequence_state->voices = (SequenceVoice *)size;
     size += sequence_state->voiceCount * sizeof(SequenceVoice);
     sequence_state->markers = (AudioMarker *)size;
-    size += field_800A8024 * sizeof(AudioMarker);
+    size += wess_marker_count * sizeof(AudioMarker);
     sequence_state->indexCount = field_800A8028;
-    for (i = 0; i < (unsigned)field_800A8014; i++) {
+    for (i = 0; i < (unsigned)wess_slot_count; i++) {
         size += field_800A801C;
         ALIGN_WORD(size);
         size += field_800A8020;

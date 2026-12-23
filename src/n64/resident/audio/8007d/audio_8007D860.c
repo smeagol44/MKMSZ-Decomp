@@ -17,9 +17,9 @@ void audio_recycle_dma(void)
         next = block->next;
         if (block->lastFrame + field_800A8008 < D_800A7F60) {
             if (block == field_800BA440.active) field_800BA440.active = block->next;
-            audio_unlink_node(block);
+            alUnlink(block);
             if (field_800BA440.free) {
-                audio_insert_after(block, field_800BA440.free);
+                alLink(block, field_800BA440.free);
             } else {
                 field_800BA440.free = block;
                 block->next = 0;

@@ -86,7 +86,7 @@ files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
 files['special'] = SRC / 'multi_scope/special.c'
 files['stubs'] = SRC / 'multi_scope/stubs.c'
 SCENE = """
-copy_bytes_forward file_read_chunk add_package_phrase init_package_dictionary
+libc_memcpy file_read_chunk add_package_phrase init_package_dictionary
 emit_package_phrase decode_package_codes draw_brighten_quad_rgb scene_index_face_vertices
 transform_install_rotation transform_install_translation scene_project_vertices
 """.split()
@@ -154,7 +154,7 @@ def project(name):
     body = re.sub(r'__asm__\(""[^;]+;', '', body)
     # Scratch words that temporarily contain streams must survive x64.
     body = re.sub(r'\(u32\)((?:CUR|g_current_controller)->stream)', r'(uintptr_t)\1', body)
-    body = body.replace('(int)field_8009F', 'field_8009F').replace('(int)D_8009F', 'D_8009F')
+    body = body.replace('(int)field_8009F', 'field_8009F').replace('(int)D_8009F', 'D_8009F').replace('(int)input_map_', 'input_map_')
     if name == 'award_scaled_experience':
         body = changed(body, 'TARGET_AT(int, controller_clone_alloc(0x100, show_new_power), 0x680) = new_tier;',
                        'pose.tier = new_tier;')
@@ -255,7 +255,7 @@ def project(name):
     if name == 'combo_finish':
         body = changed(body, '    Controller *child;\n', '')
         body = changed(body, '            controller_remove_masked(0x4E, 0xFFFF);', '')
-        body = changed(body, before(name, '            if (field_8011200C', '\n        }\n        g_current_controller->combo_hits'),
+        body = changed(body, before(name, '            if (player_experience', '\n        }\n        g_current_controller->combo_hits'),
                        '            pose.chain = c->combo_hits;')
     if name == 'player_uppercut':
         body = changed(body, '    Controller *controller;\n', '')
@@ -301,7 +301,7 @@ for i, name in enumerate(SCENE):
     if name == 'scene_project_vertices':
         b = changed(b, 'u32 scene_project_vertices', 'Projected *scene_project_vertices')
         b = changed(b, '(Projected *)arena_bump_alloc(count * sizeof(Projected))', 'projected')
-        b = changed(b, '(Translation *)((u32)field_801114F8 + sizeof(field_801114F8))', '&translation')
+        b = changed(b, '(Translation *)((u32)installed_rotation + sizeof(installed_rotation))', '&translation')
         b = changed(b, 'return (u32)out;', 'return out;')
     scene.append(b.replace('{', '{\n    ++scene_calls[' + str(i) + '];', 1))
 write('temple.inc', '\n'.join(scene))

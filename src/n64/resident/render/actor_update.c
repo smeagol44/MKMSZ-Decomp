@@ -9,16 +9,16 @@
 
 typedef struct { short index, active, size, field6; } PaletteView;
 extern PaletteView actor_palette_table[];
-extern int field_8009A918, field_8009FBF0, field_80111E48, field_802E8234, field_8009F6C4;
-extern int field_800B7598[3], field_802C191C[3];
+extern int field_8009A918, backdrop_hidden, view_position_y, draw_node_count, draw_node_peak;
+extern int view_relative_position[3], field_802C191C[3];
 extern short field_800B75C8[3];
 extern FloorSearchRow *scene_floors;
 extern short field_802909C8, scheduler_mode, g_stage_selector;
-extern int field_802C0F6C, field_802C0F70, field_802C0F74;
+extern int view_translation_x, view_translation_y, view_translation_z;
 extern int stage_id;
-extern Transform field_802C0C88, field_802C0F58, field_802C17C8, field_802C1908, view_matrix;
-extern int field_8009F6F4[];
-extern byte field_8009F704[];
+extern Transform field_802C0C88, field_802C0F58, field_802C17C8, draw_transform, view_matrix;
+extern int blend_modes[];
+extern byte blend_alphas[];
 extern int embedded_image_decode_dispatch(byte *p);
 extern void scene_draw_model_in_range(Actor *);
 extern void queue_image_upload(int kind, byte *source, int slot, int count, int arg);
@@ -96,14 +96,14 @@ void actor_update_and_draw_list(void *unused, Actor **link)
             transform_words[2] = a->heading_z;
             a->heading_x = a->heading_z = 0;
             a->yaw = -a->yaw;
-            transform_rotation_yxz(&a->heading_x, &field_802C1908);
+            transform_rotation_yxz(&a->heading_x, &draw_transform);
             a->yaw = -a->yaw;
             a->heading_x = transform_words[0];
             a->yaw = transform_words[1];
             a->heading_z = transform_words[2];
             transform_words[0] = transform_words[1] = transform_words[2] = 0;
-            transform_install_rotation(&field_802C1908);
-            transform_install_translation(&field_802C1908);
+            transform_install_rotation(&draw_transform);
+            transform_install_translation(&draw_transform);
 
             /* Integrate from the current position, but use the saved
              * position for the following view transform. */
@@ -156,10 +156,10 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                 }
             }
 
-            field_800B7598[0] = (a->previous_x >> 8) + (u32)field_802C0F6C;
-            field_800B7598[1] = (a->previous_y >> 8) + (u32)field_802C0F70;
-            field_800B7598[2] = (a->previous_z >> 8) + (u32)field_802C0F74;
-            transform_rotate_words((byte *)&view_matrix, field_800B7598, transform_words);
+            view_relative_position[0] = (a->previous_x >> 8) + (u32)view_translation_x;
+            view_relative_position[1] = (a->previous_y >> 8) + (u32)view_translation_y;
+            view_relative_position[2] = (a->previous_z >> 8) + (u32)view_translation_z;
+            transform_rotate_words((byte *)&view_matrix, view_relative_position, transform_words);
             /* Keep the initial packed coordinates live across the calls
              * even though projection later overwrites them. */
             __asm__("" : : "r"(screen));
@@ -168,9 +168,9 @@ void actor_update_and_draw_list(void *unused, Actor **link)
             field_800B75C8[0] = field_800B75C8[2] = 0;
             field_800B75C8[1] = -a->yaw;
             transform_rotation_xyz(field_800B75C8, &field_802C17C8);
-            transform_multiply_rotation(view_matrix.m, field_802C17C8.m, &field_802C1908);
-            transform_install_rotation(&field_802C1908);
-            transform_install_translation(&field_802C1908);
+            transform_multiply_rotation(view_matrix.m, field_802C17C8.m, &draw_transform);
+            transform_install_rotation(&draw_transform);
+            transform_install_translation(&draw_transform);
             local_vector[0] = local_vector[1] = local_vector[2] = 0;
             view_project_packed_point(local_vector, &projected_yx, &scratch, &work.clipped);
             screen = (projected_yx << 16) | (projected_yx >> 16);
@@ -184,7 +184,7 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                     scene_draw_model_in_range(a);
                 }
             } else if (a->render & 0x200) {
-                if (!field_8009FBF0) scene_draw_layer_sprites(a);
+                if (!backdrop_hidden) scene_draw_layer_sprites(a);
             } else if (((u16)(screen + 0xF9) < 0x2F9U || (a->flags & 0x1000)) &&
                     (flags & 2) && !work.clipped && a->width && a->height) {
                 /* Retain this pointer and the original low flags across
@@ -253,7 +253,7 @@ void actor_update_and_draw_list(void *unused, Actor **link)
 
                 if (angle) {
                     transform_premultiply_z(angle >> 16, &field_802C17C8);
-                    transform_multiply_rotation(field_802C1908.m, field_802C17C8.m, &field_802C0C88);
+                    transform_multiply_rotation(draw_transform.m, field_802C17C8.m, &field_802C0C88);
                     transform_install_rotation(&field_802C0C88);
                 }
                 if (a->render & 0x1000) actor_apply_stage_lighting(a);
@@ -271,8 +271,8 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                 sprite.combine = 0;
                 if (flags & 0x2000) {
                     mode = (TEXTURE.flags & 0x60) >> 5;
-                    sprite.mode = field_8009F6F4[mode];
-                    sprite.alpha = field_8009F704[mode];
+                    sprite.mode = blend_modes[mode];
+                    sprite.alpha = blend_alphas[mode];
                     if (WORD(0x8C) & 0x60000000) sprite.alpha = a->red_scale;
                 } else {
                     sprite.alpha = 255;
@@ -289,13 +289,13 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                     if (!g_player_controller->rope_attached) {
                         if (stage_id == 9 && g_stage_selector < 8) {
                             index = find_floor_by_span(2, a->x >> 8, a->y >> 8);
-                            if (index != -1 && (int)(field_80111E48 + 0x7148U)
+                            if (index != -1 && (int)(view_position_y + 0x7148U)
                                     <= (int)((u32)scene_floors[index].y << 8))
                                 actor_draw_inverted_quad(a, 3);
                         } else actor_draw_flat_black_quad(a, 6);
                     }
                 } else if (stage_id == 9 && g_stage_selector < 8) {
-                    if (a->y >= (int)(field_80111E48 + 0x9200U)) actor_draw_inverted_quad(a, 3);
+                    if (a->y >= (int)(view_position_y + 0x9200U)) actor_draw_inverted_quad(a, 3);
                 } else actor_draw_flat_black_quad(a, 6);
             }
             /* Retain the projected pair through rendering. */
@@ -310,5 +310,5 @@ void actor_update_and_draw_list(void *unused, Actor **link)
     cmd = D_802C18F0++;
     cmd->w0 = 0xB8000000;
     cmd->w1 = 0;
-    if (field_802E8234 > field_8009F6C4) field_8009F6C4 = field_802E8234;
+    if (draw_node_count > draw_node_peak) draw_node_peak = draw_node_count;
 }

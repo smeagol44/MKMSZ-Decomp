@@ -9,14 +9,14 @@ extern byte field_800AD4A4[], field_800AD4B0[], field_800AD4B4[], field_800AD4B8
 extern byte field_800AD4C4[], field_800AD4D0[], field_800AD4E4[], field_800AD4F4[];
 extern byte field_800AD500[], field_800AD514[], field_800AD528[], field_800AD53C[];
 extern byte field_800AD548[], field_800AD560[], field_800AD570[], field_800AD580[];
-/* Scalar alias for the initial reset of field_800BF2EE[0]. */
-extern volatile u16 field_800BF2EE[], pad_800BF2EE;
-#define PAD field_800BF2EE[0]
-extern u16 field_800A5FA0;
-extern short field_800A5FAA, field_800C11B2, field_800C11F8, field_801AE45C;
-extern short field_802C1A04, field_802ECE18, g_stage_selector, scheduler_mode;
-extern int field_8009A9D0, field_8009FBF0, field_800EEC1C;
-extern int field_8011200C, field_802E72C8, stage_id;
+/* Scalar alias for the initial reset of player_buttons[0]. */
+extern volatile u16 player_buttons[], pad_800BF2EE;
+#define PAD player_buttons[0]
+extern u16 active_items;
+extern short start_lives, scripted_uppercut_state, stage_reload_pending, continues_left;
+extern short gameplay_started, game_mode, g_stage_selector, scheduler_mode;
+extern int frame_loop_enabled, backdrop_hidden, gameplay_hold;
+extern int player_experience, stage_setup_count, stage_id;
 extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
 extern void controller_remove_masked(u16, u16);
@@ -48,24 +48,24 @@ void continue_panel_run(void)
     __asm__("" : "=r"(previous));
     controller_remove_masked(0x12, 0xFFFF);
     controller_remove_masked(0x400, 0xFFFF);
-    mode = (u16)field_802ECE18;
+    mode = (u16)game_mode;
     countdown = 9;
     scheduler_mode = 0;
-    field_800C11F8 = 0;
+    stage_reload_pending = 0;
     selected = 1;
     pad_cancel_pulses();
-    field_802ECE18 = 0x1A;
-    field_800A5FA0 = 0;
+    game_mode = 0x1A;
+    active_items = 0;
     frame = 0;
 
     if (!lives) {
-        field_802ECE18 = 0x17;
+        game_mode = 0x17;
         actor_reset_world_state();
         stage_id = -1;
         draw_set_brightness(0x80);
         pad_800BF2EE = 0;
         controller_remove_masked(0, 0);
-        if (field_801AE45C > 0) {
+        if (continues_left > 0) {
             timer = 299;
             for (;;) {
                 if ((PAD & 2) && timer < 270)
@@ -88,7 +88,7 @@ void continue_panel_run(void)
                 LINE(0x90, 0x72, field_800AD4B0);
                 LINE(0x90, 0x84, field_800AD4B4);
                 LINE(0x78, 0xC0, field_800AD4B8);
-                text_draw_repeated_digit(field_801AE45C, 1);
+                text_draw_repeated_digit(continues_left, 1);
                 if (selected)
                     presentation_setup(0x7E - offsets.x[frame >> 1], 0x70, 2);
                 else
@@ -116,7 +116,7 @@ void continue_panel_run(void)
             }
         } else {
             if (stage == 4 && g_stage_selector == 0 && difficulty < 2) {
-                field_8009A9D0 = 1;
+                frame_loop_enabled = 1;
                 timer = 299;
                 do {
                     if (mode == 0x19 || ((PAD & 2) && timer < 60))
@@ -129,7 +129,7 @@ void continue_panel_run(void)
                     controller_wait(2);
                 } while (timer-- > 0);
             }
-            if (stage == 9 && g_stage_selector == 8 && field_8011200C < 0x13EC) {
+            if (stage == 9 && g_stage_selector == 8 && player_experience < 0x13EC) {
                 timer = 299;
                 do {
                     if (mode == 0x19 || ((PAD & 2) && timer < 60))
@@ -157,12 +157,12 @@ void continue_panel_run(void)
             controller_wait(4);
             stage_id = stage;
             controller_remove_masked(0, 0);
-            field_802E72C8 = 0;
-            field_800C11B2 = 0;
+            stage_setup_count = 0;
+            scripted_uppercut_state = 0;
             model_grid_gate = 0;
-            field_800EEC1C = 0;
-            field_802C1A04 = 0;
-            field_8009FBF0 = 0;
+            gameplay_hold = 0;
+            gameplay_started = 0;
+            backdrop_hidden = 0;
             g_stage_selector = 0;
             stage_awards = 0;
             controller_clone_alloc(0x15, return_to_title_menu);
@@ -172,8 +172,8 @@ void continue_panel_run(void)
         while (controller_find_masked(0x101, 0xFFFF))
             controller_wait(2);
         stage_id = stage;
-        field_801AE45C--;
-        lives = field_800A5FAA;
+        continues_left--;
+        lives = start_lives;
     }
     lives--;
     controller_wait(30);

@@ -2,9 +2,9 @@
 #include "stage_sound.h"
 
 struct Img;
-extern int field_8009A8DC, field_802C1010;
-extern Controller *field_800C11DC;
-extern Actor *field_802C1900;
+extern int prison_bridge_boss_active, field_802C1010;
+extern Controller *prison_bridge_boss;
+extern Actor *encounter_actor;
 extern void queue_texture_frame(byte *);
 extern void index_texture_frames(struct Img **);
 extern signed char sfx_pan_at_fixed_x(int);
@@ -17,7 +17,7 @@ void prison_bridge_boss_animate_texture(void)
     short i;
 
     index_texture_frames(frames);
-    if (field_802C1900->kind == 0x20) {
+    if (encounter_actor->kind == 0x20) {
         for (;;) {
             if (field_802C1010) {
                 for (i = 0; i < 3; i++) {
@@ -30,15 +30,15 @@ void prison_bridge_boss_animate_texture(void)
             }
         }
     }
-    while (field_802C1900->z) controller_wait(2);
+    while (encounter_actor->z) controller_wait(2);
     sound.trigger.flags = 0;
-    sfx_play_tagged(0x12F, 0x31, sfx_pan_at_fixed_x(field_802C1900->x), &sound.trigger);
-    while (field_8009A8DC && *(short *)&field_800C11DC->health) {
+    sfx_play_tagged(0x12F, 0x31, sfx_pan_at_fixed_x(encounter_actor->x), &sound.trigger);
+    while (prison_bridge_boss_active && *(short *)&prison_bridge_boss->health) {
         for (i = 0; i < 3; i++) {
             queue_texture_frame((byte *)frames[i]);
             controller_wait(2);
         }
-        sound.trigger.pan = sfx_pan_at_fixed_x(field_802C1900->x);
+        sound.trigger.pan = sfx_pan_at_fixed_x(encounter_actor->x);
         wess_queue_tag_update(0x31, &sound);
     }
     wess_stop_tag(0x31);

@@ -9,7 +9,7 @@ extern void grunt_drop_weapon(Actor *);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void func_8007CB84(Process *, ...);
 extern u32 saved_entry_count;
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void reaction_air_low_launch(void);
 extern void reaction_held_stagger(void);
 extern void camera_shake_one_tick(void);
@@ -41,7 +41,7 @@ void reaction_held_stagger_a(void)
     sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     hit_spawn_blood();
     camera_shake_one_tick();
-    func_80053028(0, (int) reaction_air_low_launch, 2, 0);
+    reaction_preamble(0, (int) reaction_air_low_launch, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
     RESUME_WITH_TARGET(reaction_held_stagger);
@@ -55,7 +55,7 @@ void reaction_held_stagger_b(void)
     sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     hit_spawn_blood();
     camera_shake_one_tick();
-    func_80053028(0, (int) reaction_air_low_launch, 2, 0);
+    reaction_preamble(0, (int) reaction_air_low_launch, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
     RESUME_WITH_TARGET(reaction_held_stagger);
@@ -73,7 +73,7 @@ void reaction_held_stagger_by_kind(void)
     sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     hit_spawn_blood();
     camera_shake_one_tick();
-    func_80053028(0, (int) reaction_air_low_launch, 2, 0);
+    reaction_preamble(0, (int) reaction_air_low_launch, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
     RESUME_WITH_TARGET(reaction_held_stagger);
@@ -87,7 +87,7 @@ void reaction_heavy_launch_plain(void)
     sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     hit_spawn_blood();
     camera_shake_one_tick();
-    func_80053028(0, (int) reaction_air_low_launch, 2, 0);
+    reaction_preamble(0, (int) reaction_air_low_launch, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
     RESUME_WITH_TARGET(reaction_heavy_launch);
@@ -105,7 +105,7 @@ void reaction_heavy_launch_by_kind(void)
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     hit_spawn_blood();
     camera_shake_one_tick();
-    func_80053028(0, (int) reaction_air_low_launch, 2, (int) reaction_push_corner_after_one_hit);
+    reaction_preamble(0, (int) reaction_air_low_launch, 2, (int) reaction_push_corner_after_one_hit);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
     RESUME_WITH_TARGET(reaction_heavy_launch);

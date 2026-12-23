@@ -6,8 +6,8 @@
 #include "matrix_ops.h"
 
 extern void draw_prepend_node(int);
-extern short field_8009FBE8;
-extern int field_80111E1C, field_80111E20, field_80111E48;
+extern short view_limits_locked;
+extern int trigger_window_min_y, trigger_window_max_y, view_position_y;
 extern int field_802F2E88, water_max_heights[3];
 extern int point_outside_view(int, int, int);
 extern int water_distance_volume(Actor *, int *);
@@ -40,8 +40,8 @@ enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
             player_actor->x += (u32)dx << 8; \
     } \
     if (ON_FLOOR(row)) { \
-        *(volatile int *)&field_80111E20 = ((u32)(row).y << 8) - 0x8000; \
-        field_80111E1C = ((u32)(row).y << 8) - 0x8000; \
+        *(volatile int *)&trigger_window_max_y = ((u32)(row).y << 8) - 0x8000; \
+        trigger_window_min_y = ((u32)(row).y << 8) - 0x8000; \
     } \
     surface = TOP; \
     (row).y = surface - 32; \
@@ -243,8 +243,8 @@ void water_update_level_and_platforms(void)
 
         if (*flags & LEVEL_DRAW) {
             int pos;
-            if (field_8009FBE8)
-                pos = field_80111E48;
+            if (view_limits_locked)
+                pos = view_position_y;
             else
                 pos = player_actor->y;
             distance = (pos >> 8) - (u32)water->y;
@@ -259,7 +259,7 @@ void water_update_level_and_platforms(void)
             view_project_packed_point(point, &screen.word, &unused, &clipped);
             if (!clipped) {
                 int w, h;
-                depth = field_800BF304;
+                depth = view_focal_length;
                 node = (DrawNode *)draw_peek_node();
                 x = screen.half[1];
                 if (x < 0)

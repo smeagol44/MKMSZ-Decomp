@@ -108,16 +108,16 @@ typedef char check_synth[(sizeof(Synth) == 0x4C && sizeof(SynthVoice) == 0x1C &&
                           sizeof(VoiceUnit) == 0xDC && sizeof(SynthUpdate) == 0x1C &&
                           sizeof(SynthAux) == 0x4C) ? 1 : -1];
 
-extern void *field_800A8210;
-extern SynthUpdate *synth_take_update(void);
-extern int synth_select_unit(Synth *, VoiceUnit **, short);
-extern void synth_collect_pending(Synth *);
-extern void synth_defer_unit(Synth *, VoiceUnit *);
-extern int synth_samples_for_usec(Synth *, int);
-extern int synth_aligned_samples_for_usec(Synth *, int);
-extern unsigned synth_next_player(Synth *, AudioPlayer **);
-extern DelayBuffer *synth_attach_effect(Synth *, short, SynthConfig *, void *);
-extern int synth_add_main_input(void *, int, void *);
-extern int audio_arena_allocate(int, int, void *, int, int);
+extern void *alGlobals;
+extern SynthUpdate *__allocParam(void);
+extern int _allocatePVoice(Synth *, VoiceUnit **, short);
+extern void _collectPVoices(Synth *);
+extern void _freePVoice(Synth *, VoiceUnit *);
+extern int _timeToSamplesNoRound(Synth *, int);
+extern int _timeToSamples(Synth *, int);
+extern unsigned __nextSampleTime(Synth *, AudioPlayer **);
+extern DelayBuffer *alSynAllocFX(Synth *, short, SynthConfig *, void *);
+extern int alMainBusParam(void *, int, void *);
+extern int alHeapDBAlloc(int, int, void *, int, int);
 
 #endif

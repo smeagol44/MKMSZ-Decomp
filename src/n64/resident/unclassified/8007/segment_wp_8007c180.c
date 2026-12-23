@@ -16,7 +16,7 @@ void note_draw_list(NameRec *recs, int *used, int value, short *widths, short *x
     NameRec *rec;
 
     for (i = 0; i < 16; i++) {
-        string_format(buf, field_800AF2F4, i + 1);
+        libc_sprintf(buf, field_800AF2F4, i + 1);
         y = i * 10 + 35;
         glyph_draw_aligned_text(buf, 25, y, 1, field_800B2724, 10, 0);
         if (used[i] == 0) {
@@ -25,11 +25,11 @@ void note_draw_list(NameRec *recs, int *used, int value, short *widths, short *x
             ys[i] = y;
             note_decode_name(rec, buf);
             widths[i] = glyph_draw_aligned_text(buf, xs[i], ys[i], 1, field_800B2724, 10, 0);
-            string_format(buf, field_800AEB30, *(u32 *)rec >> 8);
+            libc_sprintf(buf, field_800AEB30, *(u32 *)rec >> 8);
             glyph_draw_aligned_text(buf, 270, ys[i], 1, field_800B2724, 10, 1);
         }
     }
     glyph_draw_aligned_text(field_800AF2F8, 175, 200, 1, field_800B2724, 10, 0);
-    string_format(buf, field_800AEB30, value >> 8);
+    libc_sprintf(buf, field_800AEB30, value >> 8);
     glyph_draw_aligned_text(buf, 250, 200, 1, field_800B2724, 10, 0);
 }

@@ -3,14 +3,14 @@
 /* Three sibling processes built from the shared package at 80291C10.
  * Offsets inside the package are observed selector records. The negated
  * offset only reproduces GCC's operand order; the value is base + offset. */
-extern int field_802C0FF0, field_800C11A0;
+extern int front_layer, debris_floor_y;
 extern int random_uniform(int);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern byte field_800B1AA8[];
-extern byte *field_80291C10;
+extern byte *player_package;
 extern void debris_tick_airborne(void);
 
 void debris_run_piece_f90(void)
@@ -25,13 +25,13 @@ void debris_run_piece_f90(void)
         palette_release(palette);
         controller_exit_current();
     }
-    base = field_80291C10;
+    base = player_package;
     if (actor_from_selector((u32 *)(base + 0xF90), 0, base, 1)) {
         g_current_controller->actor->texture_copy = texture;
         g_current_controller->actor->x = g_current_controller->args[6];
         g_current_controller->actor->y = g_current_controller->args[7];
-        g_current_controller->actor->layer = field_802C0FF0 - 1;
-        g_current_controller->floor_y = field_800C11A0 + 0xE000;
+        g_current_controller->actor->layer = front_layer - 1;
+        g_current_controller->floor_y = debris_floor_y + 0xE000;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->render = 0x1040;
         speed = random_uniform(0x40000) + 0x10000;
@@ -42,7 +42,7 @@ void debris_run_piece_f90(void)
         }
         g_current_controller->actor->flags = 2;
         g_current_controller->actor->body_height = 0x6C;
-        g_current_controller->stream = field_80291C10 - -*(int *)(base + 0xF90);
+        g_current_controller->stream = player_package - -*(int *)(base + 0xF90);
         actor_list_insert(g_current_controller->actor, &active_actors);
         for (i = random_uniform(10); i < 11; i++)
             animation_advance((byte *)g_current_controller->actor);
@@ -50,7 +50,7 @@ void debris_run_piece_f90(void)
         dy = -0x40000 - random_uniform(0x80000);
         g_current_controller->actor->velocity_x = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
-        g_current_controller->floor_y = field_800C11A0 + 0x14400;
+        g_current_controller->floor_y = debris_floor_y + 0x14400;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
         actor_list_remove(g_current_controller->actor, &active_actors);
     }
@@ -146,20 +146,20 @@ void debris_run_piece_fbc(void)
         palette_release(palette);
         controller_exit_current();
     }
-    base = field_80291C10;
+    base = player_package;
     if (actor_from_selector((u32 *)(base + 0xFBC), 0, base, 1)) {
         g_current_controller->actor->texture_copy = texture;
         g_current_controller->actor->x = g_current_controller->args[6];
         g_current_controller->actor->y = g_current_controller->args[7];
-        g_current_controller->actor->layer = field_802C0FF0 - 1;
-        g_current_controller->floor_y = field_800C11A0 + 0xE000;
+        g_current_controller->actor->layer = front_layer - 1;
+        g_current_controller->floor_y = debris_floor_y + 0xE000;
         g_current_controller->actor->render = 0x1040;
         if (random_permille(500) == 0x8000) g_current_controller->actor->render += 0x10;
         if (random_permille(500) == 0x8000) g_current_controller->actor->render += 0x20;
         g_current_controller->actor->flags = 2;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->body_height = 0x6C;
-        g_current_controller->stream = field_80291C10 - -*(int *)(base + 0xFBC);
+        g_current_controller->stream = player_package - -*(int *)(base + 0xFBC);
         actor_list_insert(g_current_controller->actor, &active_actors);
         animation_advance((byte *)g_current_controller->actor);
         g_current_controller->args[4] = (u32)debris_tick_airborne;
@@ -168,7 +168,7 @@ void debris_run_piece_fbc(void)
         if (random_permille(500) == 0x8000) dx = -dx;
         g_current_controller->actor->velocity_x = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
-        g_current_controller->floor_y = field_800C11A0 + 0x14400;
+        g_current_controller->floor_y = debris_floor_y + 0x14400;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
         actor_list_remove(g_current_controller->actor, &active_actors);
     }
@@ -189,13 +189,13 @@ void debris_run_piece_f98(void)
         palette_release(palette);
         controller_exit_current();
     }
-    base = field_80291C10;
+    base = player_package;
     if (actor_from_selector((u32 *)(base + 0xF98), 0, base, 1)) {
         g_current_controller->actor->texture_copy = texture;
         g_current_controller->actor->x = g_current_controller->args[6];
         g_current_controller->actor->y = g_current_controller->args[7];
-        g_current_controller->actor->layer = field_802C0FF0 - 1;
-        g_current_controller->floor_y = field_800C11A0 + 0xE000;
+        g_current_controller->actor->layer = front_layer - 1;
+        g_current_controller->floor_y = debris_floor_y + 0xE000;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->render = 0x1040;
         speed = random_uniform(0x40000) + 0x10000;
@@ -207,7 +207,7 @@ void debris_run_piece_f98(void)
         if (random_permille(500) == 0x8000) g_current_controller->actor->render += 0x20;
         g_current_controller->actor->flags = 2;
         g_current_controller->actor->body_height = 0x6C;
-        g_current_controller->stream = field_80291C10 - -*(int *)(base + 0xF98);
+        g_current_controller->stream = player_package - -*(int *)(base + 0xF98);
         actor_list_insert(g_current_controller->actor, &active_actors);
         for (i = random_uniform(10); i < 11; i++)
             animation_advance((byte *)g_current_controller->actor);
@@ -215,7 +215,7 @@ void debris_run_piece_f98(void)
         dy = -0x30000 - random_uniform(0x80000);
         g_current_controller->actor->velocity_x = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
-        g_current_controller->floor_y = field_800C11A0 + 0x14400;
+        g_current_controller->floor_y = debris_floor_y + 0x14400;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
         actor_list_remove(g_current_controller->actor, &active_actors);
     }

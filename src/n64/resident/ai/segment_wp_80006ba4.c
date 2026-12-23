@@ -23,7 +23,7 @@ void monk_5_strike_sequence(void)
     controller_wait(4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);
-    if ((u16)strike_query(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
+    if ((u16)strike_query(*(int *)strike_lists_by_kind[a->kind], 0) == 0x8000) {
         controller_wait(4);
         animation_play_phase(4);
         controller_wait(0x10);
@@ -32,7 +32,7 @@ void monk_5_strike_sequence(void)
         controller_wait(4);
     if (!done) {
         animation_advance((byte *)g_current_controller->actor);
-        if ((u16)strike_query(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
+        if ((u16)strike_query(*(int *)strike_lists_by_kind[a->kind], 0) == 0x8000) {
             animation_play_phase(4);
             controller_wait(0x10);
             done = 1;
@@ -40,7 +40,7 @@ void monk_5_strike_sequence(void)
             controller_wait(4);
         if (!done) {
             animation_advance((byte *)g_current_controller->actor);
-            if ((u16)strike_query(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
+            if ((u16)strike_query(*(int *)strike_lists_by_kind[a->kind], 0) == 0x8000) {
                 done = 1;
                 controller_wait(0x10);
             } else

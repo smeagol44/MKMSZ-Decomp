@@ -8,7 +8,7 @@ extern Controller *controller_find_masked(u16, u16);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
 
-void water_update_type_two_contact(void)
+void water_update_enemy_in_water(void)
 {
     Actor *actor;
     Controller *controller;

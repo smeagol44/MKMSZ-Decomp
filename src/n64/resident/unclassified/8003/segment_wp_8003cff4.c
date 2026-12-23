@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "action_view.h"
-extern short field_802E83E0;
-extern u16 field_802ECD88;
+extern short separation_pause;
+extern u16 strike_was_blocked;
 extern u16 strike_query(int a, u16 b);
 extern void animation_seek_before_terminator(void);
 extern void actor_apply_local_displacement(byte *, int, int);
@@ -19,13 +19,13 @@ void enemy_grab_and_throw(void)
     sfx_play_kind_sound(0xB, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1U, 0);
     animation_play_phase(4U);
-    if ((strike_query(field_800AF340[g_current_controller->actor->kind]->strike17, 0U) & 0xFFFF) == 0x8000) {
+    if ((strike_query(strike_lists_by_kind[g_current_controller->actor->kind]->strike17, 0U) & 0xFFFF) == 0x8000) {
         actor_clear_motion(g_player_controller->actor);
-        if (field_802ECD88 == 0) {
+        if (strike_was_blocked == 0) {
             actor->flags |= 0x100;
             actor_clear_motion(actor);
             controller = g_current_controller;
-            field_802E83E0 = 0xBB8;
+            separation_pause = 0xBB8;
             player_actor->flags |= 0x80;
             g_current_controller = g_player_controller;
             g_player_controller->action = 0x503;
@@ -59,8 +59,8 @@ void enemy_grab_and_throw(void)
             animation_play_phase(4U);
             player_actor->flags &= ~0x80;
             actor->flags &= ~0x100;
-            field_802E83E0 = 0;
-            strike_query(field_800AF340[g_current_controller->actor->kind]->strike18, 0U);
+            separation_pause = 0;
+            strike_query(strike_lists_by_kind[g_current_controller->actor->kind]->strike18, 0U);
             animation_play_phase(4U);
             controller_wait(0x1E);
             animation_play_phase(4U);

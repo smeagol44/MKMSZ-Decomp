@@ -8,12 +8,12 @@ extern void sfx_play_random_sound(int, int, int, signed char);
 extern void texture_release(int);
 extern int actor_left_view(Actor *, int);
 extern int strike_test_contact_by_index(Actor *, int);
-extern u16 field_802ECD88;
+extern u16 strike_was_blocked;
 
-extern short field_80111F98;
-extern int field_80111DB8, field_802E7E08, field_802C0FA4;
+extern short ice_direction;
+extern int effect_spawn_x, effect_spawn_y, effect_spawn_z;
 extern int mirror_frame_ticks, field_800A1604;
-extern byte *field_80291C10;
+extern byte *player_package;
 extern byte field_802C1B88[];
 extern int strike_query(int, int);
 extern void animation_play_primary(u16, short);
@@ -28,7 +28,7 @@ extern void wess_stop_sequence(int);
 extern int wess_tag_status(int);
 
 /* Per-character word tables (indexed by actor kind). */
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 
 /* Controller words 0x680-0x68B as written here (actors.h types 0x684 as a pointer). */
 typedef struct {
@@ -56,7 +56,7 @@ extern void player_set_horizontal_velocity(byte *, int);
     if (hit == 0x4000)                                                      \
         hit = strike_test_contact_by_index(g_current_controller->actor, test) & 0xFFFF;    \
     if (hit == 0x8000) {                                                    \
-        if (field_802ECD88 == 1)                                            \
+        if (strike_was_blocked == 1)                                            \
             goto bounce;                                                    \
         goto fall;                                                          \
     }
@@ -65,7 +65,7 @@ extern void player_set_horizontal_velocity(byte *, int);
  * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
  * the owner's actor (Controller field684) in crop_width (clamped to 0xFD).  The
  * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
- * is 0x610) of field_800AF340[kind] is tested with strike_query until it
+ * is 0x610) of strike_lists_by_kind[kind] is tested with strike_query until it
  * leaves 0x4000; 0x8000 snaps next to the player and either calls
  * actor_shake_twelve_ticks or holds action 0x11A while the owner stays in action 0x1D.
  * Ends with field680 = 1 and resource release. */
@@ -105,14 +105,14 @@ void enemy_spear_process(void)
         if (d > 0x1F400 || owner->action == 0x610)
             sel = 0x17;
         if (hit == 0x4000)
-            hit = (u16)strike_query(field_800AF340[g_current_controller->actor->kind][sel], 0);
+            hit = (u16)strike_query(strike_lists_by_kind[g_current_controller->actor->kind][sel], 0);
         if (hit == 0x8000)
             goto landed;
     } while (!actor_left_view(g_current_controller->actor, 0x2BC));
     goto done;
 landed:
     actor_clear_motion(g_current_controller->actor);
-    if ((field_802ECD88 == 1) | (sel == 0x17)) {
+    if ((strike_was_blocked == 1) | (sel == 0x17)) {
         if (g_current_controller->actor->render & 0x10)
             g_current_controller->actor->x = g_player_controller->actor->x + 0x1400;
         else
@@ -160,7 +160,7 @@ done:
  * pointer), then runs five timed movement phases (7, 20, 20, 20 frames, then
  * until actor_left_view(actor, 0xA0) is non-zero) mirrored by args[1] == 0x10.
  * Every 8th frame plays cue 0x182; strike_test_contact_by_index is polled until it reports
- * something other than 0x4000, and 0x8000 ends the flight: field_802ECD88 == 1
+ * something other than 0x4000, and 0x8000 ends the flight: strike_was_blocked == 1
  * gives a 40-frame bounce, otherwise cue 0x185 and a 40-frame fall.  The 0x8000
  * test sits in every loop (GCC cross-jumps them; the constant 1 is reloaded per
  * loop in the ROM). */
@@ -291,11 +291,11 @@ done:
 }
 
 /* Observed: checks the 0x700 tag and action 0x1A, charges mana (0x60 or
- * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
+ * 0x20 depending on ice_direction), then for the mode in ice_direction (0-2,
  * others reset to 0) sets offsets, spawns effect_create_mirrored_pair and model_launch_short_ice_quads
  * clones at the computed position, sets up the attachment actor, and runs a
  * fixed animation/wait sequence before special_ice_finish.  The 0x688 store must
- * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
+ * follow the effect_spawn_z store for the ROM schedule; mode 1 picks the
  * launch_staged_projectile process by strike_query == 0x8000 with two calls (cross-jumped). */
 void special_ice_blast(void)
 {
@@ -312,7 +312,7 @@ void special_ice_blast(void)
         action_exit(g_current_controller->actor);
     if (g_current_controller->action == 0x1A)
         action_exit(g_current_controller->actor);
-    if (field_80111F98 == 2) {
+    if (ice_direction == 2) {
         if (g_current_controller->mana < 0x60)
             action_exit(g_current_controller->actor);
         g_current_controller->mana -= 0x60;
@@ -321,32 +321,32 @@ void special_ice_blast(void)
             action_exit(g_current_controller->actor);
         g_current_controller->mana -= 0x20;
     }
-    if (field_80111F98 == 2)
+    if (ice_direction == 2)
         action_begin_by_mode(1, 0x22, 0, self);
     else
         action_begin_by_mode(1, 0x1A, 0, self);
-    field_800BF308 = 1;
-    switch (field_80111F98) {
+    special_lock = 1;
+    switch (ice_direction) {
     case 1:
         animation_play_primary(3, 0x2C);
-        field_80111DB8 = 0x5DC0;
-        field_802E7E08 = 0x1388;
+        effect_spawn_x = 0x5DC0;
+        effect_spawn_y = 0x1388;
         break;
     case 2:
         animation_play_primary(3, 0x2D);
-        field_80111DB8 = 0x6590;
-        field_802E7E08 = 0x84D0;
+        effect_spawn_x = 0x6590;
+        effect_spawn_y = 0x84D0;
         break;
     case 0:
         animation_play_primary(3, 0x24);
-        field_80111DB8 = 0x7000;
-        field_802E7E08 = 0x55F0;
+        effect_spawn_x = 0x7000;
+        effect_spawn_y = 0x55F0;
         break;
     default:
-        field_80111F98 = 0;
+        ice_direction = 0;
         animation_play_primary(3, 0x24);
-        field_80111DB8 = 0x7000;
-        field_802E7E08 = 0x55F0;
+        effect_spawn_x = 0x7000;
+        effect_spawn_y = 0x55F0;
         break;
     }
     if (wess_tag_status(7) == 3)
@@ -355,29 +355,29 @@ void special_ice_blast(void)
     saved_arg = g_current_controller->args[6];
     saved_stream = g_current_controller->stream;
     g_current_controller->stream = (byte *)0xF88;
-    g_current_controller->args[6] = (u32)field_80291C10;
+    g_current_controller->args[6] = (u32)player_package;
     g_current_controller->args[7] = 6;
     field_800A1604 = 0;
     mirror_frame_ticks = 2;
     if (self->render & 0x10)
-        field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x - field_80111DB8;
+        effect_spawn_x = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x - effect_spawn_x;
     else
-        field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x + field_80111DB8;
-    y = g_current_controller->actor->y + field_802E7E08;
+        effect_spawn_x = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x + effect_spawn_x;
+    y = g_current_controller->actor->y + effect_spawn_y;
     ((ControllerWords680 *)g_current_controller)->field684 = y;
-    field_802E7E08 = y;
-    field_802C0FA4 = g_current_controller->actor->z;
+    effect_spawn_y = y;
+    effect_spawn_z = g_current_controller->actor->z;
     ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
     controller_clone_alloc(0x100, effect_create_mirrored_pair);
     g_current_controller->stream = saved_stream;
     c = controller_clone_alloc(0x100, model_launch_short_ice_quads);
-    c->arg0 = field_80111DB8;
-    c->arg1 = (struct Pickup *)(field_802E7E08 - 0xD600);
-    c->args[0] = field_802C0FA4;
+    c->arg0 = effect_spawn_x;
+    c->arg1 = (struct Pickup *)(effect_spawn_y - 0xD600);
+    c->args[0] = effect_spawn_z;
     g_current_controller->args[6] = saved_arg;
     controller_wait(2);
     animation_advance((byte *)g_current_controller->actor);
-    switch (field_80111F98) {
+    switch (ice_direction) {
     case 0:
         dx = 0xD8;
         g_current_controller->attachment->roll = 0;
@@ -409,7 +409,7 @@ void special_ice_blast(void)
         break;
     }
     actor_apply_local_displacement((byte *)g_current_controller->attachment, dx, dy);
-    if (field_80111F98 == 0) {
+    if (ice_direction == 0) {
         special_ice_point_blank(7, 0x12, -0x48, 0x2D);
     } else {
         saved_actor = g_current_controller->actor;
@@ -417,9 +417,9 @@ void special_ice_blast(void)
         animation_advance((byte *)g_current_controller->actor);
         g_current_controller->actor = saved_actor;
     }
-    if (field_80111F98 == 1) {
+    if (ice_direction == 1) {
         g_current_controller->actor->tag = 0x700;
-        state = strike_query(field_800AF340[g_current_controller->actor->kind][0x6C / 4], 0);
+        state = strike_query(strike_lists_by_kind[g_current_controller->actor->kind][0x6C / 4], 0);
         if (state == 0x8000)
             launch_staged_projectile(special_ice_impact_process);
         else

@@ -12,8 +12,8 @@ extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void player_directional_jump_tick(void);
-extern byte field_8009F988[];
-extern byte D_8009F9A0[];
+extern byte input_map_empty[];
+extern byte input_map_somersault[];
 extern short D_800C11A8;
 
 void player_directional_jump(u16 front, u16 back, int speed, int alt)
@@ -33,9 +33,9 @@ void player_directional_jump(u16 front, u16 back, int speed, int alt)
     sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     if (!(actor->render & 0x10)) duration = back;
     actor_clear_motion(actor);
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     if (g_current_controller->action != 0x30D)
-        actor_set_input_map(g_current_controller->actor, (int)D_8009F9A0);
+        actor_set_input_map(g_current_controller->actor, (int)input_map_somersault);
     g_current_controller->action = 0x308;
     if ((controller_opponent_side(g_current_controller) & 0xFFFF) == 0x8000) speed = -speed;
     g_current_controller->args[4] = (u32)player_directional_jump_tick;

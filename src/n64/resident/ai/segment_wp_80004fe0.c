@@ -1,6 +1,6 @@
 #include "actors.h"
 #include "restart.h"
-extern short field_802E7DE8, difficulty;
+extern short floor_ice_active, difficulty;
 extern void controller_wait(int), enemy_end_action(void);
 extern void enemy_act_pursue_with_jump(void), enemy_pursue_and_choose(void);
 
@@ -19,7 +19,7 @@ extern void enemy_act_pursue_with_jump(void), enemy_pursue_and_choose(void);
 void enemy_pursue(void)
 {
     Controller *c;
-    if (field_802E7DE8) {
+    if (floor_ice_active) {
         controller_wait(1);
         enemy_end_action();
     }

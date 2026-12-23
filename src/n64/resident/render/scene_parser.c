@@ -1,10 +1,10 @@
 #include "scene_geometry.h"
 #include "stage_path.h"
-extern int D_80290998, D_80291C04, D_802C0D58;
+extern int D_80290998, moving_record_count, D_802C0D58;
 extern u32 arena_bump_alloc(u32 size);
-extern int field_8009A630;
+extern int scene_object_count;
 extern byte *scene_floors;
-extern byte *field_802E6E40;
+extern byte *scene_tree;
 extern int display_wait_for_swap_idle(int), debug_print_stub(unsigned char *message);
 extern int return_zero(void);
 extern void draw_clear_palette_first_color(int slot);
@@ -12,7 +12,7 @@ extern int *scene_trigger;
 extern int scene_trigger_count;
 extern void draw_brighten_quad_rgb(byte (*)[4]);
 extern byte field_800A9FA8;
-extern void *field_80111FF0;
+extern void *moving_records;
 extern int field_801AE6F0;
 extern int field_802E7238;
 extern byte *scene_blocks;
@@ -67,7 +67,7 @@ void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *
 
     face_index = 0;
     if (HEADER->magic == 0xAABBCCDD || HEADER->magic == 0xAABBCCDE) {
-        field_8009A630 = HEADER->count;
+        scene_object_count = HEADER->count;
         *VERTICES = (SceneVertex **)arena_bump_alloc(HEADER->count * sizeof(SceneVertex *));
         *COUNTS = (int *)arena_bump_alloc(HEADER->count * sizeof(int));
         /* Reuse this word as the extra-record index after locating frames. */
@@ -85,7 +85,7 @@ void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *
         /* Keep the color table base live here for register allocation. */
         __asm__("" : : "r"(extras));
         for (i = 0; i < face_index; ++i) draw_brighten_quad_rgb(extras[i]);
-        field_802E6E40 = tree;
+        scene_tree = tree;
         face_index = 0;
         cursor = 0;
         for (i = 0; i < HEADER->count; ++i) {
@@ -139,12 +139,12 @@ void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *
             int last;
             LINK_RECORDS(D_802C0D58, scene_blocks, 60);
             LINK_RECORDS(D_80290998, scene_floors, 184);
-            LINK_RECORDS(D_80291C04, field_80111FF0, 184);
+            LINK_RECORDS(moving_record_count, moving_records, 184);
             LINK_RECORDS(scene_trigger_count, scene_trigger, 60);
             LINK_RECORDS(field_802E7238, field_802E7DA4, 24);
             last = *(int *)geometry;
             geometry += 4;
-            field_802C0FA8 = (Path *)geometry;
+            stage_motion_path = (Path *)geometry;
             field_801AE6F0 = last;
         }
         return_zero();

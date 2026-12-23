@@ -1,9 +1,9 @@
 #include "audio_filter.h"
 #include "sequence.h"
 
-extern AudioCommand *synth_decode_chunk(AudioCommand *, SampleFilter *, int, int, short, int, int);
+extern AudioCommand *_decodeChunk(AudioCommand *, SampleFilter *, int, int, short, int, int);
 
-AudioCommand *synth_pull_adpcm(void *storage, short *offset, int frames, unsigned sample,
+AudioCommand *alAdpcmPull(void *storage, short *offset, int frames, unsigned sample,
                                AudioCommand *cursor)
 {
     AudioCommand *commands = cursor;
@@ -29,7 +29,7 @@ AudioCommand *synth_pull_adpcm(void *storage, short *offset, int frames, unsigne
     bytes = blocks * 9;
     /* Decode through the loop end, then splice in wrapped spans. */
     if (loop) {
-        commands = synth_decode_chunk(commands, filter, need, bytes, *offset, src, filter->decodeFlags);
+        commands = _decodeChunk(commands, filter, need, bytes, *offset, src, filter->decodeFlags);
         if (filter->blockOffset)
             *offset += filter->blockOffset * 2;
         else
@@ -52,7 +52,7 @@ AudioCommand *synth_pull_adpcm(void *storage, short *offset, int frames, unsigne
             if (need < 0)
                 need = 0;
             blocks = (need + 15) >> 4;
-            commands = synth_decode_chunk(commands, filter, need, blocks * 9, temp,
+            commands = _decodeChunk(commands, filter, need, blocks * 9, temp,
                                            src, filter->decodeFlags | 2);
             PUT_COMMAND(commands, 0x0A000000 | ((temp + filter->blockOffset * 2) & 0xFFFFFF),
                         ((unsigned)dest << 16) | ((count * 2) & 0xFFFF));
@@ -73,7 +73,7 @@ AudioCommand *synth_pull_adpcm(void *storage, short *offset, int frames, unsigne
         bytes -= excess;
         if (silence - (silence & 15) < frames) {
             decoded = 1;
-            commands = synth_decode_chunk(commands, filter, count - silence, bytes,
+            commands = _decodeChunk(commands, filter, count - silence, bytes,
                                            *offset, src, filter->decodeFlags);
             if (filter->blockOffset)
                 *offset += filter->blockOffset * 2;

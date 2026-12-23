@@ -8,7 +8,7 @@ void wess_queue_global_stop(int useRamp, int releaseMs)
 
     if (wess_bank_loaded()) {
         wess_enter_critical();
-        count = field_800A8017;
+        count = wess_slot_count_byte;
         active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {

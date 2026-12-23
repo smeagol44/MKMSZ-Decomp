@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "restart.h"
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void reaction_sweep_fall(void);
 
@@ -8,7 +8,7 @@ void reaction_sweep_armed(void)
 {
     Actor *actor;
 
-    func_80053028(0, 0, 1, 0);
+    reaction_preamble(0, 0, 1, 0);
     sfx_play_random_kind_sound(0x13, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     actor = g_current_controller->actor;

@@ -6,7 +6,7 @@ void wess_counter_jump(SequenceTrack *track)
     static unsigned target;
     static unsigned char *value;
 
-    value = (field_800A818C + track->slotIndex)->counters +
+    value = (wess_slots + track->slotIndex)->counters +
             ((SlotCommand *)track->command)->index;
     if (*value) {
         if (*value == 0xFF)

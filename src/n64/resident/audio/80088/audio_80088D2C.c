@@ -1,10 +1,10 @@
 #include "audio_synth.h"
-extern void synth_clear_players(int *);
+extern void alSynDelete(int *);
 
-void synth_detach(int *word)
+void alClose(int *word)
 {
-    if (field_800A8210) {
-        synth_clear_players(word);
-        field_800A8210 = 0;
+    if (alGlobals) {
+        alSynDelete(word);
+        alGlobals = 0;
     }
 }

@@ -9,8 +9,8 @@ typedef struct {
 typedef struct { float x, y, z, pad; } Vector;
 enum { COEFF_UNIT = 1, COEFF_ZERO = 2 };
 
-extern int field_8009F6F4[];
-extern byte field_8009F704[];
+extern int blend_modes[];
+extern byte blend_alphas[];
 extern int field_80111DBC;
 extern float field_802C1A08;
 
@@ -52,17 +52,17 @@ static inline void model_position(RawCorner *v, Position *p)
     x = v->x;
     y = v->y;
     z = v->z;
-    p->pair.v.x = narrow_position(field_801114F8[0][0] * x + field_801114F8[0][1] * y
-                                  + field_801114F8[0][2] * z + field_8011151C);
-    out_y = field_801114F8[1][0] * x;
+    p->pair.v.x = narrow_position(installed_rotation[0][0] * x + installed_rotation[0][1] * y
+                                  + installed_rotation[0][2] * z + installed_translation_x);
+    out_y = installed_rotation[1][0] * x;
     /* After its final use as input X, f8 holds output Z. */
-    x = field_801114F8[2][0] * x;
-    out_y += field_801114F8[1][1] * y;
-    x += field_801114F8[2][1] * y;
-    out_y += field_801114F8[1][2] * z;
-    x += field_801114F8[2][2] * z;
-    out_y += field_80111520;
-    x += field_80111524;
+    x = installed_rotation[2][0] * x;
+    out_y += installed_rotation[1][1] * y;
+    x += installed_rotation[2][1] * y;
+    out_y += installed_rotation[1][2] * z;
+    x += installed_rotation[2][2] * z;
+    out_y += installed_translation_y;
+    x += installed_translation_z;
     p->pair.v.y = narrow_position(out_y);
     if (x > 1.0f) p->z = narrow_position(x);
     else p->z = 1;
@@ -134,14 +134,14 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
             } else if (flags & COEFF_UNIT) {
                 a = ax; b = bx; c = cx;
             } else {
-                float m = field_801114F8[0][0]; a = m * ax; b = m * bx; c = m * cx;
+                float m = installed_rotation[0][0]; a = m * ax; b = m * bx; c = m * cx;
             }
             flags >>= 2;
             if (!(flags & COEFF_ZERO)) {
                 if (flags & COEFF_UNIT) {
                     a += ay; b += by; c += cy;
                 } else {
-                    float m = field_801114F8[0][1]; a += m * ay;
+                    float m = installed_rotation[0][1]; a += m * ay;
                     b += m * by; c += m * cy;
                 }
             }
@@ -150,12 +150,12 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
                 if (flags & COEFF_UNIT) {
                     a += az; b += bz; c += cz;
                 } else {
-                    float m = field_801114F8[0][2]; a += m * az;
+                    float m = installed_rotation[0][2]; a += m * az;
                     b += m * bz; c += m * cz;
                 }
             }
             flags >>= 2;
-            a += field_8011151C; b += field_8011151C; c += field_8011151C;
+            a += installed_translation_x; b += installed_translation_x; c += installed_translation_x;
             u.x = a; v.x = b; w.x = c;
 
             if (flags & COEFF_ZERO) {
@@ -163,14 +163,14 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
             } else if (flags & COEFF_UNIT) {
                 a = ax; b = bx; c = cx;
             } else {
-                float m = field_801114F8[1][0]; a = m * ax; b = m * bx; c = m * cx;
+                float m = installed_rotation[1][0]; a = m * ax; b = m * bx; c = m * cx;
             }
             flags >>= 2;
             if (!(flags & COEFF_ZERO)) {
                 if (flags & COEFF_UNIT) {
                     a += ay; b += by; c += cy;
                 } else {
-                    float m = field_801114F8[1][1]; a += m * ay;
+                    float m = installed_rotation[1][1]; a += m * ay;
                     b += m * by; c += m * cy;
                 }
             }
@@ -179,12 +179,12 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
                 if (flags & COEFF_UNIT) {
                     a += az; b += bz; c += cz;
                 } else {
-                    float m = field_801114F8[1][2]; a += m * az;
+                    float m = installed_rotation[1][2]; a += m * az;
                     b += m * bz; c += m * cz;
                 }
             }
             flags >>= 2;
-            a += field_80111520; b += field_80111520; c += field_80111520;
+            a += installed_translation_y; b += installed_translation_y; c += installed_translation_y;
             u.y = a; v.y = b; w.y = c;
 
             if (flags & COEFF_ZERO) {
@@ -192,14 +192,14 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
             } else if (flags & COEFF_UNIT) {
                 a = ax; b = bx; c = cx;
             } else {
-                float m = field_801114F8[2][0]; a = m * ax; b = m * bx; c = m * cx;
+                float m = installed_rotation[2][0]; a = m * ax; b = m * bx; c = m * cx;
             }
             flags >>= 2;
             if (!(flags & COEFF_ZERO)) {
                 if (flags & COEFF_UNIT) {
                     a += ay; b += by; c += cy;
                 } else {
-                    float m = field_801114F8[2][1]; a += m * ay;
+                    float m = installed_rotation[2][1]; a += m * ay;
                     b += m * by; c += m * cy;
                 }
             }
@@ -208,11 +208,11 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
                 if (flags & COEFF_UNIT) {
                     a += az; b += bz; c += cz;
                 } else {
-                    float m = field_801114F8[2][2]; a += m * az;
+                    float m = installed_rotation[2][2]; a += m * az;
                     b += m * bz; c += m * cz;
                 }
             }
-            a += field_80111524; b += field_80111524; c += field_80111524;
+            a += installed_translation_z; b += installed_translation_z; c += installed_translation_z;
             /* The clamp arms address the same locals via their bases. */
             if (a > one) u.z = a; else pu->z = one;
             if (b > one) v.z = b; else pv->z = one;
@@ -230,7 +230,7 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
         r.pair.v.x = narrow_position(w.x);
         r.pair.v.y = narrow_position(w.y);
 
-        draw = field_802C1BB8;
+        draw = draw_node_cursor;
         draw->kind = DRAW_TEXTURED_QUAD;
         draw->tiles = tiles;
         draw->texture = face->corners[0].value;
@@ -243,8 +243,8 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
             else
                 slot = draw->texture;
             mode = (textures[slot].flags & 0x60) >> 5;
-            draw->mode = field_8009F6F4[mode];
-            alpha = field_8009F704[mode];
+            draw->mode = blend_modes[mode];
+            alpha = blend_alphas[mode];
         } else {
             draw->mode = 0x0C084000;
             alpha = 0xFF;
@@ -273,21 +273,21 @@ void scene_emit_model_quads(SceneModel *model, int shift, void *tiles)
         /* At capacity the last writable node is populated but stays
          * unlinked. Otherwise insert before the first texture match
          * or at the head when none is present. */
-        if (field_802E8234 < DRAW_SUBMIT_LIMIT) {
+        if (draw_node_count < DRAW_SUBMIT_LIMIT) {
             key &= DRAW_BUCKET_MASK;
-            node = &field_802D0E40[key];
+            node = &draw_buckets[key];
             while (node->next) {
-                if (node->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {
+                if (node->next->texture == ((volatile DrawNode *)draw_node_cursor)->texture) {
                     found = 1;
                     break;
                 }
                 node = node->next;
             }
-            if (!found) node = &field_802D0E40[key];
-            field_802C1BB8->next = node->next;
-            node->next = field_802C1BB8;
-            field_802C1BB8++;
-            field_802E8234++;
+            if (!found) node = &draw_buckets[key];
+            draw_node_cursor->next = node->next;
+            node->next = draw_node_cursor;
+            draw_node_cursor++;
+            draw_node_count++;
         }
     }
 }

@@ -1,5 +1,5 @@
 #include "animation_frames.h"
-extern Actor *free_actors, *actor_802E83DC;
+extern Actor *free_actors, *second_fighter_actor;
 extern void *fill_bytes_signed_count(void *, int, int);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase_reverse(Actor *, u16);
@@ -104,7 +104,7 @@ Actor *actor_from_selector(u32 *entry, int arg, byte *base, int flags)
     a->base = base;
     if (flags & 2) {
         a->render |= 0x40;
-        if (flags & 4) actor_802E83DC = a;
+        if (flags & 4) second_fighter_actor = a;
         else player_actor = a;
     } else a->render &= ~0x40;
     a->bounds = &a->local;

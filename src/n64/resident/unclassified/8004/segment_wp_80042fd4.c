@@ -3,7 +3,7 @@ extern void assassin_3_thrown_effect_partner(void), assassin_3_thrown_effect_imp
 extern int strike_query(int, int);
 extern void actor_step_with_partner(int, int);
 extern void sfx_play_random_kind_sound(int, int, int, signed char, u16);
-extern byte *field_800AF340[];
+extern byte *strike_lists_by_kind[];
 
 void assassin_3_throw_effect(void)
 {
@@ -26,7 +26,7 @@ void assassin_3_throw_effect(void)
     for (i = 0; i < 4; i++) {
         actor_step_with_partner(0, 0);
         controller_wait(1);
-        if ((strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x58), 0) & 0xFFFF) == 0x8000)
+        if ((strike_query(*(int *)(strike_lists_by_kind[g_current_controller->actor->kind] + 0x58), 0) & 0xFFFF) == 0x8000)
             goto hit;
         controller_wait(3);
     }

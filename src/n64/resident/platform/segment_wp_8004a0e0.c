@@ -9,10 +9,10 @@ void combo_scan_records(TriggerRecord *r)
                 controller_exit_current();
             switch (r->kind) {
             case 0:
-                input_run_combo_entry(0, r->entry);
+                input_install_owner_action(0, r->entry);
                 break;
             case 1:
-                input_run_combo_entry(1, r->entry);
+                input_install_owner_action(1, r->entry);
                 break;
             case 3: case 5: case 7:
                 break;

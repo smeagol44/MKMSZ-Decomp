@@ -1,7 +1,7 @@
 #include "fortress_lifts.h"
 
 /* Use v1 for the base through the branch. The Y write reloads it. */
-void fortress_place_trigger_23(void)
+void fortress_place_block_23(void)
 {
     register Trigger *triggers __asm__("$3") = scene_blocks;
     Actor *actor;
@@ -20,7 +20,7 @@ void fortress_place_trigger_23(void)
 
 extern byte field_800C246F;
 
-void fortress_clear_death_gate(void)
+void fortress_disable_block_23(void)
 {
     field_800C246F = 0;
 }

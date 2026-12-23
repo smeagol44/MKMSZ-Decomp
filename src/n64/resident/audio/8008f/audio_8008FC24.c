@@ -3,14 +3,14 @@ extern int field_800A9010[], field_800A9078[], field_800A9100[];
 extern int field_800A9128[], field_800A9150[], field_800A9178[];
 extern const double field_800B3F50, field_800B3F58, field_800B3F60;
 
-void synth_init_delay(DelayBuffer *buffer, SynthConfig *config, void *heap)
+void alFxNew(DelayBuffer *buffer, SynthConfig *config, void *heap)
 {
     int *params;
     unsigned short i, j, next;
 
-    synth_init_filter(&buffer->base, 0, synth_effect_parameter, 5);
-    buffer->base.pull = synth_pull_delay;
-    buffer->setParameter = synth_set_delay_parameter;
+    alFilterNew(&buffer->base, 0, alFxParam, 5);
+    buffer->base.pull = alFxPull;
+    buffer->setParameter = alFxParamHdl;
     switch (config->mode) {
     case 1: params = field_800A9010; break;
     case 2: params = field_800A9078; break;
@@ -22,8 +22,8 @@ void synth_init_delay(DelayBuffer *buffer, SynthConfig *config, void *heap)
     }
     buffer->count = params[0];
     buffer->length = params[1];
-    buffer->sections = (void *)audio_arena_allocate(0, 0, heap, buffer->count, sizeof(DelaySection));
-    buffer->start = audio_arena_allocate(0, 0, heap, buffer->length, 2);
+    buffer->sections = (void *)alHeapDBAlloc(0, 0, heap, buffer->count, sizeof(DelaySection));
+    buffer->start = alHeapDBAlloc(0, 0, heap, buffer->length, 2);
     buffer->cursor = buffer->start;
     next = 2;
     for (j = 0; j < (unsigned)buffer->length; j++)
@@ -50,8 +50,8 @@ void synth_init_delay(DelayBuffer *buffer, SynthConfig *config, void *heap)
             section->depth = ratio * length;
             section->phase = 1;
             section->position = 0;
-            section->rate = (void *)audio_arena_allocate(0, 0, heap, 1, sizeof(RateFilter));
-            section->rate->resampleState = (void *)audio_arena_allocate(0, 0, heap, 1, 0x20);
+            section->rate = (void *)alHeapDBAlloc(0, 0, heap, 1, sizeof(RateFilter));
+            section->rate->resampleState = (void *)alHeapDBAlloc(0, 0, heap, 1, 0x20);
             section->rate->fraction = 0;
             section->rate->resampleFlags = initial;
         } else {
@@ -59,8 +59,8 @@ void synth_init_delay(DelayBuffer *buffer, SynthConfig *config, void *heap)
             next += 2;
         }
         if (params[next]) {
-            section->coefficients = (void *)audio_arena_allocate(0, 0, heap, 1, sizeof(DelayCoefficients));
-            section->coefficients->state = (void *)audio_arena_allocate(0, 0, heap, 1, 8);
+            section->coefficients = (void *)alHeapDBAlloc(0, 0, heap, 1, sizeof(DelayCoefficients));
+            section->coefficients->state = (void *)alHeapDBAlloc(0, 0, heap, 1, 8);
             section->coefficients->coefficient = params[next++];
             BUILD_COEFFICIENTS(section->coefficients, scale);
         } else {

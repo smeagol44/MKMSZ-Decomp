@@ -16,8 +16,8 @@ typedef struct {
     PausedVoice entries[32];
 } PausedVoices;
 
-extern PausedVoices field_800BCAF0;
-extern PausedVoices *field_800A81FC;
+extern PausedVoices wess_note_capture_storage;
+extern PausedVoices *wess_note_capture;
 extern void wess_select_voice(SequenceTrack *, VoiceSubpatch *, VoiceWave *, unsigned char, unsigned char);
 
 #endif

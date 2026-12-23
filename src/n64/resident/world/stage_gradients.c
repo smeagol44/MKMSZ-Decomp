@@ -9,10 +9,10 @@ typedef struct {
 } Prim;
 
 extern int D_8009A904;
-extern int field_8009FBF0;
-extern int field_800BF304;
-extern short field_800C255A;
-extern u16 field_802ECE18;
+extern int backdrop_hidden;
+extern int view_focal_length;
+extern short loading_text_active;
+extern u16 game_mode;
 extern void draw_submit_by_texture(int key);
 extern Prim *draw_peek_node(void);
 extern int stage_id;
@@ -21,7 +21,7 @@ extern int field_8009F6C0;
 #define VERTEX(n, vx, vy)                   \
     p->v[n].x = (vx);                       \
     p->v[n].y = (vy);                       \
-    p->v[n].z = field_800BF304;             \
+    p->v[n].z = view_focal_length;             \
     p->v[n].s = 0;                          \
     p->v[n].t = 0;                          \
     p->v[n].r = color[n][0];                \
@@ -37,12 +37,12 @@ void draw_stage_gradient(void)
     int bottom, offset;
 
     /* Retain the early stage checks before the final stage-1 test. */
-    if (field_8009FBF0 > 0 && ((stage_id == 5) | (stage_id == 2)))
+    if (backdrop_hidden > 0 && ((stage_id == 5) | (stage_id == 2)))
         return;
-    if (field_800C255A || field_8009F6C0)
+    if (loading_text_active || field_8009F6C0)
         return;
-    if (((field_802ECE18 != 2) & (field_802ECE18 != 25)) &&
-        (field_802ECE18 < 26 || field_802ECE18 > 27) && field_802ECE18 != 7)
+    if (((game_mode != 2) & (game_mode != 25)) &&
+        (game_mode < 26 || game_mode > 27) && game_mode != 7)
         return;
     if (stage_id == 1) {
         p = draw_peek_node();

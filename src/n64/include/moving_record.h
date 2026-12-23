@@ -15,8 +15,8 @@ typedef struct {
 } MovingRecord;
 typedef char check_moving_record[sizeof(MovingRecord) == 0xB8 ? 1 : -1];
 
-extern MovingRecord D_80111530[], *field_80111FF0;
-extern int D_80291C04;
-extern byte *field_80291C10;
+extern MovingRecord moving_record_starts[], *moving_records;
+extern int moving_record_count;
+extern byte *player_package;
 
 #endif

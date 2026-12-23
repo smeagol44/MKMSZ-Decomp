@@ -21,7 +21,7 @@ void fire_god_short_flame_process(void)
         animation_rate_advance();
         controller_wait(1);
         if (state == 0x4000)
-            state = strike_query(*(int *)((byte *)field_800AF340[g_current_controller->actor->kind] + 0x3C), 0);
+            state = strike_query(*(int *)((byte *)strike_lists_by_kind[g_current_controller->actor->kind] + 0x3C), 0);
     }
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);

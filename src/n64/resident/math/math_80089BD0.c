@@ -4,7 +4,7 @@ extern const double field_800B3DB8, field_800B3DC0, field_800B3DC8, field_800B3D
 extern const double field_800B3DD8, field_800B3DE0, field_800B3DE8, field_800B3DF8, field_800B3E00;
 extern const float field_800B3DF0;
 
-float cosine_f32(float angle)
+float __cosf(float angle)
 {
     union { float f; int i; } bits;
     int scale;
@@ -31,6 +31,6 @@ float cosine_f32(float angle)
         return -(float)result;
     }
     if (input != input)
-        return field_800B4110;
+        return __libm_qnan_f;
     return field_800B3DF0;
 }

@@ -18,7 +18,7 @@ void wess_stop_handle(int handle)
             while (remaining--) {
                 if (*index != WESS_NO_TRACK) {
                     track = sequence_state->tracks + *index;
-                    field_800A7FD0[track->driver]->stopTrack(track);
+                    wess_drivers[track->driver]->stopTrack(track);
                     if (!--tracks) break;
                 }
                 index++;

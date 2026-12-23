@@ -1,11 +1,11 @@
 #include "frame_camera.h"
 #include "fortress_lifts.h"
 
-extern int field_8009A8E4;
-extern byte field_8009F988[];
-extern short field_8009FBE8;
-extern byte field_800BF2E4;
-extern int field_800EEC1C;
+extern int view_height_above_floor;
+extern byte input_map_empty[];
+extern short view_limits_locked;
+extern byte enemies_held;
+extern int gameplay_hold;
 
 extern void sfx_play_panned(int, int, int);
 extern void wess_stop_tag(int);
@@ -60,14 +60,14 @@ void fortress_update_lifts(void)
 
             if (!step)
                 continue;
-            field_800BF2E4 = 1;
-            field_800EEC1C = 1;
-            actor_set_input_map(player_actor, (int)field_8009F988);
-            field_800BF308 = 1;
+            enemies_held = 1;
+            gameplay_hold = 1;
+            actor_set_input_map(player_actor, (int)input_map_empty);
+            special_lock = 1;
             g_player_controller->request = 0;
             install_action(g_player_controller, pickup_action);
             WINDOW.x_mode = 1;
-            field_8009FBE8 = 1;
+            view_limits_locked = 1;
             WINDOW.min_x = WINDOW.max_x = (u32)LIFT_REGION(i).x << 8;
             WINDOW.fade = 0;
             sfx_play_panned(0x1EE, 0x14, 0x3F);
@@ -76,7 +76,7 @@ void fortress_update_lifts(void)
                 FLOOR_Y(i) += step;
                 LIFT_REGION(i).y += step;
                 LIFT_TRIGGER(i).height -= step;
-                WINDOW.max_y = ((u32)FLOOR_Y(i) << 8) - field_8009A8E4 -
+                WINDOW.max_y = ((u32)FLOOR_Y(i) << 8) - view_height_above_floor -
                                  field_80111DF4.bias_y - ((u32)field_80111DF4.height << 7);
                 if ((PLAYER_X <= left || PLAYER_X >= right) && !g_player_controller->airborne_ticks) {
                     if (ABS(PLAYER_Y - LIFT(i).top) < ABS(PLAYER_Y - LIFT(i).bottom))
@@ -93,16 +93,16 @@ void fortress_update_lifts(void)
             } while (FLOOR_Y(i) != LIFT(i).top && FLOOR_Y(i) != LIFT(i).bottom);
 
             wess_stop_tag(0x14);
-            if (field_8009FBE8) {
-                field_8009FBE8 = 0;
+            if (view_limits_locked) {
+                view_limits_locked = 0;
                 WINDOW.x_mode = 0;
                 WINDOW.min_x = 0x80010000;
                 WINDOW.max_x = 0x7FFF0000;
                 WINDOW.max_y = 0x7FFF0000;
                 WINDOW.fade = 0;
             }
-            field_800EEC1C = 0;
-            field_800BF2E4 = 0;
+            gameplay_hold = 0;
+            enemies_held = 0;
         }
         controller_wait(2);
     }

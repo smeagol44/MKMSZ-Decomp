@@ -7,8 +7,8 @@ void wess_poll_voices(SequenceTrack *unused)
 
     remaining = field_800BCA70->activeVoices;
     if (remaining) {
-        count = field_800BCA80;
-        voice = field_800BCA7C;
+        count = wess_voice_count;
+        voice = wess_voices;
         while (count--) {
             if (voice->active) {
                 if (voice->releasing && voice->time < *field_800BCA88) {

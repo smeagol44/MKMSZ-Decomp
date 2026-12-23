@@ -6,9 +6,9 @@ extern void actor_apply_normal_palette(void);
 extern void fighter_set_checkpoint_position(Actor *);
 extern void *fill_bytes_signed_count(void *dest, int value, int count);
 extern void fighter_start_dispatch(void);
-extern short field_800C11F8;
-extern short field_801AE4C0;
-extern u16 field_800BF2EE[];
+extern short stage_reload_pending;
+extern short saved_player_health;
+extern u16 player_buttons[];
 
 void player_create_controller(void)
 {
@@ -27,14 +27,14 @@ void player_create_controller(void)
     g_player_controller->companion_texture = texture;
     fill_bytes_signed_count(&g_player_controller->input, 0, 0xA0);
     g_player_controller->floor_y = 0;
-    if (field_800C11F8) {
-        if (field_801AE4C0 > 0) g_player_controller->health = field_801AE4C0;
+    if (stage_reload_pending) {
+        if (saved_player_health > 0) g_player_controller->health = saved_player_health;
         else g_player_controller->health = 1;
-        field_800C11F8 = 0;
+        stage_reload_pending = 0;
     } else {
         g_player_controller->health = 0xA6;
     }
-    g_player_controller->input = field_800BF2EE;
+    g_player_controller->input = player_buttons;
     actor_list_insert(player_actor, &active_actors);
     fighter_set_checkpoint_position(player_actor);
     pc = g_player_controller;

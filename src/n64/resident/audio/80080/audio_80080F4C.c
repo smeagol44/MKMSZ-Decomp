@@ -12,7 +12,7 @@ int wess_tag_status(int tag)
     if (!wess_bank_loaded()) return 1;
     result = 1;
     wess_enter_critical();
-    count = field_800A8017;
+    count = wess_slot_count_byte;
     active = sequence_state->activeSlots;
     slot = sequence_state->slots;
     if (active) {

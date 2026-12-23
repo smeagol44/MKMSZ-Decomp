@@ -2,9 +2,9 @@
 #include "scene_trigger.h"
 
 extern void controller_remove_masked(u16, u16);
-extern byte field_8009F988[];
-extern int field_800EEC1C, field_80111E08;
-extern byte *field_80291C10;
+extern byte input_map_empty[];
+extern int gameplay_hold, trigger_window_words;
+extern byte *player_package;
 extern int scene_advance_frame(int id), scene_reverse_frame(int id);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_world_x(int x);
@@ -36,11 +36,11 @@ extern Record3C *scene_blocks;
 /* Reusing offset first for the address of the stream word retains the
  * second base read at offset zero. The resulting offset gates motion. */
 #define PLAYER_STREAM(pos, rate) \
-    offset = (int)(field_80291C10 + pos); \
+    offset = (int)(player_package + pos); \
     offset = *(int *)offset; \
     g_player_controller->animation_period = rate; \
     g_player_controller->timer = 1; \
-    g_player_controller->stream = field_80291C10 + offset
+    g_player_controller->stream = player_package + offset
 
 void earth_open_first_award_gate(void)
 {
@@ -50,12 +50,12 @@ void earth_open_first_award_gate(void)
     scene_advance_frame(0x390);
     while (!(stage_awards & 1))
         controller_wait(2);
-    field_800EEC1C = 1;
+    gameplay_hold = 1;
     g_player_controller->request = 0x16;
     install_action(g_player_controller, pickup_action);
-    field_800BF308 = 1;
+    special_lock = 1;
     offset = 0;
-    actor_set_input_map(player_actor, (int)field_8009F988);
+    actor_set_input_map(player_actor, (int)input_map_empty);
     controller_remove_masked(0x53, 0xFFFF);
     controller_remove_masked(0x70, 0xFFFF);
     saved4 = scene_blocks[14].y;
@@ -97,13 +97,13 @@ void earth_open_first_award_gate(void)
         scene_reverse_frame(0x390);
         controller_wait(4);
     }
-    field_800BF308 = 0;
-    field_800EEC1C = 0;
+    special_lock = 0;
+    gameplay_hold = 0;
     scene_trigger[16].active = 1;
     controller_clone_alloc(0x70, enemy_command_interpret);
     g_stage_selector = 3;
     controller_clone_alloc(0x15, pickup_presentation_spawn);
-    field_80111E08 = 0;
+    trigger_window_words = 0;
     scene_trigger[1].active = 1;
     controller_exit_current();
 }

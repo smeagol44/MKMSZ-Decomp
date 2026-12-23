@@ -1,20 +1,20 @@
 /* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void fighter_land_knockdown(void);
 extern void fighter_drop_from_air_action(void);
 extern void assassin_1_returning_projectile();
 extern void quan_chi_flying_effect_leave(void);
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void player_uppercut(void);
 extern void special_transfer(int);
-extern short field_80111F98;
+extern short ice_direction;
 extern void special_ice_shower(void);
 extern int actor_left_pixels(Actor *a);
 extern int actor_right_pixels(Actor *a);
 extern void projectile_remove_actor_and_exit(Actor *);
-extern u32 field_802C0DA0;
+extern u32 scene_actors;
 extern void projectile_stage_actor(int);
 extern void action_run_recovery(u16 action, u16 ticks);
 extern int controller_test_back_input(Controller *);
@@ -32,7 +32,7 @@ void fire_god_grab_release(void)
 
     temp_s0 = g_current_controller->actor;
     sfx_play_kind_sound(0xC, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
-    func_80053028(0, 0, 0, 0);
+    reaction_preamble(0, 0, 0, 0);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(temp_s0, 0x56666, -0x3C28F, 0x7851, 0xFFF, -1);
     fighter_land_knockdown();
@@ -71,7 +71,7 @@ void quan_chi_flying_effect_hold(void)
 
 void special_uppercut_entry(void)
 {
-    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) input_map_empty);
     player_uppercut();
     action_exit(player_actor);
 }
@@ -82,19 +82,19 @@ void special_ice_blast_entry(void)
 {
         special_transfer(2);
     }
-    field_80111F98 = 0;
+    ice_direction = 0;
     special_transfer(0);
 }
 
 void special_ice_up_entry(void)
 {
-    field_80111F98 = 1;
+    ice_direction = 1;
     special_transfer(0);
 }
 
 void special_ice_down_entry(void)
 {
-    field_80111F98 = 2;
+    ice_direction = 2;
     special_transfer(0);
 }
 
@@ -135,7 +135,7 @@ void player_stage_second_actor(int arg0)
     animation_select_stream(0U, 0x27);
     g_current_controller->args[7] = (u32) g_current_controller->stream;
     projectile_stage_actor(arg0);
-    actor_list_insert((Actor *) g_current_controller->args[6], (Actor **) &field_802C0DA0);
+    actor_list_insert((Actor *) g_current_controller->args[6], (Actor **) &scene_actors);
     g_current_controller->stream = temp_s1;
 }
 
@@ -157,14 +157,14 @@ int combo_test_toward(void)
 
 void reaction_stumble_at_39999(void)
 {
-    func_80053028(0, 0, 0, 0);
+    reaction_preamble(0, 0, 0, 0);
     g_current_controller->arg0 = 0x39999;
     reaction_stumble();
 }
 
 void reaction_stumble_at_64ccc(void)
 {
-    func_80053028(0, 0, 0, 0);
+    reaction_preamble(0, 0, 0, 0);
     g_current_controller->arg0 = 0x64CCC;
     reaction_stumble();
 }
@@ -174,7 +174,7 @@ void reaction_high_hit(void)
     sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     monk_drop_weapon(g_current_controller->actor);
-    func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
+    reaction_preamble(0, (int) reaction_airborne_knockdown, 1, 0);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x48000);
     if ((fighter_is_low() & 0xFFFF) == 0x8000)
 {

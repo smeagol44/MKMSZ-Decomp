@@ -1,7 +1,7 @@
 #include "action_calls.h"
 
 extern u16 amulet_flag;
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 extern u16 strike_query(int a, u16 b);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
@@ -48,7 +48,7 @@ void shinnok_proximity_effect_run(void)
             animation_rate_advance();
             controller_wait(1);
             if (cooldown == 0) {
-                if (strike_query(field_800AF340[self->kind][0x18], 0) == 0x8000) {
+                if (strike_query(strike_lists_by_kind[self->kind][0x18], 0) == 0x8000) {
                     cooldown = 10;
                     sfx_play_panned(0x1E5, 0, sfx_pan_from_view());
                     owner->field684 = (Controller *)1;

@@ -14,7 +14,7 @@ typedef struct {
     u16 levelRange, baseBend, bendRange;
 } SoundDescriptor;
 typedef char check_sound_descriptor[sizeof(SoundDescriptor) == 10 ? 1 : -1];
-extern SoundDescriptor field_800A1730[];
+extern SoundDescriptor sound_descriptors[];
 
 /* Prefix through control 15. A tag update transports eight more bytes,
  * including the tempo and position fields in the IDO TrackParams view. */

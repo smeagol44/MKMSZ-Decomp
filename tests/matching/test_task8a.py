@@ -54,8 +54,8 @@ class RecoveryTests(unittest.TestCase):
 
     def test_call_specific_register_lifetime(self):
         body = ("actor_clear_motion(g_current_controller->actor);\n"
-                "    func_800328FC(M2C_ERROR(/* Read from unset register $a0 */));")
-        asm = "jal func_8002B1C0\n sh $zero, 0x6AA($v0)\n jal func_800328FC\n nop"
+                "    action_exit(M2C_ERROR(/* Read from unset register $a0 */));")
+        asm = "jal func_8002B1C0\n sh $zero, 0x6AA($v0)\n jal action_exit\n nop"
         self.assertIn("live_a0", preserved_argument(body, [], asm))
         self.assertEqual(preserved_argument(body, [], asm.replace("nop", "move $a0, $v1")), body)
 

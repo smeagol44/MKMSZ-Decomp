@@ -1,10 +1,10 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern Controller *field_801AE548;
+extern Controller *boss_controller;
 extern int stage_id;
 extern void overlay_target_802F2DA8(void);
-extern void run_kind12_defeat(void), water_god_defeat_sequence(void), quan_chi_defeat_standing(void);
+extern void fire_god_run_defeat(void), water_god_defeat_sequence(void), quan_chi_defeat_standing(void);
 extern void fighter_dissolve_after_defeat(void), fighter_dissolve_by_kind(void), fighter_get_up(int);
 
 /* Resident code supplies an overlay address for selector 8. This is
@@ -13,9 +13,9 @@ void fighter_run_defeat(void)
 {
     u32 raw;
     int kind;
-    if (g_current_controller == field_801AE548) field_801AE548 = 0;
+    if (g_current_controller == boss_controller) boss_controller = 0;
     if (g_current_controller->actor->kind == 12) {
-        RESUME_WITH_TARGET(run_kind12_defeat);
+        RESUME_WITH_TARGET(fire_god_run_defeat);
     }
     if (g_current_controller->actor->kind == 11) {
         RESUME_WITH_TARGET(water_god_defeat_sequence);

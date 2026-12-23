@@ -1,7 +1,7 @@
 #include "audio_filter.h"
 extern const double field_800B4070;
 
-AudioCommand *synth_pull_rate(void *storage, short *dest, int frames, unsigned sample,
+AudioCommand *alResamplePull(void *storage, short *dest, int frames, unsigned sample,
                               AudioCommand *commands)
 {
     RateFilter *filter = storage;
@@ -31,7 +31,7 @@ AudioCommand *synth_pull_rate(void *storage, short *dest, int frames, unsigned s
         PUT_COMMAND(commands, 0x08000000 | (offset & 0xFFFF),
             (((unsigned)*dest & 0xFFFF) << 16) | ((frames * 2) & 0xFFFF));
         PUT_COMMAND(commands, 0x05000000 | ((filter->resampleFlags & 0xFF) << 16)
-            | ((int)(pitch * 32768.0f) & 0xFFFF), func_8008FAC0(filter->resampleState));
+            | ((int)(pitch * 32768.0f) & 0xFFFF), osVirtualToPhysical(filter->resampleState));
         filter->resampleFlags = 0;
     }
     return commands;

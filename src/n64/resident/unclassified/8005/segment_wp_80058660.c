@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern signed char sfx_pan_from_view(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
@@ -9,7 +9,7 @@ void reaction_launch_attacker_way(void)
     Actor *actor = g_current_controller->actor;
     sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     camera_shake_one_tick();
-    func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
+    reaction_preamble(0, (int)reaction_airborne_knockdown, 1, 0);
     if (g_current_controller->opponent_actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, -0x48000);
     else

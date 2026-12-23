@@ -1,6 +1,6 @@
 #include "audio_delay.h"
 
-AudioCommand *synth_load_delay_ring(DelayBuffer *buffer, unsigned address, int dest, int frames,
+AudioCommand *_loadBuffer(DelayBuffer *buffer, unsigned address, int dest, int frames,
                            AudioCommand *cursor)
 {
     AudioCommand *commands = cursor;
@@ -13,12 +13,12 @@ AudioCommand *synth_load_delay_ring(DelayBuffer *buffer, unsigned address, int d
         first = (int)(end - address) >> 1;
         rest = (int)(address + frames * 2 - end) >> 1;
         PUT_COMMAND(commands, 0x08000000 | (dest & 0xFFFF), (first * 2) & 0xFFFF);
-        PUT_COMMAND(commands, 0x04000000, func_8008FAC0((void *)address));
+        PUT_COMMAND(commands, 0x04000000, osVirtualToPhysical((void *)address));
         PUT_COMMAND(commands, 0x08000000 | ((dest + first * 2) & 0xFFFF), (rest * 2) & 0xFFFF);
-        PUT_COMMAND(commands, 0x04000000, func_8008FAC0((void *)buffer->start));
+        PUT_COMMAND(commands, 0x04000000, osVirtualToPhysical((void *)buffer->start));
     } else {
         PUT_COMMAND(commands, 0x08000000 | (dest & 0xFFFF), (frames * 2) & 0xFFFF);
-        PUT_COMMAND(commands, 0x04000000, func_8008FAC0((void *)address));
+        PUT_COMMAND(commands, 0x04000000, osVirtualToPhysical((void *)address));
     }
     PUT_COMMAND(commands, 0x08000000, (frames * 2) & 0xFFFF);
     return commands;

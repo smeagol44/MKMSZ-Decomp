@@ -8,11 +8,11 @@
 extern byte D_8009A8E0;
 extern short D_802F1778;
 extern void controller_remove_masked(u16, u16);
-extern short field_8009FBE8;
-extern int field_800EEC1C;
-extern Controller *field_801AE548;
-extern byte field_802C1870[];
-extern Actor *field_802C1900;
+extern short view_limits_locked;
+extern int gameplay_hold;
+extern Controller *boss_controller;
+extern byte music_track_params[];
+extern Actor *encounter_actor;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern int actor_faces_player(void);
 extern void continue_panel_run(void), transition_to_mapped_stage(void), camera_shake_unit_amplitude(void);
@@ -30,17 +30,17 @@ extern void player_set_horizontal_velocity(byte *, u32);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern void fortress_run_exit_gate(void), fortress_back_player_to_limit(void);
-extern EncounterPose *D_8011152C;
-extern short field_800A5F8E[];
+extern EncounterPose *fortress_boss_pose;
+extern short shinnok_health[];
 extern signed char field_80111C6C;
 extern byte field_802F1330;
 
 extern ParticleEmitter field_802F1600, field_802F1680;
 extern EncounterRegion field_802F1700[], field_802F1718[];
-extern byte *field_802F1774;
+extern byte *fortress_boss_file;
 extern short field_802F177A;
 
-#define BOSS field_802C1900
+#define BOSS encounter_actor
 #define SELF g_current_controller
 #define PLAYER g_player_controller
 #define WINDOW trigger_window
@@ -55,7 +55,7 @@ static __inline__ int before_last(u32 *p, short frame)
 }
 #define SET_END_FRAME() { \
     int count = SWAP32(STREAM[1]); \
-    D_8011152C->frame = count; \
+    fortress_boss_pose->frame = count; \
 }
 
 #define PLAY_SOUND(id) { \
@@ -90,8 +90,8 @@ void fortress_run_amulet_boss(void)
     WINDOW.x_mode = 1;
     WINDOW.min_x = WINDOW.max_x = SELF->actor->x;
     D_802F1778 = 1;
-    field_8009FBE8 = 1;
-    field_800EEC1C = 1;
+    view_limits_locked = 1;
+    gameplay_hold = 1;
     WINDOW.fade_step = 8;
     WINDOW.fade = 0;
     controller_clone_alloc(0x58, fortress_back_player_to_limit);
@@ -108,7 +108,7 @@ void fortress_run_amulet_boss(void)
     wess_stop_tag(1);
     sfx_play_panned(0x1EB, 0, sfx_pan_at_fixed_x(SELF->actor->x));
     animation_play_phase(4);
-    wess_play_tagged_event_with_params(0x248, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x248, 1, (int)music_track_params);
 
     /* Transfer control from the original actor to the second form. */
     BOSS->x = SELF->actor->x + 0x18B9;
@@ -121,17 +121,17 @@ void fortress_run_amulet_boss(void)
     BOSS->flags &= ~0x20;
     SELF->actor = BOSS;
     BOSS->kind = 0x1D;
-    SELF->health = field_800A5F8E[0];
+    SELF->health = shinnok_health[0];
     controller_clone_alloc(0x15, fortress_push_player_from_boss);
 
     sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
-    D_8011152C->frame = 0x12;
-    scene_select_pose_stream(field_802F1774, 1);
+    fortress_boss_pose->frame = 0x12;
+    scene_select_pose_stream(fortress_boss_file, 1);
     scene_play_poses_forward();
-    scene_select_pose_stream(field_802F1774, 5);
+    scene_select_pose_stream(fortress_boss_file, 5);
     stream = STREAM;
     if ((actor_faces_player() & 0xFFFF) == 0x4000)
-        D_8011152C->frame = 0;
+        fortress_boss_pose->frame = 0;
     else {
         BOSS->yaw = 0;
         SET_END_FRAME();
@@ -151,16 +151,16 @@ void fortress_run_amulet_boss(void)
         BOSS->render ^= 0x10;
     }
     controller_clone_alloc(0x15, fortress_run_exit_gate);
-    while (field_8009FBE8)
+    while (view_limits_locked)
         controller_wait(2);
-    D_8011152C->frame = 0;
-    scene_select_pose_stream(field_802F1774, 0);
+    fortress_boss_pose->frame = 0;
+    scene_select_pose_stream(fortress_boss_file, 0);
     scene_play_poses_forward();
-    field_800EEC1C = 0;
+    gameplay_hold = 0;
     D_8009A8E0 = 1;
     field_802F1330 = 0;
-    D_8011152C->frame = 0;
-    scene_select_pose_stream(field_802F1774, 3);
+    fortress_boss_pose->frame = 0;
+    scene_select_pose_stream(fortress_boss_file, 3);
     stream = STREAM;
     do {
         frame = encounter_pose_step_forward();
@@ -179,8 +179,8 @@ void fortress_run_amulet_boss(void)
         controller_wait(2);
     } while (before_last(stream, frame));
 
-    D_8011152C->frame = 0;
-    scene_select_pose_stream(field_802F1774, 4);
+    fortress_boss_pose->frame = 0;
+    scene_select_pose_stream(fortress_boss_file, 4);
     if (BOSS->render & 0x10) {
         target = -0x4BAF0;
         step = -0x6A4;
@@ -214,20 +214,20 @@ void fortress_run_amulet_boss(void)
             STRIKE(2);
         if (field_802F1330) {
             WINDOW.x_mode = 1;
-            field_8009FBE8 = 1;
-            field_800EEC1C = 1;
+            view_limits_locked = 1;
+            gameplay_hold = 1;
             WINDOW.min_x = WINDOW.max_x = BOSS->x;
             WINDOW.fade_step = 0x20;
             WINDOW.fade = 0;
-            SELF->health -= field_800A5F8E[0] / 5 + 1;
+            SELF->health -= shinnok_health[0] / 5 + 1;
             if ((short)SELF->health < 0)
                 SELF->health = 0;
             if ((short)SELF->health <= 0)
                 break;
             sfx_play_panned(0x1ED, 0, sfx_pan_at_fixed_x(BOSS->x));
             field_802F1330 = 0;
-            scene_select_pose_stream(field_802F1774, 6);
-            D_8011152C->frame = 0;
+            scene_select_pose_stream(fortress_boss_file, 6);
+            fortress_boss_pose->frame = 0;
             stream = STREAM;
             do {
                 frame = encounter_pose_step_forward();
@@ -237,12 +237,12 @@ void fortress_run_amulet_boss(void)
                     BOSS->x -= step;
                 controller_wait(2);
             } while (before_last(stream, frame));
-            field_8009FBE8 = 0;
+            view_limits_locked = 0;
             WINDOW.x_mode = 0;
             WINDOW.fade = 0;
-            field_800EEC1C = 0;
-            D_8011152C->frame = 0;
-            scene_select_pose_stream(field_802F1774, 3);
+            gameplay_hold = 0;
+            fortress_boss_pose->frame = 0;
+            scene_select_pose_stream(fortress_boss_file, 3);
             stream = STREAM;
             do {
                 frame = encounter_pose_step_forward();
@@ -251,8 +251,8 @@ void fortress_run_amulet_boss(void)
                     STRIKE(1);
                 controller_wait(2);
             } while (before_last(stream, frame));
-            D_8011152C->frame = 0;
-            scene_select_pose_stream(field_802F1774, 4);
+            fortress_boss_pose->frame = 0;
+            scene_select_pose_stream(fortress_boss_file, 4);
         } else {
             BOSS->x += step;
             controller_wait(2);
@@ -260,26 +260,26 @@ void fortress_run_amulet_boss(void)
     }
 
     /* End the approach and choose the closing animation. */
-    scene_select_pose_stream(field_802F1774, 3);
+    scene_select_pose_stream(fortress_boss_file, 3);
     SET_END_FRAME();
     scene_play_poses_backward();
     WINDOW.x_mode = 1;
-    field_8009FBE8 = 1;
+    view_limits_locked = 1;
     WINDOW.min_x = WINDOW.max_x = BOSS->x;
     WINDOW.fade_step = 8;
     WINDOW.fade = 0;
     if (!field_802F177A || !PLAYER->health) {
         if (!PLAYER->health)
-            scene_select_pose_stream(field_802F1774, 5);
+            scene_select_pose_stream(fortress_boss_file, 5);
         else {
-            scene_select_pose_stream(field_802F1774, 7);
+            scene_select_pose_stream(fortress_boss_file, 7);
             wess_stop_tag(1);
-            wess_play_tagged_event_with_params(0x249, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x249, 1, (int)music_track_params);
             sfx_play_panned(0x1ED, 0, sfx_pan_at_fixed_x(BOSS->x));
         }
         stream = STREAM;
         if (BOSS->render & 0x10)
-            D_8011152C->frame = 0;
+            fortress_boss_pose->frame = 0;
         else {
             BOSS->yaw = 0x400;
             SET_END_FRAME();
@@ -299,19 +299,19 @@ void fortress_run_amulet_boss(void)
             BOSS->yaw = 0x400;
     }
     if ((short)SELF->health <= 0) {
-        field_801AE548 = 0;
+        boss_controller = 0;
         BOSS->yaw = 0;
         sfx_play_panned(0x22E, 0, sfx_pan_at_fixed_x(BOSS->x));
-        D_8011152C->frame = 0;
-        scene_select_pose_stream(field_802F1774, 8);
+        fortress_boss_pose->frame = 0;
+        scene_select_pose_stream(fortress_boss_file, 8);
         scene_play_poses_forward();
-        field_8009FBE8 = 0;
-        field_800EEC1C = 0;
+        view_limits_locked = 0;
+        gameplay_hold = 0;
         BOSS->z = -1;
         WINDOW.x_mode = 0;
         WINDOW.fade = 0;
         wess_stop_tag(1);
-        wess_play_tagged_event_with_params(0x24A, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(0x24A, 1, (int)music_track_params);
         while (!field_802F177A)
             controller_wait(2);
         controller_wait(60);
@@ -321,8 +321,8 @@ void fortress_run_amulet_boss(void)
         controller_exit_current();
     }
     sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
-    D_8011152C->frame = 0;
-    scene_select_pose_stream(field_802F1774, 1);
+    fortress_boss_pose->frame = 0;
+    scene_select_pose_stream(fortress_boss_file, 1);
     scene_play_poses_forward();
     SELF->arg0 = 1;
     if (!PLAYER->health)

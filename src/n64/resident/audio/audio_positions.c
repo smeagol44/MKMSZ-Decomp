@@ -20,7 +20,7 @@ unsigned wess_reset_handle_position(int handle)
         while (remaining--) {
             if (*index != WESS_NO_TRACK) {
                 track = sequence_state->tracks + *index;
-                field_800A7FD0[track->driver]->muteVoices(track);
+                wess_drivers[track->driver]->muteVoices(track);
                 track->fraction = 0;
                 track->position = 0;
                 track->command = wess_decode_delta(track->stream, &track->delta);
@@ -61,7 +61,7 @@ unsigned wess_seek_from_current(SequenceTrack *track, unsigned target, unsigned 
         /* Consume notes without playing them. */
         if (op != WESS_NOTE_ON && op != WESS_NOTE_OFF) {
             if (op >= WESS_PATCH && op < WESS_MARKER) {
-                ((TrackDispatch *)field_800A7FD0[track->driver])->commands[op](track);
+                ((TrackDispatch *)wess_drivers[track->driver])->commands[op](track);
                 track->command += field_800A80A0[op];
                 cursor = track->command;
                 track->command = wess_decode_delta(track->command, &delta);
@@ -128,7 +128,7 @@ unsigned wess_seek_from_start(SequenceTrack *track, unsigned target, unsigned ch
         /* Consume notes without playing them. */
         if (op != WESS_NOTE_ON && op != WESS_NOTE_OFF) {
             if (op >= WESS_PATCH && op < WESS_MARKER) {
-                ((TrackDispatch *)field_800A7FD0[track->driver])->commands[op](track);
+                ((TrackDispatch *)wess_drivers[track->driver])->commands[op](track);
                 track->command += field_800A80A0[op];
                 cursor = track->command;
                 track->command = wess_decode_delta(track->command, &delta);
@@ -183,7 +183,7 @@ unsigned wess_advance_handle(int handle, unsigned distance)
         while (remaining--) {
             if (*index != WESS_NO_TRACK) {
                 track = sequence_state->tracks + *index;
-                field_800A7FD0[track->driver]->muteVoices(track);
+                wess_drivers[track->driver]->muteVoices(track);
                 wess_seek_from_current(track, track->position + distance, &cursor);
                 if (!--tracks) break;
             }
@@ -213,7 +213,7 @@ unsigned wess_seek_handle(int handle, unsigned position)
         while (remaining--) {
             if (*index != WESS_NO_TRACK) {
                 track = sequence_state->tracks + *index;
-                field_800A7FD0[track->driver]->muteVoices(track);
+                wess_drivers[track->driver]->muteVoices(track);
                 wess_seek_from_start(track, position, &cursor);
                 if (!--tracks) break;
             }

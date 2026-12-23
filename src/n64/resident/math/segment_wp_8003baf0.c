@@ -2,7 +2,7 @@
 #include "trigger_switch.h"
 
 extern int angle_sine_q12_alt(int);
-extern int view_divisor, field_8009FC00;
+extern int view_divisor, view_divisor_default;
 
 /* The independent transitions run in order every two ticks. Each saves
  * the current value at both the start and the beginning of the return. */
@@ -44,9 +44,9 @@ void view_blend_process(void)
     int startB, targetB, angleB, stepB;
 
     for (;;) {
-        UPDATE(view_divisor, field_8009FBF8, field_8009FBF4, field_8009FC00, field_8009FBFC,
+        UPDATE(view_divisor, view_divisor_override, view_divisor_target, view_divisor_default, view_divisor_duration,
                stateA, startA, targetA, angleA, stepA);
-        UPDATE(view_scale, field_8009FC08, field_8009FC04, field_8009FC10, field_8009FC0C,
+        UPDATE(view_scale, view_scale_override, view_scale_target, view_scale_default, view_scale_duration,
                stateB, startB, targetB, angleB, stepB);
         controller_wait(2);
     }

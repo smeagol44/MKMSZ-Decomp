@@ -7,11 +7,11 @@
  * zero to stop. */
 typedef char *(*TextSink)(char *out, const char *text, unsigned length);
 
-extern int text_format(TextSink sink, char *out, const char *format, VariadicCursor values);
-extern int string_format(char *out, const char *format, ...);
-extern char *string_sink(char *out, const char *text, unsigned length);
-extern char *string_find_char(const char *text, int wanted);
-extern char *copy_bytes_forward(char *to, const char *from, unsigned length);
-extern int string_byte_length(const char *text);
+extern int _Printf(TextSink sink, char *out, const char *format, VariadicCursor values);
+extern int libc_sprintf(char *out, const char *format, ...);
+extern char *proutSprintf(char *out, const char *text, unsigned length);
+extern char *libc_strchr(const char *text, int wanted);
+extern char *libc_memcpy(char *to, const char *from, unsigned length);
+extern int libc_strlen(const char *text);
 
 #endif

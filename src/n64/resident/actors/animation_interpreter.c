@@ -19,8 +19,8 @@ extern void actor_apply_local_displacement(byte *, int, int);
 extern void actor_align_animation_helper(Actor *, Actor *);
 extern int animation_token_spawn_actor(byte *);
 extern int palette_acquire(byte *, short, short);
-extern int field_802C0FF0;
-extern Transform field_800B8CC0;
+extern int front_layer;
+extern Transform local_motion_transform;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern int field_8009F744;
 extern byte field_800B1A24[];
@@ -99,13 +99,13 @@ int animation_advance(byte *record)
             dy_or_palette = dy_or_palette * 85 / 100;
             actor->heading_x = actor->heading_z = 0;
             actor->yaw = -actor->yaw;
-            transform_rotation_yxz(&actor->heading_x, &field_800B8CC0);
+            transform_rotation_yxz(&actor->heading_x, &local_motion_transform);
             actor->yaw = -actor->yaw;
-            field_800B8CC0.x = field_800B8CC0.y = field_800B8CC0.z = 0;
-            transform_install_rotation(&field_800B8CC0);
-            transform_install_translation(&field_800B8CC0);
+            local_motion_transform.x = local_motion_transform.y = local_motion_transform.z = 0;
+            transform_install_rotation(&local_motion_transform);
+            transform_install_translation(&local_motion_transform);
             if (actor->path_id) {
-                Path *table = field_802C0FA8;
+                Path *table = stage_motion_path;
                 u32 address = (u32)actor->path_id * sizeof(Path);
                 address += (u32)table;
                 address += PATH_SEGMENT(actor) * 4;
@@ -148,7 +148,7 @@ int animation_advance(byte *record)
             HELPER->x = actor->x;
             HELPER->y = actor->y;
             HELPER->z = actor->z;
-            HELPER->layer = field_802C0FF0;
+            HELPER->layer = front_layer;
             HELPER->render = actor->render;
             HELPER->flags = actor->flags;
             HELPER->flags &= ~0x20;
@@ -194,7 +194,7 @@ int animation_advance(byte *record)
                 COPY_COLOR(2);
                 COMP->bounds = &COMP->local;
                 COMP->body_height = C->actor->body_height;
-                COMP->layer = field_802C0FF0;
+                COMP->layer = front_layer;
                 actor_list_insert(COMP, &active_actors);
                 COMP->render = actor->render;
                 COMP->flags = actor->flags;

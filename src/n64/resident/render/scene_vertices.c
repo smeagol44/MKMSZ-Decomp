@@ -9,15 +9,15 @@ u32 scene_project_vertices(SceneVertex *in, int count)
 {
     int i;
     Projected *out;
-    float m00 = field_801114F8[0][0];
-    float m01 = field_801114F8[0][1];
-    float m02 = field_801114F8[0][2];
-    float m10 = field_801114F8[1][0];
-    float m11 = field_801114F8[1][1];
-    float m12 = field_801114F8[1][2];
-    float m20 = field_801114F8[2][0];
-    float m21 = field_801114F8[2][1];
-    float m22 = field_801114F8[2][2];
+    float m00 = installed_rotation[0][0];
+    float m01 = installed_rotation[0][1];
+    float m02 = installed_rotation[0][2];
+    float m10 = installed_rotation[1][0];
+    float m11 = installed_rotation[1][1];
+    float m12 = installed_rotation[1][2];
+    float m20 = installed_rotation[2][0];
+    float m21 = installed_rotation[2][1];
+    float m22 = installed_rotation[2][2];
 
     out = (Projected *)arena_bump_alloc(count * sizeof(Projected));
     for (i = 0; i < count; i++) {
@@ -27,7 +27,7 @@ u32 scene_project_vertices(SceneVertex *in, int count)
         float tx, ty, tz, scale;
         short ix, iy;
         int iz;
-        Translation *t = (Translation *)((u32)field_801114F8 + sizeof(field_801114F8));
+        Translation *t = (Translation *)((u32)installed_rotation + sizeof(installed_rotation));
 
         /* Address the three words following the matrix with one base. */
         __asm__("" : "=r"(t) : "0"(t));

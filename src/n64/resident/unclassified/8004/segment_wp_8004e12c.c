@@ -5,7 +5,7 @@ extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void animation_play_primary(u16 ticks, short index);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void action_exit(Actor *);
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void fighter_land_hard(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
@@ -16,7 +16,7 @@ void reaction_overlay_effect(void)
     int i;
     int x = a->x;
     g_current_controller->args[6] = (a->render & 0x10) ? x - 1 : x + 1;
-    func_80053028(2, 0, 0, 0);
+    reaction_preamble(2, 0, 0, 0);
     gameplay_sfx_wrapper(0xC7, 0, sfx_pan_from_view());
     g_current_controller->arg0 = 3;
     g_current_controller->arg1 = (struct Pickup *)g_current_controller->actor;

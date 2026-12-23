@@ -19,7 +19,7 @@ enum { SLOTS = 10, EMPTY = -1 };
 int g_live_inventory[SLOTS];
 int g_default_inventory_template[SLOTS];
 short field_800A63FC[10];
-int field_8011200C;
+int player_experience;
 int field_802C1BA4;
 unsigned int stage_id;
 
@@ -90,10 +90,10 @@ static int d6_main(void)
     for (unsigned s = 0; s < sizeof stages / sizeof stages[0]; s++) {
         for (unsigned e = 0; e < sizeof edges / sizeof edges[0]; e++) {
             stage_id = stages[s];
-            field_8011200C = edges[e];
+            player_experience = edges[e];
             int tier = evaluate_power_tier(edges[e]);
             out_s("xp tier "); out_u64(stages[s]); out_sp(); out_i64(edges[e]); out_sp(); out_i64(tier);
-            out_sp(); out_i64(field_8011200C); out_nl();
+            out_sp(); out_i64(player_experience); out_nl();
         }
     }
     /* The argument and the global differ. */
@@ -101,10 +101,10 @@ static int d6_main(void)
     for (unsigned s = 0; s < 3; s++) {
         for (unsigned p = 0; p < sizeof pairs / sizeof pairs[0]; p++) {
             stage_id = stages[s == 2 ? 10 : s];
-            field_8011200C = pairs[p][1];
+            player_experience = pairs[p][1];
             int tier = evaluate_power_tier(pairs[p][0]);
             out_s("xp pair "); out_u64(stage_id); out_sp(); out_i64(pairs[p][0]); out_sp(); out_i64(pairs[p][1]);
-            out_sp(); out_i64(tier); out_sp(); out_i64(field_8011200C); out_nl();
+            out_sp(); out_i64(tier); out_sp(); out_i64(player_experience); out_nl();
         }
     }
     return 0;

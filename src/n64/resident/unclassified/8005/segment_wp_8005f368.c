@@ -4,7 +4,7 @@ extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
-extern void func_80024650(Actor *, Actor **);
+extern void actor_list_insert(Actor *, Actor **);
 extern Actor *actor_from_selector(u32 *entry, int arg, byte *base, int flags);
 extern byte *pickup_resources;
 int effect_create_package_actor(int index, byte *source, int x, int y, int layer, int flags)
@@ -36,6 +36,6 @@ int effect_create_package_actor(int index, byte *source, int x, int y, int layer
     g_current_controller->actor->layer = layer;
     g_current_controller->actor->body_height = 0;
     g_current_controller->actor->flags = 2;
-    func_80024650(g_current_controller->actor, &active_actors);
+    actor_list_insert(g_current_controller->actor, &active_actors);
     return 1;
 }

@@ -2,7 +2,7 @@
 extern void enemy_ground_projectile_partner(void), enemy_staged_projectile_impact(void), enemy_staged_projectile_flight(void);
 extern int strike_query(int, int);
 extern void actor_step_with_partner(int, int);
-extern byte *field_800AF340[];
+extern byte *strike_lists_by_kind[];
 
 void enemy_launch_ground_projectile(void)
 {
@@ -32,10 +32,10 @@ void enemy_launch_ground_projectile(void)
     }
     actor_step_with_partner(0x6E00, 0);
     controller_wait(2);
-    if ((strike_query(*(int *)(field_800AF340[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
+    if ((strike_query(*(int *)(strike_lists_by_kind[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
         actor_step_with_partner(0x6E00, 0);
         controller_wait(2);
-        if ((strike_query(*(int *)(field_800AF340[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
+        if ((strike_query(*(int *)(strike_lists_by_kind[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
             g_current_controller->attachment = 0;
             install_action(partner->owner, enemy_staged_projectile_flight);
             controller_wait(60);

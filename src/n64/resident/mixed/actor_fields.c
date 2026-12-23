@@ -21,14 +21,14 @@ void actor_set_vertex_rgb(Actor *actor, signed char red, signed char green, sign
     }
 }
 
-int reaction_set_combo_launch_flag(void)
+int combat_halve_damage_after_three_hits(void)
 {
     Controller *c = g_current_controller;
     if (c->opponent->combo_hits >= 3) c->opponent_actor->flags |= 0x800;
     return 0x8000;
 }
 
-int reaction_set_launch_flag(void)
+int combat_halve_damage(void)
 {
     g_current_controller->opponent_actor->flags |= 0x800;
     return 0x8000;

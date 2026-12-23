@@ -2,14 +2,14 @@
 #include "library_diagnostic.h"
 extern char field_800B4100[], field_800B4104[];
 
-AudioCommand *synth_pull_output(void *storage, short *offset, int frames, unsigned sample,
+AudioCommand *alSavePull(void *storage, short *offset, int frames, unsigned sample,
                            AudioCommand *cursor)
 {
     AudioCommand *commands = cursor;
     OutputFilter *filter = storage;
     SynthFilter *input = filter->base.input;
     if (!input)
-        library_diagnostic_stub(field_800B4100, field_800B4104, 0x23);
+        libultra_assert(field_800B4100, field_800B4104, 0x23);
     commands = input->pull(input, offset, frames, sample, commands);
     /* Keep the returned cursor in one register before advancing it. */
     __asm__("" : "=r"(commands) : "0"(commands));

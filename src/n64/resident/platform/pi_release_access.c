@@ -1,6 +1,6 @@
 #include "pi_access.h"
 
-void pi_release_access(void)
+void __osPiRelAccess(void)
 {
-    osSendMesg(&field_801AE6F8, 0, 0);
+    osSendMesg(&__osPiAccessQueue, 0, 0);
 }

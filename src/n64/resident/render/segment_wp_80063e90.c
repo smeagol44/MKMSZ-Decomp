@@ -1,7 +1,7 @@
 #include "actors.h"
 extern int random_uniform(unsigned int n);
 extern Actor *actor_alloc(void);
-extern void func_80024650(Actor *, Actor **);
+extern void actor_list_insert(Actor *, Actor **);
 extern void controller_wait(int ticks);
 extern int stage_id;
 extern Actor *active_actors;
@@ -17,7 +17,7 @@ void scene_animate_layer_actor(void)
     a = actor_alloc();
     a->render = 0x200;
     a->base = field_801AF418;
-    func_80024650(a, &active_actors);
+    actor_list_insert(a, &active_actors);
     p2 = (int *)a->base;
     a->channels[2][0] = 0;
     a->channels[1][0] = 0;

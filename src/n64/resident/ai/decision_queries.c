@@ -2,7 +2,7 @@
 
 extern int controller_opponent_side(Controller *);
 extern int strike_query(int id, int mode);
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 
 int decision_test_player_approaching(void)
 {
@@ -22,7 +22,7 @@ int decision_query_player_strike(void)
     Actor *actor = saved->actor;
     int result;
     g_current_controller = g_player_controller;
-    result = (u16)strike_query(field_800AF340[g_player_controller->actor->kind][(u16)g_player_controller->strike_index], 1);
+    result = (u16)strike_query(strike_lists_by_kind[g_player_controller->actor->kind][(u16)g_player_controller->strike_index], 1);
     g_current_controller = saved;
     saved->actor = actor;
     return result;

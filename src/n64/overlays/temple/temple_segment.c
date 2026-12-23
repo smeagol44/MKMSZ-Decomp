@@ -3,7 +3,7 @@
 #include "action_calls.h"
 extern void temple_run_opening_leap();
 extern short field_802F1A80;
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 
 void temple_place_opening_player(void)
 {
@@ -22,7 +22,7 @@ void temple_place_opening_player(void)
 void func_802EEED0(void)
 {
     g_current_controller->field69C = -0x21524111;
-    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) input_map_empty);
     actor_clear_motion(g_current_controller->actor);
     controller_wait(0x2710);
 }

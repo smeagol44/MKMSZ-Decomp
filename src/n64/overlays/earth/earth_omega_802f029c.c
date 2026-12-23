@@ -7,16 +7,16 @@ extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern void controller_remove_masked(u16, u16);
 extern short earth_802F5E22;
-extern short field_800C255A, field_802F5C2C[];
-extern int field_800EEC1C;
+extern short loading_text_active, field_802F5C2C[];
+extern int gameplay_hold;
 extern byte *field_801AE470;
-extern u32 field_802E72C4;
+extern u32 flying_monk_file;
 extern byte field_802F5E20[];
 extern void draw_load_wait_text(void), run_particle_emitter(void);
 extern int raw_file_load(int, void *);
 extern Trigger *scene_trigger;
 
-extern ParticleEmitter field_802F5C98, field_802F5D18;
+extern ParticleEmitter monk_emitter_1, monk_emitter_2;
 
 typedef struct {
     byte pad0[4];
@@ -50,7 +50,7 @@ void earth_start_flying_monk_encounter(void)
     }
     while (g_player_controller->action != 0x303) {
         if (!g_player_controller->health) {
-            field_800EEC1C = 0;
+            gameplay_hold = 0;
             controller_exit_current();
         }
         controller_wait(2);
@@ -59,16 +59,16 @@ void earth_start_flying_monk_encounter(void)
         controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         arena_rewind((u32)field_801AE470);
-        field_802E72C4 = arena_bump_alloc(file_unpacked_size(0x24));
-        raw_file_load(0x24, (void *)field_802E72C4);
-        field_802F5C98.countdown = 0x7FF0FFFF;
-        field_800C255A = 0;
-        field_802F5C98.threshold = 0;
-        g_current_controller->arg0 = (int)&field_802F5C98;
+        flying_monk_file = arena_bump_alloc(file_unpacked_size(0x24));
+        raw_file_load(0x24, (void *)flying_monk_file);
+        monk_emitter_1.countdown = 0x7FF0FFFF;
+        loading_text_active = 0;
+        monk_emitter_1.threshold = 0;
+        g_current_controller->arg0 = (int)&monk_emitter_1;
         controller_clone_alloc(0x15, run_particle_emitter);
-        field_802F5D18.countdown = 0x7FF0FFFF;
-        field_802F5D18.threshold = 0;
-        g_current_controller->arg0 = (int)&field_802F5D18;
+        monk_emitter_2.countdown = 0x7FF0FFFF;
+        monk_emitter_2.threshold = 0;
+        g_current_controller->arg0 = (int)&monk_emitter_2;
         controller_clone_alloc(0x15, run_particle_emitter);
         /* +0x6F8 carries an argument word here, not a pickup pointer. */
         g_current_controller->arg0 = 1;
@@ -77,16 +77,16 @@ void earth_start_flying_monk_encounter(void)
         g_current_controller->args[1] = 0x6400;
         controller_clone_alloc(0x50, earth_run_flying_monk);
         *(short *)field_802F5E20 = 0;
-        field_800EEC1C = 0;
+        gameplay_hold = 0;
         while (controller_find_masked(0x50, 0xFFFF))
             controller_wait(2);
         controller_wait(180);
         controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
-        arena_rewind(field_802E72C4);
+        arena_rewind(flying_monk_file);
         field_801AE470 = (byte *)arena_bump_alloc(file_unpacked_size(0x88));
         raw_file_load(0x88, field_801AE470);
-        field_800C255A = 0;
+        loading_text_active = 0;
         *(short *)field_802F5E20 = 1;
     }
     earth_802F5E22 = 1;

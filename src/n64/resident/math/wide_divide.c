@@ -4,7 +4,7 @@
  * so a positive value and a negative divisor give a quotient one too high
  * whenever the division leaves a remainder. The text routines only pass
  * positive divisors. */
-WideDivision wide_divide(Signed64 left, Signed64 right)
+WideDivision libc_lldiv(Signed64 left, Signed64 right)
 {
     WideDivision result;
     result.quotient = left / right;

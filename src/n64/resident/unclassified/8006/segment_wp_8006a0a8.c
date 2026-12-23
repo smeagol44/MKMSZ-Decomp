@@ -1,8 +1,8 @@
 #include "damage.h"
 #include "action_calls.h"
 #include "encounter_pose.h"
-extern Actor *field_802C1900;
-extern int field_802E829C;
+extern Actor *encounter_actor;
+extern int earth_boss_file;
 extern EncounterRegion D_800A4C20;
 extern void reaction_moving_model_hit(void);
 extern void scene_select_pose_stream(int, int);
@@ -12,14 +12,14 @@ void earth_boss_quick_strike(void)
     int triggered = 0, frame, x;
     u32 *stream, word;
     damage = 0x10;
-    scene_select_pose_stream(field_802E829C, 0xB);
+    scene_select_pose_stream(earth_boss_file, 0xB);
     stream = (u32 *)g_current_controller->stream;
-    field_8010BCA0->frame = 0;
+    earth_boss_pose->frame = 0;
     do {
         frame = encounter_pose_step_forward();
         if (((!triggered) & (frame < 5)) && earth_test_pose_region(&D_800A4C20) == 0x8000) {
             controller_apply_damage(g_player_controller, &damage);
-            x = field_802C1900->x;
+            x = encounter_actor->x;
             g_player_controller->saved_entry = reaction_moving_model_hit;
             g_player_controller->args[6] = x;
             actor_install_reaction((int)reaction_moving_model_hit, g_player_controller);

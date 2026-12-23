@@ -10,8 +10,8 @@
 #include "trigger_switch.h"
 #include "fire.h"
 
-extern int fire_boss_route, field_800EEC1C;
-extern short field_802C1A04;
+extern int fire_boss_route, gameplay_hold;
+extern short gameplay_started;
 extern void geometry_group_follow_offset(void), geometry_offset_increase_decrease(void), geometry_offset_decrease_increase(void);
 extern void fire_hold_camera_window(void), sfx_stop_descriptor(int);
 
@@ -79,8 +79,8 @@ void fire_run_switch_platforms(void)
         g_current_controller->args[2] = (u32)&fire_switch_request_0;
         controller_clone_alloc(0x29, geometry_offset_increase_decrease);
         controller_wait(300);
-        field_800EEC1C = 0;
-        field_802C1A04 = 1;
+        gameplay_hold = 0;
+        gameplay_started = 1;
         controller_wait(1500);
         controller_exit_current();
     }

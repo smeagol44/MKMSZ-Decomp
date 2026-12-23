@@ -6,11 +6,11 @@
 
 extern int actor_top_fixed(Actor *);
 extern byte earth_802F5520;
-extern int field_8009A8E4;
-extern byte field_8009F988[], field_800C2458[], field_801AE580[];
-extern short field_8009FBE8, field_800BF286, field_801114EC;
-extern int field_800EEC1C;
-extern int field_80111E44[2];
+extern int view_height_above_floor;
+extern byte input_map_empty[], scene_block_active[], scene_floor_active[];
+extern short view_limits_locked, field_800BF286, field_801114EC;
+extern int gameplay_hold;
+extern int view_position[2];
 extern void transition_to_mapped_stage(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int), scene_reverse_from_source(int, int);
 extern void sfx_play_panned(int, int, int);
@@ -69,8 +69,8 @@ void earth_run_later_lift_sequence(void)
                 scene_advance_frame(field_802F5974[j]);
         }
         scene_trigger[11].active = 1;
-        field_800C2458[0x13] = 0;
-        field_801AE580[0x29] = 1;
+        scene_block_active[0x13] = 0;
+        scene_floor_active[0x29] = 1;
         scene_objects[0x394].y = -0xE80;
         scene_objects[0x395].y = -0xE80;
         scene_objects[0xD2].y -= 5000;
@@ -86,17 +86,17 @@ void earth_run_later_lift_sequence(void)
         pickup_state = 0;
         g_stage_selector = 6;
         START_PAIR();
-        field_800EEC1C = 1;
-        actor_set_input_map(player_actor, (int)field_8009F988);
-        field_800BF308 = 1;
+        gameplay_hold = 1;
+        actor_set_input_map(player_actor, (int)input_map_empty);
+        special_lock = 1;
         controller_wait(30);
         trigger_window.x_mode = 1;
-        oldX = field_80111E44[0];
-        field_8009FBE8 = 1;
-        field_80111E44[0] = trigger_window.max_x = trigger_window.min_x = scene_trigger[11].x * 256;
+        oldX = view_position[0];
+        view_limits_locked = 1;
+        view_position[0] = trigger_window.max_x = trigger_window.min_x = scene_trigger[11].x * 256;
         trigger_window.y_mode = 1;
-        oldY = field_80111E44[1];
-        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = scene_floors[14].y * 256 - field_8009A8E4;
+        oldY = view_position[1];
+        view_position[1] = trigger_window.min_y = trigger_window.max_y = scene_floors[14].y * 256 - view_height_above_floor;
         g_player_controller->request = 0;
         install_action(g_player_controller, pickup_action);
         controller_wait(60);
@@ -110,16 +110,16 @@ void earth_run_later_lift_sequence(void)
         field_800BF286 = 1;
         field_801114EC = 1;
         field_802F5E40 = 0;
-        field_8009FBE8 = 0;
-        field_800EEC1C = 0;
+        view_limits_locked = 0;
+        gameplay_hold = 0;
         scene_trigger[11].active = 1;
         trigger_window.x_mode = 1;
-        field_80111E44[0] = trigger_window.max_x = trigger_window.min_x = oldX;
+        view_position[0] = trigger_window.max_x = trigger_window.min_x = oldX;
         trigger_window.y_mode = 1;
-        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = oldY;
+        view_position[1] = trigger_window.min_y = trigger_window.max_y = oldY;
         controller_wait(120);
-        field_801AE580[0x29] = 1;
-        field_800C2458[0x13] = 0;
+        scene_floor_active[0x29] = 1;
+        scene_block_active[0x13] = 0;
         scene_objects[0x394].y = -0xE80;
         scene_objects[0x395].y = -0xE80;
         START_SOUND(0xD2);
@@ -157,7 +157,7 @@ void earth_run_later_lift_sequence(void)
         controller_wait(1);
     }
     END_SOUND(0x394);
-    field_800C2458[0x1E] = 0;
+    scene_block_active[0x1E] = 0;
     while (g_player_controller->action != 0x303 ||
            (player_actor->x >> 8) < 0x1933 || (player_actor->y >> 8) != -0xD80)
         controller_wait(2);

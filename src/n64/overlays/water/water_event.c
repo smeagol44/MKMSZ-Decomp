@@ -4,13 +4,13 @@
 extern int trigger_contains_y(int, Trigger *);
 
 extern void actor_set_input_map(Actor *, int);
-extern short field_800BF308;
+extern short special_lock;
 extern int D_802F297C;
 extern int actor_bottom_fixed(Actor *a);
-extern byte field_8009F988[];
-extern int field_8009FBF0;
-extern u16 field_800C2406;
-extern int field_800EEC1C;
+extern byte input_map_empty[];
+extern int backdrop_hidden;
+extern u16 usable_key_mask;
+extern int gameplay_hold;
 extern void fighter_wait_for_gameplay(void);
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
@@ -37,7 +37,7 @@ void water_dispatch_trigger_event(Trigger *p)
 
     switch (TRIGGER_SUBTYPE(p->flags)) {
     case 0:
-        field_8009FBF0 = 1;
+        backdrop_hidden = 1;
         break;
     case 1:
         scene_objects[p->arg0].flags = 4;
@@ -68,7 +68,7 @@ void water_dispatch_trigger_event(Trigger *p)
         }
         break;
     case 4:
-        field_800C2406 = 2;
+        usable_key_mask = 2;
         if (stage_awards & 2) {
             p->active = 0;
             field_802F2E90 += 1;
@@ -108,13 +108,13 @@ void water_dispatch_trigger_event(Trigger *p)
             p->active = 0;
             break;
         }
-        field_800C2406 = 1;
+        usable_key_mask = 1;
         if ((stage_awards & 1) && (field_802F2E9C == 0)) {
             field_802F2E88 = 1;
         }
         break;
     case 13:
-        field_800C2406 = 4;
+        usable_key_mask = 4;
         if (stage_awards & 4) {
             field_802F2EAC = 1;
             p->active = 0;
@@ -122,9 +122,9 @@ void water_dispatch_trigger_event(Trigger *p)
         break;
     case 14:
         if (stage_awards & 4) {
-            field_800EEC1C = 1;
-            field_800BF308 = 1;
-            actor_set_input_map(g_player_controller->actor, (int) field_8009F988);
+            gameplay_hold = 1;
+            special_lock = 1;
+            actor_set_input_map(g_player_controller->actor, (int) input_map_empty);
             install_action(g_player_controller, fighter_wait_for_gameplay);
             field_802F2E68 = 1;
             p->active = 0;

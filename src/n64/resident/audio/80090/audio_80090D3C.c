@@ -1,6 +1,6 @@
 #include "audio_filter.h"
 
-AudioCommand *synth_decode_chunk(AudioCommand *commands, SampleFilter *filter, int frames,
+AudioCommand *_decodeChunk(AudioCommand *commands, SampleFilter *filter, int frames,
                                  int bytes, short dest, int src, int flags)
 {
     int align, adjustment;

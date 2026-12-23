@@ -57,7 +57,7 @@ typedef struct {
 
 typedef struct { uint16_t track_count; WessTrackData *tracks; } WessEvent;
 
-/* Gameplay sound descriptor, field_800A1730. sfx_play_panned (80064C18)
+/* Gameplay sound descriptor, sound_descriptors. sfx_play_panned (80064C18)
  * plays sequence with level, pan and bend overrides plus random spread. */
 typedef struct { uint16_t sequence; uint8_t level; uint16_t level_range, base_bend, bend_range; } WessSfx;
 #define WESS_SFX_COUNT 564
@@ -235,8 +235,8 @@ int wess_write_wav(const char *path, const int16_t *pcm, size_t frames, int rate
 unsigned char *wess_decode_delta(unsigned char *stream, unsigned *delta);
 int wess_compute_track_step(short ticksPerSecond, short pulsesPerBeat, short beatsPerMinute);
 float wess_pitch_ratio(int cents);
-short synth_build_ramp(double level, double target, int samples, short *fraction);
-float synth_advance_level(float level, int samples, int whole, int fraction);
+short _getRate(double level, double target, int samples, short *fraction);
+float _getVol(float level, int samples, int whole, int fraction);
 int wess_samples_for_usec(int output_rate, int usec);
 int wess_aligned_samples_for_usec(int output_rate, int usec);
 

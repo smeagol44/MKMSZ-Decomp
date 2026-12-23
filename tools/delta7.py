@@ -192,7 +192,7 @@ def ub_check(tmp):
     """Build the transform probe with its out-of-range block under UBSan.
 
     The block converts floats of 2^15 and above to int through
-    matrix_pack_fixed. That is undefined behavior in C; the sanitizer must
+    guMtxF2L. That is undefined behavior in C; the sanitizer must
     report it in the production unit. On the target the conversion has a
     defined hardware result, so a host port cannot rely on C semantics here.
     """

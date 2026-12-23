@@ -1,16 +1,16 @@
 #include "action_calls.h"
-extern Process field_800A132C[];
+extern Process block_hook_by_kind[];
 /* Register view. The maintained callee consumes just the first word. */
 extern void actor_push_from_opponent(int, int, int);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void call_800328FC_live_a0(void);
 extern byte field_802C1B64;
 
 void reaction_run_block_hook(void)
 {
-    field_800A132C[g_current_controller->args[6]]();
+    block_hook_by_kind[g_current_controller->args[6]]();
 }
 
 void reaction_push_attacker_velocity(void)
@@ -25,7 +25,7 @@ void reaction_held_push(void)
     int ticks;
 
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
-    func_80053028(0, 0, 1, 0);
+    reaction_preamble(0, 0, 1, 0);
     g_current_controller->action = 0x61D;
     animation_select_second_phase(0x20);
     ticks = 0;

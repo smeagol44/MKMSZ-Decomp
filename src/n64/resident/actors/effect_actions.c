@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "effect_spawn.h"
 #include "action_view.h"
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void sfx_play_random_sound(int, int, int, signed char), sfx_play_random_kind_sound(int, int, int, int, int);
 extern int fire_god_voice_is_playing(void), strike_query(int, int);
 extern void fire_god_short_flame_process(void), enemy_flicker_effect_process(void), enemy_teleport_dive_tick(void), enemy_looping_projectile_process(void),
@@ -81,7 +81,7 @@ void assassin_3_strike(void)
     do {
         if (state == 0x4000)
             state = (u16)strike_query(
-                field_800AF340[g_current_controller->actor->kind]->strike21, 0);
+                strike_lists_by_kind[g_current_controller->actor->kind]->strike21, 0);
         controller_wait(1);
     } while (++i < 5);
     animation_play_phase(3);
@@ -181,11 +181,11 @@ void action_begin_special(Actor *a)
     a->flags |= 4;
     fighter_show_in_front();
     g_current_controller->control_flags |= 0x10;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
 }
 void special_ice_finish(void)
 {
-    field_800BF308 = 0;
+    special_lock = 0;
     action_exit(g_current_controller->actor);
 }
 void special_ice_point_blank(void)
@@ -197,7 +197,7 @@ void special_ice_point_blank(void)
     animation_advance((byte *)other);
     g_current_controller->actor = saved;
     saved->tag = 0x700;
-    if ((u16)strike_query(field_800AF340[g_current_controller->actor->kind]->strike24, 0) ==
+    if ((u16)strike_query(strike_lists_by_kind[g_current_controller->actor->kind]->strike24, 0) ==
         0x4000) {
         g_current_controller->actor->tag = 0;
         controller_wait(2);

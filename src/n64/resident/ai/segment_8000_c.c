@@ -23,7 +23,7 @@ extern void enemy_block_while_player_airborne(void);
 extern int decision_test_player_approaching(void);
 extern void enemy_follow_player_jump(void);
 extern u32 field_8009A728;
-extern u16 field_802E824A;
+extern u16 rapid_jump_count;
 extern void enemy_act_approach_or_kind_move(void);
 extern void enemy_step_back_until(int, int *);
 extern void decision_test_player_landing_106(void);
@@ -112,7 +112,7 @@ void enemy_react_to_jump(void)
     int temp_v1;
     int temp_v1_3;
 
-    if (((difficulty != 0) && ((u16) field_802E824A >= 0xBU)) || ((enemy_level_chance(&field_8009A728) & 0xFFFF) != 0x4000)) {
+    if (((difficulty != 0) && ((u16) rapid_jump_count >= 0xBU)) || ((enemy_level_chance(&field_8009A728) & 0xFFFF) != 0x4000)) {
         if ((decision_test_player_approaching() & 0xFFFF) == 0x8000) {
             enemy_follow_player_jump();
         } else if (g_current_controller->trait_flags & 0x10) {

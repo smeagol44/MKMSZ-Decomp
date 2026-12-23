@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int), reaction_light_hit_airborne(void), reaction_limit_streak_6_4(void);
-extern void func_80053028(int, int, int, int), hit_blood_start(void);
+extern void reaction_preamble(int, int, int, int), hit_blood_start(void);
 extern void sfx_play_hit_11_or_12(void), sfx_play_hit_39_or_40(void);
 extern int controller_opponent_side(Controller *);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -11,7 +11,7 @@ void reaction_decaying_push(void)
 {
     Actor *actor = g_current_controller->actor;
     g_current_controller->hit_streak++;
-    func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)reaction_limit_streak_6_4);
+    reaction_preamble(0, (int)reaction_light_hit_airborne, 1, (int)reaction_limit_streak_6_4);
     gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
         sfx_play_hit_11_or_12();
@@ -22,7 +22,7 @@ void reaction_decaying_push(void)
     g_current_controller->args[7] = g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
-    func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
+    reaction_preamble(0, (int)reaction_airborne_knockdown, 1, 0);
     g_current_controller->action = 0;
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x48000);
     animation_select_stream(0, 0x1C);
@@ -51,7 +51,7 @@ void reaction_decaying_long_push(void)
 {
     Actor *actor = g_current_controller->actor;
     g_current_controller->hit_streak++;
-    func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)reaction_limit_streak_6_4);
+    reaction_preamble(0, (int)reaction_light_hit_airborne, 1, (int)reaction_limit_streak_6_4);
     gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
         sfx_play_hit_11_or_12();
@@ -62,7 +62,7 @@ void reaction_decaying_long_push(void)
     g_current_controller->args[7] = g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
-    func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
+    reaction_preamble(0, (int)reaction_airborne_knockdown, 1, 0);
     g_current_controller->action = 0;
     actor_set_velocity_from_opponent(g_current_controller, actor, 0xACCCC);
     animation_select_stream(0, 0x1C);

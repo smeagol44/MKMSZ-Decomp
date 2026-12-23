@@ -1,2 +1,2 @@
-extern int field_800A81F8;
-void wess_set_mute_duration(int releaseMs) { field_800A81F8 = releaseMs; }
+extern int wess_mute_release_ms;
+void wess_set_mute_duration(int releaseMs) { wess_mute_release_ms = releaseMs; }

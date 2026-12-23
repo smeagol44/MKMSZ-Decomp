@@ -1,8 +1,8 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern int *field_800AF340[];
-extern u16 field_802ECD88;
+extern int *strike_lists_by_kind[];
+extern u16 strike_was_blocked;
 extern void enemy_select_band(void);
 extern u16 strike_query(int a, u16 b);
 extern void animation_skip_phase(void);
@@ -30,8 +30,8 @@ void enemy_pulse_attack(void)
         }
         controller_wait(1);
         if (hit == 0x4000)
-            hit = strike_query(field_800AF340[actor->kind][0x17], 0);
-        if (hit == 0x8000 && field_802ECD88 == 0) {
+            hit = strike_query(strike_lists_by_kind[actor->kind][0x17], 0);
+        if (hit == 0x8000 && strike_was_blocked == 0) {
             g_player_controller->field680 = (u32)g_current_controller;
             actor_install_reaction((int)player_react_to_pulse, g_player_controller);
             break;
@@ -47,8 +47,8 @@ void enemy_pulse_attack(void)
             pulse = 0;
         }
         if (hit == 0x4000) {
-            hit = strike_query(field_800AF340[actor->kind][0x17], 0);
-            if (hit == 0x8000 && field_802ECD88 == 0) {
+            hit = strike_query(strike_lists_by_kind[actor->kind][0x17], 0);
+            if (hit == 0x8000 && strike_was_blocked == 0) {
                 g_player_controller->field680 = (u32)g_current_controller;
                 actor_install_reaction((int)player_react_to_pulse, g_player_controller);
             }
@@ -62,7 +62,7 @@ void enemy_pulse_attack(void)
     animation_select_second_phase(0x49);
     animation_skip_phase();
     animation_play_phase(4);
-    if (hit == 0x8000 && field_802ECD88 == 0) {
+    if (hit == 0x8000 && strike_was_blocked == 0) {
         RESUME_WITH_TARGET(enemy_select_band);
     }
 }

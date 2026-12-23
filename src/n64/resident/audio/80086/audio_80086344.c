@@ -2,7 +2,7 @@
 
 extern const double field_800B3D50, field_800B3D58;
 extern float wess_pitch_ratio(int);
-extern void synth_start_voice(void *, SynthVoice *, void *, float,
+extern void alSynStartVoiceParams(void *, SynthVoice *, void *, float,
                           unsigned short, unsigned char, unsigned char, int);
 
 void wess_start_voice(SequenceVoice *voice)
@@ -46,11 +46,11 @@ void wess_start_voice(SequenceVoice *voice)
         config.priority = 127;
     config.field2 = 0;
     config.field4 = 0;
-    synth_allocate_voice(field_800A8210, voice->index + field_800BA460, &config);
+    alSynAllocVoice(alGlobals, voice->index + wess_synth_voices, &config);
 
     ratio = wess_pitch_ratio(voice->wave->tuningCents + adjust +
                           (voice->key - voice->subpatch->key) * 100 - voice->subpatch->fine);
     usec = voice->subpatch->attackMs * 1000;
-    synth_start_voice(field_800A8210, voice->index + field_800BA460, voice->wave,
+    alSynStartVoiceParams(alGlobals, voice->index + wess_synth_voices, voice->wave,
                   ratio, volume, pan, track->control15, usec);
 }

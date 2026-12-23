@@ -3,13 +3,13 @@
 typedef unsigned char byte;
 typedef unsigned int u32;
 
-void audio_unlink_node(void *address)
+void alUnlink(void *address)
 {
     if (((PairLink *)address)->next) ((PairLink *)address)->next->prev = ((PairLink *)address)->prev;
     if (((PairLink *)address)->prev) ((PairLink *)address)->prev->next = ((PairLink *)address)->next;
 }
 
-void audio_arena_init(void *storage, u32 address, u32 length)
+void alHeapInit(void *storage, u32 address, u32 length)
 {
     Arena *arena = storage;
     int pad = 16 - (address & 15);
@@ -20,9 +20,9 @@ void audio_arena_init(void *storage, u32 address, u32 length)
     arena->cursor = arena->start;
 }
 
-SynthUpdate *synth_take_update(void)
+SynthUpdate *__allocParam(void)
 {
-    Synth *list = field_800A8210;
+    Synth *list = alGlobals;
     SynthUpdate *head = list->freeUpdates, *result = 0;
     if (head) {
         result = head;
@@ -32,21 +32,21 @@ SynthUpdate *synth_take_update(void)
     return result;
 }
 
-void synth_return_update(SynthUpdate *entry)
+void __freeParam(SynthUpdate *entry)
 {
-    Synth *list = field_800A8210;
+    Synth *list = alGlobals;
     entry->next = list->freeUpdates;
     list->freeUpdates = entry;
 }
 
-int string_byte_length(const char *s)
+int libc_strlen(const char *s)
 {
     const char *p = s;
     while (*p) p++;
     return p - s;
 }
 
-byte *copy_bytes_forward(byte *dst, const byte *src, u32 count)
+byte *libc_memcpy(byte *dst, const byte *src, u32 count)
 {
     byte *out = dst;
     while (count) {
@@ -56,7 +56,7 @@ byte *copy_bytes_forward(byte *dst, const byte *src, u32 count)
     return dst;
 }
 
-void synth_init_filter(SynthFilter *filter, SynthPull pull, SynthParam param, unsigned type)
+void alFilterNew(SynthFilter *filter, SynthPull pull, SynthParam param, unsigned type)
 {
     filter->input = 0;
     filter->pull = pull;
@@ -66,7 +66,7 @@ void synth_init_filter(SynthFilter *filter, SynthPull pull, SynthParam param, un
     filter->type = type;
 }
 
-int synth_effect_parameter(void *storage, int mode, void *value)
+int alFxParam(void *storage, int mode, void *value)
 {
     if (mode == SYNTH_SET_INPUT) ((SynthFilter *)storage)->input = value;
     return 0;

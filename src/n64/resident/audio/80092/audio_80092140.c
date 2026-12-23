@@ -5,7 +5,7 @@ extern char field_800B40A0[], field_800B40A4[];
 #define MIX(gain, a, b) PUT_COMMAND(commands, 0x0C000000 | ((gain) & 0xFFFF), \
                                   ((unsigned)(a) << 16) | ((b) & 0xFFFF))
 
-AudioCommand *synth_pull_delay(void *storage, short *offset, int frames, unsigned sample,
+AudioCommand *alFxPull(void *storage, short *offset, int frames, unsigned sample,
                                AudioCommand *cursor)
 {
     DelayBuffer *buffer = storage;
@@ -20,14 +20,14 @@ AudioCommand *synth_pull_delay(void *storage, short *offset, int frames, unsigne
 
     output = 0x800;
     if (!input)
-        library_diagnostic_stub(field_800B40A0, field_800B40A4, 0x4C);
+        libultra_assert(field_800B40A0, field_800B40A4, 0x4C);
     commands = input->pull(input, offset, frames, sample, commands);
     src = 0;
     index = 0;
     PUT_COMMAND(commands, 0x08000000, (frames * 2) & 0xFFFF);
     MIX(0xDA83, 0x6C0, 0x6C0);
     MIX(0x5A82, 0x800, 0x6C0);
-    commands = synth_save_delay_ring(buffer, buffer->cursor, 0x6C0, frames, commands);
+    commands = _saveBuffer(buffer, buffer->cursor, 0x6C0, frames, commands);
     PUT_COMMAND(commands, 0x02000800, frames * 2);
     dest = 0x140;
     for (; index < buffer->count; index++) {
@@ -39,15 +39,15 @@ AudioCommand *synth_pull_delay(void *storage, short *offset, int frames, unsigne
             dest = src;
             src = temp;
         } else {
-            commands = synth_load_delay_ring(buffer, start, src, frames, commands);
+            commands = _loadBuffer(buffer, start, src, frames, commands);
         }
-        commands = synth_pull_delay_section(buffer, section, dest, frames, commands);
+        commands = _loadOutputBuffer(buffer, section, dest, frames, commands);
         if (section->startToEnd) {
             short gain = section->startToEnd;
             __asm__("" : "=r"(gain) : "0"(gain));
             MIX(gain, src, dest);
             if (!section->rate && !section->coefficients)
-                commands = synth_save_delay_ring(buffer, end, dest, frames, commands);
+                commands = _saveBuffer(buffer, end, dest, frames, commands);
         }
         if (section->endToStart) {
             /* The save arguments stay live while the two mix words are written. */
@@ -67,13 +67,13 @@ AudioCommand *synth_pull_delay(void *storage, short *offset, int frames, unsigne
             header = 0x0C000000 | (gain & 0xFFFF);
             packet->words[0] = header;
             packet->words[1] = ((unsigned)dest << 16) | (source & 0xFFFF);
-            commands = synth_save_delay_ring(ring, address, source, count, commands);
+            commands = _saveBuffer(ring, address, source, count, commands);
         }
         if (section->coefficients) {
-            commands = synth_filter_delay(section->coefficients, dest, frames, commands);
+            commands = _filterBuffer(section->coefficients, dest, frames, commands);
         }
         if (!section->rate)
-            commands = synth_save_delay_ring(buffer, end, dest, frames, commands);
+            commands = _saveBuffer(buffer, end, dest, frames, commands);
         if (section->endToOutput) {
             short gain = section->endToOutput;
             __asm__("" : "=r"(gain) : "0"(gain));

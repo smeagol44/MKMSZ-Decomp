@@ -11,7 +11,7 @@ void wess_remove_marker(unsigned char key)
         wess_enter_critical();
         active = sequence_state->markerCount;
         if (active) {
-            count = ((unsigned char *)&field_800A8024)[3];
+            count = ((unsigned char *)&wess_marker_count)[3];
             record = sequence_state->markers;
             while (count--) {
                 if (record->active) {

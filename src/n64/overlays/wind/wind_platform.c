@@ -82,7 +82,7 @@ void wind_drop_platform(void)
                 SHAKE_REGIONS()
                 controller_wait(4);
             } while ((int)i++ < 30 || (player_actor->x >> 8) < scene_floors[14].x + scene_floors[14].right + 32);
-            field_802C0FA8[1].active = 0;
+            stage_motion_path[1].active = 0;
         } else {
             do {
                 if ((player_actor->x >> 8) < scene_floors[42].x + scene_floors[42].left - 32) {

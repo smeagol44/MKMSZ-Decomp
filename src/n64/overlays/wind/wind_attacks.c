@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "wind_facing.h"
 
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 extern void sfx_play_player_2_or_1d(void);
 extern u16 strike_query(int a, u16 b);
 extern void animation_skip_phase(void);
@@ -24,7 +24,7 @@ void wind_boss_dash(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 wind_boss_hover(velocity, target, 1);
-                result = strike_query(field_800AF340[actor->kind][0x3C / 4], 0);
+                result = strike_query(strike_lists_by_kind[actor->kind][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }
@@ -35,7 +35,7 @@ void wind_boss_dash(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 wind_boss_hover(velocity, target, 1);
-                result = strike_query(field_800AF340[actor->kind][0x3C / 4], 0);
+                result = strike_query(strike_lists_by_kind[actor->kind][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }

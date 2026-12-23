@@ -1,6 +1,6 @@
 #include "action_calls.h"
-extern int field_8011200C;
-extern u32 field_802C0CE8;
+extern int player_experience;
+extern u32 game_clock;
 extern int stage_id;
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
@@ -19,7 +19,7 @@ int special_can_ice_clone(void)
             temp_v0 = texture_acquire(0x80, 0x80);
             if (temp_v0 >= 0) {
                 texture_release(temp_v0);
-                if (((u16) g_player_controller->mana >= 0x60U) && (evaluate_power_tier(field_8011200C) >= 5) && ((int) (field_802C0CE8 - field_80111FD4) >= 0x140)) {
+                if (((u16) g_player_controller->mana >= 0x60U) && (evaluate_power_tier(player_experience) >= 5) && ((int) (game_clock - field_80111FD4) >= 0x140)) {
                     g_player_controller->mana -= 0x60;
                     return 0x8000;
                 }

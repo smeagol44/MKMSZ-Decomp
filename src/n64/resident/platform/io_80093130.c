@@ -1,6 +1,6 @@
-extern void *field_800A9320;
+extern void *__osViCurr;
 
-void *vi_get_context(void)
+void *__osViGetCurrentContext(void)
 {
-    return field_800A9320;
+    return __osViCurr;
 }

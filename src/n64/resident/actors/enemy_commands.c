@@ -4,10 +4,10 @@
 extern int D_800B9BC0, D_800B9BC4, D_800B9BC8;
 extern int D_800B9BD4, D_800B9BD8, enemy_reset_words[];
 extern void enemy_state_reset(void);
-extern int field_8009A9C8, field_800A1690;
+extern int frame_hold_count, field_800A1690;
 extern struct Pickup *field_800B9BDC;
-extern int *field_800C11E4;
-extern short field_802C1140;
+extern int *enemy_command_script;
+extern short enemy_command_signals;
 extern int enemy_spawn_in_free_slot(short index, short kind);
 extern int view_divisor, view_scale, view_offset, field_8009A948;
 extern signed char field_802F60A0;
@@ -25,13 +25,13 @@ void enemy_command_interpret(void)
 
     field_800A1690 = 0;
     delay = 0;
-    while (field_8009A9C8)
+    while (frame_hold_count)
         controller_wait(2);
     for (;;) {
         controller_wait(1);
         w = view_scale * 160 / view_divisor;
         h = view_scale * 120 / view_divisor;
-        p = field_800C11E4;
+        p = enemy_command_script;
         left = view_offset - w;
         outer_left = left - 1000;
         top = field_8009A948 - h;
@@ -54,7 +54,7 @@ void enemy_command_interpret(void)
                 p++;
                 field_800A1690 = 0;
                 index++;
-                if (field_802C1140 & *p)
+                if (enemy_command_signals & *p)
                     goto decode;
                 p += 7;
                 break;

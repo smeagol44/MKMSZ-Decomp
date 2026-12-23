@@ -6,13 +6,13 @@ extern int field_800A7FFC;
 extern int field_800A8000;
 extern int field_800A8004;
 extern int field_800A8008;
-extern int field_800A800C;
+extern int wess_voice_limit;
 extern int field_800A8010;
-extern int field_800A8014;
+extern int wess_slot_count;
 extern int field_800A8018;
 extern int field_800A801C;
 extern int field_800A8020;
-extern int field_800A8024;
+extern int wess_marker_count;
 extern int field_800A8028;
 extern int field_800A802C;
 
@@ -29,11 +29,11 @@ void audio_apply_settings(int *config)
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_FRAME_RETENTION))
         field_800A8008 = config[AUDIO_FRAME_RETENTION];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_VOICE_COUNT))
-        field_800A800C = config[AUDIO_VOICE_COUNT];
+        wess_voice_limit = config[AUDIO_VOICE_COUNT];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_UPDATE_SLOTS))
         field_800A8010 = config[AUDIO_UPDATE_SLOTS];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_SLOT_COUNT))
-        field_800A8014 = config[AUDIO_SLOT_COUNT];
+        wess_slot_count = config[AUDIO_SLOT_COUNT];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_TRACK_COUNT))
         field_800A8018 = config[AUDIO_TRACK_COUNT];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_GATE_BYTES))
@@ -41,7 +41,7 @@ void audio_apply_settings(int *config)
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_COUNTER_BYTES))
         field_800A8020 = config[AUDIO_COUNTER_BYTES];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_MARKER_COUNT))
-        field_800A8024 = config[AUDIO_MARKER_COUNT];
+        wess_marker_count = config[AUDIO_MARKER_COUNT];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_INDEX_COUNT))
         field_800A8028 = config[AUDIO_INDEX_COUNT];
     if (config[AUDIO_MASK] & AUDIO_SETTING(AUDIO_STACK_WORDS))

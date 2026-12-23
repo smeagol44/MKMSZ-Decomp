@@ -1,4 +1,4 @@
-float synth_advance_level(float level, int samples, int whole, int fraction)
+float _getVol(float level, int samples, int whole, int fraction)
 {
     float factor, scale;
     int bit;

@@ -1,5 +1,5 @@
 #include "actors.h"
-extern Controller *func_80028510(u16 id, u16 mask);
+extern Controller *controller_find_masked(u16 id, u16 mask);
 extern int actor_faces_actor(Actor *a, Actor *b);
 extern Controller *D_802ECE20;
 
@@ -10,7 +10,7 @@ int player_opponent_in_close_range(void)
     Actor *a, *b;
 
     for (i = 0; i < 2; i++) {
-        c = func_80028510(i + 2, 0xFFFF);
+        c = controller_find_masked(i + 2, 0xFFFF);
         if (c == 0)
             continue;
         if (c->action == 0x502)

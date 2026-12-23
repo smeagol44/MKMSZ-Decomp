@@ -1,14 +1,14 @@
 #include "actors.h"
-extern Actor *field_802C1900;
+extern Actor *encounter_actor;
 extern void controller_wait(int ticks);
 extern void controller_exit_current(void);
 
 void fortress_push_player_from_boss(void)
 {
     int d;
-    while (!field_802C1900->z) {
+    while (!encounter_actor->z) {
         int limit = 0xC800;
-        d = player_actor->x - field_802C1900->x;
+        d = player_actor->x - encounter_actor->x;
         if (d >= 0) {
             if (d < limit) {
                 player_actor->previous_x = player_actor->x;

@@ -3,7 +3,7 @@
 #include "trigger_switch.h"
 
 extern byte *field_801AE714;
-extern short field_8009FBE8, fortress_force_mirror;
+extern short view_limits_locked, fortress_force_mirror;
 extern int fortress_mirror_x;
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern int find_floor_by_span(int, int, int);
@@ -33,7 +33,7 @@ void fortress_run_mirror_attacker(void)
     controller_remove_masked(0x51, 0xFFFF);
     trigger_window.max_x = trigger_window.min_x = fortress_mirror_x;
     view_scale = 0x200;
-    field_8009FBE8 = 1;
+    view_limits_locked = 1;
     trigger_window.x_mode = 1;
     fortress_force_mirror = 1;
     controller_wait(30);

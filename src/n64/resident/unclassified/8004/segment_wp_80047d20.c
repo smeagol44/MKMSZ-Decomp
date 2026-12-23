@@ -6,7 +6,7 @@ typedef struct {
     byte pad60[8];
     int strike26;
 } EffView;
-extern EffView *field_800AF340[];
+extern EffView *strike_lists_by_kind[];
 extern int strike_query(int, int), actor_left_view(Actor *, int);
 extern void shinnok_thrown_effect_impact(void), texture_release(int);
 extern void actor_list_remove(Actor *, Actor **);
@@ -18,7 +18,7 @@ void shinnok_thrown_effect_flight(void)
     Actor *a = g_current_controller->actor;
     if (a->render & 0x10) a->velocity_x = -0x60000; else a->velocity_x = 0x60000;
     animation_rate_init(3);
-    while ((r = strike_query(field_800AF340[a->kind]->strike23, 0)) != 0x8000) {
+    while ((r = strike_query(strike_lists_by_kind[a->kind]->strike23, 0)) != 0x8000) {
         animation_rate_advance();
         controller_wait(1);
         if (actor_left_view(a, 0x46)) break;

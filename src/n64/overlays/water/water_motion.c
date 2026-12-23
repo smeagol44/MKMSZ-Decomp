@@ -1,9 +1,9 @@
 #include "action_calls.h"
 #include "trigger_switch.h"
 
-extern short field_8009FBE8, field_800BF286, field_800C11F8, field_801114EC;
-extern int field_800EEC1C, field_80111E44[3];
-extern short field_801AE4C0, g_stage_selector;
+extern short view_limits_locked, field_800BF286, stage_reload_pending, field_801114EC;
+extern int gameplay_hold, view_position[3];
+extern short saved_player_health, g_stage_selector;
 extern int field_802F2E60, field_802F2E68, field_802F2E7C, field_802F2E80;
 extern int field_802F2E88, field_802F2E98, field_802F2E9C, field_802F2EAC;
 extern void stage_reload_with_fade(void), geometry_offset_decrease_increase(void), geometry_group_follow_offset(void);
@@ -88,7 +88,7 @@ void water_run_door_groups(void)
     distance = -256;
     speed = 4;
     /* Keep the two o32 bases into the same group of view words. */
-    origin = field_80111E44;
+    origin = view_position;
     view = (int *)((u32)origin - 0x2C);
     for (;;) {
         if (field_802F2E7C == ready && g_stage_selector < 4) {
@@ -127,14 +127,14 @@ void water_run_door_groups(void)
             field_802F2E80 = busy;
             field_802F2E60 |= 0x2000;
             controller_wait(12);
-            field_800EEC1C = ready;
+            gameplay_hold = ready;
             g_player_controller->request = 0;
             install_action(g_player_controller, pickup_action);
             controller_wait(240);
             state = field_802F2E60;
             triggers = scene_trigger;
             target = -0xD1622;
-            field_8009FBE8 = ready;
+            view_limits_locked = ready;
             __asm__("" : : "r"(state), "r"(triggers), "r"(target) : "memory");
             triggers[94].active = 0;
 
@@ -153,10 +153,10 @@ void water_run_door_groups(void)
                 controller_wait(2);
                 state = field_802F2E60;
             }
-            field_8009FBE8 = 0;
+            view_limits_locked = 0;
             field_800BF286 = 0;
             field_801114EC = 0;
-            field_800EEC1C = 0;
+            gameplay_hold = 0;
             scene_trigger[94].active = ready;
             AT(view, 0) = 0;
             AT(view, -8) = x;
@@ -188,9 +188,9 @@ void water_run_door_groups(void)
             while (field_802F2EAC)
                 controller_wait(2);
             g_current_controller->arg0 = ready;
-            field_800C11F8 = ready;
+            stage_reload_pending = ready;
             g_stage_selector++;
-            field_801AE4C0 = g_player_controller->health;
+            saved_player_health = g_player_controller->health;
             stage_reload_with_fade();
             install_action(g_player_controller, pickup_action);
         }

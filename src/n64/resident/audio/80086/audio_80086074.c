@@ -2,9 +2,9 @@
 
 void wess_begin_note_capture(int mask)
 {
-    field_800A81FC = &field_800BCAF0;
-    if (field_800A81FC) {
-        field_800A81FC->count = 0;
-        field_800A81FC->mask = mask;
+    wess_note_capture = &wess_note_capture_storage;
+    if (wess_note_capture) {
+        wess_note_capture->count = 0;
+        wess_note_capture->mask = mask;
     }
 }

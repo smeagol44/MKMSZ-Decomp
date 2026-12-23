@@ -8,8 +8,8 @@
 extern Actor *actor_alloc(void);
 extern int field_800A1610;
 extern byte field_800B194C[], field_800B1990[];
-extern byte *field_80291C10;
-extern int field_802C0FF0;
+extern byte *player_package;
+extern int front_layer;
 extern int palette_acquire(byte *source, short count, short mode);
 extern void palette_release(short id);
 extern int texture_acquire(short width, short height);
@@ -45,7 +45,7 @@ void effect_fall_mirrored_pair(void)
         palette_release(palette);
         controller_exit_current();
     }
-    base = field_80291C10;
+    base = player_package;
     field_800A1610++;
     actor_from_selector((u32 *)(base + 0xF8C), 0, base, 1);
     OWN->texture_copy = texture;
@@ -61,11 +61,11 @@ void effect_fall_mirrored_pair(void)
     OWN->velocity_y = -0x60000;
     g_current_controller->floor_y = 0xE000;
     OWN->flags = 2;
-    OWN->layer = field_802C0FF0 - 1;
+    OWN->layer = front_layer - 1;
     OWN->palette = palette - 128;
     OWN->body_height = 0x6C;
     offset = *(int *)(base + 0xF8C);
-    g_current_controller->stream = field_80291C10 + offset;
+    g_current_controller->stream = player_package + offset;
     actor_list_insert(g_current_controller->actor, &active_actors);
     copy = actor_alloc();
     BODY(copy) = BODY(g_current_controller->actor);

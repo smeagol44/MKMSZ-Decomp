@@ -1,6 +1,6 @@
 #include "audio_filter.h"
 
-AudioCommand *synth_pull_aux_bus(void *storage, short *offset, int frames, unsigned sample,
+AudioCommand *alAuxBusPull(void *storage, short *offset, int frames, unsigned sample,
                            AudioCommand *commands)
 {
     SynthBus *bus = storage;

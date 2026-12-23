@@ -2,7 +2,7 @@
 #include "earth_regions.h"
 #include "target_access.h"
 #include "trigger_switch.h"
-extern int D_802F5E30, D_802F5E34;
+extern int floor_fall_x, floor_fall_y;
 /* Same address as field_802F5BF4. The separate label preserves the
  * second rematerialization of the address on the redirect path. */
 extern int D_802F5BF4[];
@@ -11,12 +11,12 @@ extern void actor_remove_attachments(void);
 extern void controller_remove_masked(u16, u16);
 extern short earth_802F5E22;
 extern void earth_start_flying_monk_encounter(void), enemy_command_interpret(void);
-extern int field_8009A8E4, field_800EEC1C;
+extern int view_height_above_floor, gameplay_hold;
 extern u32 field_8009A8EC;
-extern byte field_8009F988[], field_801AE580[];
-extern short field_8009FBE8;
-extern int field_800BF298[2], field_80111E44[3];
-extern int field_802C0FF0;
+extern byte input_map_empty[], scene_floor_active[];
+extern short view_limits_locked;
+extern int camera_origin[2], view_position[3];
+extern int front_layer;
 extern int field_802F5AC4[], field_802F5BBC[], field_802F5BF4[];
 extern int field_802F5E40;
 extern void fighter_land_vertical_jump(void);
@@ -49,23 +49,23 @@ void earth_player_platform_launch(void)
     if (record[11]) {
         controller_remove_masked(0x53, 0xFFFF);
         if (!earth_802F5E22)
-            field_800EEC1C = 1;
+            gameplay_hold = 1;
         controller_clone_alloc(0x15, earth_start_flying_monk_encounter);
     }
     if (record == field_802F5AC4)
         scene_trigger[8].arg2 = 0;
     if (record == field_802F5BF4) {
         trigger_window.x_mode = 1;
-        field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = -0x228000;
+        view_position[0] = trigger_window.min_x = trigger_window.max_x = -0x228000;
         trigger_window.y_mode = 1;
-        field_8009FBE8 = 1;
-        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y =
-            scene_floors[20].y * 256 - field_8009A8E4;
+        view_limits_locked = 1;
+        view_position[1] = trigger_window.min_y = trigger_window.max_y =
+            scene_floors[20].y * 256 - view_height_above_floor;
     }
     center = scene_objects[record[3]].x;
-    field_800BF298[0] = record[12];
-    actor_set_input_map(SELF->actor, (int)field_8009F988);
-    field_800BF308 = 1;
+    camera_origin[0] = record[12];
+    actor_set_input_map(SELF->actor, (int)input_map_empty);
+    special_lock = 1;
     actor_remove_attachments();
     SELF->actor->held_floor = 0;
     SELF->action = 0x30A;
@@ -88,7 +88,7 @@ void earth_player_platform_launch(void)
                 facing = field_8009A8EC;
                 player_actor->render ^= 0x10;
             }
-            if (!field_800EEC1C && (*SELF->input & 0x8000)) {
+            if (!gameplay_hold && (*SELF->input & 0x8000)) {
                 delta = -0x8000;
                 steered = player_actor;
                 steered->velocity_x += delta;
@@ -96,7 +96,7 @@ void earth_player_platform_launch(void)
                 if (MAGNITUDE(SPEED) > limit)
                     player_actor->saved_velocity_x = player_actor->velocity_x = -limit;
             }
-            if (!field_800EEC1C && (*SELF->input & 0x2000)) {
+            if (!gameplay_hold && (*SELF->input & 0x2000)) {
                 delta = 0x8000;
                 steered = player_actor;
                 steered->velocity_x += delta;
@@ -105,19 +105,19 @@ void earth_player_platform_launch(void)
                     player_actor->saved_velocity_x = player_actor->velocity_x = limit;
             }
         }
-        target = D_802F5E30;
+        target = floor_fall_x;
         if (target && (record == field_802F5BBC || record == D_802F5BF4) &&
             player_actor->y < -200000) {
-            D_802F5E30 = 0;
-            trigger_window.y = trigger_window.min_y = trigger_window.max_y = D_802F5E34 - field_8009A8E4;
+            floor_fall_x = 0;
+            trigger_window.y = trigger_window.min_y = trigger_window.max_y = floor_fall_y - view_height_above_floor;
             trigger_window.x = trigger_window.min_x = trigger_window.max_x =
                 player_actor->x = player_actor->previous_x = target;
-            player_actor->y = player_actor->previous_y = D_802F5E34 + 100000;
+            player_actor->y = player_actor->previous_y = floor_fall_y + 100000;
             player_actor->velocity_y = -1200000;
         }
         if (record[11] && (DISTANCE(X, center) > 50 || field_802F5E40) &&
             player_actor->y > -80000) {
-            field_801AE580[record[1]] = 0;
+            scene_floor_active[record[1]] = 0;
             player_actor->flags |= 0x8000;
             actor_clear_motion(player_actor);
             SELF->airborne_ticks = 0;
@@ -125,7 +125,7 @@ void earth_player_platform_launch(void)
             SELF->health = 0;
             player_actor->y = -40000;
             gameplay_sfx_wrapper(0x1A, 0, sfx_pan_from_view());
-            player_actor->layer = field_802C0FF0 + 1;
+            player_actor->layer = front_layer + 1;
             SELF->args[3] = 18;
             SELF->args[2] = player_actor->z;
             SELF->arg0 = actor_left_fixed(player_actor);
@@ -152,7 +152,7 @@ void earth_player_platform_launch(void)
     SELF->airborne_ticks = 0;
     fighter_land_vertical_jump();
     if (PAIR) {
-        field_8009FBE8 = 0;
+        view_limits_locked = 0;
         if (record == field_802F5BF4) {
             controller_clone_alloc(0x70, enemy_command_interpret);
             g_stage_selector = 8;

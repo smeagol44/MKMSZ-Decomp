@@ -3,16 +3,16 @@
 void wess_capture_note(SequenceTrack *track, short sequence, short index,
                    unsigned char key, unsigned char velocity, VoiceSubpatch *patch, VoiceWave *wave)
 {
-    if (field_800A81FC && ((track->kind == WESS_MUSIC && (field_800A81FC->mask & 1)) ||
-                          (track->kind == WESS_SFX && (field_800A81FC->mask & 2)))) {
-        if (field_800A81FC->count < 32) {
-            field_800A81FC->entries[field_800A81FC->count].sequence = sequence;
-            field_800A81FC->entries[field_800A81FC->count].index = index;
-            field_800A81FC->entries[field_800A81FC->count].key = key;
-            field_800A81FC->entries[field_800A81FC->count].velocity = velocity;
-            field_800A81FC->entries[field_800A81FC->count].patch = patch;
-            field_800A81FC->entries[field_800A81FC->count].wave = wave;
-            field_800A81FC->count++;
+    if (wess_note_capture && ((track->kind == WESS_MUSIC && (wess_note_capture->mask & 1)) ||
+                          (track->kind == WESS_SFX && (wess_note_capture->mask & 2)))) {
+        if (wess_note_capture->count < 32) {
+            wess_note_capture->entries[wess_note_capture->count].sequence = sequence;
+            wess_note_capture->entries[wess_note_capture->count].index = index;
+            wess_note_capture->entries[wess_note_capture->count].key = key;
+            wess_note_capture->entries[wess_note_capture->count].velocity = velocity;
+            wess_note_capture->entries[wess_note_capture->count].patch = patch;
+            wess_note_capture->entries[wess_note_capture->count].wave = wave;
+            wess_note_capture->count++;
         }
     }
 }

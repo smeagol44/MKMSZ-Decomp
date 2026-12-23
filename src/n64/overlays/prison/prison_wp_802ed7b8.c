@@ -1,6 +1,6 @@
 #include "action_calls.h"
-extern byte *pickup_resources, *field_802C1BFC;
-extern void func_8005EF5C(int, byte *, int, int, int, int);
+extern byte *pickup_resources, *prison_intro_file;
+extern void effect_create_actor(int, byte *, int, int, int, int);
 extern void wess_stop_tag(int);
 extern void texture_release(int id);
 extern void palette_release(short id);
@@ -18,9 +18,9 @@ void prison_run_opening_effect(void)
     Actor *a;
     int unused[6];
 
-    pickup_resources = field_802C1BFC;
+    pickup_resources = prison_intro_file;
     g_current_controller->actor = 0;
-    func_8005EF5C(1, field_802C1BFC + 0x1CD38, -0x28D00, -0x3358, 0, 0);
+    effect_create_actor(1, prison_intro_file + 0x1CD38, -0x28D00, -0x3358, 0, 0);
     pickup_resources = saved;
     controller_remove(g_current_controller->actor->owner);
     i = 0;

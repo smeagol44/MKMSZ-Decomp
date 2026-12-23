@@ -19,7 +19,7 @@ void wess_release_handle(int handle)
                 if (*index != WESS_NO_TRACK) {
                     track = sequence_state->tracks + *index;
                     track->reserved = 0;
-                    field_800A7FD0[track->driver]->stopTrack(track);
+                    wess_drivers[track->driver]->stopTrack(track);
                     if (!--tracks) break;
                 }
                 index++;

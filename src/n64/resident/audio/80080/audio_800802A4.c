@@ -8,7 +8,7 @@ void wess_queue_event_resume(int id)
 
     if (wess_has_event(id)) {
         wess_enter_critical();
-        count = field_800A8014;
+        count = wess_slot_count;
         active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {

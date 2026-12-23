@@ -6,7 +6,7 @@ extern short field_802F1A7C;
 void temple_check_fall_trigger(int mode)
 {
     if (field_802F1A74 == 0)
-        field_802F1A74 = field_802C0CE8 - 4;
+        field_802F1A74 = game_clock - 4;
     if (g_player_controller->rope_attached != 0)
         return;
     if (g_player_controller->airborne_ticks == 0)
@@ -14,11 +14,11 @@ void temple_check_fall_trigger(int mode)
     if (g_player_controller->saved_entry == player_fall_transition)
         return;
     if (mode >= FALL_ALTERNATE_MODE && field_802F1A7C < FALL_LONG_STREAK) {
-        if (field_802C0CE8 - field_802F1A74 < FALL_STREAK_GAP)
+        if (game_clock - field_802F1A74 < FALL_STREAK_GAP)
             field_802F1A7C++;
         else
             field_802F1A7C = 0;
-        field_802F1A74 = field_802C0CE8;
+        field_802F1A74 = game_clock;
         return;
     }
     if (mode < FALL_ALTERNATE_MODE)
@@ -28,5 +28,5 @@ void temple_check_fall_trigger(int mode)
     g_player_controller->saved_entry = player_fall_transition;
     install_action(g_player_controller, player_fall_transition);
     field_802F1A7C = 0;
-    field_802F1A74 = field_802C0CE8 - 4;
+    field_802F1A74 = game_clock - 4;
 }

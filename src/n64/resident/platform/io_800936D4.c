@@ -2,7 +2,7 @@
 
 extern PadByte __osContAddressCrc(unsigned short block);
 
-void pad_pack_block_read(int channel, unsigned short block)
+void __osPackRamReadData(int channel, unsigned short block)
 {
     PulsePacket packet;
     int i;

@@ -1,8 +1,8 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
 extern int evaluate_power_tier(int);
-extern int field_8011200C;
-extern short field_802E7DE8;
+extern int player_experience;
+extern short floor_ice_active;
 int can_launch_ice_blast(void)
 {
     Controller *g;
@@ -15,11 +15,11 @@ int can_launch_ice_blast(void)
             if (!a->path_id && g->mana >= 0x20) {
                 if (a->y < g->floor_y) {
                     if (g_current_controller->action != 0x1A && !controller_find_masked(0x700, 0xFFFF)
-                        && !field_802E7DE8 && evaluate_power_tier(field_8011200C) >= 4)
+                        && !floor_ice_active && evaluate_power_tier(player_experience) >= 4)
                         return 0x8000;
                 } else {
                     if (g_current_controller->action != 0x1A && !controller_find_masked(0x700, 0xFFFF)
-                        && !field_802E7DE8 && evaluate_power_tier(field_8011200C) > 0)
+                        && !floor_ice_active && evaluate_power_tier(player_experience) > 0)
                         return 0x8000;
                 }
             }

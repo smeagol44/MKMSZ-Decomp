@@ -14,7 +14,7 @@ int wess_claim_slot(SequenceEntry *record, int id, int tag, int reserve, int par
 
     if (!wess_has_event(id)) return 0;
     wess_enter_critical();
-    count = field_800A8017;
+    count = wess_slot_count_byte;
     for (slotIndex = 0; slotIndex < count; slotIndex++) {
         if (!sequence_state->slots[slotIndex].active) break;
     }

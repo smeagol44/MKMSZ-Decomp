@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "encounter_pose.h"
 #include "restart.h"
-extern Controller *field_800C11CC;
+extern Controller *earth_boss;
 extern EncounterRegion D_800A4C80;
 extern void earth_player_throw_reaction(void);
 extern void earth_boss_run(void);
@@ -14,7 +14,7 @@ void earth_check_throw_window(void)
     int done = 0;
     int frame;
     u32 word;
-    field_8010BCA0->frame = 0x13;
+    earth_boss_pose->frame = 0x13;
     do {
         frame = encounter_pose_step_forward();
         if ((!done & (frame >= 20)) && frame < 23 && earth_test_pose_region(&D_800A4C80) == 0x8000) {
@@ -26,6 +26,6 @@ void earth_check_throw_window(void)
         controller_wait(2);
         word = *(u32 *)(stream + 4);
     } while (frame < (int)SWAP32(word) - 1);
-    field_800C11CC->args[0] = 10;
+    earth_boss->args[0] = 10;
     RESUME_WITH_TARGET(earth_boss_run);
 }

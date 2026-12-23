@@ -6,7 +6,7 @@ extern const double field_800B4020, field_800B4028, field_800B4030, field_800B40
 extern const double field_800B4040, field_800B4048, field_800B4050, field_800B4058;
 extern const double field_800B4060, field_800B4068;
 
-/* Inlined copy of synth_split_exponent with its own constant pool.
+/* Inlined copy of _frexpf with its own constant pool.
  * Passing those constants as arguments changes both allocations. */
 static __inline__ double split_ratio(double value, int *power)
 {
@@ -26,7 +26,7 @@ static __inline__ double split_ratio(double value, int *power)
     return value > 0 ? magnitude : -magnitude;
 }
 
-short synth_build_ramp(double level, double target, int samples, short *fraction)
+short _getRate(double level, double target, int samples, short *fraction)
 {
     int power, steps;
     RampTable table;

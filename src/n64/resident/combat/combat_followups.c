@@ -7,7 +7,7 @@ extern void actor_flip_facing(byte *), camera_shake_one_tick(void), fighter_land
 extern void emit_particles_at_owner(void);
 extern void sfx_play_random_sound(int, int, int, signed char), animation_seek_before_terminator(void);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern short field_802E83E0;
+extern short separation_pause;
 void throw_victim_slide_out(void), throw_victim_launch_15(void), throw_victim_launch_40_short(void);
 void throw_victim_launch_30(void), throw_victim_launch_40(void);
 
@@ -144,7 +144,7 @@ void throw_victim_slide_out(void)
     actor_run_airborne_motion(actor, 0x9E666, -0xE199, 0x9666, 0xFFF, -1);
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
-    field_802E83E0 = 0;
+    separation_pause = 0;
     g_current_controller->action = 0x304;
     fighter_land_knockdown();
 }
@@ -160,7 +160,7 @@ void throw_victim_launch_15(void)
     actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
-    field_802E83E0 = 0;
+    separation_pause = 0;
     fighter_land_knockdown();
 }
 
@@ -175,7 +175,7 @@ void throw_victim_launch_40_short(void)
     actor_run_airborne_motion(actor, 0x48000, -0x5A3D7, 0x7851, 0xFFF, -1);
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
-    field_802E83E0 = 0;
+    separation_pause = 0;
     fighter_land_knockdown();
 }
 
@@ -190,7 +190,7 @@ void throw_victim_launch_30(void)
     actor_run_airborne_motion(actor, 0x48000, -0x3C28F, 0x7851, 0xFFF, -1);
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
-    field_802E83E0 = 0;
+    separation_pause = 0;
     fighter_land_knockdown();
 }
 
@@ -205,7 +205,7 @@ void throw_victim_launch_40(void)
     actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
-    field_802E83E0 = 0;
+    separation_pause = 0;
     fighter_land_knockdown();
 }
 

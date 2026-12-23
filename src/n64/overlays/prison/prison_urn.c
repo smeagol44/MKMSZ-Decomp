@@ -3,8 +3,8 @@
 #include "frame_camera.h"
 #include "scene_playback.h"
 
-extern short field_801AE47C, field_8009FBE8;
-extern int field_8009A8E4, field_800EEC1C, view_scale;
+extern short field_801AE47C, view_limits_locked;
+extern int view_height_above_floor, gameplay_hold, view_scale;
 extern byte field_800B12DC[], prison_802F2710, field_800C2472;
 extern Trigger *scene_trigger;
 extern void effect_create_actor(int, byte *, int, int, int, int);
@@ -39,9 +39,9 @@ void prison_run_urn_sequence(void)
             if (i == 1 || i == 10)
                 gameplay_sfx_wrapper(0x230, 0, sfx_pan_at_fixed_x(player_actor->x));
             if (i == 10) {
-                field_8009FBE8 = 0;
-                field_800EEC1C = 0;
-                field_80111DF4.window.y = (u32)player_actor->y - field_8009A8E4 -
+                view_limits_locked = 0;
+                gameplay_hold = 0;
+                field_80111DF4.window.y = (u32)player_actor->y - view_height_above_floor -
                                            field_80111DF4.bias_y - ((u32)field_80111DF4.height << 7);
                 controller_wait(10);
             }

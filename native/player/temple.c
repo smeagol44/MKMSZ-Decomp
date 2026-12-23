@@ -28,13 +28,13 @@ static unsigned scene_calls[COUNT(symbols)];
 static const byte *image;
 static u32 chunk[PACKAGE_CHUNK_BYTES/4];
 static struct { PackagePhrase table[PACKAGE_SLOTS]; byte literal[256]; } dictionary;
-static void *field_80112014 = &dictionary;
+static void *decode_buffer = &dictionary;
 PackagePhrase *field_801114E8;
 static SceneVertex *mesh_output;
 static Projected projected[MAX_FACES*4];
 static int field_80111DBC, field_802C177C, field_802C1780, field_802C1784;
 Transform field_802C1768;
-float field_801114F8[3][3], field_8011151C, field_80111520, field_80111524;
+float installed_rotation[3][3], installed_translation_x, installed_translation_y, installed_translation_z;
 static Translation translation;
 static float field_802C1A08 = 256;
 
@@ -391,7 +391,7 @@ const TempleView *temple_camera(Temple *t, float cx, float cy, int z, const Scen
         m.z -= z;
         transform_install_rotation(m.m);
         transform_install_translation(&m);
-        translation = (Translation){field_8011151C,field_80111520,field_80111524};
+        translation = (Translation){installed_translation_x,installed_translation_y,installed_translation_z};
         Projected *points = scene_project_vertices(o->mesh, o->vertices);
         for (int j = 0; j < o->faces; ++j)
             if (!project_face(t, points, &t->faces[o->first+j],

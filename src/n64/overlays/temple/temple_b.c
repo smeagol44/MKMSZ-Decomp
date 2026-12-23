@@ -118,10 +118,10 @@ typedef struct {
     int word[10];
 } ControllerArgs;
 extern WallBox *scene_blocks;
-extern Record *field_80111FF0;
+extern Record *moving_records;
 extern CounterView field_801AE724[];
-extern byte field_800C2458[];
-extern int field_800C11A0;
+extern byte scene_block_active[];
+extern int debris_floor_y;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void continue_panel_run(void), player_crushed_action(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
@@ -183,7 +183,7 @@ void temple_run_crushing_column(void)
     delay = (u32)g_current_controller->actor;
     ty = REC.y;
     TRIG.y = REC.y = ty - depth;
-    field_800C2458[k] = 1;
+    scene_block_active[k] = 1;
     top = ty;
     controller_wait(((u16 *)&g_current_controller->stream)[1]);
     for (;;) {
@@ -219,7 +219,7 @@ void temple_run_crushing_column(void)
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (c->field69C) {
                     c->field69C &= 0x7FFF;
-                    field_80111FF0[c->field69C].flags &= ~0x4000;
+                    moving_records[c->field69C].flags &= ~0x4000;
                 }
                 if (REC.x - 100 < (c->actor->x >> 8) && (c->actor->x >> 8) < REC.x + 100) {
                     ARG(5) = 9;
@@ -255,7 +255,7 @@ void temple_run_crushing_column(void)
                     controller_clone_alloc(0x15, spawn_contact_burst)->actor = player_actor;
                     sum = actor_top_fixed(player_actor) + actor_bottom_fixed(player_actor);
                     half = sum >> 1;
-                    field_800C11A0 = g_player_controller->floor_y;
+                    debris_floor_y = g_player_controller->floor_y;
                     ARG(0) = 0;
                     g_current_controller->args[7] = half + (sum >> 2);
                     g_current_controller->args[6] = player_actor->x - 0x1400;

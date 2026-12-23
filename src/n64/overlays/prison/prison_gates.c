@@ -8,7 +8,7 @@
 
 struct Img;
 extern Trigger *scene_blocks;
-extern short field_802C1140;
+extern short enemy_command_signals;
 extern short field_802F26A0[2], field_802F26A4[2];
 extern short field_802F2712[2], field_802F2714, field_802F2716;
 extern void queue_texture_frame(byte *);
@@ -17,7 +17,7 @@ extern void reaction_hazard_hit_process(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
 extern void prison_flicker_panel(void), prison_stage_capture(void);
-extern byte field_800C2458[];
+extern byte scene_block_active[];
 extern short field_801AE760, field_801AE764;
 
 #define PANEL(i) scene_objects[field_802F26A0[i]]
@@ -109,21 +109,21 @@ void prison_update_gate_panels(void)
                             continue;
                         }
                         phase = -1;
-                        field_800C2458[28] = 0;
+                        scene_block_active[28] = 0;
                         controller_clone_alloc(0x15, prison_stage_capture);
                     }
                     g_current_controller->arg0 = i;
                     controller_clone_alloc(0x15, prison_flicker_panel);
                     if (!i) {
-                        field_800C2458[27] = 0;
+                        scene_block_active[27] = 0;
                         scene_blocks[27].x -= 176;
                     }
                 }
                 if (field_802F2712[i] && PX > GATE(i).x) {
                     field_802F2712[i] = 0;
                     if (!i) {
-                        field_800C2458[27] = 1;
-                        field_802C1140 = 0x10;
+                        scene_block_active[27] = 1;
+                        enemy_command_signals = 0x10;
                     }
                 }
             }

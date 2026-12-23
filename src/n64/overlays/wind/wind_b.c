@@ -1,8 +1,8 @@
 #include "stage_sound.h"
 #include "action_calls.h"
 #include "wind_facing.h"
-extern short field_802E83E0;
-extern u16 field_802ECD88;
+extern short separation_pause;
+extern u16 strike_was_blocked;
 extern int random_uniform(int);
 extern void fighter_show_in_front(void), actor_prioritize_current_draw(void), animation_skip_phase(void), animation_seek_before_terminator(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
@@ -10,7 +10,7 @@ extern void sfx_play_random_sound(int, int, int, signed char);
 extern void wind_boss_place_held_player(int, int), wind_boss_advance_held_player(int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int strike_test_contact_by_index(Actor *, int);
-extern void func_802F4194(void), func_802F432C(void), wind_player_held_by_boss(void);
+extern void wind_boss_first_throw_reaction(void), wind_boss_second_throw_reaction(void), wind_player_held_by_boss(void);
 
 /* Wind overlay functions (Task 8B W5). Names are analysis labels. */
 
@@ -41,7 +41,7 @@ typedef struct {
     byte padC[0xAC];
 } RecordB8;
 extern RecordB8 *scene_floors;
-extern int field_8009A8F8, field_8009A8FC, field_800C25CC;
+extern int gust_strength, gust_active, gust_ticks;
 extern int field_802F60A4, field_802F60A8;
 extern byte field_802F69A8[], field_802F69C8[];
 extern Pair field_802F5CF4[], field_802F5D38[], field_802F5E1C[], field_802F5E58[];
@@ -56,15 +56,15 @@ extern Pair field_802F5CF4[], field_802F5D38[], field_802F5E1C[], field_802F5E58
 
 /* Observed: marks the records named by four id/arg lists (threshold = 1, 0x1E
  * or 0x2E, copies +2C/+30/+34 into +C/+10/+14), then loops every two frames.
- * While field_8009A8F8 is 0 it occasionally (random_uniform) sets it to a
- * random signed multiple of 0x1000 and field_800C25CC to 0x14A. Above 0x600 it
+ * While gust_strength is 0 it occasionally (random_uniform) sets it to a
+ * random signed multiple of 0x1000 and gust_ticks to 0x14A. Above 0x600 it
  * calls scene_advance_from_source on the field_802F5CF4 entries, below -0x600
  * scene_reverse_from_source, stopping at the first record past the threshold, and plays
- * sfx_play_tagged cues by the last record's state. It sets field_8009A8FC while
- * |field_8009A8F8| > 0x4000 and decays field_8009A8F8 by 0x400 steps. The
+ * sfx_play_tagged cues by the last record's state. It sets gust_active while
+ * |gust_strength| > 0x4000 and decays gust_strength by 0x400 steps. The
  * other lists are stepped with scene_advance_from_source/scene_advance_frame, and seven
  * positions are copied from 0x48-byte records into 0xB8-byte records.
- * Hypothesis only: field_8009A8F8 behaves like a wind strength. */
+ * Hypothesis only: gust_strength behaves like a wind strength. */
 void wind_run_gusts(void)
 {
     int sfx_timer, count, playing;
@@ -128,24 +128,24 @@ void wind_run_gusts(void)
     REC(field_802F5E58[38]).frame_index = 0x1E;
     REC(field_802F5E58[39]).frame_index = 0x1E;
     for (;;) {
-        if (field_8009A8F8 == 0) {
+        if (gust_strength == 0) {
             if (playing != 0 && field_802F60A4 == 0) {
                 sfx_stop_descriptor(0x57);
                 playing = 0;
             }
-            if (field_800C25CC-- < 0 && (u32)random_uniform(0x400) > 0x145) {
+            if (gust_ticks-- < 0 && (u32)random_uniform(0x400) > 0x145) {
                 if ((u32)random_uniform(0xA) > 5) {
-                    field_8009A8F8 = random_uniform(0x30) << 12;
-                    field_800C25CC = 0x14A;
+                    gust_strength = random_uniform(0x30) << 12;
+                    gust_ticks = 0x14A;
                 } else {
-                    field_8009A8F8 = -random_uniform(0x30) << 12;
-                    field_800C25CC = 0x14A;
+                    gust_strength = -random_uniform(0x30) << 12;
+                    gust_ticks = 0x14A;
                 }
-                if ((field_8009A8F8 < 0 ? -field_8009A8F8 : field_8009A8F8) > 0x20)
+                if ((gust_strength < 0 ? -gust_strength : gust_strength) > 0x20)
                     sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
             }
         }
-        if (field_8009A8F8 > 0x600) {
+        if (gust_strength > 0x600) {
             lim = 0x14;
             for (i = 0; field_802F5CF4[i].id != -1; i++) {
                 if (REC(field_802F5CF4[i]).frame_index >= lim)
@@ -157,7 +157,7 @@ void wind_run_gusts(void)
                 sfx_play_tagged(0x59, 0xE, 0, field_802F69C8);
             if (REC(field_802F5CF4[k]).frame_index == 0xC)
                 sfx_play_tagged(0x5D, 0xE, 0, field_802F69C8);
-        } else if (field_8009A8F8 < -0x600) {
+        } else if (gust_strength < -0x600) {
             lim = 1;
             for (i = 0; field_802F5CF4[i].id != -1; i++) {
                 if (REC(field_802F5CF4[i]).frame_index <= lim)
@@ -174,23 +174,23 @@ void wind_run_gusts(void)
             if (REC(field_802F5CF4[k]).frame_index == 2)
                 sfx_play_tagged(0x54, 0xE, 0, field_802F69C8);
         }
-        if ((field_8009A8F8 < 0 ? -field_8009A8F8 : field_8009A8F8) > 0x4000 && field_800C25CC > 0) {
-            if (sfx_timer-- < 0 && field_800C25CC > 0x3C) {
+        if ((gust_strength < 0 ? -gust_strength : gust_strength) > 0x4000 && gust_ticks > 0) {
+            if (sfx_timer-- < 0 && gust_ticks > 0x3C) {
                 sfx_play_tagged(random_uniform(3) + 0x4E, 0xC, 0, field_802F69A8);
                 sfx_timer = 0x43;
             }
-            field_8009A8FC = 1;
+            gust_active = 1;
         } else {
-            field_8009A8FC = 0;
+            gust_active = 0;
         }
-        if (field_800C25CC-- < 0 && field_8009A8F8 != 0) {
-            if (field_8009A8F8 > 0x400)
-                field_8009A8F8 -= 0x400;
-            else if (field_8009A8F8 < -0x400)
-                field_8009A8F8 += 0x400;
+        if (gust_ticks-- < 0 && gust_strength != 0) {
+            if (gust_strength > 0x400)
+                gust_strength -= 0x400;
+            else if (gust_strength < -0x400)
+                gust_strength += 0x400;
             else {
-                field_8009A8F8 = 0;
-                field_800C25CC = 0x3C;
+                gust_strength = 0;
+                gust_ticks = 0x3C;
             }
         }
         for (i = 0; field_802F5E58[i].id != -1; i++) {
@@ -229,7 +229,7 @@ void wind_run_gusts(void)
 /* Observed: steers the actor toward a point 0x3C00 to the side of the player
  * and 0x1E00 above it, two frames per animation step, until both velocity
  * terms are within 0x4000 or strike_test_contact_by_index returns 0x8000. Unless the result
- * was 0x4000 (or field_802ECD88 == 1) it then drives a scripted sequence on
+ * was 0x4000 (or strike_was_blocked == 1) it then drives a scripted sequence on
  * both controllers, picks one of two branches with random_uniform(1000) < 500,
  * and finally descends until y reaches the second argument - 0x1000.
  * a0 is never read; a1 is the floor bound. */
@@ -268,7 +268,7 @@ void wind_boss_grab_and_throw(int unused, int floor)
     } while (!WITHIN(vx, 0x4001) || !WITHIN(vy, 0x4001));
 done:
     actor_clear_motion(a);
-    if (state == 0x4000 || field_802ECD88 == 1)
+    if (state == 0x4000 || strike_was_blocked == 1)
         return;
     a->y -= 0x5A00;
     g_player_controller->opponent = g_current_controller;
@@ -284,7 +284,7 @@ done:
     g_current_controller = g_player_controller;
     actor_face_opponent(g_player_controller->actor);
     g_current_controller = self;
-    field_802E83E0 = 0x3000;
+    separation_pause = 0x3000;
     animation_select_stream(1, 8);
     sfx_play_random_sound(0x95, 3, 0, sfx_pan_from_view());
     wind_boss_place_held_player(0xA, 0x64);
@@ -340,7 +340,7 @@ done:
         animation_advance((byte *)a);
         controller_wait(3);
         animation_advance((byte *)a);
-        actor_install_reaction((int)func_802F4194, g_player_controller);
+        actor_install_reaction((int)wind_boss_first_throw_reaction, g_player_controller);
         controller_wait(3);
         animation_select_second_phase(0x4B);
         animation_skip_phase();
@@ -367,9 +367,9 @@ done:
         animation_advance((byte *)a);
         wind_boss_advance_held_player(0x78, 0);
         controller_wait(5);
-        actor_install_reaction((int)func_802F432C, g_player_controller);
+        actor_install_reaction((int)wind_boss_second_throw_reaction, g_player_controller);
     }
-    field_802E83E0 = 0;
+    separation_pause = 0;
     controller_wait(0x28);
     animation_select_stream(1, 4);
     a->velocity_y = 0x70000;

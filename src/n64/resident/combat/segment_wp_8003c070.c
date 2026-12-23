@@ -1,8 +1,8 @@
 #include "action_calls.h"
 #include "scene_trigger.h"
-extern int view_scale, field_8009FBF0, field_800EEC1C;
-extern int D_801AE43C;
-extern int D_800BF2E0;
+extern int view_scale, backdrop_hidden, gameplay_hold;
+extern int stage_max_x;
+extern int stage_min_x;
 extern void controller_remove_masked(u16, u16);
 /* The target is captured once. Each pass samples X before waiting.
  * This follows the physical slot even if its occupant changes. */
@@ -14,7 +14,7 @@ void track_actor_x_window(void)
     int lo = c->args[0];
     int hi = c->args[1];
     int saved_scale = view_scale;
-    int saved = field_8009FBF0;
+    int saved = backdrop_hidden;
     int v;
     controller_remove_masked(0x1E, 0xFFFF);
     trigger_window.fade = 0;
@@ -22,20 +22,20 @@ void track_actor_x_window(void)
     do {
         trigger_window.x_mode = 1;
         trigger_window.y_mode = 1;
-        field_8009FBF0 = 0;
-        field_800EEC1C = 1;
+        backdrop_hidden = 0;
+        gameplay_hold = 1;
         v = target->x;
         if (v < lo) v = lo;
         else if (v > hi) v = hi;
         trigger_window.min_x = trigger_window.max_x = v;
-        D_801AE43C = v;
-        D_800BF2E0 = v;
+        stage_max_x = v;
+        stage_min_x = v;
         controller_wait(2);
     } while (count-- > 0);
-    field_8009FBF0 = saved;
+    backdrop_hidden = saved;
     trigger_window.x_mode = 0;
     trigger_window.y_mode = 0;
-    field_800EEC1C = 0;
+    gameplay_hold = 0;
     view_scale = saved_scale;
     controller_exit_current();
 }

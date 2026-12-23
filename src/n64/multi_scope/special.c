@@ -5,11 +5,11 @@ extern void palette_free(short), texture_release(int), controller_wait(int);
 extern int animation_advance(byte *);
 extern byte *pickup_resources;
 extern int *scene_trigger;
-extern int field_802C0FF0, temple_802F1AB4;
+extern int front_layer, temple_802F1AB4;
 extern void temple_802EE9B8(void);
 extern short difficulty;
-extern u16 amulet_window[], pickup_state, field_8009FBE8, amulet_flag;
-extern int view_scale, field_80111E18, field_800EEC1C;
+extern u16 amulet_window[], pickup_state, view_limits_locked, amulet_flag;
+extern int view_scale, trigger_window_x_mode, gameplay_hold;
 extern u32 saved_entry_count;
 extern Process saved_entries[];
 extern void controller_remove_masked(u16, u16), pickup_action(void);
@@ -51,8 +51,8 @@ void shinnok_amulet(void)
         controller_remove_masked(0x51, 0xFFFF);
         view_scale = 0x200;
         pickup_state = 0x30C;
-        field_8009FBE8 = 0;
-        field_80111E18 = 0;
+        view_limits_locked = 0;
+        trigger_window_x_mode = 0;
         g_player_controller->request = 0x16;
         install_action(g_player_controller, pickup_action);
         amulet_flag = 1;
@@ -64,7 +64,7 @@ void shinnok_amulet(void)
         fighter_play_landing_sound();
         animation_repeat_get_up_phase(3, 1);
         controller_wait(4);
-        field_800EEC1C = taken;
+        gameplay_hold = taken;
         c = g_current_controller;
         if ((u32)(c->type - 2) < 2)
             saved_entries[saved_entry_count++] = c->saved_entry;
@@ -98,7 +98,7 @@ void temple_map(void)
         g_current_controller->actor->texture_copy = id;
         g_current_controller->actor->x = -0x1F20C0;
         g_current_controller->actor->y = 0x704E0;
-        g_current_controller->actor->layer = field_802C0FF0 + 1;
+        g_current_controller->actor->layer = front_layer + 1;
         g_current_controller->actor->body_height = 0x6C;
         g_current_controller->actor->render = 0x40;
         g_current_controller->actor->flags = 2;

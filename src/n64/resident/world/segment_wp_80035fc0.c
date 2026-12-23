@@ -1,8 +1,8 @@
 #include "draw_brightness.h"
 #include "actors.h"
-extern short field_802ECE18, field_800BF2EE, scheduler_mode;
+extern short game_mode, player_buttons, scheduler_mode;
 extern unsigned short g_stage_selector;
-extern int stage_id, field_802E72C8, field_800C11E0;
+extern int stage_id, stage_setup_count, field_800C11E0;
 extern byte field_8009FBC8[];
 extern void dispatch_stage_loader(void);
 void pad_cancel_pulses(void);
@@ -15,7 +15,7 @@ void wess_stop_all(void);
  * only after preparing the next loader. arg0 requests a class 0x101 fade. */
 void transition_to_mapped_stage(void)
 {
-    field_802ECE18 = 0x1a;
+    game_mode = 0x1a;
     controller_remove_masked(0x12, 0xffff);
     controller_remove_masked(0, 0);
     scheduler_mode = 0;
@@ -32,8 +32,8 @@ void transition_to_mapped_stage(void)
     controller_wait(4);
     stock_inventory_sanitizer();
     stage_id = -field_8009FBC8[stage_id];
-    field_800BF2EE = 0;
-    field_802E72C8 = 0;
+    player_buttons = 0;
+    stage_setup_count = 0;
     g_stage_selector = 0;
     field_800C11E0 = stage_id;
     wess_stop_all();

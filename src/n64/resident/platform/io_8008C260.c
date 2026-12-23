@@ -44,7 +44,7 @@ static __inline__ int next_page(PadDevice *device, PakInode *inode, PakPage *pag
     return 0;
 }
 
-int pad_transfer_file(PadDevice *device, int file, PadByte write, int offset, int size, PadByte *data)
+int osPfsReadWriteFile(PadDevice *device, int file, PadByte write, int offset, int size, PadByte *data)
 {
     PakEntry entry;
     PakInode inode;

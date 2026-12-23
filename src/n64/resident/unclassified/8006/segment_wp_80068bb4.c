@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "encounter_pose.h"
-extern int field_802E829C;
+extern int earth_boss_file;
 extern void scene_select_pose_stream(int, int);
 #define SWAP32(x)                                                                             \
     (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
@@ -11,11 +11,11 @@ void earth_boss_guard_above(void)
     u32 *stream;
     frame = 0;
     g_current_controller->action = 0x700;
-    scene_select_pose_stream(field_802E829C, 5);
+    scene_select_pose_stream(earth_boss_file, 5);
     done = 0;
     count = 0;
     stream = (u32 *)g_current_controller->stream;
-    field_8010BCA0->frame = 0;
+    earth_boss_pose->frame = 0;
     do {
         if (!done) {
             if (frame < 5)

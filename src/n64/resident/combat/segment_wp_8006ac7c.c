@@ -1,8 +1,8 @@
 #include "actors.h"
 #include "restart.h"
-extern Controller *field_800C11CC;
-extern Actor *field_802C1900;
-extern u16 field_800A5F54[];
+extern Controller *earth_boss;
+extern Actor *encounter_actor;
+extern u16 health_by_kind[];
 extern short D_802E7DC8;
 extern short D_800C25A2;
 extern void install_action(Controller *p, Process entry);
@@ -16,24 +16,24 @@ void earth_boss_apply_damage(int amount)
     u16 remaining;
     short limit;
     if (scaled <= 0) scaled = 1;
-    remaining = field_800C11CC->health - scaled;
-    field_800C11CC->health = remaining;
-    limit = (short)field_800A5F54[field_802C1900->kind] / 3;
+    remaining = earth_boss->health - scaled;
+    earth_boss->health = remaining;
+    limit = (short)health_by_kind[encounter_actor->kind] / 3;
     if ((short)remaining < limit) D_800C25A2 = 1;
-    if ((short)field_800C11CC->health <= 0) {
-        field_800C11CC->health = 0;
-        if (field_802C1900->render & 0x10) {
-            if (field_802C1900->x > 0x220700) goto alive;
+    if ((short)earth_boss->health <= 0) {
+        earth_boss->health = 0;
+        if (encounter_actor->render & 0x10) {
+            if (encounter_actor->x > 0x220700) goto alive;
         } else {
-            if (field_802C1900->x <= 0x1C12FF) goto alive;
+            if (encounter_actor->x <= 0x1C12FF) goto alive;
         }
-        if (field_800C11CC->action == 0x300) {
+        if (earth_boss->action == 0x300) {
         alive:
-            field_800C11CC->health = 1;
+            earth_boss->health = 1;
             return;
         }
-        if (g_current_controller != field_800C11CC) {
-            install_action(field_800C11CC, finish_earth_encounter);
+        if (g_current_controller != earth_boss) {
+            install_action(earth_boss, finish_earth_encounter);
             return;
         }
         RESUME_WITH_TARGET(finish_earth_encounter);

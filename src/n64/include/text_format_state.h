@@ -31,10 +31,10 @@ typedef struct {
 
 typedef char check_text_format[sizeof(void *) != 4 || sizeof(TextFormat) == 0x38 ? 1 : -1];
 
-extern void text_convert(TextFormat *format, VariadicCursor *values, char kind, char *prefix);
-extern void text_from_integer(TextFormat *format, char kind);
-extern void text_from_real(TextFormat *format, char kind);
-extern short real_unpack(short *exponent, unsigned short *parts);
-extern void text_place_digits(TextFormat *format, char kind, char *digits, short count, short exponent);
+extern void _Putfld(TextFormat *format, VariadicCursor *values, char kind, char *prefix);
+extern void _Litob(TextFormat *format, char kind);
+extern void _Ldtob(TextFormat *format, char kind);
+extern short _Ldunscale(short *exponent, unsigned short *parts);
+extern void _Genld(TextFormat *format, char kind, char *digits, short count, short exponent);
 
 #endif

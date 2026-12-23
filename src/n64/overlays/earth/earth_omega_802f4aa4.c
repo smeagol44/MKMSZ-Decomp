@@ -10,9 +10,9 @@ typedef struct {
     byte pad1A[0x9E];
 } Room;
 extern Room *scene_floors;
-extern int field_8009A8E4, field_802F5E2C, D_802F5E30, D_802F5E34;
-extern short field_8009FBE8, D_802F597C[];
-extern byte field_8009F988[], field_801AE580[], field_802F5E20[];
+extern int view_height_above_floor, field_802F5E2C, floor_fall_x, floor_fall_y;
+extern short view_limits_locked, collapsing_floor_ids[];
+extern byte input_map_empty[], scene_floor_active[], field_802F5E20[];
 struct Img;
 extern void index_texture_frames(struct Img **);
 extern void queue_texture_frame(byte *), camera_shake_single_tick(void);
@@ -29,7 +29,7 @@ extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart
 #define X (player_actor->x >> 8)
 #define ABS(d) ((d) < 0 ? -(d) : (d))
 #define WAIT_FOR_ACTION() \
-    while (D_802F5E30) \
+    while (floor_fall_x) \
         controller_wait(1)
 
 void earth_cycle_floor_transition_frames(void)
@@ -57,8 +57,8 @@ void earth_cycle_floor_transition_frames(void)
         queue_texture_frame((byte *)frames[5]);
         if (g_player_controller->action == 0x502)
             controller_exit_current();
-        for (i = 0; D_802F597C[i]; i++)
-            field_801AE580[D_802F597C[i]] = 0;
+        for (i = 0; collapsing_floor_ids[i]; i++)
+            scene_floor_active[collapsing_floor_ids[i]] = 0;
         field_802F5E2C = 0;
         for (i = 0; i < 240 || field_802F5E2C; i++) {
             if (g_player_controller->action == 0x502)
@@ -82,12 +82,12 @@ void earth_cycle_floor_transition_frames(void)
                         player_actor->velocity_x = 0;
                     }
                     trigger_window.y_mode = 1;
-                    field_8009FBE8 = 1;
-                    trigger_window.y = trigger_window.min_y = trigger_window.max_y = ROOM.y * 256 - field_8009A8E4;
-                    D_802F5E30 = (left + right) * 128;
-                    D_802F5E34 = ROOM.y * 256;
-                    actor_set_input_map(player_actor, (int)field_8009F988);
-                    field_800BF308 = 1;
+                    view_limits_locked = 1;
+                    trigger_window.y = trigger_window.min_y = trigger_window.max_y = ROOM.y * 256 - view_height_above_floor;
+                    floor_fall_x = (left + right) * 128;
+                    floor_fall_y = ROOM.y * 256;
+                    actor_set_input_map(player_actor, (int)input_map_empty);
+                    special_lock = 1;
                     if ((id == 30) | (id == 51)) {
                         install_action(g_player_controller, earth_reposition_from_floor_pair);
                         WAIT_FOR_ACTION();
@@ -117,8 +117,8 @@ void earth_cycle_floor_transition_frames(void)
             SHAKE();
             sfx_play_panned(0xA6, 0, sfx_pan_at_world_x(ROOM.x));
         }
-        for (i = 0; D_802F597C[i]; i++)
-            field_801AE580[D_802F597C[i]] = 1;
+        for (i = 0; collapsing_floor_ids[i]; i++)
+            scene_floor_active[collapsing_floor_ids[i]] = 1;
         for (i = 5; i >= 0; i--) {
             queue_texture_frame((byte *)frames[i]);
             controller_wait(10);

@@ -1,4 +1,4 @@
-char *string_find_char(const char *text, int wanted)
+char *libc_strchr(const char *text, int wanted)
 {
     const char match = wanted;
     while (*text != match) {

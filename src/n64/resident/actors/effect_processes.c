@@ -5,9 +5,9 @@ extern void animation_skip_phase(void), animation_play_secondary(u16, short), ac
 extern void launch_staged_projectile(Process), action_begin_by_mode(int, int, int, Actor *);
 extern void wess_stop_sequence(int), special_fall_after_air_special(void), special_ice_shot_flight(void), special_ice_impact(void);
 extern int wess_tag_status(int);
-extern byte field_8009FA00[];
-extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802E7E08;
-extern short field_80111F98;
+extern byte input_map_vertical_jump[];
+extern int mirror_frame_ticks, field_800A1604, effect_spawn_x, effect_spawn_y;
+extern short ice_direction;
 extern byte field_802C1B88[];
 
 void special_air_ice_shot(void)
@@ -17,16 +17,16 @@ void special_air_ice_shot(void)
     if (controller_find_masked(0x700, 0xFFFF)) action_exit(g_current_controller->actor);
     if (g_current_controller->action == 0x20) action_exit(g_current_controller->actor);
     if (g_current_controller->mana < 0x20) {
-        field_800BF308 = 0;
-        actor_set_input_map(actor, (int)field_8009FA00);
+        special_lock = 0;
+        actor_set_input_map(actor, (int)input_map_vertical_jump);
         RESUME_WITH_TARGET(special_fall_after_air_special);
     }
     g_current_controller->mana -= 0x20;
     action_begin_by_mode(0, 0x20, 0, actor);
-    field_800BF308 = 1;
+    special_lock = 1;
     animation_play_secondary(4, 12);
-    field_80111DB8 = 0x7000;
-    field_802E7E08 = 0x55F0;
+    effect_spawn_x = 0x7000;
+    effect_spawn_y = 0x55F0;
     if (wess_tag_status(7) == 3) wess_stop_sequence(7);
     sfx_play_tagged(0, 7, sfx_pan_from_view(), field_802C1B88);
     field_800A1604 = 0;
@@ -44,7 +44,7 @@ void special_air_ice_shot(void)
     saved = g_current_controller->actor;
     g_current_controller->actor = (Actor *)g_current_controller->args[6];
     animation_advance((byte *)g_current_controller->actor);
-    field_80111F98 = 0;
+    ice_direction = 0;
     g_current_controller->actor = saved;
     launch_staged_projectile(special_ice_shot_flight);
     animation_select_stream(1, 12);
@@ -52,8 +52,8 @@ void special_air_ice_shot(void)
     animation_skip_phase();
     animation_skip_phase();
     animation_play_phase(4);
-    field_800BF308 = 0;
-    actor_set_input_map(actor, (int)field_8009FA00);
+    special_lock = 0;
+    actor_set_input_map(actor, (int)input_map_vertical_jump);
     RESUME_WITH_TARGET(special_fall_after_air_special);
 }
 
@@ -64,11 +64,11 @@ extern void actor_align_animation_helper(Actor *, Actor *), actor_apply_frozen_p
 extern void special_ice_clone_shatter(void), special_ice_clone_shake(int);
 extern int special_ice_clone_test_contact(void);
 extern int field_800B8CE0;
-extern byte *field_80291C10;
+extern byte *player_package;
 
 void special_ice_clone_process(void)
 {
-    byte *base = field_80291C10;
+    byte *base = player_package;
     Actor *source = g_current_controller->actor;
     int palette = palette_acquire(base + 0x45954, 0x100, 0);
     Actor *copy;

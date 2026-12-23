@@ -1,8 +1,8 @@
 #include "audio_synth.h"
 
-AudioCommand *synth_render_frame(AudioCommand *commands, unsigned *count, unsigned output, int length)
+AudioCommand *alAudioFrame(AudioCommand *commands, unsigned *count, unsigned output, int length)
 {
-    Synth *synth = field_800A8210;
+    Synth *synth = alGlobals;
     AudioCommand *next = commands;
     unsigned address = output;
     AudioPlayer *player;
@@ -14,12 +14,12 @@ AudioCommand *synth_render_frame(AudioCommand *commands, unsigned *count, unsign
         *count = 0;
         return next;
     }
-    synth->nextSample = synth_next_player(synth, &player);
+    synth->nextSample = __nextSampleTime(synth, &player);
     while ((int)(synth->nextSample - synth->sample) < length) {
         synth->nextSample &= -16;
         usec = player->callback(player);
-        player->sample += synth_samples_for_usec(synth, usec);
-        synth->nextSample = synth_next_player(synth, &player);
+        player->sample += _timeToSamplesNoRound(synth, usec);
+        synth->nextSample = __nextSampleTime(synth, &player);
     }
     synth->nextSample &= -16;
     while (length > 0) {
@@ -36,6 +36,6 @@ AudioCommand *synth_render_frame(AudioCommand *commands, unsigned *count, unsign
         synth->sample += frames;
     }
     *count = next - commands;
-    synth_collect_pending(synth);
+    _collectPVoices(synth);
     return next;
 }

@@ -7,4 +7,4 @@ typedef struct {
     byte pad58[8];
     int strike24;
 } ActionView;
-extern ActionView *field_800AF340[];
+extern ActionView *strike_lists_by_kind[];

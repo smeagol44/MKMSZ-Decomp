@@ -1,12 +1,12 @@
 #include "actors.h"
 Controller *controller_find_masked(u16 type, u16 mask);
-extern int field_802C0FF0;
+extern int front_layer;
 extern int D_802C19D8;
 
 static inline void show(Controller *c)
 {
     c->actor->layer = D_802C19D8;
-    c->actor->layer = field_802C0FF0;
+    c->actor->layer = front_layer;
     c->actor->draw_priority = 1;
 }
 
@@ -26,10 +26,10 @@ void fighter_show_in_front(void)
             if (c && c->action != 0x502)
                 show(c);
         }
-        g_current_controller->actor->layer = field_802C0FF0;
+        g_current_controller->actor->layer = front_layer;
     } else {
         show_player(g_player_controller);
-        g_current_controller->actor->layer = field_802C0FF0;
+        g_current_controller->actor->layer = front_layer;
         g_current_controller->actor->draw_priority = 0;
     }
 }

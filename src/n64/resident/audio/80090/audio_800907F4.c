@@ -1,7 +1,7 @@
 #include "audio_filter.h"
 #include "sequence.h"
 
-AudioCommand *synth_pull_pcm(void *storage, short *offset, int frames, unsigned sample,
+AudioCommand *alRaw16Pull(void *storage, short *offset, int frames, unsigned sample,
                              AudioCommand *cursor)
 {
     AudioCommand *commands = cursor;

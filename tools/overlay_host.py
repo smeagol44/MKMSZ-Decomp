@@ -167,10 +167,10 @@ def fire_image(rom, names):
         base.append((count, scene + offset + 4))
         offset += 4 + count * stride
     require([c for c, _ in base] == [56, 36, 3, 102], "Fire scene counts")
-    for name, (_, address) in zip(("scene_blocks", "scene_floors", "field_80111FF0", "scene_trigger"), base):
+    for name, (_, address) in zip(("scene_blocks", "scene_floors", "moving_records", "scene_trigger"), base):
         g.put(names[name], address)
     g.put(names["scene_trigger_count"], 102)
-    g.put(names["D_80291C04"], 3)
+    g.put(names["moving_record_count"], 3)
     objects, data = 0x80440000, payload(rom, "36")
     g.cpu.mem_write(phys(objects), data)
     count, = struct.unpack_from(">I", data, 4)
@@ -291,8 +291,8 @@ def fire_scenarios(g, names):
     add("jets and flames against the player", "fire_scan_player_jets", 1200, objects, group, walk(near, 1200), health)
     add("jets and flames against an opponent", "fire_scan_opponent_jets", 1200, objects, group,
         opponent(walk(near, 1200)), (10, FOUND, 4, OTHER), (300, OTHER + 0x6AA, 2, 0x610))
-    add("stage setup", "fire_setup_stage_processes", 1, (0, n["field_80291C10"], 4, 0x80460000),
-        (0, n["field_802C1790"], 4, CELLS + 16), (0, CELLS + 16, 4, 1), (0, 0x80460F88, 4, 0x1000),
+    add("stage setup", "fire_setup_stage_processes", 1, (0, n["player_package"], 4, 0x80460000),
+        (0, n["stage_texture_package"], 4, CELLS + 16), (0, CELLS + 16, 4, 1), (0, 0x80460F88, 4, 0x1000),
         (0, 0x80461000, 4, 0x20), (0, 0x80461004, 2, 61), (0, 0x80461006, 2, 32), (0, 0x8046100C, 4, 0x2000),
         (0, 0x80462000, 4, 256))
     return out

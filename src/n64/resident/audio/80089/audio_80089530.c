@@ -1,6 +1,6 @@
 #include "audio_synth.h"
 
-void synth_release_voice(void *storage, SynthVoice *voice)
+void alSynFreeVoice(void *storage, SynthVoice *voice)
 {
     Synth *synth = storage;
     SynthUpdate *update;
@@ -8,7 +8,7 @@ void synth_release_voice(void *storage, SynthVoice *voice)
 
     if (voice->unit) {
         if (voice->unit->delay) {
-            update = synth_take_update();
+            update = __allocParam();
             if (update) {
                 update->sample = synth->nextSample + voice->unit->delay;
                 update->type = SYNTH_RELEASE_UNIT;
@@ -18,7 +18,7 @@ void synth_release_voice(void *storage, SynthVoice *voice)
                 voice->unit = 0;
             }
         } else {
-            synth_defer_unit(synth, voice->unit);
+            _freePVoice(synth, voice->unit);
             voice->unit = 0;
         }
     }

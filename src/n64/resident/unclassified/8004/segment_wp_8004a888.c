@@ -1,7 +1,7 @@
 #include "actors.h"
-extern u32 field_802C0CF8[], field_801AF3B0[], field_800EEBC0[], field_802C0C20[];
-extern u16 field_800BF2EC, field_800BF2EE;
-extern volatile u32 field_802C0CE8;
+extern u32 second_press_ring[], player_press_ring[], second_direction_ring[], player_direction_ring[];
+extern u16 second_pad_buttons, player_buttons;
+extern volatile u32 game_clock;
 u32 input_history_step_back(u32 *index, u32 *table);
 static inline int run(u16 *seq, u32 *table, u32 index, u16 limit, u16 frame, u16 last)
 {
@@ -17,7 +17,7 @@ static inline int run(u16 *seq, u32 *table, u32 index, u16 limit, u16 frame, u16
 }
 int combo_match_side_input(u16 who, u16 mask, u16 *seq)
 {
-    u32 frame = field_802C0CE8;
+    u32 frame = game_clock;
     u32 last = 0;
     u32 f2 = frame;
     u16 limit;
@@ -26,18 +26,18 @@ int combo_match_side_input(u16 who, u16 mask, u16 *seq)
     u32 *table;
     volatile u16 *b; volatile u16 *c;
     if (!who) {
-        if (((b = &field_800BF2EE), *b & 0xFC) & ~mask) return 0x4000;
+        if (((b = &player_buttons), *b & 0xFC) & ~mask) return 0x4000;
     } else {
-        if (((c = &field_800BF2EC), *c & 0xFC) & ~mask) return 0x4000;
+        if (((c = &second_pad_buttons), *c & 0xFC) & ~mask) return 0x4000;
     }
     limit = *seq++;
     if (!limit) return 0x8000;
     if (*seq >= 6) {
-        table = !who ? field_802C0C20 : field_800EEBC0;
-        index = !who ? field_802C0C20[0] : field_800EEBC0[0];
+        table = !who ? player_direction_ring : second_direction_ring;
+        index = !who ? player_direction_ring[0] : second_direction_ring[0];
     } else {
-        table = !who ? field_801AF3B0 : field_802C0CF8;
-        index = !who ? field_801AF3B0[0] : field_802C0CF8[0];
+        table = !who ? player_press_ring : second_press_ring;
+        index = !who ? player_press_ring[0] : second_press_ring[0];
     }
     for (;;) {
         want = *seq++;

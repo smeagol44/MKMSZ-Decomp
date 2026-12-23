@@ -3,17 +3,17 @@ extern int random_uniform(int);
 extern int palette_acquire(byte *, short, short);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
-extern byte *field_8010BCF0;
+extern byte *debris_effect_file;
 extern void actor_advance_vertical_phase(void);
 
 void effect_drop_debris(void)
 {
     register u32 offset __asm__("$4") = 0x8738;
-    int palette = palette_acquire(field_8010BCF0 + offset, 0x100, 0);
+    int palette = palette_acquire(debris_effect_file + offset, 0x100, 0);
     int texture = texture_acquire(0x14, 0x14);
     byte *base;
     if (texture < 0) controller_exit_current();
-    base = field_8010BCF0;
+    base = debris_effect_file;
     actor_from_selector((u32 *)(base + 0x20), 0, base, 1);
     g_current_controller->actor->texture_copy = texture;
     g_current_controller->actor->x = g_current_controller->arg0;

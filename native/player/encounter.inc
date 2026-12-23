@@ -69,20 +69,20 @@ static u16 func_8002BADC(int attack, u16 flags)
     for (int i = 0; i < 16; ++i)
         if (m->strikes[i] == attack) { s = &m->records[i]; break; }
     if (!s) unsupported("unbound strike");
-    field_802ECD88 = 0;
+    strike_was_blocked = 0;
     if (!c->health || !other->health || (b->flags & 0x100) ||
         (a->render & ACTOR_FLIP_X ? b->x > a->x : b->x < a->x) ||
         (side && s->reaction == 6 && other->action == 0x302) ||
         !intersects(a, b, s)) return 0x4000;
     if (flags == 1) return 0x8000;
-    actor_set_input_map(b, field_8009F988);
+    actor_set_input_map(b, input_map_empty);
     other->incoming_action = c->action;
     short low;
     int guard = side ? strike_test_input_block(&low, s->flags)
                      : strike_test_action_block(other, &low, s->flags);
     f->blocked = guard == 0x8000 && (!side || (s->damage & 255) < other->health);
     u16 damage = f->blocked ? (s->damage & 255) : s->damage >> 8;
-    field_802ECD88 = f->blocked;
+    strike_was_blocked = f->blocked;
     controller_apply_damage(other, &damage);
     if (!side) award_scaled_experience(other, f->blocked ? s->xp & 255 : s->xp >> 8);
     if (f->blocked) ++pose.guards[victim];
@@ -145,7 +145,7 @@ static void reaction(void)
 
 static int separation(void)
 {
-    int distance = (player_actor->x - actor_802E83DC->x) >> 8;
+    int distance = (player_actor->x - second_fighter_actor->x) >> 8;
     return distance < 0 ? -distance : distance;
 }
 
@@ -250,8 +250,8 @@ static void retire(void)
         arena.side[i].controller = NULL;
         ++pose.retirements;
     }
-    g_player_controller = field_802ECD90 = NULL;
-    player_actor = actor_802E83DC = NULL;
+    g_player_controller = second_fighter = NULL;
+    player_actor = second_fighter_actor = NULL;
 }
 
 static void spawn(void)
@@ -262,9 +262,9 @@ static void spawn(void)
     history = (Controller){0};
     memset(field_802C198A, 0, sizeof(field_802C198A));
     memset(field_80111C60, 0, sizeof(field_80111C60));
-    field_800BF2EC[0] = field_800BF2EC[1] = field_800BF308 = field_802ECD88 = 0;
-    memset(field_801AF3B0, 0, sizeof(field_801AF3B0));
-    field_801AF3B0[0] = 1;
+    second_pad_buttons[0] = second_pad_buttons[1] = special_lock = strike_was_blocked = 0;
+    memset(player_press_ring, 0, sizeof(player_press_ring));
+    player_press_ring[0] = 1;
     memset(arena.side, 0, sizeof(arena.side));
     g_current_controller = &controller_sentinel;
     for (int i = 0; i < 2; ++i) {
@@ -293,23 +293,23 @@ static void spawn(void)
         pose.impact[i] = 0;
     }
     g_player_controller = arena.side[0].controller;
-    field_802ECD90 = arena.side[1].controller;
+    second_fighter = arena.side[1].controller;
     player_actor = g_player_controller->actor;
-    actor_802E83DC = field_802ECD90->actor;
-    g_player_controller->opponent = field_802ECD90;
-    field_802ECD90->opponent = g_player_controller;
-    g_player_controller->opponent_actor = actor_802E83DC;
-    field_802ECD90->opponent_actor = player_actor;
+    second_fighter_actor = second_fighter->actor;
+    g_player_controller->opponent = second_fighter;
+    second_fighter->opponent = g_player_controller;
+    g_player_controller->opponent_actor = second_fighter_actor;
+    second_fighter->opponent_actor = player_actor;
 }
 
 /* Grounded bodies share a lane. Allow jumping through, stop overlap on
  * landing and keep both actors within the same camera span. */
 static void constrain(void)
 {
-    Actor *a = player_actor, *b = actor_802E83DC;
+    Actor *a = player_actor, *b = second_fighter_actor;
     if (a->x > b->x) { Actor *tmp = a; a = b; b = tmp; }
     int gap = b->x - a->x;
-    if (gap > 720*256) player_actor->x = actor_802E83DC->x + (a == player_actor ? -720 : 720)*256;
+    if (gap > 720*256) player_actor->x = second_fighter_actor->x + (a == player_actor ? -720 : 720)*256;
     if (a->y < -130*256 || b->y < -130*256 || gap >= 74*256) return;
     int left = (a->x + b->x - 74*256)/2;
     if (left < media->floor_min*256) left = media->floor_min*256;
@@ -320,13 +320,13 @@ static void constrain(void)
 
 static void observe(void)
 {
-    Controller *c = field_802ECD90;
+    Controller *c = second_fighter;
     Actor *a = c->actor;
     Bounds *b = a->bounds;
     snapshot(g_player_controller->wait_ticks);
     pose.processes = controller_count;
     pose.references = palette_refs();
-    pose.xp = field_8011200C;
+    pose.xp = player_experience;
     accumulate(pose.xp); accumulate(pose.tier); accumulate(pose.chain);
     pose.opponent = (OpponentPose){
         a->x, a->y, b->dx, b->dy, a->width, a->height, (u32)(b->pixels-a->base),
@@ -354,7 +354,7 @@ const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exc
     probe = check;
     stacks = ops;
     map_bank(m->opponent, 0);
-    field_8011200C = 0;
+    player_experience = 0;
     field_800A63FC[0] = m->xp_cap;
     field_8009F7C0[0] = m->opponent->xp_scale;
     memset(&arena, 0, sizeof(arena));
@@ -370,7 +370,7 @@ const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exc
         spawn();
         for (;;) {
             controller_dispatch();
-            if (!pose.round_delay && (!g_player_controller->health || !field_802ECD90->health)) {
+            if (!pose.round_delay && (!g_player_controller->health || !second_fighter->health)) {
                 ++pose.wins[g_player_controller->health ? 0 : 1];
                 pose.round_delay = 52;
             }
@@ -379,7 +379,7 @@ const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exc
             if (!exchange(client, &pose, &event)) break;
             budget = 2048;
             ++pose.tick;
-            field_802C0CE8 += 2;
+            game_clock += 2;
             if (pose.round_delay && !--pose.round_delay) {
                 retire();
                 if (controller_count || arena.draw || palette_refs() != 2) { failure = "live round resources"; break; }

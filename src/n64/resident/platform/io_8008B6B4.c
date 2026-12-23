@@ -1,6 +1,6 @@
 #include "pad_pif.h"
 
-void pad_pack_status(PadByte command)
+void __osPackRequestData(PadByte command)
 {
     int i;
     PadStatus *cursor;

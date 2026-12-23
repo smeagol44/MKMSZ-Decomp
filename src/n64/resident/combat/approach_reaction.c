@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void sfx_play_random_kind_sound(int, unsigned int, int, int, int);
 extern void reaction_thrown_into_background(void), camera_shake_one_tick(void);
@@ -14,7 +14,7 @@ void approach_reaction(void)
     u32 ticks;
     int delta;
 
-    func_80053028(0, 0, 0, 0);
+    reaction_preamble(0, 0, 0, 0);
     for (i = 0; i < 4; i++) {
         other = controller_find_masked(i + 2, 0xFFFF);
         if (other) break;

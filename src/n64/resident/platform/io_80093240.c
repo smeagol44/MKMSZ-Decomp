@@ -2,15 +2,15 @@
 
 extern char field_800B4154[], field_800B4158[];
 
-int si_begin_transfer(int direction, void *buffer)
+int __osSiRawStartDma(int direction, void *buffer)
 {
     if ((unsigned)buffer & 3)
-        library_diagnostic_stub(field_800B4154, field_800B4158, 55);
-    if (func_80096950())
+        libultra_assert(field_800B4154, field_800B4158, 55);
+    if (__osSiDeviceBusy())
         return -1;
     if (direction == 1)
         osWritebackDCache(buffer, 64);
-    IO_WORD(0xA4800000) = func_8008FAC0(buffer);
+    IO_WORD(0xA4800000) = osVirtualToPhysical(buffer);
     if (!direction)
         IO_WORD(0xA4800004) = 0x1FC007C0;
     else

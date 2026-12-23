@@ -1,5 +1,5 @@
 extern short field_800A63FC[];
-extern int field_8011200C;
+extern int player_experience;
 extern int field_802C1BA4;
 extern unsigned int stage_id;
 /* Clamp against the global XP first. Only a clamp replaces the caller's
@@ -11,8 +11,8 @@ int evaluate_power_tier(int xp)
     int threshold = 16;
     int width_fixed = 0;
     int band, width, band_xp, divisor;
-    if (stage_id < 10 && field_800A63FC[stage_id] < field_8011200C) {
-        xp = field_8011200C = field_800A63FC[stage_id];
+    if (stage_id < 10 && field_800A63FC[stage_id] < player_experience) {
+        xp = player_experience = field_800A63FC[stage_id];
     }
     band = 0;
     divisor = 5;

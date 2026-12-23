@@ -4,7 +4,7 @@ extern int random_uniform(unsigned int n);
 extern void texture_release(int id);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void debris_tick_airborne(void);
-void run_kind12_fragment(void)
+void fire_god_run_fragment(void)
 {
     int texture;
     int vx, vy;

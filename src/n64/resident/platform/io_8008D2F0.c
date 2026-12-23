@@ -32,7 +32,7 @@ static __inline__ void pack_command(int channel, PadPif *pif, PadByte *source)
     cursor[sizeof(packet)] = 0xFE;
 }
 
-int pad_prepare_pulses(Queue *queue, PadDevice *device, int channel)
+int osMotorInit(Queue *queue, PadDevice *device, int channel)
 {
     PadByte block[32];
     int i, result;

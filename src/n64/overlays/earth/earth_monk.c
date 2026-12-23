@@ -2,8 +2,8 @@
 #include "palette_slots.h"
 #include "stage_sound.h"
 
-extern int field_802C0FF0;
-extern u32 field_802E72C4;
+extern int front_layer;
+extern u32 flying_monk_file;
 extern short field_802F5E38;
 extern int random_spread(int limit);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -54,17 +54,17 @@ void earth_run_flying_monk(void)
         transition_frames = 8;
         fade_frames = 7;
         attack_frame = 12;
-        normal = (byte *)field_802E72C4 + 0x1D8;
-        faded = (byte *)field_802E72C4 + 0x25C;
-        table = (u32 *)field_802E72C4;
+        normal = (byte *)flying_monk_file + 0x1D8;
+        faded = (byte *)flying_monk_file + 0x25C;
+        table = (u32 *)flying_monk_file;
     } else {
         flight_frames = 16;
         transition_frames = 7;
         fade_frames = 6;
         attack_frame = 13;
-        normal = (byte *)field_802E72C4 + 0x2E0;
-        faded = (byte *)field_802E72C4 + 0x364;
-        table = (u32 *)(field_802E72C4 + 0x14);
+        normal = (byte *)flying_monk_file + 0x2E0;
+        faded = (byte *)flying_monk_file + 0x364;
+        table = (u32 *)(flying_monk_file + 0x14);
     }
     palette = palette_acquire(normal + 4, 256, 0);
     if (palette < 0)
@@ -85,7 +85,7 @@ void earth_run_flying_monk(void)
     }
     /* First the selector address, then the offset fetched from that address. */
     offset = (u32)table;
-    if (!actor_from_selector((u32 *)offset, 0, (byte *)field_802E72C4, 1)) {
+    if (!actor_from_selector((u32 *)offset, 0, (byte *)flying_monk_file, 1)) {
         palette_release(palette);
         palette_release(fade_palette);
         texture_release(texture);
@@ -95,14 +95,14 @@ void earth_run_flying_monk(void)
     MONK->texture_copy = texture;
     MONK->x = origin;
     MONK->y = g_current_controller->args[0] << 8;
-    MONK->layer = field_802C0FF0;
+    MONK->layer = front_layer;
     MONK->body_height = 0x6C;
     MONK->render = 0x40;
     MONK->flags = 2;
     field_802F5E38++;
     MONK->palette = palette - PALETTE_BIAS;
     offset = *(u32 *)offset;
-    flight = g_current_controller->stream = (byte *)(field_802E72C4 + offset);
+    flight = g_current_controller->stream = (byte *)(flying_monk_file + offset);
     actor_list_insert(MONK, &active_actors);
     animation_rate_init(2);
     MONK->kind = 0x19;
@@ -187,7 +187,7 @@ void earth_run_flying_monk(void)
 
         MONK->velocity_x = 0;
         offset = table[1];
-        g_current_controller->stream = (byte *)(field_802E72C4 + offset);
+        g_current_controller->stream = (byte *)(flying_monk_file + offset);
         for (i = 0; i < transition_frames * 2; i++) {
             FLIGHT_STEP();
             animation_rate_advance();
@@ -203,7 +203,7 @@ void earth_run_flying_monk(void)
         if (NEAR_PLAYER)
             sfx_play_panned(0xB3, variant + 3, sfx_pan_from_view());
         offset = table[2];
-        g_current_controller->stream = (byte *)(field_802E72C4 + offset);
+        g_current_controller->stream = (byte *)(flying_monk_file + offset);
         for (i = 0; i < fade_frames * 2; i++) {
             if (g_current_controller->health != MONK_FLIGHT_HEALTH)
                 earth_finish_flying_monk(table, 1, palette, fade_palette);
@@ -226,7 +226,7 @@ void earth_run_flying_monk(void)
             sfx_play_panned(0xB3, variant + 3, sfx_pan_from_view());
 
         offset = table[3];
-        g_current_controller->stream = (byte *)(field_802E72C4 + offset);
+        g_current_controller->stream = (byte *)(flying_monk_file + offset);
         for (i = 0; i < fade_frames * 2; i++) {
             animation_rate_advance();
             controller_wait(2);
@@ -239,7 +239,7 @@ void earth_run_flying_monk(void)
         MONK->velocity_y = 0;
         MONK->acceleration_y = 0x1400;
         offset = table[4];
-        g_current_controller->stream = (byte *)(field_802E72C4 + offset);
+        g_current_controller->stream = (byte *)(flying_monk_file + offset);
         for (i = 0; i < transition_frames * 2; i++) {
             FLIGHT_STEP();
             animation_rate_advance();

@@ -238,7 +238,7 @@ static void input(PlayerInput event)
     for (unsigned i = 0; i < COUNT(buttons); i++) {
         if (!(event.pressed & buttons[i])) continue;
         g_current_controller = &history;
-        input_handle_button_event(i == 5 ? 11 : i, field_801AF3B0, 0, 1);
+        input_handle_button_event(i == 5 ? 11 : i, player_press_ring, 0, 1);
         g_current_controller = player;
         if (install) {
             install = false;
@@ -260,7 +260,7 @@ static void controller_wait(int ticks)
         if (!exchange_tick(client, &pose, &event)) longjmp(dispatch, STOP);
         budget = 2048;
         ++pose.tick;
-        field_802C0CE8 += 2;
+        game_clock += 2;
         integrate(g_player_controller);
         input(event);
     }
@@ -272,7 +272,7 @@ static void map_bank(FighterMedia *m, int kind)
     field_8009F86C[kind] = m->forward;
     field_8009F8E4[kind] = m->backward;
     field_8009FB8C[kind] = m->sweep_ticks;
-    field_800AF340[kind] = m->strikes;
+    strike_lists_by_kind[kind] = m->strikes;
     field_800A1150[kind] = m->close_punch;
 }
 
@@ -285,14 +285,14 @@ static const char *prepare(FighterMedia *m, Exchange exchange, void *context)
     failure = NULL;
     install = false;
     memset(counts, 0, sizeof(counts));
-    memset(field_801AF3B0, 0, sizeof(field_801AF3B0));
-    field_801AF3B0[0] = 1;
-    field_800BF2EC[1] = field_800BF308 = 0;
-    field_802C0CE8 = field_800C1144 = field_802E824A = 0;
+    memset(player_press_ring, 0, sizeof(player_press_ring));
+    player_press_ring[0] = 1;
+    second_pad_buttons[1] = special_lock = 0;
+    game_clock = last_jump_time = rapid_jump_count = 0;
     map_bank(m, KIND);
-    field_802ECD90 = NULL;
-    actor_802E83DC = NULL;
-    field_802ECD88 = 0;
+    second_fighter = NULL;
+    second_fighter_actor = NULL;
+    strike_was_blocked = 0;
     for (int i = 0; i < 8; ++i)
         if (!(field_8009FB08[16+i] = move(m->moves[i]))) return "unresolved move address";
     for (int i = 0; i < 12; ++i) {
@@ -316,7 +316,7 @@ static void bind_fighter(Controller *c, Actor *a, Bounds *b, FighterMedia *m, in
     a->render = 0x40;
     a->bounds = b;
     c->actor = a;
-    c->input = &field_800BF2EC[kind == KIND];
+    c->input = &second_pad_buttons[kind == KIND];
     c->health = 1;
 }
 

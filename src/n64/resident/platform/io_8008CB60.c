@@ -7,7 +7,7 @@ extern int __osRepairPackId(PadDevice *, PadId *, PadId *);
 extern int __osContRamRead(Queue *, int, unsigned short, PadByte *);
 extern int osPfsChecker(PadDevice *);
 
-int pad_open_pak(Queue *queue, PadDevice *device, int channel)
+int osPfsInitPak(Queue *queue, PadDevice *device, int channel)
 {
     PadId original, repaired;
     unsigned short sum, inverse;
@@ -18,9 +18,9 @@ int pad_open_pak(Queue *queue, PadDevice *device, int channel)
     /* The first checksum uses the 32 bytes already at sp+0x10.
      * No card read initializes this local before the comparison. */
     __asm__ __volatile__("" : "=m"(original));
-    si_acquire_access();
-    result = pad_probe_port(queue, channel);
-    si_release_access();
+    __osSiGetAccess();
+    result = __osPfsGetStatus(queue, channel);
+    __osSiRelAccess();
     if (result)
         return result;
     device->queue = queue;

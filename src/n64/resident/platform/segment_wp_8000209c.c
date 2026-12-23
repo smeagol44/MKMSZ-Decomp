@@ -12,7 +12,7 @@ void pad_run_pulses(void)
     /* Both waits subtract from the same signed duration. The off wait
      * still runs if the on wait alone used the remaining duration. */
     while (PULSE_REMAINING > 0) {
-        pad_start_pulse(&field_802C1888);
+        osMotorStart(&field_802C1888);
         PULSE_ACTIVE = 1;
         controller_wait(PULSE_ON_TICKS);
         PULSE_REMAINING -= PULSE_ON_TICKS;
@@ -20,7 +20,7 @@ void pad_run_pulses(void)
             on_count = 0;
             PULSE_ON_TICKS += PULSE_ON_STEP;
         }
-        pad_stop_pulse(&field_802C1888);
+        osMotorStop(&field_802C1888);
         PULSE_ACTIVE = 0;
         controller_wait(PULSE_OFF_TICKS);
         PULSE_REMAINING -= PULSE_OFF_TICKS;
@@ -30,7 +30,7 @@ void pad_run_pulses(void)
         }
     }
     PULSE_PRIORITY = -1;
-    pad_prepare_pulses(&field_802E72A8, &field_802C1888, 0);
-    pad_stop_pulse(&field_802C1888);
+    osMotorInit(&pad_queue, &field_802C1888, 0);
+    osMotorStop(&field_802C1888);
     controller_exit_current();
 }

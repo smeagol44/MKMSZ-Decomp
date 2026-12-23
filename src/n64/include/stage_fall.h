@@ -13,6 +13,6 @@ enum {
     FALL_LONG_STREAK = 21
 };
 
-extern int field_802C0CE8;
+extern int game_clock;
 extern void player_fall_transition(void);
 #endif

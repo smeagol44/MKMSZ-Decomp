@@ -3,11 +3,11 @@
 #include "target_access.h"
 
 extern short g_stage_selector;
-extern byte *field_802C1BFC, *pickup_resources;
+extern byte *prison_intro_file, *pickup_resources;
 extern ParticleEmitter field_802F1600, field_802F1680;
 extern short D_802F1778, fortress_force_mirror;
 extern int fortress_mirror_x;
-extern byte field_8009F988[], field_8009F9E8[];
+extern byte input_map_empty[], input_map_standing[];
 extern void run_particle_emitter(void), fortress_player_hold(void), pickup_action(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void effect_create_actor(int, byte *, int, int, int, int);
@@ -35,7 +35,7 @@ void fortress_run_mirrored_effects(void)
     /* The palette for selector 8 belongs to file 93. Late setup's
      * selector 9 uses file 6A via the ordinary pickup resource slot. */
     if (g_stage_selector == 8) {
-        resource = field_802C1BFC;
+        resource = prison_intro_file;
         palette = resource + 0x4ED18;
     } else {
         resource = pickup_resources;
@@ -71,8 +71,8 @@ void fortress_run_mirrored_effects(void)
                 continue;
 
             player_actor->flags |= 0x100;
-            actor_set_input_map(player_actor, (int)field_8009F988);
-            field_800BF308 = 1;
+            actor_set_input_map(player_actor, (int)input_map_empty);
+            special_lock = 1;
             install_action(g_player_controller, fortress_player_hold);
             player_set_horizontal_velocity((byte *)player_actor, 0);
             if (!fortress_force_mirror)
@@ -88,8 +88,8 @@ void fortress_run_mirrored_effects(void)
             player_actor->flags &= ~0x20;
             controller_wait(20);
             player_actor->flags &= ~0x100;
-            actor_set_input_map(player_actor, (int)field_8009F9E8);
-            field_800BF308 = 0;
+            actor_set_input_map(player_actor, (int)input_map_standing);
+            special_lock = 0;
             g_player_controller->request = 0;
             install_action(g_player_controller, pickup_action);
 

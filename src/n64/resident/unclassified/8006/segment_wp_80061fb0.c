@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "target_access.h"
-extern int field_800A1610, field_802C0FF0;
-extern byte *field_8010BCF0;
+extern int field_800A1610, front_layer;
+extern byte *debris_effect_file;
 extern int palette_acquire(byte *source, short count, short mode);
 extern void palette_release(short id);
 extern int texture_acquire(short width, short height);
@@ -35,7 +35,7 @@ void blood_fall_process(void)
     side = (int)g_current_controller->stream;
     {
         register int colors __asm__("$4") = 0x8738;
-        palette = palette_acquire(field_8010BCF0 + colors, 0x100, 0);
+        palette = palette_acquire(debris_effect_file + colors, 0x100, 0);
     }
     if (palette < 0)
         controller_exit_current();
@@ -44,7 +44,7 @@ void blood_fall_process(void)
         palette_release(palette);
         controller_exit_current();
     }
-    base = field_8010BCF0;
+    base = debris_effect_file;
     field_800A1610++;
     actor_from_selector((u32 *)base, 0, base, 1);
     OWN->texture_copy = texture;
@@ -67,11 +67,11 @@ void blood_fall_process(void)
     OWN->velocity_y = -0x1000;
     g_current_controller->floor_y = 0xE000;
     OWN->flags = 0x2002;
-    OWN->layer = field_802C0FF0 - 1;
+    OWN->layer = front_layer - 1;
     OWN->palette = palette - 128;
     OWN->body_height = 0x6C;
     base = (byte *)*(int *)base;
-    g_current_controller->stream = field_8010BCF0 + (int)base;
+    g_current_controller->stream = debris_effect_file + (int)base;
     actor_list_insert(g_current_controller->actor, &active_actors);
     while ((animation_advance((byte *)g_current_controller->actor) & 3) != 2)
         controller_wait(2);

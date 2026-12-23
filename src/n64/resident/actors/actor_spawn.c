@@ -8,14 +8,14 @@ extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
 extern void fighter_set_start_x(Actor *), animation_start_primary(short), fighter_turn_in_place(void);
 extern void enemy_enter_with_cameras(void), fighter_wait_by_rope(void);
 extern byte *field_800C25B4;
-extern int field_802C0FF0, field_8009F748[];
+extern int front_layer, body_height_by_kind[];
 
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void palette_free(short);
-extern Controller *field_801AE548;
-extern u16 field_800A5F54[];
-extern int field_8009A644[];
+extern Controller *boss_controller;
+extern u16 health_by_kind[];
+extern int traits_by_kind[];
 
 void wind_god_spawn(void)
 {
@@ -33,10 +33,10 @@ void wind_god_spawn(void)
     actor = fighter_create_from_selector(8, 1, 0, buffer, 0);
     g_current_controller->actor = actor;
     g_current_controller->floor_y = y;
-    g_current_controller->health = field_800A5F54[actor->kind];
-    g_current_controller->trait_flags = field_8009A644[g_current_controller->actor->kind];
-    actor->body_height = field_8009F748[actor->kind];
-    actor->layer = field_802C0FF0;
+    g_current_controller->health = health_by_kind[actor->kind];
+    g_current_controller->trait_flags = traits_by_kind[g_current_controller->actor->kind];
+    actor->body_height = body_height_by_kind[actor->kind];
+    actor->layer = front_layer;
     actor->texture_copy = 0x21;
     fighter_set_start_x(actor);
     animation_start_primary(0);
@@ -52,7 +52,7 @@ void wind_god_spawn(void)
     actor->flags |= 0x12;
     actor_clear_motion(actor);
     animation_rate_init(2);
-    field_801AE548 = g_current_controller;
+    boss_controller = g_current_controller;
     g_current_controller->difficulty_bias = 1;
     if ((u16)actor_faces_player() == 0x4000) fighter_turn_in_place();
     RESUME_WITH_TARGET(enemy_enter_with_cameras);
@@ -80,9 +80,9 @@ void fire_god_spawn(void)
     g_current_controller->actor = actor;
     g_current_controller->floor_y = y;
     g_current_controller->health = 0xA6;
-    actor->body_height = field_8009F748[actor->kind];
+    actor->body_height = body_height_by_kind[actor->kind];
     actor->texture_copy = texture;
-    actor->layer = field_802C0FF0;
+    actor->layer = front_layer;
     fighter_set_start_x(actor);
     animation_start_primary(0);
     actor_list_insert(actor, &active_actors);

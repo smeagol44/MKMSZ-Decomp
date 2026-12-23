@@ -5,12 +5,12 @@ extern void sfx_play_panned(int slot, int arg, int value);
 extern void effect_create_mirrored_pair(void);
 extern void model_launch_long_ice_quads(void);
 extern byte field_802C1B88[];
-extern int field_80291C10;
+extern int player_package;
 extern int field_800A1604;
 extern int mirror_frame_ticks;
-extern int field_80111DB8;
-extern int field_802E7E08;
-extern int field_802C0FA4;
+extern int effect_spawn_x;
+extern int effect_spawn_y;
+extern int effect_spawn_z;
 
 void special_ice_impact(void)
 {
@@ -29,18 +29,18 @@ void special_ice_impact(void)
     mirror_frame_ticks = 4;
     c->stream = (byte *)0xF88;
     c->args[7] = 7;
-    c->args[6] = field_80291C10;
+    c->args[6] = player_package;
     c->field688 = 0xF0;
-    field_80111DB8 = a;
-    field_802E7E08 = b;
-    field_802C0FA4 = c->args[0];
+    effect_spawn_x = a;
+    effect_spawn_y = b;
+    effect_spawn_z = c->args[0];
     c->field680 = a;
     c->field684 = (Controller *)b;
     controller_clone_alloc(0x100, (Process)effect_create_mirrored_pair);
     g_current_controller->stream = stream;
     clone = controller_clone_alloc(0x100, (Process)model_launch_long_ice_quads);
-    clone->arg0 = field_80111DB8;
-    clone->arg1 = (struct Pickup *)(field_802E7E08 - 0xD600);
-    clone->args[0] = field_802C0FA4;
+    clone->arg0 = effect_spawn_x;
+    clone->arg1 = (struct Pickup *)(effect_spawn_y - 0xD600);
+    clone->args[0] = effect_spawn_z;
     controller_exit_current();
 }

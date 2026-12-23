@@ -16,7 +16,7 @@ void wess_apply_note_on(int handle, int index, unsigned char key, unsigned char 
             track->command[0] = WESS_NOTE_ON;
             track->command[1] = key;
             track->command[2] = velocity;
-            field_800A7FD0[track->driver]->noteOn(track);
+            wess_drivers[track->driver]->noteOn(track);
             track->command = saved;
         }
         wess_leave_critical();

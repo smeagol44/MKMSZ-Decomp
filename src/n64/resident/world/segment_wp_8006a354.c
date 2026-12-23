@@ -3,10 +3,10 @@
 #include "encounter_pose.h"
 extern int actor_faces_player(void);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_8002830C(int a, void *b);
+extern void controller_clone_alloc(int a, void *b);
 extern void controller_wait(int ticks);
-extern int D_8009A8D8;
-extern Actor *D_802C1900;
+extern int earth_boss_active;
+extern Actor *encounter_actor;
 extern byte D_80037C80[];
 extern byte D_8006BCD0[];
 
@@ -28,19 +28,19 @@ int encounter_play_turn(void)
             frame = encounter_pose_step_forward();
         else
             frame = encounter_pose_step_reverse();
-        if (D_8009A8D8 != 0 && ((frame == 14 | frame == 32) || frame == 0x35)) {
+        if (earth_boss_active != 0 && ((frame == 14 | frame == 32) || frame == 0x35)) {
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
-            func_8002830C(0x15, D_80037C80);
+            controller_clone_alloc(0x15, D_80037C80);
             D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             D_802C1188.trigger.control15 = 1;
-            sfx_play_tagged(0xBB, 0, sfx_pan_at_fixed_x(D_802C1900->x), &D_802C1188);
+            sfx_play_tagged(0xBB, 0, sfx_pan_at_fixed_x(encounter_actor->x), &D_802C1188);
             if (frame == 32)
                 g_current_controller->args[6] = 6;
             else
                 g_current_controller->args[6] = 11;
-            func_8002830C(0x15, D_8006BCD0);
-            g_current_controller->actor = D_802C1900;
+            controller_clone_alloc(0x15, D_8006BCD0);
+            g_current_controller->actor = encounter_actor;
         }
         controller_wait(2);
     } while ((!reverse && frame < (int)(((stream[1] >> 24) | (((int)stream[1] >> 8) & 0xff00) |

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern Actor *field_802C1900;
+extern Actor *encounter_actor;
 extern byte field_800B12DC[];
 extern int random_uniform(unsigned int);
 extern void controller_swap(Controller *, Controller *);
@@ -12,10 +12,10 @@ enum { DUST_LIFT = 0xA00, DUST_GROUP = 5 };
 /* effect_create_actor publishes its result in +6E0 and can leave it zero.
  * The store is made anyway. */
 #define CREATE_DUST(distance) { \
-    int x = field_802C1900->x; \
+    int x = encounter_actor->x; \
     effect_create_actor(3, field_800B12DC, \
-                        !(field_802C1900->render & 0x10) ? x - (distance) : x + (distance), \
-                        field_802C1900->y + lift, 0, 0); \
+                        !(encounter_actor->render & 0x10) ? x - (distance) : x + (distance), \
+                        encounter_actor->y + lift, 0, 0); \
     TARGET_RECORD(Actor, g_current_controller->actor)->velocity_y = -0x1F400; \
 }
 

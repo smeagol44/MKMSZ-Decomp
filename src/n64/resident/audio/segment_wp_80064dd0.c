@@ -12,10 +12,10 @@ void sfx_play_at_level(int slot, int tag, int pan, int level)
     params->flags = SFX_LEVEL_PAN_BEND;
     params->level = level;
     params->pan = pan;
-    params->pitchBend = field_800A1730[slot].baseBend + random_spread(field_800A1730[slot].bendRange);
+    params->pitchBend = sound_descriptors[slot].baseBend + random_spread(sound_descriptors[slot].bendRange);
     critical_enter_stub();
     critical_leave_stub();
-    wess_play_tagged_event_with_params(field_800A1730[slot].sequence, tag, (int)params);
+    wess_play_tagged_event_with_params(sound_descriptors[slot].sequence, tag, (int)params);
     critical_enter_stub();
     critical_leave_stub();
 }

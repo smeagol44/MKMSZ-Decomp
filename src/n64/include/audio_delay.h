@@ -25,15 +25,15 @@ typedef struct DelaySection {
 typedef char check_delay[(sizeof(DelayBuffer) == 0x2C && sizeof(DelayCoefficients) == 0x30 &&
                           sizeof(DelaySection) == 0x28) ? 1 : -1];
 
-extern void synth_init_coefficients(DelayCoefficients *);
-extern void synth_init_delay(DelayBuffer *, SynthConfig *, void *);
-extern int synth_effect_parameter(void *, int, void *);
-extern int synth_set_delay_parameter(DelayBuffer *, int, int *);
-extern AudioCommand *synth_pull_delay(void *, short *, int, unsigned, AudioCommand *);
-extern AudioCommand *synth_pull_delay_section(DelayBuffer *, DelaySection *, int, int, AudioCommand *);
-extern AudioCommand *synth_filter_delay(DelayCoefficients *, int, int, AudioCommand *);
-extern float synth_advance_delay_phase(DelaySection *, int);
-extern AudioCommand *synth_load_delay_ring(DelayBuffer *, unsigned, int, int, AudioCommand *);
-extern AudioCommand *synth_save_delay_ring(DelayBuffer *, unsigned, int, int, AudioCommand *);
+extern void init_lpfilter(DelayCoefficients *);
+extern void alFxNew(DelayBuffer *, SynthConfig *, void *);
+extern int alFxParam(void *, int, void *);
+extern int alFxParamHdl(DelayBuffer *, int, int *);
+extern AudioCommand *alFxPull(void *, short *, int, unsigned, AudioCommand *);
+extern AudioCommand *_loadOutputBuffer(DelayBuffer *, DelaySection *, int, int, AudioCommand *);
+extern AudioCommand *_filterBuffer(DelayCoefficients *, int, int, AudioCommand *);
+extern float _doModFunc(DelaySection *, int);
+extern AudioCommand *_loadBuffer(DelayBuffer *, unsigned, int, int, AudioCommand *);
+extern AudioCommand *_saveBuffer(DelayBuffer *, unsigned, int, int, AudioCommand *);
 
 #endif

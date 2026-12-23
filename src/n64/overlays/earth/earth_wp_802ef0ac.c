@@ -8,9 +8,9 @@ extern signed char sfx_pan_at_world_x(int);
 extern void pickup_action(void);
 extern void D_80062D60(void);
 extern void D_802EECAC(void);
-extern byte field_8009F988[];
-extern byte field_8009F9E8[];
-extern short field_800BF308;
+extern byte input_map_empty[];
+extern byte input_map_standing[];
+extern short special_lock;
 extern byte *scene_objects;
 extern unsigned short g_stage_selector;
 extern byte *D_802E729C;
@@ -26,8 +26,8 @@ void earth_reopen_boss_gate(void)
            ((g_player_controller->action != 0x303) & (g_player_controller->action != 0x305) &&
             (g_player_controller->action != 0x307) & (g_player_controller->action != 0x30E)))
         controller_wait(2);
-    actor_set_input_map(player_actor, (int)field_8009F988);
-    field_800BF308 = 1;
+    actor_set_input_map(player_actor, (int)input_map_empty);
+    special_lock = 1;
     flag = 1;
     install_action(g_player_controller, D_802EECAC);
     gameplay_sfx_wrapper(0xCA, 0, sfx_pan_at_world_x(*(int *)(scene_objects + 0x122FC)));
@@ -36,8 +36,8 @@ void earth_reopen_boss_gate(void)
         controller_wait(4);
     }
     if (flag) {
-        actor_set_input_map(player_actor, (int)field_8009F9E8);
-        field_800BF308 = 0;
+        actor_set_input_map(player_actor, (int)input_map_standing);
+        special_lock = 0;
         g_player_controller->request = 1;
         install_action(g_player_controller, pickup_action);
     }

@@ -1,8 +1,8 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern byte *field_80111528, *field_802E823C;
-extern int field_8009A644[];
+extern byte *grunt_shot_file, *field_802E823C;
+extern int traits_by_kind[];
 extern void grunt_shot_process(void), debris_run_piece(void);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 
@@ -66,7 +66,7 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
     if (actor->kind == 24 && g_player_controller->action == 0x610) {
         register Controller *owner __asm__("$5");
 
-        actor->base = field_80111528;
+        actor->base = grunt_shot_file;
         g_current_controller->actor->kind = 20;
         animation_select_stream(0, 0);
         actor->descriptor = (u32 *)g_current_controller->stream;
@@ -83,6 +83,6 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
         TARGET_AT(u32, child, 0x680) = floor;
         actor->render &= ~0x100;
         owner->trait_flags &= 1;
-        owner->trait_flags |= field_8009A644[owner->actor->kind];
+        owner->trait_flags |= traits_by_kind[owner->actor->kind];
     }
 }

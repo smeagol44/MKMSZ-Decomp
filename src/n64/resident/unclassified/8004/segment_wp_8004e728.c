@@ -4,7 +4,7 @@ extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern byte *animation_select_stream(u16 bank, short index);
 extern int animation_advance(byte *);
 extern void action_exit(Actor *actor);
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void monk_drop_weapon(Actor *);
 extern void grunt_drop_weapon(Actor *);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -19,7 +19,7 @@ void reaction_ice_floor_hold(void)
     monk_drop_weapon(a);
     grunt_drop_weapon(g_current_controller->actor);
     g_current_controller->args[6] = a->x + ((a->render & 0x10) ? -1 : 1);
-    func_80053028(2, 0, 0, 0);
+    reaction_preamble(2, 0, 0, 0);
     g_current_controller->action = 0x624;
     g_current_controller->combo_hits--;
     if (target < a->x) {

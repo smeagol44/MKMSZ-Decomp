@@ -33,8 +33,8 @@ void fire_launch_reaction(void)
 }
 
 extern int field_80111FD4;
-extern volatile u32 field_802C0CE8;
-extern byte field_8009F988[];
+extern volatile u32 game_clock;
+extern byte input_map_empty[];
 extern void fighter_show_in_front(void), special_ice_clone_process(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
@@ -49,9 +49,9 @@ void player_ice_clone(void)
     actor->flags |= 4;
     fighter_show_in_front();
     g_current_controller->control_flags |= 0x10;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     g_current_controller->action = 0x202;
-    field_80111FD4 = field_802C0CE8;
+    field_80111FD4 = game_clock;
 
     /* Forward both target links. The second store is in the stream
      * selector call delay slot, before the stream can advance. */

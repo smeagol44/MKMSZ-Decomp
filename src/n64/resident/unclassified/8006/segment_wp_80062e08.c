@@ -11,7 +11,7 @@ extern Prim *draw_peek_node(void);
 extern void draw_submit_by_texture(int);
 extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
-extern int field_800BF304;
+extern int view_focal_length;
 
 #define VERTEX(n, vx, vy)          \
     p->v[n].x = vx;                \
@@ -35,7 +35,7 @@ void screen_flash_process(void)
     step = 0x20;
     b = g = r = 0x80;
     for (i = 0; i < 7; i++) {
-        z = field_800BF304;
+        z = view_focal_length;
         p = draw_peek_node();
         p->kind = 1;
         p->combine = 2;

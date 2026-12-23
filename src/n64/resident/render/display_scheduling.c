@@ -2,14 +2,14 @@
 
 extern void display_start_sp_task(void *task);
 extern void display_patch_graphics_task(int index);
-extern void func_8008A7E0(void);
+extern void osSpTaskYield(void);
 extern void *D_8009A53C;
 extern void *D_8009A538;
 extern short D_800BF35E;
 extern volatile unsigned short D_800C11E8;
 extern volatile int D_800EEC24;
 extern volatile int D_8010BD0C;
-extern volatile int D_802E7DAC;
+extern volatile int pending_framebuffer;
 extern volatile FramebufferSlot field_80111FE0[];
 extern int D_80000300;
 extern int D_80111FC4;
@@ -24,11 +24,11 @@ extern int D_800A86D0;
 extern int D_800A86CC;
 extern int D_800A86DC;
 extern int D_800A86E0;
-extern int field_8009A9D0;
+extern int frame_loop_enabled;
 extern int field_800A0318;
-extern int D_802E7D98;
+extern int pi_transfers_blocked;
 extern short scheduler_mode;
-extern void func_8008B120(int);
+extern void osViBlack(int);
 extern void wess_stop_all(void);
 extern void pad_cancel_pulses(void);
 
@@ -48,7 +48,7 @@ void display_schedule_sp_tasks(void)
         if (D_800EEC24 >= 0) {
             D_800C11E8 = 1;
             D_800BF35E = 0;
-            func_8008A7E0();
+            osSpTaskYield();
         } else {
             D_800BF35E = 1;
             display_start_sp_task(audio_task);
@@ -61,12 +61,12 @@ void display_schedule_sp_tasks(void)
         display_start_sp_task(&D_8009A548);
         return;
     }
-    if (D_802E7DAC < 0 && D_800EEC24 < 0 && D_8010BD0C >= 0) {
+    if (pending_framebuffer < 0 && D_800EEC24 < 0 && D_8010BD0C >= 0) {
         for (i = 0; i < FRAMEBUFFER_SLOTS; i++) {
             if (field_80111FE0[i].available != 0) {
                 field_80111FE0[i].available = 0;
                 D_800EEC24 = D_8010BD0C;
-                D_802E7DAC = i;
+                pending_framebuffer = i;
                 D_8010BD0C = -1;
                 D_8009A548.flags = 0;
                 display_patch_graphics_task(D_800EEC24);
@@ -91,10 +91,10 @@ void display_handle_pre_nmi(void)
         D_800A86DC = D_80111F00;
         D_800A86E0 = field_800C1140;
     }
-    field_8009A9D0 = 0;
-    func_8008B120(1);
+    frame_loop_enabled = 0;
+    osViBlack(1);
     scheduler_mode = 3;
-    D_802E7D98 = 1;
+    pi_transfers_blocked = 1;
     wess_stop_all();
     pad_cancel_pulses();
     pad_cancel_pulses();

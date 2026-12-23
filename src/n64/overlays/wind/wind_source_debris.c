@@ -6,7 +6,7 @@
  * lists up to four nearby triggers. Only this process uses all three. */
 extern int field_802F6878[4], field_802F69C4, field_802F69E0[16];
 extern Trigger *scene_trigger;
-extern byte *field_80291C10;
+extern byte *player_package;
 extern short field_802F6636;
 extern int texture_acquire(short, short);
 extern void texture_release(int);
@@ -33,8 +33,8 @@ void wind_launch_source_debris(void)
         controller_exit_current();
     random_uniform(5);
     offset = field_802F6636 * 4 + 0xF88;
-    selector = (u32 *)(field_80291C10 + offset);
-    actor_from_selector(selector, 0, field_80291C10, 1);
+    selector = (u32 *)(player_package + offset);
+    actor_from_selector(selector, 0, player_package, 1);
     owner = SELF;
     OWNED->texture_copy = texture;
     OWNED->x = SOURCE.x << 8;
@@ -46,7 +46,7 @@ void wind_launch_source_debris(void)
     OWNED->body_height = 108;
     OWNED->palette = field_802F69C4 - 128;
     selector = (u32 *)*selector;
-    owner->stream = field_80291C10 + (u32)selector;
+    owner->stream = player_package + (u32)selector;
     actor_list_insert(owner->actor, &active_actors);
     animation_advance((byte *)SELF->actor);
     SELF->args[4] = (u32)debris_tick_airborne;

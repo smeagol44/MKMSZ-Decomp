@@ -3,12 +3,12 @@
 #include "target_access.h"
 extern void controller_remove_masked(u16, u16);
 extern void emit_particles_at_snapshot(void);
-extern byte field_802C1870[];
+extern byte music_track_params[];
 extern signed char field_802C187B;
 extern void track_actor_x_window(void);
-extern void emit_kind12_fragments(void);
+extern void fire_god_emit_fragments(void);
 extern void wait_for_pickup_handoff(void);
-extern void run_kind12_offset_effect(void);
+extern void fire_god_run_defeat_effect(void);
 extern void camera_shake_one_tick(void);
 extern void sfx_play_random_kind_sound(int base, unsigned int n, int b, int c, int d);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -16,7 +16,7 @@ extern void sfx_play_random_sound(int base, unsigned int n, int arg, int value);
 extern void wess_play_tagged_event_with_params(int id, int tag, int paramsAddress);
 extern void wess_stop_tag(int tag);
 
-void run_kind12_defeat(void)
+void fire_god_run_defeat(void)
 {
     Actor *actor;
     Controller *owner;
@@ -37,9 +37,9 @@ void run_kind12_defeat(void)
     controller_clone_alloc(0x15, track_actor_x_window);
 
     wess_stop_tag(1);
-    *(int *)field_802C1870 = 0x100;
+    *(int *)music_track_params = 0x100;
     field_802C187B = 1;
-    wess_play_tagged_event_with_params(0x22F, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x22F, 1, (int)music_track_params);
     action_begin(actor);
     sfx_play_random_sound(0x14B, 2U, 0, sfx_pan_from_view());
     animation_select_stream(0U, 0x21);
@@ -59,11 +59,11 @@ void run_kind12_defeat(void)
      * guard around a failed clone. The guest still attempts the store. */
     pulses = 0;
     controller_wait(1);
-    TARGET_DELAY_SLOT_AT(int, controller_clone_alloc(0x15, run_kind12_offset_effect), 0x680) = -0x5000;
+    TARGET_DELAY_SLOT_AT(int, controller_clone_alloc(0x15, fire_god_run_defeat_effect), 0x680) = -0x5000;
     controller_wait(1);
-    TARGET_DELAY_SLOT_AT(int, controller_clone_alloc(0x15, run_kind12_offset_effect), 0x680) = -0x2800;
+    TARGET_DELAY_SLOT_AT(int, controller_clone_alloc(0x15, fire_god_run_defeat_effect), 0x680) = -0x2800;
     controller_wait(1);
-    TARGET_AT(int, controller_clone_alloc(0x15, run_kind12_offset_effect), 0x680) = -0x7800;
+    TARGET_AT(int, controller_clone_alloc(0x15, fire_god_run_defeat_effect), 0x680) = -0x7800;
     do {
         animation_select_stream(1U, 4);
         animation_play_phase(4U);
@@ -71,7 +71,7 @@ void run_kind12_defeat(void)
     } while (pulses < 5);
     sfx_play_panned(0x16D, 0, sfx_pan_from_view());
 
-    TARGET_DELAY_SLOT_AT(Actor *, controller_clone_alloc(0x15, emit_kind12_fragments), 0x6E0) =
+    TARGET_DELAY_SLOT_AT(Actor *, controller_clone_alloc(0x15, fire_god_emit_fragments), 0x6E0) =
         g_current_controller->actor;
 
     /* The emitter takes its coordinates from this controller once.

@@ -12,7 +12,7 @@ extern void special_transfer(int);
 extern void reaction_hazard_hit(void);
 extern void reaction_push_attacker_from_corner(int threshold);
 extern void reaction_limit_hit_streak(int first, int second);
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void reaction_block_silent(void);
 extern void reaction_block_stun(int, int);
 extern void fighter_get_up(int);
@@ -66,7 +66,7 @@ void reaction_block_with_sound(void)
 void reaction_block_shake_in_place(void)
 {
     sfx_play_block();
-    func_80053028(1, 0, 0, 0);
+    reaction_preamble(1, 0, 0, 0);
     reaction_block_stun(3, 2);
 }
 
@@ -93,7 +93,7 @@ void earth_boss_held_player_pose(void)
 extern void combo_scan_records(void *);
 extern byte field_800B0FC8[], field_800B0FF8[], field_800B0F98[];
 extern byte field_800B1028[], field_800B0F68[], field_800B0F0C[];
-extern short field_800BF308;
+extern short special_lock;
 
 void combo_scan_token_9_right(void) { combo_scan_records(field_800B0FC8); }
 void combo_scan_token_8_left(void) { combo_scan_records(field_800B0FF8); }
@@ -101,7 +101,7 @@ void input_high_kick_press(void) { combo_scan_records(field_800B0F98); }
 
 void input_high_punch_press(void)
 {
-    if (!field_800BF308) {
+    if (!special_lock) {
         special_try_super_slide();
         combo_scan_records(field_800B1028);
     }
@@ -123,7 +123,7 @@ void input_block_press(void)
 
 void input_low_punch_press(void)
 {
-    if (!field_800BF308) {
+    if (!special_lock) {
         special_try_slide();
         special_try_super_slide();
         combo_scan_records(field_800B0F0C);

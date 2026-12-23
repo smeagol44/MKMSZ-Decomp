@@ -11,10 +11,10 @@
 
 extern void draw_prepend_node(int);
 extern short g_stage_selector;
-extern short field_801AE4C0;
-extern short field_800C11F8;
+extern short saved_player_health;
+extern short stage_reload_pending;
 extern Trigger *scene_trigger;
-extern byte *pickup_resources, field_8009F988[];
+extern byte *pickup_resources, input_map_empty[];
 extern int palette_new(byte *, short, short);
 extern Actor *actor_alloc(void);
 extern void animation_start_primary(short);
@@ -195,13 +195,13 @@ void water_run_flood(void)
         if (frame == 80)
             sfx_play_panned(274, 0, 64);
         if (frame > 90) {
-            actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+            actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
             frame = -5000;
-            field_800BF308 = 1;
+            special_lock = 1;
             controller_clone_alloc(0x15, continue_panel_run);
         }
         player_actor->render |= 0x800;
-        depth = field_800BF304;
+        depth = view_focal_length;
         node = (DrawNode *)draw_peek_node();
         node->kind = DRAW_UNTEXTURED_QUAD;
         node->tiles = 0;
@@ -295,8 +295,8 @@ void water_run_flood(void)
         controller_wait(2);
     controller_wait(12);
     g_stage_selector = 4;
-    field_801AE4C0 = g_player_controller->health;
-    field_800C11F8 = 1;
+    saved_player_health = g_player_controller->health;
+    stage_reload_pending = 1;
     controller_clone_alloc(0x15, pickup_presentation_spawn);
     sfx_stop_descriptor(234);
     sfx_stop_descriptor(236);

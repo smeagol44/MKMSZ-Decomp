@@ -1,7 +1,7 @@
 #include "glyph_text.h"
 #include "draw_queue.h"
 
-extern int field_800ED930, field_802ECD98, field_802C0FEC;
+extern int text_x, text_y, text_spacing;
 extern u32 draw_peek_node(void);
 extern void draw_submit_by_texture(int);
 extern int palette_acquire(byte *, short, short);
@@ -77,11 +77,11 @@ int glyph_draw_aligned_text(byte *p, int x, int y, int spacing, byte *palette, i
         index = glyphs[index].packed_width >> 8;
         total += index + spacing;
     }
-    if (align == 0) field_800ED930 = x;
-    else if (align == 1) field_800ED930 = x - total / 2;
-    else field_800ED930 = x - total;
-    field_802ECD98 = y;
-    field_802C0FEC = spacing;
+    if (align == 0) text_x = x;
+    else if (align == 1) text_x = x - total / 2;
+    else text_x = x - total;
+    text_y = y;
+    text_spacing = spacing;
 
     p = start;
     while ((c = *(signed char *)p++)) {
@@ -118,7 +118,7 @@ int glyph_draw_aligned_text(byte *p, int x, int y, int spacing, byte *palette, i
                 (((u32)(c - 'h') >= 2) & (c != 'j')) &&
                 ((c != 'l') & (c != 't'))) dy = 3;
         } else {
-            field_800ED930 += space;
+            text_x += space;
             continue;
         }
         node = (DrawNode *)draw_peek_node();
@@ -133,12 +133,12 @@ int glyph_draw_aligned_text(byte *p, int x, int y, int spacing, byte *palette, i
         /* Reuse the index register for width across submission. */
         index = w;
 
-        VERTEX(0, field_800ED930, field_802ECD98 + dy, 0, 0);
-        VERTEX(1, field_800ED930 + index, field_802ECD98 + dy + h, index, h);
+        VERTEX(0, text_x, text_y + dy, 0, 0);
+        VERTEX(1, text_x + index, text_y + dy + h, index, h);
         VERTEX(2, 0, 0, 0, 0);
         VERTEX(3, 0, 0, 1, 1);
         draw_submit_by_texture(0);
-        field_800ED930 += index + field_802C0FEC;
+        text_x += index + text_spacing;
     }
     return total;
 }
@@ -166,7 +166,7 @@ void glyph_draw_fixed_text(byte *p)
         else if (c >= '0' && c <= '9') index = 0x33A + c - '0';
         else if (c == '\'') index = 0x351;
         else {
-            next = field_800ED930 + space;
+            next = text_x + space;
             goto advance;
         }
         node = (DrawNode *)draw_peek_node();
@@ -180,14 +180,14 @@ void glyph_draw_fixed_text(byte *p)
         h = glyphs[index].height;
         index = w >> 8;
 
-        VERTEX(0, field_800ED930, field_802ECD98, 0, 0);
-        VERTEX(1, field_800ED930 + index, field_802ECD98 + h, index, h);
+        VERTEX(0, text_x, text_y, 0, 0);
+        VERTEX(1, text_x + index, text_y + h, index, h);
         VERTEX(2, 0, 0, 0, 0);
         VERTEX(3, 0, 0, 1, 1);
         draw_submit_by_texture(0);
-        index += field_802C0FEC;
-        next = field_800ED930 + index;
+        index += text_spacing;
+        next = text_x + index;
 advance:
-        field_800ED930 = next;
+        text_x = next;
     }
 }

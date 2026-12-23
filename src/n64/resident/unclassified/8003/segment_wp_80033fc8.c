@@ -6,7 +6,7 @@ extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
 extern void fighter_fall_to_floor(Actor *actor);
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 
 u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
 {
@@ -24,7 +24,7 @@ u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
             if (*(u32 *)g_current_controller->stream == 0) {
                 if (a->y >= g_current_controller->floor_y)
                     goto done;
-                if (strike_query(field_800AF340[a->kind][idx], 0) == 0x8000)
+                if (strike_query(strike_lists_by_kind[a->kind][idx], 0) == 0x8000)
                     return 0x8000;
             }
             if (--count == 0) {

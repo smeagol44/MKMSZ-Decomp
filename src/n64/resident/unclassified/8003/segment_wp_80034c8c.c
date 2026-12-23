@@ -9,7 +9,7 @@ typedef struct Platform {
 } Platform;
 extern int D_802C0D58;
 extern Platform *D_802E729C;
-extern signed char field_800C2458[];
+extern signed char scene_block_active[];
 void actor_wall_distances(Actor *a, int *left, int *right)
 {
     int best_l = 100000;
@@ -22,7 +22,7 @@ void actor_wall_distances(Actor *a, int *left, int *right)
 
         for (i = 0; i < D_802C0D58; i++) {
             int d;
-            if (!field_800C2458[i]) continue;
+            if (!scene_block_active[i]) continue;
             if (D_802E729C[i].y < y) continue;
             if (y < D_802E729C[i].y - D_802E729C[i].h) continue;
             d = D_802E729C[i].x - x;

@@ -4,10 +4,10 @@ Controller *controller_clone_alloc(int type, Process entry);
 void controller_remove_masked(u16 type, u16 mask);
 extern void D_80062908(void);
 extern int stage_id;
-extern int field_8011200C;
+extern int player_experience;
 extern short field_800A63FC[];
 extern u16 pickup_state;
-extern u16 field_800BF308;
+extern u16 special_lock;
 
 void combo_finish(void)
 {
@@ -25,7 +25,7 @@ void combo_finish(void)
         if (c->combo_hits >= 2 && c != g_player_controller) {
             controller_remove_masked(0x4E, 0xFFFF);
             award_scaled_experience(g_current_controller, g_current_controller->combo_hits * 2);
-            if (field_8011200C < field_800A63FC[stage_id]) {
+            if (player_experience < field_800A63FC[stage_id]) {
                 child = controller_clone_alloc(0x4E, D_80062908);
                 /* The XP popup can take the last free slot. Stock still
                  * publishes the combo hits, then the local XP tally. */
@@ -44,7 +44,7 @@ void combo_finish(void)
         }
         g_current_controller->strike_index = 0;
         g_current_controller->actor->flags &= ~0xD0C;
-        field_800BF308 = 0;
+        special_lock = 0;
         actor = g_current_controller->actor;
         if (!(actor->flags & 0x20)) {
             actor->flags |= 0x10;

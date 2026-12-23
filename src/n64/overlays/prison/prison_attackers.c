@@ -1,10 +1,10 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern byte *field_80112008; /* file 8F */
-extern int field_802C0FF0, field_802E72C8;
-extern short field_801AE4C0;
-extern short field_800C11F8, g_stage_selector;
+extern byte *prison_attacker_file; /* file 8F */
+extern int front_layer, stage_setup_count;
+extern short saved_player_health;
+extern short stage_reload_pending, g_stage_selector;
 extern int palette_acquire(byte *, short, short), random_uniform(int);
 extern void actor_sample_floor_y(Actor *), stage_reload_with_fade(void);
 extern void sfx_play_random_sound(int, int, int, signed char), sfx_play_random_kind_sound(int, int, int, int, int);
@@ -12,7 +12,7 @@ extern void hit_blood_start(void);
 
 #define SELF g_current_controller
 #define FIGURE(i) TARGET_RECORD(Actor, pair.actor[i])
-#define BANK ((u32 *)field_80112008)
+#define BANK ((u32 *)prison_attacker_file)
 
 /* prison_capture.c starts this process and waits for its own arg0, which
  * the first blow here sets. Two figures close in on the held player, then
@@ -29,20 +29,20 @@ void prison_run_capture_attackers(void)
 
     parent = (Controller *)SELF->arg0;
     colors = 0x1B7E0;
-    colors += (u32)field_80112008;
+    colors += (u32)prison_attacker_file;
     palette = palette_acquire((byte *)colors, 0x100, 0);
     for (i = 0; i < 2; i++) {
         bank = BANK;
         pair.actor[i] = actor_from_selector(&bank[40], 0, (byte *)bank, 1);
         offset = bank[40];
-        SELF->stream = field_80112008 + offset;
+        SELF->stream = prison_attacker_file + offset;
         FIGURE(i)->texture_copy = i ? 34 : 33;
         FIGURE(i)->palette = palette - 128;
         FIGURE(i)->render = i ? 0x1040 : 0x1050;
         FIGURE(i)->flags = 0x32;
         FIGURE(i)->x = i == 0 ? 0x44A1E8 : 0x412FE8;
         FIGURE(i)->y = 0xC000;
-        FIGURE(i)->layer = field_802C0FF0;
+        FIGURE(i)->layer = front_layer;
         FIGURE(i)->body_height = 108;
         actor_sample_floor_y(pair.actor[i]);
         actor_list_insert(pair.actor[i], &active_actors);
@@ -54,10 +54,10 @@ void prison_run_capture_attackers(void)
     for (;;) {
         if (reload > 0 && --reload == 0) {
             SELF->arg0 = 1;
-            field_802E72C8 = 0;
-            field_800C11F8 = 1;
+            stage_setup_count = 0;
+            stage_reload_pending = 1;
             g_stage_selector = 5;
-            field_801AE4C0 = g_player_controller->health;
+            saved_player_health = g_player_controller->health;
             stage_reload_with_fade();
         }
         if ((FIGURE(0)->flags & 0x20) && !player_actor->velocity_x) {
@@ -68,15 +68,15 @@ void prison_run_capture_attackers(void)
         }
         if (FIGURE(0)->velocity_x && FIGURE(0)->x <= player_actor->x + 0x8D00) {
             FIGURE(0)->velocity_x = FIGURE(1)->velocity_x = 0;
-            offset = (u32)field_80112008;
+            offset = (u32)prison_attacker_file;
             offset = *(u32 *)offset;
-            pair.stream[0] = pair.stream[1] = idle = field_80112008 + offset;
+            pair.stream[0] = pair.stream[1] = idle = prison_attacker_file + offset;
             state = 0;
         }
         if (state >= 0) {
             if (state == 0) {
                 offset = BANK[18];
-                pair.stream[0] = strike = field_80112008 + offset;
+                pair.stream[0] = strike = prison_attacker_file + offset;
                 pair.timer[0] = 1;
                 pair.timer[1] = random_uniform(10) * 2 + 1;
                 state = -2;

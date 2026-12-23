@@ -6,7 +6,7 @@ extern short D_802F26CE;
 void prison_check_fall_trigger(int mode)
 {
     if (D_802F26CC == 0)
-        D_802F26CC = field_802C0CE8 - 4;
+        D_802F26CC = game_clock - 4;
     if (g_player_controller->rope_attached != 0)
         return;
     if (g_player_controller->airborne_ticks == 0)
@@ -14,11 +14,11 @@ void prison_check_fall_trigger(int mode)
     if (g_player_controller->saved_entry == player_fall_transition)
         return;
     if (mode >= FALL_ALTERNATE_MODE && D_802F26CE < FALL_SHORT_STREAK) {
-        if (field_802C0CE8 - D_802F26CC < FALL_STREAK_GAP)
+        if (game_clock - D_802F26CC < FALL_STREAK_GAP)
             D_802F26CE++;
         else
             D_802F26CE = 0;
-        D_802F26CC = field_802C0CE8;
+        D_802F26CC = game_clock;
         return;
     }
     if (mode < FALL_ALTERNATE_MODE)
@@ -28,5 +28,5 @@ void prison_check_fall_trigger(int mode)
     g_player_controller->saved_entry = player_fall_transition;
     install_action(g_player_controller, player_fall_transition);
     D_802F26CE = 0;
-    D_802F26CC = field_802C0CE8 - 4;
+    D_802F26CC = game_clock - 4;
 }

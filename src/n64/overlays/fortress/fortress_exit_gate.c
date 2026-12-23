@@ -4,10 +4,10 @@
 #include "stage_sound.h"
 
 extern byte *pickup_resources;
-extern Actor *field_802C1900; /* the boss, see fortress_boss.c */
-extern short field_8009FBE8;
+extern Actor *encounter_actor; /* the boss, see fortress_boss.c */
+extern short view_limits_locked;
 extern short field_802F177A; /* 0 while open, 1 once reached, 2 when gone */
-extern int field_800EEC1C;
+extern int gameplay_hold;
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void sfx_play_panned(int, int, int), wess_stop_tag(int);
@@ -26,7 +26,7 @@ void fortress_run_exit_gate(void)
     int x, limit;
     int count;
 
-    if (field_802C1900->render & 0x10) {
+    if (encounter_actor->render & 0x10) {
         x = -0x55730;
         limit = -0x50500;
     } else {
@@ -41,7 +41,7 @@ void fortress_run_exit_gate(void)
     start = (int)SELF->stream;
     scale = (Scale *)&OWN->scale;
     scale->high = scale->low = 448;
-    if (!(field_802C1900->render & 0x10))
+    if (!(encounter_actor->render & 0x10))
         OWN->render |= 0x10;
     animation_rate_init(1);
     count = 0;
@@ -73,16 +73,16 @@ void fortress_run_exit_gate(void)
         }
         animation_rate_advance();
         if ((short)count == 10) {
-            field_8009FBE8 = 0;
+            view_limits_locked = 0;
             trigger_window.x_mode = 0;
             trigger_window.fade = 0;
-            field_800EEC1C = 0;
+            gameplay_hold = 0;
         }
         count++;
         controller_wait(2);
     }
     field_802F177A = 1;
-    field_800EEC1C = 1;
+    gameplay_hold = 1;
     player_actor->flags |= 0x20;
     wess_stop_tag(18);
     sfx_play_panned(559, 0, sfx_pan_from_view());

@@ -3,8 +3,8 @@
 #include "scene_layers.h"
 
 extern byte *field_80111EA8;
-extern int field_8009F6F4[];
-extern byte field_8009F704[];
+extern int blend_modes[];
+extern byte blend_alphas[];
 extern void draw_clear_palette_first_color(int);
 
 /* Reload each component for all four vertices. */
@@ -69,8 +69,8 @@ void scene_draw_layer_sprites(Actor *a)
                 case 4: mode = 3; break;
                 case 8: mode = 2; break;
                 }
-                p.mode = *(int *)((u32)field_8009F6F4 + (u32)mode * 4);
-                p.alpha = *(byte *)((u32)field_8009F704 + (u32)mode);
+                p.mode = *(int *)((u32)blend_modes + (u32)mode * 4);
+                p.alpha = *(byte *)((u32)blend_alphas + (u32)mode);
             } else {
                 p.alpha = 255;
                 p.mode = 0x0C087008;

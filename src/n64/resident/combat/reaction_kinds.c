@@ -2,7 +2,7 @@
 #include "target_access.h"
 
 extern byte *field_801AE46C, *field_801114C0, *field_802E7268;
-extern int field_8009A644[];
+extern int traits_by_kind[];
 extern void debris_run_piece(void);
 
 /* Keep the two class-0x207 payloads separate. The first store and
@@ -53,5 +53,5 @@ void monk_drop_weapon(Actor *actor)
 
     actor->render &= ~0x100;
     owner->trait_flags &= 1;
-    owner->trait_flags |= field_8009A644[owner->actor->kind];
+    owner->trait_flags |= traits_by_kind[owner->actor->kind];
 }

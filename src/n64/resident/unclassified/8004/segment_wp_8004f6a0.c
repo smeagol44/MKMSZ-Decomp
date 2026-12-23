@@ -2,7 +2,7 @@
 extern int random_uniform(int), random_spread(int);
 extern void effect_blood_unlimited(void);
 typedef struct { byte pad[0x44]; int frame_index; } Record44;
-extern Record44 *field_802ECD70;
+extern Record44 *prison_bridge_boss_pose;
 
 void blood_burst_from_back(void)
 {
@@ -18,7 +18,7 @@ void blood_burst_from_back(void)
         g_current_controller->args[0] = random_spread(5) << 16;
         controller_clone_alloc(0x15, effect_blood_unlimited);
         if (delay) {
-            if (field_802ECD70->frame_index == 0x13)
+            if (prison_bridge_boss_pose->frame_index == 0x13)
                 break;
             if (g_player_controller->action == 0x502)
                 break;

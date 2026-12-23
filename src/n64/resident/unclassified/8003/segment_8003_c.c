@@ -17,7 +17,7 @@ void water_god_appear_under_player(void)
     gameplay_sfx_wrapper(0xF7, 0, (int) sfx_pan_from_view());
     animation_select_stream(1U, 1);
     animation_play_phase(2U);
-    strike_query(field_800AF340[g_current_controller->actor->kind]->strike19, 0);
+    strike_query(strike_lists_by_kind[g_current_controller->actor->kind]->strike19, 0);
     animation_step_secondary_at_word(6U, 1);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, -0x70000, 0x7851, 4, -1);

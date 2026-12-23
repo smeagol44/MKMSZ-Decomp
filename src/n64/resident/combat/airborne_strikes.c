@@ -1,8 +1,8 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern int *field_800AF340[];
-extern u16 field_802ECD88;
+extern int *strike_lists_by_kind[];
+extern u16 strike_was_blocked;
 extern u16 strike_query(int, u16);
 extern void animation_seek_before_terminator(void), fighter_land_and_exit(void);
 extern int strike_target_is_airborne(void), actor_left_view(Actor *, int);
@@ -17,10 +17,10 @@ void enemy_teleport_dive_contact(void)
 {
     Actor *actor = ACTOR;
 
-    if (strike_query(field_800AF340[actor->kind][0x18], 0) != 0x4000) {
+    if (strike_query(strike_lists_by_kind[actor->kind][0x18], 0) != 0x4000) {
         animation_seek_before_terminator();
         animation_advance((byte *)actor);
-        if (field_802ECD88) {
+        if (strike_was_blocked) {
             if ((int)actor->velocity_x < 0)
                 actor->x = g_player_controller->actor->x + 0x3C00u;
             else
@@ -68,9 +68,9 @@ void assassin_3_leap(void)
             if (frame == 7)
                 sfx_play_random_sound(0x17F, 3, 0, sfx_pan_from_view());
             if ((frame == 8) & (result == 0x4000))
-                result = strike_query(field_800AF340[ACTOR->kind][0x12], 0);
+                result = strike_query(strike_lists_by_kind[ACTOR->kind][0x12], 0);
             if ((frame == 9) & (result == 0x4000))
-                result = strike_query(field_800AF340[ACTOR->kind][0x10], 0);
+                result = strike_query(strike_lists_by_kind[ACTOR->kind][0x10], 0);
         }
         frame++;
     } while (actor->y < g_current_controller->floor_y);
@@ -99,7 +99,7 @@ void assassin_3_thrown_effect_flight(void)
         animation_rate_advance();
         controller_wait(1);
         if (result == 0x4000)
-            result = strike_query(field_800AF340[ACTOR->kind][0x11], 0);
+            result = strike_query(strike_lists_by_kind[ACTOR->kind][0x11], 0);
     } while (result != 0x8000 && !actor_left_view(ACTOR, 160));
     actor_clear_motion(ACTOR);
     if (result == 0x8000) {

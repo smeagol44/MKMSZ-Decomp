@@ -14,10 +14,10 @@ typedef struct {
     Page *pages;
 } Sequence;
 
-extern int field_8009A9C8, field_8009F6C0;
+extern int frame_hold_count, field_8009F6C0;
 extern Sequence field_8009F670;
-extern volatile u16 field_800BF2EE;
-extern byte field_802C1870[];
+extern volatile u16 player_buttons;
+extern byte music_track_params[];
 extern void draw_begin_frame(void);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void wess_stop_all(void), wess_play_tagged_event_with_params(int, int, int);
@@ -31,19 +31,19 @@ extern void controller_isolate(void), controller_rejoin(void);
 
 void credits_run(void)
 {
-    int saved = field_8009A9C8;
+    int saved = frame_hold_count;
     int page, ticks, i;
     Sequence *sequence = &field_8009F670;
 
-    field_8009A9C8 = 0;
+    frame_hold_count = 0;
     field_8009F6C0 = 1;
     controller_isolate();
     draw_begin_frame();
     draw_begin_frame();
     draw_set_brightness(0);
-    wess_play_tagged_event_with_params(sequence->music, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(sequence->music, 1, (int)music_track_params);
     for (page = 0; page < sequence->count; page++) {
-        volatile u16 *input = &field_800BF2EE;
+        volatile u16 *input = &player_buttons;
         controller_clone_alloc(0x101, panel_fade_in);
         for (ticks = sequence->pages[page].duration * 30; ticks; ticks--) {
             (void)*input;  /* The sample does not change the wait. */
@@ -62,6 +62,6 @@ void credits_run(void)
     controller_wait(3);
     draw_set_brightness(128);
     field_8009F6C0 = 0;
-    field_8009A9C8 = saved;
+    frame_hold_count = saved;
     controller_rejoin();
 }

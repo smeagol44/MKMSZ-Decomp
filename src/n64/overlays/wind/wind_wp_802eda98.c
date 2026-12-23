@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "restart.h"
-extern byte field_8009F988[];
-extern byte D_8009F9B8[];
+extern byte input_map_empty[];
+extern byte input_map_attached[];
 extern void animation_start_primary(short);
 extern void player_enter_crouch(void);
 extern void pickup_action(void);
@@ -14,8 +14,8 @@ void wind_player_hold_pole(void)
     Actor *a = g_current_controller->actor;
     int dir = D_802ECE28;
 
-    actor_set_input_map(a, (int) field_8009F988);
-    field_800BF308 = 1;
+    actor_set_input_map(a, (int) input_map_empty);
+    special_lock = 1;
     D_802C11B0 = 1;
     actor_clear_motion(a);
     if (D_802ECE28 > 0) {
@@ -27,7 +27,7 @@ void wind_player_hold_pole(void)
         a->draw_offset_x = -0x1E;
         a->render |= 0x10;
     }
-    actor_set_input_map(a, (int) D_8009F9B8);
+    actor_set_input_map(a, (int) input_map_attached);
     animation_select_stream(0, 0x46);
     animation_start_primary(0x46);
     g_current_controller->action = 0x30F;
@@ -45,6 +45,6 @@ void wind_player_hold_pole(void)
     else
         a->x -= 0xC400;
     player_enter_crouch();
-    field_800BF308 = 0;
+    special_lock = 0;
     RESUME_WITH_TARGET(pickup_action);
 }

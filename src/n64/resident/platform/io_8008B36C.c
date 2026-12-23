@@ -1,6 +1,6 @@
 #include "pad_pif.h"
 
-void pad_pack_read(void)
+void __osPackReadData(void)
 {
     int i;
     PadRead *cursor = pad_pif.reads;

@@ -14,7 +14,7 @@ void wess_update_track_params(SequenceTrack *track, TrackParams *params)
         track->command = command;
         command[0] = WESS_LEVEL;
         track->command[1] = params->level;
-        field_800A7FD0[track->driver]->setLevel(track);
+        wess_drivers[track->driver]->setLevel(track);
         track->command = saved;
     }
     if (flags & TRACK_PARAM_PAN) {
@@ -22,7 +22,7 @@ void wess_update_track_params(SequenceTrack *track, TrackParams *params)
         track->command = command;
         command[0] = WESS_PAN;
         track->command[1] = params->pan;
-        field_800A7FD0[track->driver]->setPan(track);
+        wess_drivers[track->driver]->setPan(track);
         track->command = saved;
     }
     if (flags & TRACK_PARAM_PATCH) track->patch = params->patch;
@@ -32,7 +32,7 @@ void wess_update_track_params(SequenceTrack *track, TrackParams *params)
         command[0] = WESS_PITCH_BEND;
         track->command[1] = params->pitchBend & 0xFF;
         track->command[2] = (params->pitchBend >> 8) & 0xFF;
-        field_800A7FD0[track->driver]->setPitchBend(track);
+        wess_drivers[track->driver]->setPitchBend(track);
         track->command = saved;
     }
     if (flags & TRACK_PARAM_SELECTOR) {

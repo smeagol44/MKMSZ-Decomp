@@ -1,6 +1,6 @@
 #include "resident_io.h"
 
-int pi_write_device_word(PiDevicePrefix *device, unsigned offset, unsigned value)
+int osEPiRawWriteIo(PiDevicePrefix *device, unsigned offset, unsigned value)
 {
     while (PI_STATUS & 3)
         ;

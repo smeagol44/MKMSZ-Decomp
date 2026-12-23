@@ -1,6 +1,6 @@
 #include "effect_spawn.h"
 #include "action_calls.h"
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 extern u16 strike_query(int a, u16 b);
 extern void animation_skip_phase(void);
 extern void player_show_paired_overlay_effects(void);
@@ -28,7 +28,7 @@ void enemy_rising_strike_process(void)
     controller_wait(4);
     for (i = 0; i < 6; i++) {
         if (((!hit) & (i >= 3)) &&
-            strike_query(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
+            strike_query(strike_lists_by_kind[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
             hit = 1;
             enemy_rising_strike_splash();
             parent->arg1 = (struct Pickup *)1;
@@ -48,7 +48,7 @@ void enemy_rising_strike_process(void)
             g_current_controller->actor->acceleration_y = 0x7851;
             g_current_controller->actor->velocity_y = 0xFFF4B852;
             if (!hit &&
-                strike_query(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
+                strike_query(strike_lists_by_kind[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
                 hit = 1;
                 enemy_rising_strike_splash();
                 parent->arg1 = (struct Pickup *)1;

@@ -2,8 +2,8 @@
 #include "matrix_ops.h"
 
 extern Transform view_matrix;
-extern int field_802C0F6C, field_802C0F70, field_802C0F74;
-extern int field_800B7598[3];
+extern int view_translation_x, view_translation_y, view_translation_z;
+extern int view_relative_position[3];
 extern void transform_copy_current(Transform *);
 extern void transform_rotate_words(byte *, int *, int *), transform_install_translation(void *);
 extern int actor_bottom_fixed(Actor *);
@@ -37,10 +37,10 @@ void actor_draw_flat_black_quad(Actor *actor, int unused)
 
     if ((actor->flags & 0x2010) == 0x10) {
         transform_copy_current(&transform);
-        field_800B7598[0] = (actor->previous_x >> 8) + (u32)field_802C0F6C;
-        field_800B7598[1] = (actor->sprite_y >> 8) + (u32)field_802C0F70;
-        field_800B7598[2] = (actor->previous_z >> 8) + (u32)field_802C0F74;
-        transform_rotate_words((byte *)&view_matrix, field_800B7598, &transform.x);
+        view_relative_position[0] = (actor->previous_x >> 8) + (u32)view_translation_x;
+        view_relative_position[1] = (actor->sprite_y >> 8) + (u32)view_translation_y;
+        view_relative_position[2] = (actor->previous_z >> 8) + (u32)view_translation_z;
+        transform_rotate_words((byte *)&view_matrix, view_relative_position, &transform.x);
         transform_install_translation(&transform);
         bounds = actor->bounds;
         offset = (int)-(u32)actor->body_height >> 3;
@@ -69,11 +69,11 @@ void actor_draw_inverted_quad(Actor *actor, int unused)
 
     if (actor->flags & 0x10) {
         transform_copy_current(&transform);
-        field_800B7598[0] = (actor->previous_x >> 8) + (u32)field_802C0F6C;
-        field_800B7598[1] = (actor->sprite_y >> 8)
-            - ((actor_bottom_fixed(actor) >> 8) - (actor->y >> 8)) + (u32)field_802C0F70;
-        field_800B7598[2] = (actor->previous_z >> 8) + (u32)field_802C0F74;
-        transform_rotate_words((byte *)&view_matrix, field_800B7598, &transform.x);
+        view_relative_position[0] = (actor->previous_x >> 8) + (u32)view_translation_x;
+        view_relative_position[1] = (actor->sprite_y >> 8)
+            - ((actor_bottom_fixed(actor) >> 8) - (actor->y >> 8)) + (u32)view_translation_y;
+        view_relative_position[2] = (actor->previous_z >> 8) + (u32)view_translation_z;
+        transform_rotate_words((byte *)&view_matrix, view_relative_position, &transform.x);
         transform_install_translation(&transform);
         bounds = actor->bounds;
         offset = actor->height;

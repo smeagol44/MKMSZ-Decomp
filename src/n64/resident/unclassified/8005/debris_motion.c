@@ -1,7 +1,7 @@
 #include "action_calls.h"
 
-extern int field_800A1610, field_802C0FF0;
-extern byte *field_80291C10;
+extern int field_800A1610, front_layer;
+extern byte *player_package;
 extern byte field_800B194C[], field_800B1990[];
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
@@ -34,8 +34,8 @@ void hit_blood_process(void)
     }
 
     field_800A1610++;
-    selector = (u32)(field_80291C10 + 0xF8C);
-    if (actor_from_selector((u32 *)selector, 0, field_80291C10, 1)) {
+    selector = (u32)(player_package + 0xF8C);
+    if (actor_from_selector((u32 *)selector, 0, player_package, 1)) {
         g_current_controller->actor->texture_copy = texture;
         g_current_controller->actor->x = g_current_controller->args[6];
         g_current_controller->actor->y = g_current_controller->args[7] + 0x1000;
@@ -52,12 +52,12 @@ void hit_blood_process(void)
         g_current_controller->actor->velocity_y = g_current_controller->args[0];
         g_current_controller->floor_y = 0xE000;
         g_current_controller->actor->flags = 2;
-        g_current_controller->actor->layer = field_802C0FF0 - 1;
+        g_current_controller->actor->layer = front_layer - 1;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->body_height = 0x6C;
         /* The selector word is a byte offset in the package. */
         selector = *(u32 *)selector;
-        g_current_controller->stream = field_80291C10 + selector;
+        g_current_controller->stream = player_package + selector;
         actor_list_insert(g_current_controller->actor, &active_actors);
         while ((animation_advance((byte *)g_current_controller->actor) & 3) != 2)
             controller_wait(2);

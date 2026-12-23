@@ -2,7 +2,7 @@
 
 extern int D_802C0D58;
 extern Trigger *scene_blocks;
-extern signed char field_800C2458[];
+extern signed char scene_block_active[];
 
 int trigger_test_actor_y(Actor *actor, Trigger *box)
 {
@@ -30,7 +30,7 @@ int trigger_test_wall_boxes(Actor *actor, int margin)
     for (i = 0; i < D_802C0D58; i++) {
         Trigger *box = &scene_blocks[i];
         int half;
-        if (!field_800C2458[i])
+        if (!scene_block_active[i])
             continue;
         if (box->y < y)
             continue;

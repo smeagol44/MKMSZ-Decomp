@@ -11,7 +11,7 @@ typedef struct {
     int strike19;
     int strike20;
 } View;
-extern View *field_800AF340[];
+extern View *strike_lists_by_kind[];
 
 void assassin_3_double_strike(void)
 {
@@ -24,7 +24,7 @@ void assassin_3_double_strike(void)
     for (i = 0; i < 5; i++) {
         if (state == 0x4000)
             state = (u16)strike_query(
-                field_800AF340[g_current_controller->actor->kind]->strike19, 0);
+                strike_lists_by_kind[g_current_controller->actor->kind]->strike19, 0);
         controller_wait(1);
     }
     sfx_play_random_sound(0x17f, 3, 0, sfx_pan_from_view());
@@ -34,7 +34,7 @@ void assassin_3_double_strike(void)
     for (i = 0; i < 5; i++) {
         if (state == 0x4000)
             state = (u16)strike_query(
-                field_800AF340[g_current_controller->actor->kind]->strike20, 0);
+                strike_lists_by_kind[g_current_controller->actor->kind]->strike20, 0);
         controller_wait(1);
     }
     controller_wait(30);

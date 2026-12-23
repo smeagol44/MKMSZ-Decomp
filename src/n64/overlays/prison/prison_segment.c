@@ -2,7 +2,7 @@
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
 #include "restart.h"
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void player_directional_jump_tick(void);
 extern void fighter_show_landing(void);
 extern void func_8007CB84(Process *, ...);
@@ -12,7 +12,7 @@ extern u32 saved_entry_count;
 void prison_player_jump_in(void)
 {
 
-    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) input_map_empty);
     player_actor->flags &= ~0x20;
     g_current_controller->action = 0x308;
     g_current_controller->args[4] = (u32) player_directional_jump_tick;

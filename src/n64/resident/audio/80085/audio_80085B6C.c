@@ -8,7 +8,7 @@ void wess_end_track(SequenceTrack *track)
             track->command = track->stream;
             track->command = wess_decode_delta(track->command, &track->delta);
         } else {
-            field_800A7FD0[track->driver]->stopTrack(track);
+            wess_drivers[track->driver]->stopTrack(track);
         }
     } else {
         if (track->loop && track->position >= 16) {
@@ -16,7 +16,7 @@ void wess_end_track(SequenceTrack *track)
             track->command = track->stream;
             track->command = wess_decode_delta(track->command, &track->delta);
         } else {
-            field_800A7FD0[track->driver]->stopTrack(track);
+            wess_drivers[track->driver]->stopTrack(track);
             track->skipAdvance = 1;
         }
     }

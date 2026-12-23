@@ -6,7 +6,7 @@ extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int
 extern void hit_blood_process(void), texture_release(int), palette_release(short);
 extern void actor_flip_facing(byte *), actor_apply_local_displacement(byte *, int, int);
 extern Actor *actor_alloc(void);
-extern byte field_802C1870[], *field_801AF418;
+extern byte music_track_params[], *field_801AF418;
 extern int field_800A1610;
 
 void fighter_start_dispatch(void)
@@ -20,7 +20,7 @@ void sfx_restart_after_delay(void)
 {
     controller_wait((u16)g_current_controller->arg0);
     wess_stop_tag(1);
-    wess_play_tagged_event_with_params((int)g_current_controller->arg1, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params((int)g_current_controller->arg1, 1, (int)music_track_params);
     controller_exit_current();
 }
 

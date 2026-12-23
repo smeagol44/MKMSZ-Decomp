@@ -40,29 +40,29 @@ extern u32 field_8009A7E8;
 extern u32 field_8009A7F0;
 extern void enemy_restart_jump_away_always(Controller *);
 extern u32 field_8009A824;
-extern u32 field_802C0CE8;
+extern u32 game_clock;
 extern void enemy_play_vanish(void);
-extern u32 field_8009A640;
+extern u32 water_god_vanish_time;
 extern void enemy_launch_raised_projectile(Actor *);
 extern void wind_boss_take_off(void);
 extern void wind_boss_push_attack(void);
 extern void quan_chi_throw_effect_airborne(int);
 extern void quan_chi_air_throw_check(void);
 extern void arena_hard_reset(void);
-extern int field_8009A9D0;
-extern short field_800C11F8;
+extern int frame_loop_enabled;
+extern short stage_reload_pending;
 extern void reset_frontend_state(void);
 extern void continue_panel_run(void);
 extern void wess_stop_all(void);
 extern unsigned int lives;
 extern void story_show_book_or_credits(int);
-extern short field_801AE45C;
+extern short continues_left;
 
 void start_pi_worker_and_init(void *unused)
 {
-    message_queue_init(&field_802C1B68, &field_80111EB0, 1);
-    func_8008ECD0(&field_802C0DA8, 3, &pi_completion_thread, 0, &field_800C1140, 0x32);
-    func_8008F660(&field_802C0DA8);
+    osCreateMesgQueue(&field_802C1B68, &field_80111EB0, 1);
+    osCreateThread(&field_802C0DA8, 3, &pi_completion_thread, 0, &field_800C1140, 0x32);
+    osStartThread(&field_802C0DA8);
     game_main();
 }
 
@@ -343,7 +343,7 @@ void enemy_react_to_roundhouse(void)
 
 void enemy_act_water_god_vanish_at_once(void)
 {
-    field_8009A640 = field_802C0CE8;
+    water_god_vanish_time = game_clock;
     enemy_play_vanish();
     enemy_end_action();
 }
@@ -392,15 +392,15 @@ void enemy_jump_with_quan_chi_check(void)
 
 void stage_start_ending(void)
 {
-    field_800C11F8 = 0;
+    stage_reload_pending = 0;
     wess_stop_all();
     arena_hard_reset();
     reset_frontend_state();
     story_show_book_or_credits(0xD);
     reset_frontend_state();
-    field_8009A9D0 = 1;
+    frame_loop_enabled = 1;
     story_show_book_or_credits(2);
-    field_801AE45C = 0;
+    continues_left = 0;
     lives = 0;
     continue_panel_run();
 }

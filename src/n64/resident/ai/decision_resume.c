@@ -31,7 +31,7 @@ void enemy_decide(void)
     g_current_controller->saved_entry = enemy_decide;
     if (g_current_controller->field69C != 0) {
         g_current_controller->field69C &= 0x7FFF;
-        field_80111FF0[g_current_controller->field69C].flags &= ~0x4000;
+        moving_records[g_current_controller->field69C].flags &= ~0x4000;
         g_current_controller->field69C = 0;
     }
     enemy_reset_reaction_memory();

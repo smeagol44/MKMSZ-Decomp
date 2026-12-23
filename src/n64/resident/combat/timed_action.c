@@ -7,10 +7,10 @@ void timed_action(u16 kind, Process entry, u16 *timestamp, u16 limit)
             kind = 0;
         switch (kind) {
         case 0:
-            input_run_combo_entry(0, entry);
+            input_install_owner_action(0, entry);
             break;
         case 1:
-            input_run_combo_entry(1, entry);
+            input_install_owner_action(1, entry);
             break;
         case 3: case 5: case 7:
             break;

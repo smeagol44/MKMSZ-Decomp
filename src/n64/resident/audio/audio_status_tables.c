@@ -10,7 +10,7 @@ unsigned char *wess_slot_activity_string(void)
     SequenceState *state = wess_state();
     int n, i;
 
-    n = (unsigned)field_800A8014 >= 128 ? 127 : field_800A8014;
+    n = (unsigned)wess_slot_count >= 128 ? 127 : wess_slot_count;
     if (state) {
         for (i = 0; i < n; i++) {
             if (state->slots[i].active) field_800BA5A0[i] = '1';
@@ -49,7 +49,7 @@ unsigned char *wess_voice_activity_string(void)
     SequenceState *state = wess_state();
     int n, i;
 
-    n = (unsigned)field_800A800C >= 128 ? 127 : field_800A800C;
+    n = (unsigned)wess_voice_limit >= 128 ? 127 : wess_voice_limit;
     if (state) {
         for (i = 0; i < n; i++) {
             if (state->voices[i].active) field_800BA6A0[i] = '1';
@@ -65,7 +65,7 @@ unsigned char *wess_voice_release_string(void)
     SequenceState *state = wess_state();
     int n, i;
 
-    n = (unsigned)field_800A800C >= 128 ? 127 : field_800A800C;
+    n = (unsigned)wess_voice_limit >= 128 ? 127 : wess_voice_limit;
     if (state) {
         for (i = 0; i < n; i++) {
             if (state->voices[i].releasing) field_800BA720[i] = '1';

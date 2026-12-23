@@ -2,7 +2,7 @@
 
 extern const double field_800B40E8, field_800B40F0, field_800B40F8;
 
-float synth_advance_delay_phase(DelaySection *section, int frames)
+float _doModFunc(DelaySection *section, int frames)
 {
     float wave, phase;
 

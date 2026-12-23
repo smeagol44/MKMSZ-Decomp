@@ -39,7 +39,7 @@ int pad_probe_accessory(void)
     BORROW_STACK();
     field_800A0318 = 0;
     D_800A0314 = 0;
-    status = pad_check_pak(field_801AE688);
+    status = pad_check_pak(controller_pak);
     RESTORE_STACK();
 
     if (status == 10) {

@@ -4,15 +4,15 @@ extern void critical_leave_stub(void);
 typedef struct Strike Strike;
 extern u16 strike_test_volumes(Strike *hit, u16 query);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern int field_8009A8D8;
-extern int field_8009A8DC;
-extern byte field_802C0C80;
+extern int earth_boss_active;
+extern int prison_bridge_boss_active;
+extern byte bridge_boss_active;
 extern short field_8010BCE8;
 extern u16 field_80111EA6;
 u16 strike_query(int a, u16 b)
 {
     field_8010BCE8 = -1;
-    if (field_8009A8D8 || field_8009A8DC || field_802C0C80)
+    if (earth_boss_active || prison_bridge_boss_active || bridge_boss_active)
         return field_80111EA6 = strike_test_volumes((Strike *)a, b);
     critical_enter_stub();
     critical_leave_stub();

@@ -1,10 +1,10 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void func_80053028(int, int, int, int), sfx_play_hit_39_or_40(void), sfx_play_panned(int, int, int);
+extern void reaction_preamble(int, int, int, int), sfx_play_hit_39_or_40(void), sfx_play_panned(int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
-extern int field_802C0FF0;
+extern int front_layer;
 extern void animation_play_primary(u16, short), player_death_by_contact(void), blood_burst_from_back(void);
 
 extern void hit_blood_start(void), effect_blood_unlimited(void);
@@ -22,7 +22,7 @@ void reaction_hazard_launch_by_mode(void)
     /* No reads or writes between the outgoing arguments and saved s0. */
     byte unused[0x20];
 
-    func_80053028(2, 0, 0, 0);
+    reaction_preamble(2, 0, 0, 0);
     if (mode == 1) {
         sfx_play_panned(0x130, 0, sfx_pan_from_view());
     } else {
@@ -73,7 +73,7 @@ void reaction_animated_trap(void)
     short frame = g_current_controller->args[7];
     Actor *actor = g_current_controller->actor;
 
-    func_80053028(2, 0, 0, 0);
+    reaction_preamble(2, 0, 0, 0);
     sfx_play_panned(0x131, 0, sfx_pan_from_view());
     sfx_play_hit_39_or_40();
     if (frame < 13) {
@@ -94,7 +94,7 @@ void reaction_animated_trap(void)
     controller_clone_alloc(0x15, blood_burst_from_back);
     animation_play_primary(6, 32);
     if (!g_current_controller->health) {
-        player_actor->layer = field_802C0FF0 + 1;
+        player_actor->layer = front_layer + 1;
         g_current_controller->args[3] = 18;
         g_current_controller->args[2] = player_actor->z;
         g_current_controller->arg0 = actor_left_fixed(player_actor);

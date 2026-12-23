@@ -4,8 +4,8 @@ typedef struct {
     int actor, stream, companion_texture, rope_cooldown, saved_entry, arg0, arg1;
     int args[8];
 } SpawnCtl;
-extern Controller *func_80028510(u16 id, u16 mask);
-extern void func_8002830C(u16 id, void (*entry)(void));
+extern Controller *controller_find_masked(u16 id, u16 mask);
+extern void controller_clone_alloc(u16 id, void (*entry)(void));
 extern void D_80071B20(void);
 extern SpawnCtl *D_802ECE20;
 extern short D_800A5F50;
@@ -23,10 +23,10 @@ int enemy_spawn_in_free_slot(short a, short b)
     SpawnCtl *g;
 
     for (i = 0; i < D_800A5F50; i++) {
-        if (func_80028510(i + 2, 0xFFFF))
+        if (controller_find_masked(i + 2, 0xFFFF))
             continue;
         id = i + 0x71;
-        if (func_80028510(id, 0xFFFF))
+        if (controller_find_masked(id, 0xFFFF))
             continue;
         g = D_802ECE20;
         g->arg0 = D_800B9BC8 << 8;
@@ -38,7 +38,7 @@ int enemy_spawn_in_free_slot(short a, short b)
         g->stream = 0;
         g->args[6] = -D_800B9BC0 << 8;
         D_802ECD7C = g->args[7] = -D_800B9BC4 << 8;
-        func_8002830C(id, D_80071B20);
+        controller_clone_alloc(id, D_80071B20);
         return 1;
     }
     return 0;

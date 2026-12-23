@@ -1,6 +1,6 @@
 #include "audio_events.h"
 
-extern int field_800A8024;
+extern int wess_marker_count;
 
 typedef void (*MarkerNotify)(int key, int value);
 
@@ -14,10 +14,10 @@ void wess_notify_marker(SequenceTrack *track)
     static unsigned char prefix[2], count, left;
     static AudioMarker *marker;
 
-    left = field_800A8190->markerCount;
+    left = wess_driver_state->markerCount;
     if (left) {
-        count = field_800A8024;
-        marker = field_800A8190->markers;
+        count = wess_marker_count;
+        marker = wess_driver_state->markers;
         while (count--) {
             if (marker->active) {
                 /* IDO orders this comparison differently for a member read. */

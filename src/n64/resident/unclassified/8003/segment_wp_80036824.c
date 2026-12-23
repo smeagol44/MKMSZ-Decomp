@@ -1,9 +1,9 @@
 #include "action_calls.h"
 typedef struct { byte pad[0x30]; int y; byte pad34[0x14]; } Region;
 extern Region *scene_objects;
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern byte D_800B16C0[];
-extern byte *field_80291C10;
+extern byte *player_package;
 extern int palette_acquire(byte *source, short count, short mode);
 void player_crushed_action(void)
 {
@@ -11,7 +11,7 @@ void player_crushed_action(void)
     g_current_controller->action = 0x502;
     g_current_controller->health = 0;
     g_current_controller->field69C = 0xDEADBEEF;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     actor_clear_motion(g_current_controller->actor);
     gameplay_sfx_wrapper(0x1A, 0, sfx_pan_from_view());
     while (scene_objects[g_player_controller->args[7]].y != g_player_controller->args[6])
@@ -21,7 +21,7 @@ void player_crushed_action(void)
     player_actor->flags &= ~0x10;
     player_actor->y = g_player_controller->args[6] << 8;
     if (pal >= 0) {
-        g_current_controller->stream = field_80291C10 + *(int *)(field_80291C10 + 0xFC4);
+        g_current_controller->stream = player_package + *(int *)(player_package + 0xFC4);
         animation_advance((byte *)player_actor);
         controller_wait(8);
         animation_play_phase(8);

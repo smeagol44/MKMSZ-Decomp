@@ -43,7 +43,7 @@ static inline void orbit(void)
 
     timer = 0;
     for (;;) {
-        field_80111DF0.width = 0x400;
+        stage_camera.width = 0x400;
         target = (u32)field_802F2EA4 - (DIFFERENCE(field_802F2EA4, field_802F2E8C) >> 1);
         player_actor->velocity_y = -1;
         y = player_actor->y >> 8;

@@ -8,7 +8,7 @@ typedef struct {
 } Region;
 extern Region *scene_objects;
 extern Trigger *scene_trigger;
-extern int field_80111E0C, D_8009A8F8, D_800C25CC;
+extern int trigger_window_fade_step, gust_strength, gust_ticks;
 typedef struct { byte pad0[0x6D0]; int field6D0; } Stage729C;
 extern Stage729C *scene_blocks;
 extern short field_802F5C30[];
@@ -28,8 +28,8 @@ void wind_start_avalanche(void)
     *(int *)&g_current_controller->actor = 2;
     g_current_controller->args[6] = 6;
     controller_clone_alloc(0x15, camera_shake_unit_amplitude);
-    D_8009A8F8 = 0x30000;
-    D_800C25CC = 0x1C2;
+    gust_strength = 0x30000;
+    gust_ticks = 0x1C2;
     *(int *)buf = 0x100;
     buf[11] = 1;
     wess_play_tagged_event_with_params(0x216, 1, (int)buf);
@@ -38,7 +38,7 @@ void wind_start_avalanche(void)
     controller_wait(0x3C);
     scene_blocks->field6D0 += 0x200;
     scene_trigger[62].active = 0;
-    p = &field_80111E0C;
+    p = &trigger_window_fade_step;
     saved = *p;
     *p = 0x100;
     for (i = 0; i < 30; i++) {
@@ -53,6 +53,6 @@ void wind_start_avalanche(void)
         step += 4;
         controller_wait(2);
     }
-    field_80111E0C = saved;
+    trigger_window_fade_step = saved;
     controller_exit_current();
 }

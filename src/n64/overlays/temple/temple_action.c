@@ -4,8 +4,8 @@ extern void temple_rearm_trigger_13(void), temple_802EDFBC(void), temple_blend_t
 extern void pickup_presentation_spawn(void), input_count_rapid_jumps(void), fighter_show_landing(void);
 extern void player_directional_jump(u16, u16, u32, u32), player_set_horizontal_velocity(byte *, u32);
 extern int player_read_jump_direction(void);
-extern void func_8005EF5C(int, byte *, int, int, int, int), player_directional_jump_tick(void);
-extern byte field_8009F988[], field_800B1318[];
+extern void effect_create_actor(int, byte *, int, int, int, int), player_directional_jump_tick(void);
+extern byte input_map_empty[], field_800B1318[];
 extern Trigger *scene_trigger;
 extern byte *scene_floors;
 extern signed char field_801AE581, field_801AE589;
@@ -26,8 +26,8 @@ void temple_run_trigger_13_action(void)
     u16 side;
     int i;
 
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
-    field_800BF308 = 1;
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
+    special_lock = 1;
     field_801AE581 = 1;
     g_current_controller->action = 0x304;
     sound = random_permille(500) != 0x8000 ? 0x37 : 0x36;
@@ -56,7 +56,7 @@ void temple_run_trigger_13_action(void)
         do {
             animation_rate_advance();
             if (player_read_jump_direction() == 2) {
-                field_800BF308 = 0;
+                special_lock = 0;
                 g_current_controller->action = 0x303;
                 controller_clone_alloc(0x15, temple_rearm_trigger_13);
                 controller_clone_alloc(0x15, temple_802EDFBC);
@@ -88,10 +88,10 @@ void temple_run_trigger_13_action(void)
                 gameplay_sfx_wrapper(0x35, 0, sfx_pan_from_view());
                 fighter_show_landing();
                 g_current_controller->actor = 0;
-                func_8005EF5C(5, field_800B1318, player_actor->x - 0x1E00, player_actor->y, 0, 0x10);
+                effect_create_actor(5, field_800B1318, player_actor->x - 0x1E00, player_actor->y, 0, 0x10);
                 g_current_controller->actor = 0;
-                func_8005EF5C(5, field_800B1318, player_actor->x + 0x1E00, player_actor->y, 0, 0x10);
-                field_800BF308 = 0;
+                effect_create_actor(5, field_800B1318, player_actor->x + 0x1E00, player_actor->y, 0, 0x10);
+                special_lock = 0;
                 g_stage_selector = 2;
                 g_current_controller->actor = player_actor;
                 scene_trigger[19].active = 0;

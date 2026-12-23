@@ -13,7 +13,7 @@ int wess_count_event_instances(int id)
     if (!wess_has_event(id)) return 0;
     found = 0;
     wess_enter_critical();
-    remaining = field_800A8014;
+    remaining = wess_slot_count;
     active = sequence_state->activeSlots;
     slot = sequence_state->slots;
     if (active) {
@@ -39,7 +39,7 @@ int wess_list_active_events(int *out)
     if (!wess_bank_loaded()) return 0;
     count = 0;
     wess_enter_critical();
-    remaining = field_800A8014;
+    remaining = wess_slot_count;
     active = sequence_state->activeSlots;
     slot = sequence_state->slots;
     if (active) {
@@ -72,7 +72,7 @@ int wess_count_tag_instances(int tag)
     if (!wess_bank_loaded()) return 0;
     found = 0;
     wess_enter_critical();
-    remaining = field_800A8014;
+    remaining = wess_slot_count;
     active = sequence_state->activeSlots;
     slot = sequence_state->slots;
     if (active) {
@@ -98,7 +98,7 @@ int wess_list_active_tags(int *out)
     if (!wess_bank_loaded()) return 0;
     count = 0;
     wess_enter_critical();
-    remaining = field_800A8014;
+    remaining = wess_slot_count;
     active = sequence_state->activeSlots;
     slot = sequence_state->slots;
     if (active) {

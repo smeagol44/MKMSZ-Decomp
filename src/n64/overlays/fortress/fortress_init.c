@@ -6,12 +6,12 @@ extern void launch_texture_groups(int);
 extern int scene_reverse_from_source(int, int);
 extern void fortress_update_lifts(void), run_model_contact_hazards(void), fortress_scan_scene_triggers(void);
 extern void fortress_run_three_encounters(void), fortress_process_award_changes(void), pickup_manager(void);
-extern int field_8009FBF0;
-extern Controller *field_801AE548;
-extern int *D_802C1790;
+extern int backdrop_hidden;
+extern Controller *boss_controller;
+extern int *stage_texture_package;
 extern byte D_8009A8E0;
-extern byte field_800C2458[], field_801AE580[];
-extern short field_802C1140;
+extern byte scene_block_active[], scene_floor_active[];
+extern short enemy_command_signals;
 extern short field_802F155C[], field_802F1584[];
 extern Pickup fortress_records[];
 
@@ -21,16 +21,16 @@ void fortress_setup_stage_processes(void)
 {
     int i, dy;
 
-    field_8009FBF0 = 1;
-    if (*D_802C1790 > 0)
+    backdrop_hidden = 1;
+    if (*stage_texture_package > 0)
         launch_texture_groups(0);
     for (i = 0; i < 256; i++)
-        field_800C2458[i] = 1;
+        scene_block_active[i] = 1;
     for (i = 0; i < 256; i++)
-        field_801AE580[i] = 1;
+        scene_floor_active[i] = 1;
 
-    field_802C1140 = 8;
-    field_801AE548 = 0;
+    enemy_command_signals = 8;
+    boss_controller = 0;
     D_8009A8E0 = 0;
     for (i = 0; i < 12; i++) {
         dy = i < 9 ? 0x52D : 0x546;
@@ -53,7 +53,7 @@ void fortress_setup_stage_processes(void)
         scene_reverse_from_source(field_802F15B8[i].second, field_802F15B8[i].second_source);
     }
 
-    field_800C2458[0x33] = field_800C2458[0x34] = field_800C2458[0x35] = 0;
+    scene_block_active[0x33] = scene_block_active[0x34] = scene_block_active[0x35] = 0;
     controller_clone_alloc(0x15, fortress_update_lifts);
     g_current_controller->args[6] = (u32)field_802F155C;
     g_current_controller->args[7] = (u32)field_802F1584;
@@ -64,5 +64,5 @@ void fortress_setup_stage_processes(void)
     g_current_controller->arg0 = 9;
     g_current_controller->arg1 = fortress_records;
     controller_clone_alloc(0x15, pickup_manager);
-    field_8009FBF0 = 1;
+    backdrop_hidden = 1;
 }

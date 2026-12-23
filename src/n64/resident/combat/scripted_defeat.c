@@ -2,9 +2,9 @@
  * uses one pair of overlay routines, sounds and package offsets, any other
  * stage the second pair. The clone result is not used. */
 #include "action_calls.h"
-extern short field_800C11B2;
-extern int field_802C0FF0;
-extern byte field_802C1870[];
+extern short scripted_uppercut_state;
+extern int front_layer;
+extern byte music_track_params[];
 extern void sfx_restart_after_delay(void);
 extern void overlay_target_802ECEEC(void);
 extern void overlay_target_802EFD98(void);
@@ -33,7 +33,7 @@ void boss_scripted_defeat(void)
             overlay_target_802EFD2C();
             event = 0x241;
         }
-        wess_play_tagged_event_with_params(event, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(event, 1, (int)music_track_params);
         g_current_controller->action = 0x502;
         actor->flags |= 0x8100;
         player_set_horizontal_velocity((byte *)actor, 0U);
@@ -49,7 +49,7 @@ void boss_scripted_defeat(void)
         animation_advance((byte *)actor);
         controller_wait(6);
         animation_advance((byte *)actor);
-        field_800C11B2 = 2;
+        scripted_uppercut_state = 2;
         if (stage_id == 0) {
             sfx_play_panned(0x3E, 0, 0x3F);
         }
@@ -59,8 +59,8 @@ void boss_scripted_defeat(void)
         else
             sfx_play_panned(0x1AB, 3, sfx_pan_from_view());
         controller_wait(0x12C);
-        field_800C11B2 = 1;
-        actor->layer = field_802C0FF0 - 1;
+        scripted_uppercut_state = 1;
+        actor->layer = front_layer - 1;
         if (stage_id == 0) {
             overlay_target_802ECEEC();
         } else {
@@ -68,11 +68,11 @@ void boss_scripted_defeat(void)
         }
         wess_stop_tag(1);
         if (stage_id == 0) {
-            wess_play_tagged_event_with_params(0x212, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x212, 1, (int)music_track_params);
             g_current_controller->arg0 = 0xB4;
             g_current_controller->arg1 = (struct Pickup *)0x210;
         } else {
-            wess_play_tagged_event_with_params(0x242, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x242, 1, (int)music_track_params);
             g_current_controller->arg0 = 0xB4;
             g_current_controller->arg1 = (struct Pickup *)0x23E;
         }
@@ -85,7 +85,7 @@ void boss_scripted_defeat(void)
         controller_wait(6);
         animation_advance((byte *)actor);
         sfx_play_panned(0x10, 0, (int)sfx_pan_from_view());
-        field_800C11B2 = 0;
+        scripted_uppercut_state = 0;
         for (;;)
             controller_wait(0x2710);
     }

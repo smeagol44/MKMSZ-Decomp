@@ -17,7 +17,7 @@ extern byte field_800AE914[], field_800AE918[], field_800AE91C[], field_800AE920
 extern byte field_800AE928[], field_800AE92C[], field_800AE938[];
 extern byte *field_800A60F0[];
 extern int field_800A61AC[];
-extern short field_800BF30A, field_800EEC22;
+extern short field_800BF30A, inventory_scroll;
 extern unsigned short width_space, width_comma, width_dash, width_dot, width_apostrophe, width_question;
 
 extern int evaluate_power_tier(int);
@@ -93,15 +93,15 @@ void draw_inventory_panel(int item_slot, int power_index, int power_page)
     draw_ui_texture(field_800B1D80, 0x3B7, 0xF5, 0xA0, 0);
     draw_ui_texture(field_800B1D80, 0x3B7, 0x115, 0xA0, 0);
     draw_ui_texture(field_800B1D80, 0x3B8, 0x135, 0xA0, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0x76 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0x96 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0xB6 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0xD6 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0xF6 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0x116 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0x136 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0x156 - field_800EEC22, 0xB8, 0);
-    draw_ui_texture(field_800B1D80, 0x3C7, 0x176 - field_800EEC22, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0x76 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0x96 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0xB6 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0xD6 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0xF6 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0x116 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0x136 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0x156 - inventory_scroll, 0xB8, 0);
+    draw_ui_texture(field_800B1D80, 0x3C7, 0x176 - inventory_scroll, 0xB8, 0);
     draw_ui_texture(field_800B1D80, 0x3C2, 0x76, 0xA2, 0);
     draw_ui_texture(field_800B1D80, 0x3C2, 0x96, 0xA2, 0);
     draw_ui_texture(field_800B1D80, 0x3C2, 0xB6, 0xA2, 0);
@@ -250,7 +250,7 @@ void draw_power_strip(int xp, int x, int y)
         field_800C1248 = 9;
     }
     if (field_802C1BA4 != 0) {
-        z = field_800BF304;
+        z = view_focal_length;
         p = (DrawNode *)draw_peek_node();
         p->kind = DRAW_UNTEXTURED_QUAD;
         p->combine = 2;
@@ -262,7 +262,7 @@ void draw_power_strip(int xp, int x, int y)
         color[2][2] = color[3][2] = 0x82;
         x0 = x - 0xA0;
         y0 = y - 0x78;
-        w = field_802C1BA4 - field_800EEC22;
+        w = field_802C1BA4 - inventory_scroll;
         if (w >= 0xBF) {
             w = 0xBE;
         }
@@ -275,7 +275,7 @@ void draw_power_strip(int xp, int x, int y)
         draw_submit_by_texture(0);
     }
     for (i = 0; i < field_800C1248; i++) {
-        offset = field_800EEC22 - 0x78;
+        offset = inventory_scroll - 0x78;
         draw_ui_texture(field_800B1B28, field_800A5FB0[i], (i << 5) - offset, 0xC4, 0);
     }
 }

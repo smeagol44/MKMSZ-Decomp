@@ -3,7 +3,7 @@
 /* Move the binary exponent of a nonzero double to `exponent` and leave a
  * value from 0.5 up to 1 behind. Returns -1 for such a number, 0 for
  * zero, 1 for infinity and 2 for a value that is not a number. */
-short real_unpack(short *exponent, unsigned short *parts)
+short _Ldunscale(short *exponent, unsigned short *parts)
 {
     /* Sign, exponent and the first bits of the fraction. */
     unsigned short *top = parts;

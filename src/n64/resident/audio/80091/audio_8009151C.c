@@ -1,6 +1,6 @@
 #include "audio_filter.h"
 
-int synth_voice_parameter(void *storage, int mode, void *arg)
+int alEnvmixerParam(void *storage, int mode, void *arg)
 {
     VoiceFilter *filter = storage;
     /* v1 preserves the queue owner for mode 3. Modes 4 and 9 reuse

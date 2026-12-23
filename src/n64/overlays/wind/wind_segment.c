@@ -2,7 +2,7 @@
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
 #include "restart.h"
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void fighter_show_in_front(void);
 extern void actor_apply_normal_palette(void);
 extern void sfx_play_random_sound(int, int, int, signed char);
@@ -21,7 +21,7 @@ void wind_boss_take_off(void)
     temp_s0->flags |= 4;
     fighter_show_in_front();
     g_current_controller->control_flags |= 0x10;
-    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) input_map_empty);
     g_current_controller->action = 0x117;
     field_802F60AC = 1;
     g_current_controller->floor_y = temp_s0->y;

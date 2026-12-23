@@ -14,13 +14,13 @@ extern int stage_id;
 /* Stage 4 call into the Prison bank at its local VMA. */
 extern void prison_start_urn_scene(void);
 extern void controller_remove_masked(u16, u16);
-extern int field_8009A8E4;
+extern int view_height_above_floor;
 extern byte *scene_floors;
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern Trigger *scene_trigger;
 extern void stage_begin_scene_change(int);
-extern int field_80111E20;
-extern void input_run_combo_entry(int, int);
+extern int trigger_window_max_y;
+extern void input_install_owner_action(int, int);
 
 void animation_step_linked_primary(int arg0, int arg1)
 {
@@ -130,12 +130,12 @@ void trigger_apply_prison_height_limit(int trigger_index)
     byte *player;
 
     if (stage_id == 4) {
-        origin = field_8009A8E4;
+        origin = view_height_above_floor;
         player = (byte *)player_actor;
         /* This subtype indexes the 0xB8-byte floor records with its first
-         * payload word. field_80111E20 is trigger_window.max_y. */
+         * payload word. trigger_window_max_y is trigger_window.max_y. */
         max_y = (*(int *)(scene_floors + scene_trigger[trigger_index].arg0 * 0xB8 + 4) << 8) - origin;
-        field_80111E20 = max_y;
+        trigger_window_max_y = max_y;
         if ((max_y < ((*(int *)(player + 0x30) - origin) - 0x6E00)) && (g_player_controller->action != 0x30F)) {
             player_set_horizontal_velocity((byte *) player, 0U);
             controller_remove_masked(0x56U, 0xFFFFU);
@@ -157,11 +157,11 @@ void controller_transfer_to_tagged(int arg0)
 
     controller = controller_find_masked((-(g_current_controller->actor->tag == 2) & 0x205) | 0x204, 0xFFFFU);
     if (controller == 0) {
-        input_run_combo_entry(0, arg0);
+        input_install_owner_action(0, arg0);
     }
     if (controller->field680 == g_current_controller->actor->tag) {
         controller_exit_current();
         return;
     }
-    input_run_combo_entry(0, arg0);
+    input_install_owner_action(0, arg0);
 }

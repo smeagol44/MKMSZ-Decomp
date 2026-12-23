@@ -2,8 +2,8 @@
 #include "draw_queue.h"
 #include "upload_queue.h"
 
-extern int field_8009F6F4[];
-extern byte field_8009F704[];
+extern int blend_modes[];
+extern byte blend_alphas[];
 
 /* Pair each depth read with the following corner's X. Order the
  * second alpha store after blue. Clear the search flag and start
@@ -45,7 +45,7 @@ void scene_emit_clipped_faces(SceneObject *o, int shift, byte *tiles, u32 payloa
         b = &points[f->corners[1].index];
         c = &points[f->corners[2].index];
         d = &points[f->corners[3].index];
-        node = field_802C1BB8;
+        node = draw_node_cursor;
         xmin = xmax = d->sx;
         dx1 = b->sx - a->sx;
         if (a->sx < xmin) xmin = a->sx;
@@ -87,8 +87,8 @@ void scene_emit_clipped_faces(SceneObject *o, int shift, byte *tiles, u32 payloa
                 id = *(short *)(entries + (short)node->texture * 8 - 0x3FFE);
             } else id = node->texture;
             mode = (textures[id].flags & 0x60) >> 5;
-            node->mode = field_8009F6F4[mode];
-            alpha = field_8009F704[mode];
+            node->mode = blend_modes[mode];
+            alpha = blend_alphas[mode];
         } else {
             node->mode = 0xC084000;
             alpha = 255;
@@ -102,21 +102,21 @@ void scene_emit_clipped_faces(SceneObject *o, int shift, byte *tiles, u32 payloa
         /* The walker passes one or the stock shift at 8009F718. */
         key = layer + ((za + zc + zd) >> 4 >> shift);
         /* The free node is already filled, even at the queue limit. */
-        if (field_802E8234 < DRAW_SUBMIT_LIMIT) {
+        if (draw_node_count < DRAW_SUBMIT_LIMIT) {
             key &= DRAW_BUCKET_MASK;
-            p = &field_802D0E40[key];
+            p = &draw_buckets[key];
             while (p->next) {
-                if (p->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {
+                if (p->next->texture == ((volatile DrawNode *)draw_node_cursor)->texture) {
                     found = 1;
                     break;
                 }
                 p = p->next;
             }
-            if (!found) p = &field_802D0E40[key];
-            field_802C1BB8->next = p->next;
-            p->next = field_802C1BB8;
-            field_802C1BB8++;
-            field_802E8234++;
+            if (!found) p = &draw_buckets[key];
+            draw_node_cursor->next = p->next;
+            p->next = draw_node_cursor;
+            draw_node_cursor++;
+            draw_node_count++;
         }
     }
 }

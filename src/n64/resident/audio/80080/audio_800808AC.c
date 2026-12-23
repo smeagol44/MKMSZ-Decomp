@@ -12,7 +12,7 @@ void wess_apply_global_resume(int restartVoices)
 
     if (wess_bank_loaded()) {
         wess_enter_critical();
-        count = field_800A8014;
+        count = wess_slot_count;
         active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {

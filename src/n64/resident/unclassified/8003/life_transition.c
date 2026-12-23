@@ -2,12 +2,12 @@
 #include "action_calls.h"
 extern void arena_rewind(u32 payload);
 extern void controller_remove_masked(u16, u16);
-extern byte field_8009F988[];
-extern u16 field_800A5FA0;
-extern short field_800BF2EE;
-extern short field_800C11F8;
-extern u32 field_802E822C;
-extern short field_802ECE18;
+extern byte input_map_empty[];
+extern u16 active_items;
+extern short player_buttons;
+extern short stage_reload_pending;
+extern u32 stage_arena_mark;
+extern short game_mode;
 extern void pad_cancel_pulses(void);
 extern void actor_reset_world_state(void);
 extern void new_run_process(void);
@@ -26,17 +26,17 @@ void stage_begin_scene_change(int state)
 {
     short reason = state;
 
-    field_800C11F8 = 0;
+    stage_reload_pending = 0;
     g_current_controller->type = 0x15;
     controller_remove_masked(0x400U, 0xFFFFU);
     if (scheduler_mode != 0) {
         wess_queue_global_resume(1);
     }
-    field_802ECE18 = 0x1A;
+    game_mode = 0x1A;
     scheduler_mode = 0;
     if (reason != 0x1B) {
-        actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
-        field_800BF308 = 1;
+        actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
+        special_lock = 1;
         sfx_play_panned(0xAA, 2, 0x40);
         controller_clone_alloc(0x101, stage_fade_out);
         while (controller_find_masked(0x101, 0xFFFF) || sfx_descriptor_status(0xAA) == 3)
@@ -45,13 +45,13 @@ void stage_begin_scene_change(int state)
     pad_cancel_pulses();
     wess_stop_all();
     actor_reset_world_state();
-    arena_rewind(field_802E822C);
+    arena_rewind(stage_arena_mark);
     if ((reason == 0x16) | (reason == 0x1B)) {
-        field_800C11F8 = 1;
-        field_800BF2EE = 0;
+        stage_reload_pending = 1;
+        player_buttons = 0;
         dispatch_stage_loader();
     }
-    field_800A5FA0 = 0;
+    active_items = 0;
     if (lives == 0) {
         continue_panel_run();
         controller_remove_masked(0U, 0U);
@@ -63,7 +63,7 @@ void stage_begin_scene_change(int state)
         return;
     }
     lives -= 1;
-    field_800BF2EE = 0;
+    player_buttons = 0;
     stage_color_stub(0xFF, 0xFF, 0xFF);
     dispatch_stage_loader();
 }

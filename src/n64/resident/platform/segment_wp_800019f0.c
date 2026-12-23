@@ -17,7 +17,7 @@ typedef struct {
 extern ContPad D_802C1950[4];
 extern ButtonMap field_8009A5A8[];
 extern int osRecvMesg(void *, void *, int);
-extern void func_8008B2D0(void *);
+extern void osContGetReadData(void *);
 extern int field_8009A5A0, field_802909D8;
 
 /* Errors 4 and 8 retain the previous input. Only horizontal movement
@@ -56,18 +56,18 @@ extern int field_8009A5A0, field_802909D8;
 
 int pad_read_mapped_buttons(void)
 {
-    osRecvMesg(&field_802E72A8, 0, 1);
-    func_8008B2D0(D_802C1950);
+    osRecvMesg(&pad_queue, 0, 1);
+    osContGetReadData(D_802C1950);
     TRANSLATE_PAD(D_802C1950[0]);
     return field_8009A5A0;
 }
 
 int pad_poll_mapped_buttons(void)
 {
-    if (osRecvMesg(&field_802E72A8, 0, 0) == -1)
+    if (osRecvMesg(&pad_queue, 0, 0) == -1)
         return field_8009A5A0;
-    func_8008B2D0(D_802C1950);
-    pad_begin_read(&field_802E72A8);
+    osContGetReadData(D_802C1950);
+    osContStartReadData(&pad_queue);
     TRANSLATE_PAD(D_802C1950[0]);
     return field_8009A5A0;
 }

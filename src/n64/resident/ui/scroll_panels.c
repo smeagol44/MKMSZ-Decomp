@@ -20,8 +20,8 @@ typedef struct { int w[20]; } Layout;
 
 extern Layout field_800AD23C[];
 extern Rect field_8009F67C[];
-extern int field_800BF304;
-extern byte *field_80112014, *field_800EEB8C;
+extern int view_focal_length;
+extern byte *decode_buffer, *decode_cursor;
 extern void drain_image_uploads(int);
 extern Prim *draw_peek_node(void);
 extern void draw_prepend_node(int);
@@ -40,7 +40,7 @@ extern void draw_prepend_node(int);
 /* Four black quads over the rectangles at 8009F67C, screen-centred. */
 #define DRAW_MASKS()                                                                          \
     for (j = 0; j < 4; j++) {                                                                 \
-        z = field_800BF304;                                                                   \
+        z = view_focal_length;                                                                   \
         p = draw_peek_node();                                                                  \
         p->kind = 1;                                                                       \
         p->tiles = 0;                                                                        \
@@ -79,12 +79,12 @@ void story_panel_pan_up_three(Book *book, Entry *entries, int index)
                   info.w[16], info.w[17]);
     drain_image_uploads(1);
     limit += info.w[7];
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     width = info.w[14];
     height = info.w[15];
     tex3 = texture_acquire(info.w[14], info.w[15]);
@@ -92,10 +92,10 @@ void story_panel_pan_up_three(Book *book, Entry *entries, int index)
     palette = palette_acquire((byte *)(entries[index].base + info.w[11] + 4), 0x100, 0);
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     for (count = 0x12B; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         top = scroll / info.w[19];
         bottom = info.w[3] - top;
@@ -137,12 +137,12 @@ void story_panel_pan_with_flyer(Book *book, Entry *entries, int index)
                   info.w[16], info.w[17]);
     drain_image_uploads(1);
     limit += info.w[6];
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     width = info.w[14];
     height = info.w[15];
     tex3 = texture_acquire(info.w[14], info.w[15]);
@@ -152,10 +152,10 @@ void story_panel_pan_with_flyer(Book *book, Entry *entries, int index)
     palette = palette_acquire((byte *)(entries[index].base + info.w[11] + 4), 0x100, 0);
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     for (count = 0x10D; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         top = scroll / info.w[19];
         bottom = info.w[2] - top;
@@ -200,16 +200,16 @@ void story_panel_pan_with_flyer(Book *book, Entry *entries, int index)
                       info.w[16], info.w[17]);                                                \
         drain_image_uploads(1);                                                                     \
         limit += info.w[6];                                                                   \
-        field_800EEB8C = field_80112014;                                                      \
+        decode_cursor = decode_buffer;                                                      \
         tex2 = texture_acquire(info.w[6], info.w[7]);                                         \
         textures[tex2].draw_w = info.w[6];                                                    \
         queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6],       \
                       info.w[7]);                                                             \
         drain_image_uploads(1);                                                                     \
-        field_800EEB8C = field_80112014;                                                      \
+        decode_cursor = decode_buffer;                                                      \
         for (count = 0xEF; count != -1; count--) {                                            \
-            if ((field_800BF2EE & 2) && !(prev & 2)) break;                                   \
-            prev = field_800BF2EE;                                                            \
+            if ((player_buttons & 2) && !(prev & 2)) break;                                   \
+            prev = player_buttons;                                                            \
             DRAW_LINES();                                                                     \
             top = scroll / info.w[19];                                                        \
             bottom = info.w[2] - top;                                                         \
@@ -244,15 +244,15 @@ void story_panel_pan_down_two(Book *book, Entry *entries, int index)
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x60370), tex1, 0x6C, 0xB6);
     drain_image_uploads(1);
     scroll = 0x50;
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     palette = palette_acquire((byte *)(entries[index].base + 0x64F38), 0x100, 0);
     tex2 = texture_acquire(0x74, 0xC8);
     textures[tex2].draw_w = 0x74;
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x6124C), tex2, 0x74, 0xC8);
     drain_image_uploads(1);
     for (count = 0x257; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         story_draw_picture(tex1, entries[index].palette - 0x80, 0x44, -(scroll / 2) + 0x19, 5, -1, 0x0C084000);
         story_draw_picture(tex2, palette - 0x80, x2 + 0x44, -scroll + 0x19, 2, -1, 0x0C084000);
@@ -290,17 +290,17 @@ void story_panel_pan_right(Book *book, Entry *entries, int index)
                   info.w[16], info.w[17]);
     drain_image_uploads(1);
     limit += info.w[6];
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
     wait = 2;
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     scroll = (limit - 0xB7) * info.w[19];
     for (; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         top = scroll / info.w[19];
         bottom = info.w[2] - top;
@@ -330,14 +330,14 @@ void story_panel_pan_right_single(Book *book, Entry *entries, int index)
     textures[tex1].draw_w = 0xF0;
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x213D4), tex1, 0xF0, 0x78);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     scroll = 57;
     count = 0x257;
     stop = 0;
     delta = 1;
     for (; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         flags = 0x0C084000;
         story_draw_picture(tex1, entries[index].palette - 0x80, -scroll + 0x44, 0x19, 5, -1, flags);
@@ -362,12 +362,12 @@ void story_panel_pan_left_three(Book *book, Entry *entries, int index)
     tex1 = texture_acquire(0x100, 0x78);
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3ACE8), tex1, 0x100, 0x78);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     tex2 = texture_acquire(0x70, 0x78);
     textures[tex2].draw_w = 0x70;
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3C430), tex2, 0x70, 0x78);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     palette = palette_acquire((byte *)(entries[index].base + 0x46AF0), 0x100, 0);
     tex3 = texture_acquire(0x84, 0x70);
     textures[tex3].draw_w = 0x84;
@@ -378,8 +378,8 @@ void story_panel_pan_left_three(Book *book, Entry *entries, int index)
     x3 = 0x189;
     y3 = 8;
     for (count = 0x257; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         half = scroll / 2;
         story_draw_picture(tex1, entries[index].palette - 0x80, -half + 0x44, 0x19, 5, -1, 0x0C084000);
@@ -409,12 +409,12 @@ void panel_scroll_bidirectional(Book *book, Entry *entries, int index)
     tex1 = texture_acquire(256, 120);
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3D5E0), tex1, 256, 120);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     tex2 = texture_acquire(44, 120);
     textures[tex2].draw_w = 44;
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3EF3C), tex2, 44, 120);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     prev = -1;
     top = 0;
     switch (index) {
@@ -426,8 +426,8 @@ void panel_scroll_bidirectional(Book *book, Entry *entries, int index)
     right = 256;
     left = 0;
     for (count = 599; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         story_draw_picture(tex1, entries[index].palette - 0x80,
                       left - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
@@ -452,12 +452,12 @@ void panel_scroll_forward(Book *book, Entry *entries, int index)
     tex1 = texture_acquire(256, 120);
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3F384), tex1, 256, 120);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     tex2 = texture_acquire(72, 120);
     textures[tex2].draw_w = 72;
     queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x40C60), tex2, 72, 120);
     drain_image_uploads(1);
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     scroll = 0;
     stop = 145;
     delta = 1;
@@ -465,8 +465,8 @@ void panel_scroll_forward(Book *book, Entry *entries, int index)
     left = 0;
     top = 0;
     for (count = 599; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
+        if ((player_buttons & 2) && !(prev & 2)) break;
+        prev = player_buttons;
         DRAW_LINES();
         story_draw_picture(tex1, entries[index].palette - 0x80,
                       left - scroll + 0x44, top + 25, 5, -1, 0x0C084000);

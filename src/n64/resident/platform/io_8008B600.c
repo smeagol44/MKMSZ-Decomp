@@ -1,6 +1,6 @@
 #include "pad_pif.h"
 
-void pad_unpack_status(PadByte *present, PadQuery *ports)
+void __osContGetInitData(PadByte *present, PadQuery *ports)
 {
     int i;
     PadByte mask = 0;

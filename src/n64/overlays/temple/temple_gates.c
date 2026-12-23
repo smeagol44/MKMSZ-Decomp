@@ -18,12 +18,12 @@ typedef struct {
 
 /* This path writes 1 and 0, even though other callers compare the
  * same word with controller addresses. */
-extern short field_800C11B2;
-extern int field_800EEC1C;
-extern int field_80111E08[];
+extern short scripted_uppercut_state;
+extern int gameplay_hold;
+extern int trigger_window_words[];
 extern Region *scene_objects;
-extern Controller *field_801AE548;
-extern byte *field_80291C10;
+extern Controller *boss_controller;
+extern byte *player_package;
 extern int scene_advance_from_source(int id, int other);
 extern int scene_reverse_from_source(int id, int other);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -35,10 +35,10 @@ extern void pickup_action(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern Trigger *scene_trigger;
 extern byte D_801AE583[];
-extern short field_802C1140;
+extern short enemy_command_signals;
 extern Trigger *scene_blocks;
 extern RegionEntry field_802F1A5C[4];
-extern byte field_800C2458[];
+extern byte scene_block_active[];
 
 typedef struct {
     short value;
@@ -66,11 +66,11 @@ void temple_run_final_gate(void)
 
     while (g_stage_selector != 3 && !READY) {
         if (g_stage_selector == 2 && player_actor->x <= -0x177000 && !g_player_controller->airborne_ticks)
-            field_800EEC1C = 1;
+            gameplay_hold = 1;
         controller_wait(2);
     }
-    field_800EEC1C = 1;
-    field_802C1140 |= 8;
+    gameplay_hold = 1;
+    enemy_command_signals |= 8;
     scene_trigger[28].active = 0;
     g_player_controller->request = 0;
     install_action(g_player_controller, pickup_action);
@@ -84,32 +84,32 @@ void temple_run_final_gate(void)
             controller_wait(2);
         }
         wess_stop_tag(10);
-        field_800C2458[GATE.flag] = 1;
+        scene_block_active[GATE.flag] = 1;
         if (!(player_actor->render & 0x10)) {
-            offset = ((u32 *)field_80291C10)[3];
+            offset = ((u32 *)player_package)[3];
             g_player_controller->animation_period = 1;
             g_player_controller->timer = 1;
-            g_player_controller->stream = field_80291C10 + offset;
+            g_player_controller->stream = player_package + offset;
             controller_wait(8);
         }
-        offset = ((u32 *)field_80291C10)[1];
+        offset = ((u32 *)player_package)[1];
         g_player_controller->animation_period = 3;
         g_player_controller->timer = 1;
-        g_player_controller->stream = field_80291C10 + offset;
+        g_player_controller->stream = player_package + offset;
         player_set_horizontal_velocity((byte *)player_actor, -0x2ECC0U);
         while (player_actor->x > -0x1A5B00)
             controller_wait(2);
         scene_trigger[28].active = 1;
-        field_80111E08[0] = 0;
-        field_80111E08[1] = 8;
+        trigger_window_words[0] = 0;
+        trigger_window_words[1] = 8;
     }
     /* Reuse the address temporary for the stream offset. The stock
      * index-zero path separately reloads the base for the addition. */
-    offset = (u32)field_80291C10;
+    offset = (u32)player_package;
     offset = *(u32 *)offset;
     g_player_controller->animation_period = 3;
     g_player_controller->timer = 1;
-    g_player_controller->stream = field_80291C10 + offset;
+    g_player_controller->stream = player_package + offset;
     player_set_horizontal_velocity((byte *)player_actor, 0);
 
     for (;;) {
@@ -121,7 +121,7 @@ void temple_run_final_gate(void)
             break;
         controller_wait(2);
     }
-    field_801AE548 = controller;
+    boss_controller = controller;
     if (g_stage_selector != 3) {
         controller_wait(60);
         sfx_play_panned(0x44, 0, sfx_pan_at_fixed_x(controller->actor->x));
@@ -131,17 +131,17 @@ void temple_run_final_gate(void)
     controller_wait(60);
     g_stage_selector = 3;
     model_grid_gate = MODEL_GRID_INHIBIT;
-    field_800EEC1C = 0;
+    gameplay_hold = 0;
     scene_trigger[28].active = 0;
-    field_80111E08[0] = 0;
-    field_80111E08[1] = 0x40;
-    while (field_800C11B2)
+    trigger_window_words[0] = 0;
+    trigger_window_words[1] = 0x40;
+    while (scripted_uppercut_state)
         controller_wait(2);
     controller_wait(240);
     while (!READY)
         controller_wait(2);
-    field_801AE548 = 0;
-    field_800EEC1C = 1;
+    boss_controller = 0;
+    gameplay_hold = 1;
     g_player_controller->request = 0;
     install_action(g_player_controller, pickup_action);
     sfx_play_panned(0x3C, 10, sfx_pan_at_world_x(MOVING.x));
@@ -152,8 +152,8 @@ void temple_run_final_gate(void)
         controller_wait(2);
     }
     wess_stop_tag(10);
-    field_800C2458[GATE.flag] = 0;
-    field_800EEC1C = 0;
+    scene_block_active[GATE.flag] = 0;
+    gameplay_hold = 0;
     model_grid_gate = 0;
     controller_exit_current();
 }
@@ -166,20 +166,20 @@ void temple_monitor_gates(void)
     short i, step;
     u16 action;
 
-    field_802C1140 = 0;
-    field_800C11B2 = 0;
+    enemy_command_signals = 0;
+    scripted_uppercut_state = 0;
     field_802909E0 = 0;
     REC(0).step.index = REC(1).step.index = REC(2).step.index = REC(3).step.index = 0;
     if (g_stage_selector >= 3) {
         scene_reverse_from_source(ENTRY(2).id, ENTRY(2).other);
-        field_800C2458[ENTRY(2).flag] = 0;
+        scene_block_active[ENTRY(2).flag] = 0;
         if (g_stage_selector >= 4) {
             scene_reverse_from_source(ENTRY(3).id, ENTRY(3).other);
-            field_800C2458[ENTRY(3).flag] = 0;
+            scene_block_active[ENTRY(3).flag] = 0;
             scene_trigger[28].active = 0;
             controller_exit_current();
         }
-        field_800C11B2 = 1;
+        scripted_uppercut_state = 1;
         temple_run_final_gate();
     }
 
@@ -187,7 +187,7 @@ void temple_monitor_gates(void)
      * out of the scan restarts at slot 0 without the normal wait. */
     for (;;) {
         for (i = 0; i < 4; i++) {
-            if (!field_800C11B2 && !((field_802C1140 >> i) & 1) &&
+            if (!scripted_uppercut_state && !((enemy_command_signals >> i) & 1) &&
                 DIST(REC(i).x, player_actor->x >> 8) < 100 &&
                 DIST(REC(i).y, player_actor->y >> 8) < 100) {
                 action = g_player_controller->action;
@@ -195,7 +195,7 @@ void temple_monitor_gates(void)
                     if (i == 3 && (controller_find_masked(2, 0xFFFF) || controller_find_masked(3, 0xFFFF)))
                         break;
                     sfx_play_panned(0x3C, 10, sfx_pan_at_world_x(REC(i).x));
-                    field_800EEC1C = 1;
+                    gameplay_hold = 1;
                     g_player_controller->request = 0;
                     install_action(g_player_controller, pickup_action);
                     step = 0;
@@ -204,18 +204,18 @@ void temple_monitor_gates(void)
                         controller_wait(2);
                     }
                     wess_stop_tag(10);
-                    field_800C2458[ENTRY(i).flag] = 0;
-                    field_800EEC1C = 0;
+                    scene_block_active[ENTRY(i).flag] = 0;
+                    gameplay_hold = 0;
                     if (i == 3) {
                         controller_clone_alloc(0x15, temple_run_final_gate);
-                        field_800C11B2 = 1;
+                        scripted_uppercut_state = 1;
                         /* The original reuses the scan index here. */
                         for (i = 0; i < 8; i++)
                             field_801AE720[i].value = 0;
                         remove_active_opponents();
                         controller_exit_current();
                     }
-                    field_802C1140 |= 1 << i;
+                    enemy_command_signals |= 1 << i;
                 }
             }
             controller_wait(2);

@@ -3,7 +3,7 @@
 
 extern u32 draw_peek_node(void);
 extern void draw_submit_by_texture(int);
-extern int field_800ED930, field_802ECD98, field_802C0FEC;
+extern int text_x, text_y, text_spacing;
 
 #define VERTEX(n, vx, vy, vs, vt)         \
     node->vertices.fields[n].x = vx;             \
@@ -37,10 +37,10 @@ void glyph_draw_at_cursor(int index, int palette_id)
     node->palette = palette_id - 0x80;
     node->mode = 0x0C087008;
     node->combine = 1;
-    VERTEX(0, field_800ED930, field_802ECD98, 0, 0);
-    VERTEX(1, field_800ED930 + w, field_802ECD98 + h, w, h);
+    VERTEX(0, text_x, text_y, 0, 0);
+    VERTEX(1, text_x + w, text_y + h, w, h);
     VERTEX(2, 0, 0, 0, 0);
     VERTEX(3, 0, 0, 1, 1);
     draw_submit_by_texture(0);
-    field_800ED930 += w + field_802C0FEC;
+    text_x += w + text_spacing;
 }

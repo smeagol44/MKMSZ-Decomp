@@ -3,14 +3,14 @@
 #include "encounter_pose.h"
 #include "actors.h"
 
-extern Actor *field_802C1900;
+extern Actor *encounter_actor;
 
 static __inline__ int anchor_delta(int direction)
 {
-    u32 dx = (u32)field_8010BCA0[14].x << 8;
-    u32 x = field_802C1900->x;
+    u32 dx = (u32)earth_boss_pose[14].x << 8;
+    u32 x = encounter_actor->x;
     u32 px = player_actor->x;
-    if (!(field_802C1900->render & 0x10)) {
+    if (!(encounter_actor->render & 0x10)) {
         if (direction < 0)
             return px - (x - dx);
         return (x - dx) - px;
@@ -24,10 +24,10 @@ static __inline__ int anchor_delta(int direction)
  * Keep both facing branches and the second set of reads. */
 #define ANCHOR_DISTANCE(result, tag) \
     { \
-        u32 dx = (u32)field_8010BCA0[14].x << 8; \
-        u32 x = field_802C1900->x; \
+        u32 dx = (u32)earth_boss_pose[14].x << 8; \
+        u32 x = encounter_actor->x; \
         u32 px = player_actor->x; \
-        if (!(field_802C1900->render & 0x10)) { \
+        if (!(encounter_actor->render & 0x10)) { \
             if ((int)((x - dx) - px) < 0) \
                 goto negative_##tag; \
             goto positive_##tag; \

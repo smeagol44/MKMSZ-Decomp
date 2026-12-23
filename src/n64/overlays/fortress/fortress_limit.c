@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern byte *field_80291C10;
+extern byte *player_package;
 extern void player_set_horizontal_velocity(byte *, u32);
 
 #define LIMIT 0x55730
@@ -13,10 +13,10 @@ void fortress_back_player_to_limit(void)
 
     while (g_player_controller->action != 0x303)
         controller_wait(2);
-    offset = *(int *)(field_80291C10 + 8);
+    offset = *(int *)(player_package + 8);
     g_player_controller->animation_period = 3;
     g_player_controller->timer = 1;
-    g_player_controller->stream = field_80291C10 + offset;
+    g_player_controller->stream = player_package + offset;
     if (player_actor->render & 0x10)
         player_set_horizontal_velocity((byte *)player_actor, 0x2ECC0);
     else
@@ -36,11 +36,11 @@ void fortress_back_player_to_limit(void)
         X = -LIMIT;
     if (X > LIMIT)
         X = LIMIT;
-    offset = (int)field_80291C10;
+    offset = (int)player_package;
     offset = *(int *)offset;
     g_player_controller->animation_period = 3;
     g_player_controller->timer = 1;
-    g_player_controller->stream = field_80291C10 + offset;
+    g_player_controller->stream = player_package + offset;
     player_set_horizontal_velocity((byte *)player_actor, 0);
     controller_exit_current();
 }

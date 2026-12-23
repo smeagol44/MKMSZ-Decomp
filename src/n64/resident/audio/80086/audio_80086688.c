@@ -5,7 +5,7 @@ typedef struct { unsigned words[4]; } ShortLoop;
 typedef struct { unsigned words[12]; } LongLoop;
 typedef struct { unsigned words[66]; } PredictorBook;
 
-extern int field_800A800C, field_800BCCF8;
+extern int wess_voice_limit, field_800BCCF8;
 extern unsigned *field_800BCA98;
 extern LoopHeader *field_800BCA9C;
 extern ShortLoop *field_800BCAA0, field_800BCAB0;
@@ -22,9 +22,9 @@ void wess_initialize_voice_driver(SequenceState *state)
     field_800BCA88 = field_800BCA70->elapsed;
     field_800BCA74 = field_800BCA70->slots;
     field_800BCA78 = field_800BCA70->tracks;
-    field_800BCA7C = field_800BCA70->voices;
+    wess_voices = field_800BCA70->voices;
     field_800BCA84 = field_800BCA70->bank;
-    field_800BCA80 = field_800A800C;
+    wess_voice_count = wess_voice_limit;
 
     field_800BCA8C = (VoicePatch *)field_800BCA84->payload;
     field_800BCA90 = (VoiceSubpatch *)&field_800BCA8C[field_800BCA84->patchCount];

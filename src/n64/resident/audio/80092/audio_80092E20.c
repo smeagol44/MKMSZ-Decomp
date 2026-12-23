@@ -1,6 +1,6 @@
 #include "audio_filter.h"
 
-int synth_output_parameter(void *storage, int mode, void *arg)
+int alSaveParam(void *storage, int mode, void *arg)
 {
     OutputFilter *filter = storage;
     switch (mode) {

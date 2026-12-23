@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "restart.h"
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void player_directional_jump_tick(void);
 extern void run_particle_emitter(void);
 extern void temple_play_intro(void);
@@ -10,7 +10,7 @@ extern int D_802F19DC[];
 
 void temple_run_opening_leap(void)
 {
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     g_current_controller->action = 0x308;
     g_current_controller->args[4] = (u32)player_directional_jump_tick;
     g_current_controller->args[7] = 5;

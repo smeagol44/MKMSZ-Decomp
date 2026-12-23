@@ -8,14 +8,14 @@ typedef struct {
     byte pad58[0x28];
 } Particle;
 
-extern int field_8009A8FC, field_800C25CC;
+extern int gust_active, gust_ticks;
 extern byte field_800B19D8[];
 extern short field_802F6870;
 /* First two slots of field_802F6878. Keep direct reloads on each update. */
 extern int wind_802F6878, field_802F687C;
 extern int field_802F6878[4], field_802F69C4, field_802F69E0[16];
-extern Particle field_802F6324, field_802F63A4, field_802F6424;
-extern Particle field_802F64A4, field_802F6524, field_802F65A4;
+extern Particle wind_source_1, wind_source_2, wind_source_3;
+extern Particle wind_source_4, wind_source_5, wind_source_6;
 extern int palette_new(byte *, short, short);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
@@ -64,26 +64,26 @@ void wind_place_nearby_trigger_sources(void)
             if (count < 4)
                 field_802F6878[count] = -1;
         }
-        if (field_8009A8FC && field_800C25CC > 150) {
+        if (gust_active && gust_ticks > 150) {
             if (count > 0) {
                 index = wind_802F6878;
-                PLACE(field_802F6324);
-                PLACE(field_802F63A4);
-                PLACE(field_802F6424);
+                PLACE(wind_source_1);
+                PLACE(wind_source_2);
+                PLACE(wind_source_3);
                 if (count > 1) {
                     index = field_802F687C;
-                    PLACE(field_802F64A4);
-                    PLACE(field_802F6524);
-                    PLACE(field_802F65A4);
+                    PLACE(wind_source_4);
+                    PLACE(wind_source_5);
+                    PLACE(wind_source_6);
                 }
             }
         } else {
-            field_802F6324.threshold = 0;
-            field_802F63A4.threshold = 0;
-            field_802F6424.threshold = 0;
-            field_802F64A4.threshold = 0;
-            field_802F6524.threshold = 0;
-            field_802F65A4.threshold = 0;
+            wind_source_1.threshold = 0;
+            wind_source_2.threshold = 0;
+            wind_source_3.threshold = 0;
+            wind_source_4.threshold = 0;
+            wind_source_5.threshold = 0;
+            wind_source_6.threshold = 0;
         }
         {
             /* Keep a0 ready before the increment in the wait delay slot. */

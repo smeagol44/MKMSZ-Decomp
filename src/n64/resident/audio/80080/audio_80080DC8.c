@@ -12,7 +12,7 @@ void wess_apply_tag_update(int tag, TrackParams *params)
 
     if (wess_bank_loaded()) {
         wess_enter_critical();
-        count = field_800A8017;
+        count = wess_slot_count_byte;
         active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {

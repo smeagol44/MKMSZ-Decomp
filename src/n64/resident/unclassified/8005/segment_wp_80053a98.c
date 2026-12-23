@@ -4,7 +4,7 @@ extern void combo_finish(void);
 extern int fighter_is_low(void);
 extern int controller_is_player(void);
 extern void enemy_play_block_then_exit(void);
-extern void func_80028F3C(void);
+extern void player_process(void);
 
 void reaction_block_return(void)
 {
@@ -31,10 +31,10 @@ void reaction_block_return(void)
     {
         byte *stack;
         stack = (byte *)g_current_controller + 0x620;
-        g_current_controller->saved_entry = func_80028F3C;
+        g_current_controller->saved_entry = player_process;
         g_current_controller->sp = stack;
         g_current_controller->saved = stack;
-        g_current_controller->entry = func_80028F3C;
-        func_8007CB84(&g_current_controller->entry, func_80028F3C);
+        g_current_controller->entry = player_process;
+        func_8007CB84(&g_current_controller->entry, player_process);
     }
 }

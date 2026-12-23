@@ -1,13 +1,13 @@
 #include "audio_synth.h"
 
-void synth_set_voice_rate(void *storage, SynthVoice *voice, float rate)
+void alSynSetPitch(void *storage, SynthVoice *voice, float rate)
 {
     Synth *synth = storage;
     SynthUpdate *update;
     SynthFilter *filter;
 
     if (voice->unit) {
-        update = synth_take_update();
+        update = __allocParam();
         if (update) {
             update->sample = synth->nextSample + voice->unit->delay;
             update->type = SYNTH_CHANGE_RATE;

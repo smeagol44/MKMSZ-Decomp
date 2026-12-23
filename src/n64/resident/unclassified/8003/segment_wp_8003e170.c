@@ -9,7 +9,7 @@ extern int strike_query(int, int);
 extern int animation_advance(byte *);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
-extern byte *field_800AF340[];
+extern byte *strike_lists_by_kind[];
 
 void enemy_ground_strike_process(void)
 {
@@ -24,7 +24,7 @@ void enemy_ground_strike_process(void)
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(4);
-        if ((strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x44), 0) & 0xFFFF) == 0x8000) {
+        if ((strike_query(*(int *)(strike_lists_by_kind[g_current_controller->actor->kind] + 0x44), 0) & 0xFFFF) == 0x8000) {
             break;
         }
     }

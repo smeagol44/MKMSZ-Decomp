@@ -11,7 +11,7 @@ extern void osContGetQuery(void *);
 extern void controller_remove_masked(u16, u16), pad_run_pulses(void);
 extern Controller *controller_clone_alloc(int, Process);
 extern int field_800A0318;
-extern short field_8009AFF6;
+extern short input_tape_mode;
 
 void display_request_schedule(void)
 {
@@ -20,30 +20,30 @@ void display_request_schedule(void)
 
 int pad_query_first_port_ok(void)
 {
-    osContStartQuery(&field_802E72A8);
-    osRecvMesg(&field_802E72A8, 0, 1);
+    osContStartQuery(&pad_queue);
+    osRecvMesg(&pad_queue, 0, 1);
     osContGetQuery(field_800C1150);
     return field_800C1150[0].error == 0;
 }
 
 void pad_request_sample(void)
 {
-    pad_begin_read(&field_802E72A8);
+    osContStartReadData(&pad_queue);
 }
 
 /* The only observed caller supplies a pointer. The query replaces a0
  * before reading it and tests status even when the error byte is set. */
 int pad_query_card_flag_clear(void *unused)
 {
-    osContStartQuery(&field_802E72A8);
-    osRecvMesg(&field_802E72A8, 0, 1);
+    osContStartQuery(&pad_queue);
+    osRecvMesg(&pad_queue, 0, 1);
     osContGetQuery(field_800C1150);
     return (field_800C1150[0].status & PAD_CARD_ON) ^ PAD_CARD_ON;
 }
 
 /* 8003C5CC tests the first result against 10 and the second against zero. */
-int pad_check_pak(void *state) { return pad_open_pak(&field_802E72A8, state, 0); }
-int pad_initialize_pulse_device(struct PadDevice *state) { return pad_prepare_pulses(&field_802E72A8, state, 0); }
+int pad_check_pak(void *state) { return osPfsInitPak(&pad_queue, state, 0); }
+int pad_initialize_pulse_device(struct PadDevice *state) { return osMotorInit(&pad_queue, state, 0); }
 
 void pad_cancel_pulses(void)
 {
@@ -51,8 +51,8 @@ void pad_cancel_pulses(void)
         PULSE_ACTIVE = 0;
         return;
     }
-    pad_prepare_pulses(&field_802E72A8, &field_802C1888, 0);
-    pad_stop_pulse(&field_802C1888);
+    osMotorInit(&pad_queue, &field_802C1888, 0);
+    osMotorStop(&field_802C1888);
     PULSE_ACTIVE = 0;
     PULSE_PRIORITY = -1;
     controller_remove_masked(PULSE_PROCESS, 0xFFFF);
@@ -63,7 +63,7 @@ void pad_cancel_pulses(void)
 void pad_schedule_pulses(short priority, short duration, short on_ticks, short off_ticks,
                    u16 on_step, u16 off_step, u16 on_interval, u16 off_interval)
 {
-    if (field_800A0318 && priority >= PULSE_PRIORITY && !field_8009AFF6) {
+    if (field_800A0318 && priority >= PULSE_PRIORITY && !input_tape_mode) {
         controller_remove_masked(PULSE_PROCESS, 0xFFFF);
         if (controller_clone_alloc(PULSE_PROCESS, pad_run_pulses)) {
             PULSE_PRIORITY = priority;

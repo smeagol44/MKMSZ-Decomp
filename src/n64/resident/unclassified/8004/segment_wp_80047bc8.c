@@ -8,16 +8,16 @@ extern void animation_play_phase(u16);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
 extern void model_launch_purple_quads(void);
-extern u16 field_802ECD88;
-extern int field_80111DB8;
-extern int field_802E7E08;
-extern int D_802C0FA4;
+extern u16 strike_was_blocked;
+extern int effect_spawn_x;
+extern int effect_spawn_y;
+extern int effect_spawn_z;
 
 void shinnok_thrown_effect_impact(void)
 {
     Actor *a = g_current_controller->actor;
     Controller *c;
-    if (field_802ECD88 == 1)
+    if (strike_was_blocked == 1)
         gameplay_sfx_wrapper(0x1ca, 0, sfx_pan_from_view());
     else
         gameplay_sfx_wrapper(0x1cb, 0, sfx_pan_from_view());
@@ -27,13 +27,13 @@ void shinnok_thrown_effect_impact(void)
         a->x = g_player_controller->actor->x + 0x1e00;
     else
         a->x = g_player_controller->actor->x - 0x1e00;
-    field_80111DB8 = a->x;
-    field_802E7E08 = a->y - 0x10000;
-    D_802C0FA4 = a->z;
+    effect_spawn_x = a->x;
+    effect_spawn_y = a->y - 0x10000;
+    effect_spawn_z = a->z;
     c = controller_clone_alloc(0x100, model_launch_purple_quads);
-    c->arg0 = field_80111DB8;
-    c->arg1 = (struct Pickup *)field_802E7E08;
-    c->args[0] = D_802C0FA4;
+    c->arg0 = effect_spawn_x;
+    c->arg1 = (struct Pickup *)effect_spawn_y;
+    c->args[0] = effect_spawn_z;
     animation_play_phase(2);
     texture_release(a->owned_texture);
     actor_list_remove(g_current_controller->actor, &active_actors);

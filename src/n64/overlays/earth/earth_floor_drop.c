@@ -1,11 +1,11 @@
 #include "action_calls.h"
 #include "trigger_switch.h"
 #include "target_access.h"
-extern int D_802F5E30, D_802F5E34;
+extern int floor_fall_x, floor_fall_y;
 extern int actor_bottom_fixed(Actor *);
 extern int actor_top_fixed(Actor *);
-extern int field_8009A8E4, field_802C0FF0;
-extern int field_80111E44[3];
+extern int view_height_above_floor, front_layer;
+extern int view_position[3];
 extern void continue_panel_run(void);
 extern int palette_acquire(byte *, short, short);
 extern byte *pickup_resources;
@@ -23,11 +23,11 @@ void earth_player_floor_drop(void)
     SELF->action = 0x502;
     SELF->health = 0;
     gameplay_sfx_wrapper(0xDA, 0, 0x3F);
-    while (player_actor->y < D_802F5E34 + 100000) {
+    while (player_actor->y < floor_fall_y + 100000) {
         velocity = ((int)player_actor->velocity_x >> 7) + ((int)player_actor->velocity_x >> 8);
-        if ((velocity > 0 && player_actor->x + velocity > D_802F5E30) ||
-            (velocity < 0 && player_actor->x + velocity < D_802F5E30)) {
-            player_actor->x = D_802F5E30;
+        if ((velocity > 0 && player_actor->x + velocity > floor_fall_x) ||
+            (velocity < 0 && player_actor->x + velocity < floor_fall_x)) {
+            player_actor->x = floor_fall_x;
             player_actor->velocity_x = 0;
         }
         animation_rate_advance();
@@ -35,8 +35,8 @@ void earth_player_floor_drop(void)
     }
     player_actor->flags &= ~0x10;
     trigger_window.x_mode = 1;
-    field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = -0x198000;
-    field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = scene_floors[20].y * 256 - field_8009A8E4;
+    view_position[0] = trigger_window.min_x = trigger_window.max_x = -0x198000;
+    view_position[1] = trigger_window.min_y = trigger_window.max_y = scene_floors[20].y * 256 - view_height_above_floor;
     player_set_horizontal_velocity((byte *)player_actor, 0);
     if (player_actor->render & 0x10)
         player_actor->x = -0x198F00;
@@ -54,7 +54,7 @@ void earth_player_floor_drop(void)
     player_actor->y = -40000;
     actor_clear_motion(player_actor);
     SELF->airborne_ticks = 1;
-    player_actor->layer = field_802C0FF0 + 1;
+    player_actor->layer = front_layer + 1;
     /* Word +6E4 briefly carries 18 before either stream selector. */
     SELF->stream = (byte *)18;
     /* The ROM calls the bounds helpers again on each comparison arm. */

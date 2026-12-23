@@ -1,7 +1,7 @@
 #include "actors.h"
 extern byte field_800B1E20[], *field_800A6324, *field_800A6328;
 extern char field_800A632C[], field_800A6334[];
-extern int field_8011200C, stage_id;
+extern int player_experience, stage_id;
 extern short field_800A63FC[];
 extern void draw_ui_text(byte *, int, int, int, byte *);
 extern void draw_power_strip(int, int, int);
@@ -22,7 +22,7 @@ extern int text_width(signed char *, int);
 void draw_experience_totals(void)
 {
     int i;
-    int value = field_8011200C;
+    int value = player_experience;
     draw_ui_text(field_800A6324, 121, 163, 1, field_800B1E20);
     draw_ui_text(field_800A6328, 121, 173, 1, field_800B1E20);
     for (i = 0; i < 5; ++i) {
@@ -38,5 +38,5 @@ void draw_experience_totals(void)
     WRITE_NUMBER(field_800A6334);
     draw_ui_text((byte *)field_800A6334, 304 - text_width((signed char *)field_800A6334, 1),
                   173, 1, field_800B1E20);
-    draw_power_strip(field_8011200C, 119, 185);
+    draw_power_strip(player_experience, 119, 185);
 }

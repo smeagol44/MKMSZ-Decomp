@@ -5,7 +5,7 @@ extern u16 strike_query(int a, u16 b);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_play_phase(u16 ticks);
 extern void action_begin(Actor *actor);
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 
 int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 sel)
 {
@@ -34,7 +34,7 @@ int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index, u16 c
     g_current_controller->action = action;
     animation_play_phase(ticks);
     do {
-        if (strike_query(field_800AF340[actor->kind][sel], 0) == 0x8000)
+        if (strike_query(strike_lists_by_kind[actor->kind][sel], 0) == 0x8000)
             return 0x8000;
         controller_wait(1);
     } while (--count);

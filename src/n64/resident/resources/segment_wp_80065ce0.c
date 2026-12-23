@@ -9,8 +9,8 @@
 int file_unpacked_size(int file_id)
 {
     if (file_table[file_id].flag == FILE_COMPRESSED) {
-        pi_transfer_wait(file_table[file_id].start, field_80112014, 0x400, PI_CACHE_OP);
-        return *(u32 *)field_80112014;
+        pi_transfer_wait(file_table[file_id].start, decode_buffer, 0x400, PI_CACHE_OP);
+        return *(u32 *)decode_buffer;
     }
     return file_table[file_id].end - file_table[file_id].start;
 }

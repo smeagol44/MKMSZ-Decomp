@@ -5,7 +5,7 @@
 #include "target_access.h"
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
-extern int field_802C0FF0;
+extern int front_layer;
 extern int random_uniform(unsigned int n);
 extern void player_death_by_contact(void), reaction_model_contact(void);
 extern signed char sfx_pan_at_world_x(int x);
@@ -87,7 +87,7 @@ void run_model_contact_hazards(void)
                     FIXED(X(id)) >= actor_left_fixed(player_actor)) {
                     if (distance < 20 || !g_player_controller->health) {
                         Controller *child, *player;
-                        player_actor->layer = field_802C0FF0 + 1;
+                        player_actor->layer = front_layer + 1;
                         g_current_controller->args[3] = 18;
                         g_current_controller->args[2] = player_actor->z;
                         g_current_controller->arg0 = actor_left_fixed(player_actor);

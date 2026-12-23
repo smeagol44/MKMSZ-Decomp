@@ -8,8 +8,8 @@
 #include "triples.h"
 #include "damage.h"
 
-extern u32 field_802E72C4;
-#define BANK ((byte *)field_802E72C4)
+extern u32 flying_monk_file;
+#define BANK ((byte *)flying_monk_file)
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern void palette_release(short), texture_release(int), sfx_play_panned(int, int, int);
 
@@ -80,12 +80,12 @@ void earth_monk_strike_effect(void)
 }
 
 extern int field_802E83D8, field_802F5E24;
-extern volatile int field_802C0CE8;
-extern ParticleEmitter field_802F5C98;
+extern volatile int game_clock;
+extern ParticleEmitter monk_emitter_1;
 extern void reaction_hazard_hit(void), earth_hold_object_word(void);
 extern void controller_remove_masked(u16, u16);
 
-#define EMITTER field_802F5C98
+#define EMITTER monk_emitter_1
 #define ABS(n) ((n) >= 0 ? (n) : -(n))
 
 void earth_monk_burning_effect(void)
@@ -124,8 +124,8 @@ void earth_monk_burning_effect(void)
         CHILD->body_height = 108;
         CHILD->flags = 0x2002;
         actor_list_insert(CHILD, &active_actors);
-        if (field_802C0CE8 - field_802F5E24 > 30) {
-            field_802F5E24 = field_802C0CE8;
+        if (game_clock - field_802F5E24 > 30) {
+            field_802F5E24 = game_clock;
             if (SELF->arg0) {
                 controller_apply_damage(g_player_controller, &damage);
                 g_player_controller->args[6] = monk->x;

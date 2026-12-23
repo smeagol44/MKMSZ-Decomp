@@ -7,7 +7,7 @@ extern const double field_800B4350[]; /* 10 to the powers 1, 2, 4, 8, ... 256 */
 extern const char field_800B4398[4], field_800B439C[4]; /* "NaN", "Inf" */
 
 /* Turn the value into decimal digits, round them and lay them out. */
-void text_from_real(TextFormat *format, char kind)
+void _Ldtob(TextFormat *format, char kind)
 {
     char buffer[32];
     char *digit = buffer;
@@ -18,7 +18,7 @@ void text_from_real(TextFormat *format, char kind)
         format->precision = 6;
     else if (format->precision == 0 && (kind == 'g' || kind == 'G'))
         format->precision = 1;
-    state = real_unpack(&exponent, format->value.part);
+    state = _Ldunscale(&exponent, format->value.part);
     if (state > 0) {
         __builtin_memcpy(format->text, state == 2 ? field_800B4398 : field_800B439C,
                          format->text_length = 3);
@@ -61,7 +61,7 @@ void text_from_real(TextFormat *format, char kind)
                 value = (value - low) * 1e8;
             digit += CHUNK;
             for (left = CHUNK; low > 0 && --left >= 0;) {
-                step = long_divide(low, 10);
+                step = libc_ldiv(low, 10);
                 *--digit = step.remainder + '0';
                 low = step.quotient;
             }
@@ -92,5 +92,5 @@ void text_from_real(TextFormat *format, char kind)
             }
         }
     }
-    text_place_digits(format, kind, digit, count, exponent);
+    _Genld(format, kind, digit, count, exponent);
 }

@@ -248,10 +248,10 @@ void controller_rejoin(void)
     g_current_controller->next = saved_next;
 }
 
-void actor_set_2000(void)   { g_current_controller->actor->flags |= 0x2000; }
-void actor_clear_2000(void) { g_current_controller->actor->flags &= ~0x2000; }
-void actor_set_20(void)     { g_current_controller->actor->flags |= 0x20; }
-void actor_clear_20(void)   { g_current_controller->actor->flags &= ~0x20; }
+void actor_enable_blending(void)   { g_current_controller->actor->flags |= 0x2000; }
+void actor_disable_blending(void) { g_current_controller->actor->flags &= ~0x2000; }
+void actor_hide(void)     { g_current_controller->actor->flags |= 0x20; }
+void actor_show(void)   { g_current_controller->actor->flags &= ~0x20; }
 
 /* Round odd delays above one down. Phase end takes precedence even when
  * the same result also carries the normal yield bits (e.g. 0x4002). */

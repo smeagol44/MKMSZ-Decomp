@@ -10,7 +10,7 @@ void wess_register_marker(unsigned char key, unsigned target)
     if (wess_bank_loaded()) {
         wess_enter_critical();
         active = sequence_state->markerCount;
-        count = ((unsigned char *)&field_800A8024)[3];
+        count = ((unsigned char *)&wess_marker_count)[3];
         /* The comparison is equality-only, even for an inconsistent table. */
         if (active != count) {
             record = sequence_state->markers;

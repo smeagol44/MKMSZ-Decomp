@@ -2,7 +2,7 @@
 #include "actors.h"
 
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
-extern int field_800ED930, field_802ECD98, field_802C0FEC;
+extern int text_x, text_y, text_spacing;
 
 void text_draw_repeated_digit(int value, int digits)
 {
@@ -41,5 +41,5 @@ void text_draw_repeated_digit_aligned(int value, int digits, int digit_base, byt
         i++;
     }
     buf[i] = 0;
-    glyph_draw_aligned_text(buf, field_800ED930, field_802ECD98, field_802C0FEC, palette, digit_base + 10, 0);
+    glyph_draw_aligned_text(buf, text_x, text_y, text_spacing, palette, digit_base + 10, 0);
 }

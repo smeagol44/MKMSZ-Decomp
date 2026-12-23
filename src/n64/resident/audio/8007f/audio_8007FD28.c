@@ -16,7 +16,7 @@ void wess_apply_music_level(unsigned char value)
     if (wess_bank_loaded()) {
         field_800A81F0 = value;
         wess_enter_critical();
-        count = field_800A8014;
+        count = wess_slot_count;
         active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
@@ -34,7 +34,7 @@ void wess_apply_music_level(unsigned char value)
                                 track->command[0] = WESS_LEVEL;
                                 track->command[1] = track->level;
                                 track->level = 0;
-                                field_800A7FD0[track->driver]->setLevel(track);
+                                wess_drivers[track->driver]->setLevel(track);
                                 track->command = saved;
                             }
                             if (!--tracks) break;

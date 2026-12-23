@@ -10,8 +10,8 @@ void wess_select_voice(SequenceTrack *track, VoiceSubpatch *subpatch, VoiceWave 
 
     time = -1;
     priority = 256;
-    count = field_800BCA80;
-    voice = field_800BCA7C;
+    count = wess_voice_count;
+    voice = wess_voices;
     best = 0;
     replace = 0;
     while (count--) {

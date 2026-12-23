@@ -17,7 +17,7 @@ unsigned audio_cache_sample(unsigned address, int length, void *context)
         prev = block;
         if ((int)address + length <= end) {
             block->lastFrame = D_800A7F60;
-            return func_8008FAC0(block->data + (address - (unsigned)start));
+            return osVirtualToPhysical(block->data + (address - (unsigned)start));
         }
     }
 
@@ -25,12 +25,12 @@ unsigned audio_cache_sample(unsigned address, int length, void *context)
     if (!block) {
         audio_report_diagnostic(field_800B3D10, 0, 0);
         /* The fallback converts the list node itself to a physical address. */
-        return func_8008FAC0(field_800BA440.active);
+        return osVirtualToPhysical(field_800BA440.active);
     }
     field_800BA440.free = block->next;
-    audio_unlink_node(block);
+    alUnlink(block);
     if (prev) {
-        audio_insert_after(block, prev);
+        alLink(block, prev);
     } else if ((head = field_800BA440.active) != 0) {
         field_800BA440.active = block;
         block->next = head;
@@ -47,7 +47,7 @@ unsigned audio_cache_sample(unsigned address, int length, void *context)
     address -= odd;
     block->address = address;
     block->lastFrame = D_800A7F60;
-    func_8008E0E0(&field_800BA480[field_800A7F64++], 1, 0, address, data,
+    osPiStartDma(&field_800BA480[field_800A7F64++], 1, 0, address, data,
                   field_800A8000, &field_800BA468);
-    return func_8008FAC0(data) + odd;
+    return osVirtualToPhysical(data) + odd;
 }

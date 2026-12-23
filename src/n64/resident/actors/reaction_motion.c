@@ -37,8 +37,8 @@ extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 }
 
 extern u32 field_8009A8EC;
-extern int field_8009A8FC;
-extern byte field_8009F988[];
+extern int gust_active;
+extern byte input_map_empty[];
 extern int field_802E7DFC;
 extern void wind_boss_take_off(void);
 
@@ -63,17 +63,17 @@ void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, 
     do {
         g_current_controller->airborne_ticks++;
         controller_wait(1);
-        if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
+        if (actor == player_actor && field_802E7DFC != (int)input_map_empty &&
             facing != field_8009A8EC) {
             actor->render ^= 0x10;
             facing = field_8009A8EC;
         }
-        if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
+        if (actor == player_actor && field_802E7DFC != (int)input_map_empty &&
             (*g_current_controller->input & 0x8000)) {
             actor->velocity_x -= 0x8000;
             actor->saved_velocity_x -= 0x8000;
         }
-        if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
+        if (actor == player_actor && field_802E7DFC != (int)input_map_empty &&
             (*g_current_controller->input & 0x2000)) {
             actor->velocity_x += 0x8000;
             actor->saved_velocity_x += 0x8000;
@@ -112,7 +112,7 @@ void actor_run_timed_motion(Actor *actor, int velocity, int phase, int step, u16
     __asm__("" : : "r"(limit));
     for (i = 0; i < 90; i++) {
         controller_wait(1);
-        if (field_8009A8FC) {
+        if (gust_active) {
             if (phase != 13)
                 actor->velocity_y = phase;
         } else {

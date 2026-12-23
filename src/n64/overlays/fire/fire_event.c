@@ -1,15 +1,15 @@
 #include "trigger_switch.h"
 #include "fire.h"
 
-extern int field_8009FBF0;
+extern int backdrop_hidden;
 extern byte field_800B12A0[];
-extern short field_800C11F8, field_801AE4C0;
-extern u16 field_800C2406, g_stage_selector;
+extern short stage_reload_pending, saved_player_health;
+extern u16 usable_key_mask, g_stage_selector;
 extern u32 stage_awards;
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
 extern void stage_reload_with_fade(void), pickup_action(void), controller_wait(int);
-extern void func_8005EF5C(int, byte *, int, int, int, int);
+extern void effect_create_actor(int, byte *, int, int, int, int);
 extern void sfx_play_panned(int slot, int arg, int value);
 /* Direct call at 802EE5F0 in Fire. */
 void fire_dispatch_trigger_event(Trigger *p)
@@ -20,10 +20,10 @@ void fire_dispatch_trigger_event(Trigger *p)
     int n;
     switch (TRIGGER_SUBTYPE(p->flags)) {
     case 0:
-        field_8009FBF0 = 1;
+        backdrop_hidden = 1;
         break;
     case 1:
-        field_800C2406 = 7;
+        usable_key_mask = 7;
         if (stage_awards == 7) {
             fire_gate_request = 1;
             p->active = 0;
@@ -32,8 +32,8 @@ void fire_dispatch_trigger_event(Trigger *p)
     case 2:
         g_current_controller->arg0 = 0;
         g_stage_selector = 5;
-        field_800C11F8 = 1;
-        field_801AE4C0 = g_player_controller->health;
+        stage_reload_pending = 1;
+        saved_player_health = g_player_controller->health;
         stage_reload_with_fade();
         install_action(g_player_controller, pickup_action);
         p->active = 0;
@@ -59,7 +59,7 @@ void fire_dispatch_trigger_event(Trigger *p)
             else
                 n = (n & 1) << 5;
             sfx_play_panned(0x145, 0, 0x40);
-            func_8005EF5C(3, field_800B12A0, player_actor->x + ((u32)random_spread(32) << 8),
+            effect_create_actor(3, field_800B12A0, player_actor->x + ((u32)random_spread(32) << 8),
                           player_actor->y - ((u32)random_uniform(16) << 8), player_actor->layer - 1, n);
         }
         if (!(fire_hot_floor_passes & 7) && g_player_controller->health &&
@@ -72,7 +72,7 @@ void fire_dispatch_trigger_event(Trigger *p)
         fire_flame_cycle_enabled = 1;
         break;
     case 6:
-        field_8009FBF0 = -1;
+        backdrop_hidden = -1;
         break;
     }
 }

@@ -1,7 +1,7 @@
 #include "audio_delay.h"
 extern const double field_800B40D0, field_800B40D8;
 
-int synth_set_delay_parameter(DelayBuffer *buffer, int mode, int *arg)
+int alFxParamHdl(DelayBuffer *buffer, int mode, int *arg)
 {
     int selector = mode - 2;
     int index;
@@ -24,7 +24,7 @@ int synth_set_delay_parameter(DelayBuffer *buffer, int mode, int *arg)
     case 2: buffer->sections[index].endToStart = value; break;
     case 4: buffer->sections[index].endToOutput = value; break;
     case 5:
-        buffer->sections[index].step = (value / 1000.0f) * 2.0 / ((Synth *)field_800A8210)->outputRate;
+        buffer->sections[index].step = (value / 1000.0f) * 2.0 / ((Synth *)alGlobals)->outputRate;
         break;
     case 6: {
         double ratio = (float)value / field_800B40D0;
@@ -38,7 +38,7 @@ int synth_set_delay_parameter(DelayBuffer *buffer, int mode, int *arg)
     case 7:
         if (buffer->sections[index].coefficients) {
             buffer->sections[index].coefficients->coefficient = value;
-            synth_init_coefficients(buffer->sections[index].coefficients);
+            init_lpfilter(buffer->sections[index].coefficients);
         }
         break;
     }

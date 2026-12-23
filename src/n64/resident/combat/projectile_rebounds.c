@@ -1,14 +1,14 @@
 #include "effect_spawn.h"
 #include "action_calls.h"
 
-extern u16 field_802ECD88;
+extern u16 strike_was_blocked;
 extern int actor_left_view(Actor *a, int margin);
 extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void texture_release(int id);
 
 /* Both processes latch a hit and can reverse direction once. The collision
- * test stops at 0x8000 even if field_802ECD88 delays the rebound. */
+ * test stops at 0x8000 even if strike_was_blocked delays the rebound. */
 void enemy_projectile_with_rebound(void)
 {
     int texture;
@@ -32,7 +32,7 @@ void enemy_projectile_with_rebound(void)
             sfx_play_panned(0x204, 0, sfx_pan_from_view());
         if (hit != 0x8000)
             hit = strike_test_contact_by_index(g_current_controller->actor, 0x10);
-        if (hit == 0x8000 && ((field_802ECD88 == 1) & (reversed == 0))) {
+        if (hit == 0x8000 && ((strike_was_blocked == 1) & (reversed == 0))) {
             g_current_controller->actor->velocity_x = (int)g_current_controller->actor->velocity_x >> 2;
             g_current_controller->actor->velocity_x = -g_current_controller->actor->velocity_x;
             g_current_controller->actor->velocity_y = -0x40000;
@@ -72,7 +72,7 @@ void assassin_2_projectile(void)
     do {
         if (hit != 0x8000)
             hit = strike_test_contact_by_index(g_current_controller->actor, 0x11);
-        if (hit == 0x8000 && ((field_802ECD88 == 1) & (reversed == 0))) {
+        if (hit == 0x8000 && ((strike_was_blocked == 1) & (reversed == 0))) {
             g_current_controller->actor->velocity_x = (int)g_current_controller->actor->velocity_x >> 2;
             g_current_controller->actor->velocity_x = -g_current_controller->actor->velocity_x;
             g_current_controller->actor->velocity_y = -0x40000;

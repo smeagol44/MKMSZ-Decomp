@@ -3,7 +3,7 @@ extern int random_uniform(unsigned int n);
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 extern int palette_acquire(byte *source, short count, short mode);
-extern void func_80024650(Actor *a, Actor **head);
+extern void actor_list_insert(Actor *a, Actor **head);
 extern void controller_exit_current(void);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_play_phase(u16 ticks);
@@ -40,7 +40,7 @@ void animation_run_variant_effect(void)
     g_current_controller->actor->palette = pal - 0x80;
     g_current_controller->actor->acceleration_y = 0;
     g_current_controller->actor->flags |= 0x2000;
-    func_80024650(g_current_controller->actor, &active_actors);
+    actor_list_insert(g_current_controller->actor, &active_actors);
     animation_select_stream(1, sel);
     animation_play_phase(3);
     animation_play_phase(8);

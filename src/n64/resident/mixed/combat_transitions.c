@@ -2,7 +2,7 @@
 #include "damage.h"
 #include "motion_status.h"
 #include "paired_animation.h"
-extern void func_80053028(int, int, int, int), actor_set_velocity_from_opponent(Controller *, Actor *, int),
+extern void reaction_preamble(int, int, int, int), actor_set_velocity_from_opponent(Controller *, Actor *, int),
     animation_play_primary(u16, short);
 extern int fighter_wall_behind(Controller *, int, int), controller_is_player(void),
     controller_test_back_input(Controller *);
@@ -24,7 +24,7 @@ extern void fighter_play_landing_sound(void), fighter_check_defeat(void), fighte
 extern void special_ice_impact(void);
 void reaction_run_light_stagger(void)
 {
-    func_80053028(0, (int)reaction_airborne_knockdown, 0, 0);
+    reaction_preamble(0, (int)reaction_airborne_knockdown, 0, 0);
     g_current_controller->actor->flags |= 4;
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x1cccc);
     animation_play_primary(4, 28);
@@ -217,8 +217,8 @@ void throw_hold_partner(short action)
 byte *throw_resolve_target_stream(int bank, short index)
 {
     Controller *saved = g_current_controller, *target;
-    byte *old = field_802C194C->stream, *result;
-    g_current_controller = field_802C194C;
+    byte *old = throw_victim->stream, *result;
+    g_current_controller = throw_victim;
     animation_select_stream(bank, index);
     target = g_current_controller;
     result = target->stream;
@@ -240,7 +240,7 @@ void fire_god_grab(void)
     u16 damage = 30;
     Controller *child;
     int pass, step;
-    field_802C194C = g_player_controller;
+    throw_victim = g_player_controller;
     pass = 0;
     throw_prepare_ground_pair(g_current_controller->actor);
     g_current_controller->args[7] = (u32)throw_resolve_target_stream(1, 10);
@@ -281,7 +281,7 @@ extern void sfx_play_block(void), reaction_block_shake(int, int, int);
 void reaction_block_projectile_burst(void)
 {
     Controller *child;
-    func_80053028(1, 0, 0, 0);
+    reaction_preamble(1, 0, 0, 0);
     sfx_play_block();
     child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 5;
@@ -315,7 +315,7 @@ void reaction_sweep(void)
     sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     monk_drop_weapon(g_current_controller->actor);
     grunt_drop_weapon(g_current_controller->actor);
-    func_80053028(0, (int)reaction_airborne_knockdown, 2, 0);
+    reaction_preamble(0, (int)reaction_airborne_knockdown, 2, 0);
     RESUME_WITH_TARGET(reaction_sweep_fall);
 }
 
@@ -366,7 +366,7 @@ void reaction_knockdown_back(void)
     grunt_drop_weapon(g_current_controller->actor);
     sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
     sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
-    func_80053028(0, 0, 2, 0);
+    reaction_preamble(0, 0, 2, 0);
     g_current_controller->action = 0x50B;
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x39999);
     g_current_controller->args[4] = 0;
@@ -390,14 +390,14 @@ void reaction_knockdown_off_ledge(void)
         int x = actor->x;
         current->args[6] = actor->render & 0x10 ? x - 1 : x + 1;
     }
-    func_80053028(2, 0, 0, 0);
+    reaction_preamble(2, 0, 0, 0);
     actor->flags |= 0x100;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x59999, -0x5A3D7, 0x5A3D, 4, 30);
     fighter_land_knockdown();
 }
 
-extern byte *field_8010BCF0;
+extern byte *debris_effect_file;
 
 /* The clone copies x, y and z through slots +6F4, +6F8 and +6FC.
  * The middle word carries a pickup pointer in other processes. */
@@ -405,9 +405,9 @@ void effect_play_at_copied_position(void)
 {
     /* Materialize the offset before the base load, as required by this schedule. */
     register u32 offset __asm__("$4") = 0x8738;
-    int palette = palette_acquire(field_8010BCF0 + offset, 256, 0);
-    actor_from_selector((u32 *)field_8010BCF0 + g_current_controller->args[2], 0,
-                        field_8010BCF0, 1);
+    int palette = palette_acquire(debris_effect_file + offset, 256, 0);
+    actor_from_selector((u32 *)debris_effect_file + g_current_controller->args[2], 0,
+                        debris_effect_file, 1);
     g_current_controller->actor->texture_copy = g_current_controller->args[4];
     g_current_controller->actor->x = g_current_controller->arg0;
     g_current_controller->actor->y = (int)g_current_controller->arg1;

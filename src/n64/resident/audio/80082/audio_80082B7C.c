@@ -32,7 +32,7 @@ void wess_write_track_params(SequenceTrack *track, TrackParams *params)
     if (flags & TRACK_PARAM_SELECTOR) {
         if (track->mask & (1U << TARGET_SHIFT_COUNT(params->selector))) {
             track->deferCleanup = 1;
-            field_800A7FD0[track->driver]->muteVoices(track);
+            wess_drivers[track->driver]->muteVoices(track);
         } else track->deferCleanup = 0;
         if (!(flags &= ~TRACK_PARAM_SELECTOR)) return;
     }

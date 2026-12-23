@@ -15,7 +15,7 @@ extern void pickup_action(void);
 extern void boss_scripted_defeat(void);
 extern int field_800A141C;
 
-extern int field_802C0FF0;
+extern int front_layer;
 extern signed char sfx_pan_at_fixed_x(int);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
@@ -24,7 +24,7 @@ extern int stage_id;
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern byte *field_801AE714;
-extern Actor *field_802C18F4;
+extern Actor *uppercut_prop_actor;
 
 /* Observed: process body; arg0 selects an animation (passed as a short to
  * animation_select_stream) and 0x22 disables the input checks in the second loop. */
@@ -93,10 +93,10 @@ void fighter_get_up(int arg0)
 }
 
 /* Observed: acquires a palette/texture pair (pickup_resources on stage 0,
- * field_801AE714 otherwise), spawns the actor kept in field_802C18F4, waits for
+ * field_801AE714 otherwise), spawns the actor kept in uppercut_prop_actor, waits for
  * its flag 0x20 and animation, then moves it until y reaches a stage-dependent
  * limit (speed adjusted by +-0x4E20 near the end), plays sound 0x36, waits until
- * field_802C18F4 is cleared and releases everything.  The palette offset is
+ * uppercut_prop_actor is cleared and releases everything.  The palette offset is
  * assigned to a local inside the argument (keeps the constant in its own pseudo
  * before the base load); stream offsets go through a local as well. */
 void player_scripted_uppercut_effects(void)
@@ -106,7 +106,7 @@ void player_scripted_uppercut_effects(void)
     int render;
     byte *base;
 
-    field_802C18F4 = 0;
+    uppercut_prop_actor = 0;
     if (stage_id == 0) {
         palette = palette_acquire(pickup_resources + (pal = 0x8E18), 0x100, 0);
         if (palette < 0)
@@ -117,7 +117,7 @@ void player_scripted_uppercut_effects(void)
             controller_exit_current();
         }
         base = pickup_resources;
-        field_802C18F4 = actor_from_selector((u32 *)(base + 0x20), 0, base, 1);
+        uppercut_prop_actor = actor_from_selector((u32 *)(base + 0x20), 0, base, 1);
         offset = *(int *)(base + 0x20);
         g_current_controller->stream = pickup_resources + offset;
     } else {
@@ -130,25 +130,25 @@ void player_scripted_uppercut_effects(void)
             controller_exit_current();
         }
         base = field_801AE714;
-        field_802C18F4 = actor_from_selector((u32 *)(base + 0x124), 0, base, 1);
+        uppercut_prop_actor = actor_from_selector((u32 *)(base + 0x124), 0, base, 1);
         offset = *(int *)(base + 0x124);
         g_current_controller->stream = field_801AE714 + offset;
     }
-    field_802C18F4->palette = palette - 0x80;
-    field_802C18F4->texture_copy = texture;
-    field_802C18F4->x = 0;
-    field_802C18F4->y = 0;
-    field_802C18F4->layer = field_802C0FF0 + 1;
-    field_802C18F4->body_height = 0x6C;
+    uppercut_prop_actor->palette = palette - 0x80;
+    uppercut_prop_actor->texture_copy = texture;
+    uppercut_prop_actor->x = 0;
+    uppercut_prop_actor->y = 0;
+    uppercut_prop_actor->layer = front_layer + 1;
+    uppercut_prop_actor->body_height = 0x6C;
     render = player_actor->render & 0x10;
-    field_802C18F4->flags = 0x22;
-    field_802C18F4->render = render | 0x1040;
-    actor_list_insert(field_802C18F4, &active_actors);
-    animation_advance((byte *)field_802C18F4);
-    while (!(field_802C18F4->flags & 0x20))
+    uppercut_prop_actor->flags = 0x22;
+    uppercut_prop_actor->render = render | 0x1040;
+    actor_list_insert(uppercut_prop_actor, &active_actors);
+    animation_advance((byte *)uppercut_prop_actor);
+    while (!(uppercut_prop_actor->flags & 0x20))
         controller_wait(2);
     animation_rate_init(2);
-    while (field_802C18F4->acceleration_y == 0) {
+    while (uppercut_prop_actor->acceleration_y == 0) {
         animation_rate_advance();
         controller_wait(2);
     }
@@ -162,37 +162,37 @@ void player_scripted_uppercut_effects(void)
         limit = -0xEDE90;
     }
     animation_rate_init(4);
-    field_802C18F4->velocity_x = 0;
-    if (field_802C18F4->y < limit) do {
-        if (limit - 0x9C40 < field_802C18F4->y) {
-            field_802C18F4->layer = 0;
-            speed = field_802C18F4->velocity_x;
-            field_802C18F4->velocity_x = (field_802C18F4->render & 0x10) ? speed + 0x4E20 : speed - 0x4E20;
+    uppercut_prop_actor->velocity_x = 0;
+    if (uppercut_prop_actor->y < limit) do {
+        if (limit - 0x9C40 < uppercut_prop_actor->y) {
+            uppercut_prop_actor->layer = 0;
+            speed = uppercut_prop_actor->velocity_x;
+            uppercut_prop_actor->velocity_x = (uppercut_prop_actor->render & 0x10) ? speed + 0x4E20 : speed - 0x4E20;
         }
-        phase = field_802C18F4->velocity_y + field_802C18F4->acceleration_y;
-        field_802C18F4->velocity_y = phase;
-        if (limit < field_802C18F4->y + ((phase >> 7) + (phase >> 8)))
-            field_802C18F4->y = limit;
+        phase = uppercut_prop_actor->velocity_y + uppercut_prop_actor->acceleration_y;
+        uppercut_prop_actor->velocity_y = phase;
+        if (limit < uppercut_prop_actor->y + ((phase >> 7) + (phase >> 8)))
+            uppercut_prop_actor->y = limit;
         animation_rate_advance();
         controller_wait(2);
-    } while (field_802C18F4->y < limit);
-    gameplay_sfx_wrapper(0x36, 0, sfx_pan_at_fixed_x(field_802C18F4->x));
-    field_802C18F4->velocity_x = 0;
-    field_802C18F4->velocity_y = 0;
-    field_802C18F4->acceleration_y = 0;
-    if (field_802C18F4) do {
+    } while (uppercut_prop_actor->y < limit);
+    gameplay_sfx_wrapper(0x36, 0, sfx_pan_at_fixed_x(uppercut_prop_actor->x));
+    uppercut_prop_actor->velocity_x = 0;
+    uppercut_prop_actor->velocity_y = 0;
+    uppercut_prop_actor->acceleration_y = 0;
+    if (uppercut_prop_actor) do {
         controller_wait(2);
-    } while (field_802C18F4);
+    } while (uppercut_prop_actor);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release((short)g_current_controller->actor->texture_copy);
     palette_release(g_current_controller->actor->palette + 0x80);
     controller_exit_current();
 }
 
-extern byte *field_80111528, *field_80112008, *field_802C0FA0, *field_80111ED0, *field_802E7DC4;
+extern byte *grunt_shot_file, *prison_attacker_file, *prison_dropped_weapon_file, *bridge_dropped_weapon_file, *field_802E7DC4;
 extern byte *field_802E823C, *field_802E83E4;
 extern FloorSearchRow *scene_floors;
-extern int field_8009A644[];
+extern int traits_by_kind[];
 extern void debris_run_piece(void);
 
 /* The base fighter replaces the armed actor's package. The class
@@ -213,7 +213,7 @@ void grunt_drop_weapon(Actor *a)
     int y;
 
     if (id == 0x15) {
-        a->base = field_80111528;
+        a->base = grunt_shot_file;
         g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
@@ -221,14 +221,14 @@ void grunt_drop_weapon(Actor *a)
         g_current_controller->args[7] = g_current_controller->actor->y;
         child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
-        resource = field_80112008;
+        resource = prison_attacker_file;
         floor = owner->floor_y;
         palette = 0x1B7DC;
         TARGET_AT(byte *, child, 0x684) = resource;
         bias = 0xAC00;
         goto publish;
     } else if (id == 0x16) {
-        a->base = field_80111528;
+        a->base = grunt_shot_file;
         g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
@@ -236,14 +236,14 @@ void grunt_drop_weapon(Actor *a)
         g_current_controller->args[7] = g_current_controller->actor->y;
         child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
-        resource = field_802C0FA0;
+        resource = prison_dropped_weapon_file;
         floor = owner->floor_y;
         palette = 0x1C418;
         TARGET_AT(byte *, child, 0x684) = resource;
         bias = 0xBE00;
         goto publish;
     } else if (id == 0x17) {
-        a->base = field_80111528;
+        a->base = grunt_shot_file;
         g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
@@ -251,14 +251,14 @@ void grunt_drop_weapon(Actor *a)
         g_current_controller->args[7] = g_current_controller->actor->y;
         child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
-        resource = field_80111ED0;
+        resource = bridge_dropped_weapon_file;
         floor = owner->floor_y;
         palette = 0x1306C;
         TARGET_AT(byte *, child, 0x684) = resource;
         bias = 0xC800;
         goto publish;
     } else if (id == 0x18) {
-        a->base = field_80111528;
+        a->base = grunt_shot_file;
         g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
@@ -281,7 +281,7 @@ publish:
         TARGET_AT(u32, child, 0x680) = floor;
         a->render &= ~0x100;
         owner->trait_flags &= 1;
-        owner->trait_flags |= field_8009A644[owner->actor->kind];
+        owner->trait_flags |= traits_by_kind[owner->actor->kind];
     } else if (id == 0xF) {
         y = find_floor_by_span(0x30, g_current_controller->actor->x >> 8, g_current_controller->actor->y >> 8);
         y = TARGET_AT(u32, scene_floors, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
@@ -301,6 +301,6 @@ publish:
         TARGET_AT(byte *, child, 0x684) = grunt_package;
         a->render &= ~0x100;
         g_current_controller->trait_flags &= 1;
-        g_current_controller->trait_flags |= field_8009A644[g_current_controller->actor->kind];
+        g_current_controller->trait_flags |= traits_by_kind[g_current_controller->actor->kind];
     }
 }

@@ -1,6 +1,6 @@
 #include "actors.h"
 
-byte *copy_bytes_forward(byte *dst, const byte *src, u32 count);
+byte *libc_memcpy(byte *dst, const byte *src, u32 count);
 
 void copy_aligned_or_bytes(byte *dst, byte *src, u32 count)
 {
@@ -12,7 +12,7 @@ void copy_aligned_or_bytes(byte *dst, byte *src, u32 count)
     /* The upload path handles aligned words four at a time. Leave all
      * other transfers to the byte-count helper. */
     if ((count & 3) || ((u32)dst & 3) || ((u32)src & 3)) {
-        copy_bytes_forward(dst, src, count);
+        libc_memcpy(dst, src, count);
         return;
     }
     out = (int *)dst;

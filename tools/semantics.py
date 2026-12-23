@@ -13,6 +13,7 @@ from layout import require, rows
 LEDGER = Path("config/semantics")
 CONTRACTS = Path("config/contracts")
 RENAMES = Path("config/semantic-renames.tsv")
+CORRECTIONS = Path("config/semantic-corrections.tsv")
 HISTORY = Path("tracker/records/semantic-history.tsv")
 LEVELS = ("established", "partial", "unclassified")
 COUNTS = ("descriptive", *LEVELS, *(k + "_bytes" for k in LEVELS))
@@ -52,11 +53,29 @@ def migrations(path=RENAMES):
         if scope.startswith("overlay_"):
             prefixes.update((scope + "_func_", scope.removeprefix("overlay_") + "_"))
         require(re.fullmatch("[0-9A-F]{8}", start) and old in {p + start for p in prefixes}
-                and re.fullmatch("[a-z][a-z0-9_]*", new) and not address_name(new)
+                and re.fullmatch("[A-Za-z_][A-Za-z0-9_]*", new) and not address_name(new)
                 and re.fullmatch("[0-9a-f]{64}", r["sha256"])
                 and key not in result and new not in assigned, f"bad migration {key}")
         assigned.add(new)
         result[key] = r
+    current = {}
+    for r in read_table(CORRECTIONS, "scope start previous name evidence") if path == RENAMES else ():
+        key = identity(r)
+        # Several corrections of one function form a chain.
+        require(r["previous"] != r["name"] and r["evidence"].strip()
+                and current.get(key, r["previous"]) == r["previous"], f"bad correction {key}")
+        current[key] = r["name"]
+    if current:
+        # A function that never carried a numeric label has no migration row.
+        manifest = {(r["scope"], r["start"]): r["name"] for r in read_table(
+            Path("config/functions.tsv"), "start end unit name status compiler scope")}
+        for key, name in current.items():
+            require(manifest.get(key) == name and (key not in result or result[key]["name"] == name),
+                    f"correction {key} differs from the current name")
+    # A capital or a leading underscore is library spelling, never our own.
+    for key, r in result.items():
+        require(re.fullmatch("[a-z][a-z0-9_]*", r["name"]) or key in current or path != RENAMES,
+                f"unrecorded library spelling {key}")
     return result
 
 
@@ -71,9 +90,23 @@ def historical_digests():
     def line(r, field):
         return f'{r["sha256"]} {r["scope"]}/{r[field]}\n'.encode("ascii")
 
-    previous = {line(r, "name"): line(r, "previous") for r in migrations().values()}
+    renamed = migrations()
+    previous = {line(r, "name"): line(r, "previous") for r in renamed.values()}
+    # A corrected function without a numeric past goes back to its first name.
+    first = {}
+    for r in read_table(CORRECTIONS, "scope start previous name evidence"):
+        first.setdefault(identity(r), r["previous"])
+    manifest = {identity(r): r["name"] for r in read_table(
+        Path("config/functions.tsv"), "start end unit name status compiler scope")}
+    earlier = {f"{scope}/{manifest[scope, start]}": f"{scope}/{name}"
+               for (scope, start), name in first.items() if (scope, start) not in renamed}
     lines = Path("config/matches.sha256").read_bytes().splitlines(keepends=True)
-    return [previous.get(raw, raw) for raw in lines]
+    lines = [previous.get(raw, raw) for raw in lines]
+    result = []
+    for raw in lines:
+        digest, _, key = raw.decode("ascii").rstrip("\n").partition(" ")
+        result.append(f"{digest} {earlier[key]}\n".encode("ascii") if key in earlier else raw)
+    return result
 
 
 def evidence(path):
@@ -179,7 +212,7 @@ def measure(manifest):
     # Pin just the inputs to the naming and classification series. Do not
     # fork binary milestone history, dates, or ROM-denominator arithmetic.
     fingerprint = sha256()
-    for path in [Path("config/functions.tsv"), RENAMES, *ledgers]:
+    for path in [Path("config/functions.tsv"), RENAMES, CORRECTIONS, *ledgers]:
         fingerprint.update(str(path).encode() + b"\0" + path.read_bytes() + b"\0")
     return dict(total=summarize(items.values()), contracts=facts, **totals), items, fingerprint.hexdigest()
 

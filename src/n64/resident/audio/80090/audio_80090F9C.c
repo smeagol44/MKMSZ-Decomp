@@ -1,6 +1,6 @@
 #include "audio_filter.h"
 
-int synth_add_aux_input(void *storage, int mode, void *arg)
+int alAuxBusParam(void *storage, int mode, void *arg)
 {
     SynthBus *bus = storage;
     SynthFilter **inputs = bus->inputs;

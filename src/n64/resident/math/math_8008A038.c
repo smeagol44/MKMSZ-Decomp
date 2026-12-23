@@ -1,4 +1,4 @@
-void matrix_unpack_fixed(float (*matrix)[4], unsigned *words)
+void guMtxL2F(float (*matrix)[4], unsigned *words)
 {
     int i, j;
     unsigned *low = words + 8;

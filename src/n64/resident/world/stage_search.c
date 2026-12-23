@@ -15,7 +15,7 @@ int path_refine_actor_parameter(Path *path, Actor *actor, Controller *c, int id)
     int i, low, high, t, index;
     u32 left, right;
 
-    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(path_basis.flat);
     low = 0;
     high = (((u32)path->count - 1) << 16) | 0xFFFF;
     i = 16;
@@ -24,7 +24,7 @@ int path_refine_actor_parameter(Path *path, Actor *actor, Controller *c, int id)
         t >>= 3;
         FILL(powers, ((t * t >> 13) * t) >> 13, t * t >> 13, t, 0x2000);
         index = ((int)((u32)low - 0x10000) >> 16) + 1;
-        path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+        path_weight_columns_q13(powers, path_basis.matrix, weights);
         HALVE(weights);
         POSITION(index - 1, start);
 
@@ -32,7 +32,7 @@ int path_refine_actor_parameter(Path *path, Actor *actor, Controller *c, int id)
         t >>= 3;
         FILL(powers, ((t * t >> 13) * t) >> 13, t * t >> 13, t, 0x2000);
         index = ((int)((u32)high - 0x10000) >> 16) + 1;
-        path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+        path_weight_columns_q13(powers, path_basis.matrix, weights);
         HALVE(weights);
         POSITION(index - 1, end);
 

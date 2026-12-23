@@ -8,9 +8,9 @@
 #include "trigger_switch.h"
 #include "stage_sound.h"
 
-extern short D_800C114E, field_8009FBE8;
-extern int field_802F5E28, field_802C0FF0, field_8009A8E4, field_8009A8D8;
-extern Controller *field_800C11CC;
+extern short D_800C114E, view_limits_locked;
+extern int field_802F5E28, front_layer, view_height_above_floor, earth_boss_active;
+extern Controller *earth_boss;
 extern Trigger *scene_trigger;
 extern signed char earth_802F5520; /* Other units declare a byte and cast. */
 extern byte *pickup_resources;
@@ -24,7 +24,7 @@ extern void sfx_play_panned(int, int, int), wess_stop_tag(int);
 extern signed char sfx_pan_at_world_x(int);
 extern int earth_check_boss_lift_contact(void), earth_player_near_lift_y(void);
 
-extern int field_80111E0C;
+extern int trigger_window_fade_step;
 
 #define WINDOW (*(TriggerWindow *)((u32)mode - 0x10))
 #define SELF g_current_controller
@@ -49,8 +49,8 @@ extern int field_80111E0C;
     sfx_play_panned(0xBB, 0, sfx_pan_at_world_x(LIFT.x)); \
 }
 #define RESTORE() { \
-    field_8009A8E4 = 0x9400; \
-    field_8009FBE8 = 0; \
+    view_height_above_floor = 0x9400; \
+    view_limits_locked = 0; \
     WINDOW.x_mode = 0; \
     WINDOW.y_mode = one; \
     WINDOW.y = normal; \
@@ -91,7 +91,7 @@ void earth_boss_lift_cycle(void)
     OWNED->texture_copy = texture;
     OWNED->x = 0x238D00;
     OWNED->y = 0xF1E00;
-    OWNED->layer = field_802C0FF0 - 1;
+    OWNED->layer = front_layer - 1;
     OWNED->body_height = 108;
     OWNED->render = 0x40;
     OWNED->flags = 2;
@@ -123,7 +123,7 @@ void earth_boss_lift_cycle(void)
             WINDOW.min_x = 0x20E1F8;
             WINDOW.max_x = 0x20E1F8;
             WINDOW.x = 0x20E1F8;
-            field_8009FBE8 = one;
+            view_limits_locked = one;
             WINDOW.x_mode = one;
             WINDOW.min_y = 0xD9490;
             WINDOW.max_y = 0xD9490;
@@ -164,11 +164,11 @@ void earth_boss_lift_cycle(void)
             SHIFT(delta);
             if (earth_player_near_lift_y() && scene_trigger[9].active) {
                 scene_trigger[9].active = 0;
-                field_80111E0C = 0x400;
+                trigger_window_fade_step = 0x400;
                 controller_clone_alloc(0x15, earth_wait_to_enable_trigger_9);
             }
-            if (count == 90 && field_8009FBE8 &&
-                (!field_8009A8D8 || field_800C11CC->health)) {
+            if (count == 90 && view_limits_locked &&
+                (!earth_boss_active || earth_boss->health)) {
                 RESTORE();
             }
             controller_wait(2);

@@ -6,13 +6,13 @@ void wess_stop_track(SequenceTrack *track)
     static unsigned char *index;
     static int left;
 
-    slot = field_800A8190->slots + track->slotIndex;
+    slot = wess_driver_state->slots + track->slotIndex;
     if (!track->stopped) {
         track->stopped = 1;
         if (!--slot->running) slot->status = 0;
     }
     if (!track->reserved) {
-        left = field_800A8190->indexCount;
+        left = wess_driver_state->indexCount;
         index = slot->indices;
         while (left--) {
             if (track->index == *index) {
@@ -22,11 +22,11 @@ void wess_stop_track(SequenceTrack *track)
             index++;
         }
         track->active = 0;
-        field_800A8190->activeTracks--;
+        wess_driver_state->activeTracks--;
         slot->trackCount--;
         if (!slot->trackCount) {
             slot->active = 0;
-            field_800A8190->activeSlots--;
+            wess_driver_state->activeSlots--;
         }
     }
     track->hasLimit = 0;

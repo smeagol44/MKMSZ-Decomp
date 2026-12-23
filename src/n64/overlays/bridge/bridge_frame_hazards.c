@@ -9,7 +9,7 @@ extern short field_802F20EC[], field_802F20F4[];
 extern u16 field_802F2200;
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void reaction_delayed_stumble(void);
 
 #define CURRENT_TRIGGER scene_trigger[field_802F20EC[i]]
@@ -48,7 +48,7 @@ void bridge_scan_frame_hazards(void)
                     g_player_controller->health != 0) {
                     player_actor->render &= 0xFFEF;
                     controller_apply_damage(g_player_controller, &damage);
-                    actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+                    actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
                     actor_install_reaction((int)reaction_delayed_stumble, g_player_controller);
                     g_current_controller->args[3] = 8;
                     g_current_controller->args[2] = 0;

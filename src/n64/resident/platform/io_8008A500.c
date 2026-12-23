@@ -1,8 +1,8 @@
 #include "resident_io.h"
-extern int func_80092E90(void);
+extern int __osAiDeviceBusy(void);
 extern unsigned char ai_offset_pending;
 
-int ai_pcm_enqueue(void *samples, unsigned size)
+int osAiSetNextBuffer(void *samples, unsigned size)
 {
     unsigned address = (unsigned)samples;
     /* The old flag biases this transfer. Compute its replacement from the
@@ -13,9 +13,9 @@ int ai_pcm_enqueue(void *samples, unsigned size)
         ai_offset_pending = 1;
     else
         ai_offset_pending = 0;
-    if (func_80092E90())
+    if (__osAiDeviceBusy())
         return -1;
-    IO_WORD(0xA4500000) = func_8008FAC0((void *)address);
+    IO_WORD(0xA4500000) = osVirtualToPhysical((void *)address);
     IO_WORD(0xA4500004) = size;
     return 0;
 }

@@ -7,7 +7,7 @@ extern char field_800A94A0[], field_800A94B4[]; /* lower and upper case digits *
 
 /* Write the value in base 8, 10 or 16. Digits collect from the end of
  * the buffer. */
-void text_from_integer(TextFormat *format, char kind)
+void _Litob(TextFormat *format, char kind)
 {
     char buffer[DIGITS];
     WideDivision step;
@@ -25,12 +25,12 @@ void text_from_integer(TextFormat *format, char kind)
         buffer[--at] = digits[value % base];
     format->value.integer = value / base;
     while (format->value.integer > 0 && at > 0) {
-        step = wide_divide(format->value.integer, base);
+        step = libc_lldiv(format->value.integer, base);
         format->value.integer = step.quotient;
         buffer[--at] = digits[step.remainder];
     }
     format->text_length = DIGITS - at;
-    copy_bytes_forward(format->text, buffer + at, format->text_length);
+    libc_memcpy(format->text, buffer + at, format->text_length);
     if (format->text_length < format->precision)
         format->prefix_zeros = format->precision - format->text_length;
     if (format->precision < 0 && (format->flags & (FORMAT_LEFT | FORMAT_ZERO)) == FORMAT_ZERO) {

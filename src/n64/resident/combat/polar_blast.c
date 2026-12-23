@@ -9,11 +9,11 @@ extern Rotation field_800AD720;
 extern byte field_800B1808[], field_800B1A24[];
 extern PaletteView actor_palette_table[];
 extern u32 field_800B1448[];
-extern byte *field_80291C10;
-extern volatile u16 field_800BF2EE[];
-extern Actor *field_802C1900;
-extern Controller *field_800C11DC;
-extern int field_8009A8DC;
+extern byte *player_package;
+extern volatile u16 player_buttons[];
+extern Actor *encounter_actor;
+extern Controller *prison_bridge_boss;
+extern int prison_bridge_boss_active;
 extern byte field_8009A8E0, field_802F1330;
 /* Entries of the reaction table: uppercut launch and freeze. */
 extern int field_800A11B0, field_800A1240;
@@ -101,7 +101,7 @@ void special_polar_blast(void)
 
     g_current_controller->action = 0x1F;
     action_begin(OWNER);
-    field_800BF308 = 1;
+    special_lock = 1;
     animation_select_stream(0, 0x24);
     animation_advance((byte *)OWNER);
     controller_wait(4);
@@ -179,7 +179,7 @@ void special_polar_blast(void)
 
     palette = palette_acquire(field_800B1A24, 0x100, 0);
     saved = OWNER;
-    actor_from_selector((u32 *)(field_80291C10 + 0x130), 0, field_80291C10, 1);
+    actor_from_selector((u32 *)(player_package + 0x130), 0, player_package, 1);
     blast = OWNER;
     OWNER = saved;
     texture = texture_acquire(0x40, 0x40);
@@ -202,7 +202,7 @@ void special_polar_blast(void)
     animation_select_stream(1, 11);
 
     i = 0;
-    while (field_800BF2EE[0] & PAD_HOLD) {
+    while (player_buttons[0] & PAD_HOLD) {
         animation_advance((byte *)blast);
         if (i < 5) {
             radius -= 6;
@@ -227,11 +227,11 @@ void special_polar_blast(void)
         SIZE_SQUARE()
         if (i == 5) {
             controller_clone_alloc(0x100, screen_flash_process);
-            if (field_8009A8DC && field_802C1900->z == 0 &&
-                DISTANCE(field_802C1900->x, player_actor->x) < BOSS_REACH)
-                install_action(field_800C11DC, prison_bridge_boss_strong_hit);
-            if (field_8009A8E0 && field_802C1900->z == 0 &&
-                DISTANCE(field_802C1900->x, player_actor->x) < FORTRESS_BOSS_REACH)
+            if (prison_bridge_boss_active && encounter_actor->z == 0 &&
+                DISTANCE(encounter_actor->x, player_actor->x) < BOSS_REACH)
+                install_action(prison_bridge_boss, prison_bridge_boss_strong_hit);
+            if (field_8009A8E0 && encounter_actor->z == 0 &&
+                DISTANCE(encounter_actor->x, player_actor->x) < FORTRESS_BOSS_REACH)
                 field_802F1330 = 1;
             for (j = 0; j < 4; j++) {
                 target = controller_find_masked(j + 2, 0xFFFF);

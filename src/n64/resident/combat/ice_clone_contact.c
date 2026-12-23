@@ -1,8 +1,8 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern u16 field_802ECD88;
-extern byte field_8009F988[];
+extern u16 strike_was_blocked;
+extern byte input_map_empty[];
 extern void reaction_freeze_by_clone(void), emit_particles_at_snapshot(void);
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern int actor_left_fixed(Actor *), actor_right_fixed(Actor *);
@@ -24,7 +24,7 @@ int special_ice_clone_test_contact(void)
     Controller *target;
     Controller *child, *owner;
 
-    field_802ECD88 = 0;
+    strike_was_blocked = 0;
     top = actor_top_fixed(g_current_controller->actor);
     bottom = actor_bottom_fixed(g_current_controller->actor);
     left = actor_left_fixed(g_current_controller->actor);
@@ -55,7 +55,7 @@ int special_ice_clone_test_contact(void)
         if ((kind != 12) & (kind != 29)) {
             g_player_controller->opponent_actor = target->actor;
             g_player_controller->opponent = target;
-            actor_set_input_map(g_current_controller->opponent_actor, (int)field_8009F988);
+            actor_set_input_map(g_current_controller->opponent_actor, (int)input_map_empty);
             actor_install_reaction((int)reaction_freeze_by_clone, target);
         }
         if (target->actor->kind == 12) {

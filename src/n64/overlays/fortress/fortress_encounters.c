@@ -7,11 +7,11 @@
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern void controller_remove_masked(u16, u16);
-extern short field_800C11B2, field_800C255A;
-extern int field_800EEC1C;
-extern Controller *field_801AE548;
-extern byte field_802C1870[];
-extern Actor *field_802C18F4;
+extern short scripted_uppercut_state, loading_text_active;
+extern int gameplay_hold;
+extern Controller *boss_controller;
+extern byte music_track_params[];
+extern Actor *uppercut_prop_actor;
 extern byte field_802C1B64;
 extern short field_802E6E54;
 extern byte *field_802E7DC4, *field_802E83E4;
@@ -30,8 +30,8 @@ extern short g_stage_selector;
 extern void palette_release(short);
 extern void pickup_action(void);
 extern int raw_file_load(int, void *);
-extern short field_802C1140;
-extern byte field_800C2458[];
+extern short enemy_command_signals;
+extern byte scene_block_active[];
 extern int field_802E7270;
 extern Pickup fortress_records[];
 
@@ -76,10 +76,10 @@ void fortress_run_three_encounters(void)
                     continue;
             }
 
-            field_800C2458[ROOM.trigger] = 1;
+            scene_block_active[ROOM.trigger] = 1;
             asset = ROOM.asset_slot;
             if (g_stage_selector != i + 2) {
-                field_800EEC1C = 1;
+                gameplay_hold = 1;
                 while (((ACTION != 0x303) & (ACTION != 0x305)) &&
                        ((ACTION != 0x307) & (ACTION != 0x30E)))
                     controller_wait(2);
@@ -95,7 +95,7 @@ void fortress_run_three_encounters(void)
                 wess_stop_all();
                 field_802C1B64 = 1;
                 remove_active_opponents();
-                field_802C1140 = 0;
+                enemy_command_signals = 0;
                 controller_wait(4);
                 controller_remove_masked(0x70, 0xFFFF);
                 controller_clone_alloc(0x15, draw_load_wait_text);
@@ -106,17 +106,17 @@ void fortress_run_three_encounters(void)
                 *asset = arena_bump_alloc(file_unpacked_size(ROOM.file));
                 raw_file_load(ROOM.file, (void *)*asset);
                 wess_stop_tag(1);
-                wess_play_tagged_event_with_params(i != 2 ? 0x23F : 0x240, 1, (int)field_802C1870);
-                field_800C255A = 0;
+                wess_play_tagged_event_with_params(i != 2 ? 0x23F : 0x240, 1, (int)music_track_params);
+                loading_text_active = 0;
                 controller_clone_alloc(0x70, enemy_command_interpret);
-                field_800EEC1C = 0;
+                gameplay_hold = 0;
             } else {
                 scene_advance_from_source(ROOM.first, ROOM.first_source);
                 scene_advance_from_source(ROOM.second, ROOM.second_source);
             }
 
             g_stage_selector = i + 2;
-            field_802C1140 = 1 << i;
+            enemy_command_signals = 1 << i;
             for (;;) {
                 other = controller_find_masked(2, 0xFFFF);
                 if (other) break;
@@ -126,28 +126,28 @@ void fortress_run_three_encounters(void)
             }
             /* Keep tracking the original controller, even though the
              * loop condition checks only that a matching type exists. */
-            field_801AE548 = other;
+            boss_controller = other;
             while (controller_find_masked(other->type, 0xFFFF)) {
                 fortress_records[i].x = other->actor->x;
                 if (!other->health) {
-                    field_801AE548 = 0;
+                    boss_controller = 0;
                     fortress_records[i].parameter &= ~0x8000;
                 }
-                if (i == 2 && field_800C11B2 == 2)
+                if (i == 2 && scripted_uppercut_state == 2)
                     break;
                 controller_wait(2);
             }
-            field_801AE548 = 0;
+            boss_controller = 0;
             fortress_records[i].parameter &= ~0x8000;
             if (i == 2) {
-                while (field_800C11B2)
+                while (scripted_uppercut_state)
                     controller_wait(2);
             } else {
                 wess_stop_tag(1);
-                wess_play_tagged_event_with_params(0x23E, 1, (int)field_802C1870);
+                wess_play_tagged_event_with_params(0x23E, 1, (int)music_track_params);
             }
 
-            field_802C1140 = 0;
+            enemy_command_signals = 0;
             field_802E6E54 |= 1 << i;
             for (;;) {
                 controller_wait(2);
@@ -164,17 +164,17 @@ void fortress_run_three_encounters(void)
                 actor_list_remove(other->actor, &active_actors);
                 palette_release(other->actor->palette + 0x80);
                 controller_remove(other);
-                field_802C18F4 = 0;
+                uppercut_prop_actor = 0;
             }
-            field_800EEC1C = 1;
-            while (ACTION != 0x303 && field_800BF308 != 1)
+            gameplay_hold = 1;
+            while (ACTION != 0x303 && special_lock != 1)
                 controller_wait(2);
             while (controller_find_masked(0x800, 0xFFFF))
                 controller_wait(2);
 
             wess_stop_all();
             remove_active_opponents();
-            field_802C1140 = 0;
+            enemy_command_signals = 0;
             controller_remove_masked(0x70, 0xFFFF);
             controller_clone_alloc(0x15, draw_load_wait_text);
             controller_wait(4);
@@ -186,13 +186,13 @@ void fortress_run_three_encounters(void)
             field_802E83E4 = (byte *)arena_bump_alloc(file_unpacked_size(0x23));
             raw_file_load(0x23, field_802E83E4);
             field_802C1B64 = 0;
-            field_800C255A = 0;
+            loading_text_active = 0;
             controller_clone_alloc(0x70, enemy_command_interpret);
             wess_stop_tag(1);
-            wess_play_tagged_event_with_params(0x23E, 1, (int)field_802C1870);
-            field_802C1140 = 8;
-            field_800EEC1C = 0;
-            field_800C2458[ROOM.trigger] = 0;
+            wess_play_tagged_event_with_params(0x23E, 1, (int)music_track_params);
+            enemy_command_signals = 8;
+            gameplay_hold = 0;
+            scene_block_active[ROOM.trigger] = 0;
             sfx_play_panned(0x1F0, 0, SOUND_ARG);
             sfx_play_panned(0x1F1, 0, SOUND_ARG);
             for (frame = 1; frame < LIMIT; frame++) {

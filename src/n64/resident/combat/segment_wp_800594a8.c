@@ -1,7 +1,7 @@
 #include "target_access.h"
 #include "floor_search.h"
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void camera_shake_one_tick(void), animation_seek_before_terminator(void), hit_blood_start(void);
 extern int controller_opponent_side(Controller *);
@@ -20,7 +20,7 @@ void reaction_follow_attacker_x(void)
     camera_shake_one_tick();
     sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
-    func_80053028(0, 0, 0, 0);
+    reaction_preamble(0, 0, 0, 0);
     actor->y = y;
     animation_select_stream(0, 0x20);
     animation_seek_before_terminator();

@@ -41,7 +41,7 @@ void enemy_ground_projectile_partner(void)
     controller_wait(5000);
 }
 
-void run_kind12_offset_effect(void)
+void fire_god_run_defeat_effect(void)
 {
     int texture;
     spawn_effect_from_actor(12, 15, 0, 140, 110, &texture, 0x57A30);

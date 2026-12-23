@@ -3,11 +3,11 @@
 #include "action_calls.h"
 #include "text_format.h"
 
-extern int stage_id, g_live_inventory[10], field_8011200C;
+extern int stage_id, g_live_inventory[10], player_experience;
 extern unsigned int lives;
-extern short field_8009A8CC, field_801AE45C, field_801114C8[8];
-extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC, field_800A5FAE;
-extern volatile u16 field_800BF2EE[];
+extern short undead_scorpion_flag, continues_left, field_801114C8[8];
+extern short effects_volume, music_volume, difficulty_setting, start_lives, start_continues, field_800A5FAE;
+extern volatile u16 player_buttons[];
 extern byte field_800B15B0[], field_800B20B4[], field_800B2724[];
 extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8[];
 extern byte field_800AEFC0[], field_800AEFCC[];
@@ -22,7 +22,7 @@ extern u32 save_checksum(u32 *);
 /* Seven counters occupy the 0x1C bytes from +0x3C through +0x57. */
 #define STAGE_COUNT(n) SAVE.stageSaves[n]
 #define RECORD SAVE.records[slot]
-#define PAD field_800BF2EE[0]
+#define PAD player_buttons[0]
 
 int save_write_slot(Controller *menu)
 {
@@ -73,24 +73,24 @@ int save_write_slot(Controller *menu)
         RECORD.stageSequence = STAGE_COUNT(6)++;
         break;
     }
-    string_format(label, field_800AECEC, name, RECORD.stageSequence % 100);
+    libc_sprintf(label, field_800AECEC, name, RECORD.stageSequence % 100);
     RECORD.stage = stage;
-    RECORD.startLives = field_800A5FAA;
+    RECORD.startLives = start_lives;
     RECORD.lives = lives;
-    RECORD.experience = field_8011200C;
+    RECORD.experience = player_experience;
     for (i = 0; i < 10; i++)
         RECORD.inventory[i] = g_live_inventory[i];
     for (i = 0; i < 8; i++)
         RECORD.buttonMap[i] = (u16)field_801114C8[i];
-    RECORD.difficulty = field_800A5FA8;
-    RECORD.effectsVolume = field_800A5FA4;
-    RECORD.musicVolume = field_800A5FA6;
+    RECORD.difficulty = difficulty_setting;
+    RECORD.effectsVolume = effects_volume;
+    RECORD.musicVolume = music_volume;
     RECORD.stereo = field_800A5FAE;
-    RECORD.undeadScorpion = field_8009A8CC;
-    RECORD.startContinues = field_800A5FAC;
-    RECORD.continues = field_801AE45C;
+    RECORD.undeadScorpion = undead_scorpion_flag;
+    RECORD.startContinues = start_continues;
+    RECORD.continues = continues_left;
     /* Stock repeats the +0x60 store here, before computing the checksum. */
-    RECORD.musicVolume = field_800A5FA6;
+    RECORD.musicVolume = music_volume;
     SAVE.checksum = save_checksum(field_800B9BE0.words);
     remaining = 2;
     do {

@@ -26,17 +26,17 @@ enum { DATA_SECTORS = 85, CHECK_SECTOR = 88, CORRECTABLE = 4 };
 
 /* Advance the disk transfer by one sector. Returns 1 when the interrupt
  * was handled, 0 when the drive only reported a reset. */
-int disk_handle_interrupt(void)
+int __osLeoInterrupt(void)
 {
     volatile unsigned status;
     unsigned drive, control;
-    DiskTransfer *transfer = &field_8010BCEC->transfer;
+    DiskTransfer *transfer = &__osDiskHandle->transfer;
     DiskBlock *block = &transfer->blocks[transfer->block];
 
     status = PI_WORD(PI_STATUS);
     if (status & 1) {
         block->error = ERROR_BUSY;
-        field_800A8FD0 &= ~0x800;
+        __OSGlobalIntMask &= ~0x800;
         __osLeoResume();
         return 1;
     }
@@ -56,7 +56,7 @@ int disk_handle_interrupt(void)
         block->error = ERROR_MECHANISM;
         __osLeoResume();
         PI_WORD(PI_STATUS) = 2;
-        field_800A8FD0 |= 0x100401;
+        __OSGlobalIntMask |= 0x100401;
         return 1;
     }
 
@@ -64,18 +64,18 @@ int disk_handle_interrupt(void)
         if (!(drive & DRIVE_DATA)) {
             if (transfer->sector + 1 != transfer->mode * DATA_SECTORS) {
                 block->error = ERROR_SECTOR_COUNT;
-                disk_stop_transfer();
+                __osLeoAbnormalResume();
                 return 1;
             }
             PI_WORD(PI_STATUS) = 2;
-            field_800A8FD0 |= 0x100401;
+            __OSGlobalIntMask |= 0x100401;
             block->error = ERROR_NONE;
             __osLeoResume();
             return 1;
         }
         block->dram += block->sector_bytes;
         ++transfer->sector;
-        osEPiRawStartDma(field_8010BCEC, 1, 0x5000400, block->dram, block->sector_bytes);
+        osEPiRawStartDma(__osDiskHandle, 1, 0x5000400, block->dram, block->sector_bytes);
         return 1;
     }
 
@@ -83,12 +83,12 @@ int disk_handle_interrupt(void)
         if (transfer->mode == 3) {
             if ((int)block->bad_sectors + 17 < transfer->sector) {
                 block->error = ERROR_NONE;
-                disk_stop_transfer();
+                __osLeoAbnormalResume();
                 return 1;
             }
             if (!(drive & DRIVE_DATA)) {
                 block->error = ERROR_UNREADABLE;
-                disk_stop_transfer();
+                __osLeoAbnormalResume();
                 return 1;
             }
         } else {
@@ -99,7 +99,7 @@ int disk_handle_interrupt(void)
             if (block->bad_sectors >= CORRECTABLE) {
                 if (transfer->mode != 3 || transfer->sector > 82) {
                     block->error = ERROR_UNREADABLE;
-                    disk_stop_transfer();
+                    __osLeoAbnormalResume();
                     return 1;
                 }
             } else {
@@ -110,7 +110,7 @@ int disk_handle_interrupt(void)
         if (drive & DRIVE_SECOND) {
             if (transfer->sector + 1 != CHECK_SECTOR) {
                 block->error = ERROR_SECTOR_COUNT;
-                disk_stop_transfer();
+                __osLeoAbnormalResume();
             }
             if (transfer->mode == 2 && transfer->block == 0) {
                 transfer->block = 1;
@@ -119,11 +119,11 @@ int disk_handle_interrupt(void)
                 block->error = ERROR_MECHANISM;
             } else {
                 PI_WORD(PI_STATUS) = 2;
-                field_800A8FD0 |= 0x100401;
+                __OSGlobalIntMask |= 0x100401;
                 transfer->command = DISK_IDLE;
                 block->error = ERROR_NONE;
             }
-            osEPiRawStartDma(field_8010BCEC, 0, 0x5000000, block->second, block->sector_bytes * 4);
+            osEPiRawStartDma(__osDiskHandle, 0, 0x5000000, block->second, block->sector_bytes * 4);
             return 1;
         }
         if (transfer->sector == -1 && transfer->mode == 2 && transfer->block == 1) {
@@ -132,7 +132,7 @@ int disk_handle_interrupt(void)
                 unsigned *check = (unsigned *)first->second;
                 if (check[0] | check[1] | check[2] | check[3]) {
                     first->error = ERROR_SECTOR_COUNT;
-                    disk_stop_transfer();
+                    __osLeoAbnormalResume();
                     return 1;
                 }
             }
@@ -143,21 +143,21 @@ int disk_handle_interrupt(void)
         if (drive & DRIVE_DATA) {
             if (transfer->sector >= DATA_SECTORS) {
                 block->error = ERROR_SECTOR_COUNT;
-                disk_stop_transfer();
+                __osLeoAbnormalResume();
                 return 1;
             }
-            osEPiRawStartDma(field_8010BCEC, 0, 0x5000400, block->dram, block->sector_bytes);
+            osEPiRawStartDma(__osDiskHandle, 0, 0x5000400, block->dram, block->sector_bytes);
             block->error = ERROR_NONE;
             return 1;
         }
         if (transfer->sector < DATA_SECTORS) {
             block->error = ERROR_SECTOR_COUNT;
-            disk_stop_transfer();
+            __osLeoAbnormalResume();
         }
         return 1;
     }
 
     block->error = ERROR_BAD_COMMAND;
-    disk_stop_transfer();
+    __osLeoAbnormalResume();
     return 1;
 }

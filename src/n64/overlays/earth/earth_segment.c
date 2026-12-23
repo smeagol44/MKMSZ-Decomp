@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern u16 field_800C2406;
+extern u16 usable_key_mask;
 extern void fighter_land_vertical_jump(void);
 extern void fighter_land_directional_jump(void);
 
@@ -14,17 +14,17 @@ enum {
 
 void earth_allow_square_use(int unused_index)
 {
-    field_800C2406 = EARTH_USE_SQUARE;
+    usable_key_mask = EARTH_USE_SQUARE;
 }
 
 void earth_allow_four_squares_use(int unused_index)
 {
-    field_800C2406 = EARTH_USE_FOUR_SQUARES;
+    usable_key_mask = EARTH_USE_FOUR_SQUARES;
 }
 
 void earth_allow_triangle_use(int unused_index)
 {
-    field_800C2406 = EARTH_USE_TRIANGLE;
+    usable_key_mask = EARTH_USE_TRIANGLE;
 }
 
 void earth_player_land_on_pillar(void)

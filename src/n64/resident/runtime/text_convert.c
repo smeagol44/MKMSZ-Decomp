@@ -12,7 +12,7 @@
 
 /* Read the next argument for one conversion letter and turn it into
  * text. Signs and base prefixes go to `prefix`, digits follow them. */
-void text_convert(TextFormat *format, VariadicCursor *values, char kind, char *prefix)
+void _Putfld(TextFormat *format, VariadicCursor *values, char kind, char *prefix)
 {
     format->prefix_length = format->prefix_zeros = format->text_length = format->text_zeros
         = format->tail_length = format->tail_zeros = 0;
@@ -32,7 +32,7 @@ void text_convert(TextFormat *format, VariadicCursor *values, char kind, char *p
         else if (format->flags & FORMAT_SPACE)
             PREFIX(' ');
         format->text = &prefix[format->prefix_length];
-        text_from_integer(format, kind);
+        _Litob(format, kind);
         break;
     case 'x':
     case 'X':
@@ -49,7 +49,7 @@ void text_convert(TextFormat *format, VariadicCursor *values, char kind, char *p
                 PREFIX(kind);
         }
         format->text = &prefix[format->prefix_length];
-        text_from_integer(format, kind);
+        _Litob(format, kind);
         break;
     case 'e':
     case 'f':
@@ -64,7 +64,7 @@ void text_convert(TextFormat *format, VariadicCursor *values, char kind, char *p
         else if (format->flags & FORMAT_SPACE)
             PREFIX(' ');
         format->text = &prefix[format->prefix_length];
-        text_from_real(format, kind);
+        _Ldtob(format, kind);
         break;
     case 'n':
         if (format->size == 'h')
@@ -79,11 +79,11 @@ void text_convert(TextFormat *format, VariadicCursor *values, char kind, char *p
     case 'p':
         format->value.integer = VARIADIC_WORD(*values, int);
         format->text = &prefix[format->prefix_length];
-        text_from_integer(format, 'x');
+        _Litob(format, 'x');
         break;
     case 's':
         format->text = VARIADIC_WORD(*values, char *);
-        format->text_length = string_byte_length(format->text);
+        format->text_length = libc_strlen(format->text);
         if (format->precision >= 0 && format->text_length > format->precision)
             format->text_length = format->precision;
         break;

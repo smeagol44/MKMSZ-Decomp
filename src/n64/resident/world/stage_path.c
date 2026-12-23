@@ -23,15 +23,15 @@ int path_try_attach_actor(Path *arg, Actor *actor, Controller *c, int id)
     if ((int)actor->path_id - 1 == id)
         return 1;
 
-    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(path_basis.flat);
     FILL(powers, 0, 0, 0, 0x2000);
-    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, path_basis.matrix, weights);
     HALVE(weights);
     POSITION(-1, start);
 
-    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(path_basis.flat);
     FILL(powers, 0x2000, 0x2000, 0x2000, 0x2000);
-    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, path_basis.matrix, weights);
     HALVE(weights);
     POSITION(path->count - 2, end);
 
@@ -73,7 +73,7 @@ int path_evaluate_motion(int id, int pos, int speed, u32 *out,
     int x, dx, y, dy, z, dz;
     int result = 1;
     int index, t, square;
-    Path *path = &field_802C0FA8[id];
+    Path *path = &stage_motion_path[id];
 
     speed >>= 2;
     if (!path->active)
@@ -108,17 +108,17 @@ int path_evaluate_motion(int id, int pos, int speed, u32 *out,
     }
 
     t >>= 3;
-    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(path_basis.flat);
     square = (int)((u32)t * t) >> 13;
     FILL(powers, (int)((u32)square * t) >> 13, square, t, 0x2000);
-    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, path_basis.matrix, weights);
     HALVE(weights);
 
     deriv[0] = 3u * square;
     deriv[1] = 2 * t;
     deriv[2] = 0x2000;
     deriv[3] = 0;
-    path_weight_columns_q13(deriv, field_800B8C80.matrix, slopes);
+    path_weight_columns_q13(deriv, path_basis.matrix, slopes);
     slopes[0] /= 2;
     slopes[1] /= 2;
     slopes[2] /= 2;

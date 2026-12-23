@@ -1,9 +1,9 @@
 #include "target_access.h"
 #include "action_calls.h"
 
-extern int field_802C0FF0;
+extern int front_layer;
 extern short field_800A1614;
-extern byte *field_80291C10;
+extern byte *player_package;
 extern byte field_800B194C[], field_800B1990[];
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
@@ -55,17 +55,17 @@ void spawn_contact_burst(void)
         palette_release(palette);
         controller_exit_current();
     }
-    selector = (u32)(field_80291C10 + 0xF8C);
-    if (actor_from_selector((u32 *)selector, 0, field_80291C10, 1)) {
+    selector = (u32)(player_package + 0xF8C);
+    if (actor_from_selector((u32 *)selector, 0, player_package, 1)) {
         g_current_controller->actor->texture_copy = texture;
         g_current_controller->actor->z = g_current_controller->args[2];
         g_current_controller->actor->render = field_800A1614 | 0x1040;
         g_current_controller->actor->flags = 0x1022;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->body_height = 0x6C;
-        g_current_controller->actor->layer = field_802C0FF0;
+        g_current_controller->actor->layer = front_layer;
         selector = *(u32 *)selector;
-        g_current_controller->stream = field_80291C10 + selector;
+        g_current_controller->stream = player_package + selector;
         actor_list_insert(g_current_controller->actor, &active_actors);
         animation_advance((byte *)g_current_controller->actor);
         for (i = 0; i < count; i++) {

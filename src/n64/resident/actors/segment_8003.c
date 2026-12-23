@@ -113,7 +113,7 @@ void actor_top_discard(void)
 
 void special_slide_entry(void)
 {
-    field_800BF308 = 1;
+    special_lock = 1;
     gameplay_sfx_wrapper(0x1F, 0, (int) sfx_pan_from_view());
     special_restart_by_index(0x10);
 }

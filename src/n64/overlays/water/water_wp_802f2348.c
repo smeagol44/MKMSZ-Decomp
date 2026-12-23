@@ -1,12 +1,12 @@
 #include "action_calls.h"
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 
 void water_player_drown(void)
 {
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     player_actor->flags = (player_actor->flags | 0x4000) & ~0x10;
     g_current_controller->action = 0x50A;
-    field_800BF308 = 1;
+    special_lock = 1;
     player_actor->roll = 0x400;
     if (player_actor->render & 0x10) {
         player_actor->render ^= 0x30;

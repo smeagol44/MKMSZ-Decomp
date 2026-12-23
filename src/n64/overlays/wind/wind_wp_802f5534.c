@@ -3,11 +3,11 @@ typedef struct {
     byte pad[0x38];
     int strike14;
 } ActionView38;
-extern ActionView38 *field_800AF340[];
+extern ActionView38 *strike_lists_by_kind[];
 extern int strike_query(int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern u16 field_802ECD88;
+extern u16 strike_was_blocked;
 
 /* Both Wind callers pass this pair. The action ignores it. */
 void wind_boss_diving_kick(int *unused_velocity, int unused_target)
@@ -26,10 +26,10 @@ void wind_boss_diving_kick(int *unused_velocity, int unused_target)
     a->velocity_y = 0x3C000;
     do {
         controller_wait(1);
-        r = strike_query(field_800AF340[a->kind]->strike14, 0);
+        r = strike_query(strike_lists_by_kind[a->kind]->strike14, 0);
         if (r == 0x8000) break;
     } while (++i < 14);
-    if (r == 0x8000 && !field_802ECD88) {
+    if (r == 0x8000 && !strike_was_blocked) {
         a->velocity_x = (int)a->velocity_x >> 1;
         a->velocity_y = (int)a->velocity_y >> 1;
         controller_wait(2);

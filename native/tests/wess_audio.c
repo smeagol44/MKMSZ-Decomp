@@ -74,9 +74,9 @@ int main(int argc, char **argv)
     CHECK(wess_pitch_ratio(0) == 1.0f);
     CHECK(fabsf(wess_pitch_ratio(1200) - 2.0f) < 1e-4f && fabsf(wess_pitch_ratio(-1200) - 0.5f) < 1e-4f);
     short fraction;
-    CHECK(synth_build_ramp(1, 100, 0, &fraction) == 32767 && (uint16_t)fraction == 0xFFFF);
-    short whole = synth_build_ramp(1.0, 16384.0, 4096, &fraction);
-    float reached = synth_advance_level(1.0f, 4096, whole, (uint16_t)fraction);
+    CHECK(_getRate(1, 100, 0, &fraction) == 32767 && (uint16_t)fraction == 0xFFFF);
+    short whole = _getRate(1.0, 16384.0, 4096, &fraction);
+    float reached = _getVol(1.0f, 4096, whole, (uint16_t)fraction);
     CHECK(reached > 14000.0f && reached < 19000.0f);
     unsigned delta;
     unsigned char vlq[] = {0x81, 0x80, 0x00, 0x05};

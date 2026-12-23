@@ -10,5 +10,5 @@ typedef struct Queue {
 
 typedef char check_message_queue_size[sizeof(void *) != 4 || sizeof(Queue) == 0x18 ? 1 : -1];
 
-extern void message_queue_init(Queue *, void **, int);
+extern void osCreateMesgQueue(Queue *, void **, int);
 #endif

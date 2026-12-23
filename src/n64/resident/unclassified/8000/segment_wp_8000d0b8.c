@@ -1,8 +1,8 @@
 #include "glyph_text.h"
 
-extern volatile u16 field_800BF2EE[];
-#define PAD field_800BF2EE[0]
-extern short field_802ECE18;
+extern volatile u16 player_buttons[];
+#define PAD player_buttons[0]
+extern short game_mode;
 extern short D_802E7D9E;
 extern int D_800C1F64;
 extern int field_800C11E0;
@@ -22,7 +22,7 @@ void debug_select_stage(void)
     byte **p;
     byte *text;
 
-    field_802ECE18 = 0x18;
+    game_mode = 0x18;
     sel = 0;
     stock_default_inventory_loader();
     phase = 0;

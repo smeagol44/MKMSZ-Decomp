@@ -2,7 +2,7 @@
 
 SequenceTrack *wess_find_reserved_track(int handle, int index)
 {
-    if (handle > 0 && (unsigned)handle <= (unsigned)field_800A8014) {
+    if (handle > 0 && (unsigned)handle <= (unsigned)wess_slot_count) {
         SequenceSlot *slot = sequence_state->slots + (unsigned char)(handle - 1);
         if (slot->reserved) {
             int n = slot->indices[index];

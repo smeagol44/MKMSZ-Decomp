@@ -17,14 +17,14 @@
 /* Externals of engine_math.c and the random units. */
 short field_802E823A, field_800B7574, field_800B7576;
 int field_800C11A4;
-int field_8009A5A0, field_800BF304;
+int field_8009A5A0, view_focal_length;
 float field_802C1A08;
 volatile int field_802C177C, field_802C1780, field_802C1784;
-float field_8011151C, field_80111520, field_80111524;
-float sine_f32(float x);
-float cosine_f32(float x);
-float sine_f32(float x) { return x; }      /* not exercised */
-float cosine_f32(float x) { return x; }    /* not exercised */
+float installed_translation_x, installed_translation_y, installed_translation_z;
+float __sinf(float x);
+float __cosf(float x);
+float __sinf(float x) { return x; }      /* not exercised */
+float __cosf(float x) { return x; }    /* not exercised */
 
 /* The production units' own declarations. */
 void random_seed(short a, short b);

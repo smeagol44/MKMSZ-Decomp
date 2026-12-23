@@ -2,8 +2,8 @@
 #include "target_access.h"
 
 extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int);
-extern byte field_8009F988[], field_802C1870[], *field_80291C10;
-extern int field_80111E0C;
+extern byte input_map_empty[], music_track_params[], *player_package;
+extern int trigger_window_fade_step;
 extern void prison_player_hold_capture(void), prison_show_capturing_boss(void), prison_run_capture_attackers(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void hit_blood_start(void), sfx_play_random_kind_sound(int, unsigned, int, int, int);
@@ -28,31 +28,31 @@ void prison_stage_capture(void)
            (player->action != 0x303 && player->action != 0x305 &&
             waiting_for_action(player))) {
         if (player_actor->x > 0x3A42FF)
-            field_800BF308 = 1;
+            special_lock = 1;
         controller_wait(2);
     }
     wess_stop_tag(1);
-    wess_play_tagged_event_with_params(0x234, 1, (int)field_802C1870);
-    actor_set_input_map(player_actor, (int)field_8009F988);
-    field_800BF308 = 1;
+    wess_play_tagged_event_with_params(0x234, 1, (int)music_track_params);
+    actor_set_input_map(player_actor, (int)input_map_empty);
+    special_lock = 1;
     install_action(g_player_controller, prison_player_hold_capture);
     g_current_controller->arg0 = (int)g_current_controller;
     controller_clone_alloc(0x15, prison_show_capturing_boss);
     controller_clone_alloc(0x15, prison_run_capture_attackers);
     if (player_actor->render & 0x10) {
-        index = ((u32 *)field_80291C10)[3];
-        g_player_controller->stream = field_80291C10 + index;
+        index = ((u32 *)player_package)[3];
+        g_player_controller->stream = player_package + index;
         g_player_controller->animation_period = 1;
         g_player_controller->timer = 1;
         controller_wait(8);
     }
     g_player_controller->action = 0x30E;
-    g_player_controller->stream = field_80291C10 + ((u32 *)field_80291C10)[43];
+    g_player_controller->stream = player_package + ((u32 *)player_package)[43];
     g_player_controller->animation_period = 2;
     g_player_controller->timer = 1;
     player_set_horizontal_velocity((byte *)player_actor, 0x90000);
     self = g_current_controller;
-    field_80111E0C = 0x40;
+    trigger_window_fade_step = 0x40;
     __asm__ __volatile__("" ::: "memory");
     if (self->arg0)
         do {
@@ -67,7 +67,7 @@ void prison_stage_capture(void)
     sfx_play_random_kind_sound(6, 2, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->kind);
     child = controller_clone_alloc(0x15, hit_blood_start);
     hero = player_actor;
-    base = field_80291C10;
+    base = player_package;
     TARGET_AT(Actor *, child, 0x6E0) = hero;
     index = ((u32 *)base)[30];
     g_player_controller->stream = base + index;
@@ -80,7 +80,7 @@ void prison_stage_capture(void)
     g_player_controller->animation_period = 1;
     g_player_controller->timer = 1;
     __asm__ __volatile__("" ::: "memory");
-    field_80111E0C = 0x40;
+    trigger_window_fade_step = 0x40;
     for (;;)
         controller_wait(2);
 }

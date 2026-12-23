@@ -4,9 +4,9 @@ extern void draw_ui_texture(byte *, int, int, int, int);
 extern byte field_800B2BD4[], field_800B29D0[];
 extern void frontend_show_first_logo(void), frontend_show_second_logo(void);
 #include "restart.h"
-extern short field_800A5FA4, field_800A5FA6, field_800BF2EE;
+extern short effects_volume, music_volume, player_buttons;
 extern signed char field_800A5FAF;
-extern int field_8009A9D0;
+extern int frame_loop_enabled;
 extern void reset_frontend_state(void), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char),
     wess_set_pan_mode(signed char);
 extern void frontend_show_no_controller(void), wess_stop_all(void), audio_load_all_events(void), note_manager_run(void),
@@ -23,11 +23,11 @@ void frontend_run_boot_screens(void)
 {
     int frame;
     reset_frontend_state();
-    wess_queue_music_level(field_800A5FA6 * 127 / 100);
+    wess_queue_music_level(music_volume * 127 / 100);
     frame = 0;
-    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
+    wess_queue_sfx_level(effects_volume * 127 / 100);
     wess_set_pan_mode(field_800A5FAF);
-    field_8009A9D0 = 1;
+    frame_loop_enabled = 1;
     frontend_show_no_controller();
     wess_stop_all();
     do {
@@ -49,11 +49,11 @@ void frontend_run_boot_screens(void)
     audio_load_all_events();
     /* Reproduce the address materialization on this load. This does not
      * establish volatility for other accesses to the same halfword. */
-    if (*(volatile u16 *)&field_800BF2EE & 0x800) note_manager_run();
+    if (*(volatile u16 *)&player_buttons & 0x800) note_manager_run();
     frontend_show_first_logo();
     frontend_show_second_logo();
     draw_set_brightness(128);
-    field_8009A9D0 = 1;
+    frame_loop_enabled = 1;
     RESUME_WITH_TARGET(title_menu_process);
 }
 

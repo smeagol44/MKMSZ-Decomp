@@ -3,12 +3,12 @@
 #include "actor_slots.h"
 
 extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
-extern int field_80111DB8, field_8011200C, field_802C0FA4, field_802E7E08;
-extern byte field_800A130C[], field_800A132A, *field_80291C10;
+extern int effect_spawn_x, player_experience, effect_spawn_z, effect_spawn_y;
+extern byte field_800A130C[], field_800A132A, *player_package;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void actor_shift_x_with_kind_11_wrap(void), actor_apply_normal_palette(void), reaction_push_corner_after_one_hit(void);
+extern void actor_shift_left_with_water_god_wrap(void), actor_apply_normal_palette(void), reaction_push_corner_after_one_hit(void);
 extern int controller_opponent_side(Controller *), evaluate_power_tier(int);
-extern void func_80053028(int, int, int, int), fighter_land_knockdown(void), camera_shake_one_tick(void);
+extern void reaction_preamble(int, int, int, int), fighter_land_knockdown(void), camera_shake_one_tick(void);
 extern void monk_drop_weapon(Actor *), grunt_drop_weapon(Actor *);
 extern void effect_fall_mirrored_pair(void), effect_create_mirrored_pair(void), model_run_xy_quads(void);
 extern void blood_start_for_victim(void);
@@ -25,7 +25,7 @@ static inline void launch_effects(int uppercut)
 
     if (g_current_controller->action == 0x610 && !model_grid_gate &&
         g_current_controller != g_player_controller && field_800A130C[ACTOR->kind] == 1) {
-        if ((evaluate_power_tier(field_8011200C) >= 6 && g_current_controller->freeze_count > 0) ||
+        if ((evaluate_power_tier(player_experience) >= 6 && g_current_controller->freeze_count > 0) ||
             ACTOR->kind == 11) {
             /* The grid inherits this exact controller address. The
              * next request replaces only the parent's argument. */
@@ -35,11 +35,11 @@ static inline void launch_effects(int uppercut)
             stream = g_current_controller->stream;
             g_current_controller->stream = (byte *)0xF88;
             ARG(7) = 7;
-            ARG(6) = (u32)field_80291C10;
-            field_80111DB8 = ACTOR->x;
-            field_802E7E08 = ACTOR->y;
+            ARG(6) = (u32)player_package;
+            effect_spawn_x = ACTOR->x;
+            effect_spawn_y = ACTOR->y;
             if (uppercut)
-                field_802C0FA4 = ACTOR->z;
+                effect_spawn_z = ACTOR->z;
             controller_clone_alloc(0x15, effect_create_mirrored_pair);
             g_current_controller->stream = stream;
             controller_wait(1);
@@ -66,7 +66,7 @@ static inline void launch_effects(int uppercut)
                 ARG(4) = saved;
             if (ACTOR->kind == 11) {
                 actor_apply_normal_palette();
-                actor_shift_x_with_kind_11_wrap();
+                actor_shift_left_with_water_god_wrap();
                 /* A single 150-tick wait can expire before the grid's
                  * 60 separate two-tick waits. See omega13-model.md. */
                 controller_wait(150);
@@ -94,7 +94,7 @@ void reaction_grid_launch(void)
     ARG(7) = ACTOR->y;
     g_current_controller->arg0 = ACTOR->z;
     blood_start_for_victim();
-    func_80053028(0, 0, 2, (int)reaction_push_corner_after_one_hit);
+    reaction_preamble(0, 0, 2, (int)reaction_push_corner_after_one_hit);
     ARG(4) = 0;
     actor_run_airborne_motion(ACTOR, 0x56666, -0x875C2, 0x8EE1, 5, 30);
     fighter_land_knockdown();
@@ -121,9 +121,9 @@ void reaction_uppercut_launch(void)
     camera_shake_one_tick();
     launch_effects(1);
     if (ARG(6) == 0xEDB00)
-        func_80053028(0, 0, 2, 0);
+        reaction_preamble(0, 0, 2, 0);
     else
-        func_80053028(0, 0, 2, (int)reaction_push_corner_after_one_hit);
+        reaction_preamble(0, 0, 2, (int)reaction_push_corner_after_one_hit);
     g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
     ARG(6) = ACTOR->x;
     ARG(7) = ACTOR->y;

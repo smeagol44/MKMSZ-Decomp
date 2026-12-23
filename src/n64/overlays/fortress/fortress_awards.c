@@ -1,11 +1,11 @@
 #include "action_calls.h"
 
-extern short field_800C11F8, field_801AE45C, field_801AE4C0, g_stage_selector;
-extern int field_8011200C, field_802E72C8;
+extern short stage_reload_pending, continues_left, saved_player_health, g_stage_selector;
+extern int player_experience, stage_setup_count;
 extern u32 lives, stage_awards;
 extern byte field_800B1BD0[];
 extern void continue_panel_run(void), stage_reload_with_fade(void);
-extern void func_8005EF5C(int, byte *, int, int, int, int);
+extern void effect_create_actor(int, byte *, int, int, int, int);
 extern void pickup_presentation_spawn(void);
 
 /* At the loop head state is always the masked 0..7 word. Stock compares
@@ -63,12 +63,12 @@ void fortress_process_award_changes(void)
                  * On the first pass these may be the incoming saved words. */
                 __asm__("" : "=r"(x), "=r"(y));
                 g_current_controller->arg0 = 0;
-                field_802E72C8 = 0;
-                field_800C11F8 = 1;
+                stage_setup_count = 0;
+                stage_reload_pending = 1;
                 g_stage_selector = 8;
-                field_801AE4C0 = g_player_controller->health;
-                if (field_8011200C < 0x13EC) {
-                    field_801AE45C = 0;
+                saved_player_health = g_player_controller->health;
+                if (player_experience < 0x13EC) {
+                    continues_left = 0;
                     lives = 0;
                     continue_panel_run();
                 } else {
@@ -80,7 +80,7 @@ void fortress_process_award_changes(void)
             }
             if (state != -1) {
                 g_current_controller->actor = 0;
-                func_8005EF5C(state, field_800B1BD0, x, y, 0, 0);
+                effect_create_actor(state, field_800B1BD0, x, y, 0, 0);
             }
             state = ((int)stage_awards >> 3) & 7;
         }

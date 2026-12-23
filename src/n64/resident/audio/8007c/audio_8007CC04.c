@@ -9,7 +9,7 @@ unsigned audio_read_rom_blocking(unsigned address, void *dest, unsigned size)
     if (!field_800A7F74) return 0;
     if (!size) return 0;
     osInvalDCache(dest, size);
-    func_8008E0E0(&request, 1, 0, address, dest, size, &field_800BA488);
+    osPiStartDma(&request, 1, 0, address, dest, size, &field_800BA488);
     osRecvMesg(&field_800BA488, &message, 1);
     return size;
 }
