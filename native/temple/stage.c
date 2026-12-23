@@ -1,5 +1,5 @@
-/* Temple from the stage loader to the Wind transition. See Sigma V's
- * temple_lab.py for the service boundary and the attribution of addresses. */
+/* Campaign from the stock stage loader. See Sigma VI's
+ * stage_lab.py for the service boundary and the attribution of addresses. */
 #include "machine.h"
 #include "temple.h"
 #include <stdlib.h>
@@ -25,7 +25,7 @@ static Word transfer(Stage *s, Word id, Word destination)
             uint8_t *target = span(s, destination, bytes);
             if (s->lift.journal_on) lift_journal(s, destination, bytes);
             s->file_address[id] = destination;
-            if (destination == 0x802ece30u) s->temple_loaded = id == 0xa0;
+            if (destination == 0x802ece30u) s->overlay = id;
             if (f->packed)
                 temple_unpack(s->rom, f->start, length, target);
             else
@@ -51,7 +51,16 @@ static void install(Stage *s)
                           0x615d8, 0x1f0c,  0x3c5cc, 0x728b0};
     for (unsigned i = 0; i < COUNT(hooks); ++i)
         s->hooks[hooks[i] / 4] = 1;
-    memset(s->hooks + 0x649f8 / 4, 1, (0x65388 - 0x649f8) / 4);
+    if (s->mode != TEMPLE_REGRESSION) {
+        /* Texture groups also launch floor and gate processes. The panel's
+         * cursor quads only append display commands. */
+        s->hooks[0x2da8 / 4] = 0;
+        s->hooks[0x743a8 / 4] = 1;
+        s->hooks[0x74520 / 4] = 1;
+        s->hooks[0x74698 / 4] = 1;
+    }
+    if (s->mode != CAMPAIGN_LIVE)
+        memset(s->hooks + 0x649f8 / 4, 1, (0x65388 - 0x649f8) / 4);
     memset(s->hooks + 0x7dce0 / 4, 1, (0x88cb8 - 0x7dce0) / 4);
 }
 
@@ -173,9 +182,12 @@ static void sample(Stage *s)
     if (c && a) snp->player = fighter(s, c, a);
     snp->mana = c ? (int)half_at(s, c + 0x656) : 0;
     if (snp->inventory) inventory(s, snp);
+    snp->overlay = s->overlay;
+    snp->awards = word_at(s, 0x802c0d54);
+    for (unsigned i = 0; i < 10; ++i) snp->slots[i] = (Signed)word_at(s, 0x800a600c + i * 4);
     Word objects = word_at(s, 0x80111ff8);
     for (int i = 0; i < 4; i++)
-        snp->columns[i] = c && a ? (Signed)word_at(s, objects + (0x137 + i) * 0x48 + 0x30) : 0;
+        snp->columns[i] = !snp->stage && c && a ? (Signed)word_at(s, objects + (0x137 + i) * 0x48 + 0x30) : 0;
     snp->enemy_count = 0;
     unsigned seen = 0;
     for (Word node = word_at(s, 0x80111eac); node; node = word_at(s, node)) {
@@ -187,12 +199,12 @@ static void sample(Stage *s)
     }
 }
 
-static void start(Stage *s, unsigned retry, unsigned difficulty)
+static void start(Stage *s, unsigned number, unsigned retry, unsigned difficulty)
 {
     if (setjmp(s->trap)) return;
     s->budget = 60000000;
     memcpy(s->ram + 0x400, s->rom + 0x1000, 0xb4fc0 - 0x1000);
-    transfer(s, 0xa0, 0x802ece30);
+    if (!number) transfer(s, 0xa0, 0x802ece30);
     install(s);
     bind_projections(s);
     s->armed = true;
@@ -212,9 +224,10 @@ static void start(Stage *s, unsigned retry, unsigned difficulty)
     put16(s, 0x800a5fa8, difficulty);
     put16(s, 0x802e7dc8, difficulty);
     put32(s, 0x802e72c8, 0);
-    put32(s, 0x8009a910, 0);
+    put32(s, 0x8009a910, number);
+    if (number) put8(s, 0x80291c0c, 1);
     put32(s, 0x8010bcfc, 2);
-    call(s, 0x8002830c, true, 0x15, 0x8000e0e0);
+    call(s, 0x8002830c, true, 0x15, number ? 0x80016080 : 0x8000e0e0);
     sample(s);
 }
 
@@ -225,7 +238,15 @@ Stage *stage_open(const uint8_t *rom, size_t size, unsigned retry)
 
 Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned difficulty)
 {
-    if (retry > 5 || difficulty > 4 || !media_authentic(rom, size)) return NULL;
+    return campaign_start(rom, size, 0, retry, difficulty, TEMPLE_REGRESSION);
+}
+
+Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned retry,
+                      unsigned difficulty, StageMode mode)
+{
+    static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9};
+    if (number >= COUNT(limits) || !limits[number] || retry > limits[number] ||
+        difficulty > 4 || !media_authentic(rom, size)) return NULL;
     Stage *s = calloc(1, sizeof(*s));
     if (!s) return NULL;
     s->rom = rom;
@@ -234,7 +255,8 @@ Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned dif
         free(s);
         return NULL;
     }
-    start(s, retry, difficulty);
+    s->mode = mode;
+    start(s, number, retry, difficulty);
     return s;
 }
 
@@ -257,9 +279,18 @@ const char *stage_error(const Stage *s)
 
 uint16_t stage_pad(unsigned step)
 {
-    for (unsigned i = 0; i < COUNT(tape); ++i)
-        if (step < tape[i].end) return tape[i].pad;
-    return 0;
+    return step < TAPE_LENGTH ? campaign_pad(step) : 0;
+}
+
+uint16_t campaign_pad(unsigned step)
+{
+    unsigned lo = 0, hi = COUNT(tape);
+    while (lo < hi) {
+        unsigned mid = lo + (hi - lo) / 2;
+        if (step < tape[mid].end) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo < COUNT(tape) ? tape[lo].pad : 0;
 }
 
 bool stage_step(Stage *s, uint16_t p)

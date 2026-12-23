@@ -1121,12 +1121,18 @@ class Lowerer:
 
 # ---------------------------------------------------------------- program
 
+# One immutable dispatch table. The owner of an overlay PC is the last
+# executable file loaded at 802ECE30, even during a negative stage ID.
+BANK = {"global": 0, **{f"overlay_{name}": 0x9B + i for i, name in enumerate(
+    ("bridge", "earth", "fire", "fortress", "prison", "temple", "water", "wind"))}}
+
+
 class Program:
     def __init__(self, root, cpp=("gcc",)):
         self.root, self.cpp = root, list(cpp)
         self.rows = list(csv.DictReader((root / "config/functions.tsv").open(encoding="utf-8"), delimiter="\t"))
         self.symbols = {}
-        for ld in [root / "config/symbols.ld", root / "config/overlay_temple.ld"]:
+        for ld in [root / "config/symbols.ld", *sorted((root / "config").glob("overlay_*.ld"))]:
             for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
                 self.symbols.setdefault((ld.stem, name), int(value, 16))
         self.units = {p.stem: p for p in (root / "src").rglob("*.c")}
@@ -1167,8 +1173,8 @@ class Program:
         r = self.function_row(name, scope)
         if r:
             return int(r["start"], 16)
-        if scope == "overlay_temple" and ("overlay_temple", name) in self.symbols:
-            return self.symbols[("overlay_temple", name)]
+        if scope != "global" and (scope, name) in self.symbols:
+            return self.symbols[(scope, name)]
         if ("symbols", name) in self.symbols:
             return self.symbols[("symbols", name)]
         m = re.search(r"_([0-9A-Fa-f]{8})$", name)
@@ -1259,7 +1265,7 @@ class Program:
         return f"({ctype(ret)}){call}.v0"
 
     def lift_all(self):
-        candidates = [r for r in self.rows if r["scope"] in ("global", "overlay_temple") and r["status"] == "match"]
+        candidates = [r for r in self.rows if r["scope"] in BANK and r["status"] == "match"]
         for r in candidates:
             name, scope, unit = r["name"], r["scope"], r["unit"]
             ident = (scope, name)
@@ -1289,7 +1295,7 @@ class Program:
         need(len(seeds) == 4, "review the context-switch assembly")
         graph, tainted = {}, {}
         for r in self.rows:
-            if r["scope"] not in ("global", "overlay_temple") or r["unit"] not in self.envs:
+            if r["scope"] not in BANK or r["unit"] not in self.envs:
                 continue
             env = self.envs[r["unit"]]
             defs = env.defs.get(r["name"], [])
@@ -1420,7 +1426,7 @@ class Program:
             ret = self.lifted[ident]["low"].ft.ret
             kind = 0 if isinstance(ret, Void) else 3 if isinstance(ret, Flt) and ret.size == 4 \
                 else 4 if isinstance(ret, Flt) else 2 if size(ret) == 8 else 1
-            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {int(ident[0] == 'overlay_temple')}, {kind}, "
+            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {BANK[ident[0]]}, {kind}, "
                          f"e_{ident[0]}_{ident[1]}, \"{ident[1]}\"}},")
         if not idents:
             lines.append("    {0, 0, 0, 0, 0, \"\"},")

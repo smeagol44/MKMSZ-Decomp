@@ -38,12 +38,13 @@ endif()
 
 if(lift_enabled)
   file(GLOB_RECURSE lift_inputs CONFIGURE_DEPENDS "${root}/src/n64/*.c" "${root}/src/n64/*.h")
+  file(GLOB overlay_symbols CONFIGURE_DEPENDS "${root}/config/overlay_*.ld")
   add_custom_command(OUTPUT "${lifted}" lift-report.tsv
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/lift.py" "${root}"
             "${CMAKE_CURRENT_BINARY_DIR}" --report "${CMAKE_CURRENT_BINARY_DIR}/lift-report.tsv"
             --cpp "${lift_cpp}"
     DEPENDS lift.py ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
-            "${root}/config/overlay_temple.ld"
+            ${overlay_symbols}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
   # A custom command drives only targets in its own directory.
   add_custom_target(lift_source DEPENDS "${lifted}")
@@ -77,7 +78,8 @@ if(BUILD_TESTING)
               "${CMAKE_CURRENT_BINARY_DIR}/fixture" --cpp "${lift_cpp}"
       DEPENDS lift.py "${fixture}/config/functions.tsv" "${fixture}/config/symbols.ld"
               "${fixture}/src/n64/include/fixture.h" "${fixture}/src/n64/resident/fixture.c"
-              "${fixture}/src/n64/overlays/temple/fixture_temple.c" VERBATIM)
+              "${fixture}/src/n64/overlays/temple/fixture_temple.c"
+              "${fixture}/src/n64/overlays/wind/fixture_wind.c" VERBATIM)
     add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c" fixture/lifted.c)
     set_source_files_properties(fixture/lifted.c PROPERTIES HEADER_FILE_ONLY ON)
     target_include_directories(lift_fixture PRIVATE "${temple}" ../player ../audio "${CMAKE_CURRENT_BINARY_DIR}/fixture")

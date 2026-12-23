@@ -42,7 +42,9 @@ struct Stage {
     void *context;
     bool in_sound;
     Word pad, budget, pc;
-    bool live, armed, temple_loaded;
+    bool live, armed;
+    StageMode mode;
+    Word overlay;
     jmp_buf trap;
     char error[144];
     LiftState lift;

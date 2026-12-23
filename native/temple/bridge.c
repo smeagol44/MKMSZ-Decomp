@@ -91,7 +91,7 @@ bool project_call(Stage *s, unsigned id)
     Actor actor = {0};
     Bounds bounds;
     Controller controller = {0};
-    if (id >= id_temple_player_overlaps_trigger && (!s->temple_loaded || word_at(s, 0x8009a910)))
+    if (id >= id_temple_player_overlaps_trigger && (s->overlay != 0xa0 || word_at(s, 0x8009a910)))
         return false;
     if (id <= id_random_spread) {
         field_802E823A = (short)half_at(s, 0x802e823a);

@@ -81,14 +81,14 @@ int main(void)
     Stage *s = calloc(1, sizeof(*s));
     CHECK(s && (s->ram = calloc(1, RAM_SIZE)) != NULL);
     for (unsigned k = 1; k < lift_count_total; k++)
-        CHECK(lift_table[k - 1].end <= lift_table[k].start);
-    CHECK(lift_count_total == 35); /* opaque reads a register: interpreted */
+        CHECK(lift_table[k - 1].start <= lift_table[k].start);
+    CHECK(lift_count_total == 36); /* opaque reads a register: interpreted */
     s->hooks[(PLAY - 0x80000000u) / 4] = 1;
     s->budget = 1000000;
     s->sink = listen;
     lift_bind(s);
     StageLift summary = stage_lift(s);
-    CHECK(summary.live == 35 && s->hooks[0x300 / 4] == 0 && s->hooks[0x100 / 4] == LIFT_HOOK);
+    CHECK(summary.live == 36 && s->hooks[0x300 / 4] == 0 && s->hooks[0x100 / 4] == LIFT_HOOK);
     s->cpu.r[29] = 0x80100000u;
 
     /* Bit fields and a signed char in a big-endian record at 80003000. */
@@ -154,10 +154,17 @@ int main(void)
     CHECK(stage_lift_function(s, 33, &fn) && fn.live && fn.start == 0x80000670u);
     CHECK(call(s, 0x80000670u) == 23);
     CHECK(stage_lift_function(s, 34, &fn) && fn.live && fn.start == 0x802f0000u);
-    s->temple_loaded = false;
+    s->overlay = 0;
     CHECK(!lift_live(s, 34) && call(s, 0x802f0000u) == 0xbadu);
-    s->temple_loaded = true;
+    s->overlay = 0xa0;
     CHECK(lift_live(s, 34) && call(s, 0x802f0000u) == 77);
+
+    s->overlay = 0xa2;
+    CHECK(!lift_live(s, 34) && lift_live(s, 35) && call(s, 0x802f0000u) == 88);
+    s->overlay = 0x9c;
+    CHECK(call(s, 0x802f0000u) == 0xbadu);
+    s->overlay = 0xa0;
+    CHECK(call(s, 0x802f0000u) == 77);
 
     /* A native call into the interpreter: cue calls the sound service. */
     events = 0;

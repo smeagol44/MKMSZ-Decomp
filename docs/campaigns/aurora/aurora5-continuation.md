@@ -7,8 +7,13 @@ traces, extracted art, audio and builds outside Git.
 
 - Intake complete. Keep Aurora IV's Temple regression and 30 Hz clock.
   Stock target remains at 2,277 exact C definitions. No stock edits planned.
-- Next, enforce Linux audio backend checks, then compare continuous execution
-  against Sigma VI, including overlay turnover and shared randomness.
+- Packaged Linux and Steam audio checks in place. The new campaign_trace
+  driver reaches Prison on one machine. Lifts and fallback agree over
+  37,376 steps. Shared sound RNG prefix agrees with the lab through 1,300.
+  Finish the independent oracle and strict comparisons. Wind step 5,046
+  needs the rope index in s0 (see lift_call). All banks dispatch by file.
+- Next, finish the stock draw queue experiment, verify the state stream
+  again, wire the presenter and expose live campaign play in the application.
 - Track visual, sound and input results separately from simulation. Exercise
   the packaged binaries and record outstanding hardware checks before review.
 - Reference points are Sigma VI's campaign tables, Delta XIV's depth tests
