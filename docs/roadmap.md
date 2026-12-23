@@ -70,7 +70,7 @@ the 18 (3,228 B) and is matching C since [Sigma IV](campaigns/sigma/sigma4.md). 
 1. Build the platform layer by service; it alone adds 486 functions.
 2. Done in [Omega XV](campaigns/omega/15/omega15.md): `animation_advance`
    (800304C0) and the other six core functions are matching C.
-3. Add the 12 identified platform routines to the SDK manifests in a reviewed change.
+3. Done in [Omega XVIII](campaigns/omega/18/omega18.md): every library routine has an SDK identity in the manifests.
 4. Fix the 76 declaration hazards at -m64 with one canonical declaration per
    symbol, the five narrow returns first.
 5. Keep -m32 as the layout oracle: 866 units read a member that moves at -m64.
@@ -233,7 +233,7 @@ Read [Task 7](campaigns/tasks/task7.md) and keep all 887 digests. Next steps:
 * Confirm boundaries for the 86 weak or open-review rewrites.
 * Fix the last scheduling slot in 8007C620 and 8006A594.
 * Group the segment_* units into subsystems.
-* Extend SDK and ownership coverage.
+* SDK coverage is complete since [Omega XVIII](campaigns/omega/18/omega18.md). Extend ownership coverage.
 
 ## Proposed Task 8B follow-up
 

@@ -9,6 +9,8 @@ directory contains shared scratch files and `make clean` removes it.
 |---|---|
 | `make` or `make n64` | [N64 setup](../README.md#build) and `ROM`. Builds and compares assembly and mixed ROMs. |
 | `make n64-check` | Also supply `ULTRA` for the external SDK. Checks census, dashboard, all three images, identical mixed/external reports and matching digests. |
+| `make sdk-source` | Clones the pinned [external SDK sources](campaigns/omega/18/omega18.md#reproduce) to `ULTRA`. Needs network access and an unused path. |
+| `make sdk-library` | `ROM` and `ULTRA`. Links the Nintendo library alone, compares every byte and shows that each revision edit is needed. |
 | `make ps1` | [PS1 setup](../ps1/README.md). Set `PS1` to the unpacked-files ZIP. Reassembles and checks the boot EXE. No N64 files needed. |
 | `make ps1-track` | Also set `BIN`, `CUE` and `MYTH`. Re-encodes the supplied sectors with the rebuilt EXE. Preserves the original filesystem. |
 | `make ps1-test` | Synthetic analysis and correspondence tests. No media required. |

@@ -63,12 +63,28 @@ still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
 The D3D12 failure remains open.
 
+### Omega XVIII · the library is settled
+
+[Omega XVIII](campaigns/omega/18/omega18.md) links the whole Nintendo library from
+external sources: 61,856 bytes of code and 6,416 of data, all equal. The 24,272
+SDK bytes outside our C are complete. It is a GCC build slightly older than 2.0I.
+Matching coverage is unchanged, and the two figures stay separate.
+
+**First check.** Run `make sdk-library ROM="$ROM" ULTRA=../ultralib`. It needs
+the pinned commit (`make sdk-source`). After promoting or resizing library C,
+refresh the tables with `tools/sdk_library.py --record`, or the external build stops.
+
+**Two leads from it.** [The SDK names](../config/sdk_overlap.tsv) of 132 routines
+we hold as C are known. Renaming them belongs to a semantic campaign. A guessed original name for an
+uninitialized global can be [tested against the linker's order](../tools/sdk_library.py)
+(`bucket`). Only a misfit is conclusive. Open are the exact revision and 12 zero bytes in game code.
+
 ### Omega XVII · zero candidates in the mapped-byte audit
 
 [Omega XVII](campaigns/omega/17/omega17.md) matched the last game and audio
 functions and settled the library area. Exact C is 2,374 functions and 784,972
 of 811,908 bytes (96.68%). The rest is not waiting for C: 24,272 bytes of
-identified SDK code, 1,448 of maintained assembly and 1,216 of zeros, 112 of them unexplained.
+SDK code, 1,448 of maintained assembly and 1,216 of zeros.
 Use and reachability are separate questions, and 317 reviews are partial.
 [Omega XVI](campaigns/omega/16/omega16.md) had finished the overlays.
 
@@ -84,10 +100,7 @@ question, add it to [lift_holds.tsv](../config/lift_holds.tsv). The native build
 then keeps the original instructions. 80083694 and 80084C44 are held there by the
 owner's decision, which accepts them for matching C only.
 
-**Library units** need the swap profile, one function per unit
-(`config/gcc_swap_units.tsv`). An address loaded again before each call in a
-setup path points to an inline helper, not to a register binding. A variable
-shift whose count has no proven bound is written with
+**A variable shift** whose count has no proven bound is written with
 [TARGET_SHIFT_COUNT](campaigns/omega/17/omega17-audio.md#the-shift-count). The
 owner accepted four sites. A new one needs its own review.
 

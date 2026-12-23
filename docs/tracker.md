@@ -13,7 +13,7 @@ This must be a small part of normal PR workflow, not a separate assignment or pe
 ## 2. Sources of truth
 
 - Matching: config/functions.tsv and reviewed mapped layout (config/layout.tsv, config/files.tsv, config/overlays.tsv; tools/layout.py).
-- Known SDK/context: config/sdk.tsv, config/sdk_external.tsv, config/context.tsv; deduplicate aliases and never double-credit the local matched SDK queue.
+- Known SDK/context: config/sdk.tsv, config/sdk_external.tsv, config/context.tsv, and config/sdk_overlap.tsv for routines that are also local C; deduplicate aliases and never double-credit the local matched SDK queue.
 - Milestones: docs/progress-history.tsv and tools/progress_dashboard.py. Keep historical rows, actual PR numbers and denominator semantics. Do not create a parallel history ledger.
 - [Semantic reviews](semantics.md) use config/semantics, config/contracts and config/semantic-renames.tsv. Naming is independent of classification. Semantic checkpoints have no matching credit.
 - Census: config/census.json and existing census generation; distinct candidate roots, reviewed extents, evidence categories and remaining gaps.
@@ -27,7 +27,7 @@ This must be a small part of normal PR workflow, not a separate assignment or pe
 | Matching manifest, semantic review, scoped rename or shared contract | Follow [the review standard](semantics.md). After manifest, classification or migration changes run `python3 tools/semantics.py --record "LABEL"` once per checkpoint and verify the tracker. Regenerate README tooltips after renames. |
 | Exact C promoted, removed, extent changed or status changed | Update verified manifest under project rules, reconcile census and prior digests; run normal build checks; update verified milestone according to existing process; regenerate dashboard/treemap and validate tracker. Report net function/byte change. |
 | Layout, overlay or denominator | Require evidence, validate partition, document denominator/ownership change and historical comparability. Preserve scoped identities. |
-| SDK/context catalogue or alias | Update actual catalogue/evidence and composition; no external SDK matching credit. |
+| SDK/context catalogue or alias | Update actual catalogue/evidence and composition; no external SDK matching credit. After promoting library C, refresh both SDK tables with `python3 tools/sdk_library.py ROM --ultra PATH --record`. |
 | New PS1/Midway correspondence, behavioral evidence or engine contract | Update appropriate evidence report/ledger; include confidence and scoped identity; adjust opportunity backlog to exclude already promoted functions. No matching gain for research alone. |
 | Semantic hold created/cleared or retested | Update reason, disposition, scoped function, evidence and impact bytes if known. Honor existing holds until independent evidence resolves them. |
 | Compiler constraints, quality, ABI or portability | Update relevant audit receipt when actually measured; note tool/compiler/flags, SHA and limits. Compare only like methodology. |

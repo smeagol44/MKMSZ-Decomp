@@ -22,7 +22,7 @@ LONE_ZEROS = {
     ("global", "80026CF8"): 4,      # after a finished return, before a function
     ("global", "80031204"): 4,      # the same
     ("global", "8007CA60"): 4,      # the same, before the context switch assembly
-    ("global", "8008EAEC"): 100,    # between two of the library's interrupt routines
+    ("global", "8008EAEC"): 100,    # 4 of alignment, then 96 that the SDK's os/parameters object holds
 }
 CONTRACTS = {"8002830C": "clone", "800245A4": "actor", "800281A0": "selector",
              "80080D40": "sound"}
