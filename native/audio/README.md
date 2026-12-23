@@ -71,9 +71,8 @@ python3 tools/native_audio_reuse.py
 
 * `wess_synth_apply` decodes a waveform the first time it starts, which
   allocates. Call `wess_synth_prepare` before any real-time use.
-* Pause, resume, tag updates, master level messages and the other queued
-  game messages are not implemented yet. Plain plays and gameplay sound
-  descriptors are.
+* Temple now handles plays, tag updates, stops and master levels.
+  Pause, resume and the full console queue remain open.
 * The renderer reproduces the stock parameter handling but not the RSP's
   four-tap resampling filter or its envelope rounding. Its gain has not been
   compared with an emulator capture.

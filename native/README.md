@@ -90,14 +90,19 @@ Leave Proton disabled for this test.
 
 From the repository root with the Linux build above and the local ROM.
 The independent trace comparison uses the Sigma V lab's Python dependencies.
-The other three commands need no Python at run time.
+The other four commands need no Python at run time.
 
 ```sh
 build/aurora-installed/aurora --temple --rom "$ROM" --verify
 build/aurora-installed/aurora --temple --rom "$ROM" --replay --fps 144
 build/aurora-linux-gcc/temple/stage_paths "$ROM"
+build/aurora-linux-gcc/temple_live "$ROM"
 python3 native/tests/temple_run.py build/aurora-linux-gcc/temple/stage_trace "$ROM" --retries
 ```
+
+The live driver sends virtual keyboard and gamepad transitions at four
+synthetic presentation rates. It expects `2c02fb00` at step 4,381 and
+tests restart. Replay continues to step 4,461 and reports `b1087c80`.
 
 ### Practice regression
 
@@ -147,7 +152,8 @@ The contact comparison pipes numeric preconditions to stock 8002BADC
 for 8,214 independent trials, including a separate duel and solo-input
 tape. It checks the return, target health and reaction installation. The
 guest receives native transforms and button state. This is a component
-comparison. There is no emulator in the installed application.
+comparison. Unicorn is a test dependency only. The separate full-stage
+runtime includes its own bounded instruction interpreter.
 
 ## Ownership
 
