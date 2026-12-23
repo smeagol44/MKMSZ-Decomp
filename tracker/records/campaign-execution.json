@@ -1,0 +1,51 @@
+{
+  "revision": "83501a179bb7590aa871c7e62e75042d024ed127",
+  "steps": 37376,
+  "bridge_calls": 5677099,
+  "bridge_functions": 22,
+  "interpreted_entries": 1597682,
+  "interpreted_functions": 519,
+  "mixed_functions": 1,
+  "method": "campaign-v1",
+  "top": [
+    {
+      "scope": "global",
+      "start": "80019C24",
+      "name": "scene_draw_camera_leaf",
+      "fetches": 298196019
+    },
+    {
+      "scope": "global",
+      "start": "80017F80",
+      "name": "actor_update_and_draw_list",
+      "fetches": 232564843
+    },
+    {
+      "scope": "global",
+      "start": "80028610",
+      "name": "controller_dispatch",
+      "fetches": 210003861
+    },
+    {
+      "scope": "global",
+      "start": "80039564",
+      "name": "run_particle_emitter",
+      "fetches": 71950976
+    },
+    {
+      "scope": "global",
+      "start": "8005BFB0",
+      "name": "gameplay_hud",
+      "fetches": 54004581
+    }
+  ],
+  "lifted_available": 971,
+  "lifted_live": 731,
+  "lifted_functions": 374,
+  "lifted_calls": 86024679,
+  "lifted_compared": 24119628,
+  "lifted_mismatches": 0,
+  "matched_fetches": 1194185554,
+  "interpreted": 1352392405,
+  "baseline": 19315551878
+}

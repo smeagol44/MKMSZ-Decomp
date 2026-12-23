@@ -72,6 +72,23 @@ In **Settings → Pages → Build and deployment**, select **GitHub Actions** as
 
 ## Temple execution
 
+The separate campaign panel uses `campaign-v1`. From a clean, committed
+tree with the local image and lift dependencies, run
+
+```sh
+python3 tools/temple_execution.py "$ROM" --campaign > build-campaign.json &&
+mv build-campaign.json tracker/records/campaign-execution.json
+```
+
+It applies the three-run method below to the continuous 37,376-step
+reference route with isolated sound randomness. All three traces must
+also match the independent Sigma VI digest through Prison entry.
+Overlay instruction and call counts use both the loaded bank and PC,
+including for overlapping addresses. Bound functions are eligible across
+all banks, including unvisited ones. The stage builds its original draw
+queues. Host GPU work, PCM output, real device timing and live progression
+are separate checks. Keep the shorter historical Temple receipt.
+
 Generator 1.6 adds the optional `temple_execution` snapshot. The receipt in
 `tracker/records/temple-execution.json` describes one measured revision.
 For a repeat, run the following from a clean checkout of the target revision
