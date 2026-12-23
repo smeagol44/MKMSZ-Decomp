@@ -5,7 +5,7 @@
 extern byte field_800B12A0[];
 extern Trigger *scene_trigger;
 extern int random_uniform(unsigned int);
-extern void func_8005EF5C(int, byte *, int, int, int, int);
+extern void effect_create_actor(int, byte *, int, int, int, int);
 extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
 extern signed char sfx_pan_at_world_x(int);
 
@@ -22,7 +22,7 @@ extern signed char sfx_pan_at_world_x(int);
     (p).lifetime = 8
 #define EFFECT(p) \
     g_current_controller->actor = 0; \
-    func_8005EF5C(3, field_800B12A0, (p).x * 256, (p).y * 256, 15, 0)
+    effect_create_actor(3, field_800B12A0, (p).x * 256, (p).y * 256, 15, 0)
 #define MOVE(p, i) \
     (p).x = TRIGGER(i).x; \
     (p).y = TRIGGER(i).y

@@ -18,9 +18,9 @@ field	DrawNode.texture	src/n64/include/draw_queue.h	tools/traces/platform/trace_
 field	DrawNode.palette	src/n64/include/draw_queue.h	docs/campaigns/omega/02/omega2-resident.md	Halfword +0x4C selects an eight-byte palette handle on the textured paths.
 type	Glyph	src/n64/include/glyph_text.h	docs/campaigns/omega/07/omega7-glyph.md	The glyph dimension lookup uses 16-byte records shared by text measurement and rectangle generation.
 field	Glyph.packed_width	src/n64/include/glyph_text.h	src/n64/resident/render/glyph_text.c	The high byte of the first halfword supplies glyph width. Text measurement has separate sign rules.
-field	Glyph.height	src/n64/include/glyph_text.h	src/n64/resident/render/segment_wp_8001d520.c	The signed halfword at +6 determines the second rectangle corner and vertical texture extent.
-type	RawFace	src/n64/include/scene_geometry.h	src/n64/resident/render/segment_wp_8000353c.c	A 36-byte quad carries four eight-byte raw corners and two final packed texture coordinates.
-field	RawFace.corners	src/n64/include/scene_geometry.h	src/n64/resident/render/segment_wp_8000353c.c	Four consecutive records are rewritten in place from signed XYZ to index and scaled ST.
+field	Glyph.height	src/n64/include/glyph_text.h	src/n64/resident/render/glyph_cursor.c	The signed halfword at +6 determines the second rectangle corner and vertical texture extent.
+type	RawFace	src/n64/include/scene_geometry.h	src/n64/resident/render/scene_layer_updates.c	A 36-byte quad carries four eight-byte raw corners and two final packed texture coordinates.
+field	RawFace.corners	src/n64/include/scene_geometry.h	src/n64/resident/render/scene_layer_updates.c	Four consecutive records are rewritten in place from signed XYZ to index and scaled ST.
 type	SceneVertex	src/n64/include/scene_geometry.h	docs/campaigns/omega/08/omega8-scene.md	Three signed halfwords form the six-byte deduplicated vertex consumed by the projector.
 type	Projected	src/n64/include/scene_geometry.h	tools/traces/render/trace_scene_draw.py	Each projected vertex holds three view and two screen halfwords at a ten-byte stride.
 type	ScenePlayback	src/n64/include/scene_playback.h	tools/traces/platform/trace_display_contracts.py	Shared 0x48-byte object view for the 32-byte frame playback paths.
@@ -33,12 +33,12 @@ field	ScenePlayback.frames	src/n64/include/scene_playback.h	src/n64/resident/ren
 field	ScenePlayback.frame_index	src/n64/include/scene_playback.h	tools/traces/platform/trace_display_contracts.py	Word +0x44 on the target stores the returned frame index. Cyclic stepping skips frame zero.
 type	Transform	src/n64/include/transform.h	docs/campaigns/omega/01/omega-matrix.md	32-byte signed Q12 rotation and word translation view with two bytes of padding before translation.
 field	Transform.m	src/n64/include/transform.h	docs/campaigns/omega/01/omega-matrix.md	Nine signed halfwords form three rows. The multiplication routine updates only these coefficients.
-signature	display_event_thread	src/n64/resident/render/segment_wp_80000a70.c	docs/campaigns/omega/07/omega7-early.md	Thread 4 callback receives the unused pointer installed by the thread creator and loops on its message queue.
-signature	display_timer_thread	src/n64/resident/render/segment_wp_80000b20.c	docs/campaigns/omega/07/omega7-early.md	Thread 8 callback receives the unused pointer installed by the thread creator and waits on the timer queue.
+signature	display_event_thread	src/n64/resident/render/display_event_thread.c	docs/campaigns/omega/07/omega7-early.md	Thread 4 callback receives the unused pointer installed by the thread creator and loops on its message queue.
+signature	display_timer_thread	src/n64/resident/render/display_events.c	docs/campaigns/omega/07/omega7-early.md	Thread 8 callback receives the unused pointer installed by the thread creator and waits on the timer queue.
 signature	display_acquire_list	src/n64/resident/render/display_lists.c	tools/traces/platform/trace_display_contracts.py	No input argument. Returns signed -1 for a busy pair and zero for selection or reuse.
-signature	display_patch_graphics_task	src/n64/resident/render/segment_wp_80001228.c	tools/traces/platform/trace_display_contracts.py	The scheduler supplies a list index in a0. The framebuffer index comes from separate state.
-signature	draw_scale_node_rgb	src/n64/resident/render/segment_wp_8001d754.c	src/n64/resident/render/draw_buckets.c	The brightness pass supplies a node pointer in a0. The routine edits four RGB triples in place.
-signature	scene_index_face_vertices	src/n64/resident/render/segment_wp_8000353c.c	src/n64/resident/render/scene_parser.c	The parser supplies the face pointer, count and count-output address, then stores the returned vertex pointer.
+signature	display_patch_graphics_task	src/n64/resident/render/display_events.c	tools/traces/platform/trace_display_contracts.py	The scheduler supplies a list index in a0. The framebuffer index comes from separate state.
+signature	draw_scale_node_rgb	src/n64/resident/render/draw_scale_node_rgb.c	src/n64/resident/render/draw_buckets.c	The brightness pass supplies a node pointer in a0. The routine edits four RGB triples in place.
+signature	scene_index_face_vertices	src/n64/resident/render/scene_layer_updates.c	src/n64/resident/render/scene_parser.c	The parser supplies the face pointer, count and count-output address, then stores the returned vertex pointer.
 signature	scene_project_vertices	src/n64/resident/render/scene_vertices.c	docs/campaigns/omega/07/omega7-scene-tree.md	Five direct sites pass a vertex address and signed count. The returned arena payload feeds both face consumers.
 signature	scene_emit_clipped_faces	src/n64/resident/render/scene_clipped.c	docs/campaigns/omega/08/omega8-scene.md	Four arguments carry object, shift count, tile table and projection payload. No result is consumed.
 signature	scene_emit_alpha_faces	src/n64/resident/render/scene_faces.c	docs/campaigns/omega/07/omega7-scene.md	The alternate emitter takes object, shift count, tile table and projection payload in a0 through a3.

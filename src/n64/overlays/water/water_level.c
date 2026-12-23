@@ -6,8 +6,8 @@
 #include "matrix_ops.h"
 
 extern void draw_prepend_node(int);
-extern short field_8009FBE8;
-extern int field_80111E1C, field_80111E20, field_80111E48;
+extern short view_limits_locked;
+extern int trigger_window_min_y, trigger_window_max_y, view_position_y;
 extern int field_802F2E88, water_max_heights[3];
 extern int point_outside_view(int, int, int);
 extern int water_distance_volume(Actor *, int *);
@@ -22,8 +22,8 @@ extern Transform view_matrix;
 enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
 
 #define FLOOR(i) scene_floors[i]
-#define FIRST scene_objects[water->field1C]
-#define SECOND scene_objects[water->field20]
+#define FIRST scene_objects[water->arg0]
+#define SECOND scene_objects[water->arg1]
 #define TOP (water->y - (u32)water->height)
 #define ON_FLOOR(row) ((player_actor->y >> 8) == (row).y && \
     (player_actor->x >> 8) >= (int)((row).x + (u32)(row).left) && \
@@ -40,8 +40,8 @@ enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
             player_actor->x += (u32)dx << 8; \
     } \
     if (ON_FLOOR(row)) { \
-        *(volatile int *)&field_80111E20 = ((u32)(row).y << 8) - 0x8000; \
-        field_80111E1C = ((u32)(row).y << 8) - 0x8000; \
+        *(volatile int *)&trigger_window_max_y = ((u32)(row).y << 8) - 0x8000; \
+        trigger_window_min_y = ((u32)(row).y << 8) - 0x8000; \
     } \
     surface = TOP; \
     (row).y = surface - 32; \
@@ -50,12 +50,12 @@ enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
         Controller *c = g_current_controller; \
         c->args[2] = 0x20; \
         c->arg0 = (u32)(row).x << 8; \
-        c->records = (struct Pickup *)(((u32)(row).y + 40) << 8); \
+        c->arg1 = (struct Pickup *)(((u32)(row).y + 40) << 8); \
         c->args[0] = 0; \
         c->args[1] = 9; \
         c->args[4] = 20; \
         c->arg0 = ((u32)(row).x + (spread)) << 8; \
-        c->records = (struct Pickup *)((u32)c->records - 0x1000); \
+        c->arg1 = (struct Pickup *)((u32)c->arg1 - 0x1000); \
         c->args[1] = 9; \
         c->args[4] = 20; \
         c->arg0 = ((u32)(row).x - (spread)) << 8; \
@@ -92,7 +92,7 @@ void water_update_level_and_platforms(void)
      * frame_gap reserves an unused spill slot without a load or store. */
     __asm__ __volatile__("" : "=g"(tick), "=m"(sound), "=g"(frame_gap) : "r"(owner));
     regions = scene_objects;
-    area = (u32)owner->records;
+    area = (u32)owner->arg1;
     flags = (int *)owner->args[1];
     index = owner->args[0];
     region = &regions[area];
@@ -210,12 +210,12 @@ void water_update_level_and_platforms(void)
         else
             region->y = TOP;
 
-        if (water->field1C) {
+        if (water->arg0) {
             if (state > 0) {
                 FIRST.x += (u32)dx;
                 /* The second platform stops beyond the left edge. Both
                  * reverse paths undo the overshoot and step inward. */
-                if (water->field38 == -2) {
+                if (water->arg7 == -2) {
                     if (FIRST.x < (int)(water->x - 400u))
                         dx = 0;
                     if (FIRST.x > (int)(water->x + 400u)) {
@@ -231,20 +231,20 @@ void water_update_level_and_platforms(void)
             }
             FIRST.y = TOP - 32;
         }
-        if (water->field20) {
+        if (water->arg1) {
             if (state > 0)
                 SECOND.x = FIRST.x;
             SECOND.y = TOP - 32;
         }
-        if (water->field38 == -1)
+        if (water->arg7 == -1)
             PLATFORM(FLOOR(35), scene_blocks[69], 96);
-        if (water->field38 == -2)
+        if (water->arg7 == -2)
             PLATFORM(FLOOR(36), scene_blocks[70], 108);
 
         if (*flags & LEVEL_DRAW) {
             int pos;
-            if (field_8009FBE8)
-                pos = field_80111E48;
+            if (view_limits_locked)
+                pos = view_position_y;
             else
                 pos = player_actor->y;
             distance = (pos >> 8) - (u32)water->y;
@@ -259,7 +259,7 @@ void water_update_level_and_platforms(void)
             view_project_packed_point(point, &screen.word, &unused, &clipped);
             if (!clipped) {
                 int w, h;
-                depth = field_800BF304;
+                depth = view_focal_length;
                 node = (DrawNode *)draw_peek_node();
                 x = screen.half[1];
                 if (x < 0)

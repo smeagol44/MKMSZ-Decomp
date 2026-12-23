@@ -8,7 +8,7 @@ void scale_single_byte_triple(unsigned char *bytes, int factor)
     TRIPLE(4);
 }
 
-void func_8005DA5C(unsigned char *bytes, int factor)
+void palette_scale_triples_12(unsigned char *bytes, int factor)
 {
     TRIPLE(4);
     TRIPLE(16);
@@ -16,7 +16,7 @@ void func_8005DA5C(unsigned char *bytes, int factor)
     TRIPLE(40);
 }
 
-void func_8005DC10(unsigned char *bytes, int factor)
+void palette_scale_triples_8(unsigned char *bytes, int factor)
 {
     TRIPLE(4);
     TRIPLE(12);

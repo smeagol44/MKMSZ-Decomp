@@ -34,6 +34,21 @@ class GrowthTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_digests(lines, [row])
 
+    def test_recorded_correction_replaces_an_earlier_name(self):
+        from semantics import corrected, migrations
+        from verify_growth import renamed
+        row = dict(entry("global"), start="800798A8", name="title_menu_run")
+        sha = migrations()["global", "800798A8"]["sha256"]
+        row["sha256"] = sha
+        new = "stage_save_menu_run"
+        self.assertEqual(renamed(row, new, migrations(), corrected()), dict(row, name=new))
+        for bad in (dict(row, sha256="b"), dict(row, exact=False), dict(row, name="another_name"),
+                    dict(row, start="80079A00"), dict(row, scope="overlay_fire")):
+            with self.assertRaises(ValueError):
+                renamed(bad, new, migrations(), corrected())
+        with self.assertRaises(ValueError):
+            renamed(dict(row, name=new), "title_menu_run", migrations(), corrected())
+
     def test_only_pinned_fallbacks_can_change_in_place(self):
         from verify_growth import PROMOTIONS, check_intake, promoted
         for name, (unit, start, end, emitted, diff, old, new) in PROMOTIONS.items():

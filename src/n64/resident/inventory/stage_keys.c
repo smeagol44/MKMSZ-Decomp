@@ -2,7 +2,7 @@
 #include "inventory.h"
 
 extern u32 stage_awards;
-extern u16 field_800C2406;
+extern u16 usable_key_mask;
 extern int field_801AF414;
 extern void wess_play_event(int id);
 
@@ -12,7 +12,7 @@ int use_bridge_keys(void)
     int i;
 
     /* Exactly three matching slots suffice, even for duplicate IDs. */
-    if ((field_800C2406 & 7) == 7) {
+    if ((usable_key_mask & 7) == 7) {
         for (i = 0; i < INVENTORY_SLOTS; i++) {
             if (g_live_inventory[i] >= ITEM_BRIDGE_FIRST && g_live_inventory[i] <= ITEM_BRIDGE_LAST)
                 count++;
@@ -31,7 +31,7 @@ int use_fire_keys(void)
     int i;
 
     /* Exactly three matching slots suffice, even for duplicate IDs. */
-    if ((field_800C2406 & 7) == 7) {
+    if ((usable_key_mask & 7) == 7) {
         for (i = 0; i < INVENTORY_SLOTS; i++) {
             if (g_live_inventory[i] >= ITEM_FIRE_FIRST && g_live_inventory[i] <= ITEM_FIRE_LAST)
                 count++;

@@ -19,7 +19,7 @@ extern u32 script_bits;
 extern int pickup_y_min, pickup_y_max;
 extern u16 pickup_state;
 extern byte texture_error[];
-extern int func_80003138(byte *);
+extern int debug_print_stub(byte *);
 extern int texture_acquire(short, short), palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);
 extern void animation_rate_init(u16), animation_rate_advance(void);
@@ -44,9 +44,9 @@ static __inline__ void tick(Batch *batch, int i, Pickup *r, int scanning)
     c = g_current_controller;
     batch->timers[i] = c->timer;
     batch->streams[i] = c->stream;
-    c->actor->phase += c->actor->step;
-    if (((int)c->actor->phase >= 0 ? c->actor->phase : -c->actor->phase) == 0xC800)
-        g_current_controller->actor->step = -g_current_controller->actor->step;
+    c->actor->velocity_y += c->actor->acceleration_y;
+    if (((int)c->actor->velocity_y >= 0 ? c->actor->velocity_y : -c->actor->velocity_y) == 0xC800)
+        g_current_controller->actor->acceleration_y = -g_current_controller->actor->acceleration_y;
 }
 
 /* Compare each axis after truncation to whole world units. The two
@@ -70,7 +70,7 @@ void pickup_manager(void)
     else
         full_sound = pickup_full_sounds[stage_id];
     count = g_current_controller->arg0;
-    records = g_current_controller->records;
+    records = g_current_controller->arg1;
     animation_rate_init(4);
     /* Separate the setup and scan lifetimes of the same 384-byte batch.
      * The stock code spills these bases at sp+19C and sp+1A4. */
@@ -79,7 +79,7 @@ void pickup_manager(void)
         if (records[i].collected) continue;
         batch->textures[i] = texture_acquire((short)records[i].width, (short)records[i].height);
         if (batch->textures[i] < 0) {
-            func_80003138(texture_error);
+            debug_print_stub(texture_error);
             return;
         }
         batch->palettes[i] = palette_acquire(records[i].presentation + 4, 256, 0);
@@ -91,7 +91,7 @@ void pickup_manager(void)
         g_current_controller->actor->y = records[i].y;
         g_current_controller->actor->z = records[i].z;
         g_current_controller->actor->layer = records[i].layer;
-        g_current_controller->actor->fieldD8 = 0x6C;
+        g_current_controller->actor->body_height = 0x6C;
         g_current_controller->actor->render = 0x40;
         if (records[i].kind != 3 && (stage_id != 9 || records[i].kind != 0))
             g_current_controller->actor->render |= 0x1000;
@@ -103,8 +103,8 @@ void pickup_manager(void)
         actor_list_insert(g_current_controller->actor, &active_actors);
         batch->actors[i] = g_current_controller->actor;
         batch->streams[i] = g_current_controller->stream;
-        g_current_controller->actor->phase = 0;
-        g_current_controller->actor->step = 0x1400;
+        g_current_controller->actor->velocity_y = 0;
+        g_current_controller->actor->acceleration_y = 0x1400;
         batch->timers[i] = g_current_controller->timer;
         if (records[i].kind == SCRIPT) animation_advance((byte *)g_current_controller->actor);
     }

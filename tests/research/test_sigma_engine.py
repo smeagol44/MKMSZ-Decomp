@@ -96,13 +96,13 @@ class RenameGuardTest(unittest.TestCase):
 
     def test_refuses_used_or_address_like_names(self):
         with self.assertRaises(SystemExit):
-            self.plan([("global", "80006A84", "random_seed")])
+            self.plan([("global", "8003A2E4", "random_seed")])
         with self.assertRaises(SystemExit):
-            self.plan([("global", "80006A84", "strike_80006A84")])
+            self.plan([("global", "8003A2E4", "strike_8003A2E4")])
 
     def test_plans_unused_name(self):
-        (scope, start, old, new, sha), = self.plan([("global", "80006A84", "sigma_probe_name")])
-        self.assertEqual((old, new, len(sha)), ("func_80006A84", "sigma_probe_name", 64))
+        (scope, start, old, new, sha, *_), = self.plan([("global", "8003A2E4", "sigma_probe_name")])
+        self.assertEqual((old, new, len(sha)), ("func_8003A2E4", "sigma_probe_name", 64))
 
 
 if __name__ == "__main__":

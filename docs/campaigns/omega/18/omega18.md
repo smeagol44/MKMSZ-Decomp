@@ -3,7 +3,7 @@
 **The whole Nintendo library in the game now rebuilds from external sources.**
 One ordinary linker run over 141 objects gives 61,856 bytes of code and 6,416
 bytes of data, and every byte equals the ROM. That includes all 24,272
-identified SDK bytes that have no C here, against 18,708 (77%) before.
+identified SDK bytes that have no C here, against 18,672 (77%) before.
 
 [Handoff](../../../omega-handoff.md) · [Omega XVII](../17/omega17.md) ·
 [Earlier library work](../17/omega17-library.md)
@@ -12,7 +12,7 @@ identified SDK bytes that have no C here, against 18,708 (77%) before.
 
 | Measure | Main at 71fdaef | Omega XVIII |
 | --- | ---: | ---: |
-| Identified SDK bytes reproduced from external sources | 18,708 of 24,272 | 24,272 of 24,272 |
+| Identified SDK bytes reproduced from external sources | 18,672 of 24,272 | 24,272 of 24,272 |
 | SDK functions still open | 19 | 0 |
 | Library code compared as one linked block | 0 | 61,856 |
 | Library data compared | 0 | 6,416 |

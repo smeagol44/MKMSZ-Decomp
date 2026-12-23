@@ -47,7 +47,7 @@ class PlacementTests(unittest.TestCase):
             dict(native.compile_unit("trial", "-O2", src, tables=(t,)))
 
     def test_package_rejects_identical_text_with_reordered_slots(self):
-        name = "title_menu_run"
+        name = "stage_save_menu_run"
         row, = [r for r in native.records() if r["name"] == name]
         hashes = dict(reversed(line.split()) for line in Path("config/matches.sha256").read_text().splitlines())
         info = dict(row, key="global_800798A8", sha256=hashes["global/" + name], callees=[], data=[])

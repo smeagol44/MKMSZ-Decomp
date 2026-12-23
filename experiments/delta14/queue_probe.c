@@ -43,8 +43,8 @@ static const struct { Word entry; const char *name; } producers[] = {
 static const struct { Word entry; const char *name; } more[] = {
     {0x8001ca88, "glyph_draw_aligned_text"},
     {0x8001d1bc, "glyph_draw_fixed_text"},
-    {0x8001d3f0, "func_8001D3F0"},
-    {0x8001d474, "func_8001D474"},
+    {0x8001d3f0, "text_draw_repeated_digit"},
+    {0x8001d474, "text_draw_repeated_digit_aligned"},
     {0x8001d520, "glyph_draw_at_cursor"},
     {0x80024f74, "actor_apply_stage_lighting"},
 };

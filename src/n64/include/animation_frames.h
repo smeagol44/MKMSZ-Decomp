@@ -4,7 +4,7 @@
 
 /* Animation uses the controller's +6A6 word as a period. Other processes
  * borrow it as scratch storage, e.g. 80006FB4 for an explicit wait. */
-#define ANIMATION_PERIOD(c) ((c)->field6A6)
+#define ANIMATION_PERIOD(c) ((c)->animation_period)
 
 enum {
     ACTOR_SCRIPTED_ANIMATION = 0x02,

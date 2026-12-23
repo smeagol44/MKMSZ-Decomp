@@ -15,16 +15,16 @@ field	SampleFilter.blockOffset	src/n64/include/audio_filter.h	docs/campaigns/ome
 field	SynthUpdate.bypass	src/n64/include/audio_synth.h	docs/campaigns/omega/10/omega10-audio.md	When the halfword at +0xA is nonzero, either start form sends bypass mode 8 before wave selection.
 field	VoiceFilter.mixA	src/n64/include/audio_filter.h	docs/campaigns/omega/10/omega10-audio.md	Start control byte +0x13 indexes the first mix gain at +0x20.
 field	VoiceFilter.mixB	src/n64/include/audio_filter.h	docs/campaigns/omega/10/omega10-audio.md	The complementary control byte index supplies the second gain at +0x22.
-signature	synth_pull_voice	src/n64/resident/audio/80090/audio_80090FD0.c	docs/campaigns/omega/10/omega10-audio.md	The auxiliary bus calls the installed five-argument pull with sample in a3 and command cursor on the stack.
+signature	alEnvmixerPull	src/n64/resident/libultra/audio/alEnvmixerPull.c	docs/campaigns/omega/10/omega10-audio.md	The auxiliary bus calls the installed five-argument pull with sample in a3 and command cursor on the stack.
 field	SynthAux.delay	src/n64/include/audio_synth.h	docs/campaigns/omega/10/omega10-audio.md	An optional filter at +0x20 has the auxiliary bus itself as input.
 field	DelayBuffer.setParameter	src/n64/include/audio_synth.h	docs/campaigns/omega/10/omega10-audio.md	The setting callback at +0x28 selects a section and one of eight fields.
 field	DelayCoefficients.coefficient	src/n64/include/audio_delay.h	docs/campaigns/omega/10/omega10-audio.md	The signed input at +0 supplies the geometric series after an arithmetic shift by one.
 field	DelayCoefficients.commandGain	src/n64/include/audio_delay.h	docs/campaigns/omega/10/omega10-audio.md	The halfword at +2 holds 0x4000 minus the shifted input for command 0x0E.
-signature	synth_effect_parameter	src/n64/resident/mixed/memory.c	docs/campaigns/omega/10/omega10-audio.md	The delay installer supplies this callback to the filter initializer and the attachment path passes the auxiliary pointer in a2.
+signature	alFxParam	src/n64/resident/libultra/audio/alFxParam.c	docs/campaigns/omega/10/omega10-audio.md	The delay installer supplies this callback to the filter initializer and the attachment path passes the auxiliary pointer in a2.
 field	DelaySection.startToEnd	src/n64/include/audio_delay.h	docs/campaigns/omega/10/omega10-audio.md	The +8 mix gain sends the start tap to the end tap before processing.
 field	DelaySection.endToStart	src/n64/include/audio_delay.h	docs/campaigns/omega/10/omega10-audio.md	The +A mix gain controls the reverse path to the start tap.
 field	DelaySection.endToOutput	src/n64/include/audio_delay.h	docs/campaigns/omega/10/omega10-audio.md	The +C mix gain feeds the accumulated output at 0x800.
-signature	matrix_frustum_f32	src/n64/resident/math/math_80089D20.c	docs/campaigns/omega/10/omega10-audio.md	The draw setup passes the destination in a0, three floats in a1 through a3 and four more on the stack.
-signature	matrix_pack_fixed	src/n64/resident/math/math_80089FA0.c	docs/campaigns/omega/10/omega10-audio.md	The draw setup passes a 4×4 float matrix and a writable array of sixteen words.
-signature	library_diagnostic_stub	src/n64/resident/platform/io_8008FB70.c	docs/campaigns/omega/10/omega10-audio.md	Fifteen direct callers pass two strings in a0 and a1 and a positive immediate in a2. All ignore v0.
-field	PiDevicePrefix.base	src/n64/resident/platform/io_80095290.c	docs/campaigns/omega/10/omega10-audio.md	The word at +0xC is ORed with the requested offset and the uncached address prefix.
+signature	guFrustumF	src/n64/resident/libultra/gu/guFrustumF.c	docs/campaigns/omega/10/omega10-audio.md	The draw setup passes the destination in a0, three floats in a1 through a3 and four more on the stack.
+signature	guMtxF2L	src/n64/resident/libultra/gu/guMtxF2L.c	docs/campaigns/omega/10/omega10-audio.md	The draw setup passes a 4×4 float matrix and a writable array of sixteen words.
+signature	libultra_assert	src/n64/resident/libultra/debug/libultra_assert.c	docs/campaigns/omega/10/omega10-audio.md	Fifteen direct callers pass two strings in a0 and a1 and a positive immediate in a2. All ignore v0.
+field	PiDevicePrefix.base	src/n64/resident/libultra/io/osEPiRawReadIo.c	docs/campaigns/omega/10/omega10-audio.md	The word at +0xC is ORed with the requested offset and the uncached address prefix.

@@ -20,7 +20,7 @@ void fire_launch_award_motion(void)
         n = 0;
         do {
             g_current_controller->args[0] = 0;
-            g_current_controller->records = 0;
+            g_current_controller->arg1 = 0;
             g_current_controller->arg0 = 0;
             g_current_controller->args[1] = regions;
             g_current_controller->args[2] = floors;
@@ -42,7 +42,7 @@ void fire_launch_award_motion(void)
             gameplay_sfx_wrapper(0x3C, 0, 64);
             fire_gate_request = 2;
             g_current_controller->arg0 = (int)targets[0];
-            g_current_controller->records = (struct Pickup *)-640;
+            g_current_controller->arg1 = (struct Pickup *)-640;
             g_current_controller->args[0] = -640;
             g_current_controller->args[1] = 6;
             g_current_controller->args[2] = (u32)&fire_gate_request;

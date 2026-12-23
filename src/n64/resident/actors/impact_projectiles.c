@@ -3,11 +3,11 @@
 #include "action_calls.h"
 #include "target_access.h"
 #include "effect_spawn.h"
-extern int *field_800AF340[];
+extern int *strike_lists_by_kind[];
 
-extern int field_80111DB8, field_802C0FA4, field_802E7E08;
-extern u16 field_802ECD88;
-extern u16 func_8002BA04(int action, u16 mode);
+extern int effect_spawn_x, effect_spawn_z, effect_spawn_y;
+extern u16 strike_was_blocked;
+extern u16 strike_query(int action, u16 mode);
 extern int actor_left_view(Actor *a, int margin);
 extern void model_launch_purple_quads(void), spawn_projectile_trail(void);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -36,17 +36,17 @@ void run_detached_projectile(void)
 
     sfx_play_panned(0x1CC, 0, sfx_pan_from_view());
     if (g_current_controller->actor->render & 0x10) {
-        a->field14 = -0x20000;
+        a->velocity_x = -0x20000;
         acceleration = -0x5000;
     } else {
-        a->field14 = 0x20000;
+        a->velocity_x = 0x20000;
         acceleration = 0x5000;
     }
     animation_select_second_phase(0x46);
     animation_rate_init(2);
     do {
-        player_set_horizontal_velocity((byte *)a, a->field14 + acceleration);
-        contact = func_8002BA04(field_800AF340[g_current_controller->actor->field78][19], 0);
+        player_set_horizontal_velocity((byte *)a, a->velocity_x + acceleration);
+        contact = strike_query(strike_lists_by_kind[g_current_controller->actor->kind][19], 0);
         if (contact == 0x8000)
             break;
         animation_rate_advance();
@@ -61,13 +61,13 @@ void run_detached_projectile(void)
             g_current_controller->actor->x = g_player_controller->actor->x - 0x1E00;
         g_current_controller->actor->y += 0x5000;
         sfx_play_random_sound(0x1C4, 4, 0, sfx_pan_from_view());
-        field_80111DB8 = g_current_controller->actor->x;
-        field_802E7E08 = g_current_controller->actor->y - 0xD000u;
-        field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = g_current_controller->actor->x;
+        effect_spawn_y = g_current_controller->actor->y - 0xD000u;
+        effect_spawn_z = g_current_controller->actor->z;
         impact = controller_clone_alloc(0x100, model_launch_green_quads);
-        x = field_80111DB8;
-        y = field_802E7E08;
-        z = field_802C0FA4;
+        x = effect_spawn_x;
+        y = effect_spawn_y;
+        z = effect_spawn_z;
         TARGET_AT(int, impact, 0x6F4) = x;
         TARGET_AT(int, impact, 0x6F8) = y;
         TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
@@ -76,7 +76,7 @@ void run_detached_projectile(void)
         animation_play_phase(3);
     }
     actor_list_remove(g_current_controller->actor, &active_actors);
-    texture_release(g_current_controller->actor->texture102);
+    texture_release(g_current_controller->actor->owned_texture);
     controller_exit_current();
 }
 
@@ -90,21 +90,21 @@ void run_player_alignment_strike(void)
     int contact;
     Actor *a;
 
-    spawn_effect_from_actor(g_current_controller->actor->field78, 7, 108, 40, 120, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 7, 108, 40, 120, &texture, 0x4EBD0);
     a = g_current_controller->actor;
     contact = 0x4000;
     if (a->render & 0x10)
         a->x -= 0xFA00;
     else
         a->x += 0xFA00;
-    field_80111DB8 = g_current_controller->actor->x;
-    field_802E7E08 = g_current_controller->actor->y - 0x4000;
-    field_802C0FA4 = g_current_controller->actor->z;
+    effect_spawn_x = g_current_controller->actor->x;
+    effect_spawn_y = g_current_controller->actor->y - 0x4000;
+    effect_spawn_z = g_current_controller->actor->z;
     impact = controller_clone_alloc(0x100, model_launch_green_quads);
     ticks = 0;
-    x = field_80111DB8;
-    y = field_802E7E08;
-    z = field_802C0FA4;
+    x = effect_spawn_x;
+    y = effect_spawn_y;
+    z = effect_spawn_z;
     TARGET_AT(int, impact, 0x6F4) = x;
     TARGET_AT(int, impact, 0x6F8) = y;
     TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
@@ -115,7 +115,7 @@ void run_player_alignment_strike(void)
         controller_wait(3);
         index = ticks == 0 ? 20 : ticks != 1 ? 22 : 21;
         if (index)
-            contact = func_8002BA04(field_800AF340[g_current_controller->actor->field78][index], 0);
+            contact = strike_query(strike_lists_by_kind[g_current_controller->actor->kind][index], 0);
         ticks++;
         if (contact == 0x8000)
             break;
@@ -151,7 +151,7 @@ void run_descending_projectile(void)
     floor = find_floor_by_span(48, g_current_controller->actor->x >> 8,
                          g_current_controller->actor->y >> 8);
     floor = TARGET_AT(u32, scene_floors, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
-    spawn_effect_from_actor(g_current_controller->actor->field78, 2, 126, 40, 40, &texture, 0x2E66C);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 2, 126, 40, 40, &texture, 0x2E66C);
     a = g_current_controller->actor;
     if (a->render & 0x10) {
         a->x += 0x200;
@@ -161,23 +161,23 @@ void run_descending_projectile(void)
         player_set_horizontal_velocity((byte *)g_current_controller->actor, 0x80000);
     }
     g_current_controller->actor->y += 0x200;
-    g_current_controller->actor->phase = 0x80000;
+    g_current_controller->actor->velocity_y = 0x80000;
     animation_select_second_phase(0x43);
     animation_rate_init(3);
-    while (func_8002BA04(field_800AF340[g_current_controller->actor->field78][16], 0) != 0x8000) {
+    while (strike_query(strike_lists_by_kind[g_current_controller->actor->kind][16], 0) != 0x8000) {
         animation_rate_advance();
         controller_wait(1);
         if (g_current_controller->actor->y >= (int)((u32)floor + 0xA000))
             break;
     }
     actor_clear_motion(g_current_controller->actor);
-    field_80111DB8 = g_current_controller->actor->x;
-    field_802E7E08 = g_current_controller->actor->y - 0xC000u;
-    field_802C0FA4 = g_current_controller->actor->z;
+    effect_spawn_x = g_current_controller->actor->x;
+    effect_spawn_y = g_current_controller->actor->y - 0xC000u;
+    effect_spawn_z = g_current_controller->actor->z;
     impact = controller_clone_alloc(0x100, model_launch_purple_quads);
-    x = field_80111DB8;
-    y = field_802E7E08;
-    z = field_802C0FA4;
+    x = effect_spawn_x;
+    y = effect_spawn_y;
+    z = effect_spawn_z;
     TARGET_AT(int, impact, 0x6F4) = x;
     TARGET_AT(int, impact, 0x6F8) = y;
     TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
@@ -199,7 +199,7 @@ void run_trailing_projectile(void)
     Controller *impact;
     int contact, ticks, x, y, z;
 
-    spawn_effect_from_actor(g_current_controller->actor->field78, 6, 126, 40, 40, &texture, 0x2E66C);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 6, 126, 40, 40, &texture, 0x2E66C);
     g_current_controller->actor->y += 0x5400;
     animation_select_stream(1, 4);
     animation_advance((byte *)g_current_controller->actor);
@@ -213,7 +213,7 @@ void run_trailing_projectile(void)
     ticks = 0;
     for (;;) {
         controller_wait(1);
-        contact = func_8002BA04(field_800AF340[g_current_controller->actor->field78][12], 0);
+        contact = strike_query(strike_lists_by_kind[g_current_controller->actor->kind][12], 0);
         if (contact == 0x8000)
             break;
         if (++ticks == 3) {
@@ -225,20 +225,20 @@ void run_trailing_projectile(void)
     }
     if (contact == 0x8000) {
         actor_clear_motion(g_current_controller->actor);
-        if (field_802ECD88 == 1)
+        if (strike_was_blocked == 1)
             sfx_play_panned(0x1CA, 0, sfx_pan_from_view());
         else
             sfx_play_panned(0x1CB, 0, sfx_pan_from_view());
         if (g_current_controller->actor->render & 0x10)
-            field_80111DB8 = g_player_controller->actor->x + 0x1400;
+            effect_spawn_x = g_player_controller->actor->x + 0x1400;
         else
-            field_80111DB8 = g_player_controller->actor->x - 0x1400;
-        field_802E7E08 = g_current_controller->actor->y - 0x10000u;
-        field_802C0FA4 = g_current_controller->actor->z;
+            effect_spawn_x = g_player_controller->actor->x - 0x1400;
+        effect_spawn_y = g_current_controller->actor->y - 0x10000u;
+        effect_spawn_z = g_current_controller->actor->z;
         impact = controller_clone_alloc(0x100, model_launch_purple_quads);
-        x = field_80111DB8;
-        y = field_802E7E08;
-        z = field_802C0FA4;
+        x = effect_spawn_x;
+        y = effect_spawn_y;
+        z = effect_spawn_z;
         TARGET_AT(int, impact, 0x6F4) = x;
         TARGET_AT(int, impact, 0x6F8) = y;
         TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;

@@ -56,7 +56,7 @@ callers, manifest and digest **key**, and any current tools or compiler
 profiles that depend on the spelling. Keep the unit, scope, extent, order,
 compiler, flags and digest unchanged. Add the previous and new spellings
 and existing SHA-256 to [the migration list](../config/semantic-renames.tsv).
-Its only allowed transition is the exact scoped numeric label to that
+Its only allowed transition is the exact scoped numeric label to
 one descriptive name. The retained report comparison still checks every
 other field and gives zero growth for the transition. Never reassign
 the old identity or rewrite historical reports. Recheck the register
@@ -68,6 +68,35 @@ mentions in tools, tests, experiments and docs for manual review.
 The observed-function tables under [Sigma V](campaigns/sigma/sigma5/) and
 [Sigma VI](campaigns/sigma/sigma6/) are compared with the manifest, so refresh
 their names with their probes' `--write`.
+
+### Correcting a name
+
+A descriptive name that turned out wrong, or a library routine whose own name
+became known, is replaced with `rename_function.py TABLE.tsv --correct`. The
+table needs a fourth column, evidence. The migration row keeps the numeric
+label and takes the new name. [semantic-corrections.tsv](../config/semantic-corrections.tsv)
+keeps the name it replaced and the evidence, so older receipts still validate.
+
+Routines of the Nintendo library use the library's names, on the evidence of
+[sdk_overlap.tsv](../config/sdk_overlap.tsv). A `libc_` or `libultra_` prefix
+marks a name that would collide with the host's own library.
+
+### Globals and fields
+
+[semantic-identifiers.tsv](../config/semantic-identifiers.tsv) lists each numeric
+global or record field that received a name. Add the row, then run
+`rename_identifiers.py --globals --apply` for globals. Edit a field in its
+record's header and let the compiler find the uses, because the same offset
+means something else in another record. `--port` brings files of an unmerged
+branch to the current names. See [Sigma VIII](campaigns/sigma/sigma8.md#what-a-name-claims)
+for what a name may claim.
+
+### Functions without a caller
+
+`entry_references.py "$ROM"` lists the functions that nothing in the stock image
+[refers to](campaigns/sigma/sigma8/unreferenced.tsv). Such a function can still be
+established when its body shows a complete purpose. State the missing reference
+as its limit.
 
 ## Shared contracts
 

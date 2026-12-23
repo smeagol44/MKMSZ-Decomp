@@ -29,7 +29,7 @@ class SemanticsTests(unittest.TestCase):
     def test_naming_and_confidence_are_independent(self):
         for name in ("func_80001234", "overlay_wind_func_802ECE30", "bridge_802ED554"):
             self.assertTrue(sem.address_name(name))
-        self.assertFalse(sem.address_name("actor_set_2000"))
+        self.assertFalse(sem.address_name("actor_enable_blending"))
         result = sem.summarize([(4, dict(level="unclassified", naming="descriptive")),
                                 (64, dict(level="established", naming="address"))])
         self.assertEqual((result["descriptive"], result["address"], result["established_bytes"]), (1, 1, 64))

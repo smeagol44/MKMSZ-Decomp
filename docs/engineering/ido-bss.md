@@ -54,7 +54,7 @@ relocation may touch it and it contributes no ROM bytes. All fields
 remain subject to the existing width, placement and overlap checks.
 This is limited to private statics within an inspection ELF.
 
-The [second driver's command 14](../../src/n64/resident/audio/80087/audio_80087380.c) begins its
+The [second driver's command 14](../../src/n64/resident/audio/wess/wess_change_sustain.c) begins its
 accesses at 800BCD7F. The preceding function ends its byte field at
 800BCD7E inclusive. IDO aligns the pointer after the next byte at
 800BCD80 to 800BCD84. Reproduce that spacing with an unused three-byte
@@ -83,7 +83,7 @@ displacements found only four other memory references, all using
 three fields was identified. This is static evidence.
 
 ```sh
-python3 tools/trial.py "$ROM" audio_800871DC audio_80087380 audio_800874B8
+python3 tools/trial.py "$ROM" wess_change_pan wess_change_sustain wess_change_control_15
 PYTHONPATH=tools python3 -m unittest discover -s tests -p test_ido_bss.py
 ```
 

@@ -63,7 +63,7 @@ access rule](../../../../src/n64/include/target_access.h) applies to every unche
 the constructor's result. It preserves the original failure path, including
 all earlier effects. It cannot establish that a low address is backed.
 
-* Global 8006D004–8006D204 is a child of the [Bridge attack](../../../../src/n64/resident/unclassified/8006/bridge_encounter_attacks.c).
+* Global 8006D004–8006D204 is a child of the [Bridge attack](../../../../src/n64/resident/world/bridge_encounter_attacks.c).
   It uses the same mirrored object-nine anchor and a separate byte at
   800B9BB0. Even entries select file 55 index 16. A multiple of four
   also selects index 3 from the restored file 27. An odd first test
@@ -73,7 +73,7 @@ all earlier effects. It cannot establish that a low address is backed.
   locals costs a move.
 * Global 8006D388–8006D694 consumes a pointer from controller +6F4
   and a one-based count at 800C2402. Each six-byte row holds signed X
-  and Y offsets and unsigned wait ticks. The [Prison and Bridge parent](../../../../src/n64/resident/world/stage_exits.c)
+  and Y offsets and unsigned wait ticks. The [Prison and Bridge parent](../../../../src/n64/resident/world/prison_bridge_boss.c)
   supplies 12 rows at 800A4CF0 and polls for zero. The [Earth parent](../../../../src/n64/resident/world/earth_encounter_end.c)
   supplies 13 at 800A4C98 and proceeds independently. Both branches
   select index 14 and request both random flips. Earth uses file 51 and

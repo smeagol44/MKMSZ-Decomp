@@ -3,7 +3,7 @@
 These five resident intervals from the 98372be census each have a
 direct call, a return with delay slot and no shared bytes or open
 edges. They are local audio library reconstructions. The N64
-[boot caller](../../../../src/n64/resident/unclassified/8000/segment_wp_800012ec.c) selects mode zero.
+[boot caller](../../../../src/n64/resident/audio/audio_driver_start.c) selects mode zero.
 The optional nonzero-mode route is present in stock code. No claim
 of runtime use is made.
 

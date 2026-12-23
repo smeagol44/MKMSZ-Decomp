@@ -14,7 +14,7 @@ int save_read_buffer(SaveBuffer *data)
     for (;;) {
         switch (step) {
         case 0:
-            status = pad_find_save_note(field_801AE688, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no);
+            status = pad_find_save_note(controller_pak, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no);
             switch (status) {
             case 0: step = 1; break;
             case 2: return 5;
@@ -27,7 +27,7 @@ int save_read_buffer(SaveBuffer *data)
             }
             break;
         case 1:
-            status = pak_read_save_image(field_801AE688, &file_no, data);
+            status = pak_read_save_image(controller_pak, &file_no, data);
             switch (status) {
             case 0:
                 sum = save_checksum(data->words);

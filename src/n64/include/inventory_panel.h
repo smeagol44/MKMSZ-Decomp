@@ -6,7 +6,7 @@
 
 extern u32 draw_peek_node(void);
 extern void draw_submit_by_texture(int key);
-extern int field_800BF304;
+extern int view_focal_length;
 
 /* The menu submits untextured nodes in bucket zero. Keep the original
  * vertex store order and leave each vertex's padding untouched. Arguments

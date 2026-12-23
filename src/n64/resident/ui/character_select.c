@@ -11,16 +11,16 @@ extern int field_8009A61C;
 extern byte field_8009A8AC[];
 extern int field_8009A900;
 extern int field_8009A90C;
-extern int field_8009A914;
+extern int stage_view_mode;
 extern int field_8009A91C;
-extern int field_8009A9C8;
-extern int field_8009A9D0;
-extern short field_800C11F8;
-extern byte *field_800EEB8C;
-extern unsigned char *field_80112014;
-extern byte *field_80291C10;
-extern Actor *field_802C0DA0;
-extern short field_802C1A04;
+extern int frame_hold_count;
+extern int frame_loop_enabled;
+extern short stage_reload_pending;
+extern byte *decode_cursor;
+extern unsigned char *decode_buffer;
+extern byte *player_package;
+extern Actor *scene_actors;
+extern short gameplay_started;
 extern int field_802E6E44;
 extern int field_802E82AC;
 extern void load_image_package(byte *);
@@ -42,7 +42,7 @@ extern byte field_800B15D8[];
 extern Transform view_matrix;
 
 extern int D_800C1F64;
-extern volatile u16 field_800BF2EE;
+extern volatile u16 player_buttons;
 extern void glyph_draw_at_cursor(int index, int layer);
 extern void presentation_setup(int x, int y, int arg);
 extern byte *field_8009AEC8[], *field_8009AF30, field_800AA158[];
@@ -63,8 +63,8 @@ void debug_select_character(void)
     previous = incoming;
     for (;;) {
         /* The samples may differ. Only the second carries to the next pass. */
-        changed = field_800BF2EE ^ previous;
-        previous = field_800BF2EE & 0xFFFF;
+        changed = player_buttons ^ previous;
+        previous = player_buttons & 0xFFFF;
         if ((previous & 0x4000) && (changed & 0x4000)) selection++;
         if ((previous & 0x1000) && (changed & 0x1000)) selection--;
         if ((previous & 8) && (changed & 8)) {
@@ -114,14 +114,14 @@ void debug_start_character_menu(void)
     byte *table;
     register u32 offset __asm__("$4");
 
-    field_800C11F8 = 0;
+    stage_reload_pending = 0;
     field_8009A90C = 1;
     view_divisor = 0x100;
     field_8009A900 = 0x10000;
     stage_id = -1;
-    field_8009A914 = 2;
-    field_8009A9D0 = 0;
-    field_8009A9C8 = 0x1E;
+    stage_view_mode = 2;
+    frame_loop_enabled = 0;
+    frame_hold_count = 0x1E;
     draw_begin_frame();
     draw_begin_frame();
     field_802E6E44 = 0;
@@ -132,30 +132,30 @@ void debug_start_character_menu(void)
     raw_file_load(0x5F, table);
     load_image_package(table);
     arena_cursor_reset();
-    field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
-    raw_file_load(0x87, field_80291C10);
+    player_package = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
+    raw_file_load(0x87, player_package);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     /* Preserve the stock 32-bit address sum, including wraparound. */
     offset = (u32)field_800B15D8;
-    palette_upload((byte *)((u32)field_80291C10 + offset), 0x100, 0x1C2, 0);
+    palette_upload((byte *)((u32)player_package + offset), 0x100, 0x1C2, 0);
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
     actor_reset_world_state();
-    field_800EEB8C = field_80112014;
+    decode_cursor = decode_buffer;
     func_800707EC(info);
     transform_set_translation(&view_matrix, field_8009A5F4);
     transform_rotation_yxz(field_8009A604, &view_matrix);
     transform_install_rotation(&view_matrix);
     transform_install_translation(&view_matrix);
-    field_802C1A04 = 1;
-    active_actors = field_802C0DA0 = actor_alloc();
+    gameplay_started = 1;
+    active_actors = scene_actors = actor_alloc();
     field_802E82AC = 0;
     g_player_controller = 0;
     player_actor = 0;
     controller_clone_alloc(0x15, debug_select_character);
     sfx_stop_all();
     field_8009A91C = 0;
-    field_8009A9D0 = 1;
+    frame_loop_enabled = 1;
     controller_exit_current();
 }

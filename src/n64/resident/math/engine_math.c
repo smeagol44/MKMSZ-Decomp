@@ -26,7 +26,7 @@ int random_spread(int limit)
     return (unsigned)random_uniform((unsigned)limit * 2) - limit;
 }
 
-extern int field_8009A5A0, field_800BF304;
+extern int field_8009A5A0, view_focal_length;
 extern float field_802C1A08;
 extern volatile int field_802C177C, field_802C1780, field_802C1784;
 
@@ -34,7 +34,7 @@ int pad_read_sample_word(int unused) { return field_8009A5A0; }
 
 void view_set_focal_length(int focal_length)
 {
-    field_800BF304 = focal_length;
+    view_focal_length = focal_length;
     field_802C1A08 = focal_length;
 }
 
@@ -49,16 +49,16 @@ void transform_install_translation(void *input)
     y = v->y;
     field_802C1780 = y;
     z = v->z;
-    field_8011151C = x;
-    field_80111520 = y;
+    installed_translation_x = x;
+    installed_translation_y = y;
     field_802C1784 = z;
-    field_80111524 = z;
+    installed_translation_z = z;
 }
 
 /* One revolution uses 4096 angle units. Keep the stock float literal.
  * Each pair of wrappers has distinct entry points with identical math. */
 #define ANGLE_STEP 0.00153398f
-int angle_sine_q12(int angle) { return (int)(sine_f32(angle * ANGLE_STEP) * Q12_ONE); }
-int angle_sine_q12_alt(int angle) { return (int)(sine_f32(angle * ANGLE_STEP) * Q12_ONE); }
-int angle_cosine_q12(int angle) { return (int)(cosine_f32(angle * ANGLE_STEP) * Q12_ONE); }
-int angle_cosine_q12_alt(int angle) { return (int)(cosine_f32(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_sine_q12(int angle) { return (int)(__sinf(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_sine_q12_alt(int angle) { return (int)(__sinf(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_cosine_q12(int angle) { return (int)(__cosf(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_cosine_q12_alt(int angle) { return (int)(__cosf(angle * ANGLE_STEP) * Q12_ONE); }

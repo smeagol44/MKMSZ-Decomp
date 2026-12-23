@@ -12,7 +12,7 @@ typedef struct {
 
 /* Logical values, not an emulated address space. Each pointer is host-owned. */
 typedef struct {
-    int x, y, z, width, height, field14;
+    int x, y, z, width, height, active;
     uint32_t flags;
 } Block;
 typedef struct {

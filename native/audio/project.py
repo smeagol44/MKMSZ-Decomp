@@ -21,10 +21,10 @@ BODIES = {
     "wess_decode_delta": ("80084860", [('#include "audio_bank_stream.h"', "", 1)]),
     "wess_compute_track_step": ("80083CC4", []),
     "wess_pitch_ratio": ("800862E0", []),
-    "synth_samples_for_usec": ("80089394", [('#include "audio_synth.h"', "", 1)]),
-    "synth_aligned_samples_for_usec": ("800893DC", [('#include "audio_synth.h"', "", 1)]),
-    "synth_build_ramp": ("800919F4", [('#include "audio_filter.h"', "", 1)]),
-    "synth_advance_level": ("80091C74", []),
+    "_timeToSamplesNoRound": ("80089394", [('#include "audio_synth.h"', "", 1)]),
+    "_timeToSamples": ("800893DC", [('#include "audio_synth.h"', "", 1)]),
+    "_getRate": ("800919F4", [('#include "audio_filter.h"', "", 1)]),
+    "_getVol": ("80091C74", []),
 }
 
 

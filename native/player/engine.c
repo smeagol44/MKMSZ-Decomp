@@ -54,12 +54,12 @@ static void controller_wait(int ticks);
 static void unpack_descriptor(Frame *frame, Actor *owner, u32 offset);
 static u16 func_8002BADC(int attack, u16 flags);
 static u16 checked_strike(int attack, u16 flags);
-static u16 func_8002BA04(int attack, u16 flags)
+static u16 strike_query(int attack, u16 flags)
 {
     ++pose.hits_tested;
     if (stacks) {
-        Controller *c = g_current_controller, *target = c->field640;
-        u16 hp = target->field654;
+        Controller *c = g_current_controller, *target = c->opponent;
+        u16 hp = target->health;
         u16 result = checked_strike(attack, flags);
         if (probe) probe(pose.tick, attack, c, target, hp, result);
         return result;
@@ -85,18 +85,18 @@ static void gameplay_sfx_wrapper(int id, int channel, int pan)
 /* This lane never spawns attached actors. */
 #define actor_remove_attachments() ((void)0)
 #define enemy_poll_reactions() ((void)0)
-#define func_802F5A98() unsupported("kind 8")
+#define wind_boss_take_off() unsupported("kind 8")
 #define fighter_fall_and_recover() unsupported("fall")
 #define fighter_defeat_process() unsupported("defeat")
 /* No host work at these two unclassified pre/post-call sites. */
-#define func_800008D4() ((void)0)
-#define func_800008DC() ((void)0)
+#define critical_enter_stub() ((void)0)
+#define critical_leave_stub() ((void)0)
 #define combo_run(v) unsupported("combo continuation")
-#define func_80056A8C() ((void)0)
-#define func_800572C4(a) unsupported("defeat")
-#define func_80057478(a) unsupported("defeat")
+#define boss_scripted_defeat() ((void)0)
+#define monk_drop_weapon(a) unsupported("defeat")
+#define grunt_drop_weapon(a) unsupported("defeat")
 #define continue_panel_run() unsupported("defeat")
-#define func_80035528(v) unsupported("attached")
+#define animation_step_back_two_frames(v) unsupported("attached")
 #define animation_step_bounds_stream(a) unsupported("non-scripted actor")
 #define animation_find_cursor_word(c,a,b,d) (unsupported("attachment"), -1)
 
@@ -184,12 +184,12 @@ static void snapshot(int wait)
     Bounds *bounds = actor->bounds;
     pose.action = player->action;
     pose.timer = player->timer;
-    pose.period = player->field6A6;
+    pose.period = player->animation_period;
     pose.buttons = *player->input;
     pose.x = actor->x;
     pose.y = actor->y;
-    pose.vx = (int)actor->field14;
-    pose.vy = (int)actor->phase;
+    pose.vx = (int)actor->velocity_x;
+    pose.vy = (int)actor->velocity_y;
     pose.flipped = (actor->render & ACTOR_FLIP_X) != 0;
     pose.vertical = (actor->render & ACTOR_FLIP_Y) != 0;
     pose.dx = bounds->dx;
@@ -213,10 +213,10 @@ static void snapshot(int wait)
 static void integrate(Controller *player)
 {
     Actor *actor = player->actor;
-    actor->field38 = actor->x;
-    actor->field3C = actor->y;
-    actor->x += 3 * ((int)actor->field14 >> 8);
-    actor->y += 3 * ((int)actor->phase >> 8);
+    actor->previous_x = actor->x;
+    actor->previous_y = actor->y;
+    actor->x += 3 * ((int)actor->velocity_x >> 8);
+    actor->y += 3 * ((int)actor->velocity_y >> 8);
     player->side_contact = 0;
     for (int i = 0; i < 2; i++)
         if (media->walls[i].width && actor_resolve_block_contact(&media->walls[i], actor, player))
@@ -227,7 +227,7 @@ static void integrate(Controller *player)
     if (actor->x > media->floor_max*256) actor->x = media->floor_max*256;
     player->floor_y = 0;
     if (actor->y > 0) actor->y = 0;
-    actor->phase += actor->step * 2;
+    actor->velocity_y += actor->acceleration_y * 2;
 }
 
 static void input(PlayerInput event)
@@ -238,7 +238,7 @@ static void input(PlayerInput event)
     for (unsigned i = 0; i < COUNT(buttons); i++) {
         if (!(event.pressed & buttons[i])) continue;
         g_current_controller = &history;
-        input_handle_button_event(i == 5 ? 11 : i, field_801AF3B0, 0, 1);
+        input_handle_button_event(i == 5 ? 11 : i, player_press_ring, 0, 1);
         g_current_controller = player;
         if (install) {
             install = false;
@@ -260,7 +260,7 @@ static void controller_wait(int ticks)
         if (!exchange_tick(client, &pose, &event)) longjmp(dispatch, STOP);
         budget = 2048;
         ++pose.tick;
-        field_802C0CE8 += 2;
+        game_clock += 2;
         integrate(g_player_controller);
         input(event);
     }
@@ -272,7 +272,7 @@ static void map_bank(FighterMedia *m, int kind)
     field_8009F86C[kind] = m->forward;
     field_8009F8E4[kind] = m->backward;
     field_8009FB8C[kind] = m->sweep_ticks;
-    field_800AF340[kind] = m->strikes;
+    strike_lists_by_kind[kind] = m->strikes;
     field_800A1150[kind] = m->close_punch;
 }
 
@@ -285,14 +285,14 @@ static const char *prepare(FighterMedia *m, Exchange exchange, void *context)
     failure = NULL;
     install = false;
     memset(counts, 0, sizeof(counts));
-    memset(field_801AF3B0, 0, sizeof(field_801AF3B0));
-    field_801AF3B0[0] = 1;
-    field_800BF2EC[1] = field_800BF308 = 0;
-    field_802C0CE8 = field_800C1144 = field_802E824A = 0;
+    memset(player_press_ring, 0, sizeof(player_press_ring));
+    player_press_ring[0] = 1;
+    second_pad_buttons[1] = special_lock = 0;
+    game_clock = last_jump_time = rapid_jump_count = 0;
     map_bank(m, KIND);
-    field_802ECD90 = NULL;
-    actor_802E83DC = NULL;
-    field_802ECD88 = 0;
+    second_fighter = NULL;
+    second_fighter_actor = NULL;
+    strike_was_blocked = 0;
     for (int i = 0; i < 8; ++i)
         if (!(field_8009FB08[16+i] = move(m->moves[i]))) return "unresolved move address";
     for (int i = 0; i < 12; ++i) {
@@ -310,14 +310,14 @@ static void bind_fighter(Controller *c, Actor *a, Bounds *b, FighterMedia *m, in
 {
     *b = (Bounds){0};
     a->base = (byte *)m->words;
-    a->field78 = kind;
-    a->fieldD8 = m->standing_height;
+    a->kind = kind;
+    a->body_height = m->standing_height;
     a->flags = ACTOR_SCRIPTED_ANIMATION;
     a->render = 0x40;
     a->bounds = b;
     c->actor = a;
-    c->input = &field_800BF2EC[kind == KIND];
-    c->field654 = 1;
+    c->input = &second_pad_buttons[kind == KIND];
+    c->health = 1;
 }
 
 static void report_calls(Visit report, void *context)

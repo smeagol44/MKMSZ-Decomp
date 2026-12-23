@@ -8,23 +8,23 @@ typedef struct {
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern void arena_rewind(u32);
 extern int field_8009A90C, field_8009A924, field_8009F718, field_8009F720, stage_id;
-extern u16 field_8009F71C;
+extern u16 wind_dust_alpha;
 extern short g_stage_selector, field_8009A8D0, field_8009A8D4;
-extern int field_800B7598[3], field_800B75A8[3], field_800B75B8[3];
+extern int view_relative_position[3], field_800B75A8[3], field_800B75B8[3];
 extern short field_800B75C8[3];
 extern byte *field_800C25C4, *field_800C271C, *field_802E82B4;
 extern byte field_800BF28C[], field_802C1B60[], field_802C1A00[], field_802E82A0[], field_801AE680[], field_802C1144[];
-extern Actor *field_802C1900, *field_802C19C8;
+extern Actor *encounter_actor, *bridge_boss_actor;
 extern Transform field_802C0F58;
-extern int field_802C0F6C, field_802C0F70;
-extern Transform field_802C17C8, field_802C1908, view_matrix;
+extern int view_translation_x, view_translation_y;
+extern Transform field_802C17C8, draw_transform, view_matrix;
 /* Access window for a byte count rounded up to a whole word. */
 extern union { signed char mark[256]; u32 word[64]; } field_800C2618;
 
 #define PROJECT(v, c) scene_project_vertices((*(SceneVertex ***)(v))[ids[j]], (*(int **)(c))[ids[j]])
 #define ACTIVE field_802C17C8
-#define TEMP field_802C1908
-#define POS field_800B7598
+#define TEMP draw_transform
+#define POS view_relative_position
 #define ROT field_800B75A8
 #define SCALE field_800B75B8
 #define TRANSLATE(t) transform_rotate_words((byte *)&view_matrix, POS, &(t).x)
@@ -49,8 +49,8 @@ void scene_draw_camera_leaf(Actor *a)
 
     leaf = 0;
     bit = 1u << (depth - 1u);
-    camera_x = -(u32)field_802C0F6C;
-    camera_y = -(u32)field_802C0F70;
+    camera_x = -(u32)view_translation_x;
+    camera_y = -(u32)view_translation_y;
     for (i = 0; (int)i < ((Tree *)a->base)->depth; ++i) {
         midx = left + ((right - left) >> 1);
         midy = bottom + ((top - bottom) >> 1);
@@ -93,7 +93,7 @@ void scene_draw_camera_leaf(Actor *a)
                 __asm__("" : : : "memory");
                 if (a->flags & 0x40) {
                     field_800B75C8[0] = field_800B75C8[2] = 0;
-                    field_800B75C8[1] = -a->fieldAE;
+                    field_800B75C8[1] = -a->yaw;
                     transform_rotation_xyz(field_800B75C8, &ACTIVE);
                     transform_multiply_rotation(ACTIVE.m, o->t.m, &TEMP);
                     SCALE[0] = *(short *)((byte *)a + 0x88);
@@ -132,17 +132,17 @@ void scene_draw_camera_leaf(Actor *a)
                 o->t.z -= (u32)field_802C0F58.z;
             }
             if (!field_8009A924) {
-                if (a == field_802C1900) {
+                if (a == encounter_actor) {
                     payload = PROJECT(field_802C1A00, field_802E82A0);
                     scene_emit_clipped_faces(o, 1, field_800C271C, payload);
-                } else if (a == field_802C19C8) {
+                } else if (a == bridge_boss_actor) {
                     payload = PROJECT(field_801AE680, field_802C1144);
                     scene_emit_clipped_faces(o, 1, field_800C25C4, payload);
                 } else if (stage_id == 2 || (stage_id == 5 && g_stage_selector != stage_id)) {
                     payload = PROJECT(field_800BF28C, field_802C1B60);
                     scene_emit_clipped_faces(o, 1, field_802E82B4, payload);
                 } else if (o->flags & 0x100) {
-                    if (*(short *)&field_8009F71C) {
+                    if (*(short *)&wind_dust_alpha) {
                         payload = PROJECT(field_800BF28C, field_802C1B60);
                         scene_emit_alpha_faces(o, field_8009F718, field_802E82B4, payload);
                     }

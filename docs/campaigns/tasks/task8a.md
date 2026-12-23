@@ -42,7 +42,7 @@ The [promotion pass](../../../tools/promote.py) applies the Task 6 interior-tran
 
 * Eight of the old weak stubs have data references and an independently marked successor. For example, ROM offset A1034 points to 8003C7E8, followed by the separately referenced 8003C7F0. The IDO bank of callbacks includes 21 short returns with argument spills. Census switch slots are removed from the data pointer evidence. Unreferenced runs of identical returns stay on hold.
 * The 20-byte 8004CF28 lies between the end of the maintained 8004CEA4 and the directly called 8004CF3C. Closed gaps require a contiguous unshared predecessor with no unresolved edges or a maintained extent, a preceding return and delay slot, and a single terminal return in more than two words.
-* The maintained [debris processes](../../../src/n64/resident/unclassified/8005/debris_processes.c) store 8005DEF4 at controller offset 0x70C at 8005E11C, 8005E6F8 and 8005E9F4. The detector accepts an adjacent store or a call delay slot. The return ends at the maintained 8005DF48.
+* The maintained [debris processes](../../../src/n64/resident/combat/debris_processes.c) store 8005DEF4 at controller offset 0x70C at 8005E11C, 8005E6F8 and 8005E9F4. The detector accepts an adjacent store or a call delay slot. The return ends at the maintained 8005DF48.
 * Earth and Fortress each have a different 802ECE30 implementation. The bank prefix keeps their C symbols distinct. The stage 4 call at 8003B028 retains its 802F02C0 VMA.
 
 ## Rewriting and source review

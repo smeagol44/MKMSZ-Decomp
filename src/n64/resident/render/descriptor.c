@@ -66,30 +66,30 @@ void actor_render_descriptor_bind(Actor *a, u32 *entry)
     alternate = same;
     if (!alternate) {
         alternate = ((int *)frame)[-1];
-        if (!alternate) a->fieldFA++;
+        if (!alternate) a->frame_pending++;
     } else {
         alternate = 0;
-        a->fieldFA++;
+        a->frame_pending++;
     }
     id = (short)a->texture_copy;
     if (alternate) id = alternate;
     textures[id].draw_w = (b->size.pair.width + 3) & ~3;
     textures[id].draw_h = b->size.pair.height;
     a->texture = id;
-    a->field80 = actor_palette_table[(short)a->palette].active;
+    a->palette_active = actor_palette_table[(short)a->palette].active;
     a->field6A = textures[id].field2 & 255;
     a->field6C = textures[id].field2 >> 8;
     a->width = b->size.pair.width;
     a->height = b->size.pair.height;
 }
 
-void func_80034658(void)
+void actor_apply_normal_palette(void)
 {
     Actor *a = g_current_controller->actor;
     short i;
     a->render |= 0x1000;
-    a->palette = palette_acquire(a->base + palette_offset[a->field78] + 4, 256, 0) - 0x80;
-    a->field80 = actor_palette_table[(short)a->palette].active;
+    a->palette = palette_acquire(a->base + palette_offset[a->kind] + 4, 256, 0) - 0x80;
+    a->palette_active = actor_palette_table[(short)a->palette].active;
     for (i = 0; i < 4; i++)
         a->channels[0][i] = a->channels[1][i] = a->channels[2][i] = -128;
 }

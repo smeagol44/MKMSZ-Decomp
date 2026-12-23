@@ -58,7 +58,7 @@ FLAGS = ["-m32", "-std=gnu89", "-fno-builtin", "-fwrapv", "-fno-strict-aliasing"
          "-ffreestanding", "-ftrivial-auto-var-init=zero", "-w", "-Isrc/n64/include"]
 UNITS = ("fire fire_camera fire_contact fire_event fire_geometry fire_setup fire_bobbing fire_scan "
          "fire_scene_motion fire_flame_cycle fire_platforms fire_player_walls fire_sequence fire_trigger "
-         "fire_wall_contact geometry_motion geometry_height segment_wp_8003abf8 scene_frames segment_wp_800627b0").split()
+         "fire_wall_contact geometry_motion geometry_height geometry_offsets scene_frames package_effects").split()
 # name: (kind, argument shape, constant). w is a word, h its low halfword and
 # p a pointer into the caller's stack. Everything else reached by the units is
 # logged with the default shape.
@@ -73,11 +73,11 @@ SERVICES = {
     "arena_bump_alloc": ("ARENA", "w"), "file_unpacked_size": ("CONSTANT", "w", 0x2000),
     "embedded_image_decode_dispatch": ("CONSTANT", "w", 5), "palette_acquire": ("CONSTANT", "whh", 0x140),
     "raw_file_load": ("LOG", "ww"),
-    "func_8005EF5C": ("LOG", "wwwwww"), "sfx_play_panned": ("LOG", "www"), "gameplay_sfx_wrapper": ("LOG", "www"),
+    "effect_create_actor": ("LOG", "wwwwww"), "sfx_play_panned": ("LOG", "www"), "gameplay_sfx_wrapper": ("LOG", "www"),
     "wess_play_tagged_event_with_params": ("LOG", "www"), "install_action": ("LOG", "ww"),
     "actor_install_reaction": ("LOG", "ww"), "actor_set_input_map": ("LOG", "ww"),
     "animation_play_phase": ("LOG", "h"), "init_texture_8bpp": ("LOG", "wwww"),
-    "palette_upload": ("LOG", "wwww"), "launch_texture_groups": ("LOG", "w"), "func_80035D34": ("LOG", "w"),
+    "palette_upload": ("LOG", "wwww"), "launch_texture_groups": ("LOG", "w"), "stage_begin_scene_change": ("LOG", "w"),
     "fire_trigger_stub": ("LOG", ""), "fire_reset_pickups": ("LOG", ""), "stage_reload_with_fade": ("LOG", ""),
 }
 # Plausible misreadings that the comparison has to notice.
@@ -167,10 +167,10 @@ def fire_image(rom, names):
         base.append((count, scene + offset + 4))
         offset += 4 + count * stride
     require([c for c, _ in base] == [56, 36, 3, 102], "Fire scene counts")
-    for name, (_, address) in zip(("scene_blocks", "scene_floors", "field_80111FF0", "scene_trigger"), base):
+    for name, (_, address) in zip(("scene_blocks", "scene_floors", "moving_records", "scene_trigger"), base):
         g.put(names[name], address)
     g.put(names["scene_trigger_count"], 102)
-    g.put(names["D_80291C04"], 3)
+    g.put(names["moving_record_count"], 3)
     objects, data = 0x80440000, payload(rom, "36")
     g.cpu.mem_write(phys(objects), data)
     count, = struct.unpack_from(">I", data, 4)
@@ -291,8 +291,8 @@ def fire_scenarios(g, names):
     add("jets and flames against the player", "fire_scan_player_jets", 1200, objects, group, walk(near, 1200), health)
     add("jets and flames against an opponent", "fire_scan_opponent_jets", 1200, objects, group,
         opponent(walk(near, 1200)), (10, FOUND, 4, OTHER), (300, OTHER + 0x6AA, 2, 0x610))
-    add("stage setup", "fire_setup_stage_processes", 1, (0, n["field_80291C10"], 4, 0x80460000),
-        (0, n["field_802C1790"], 4, CELLS + 16), (0, CELLS + 16, 4, 1), (0, 0x80460F88, 4, 0x1000),
+    add("stage setup", "fire_setup_stage_processes", 1, (0, n["player_package"], 4, 0x80460000),
+        (0, n["stage_texture_package"], 4, CELLS + 16), (0, CELLS + 16, 4, 1), (0, 0x80460F88, 4, 0x1000),
         (0, 0x80461000, 4, 0x20), (0, 0x80461004, 2, 61), (0, 0x80461006, 2, 32), (0, 0x8046100C, 4, 0x2000),
         (0, 0x80462000, 4, 256))
     return out

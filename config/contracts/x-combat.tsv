@@ -6,25 +6,25 @@ field	TriggerRecord.kind	src/n64/include/action_trigger.h	tools/sigma2_character
 field	TriggerRecord.test	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	Optional callback at +8. A low half of 0x4000 requests controller exit.
 field	TriggerRecord.entry	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	Callback at +C invoked directly on the successful scan path.
 field	TriggerRecord.list	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	Input sequence halfwords starting at +10 within the 44-byte stride.
-type	ContPad	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Six-byte per-port button, axis and error record passed to osContGetReadData.
-field	ContPad.button	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Input halfword at +0 augmented with stick direction bits before translation.
-field	ContPad.stick_x	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Signed horizontal byte at +2 with strict magnitude thresholds of 20 and 60.
-field	ContPad.stick_y	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Signed vertical byte at +3 with a strict magnitude threshold of 20.
-field	ContPad.errnum	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Error byte at +4. Values 4 and 8 skip translation.
-type	ButtonMap	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Four-byte translation record in a fourteen-entry table.
-field	ButtonMap.mask	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Input intersection mask in the first halfword.
-field	ButtonMap.bits	src/n64/resident/platform/segment_wp_800019f0.c	docs/campaigns/omega/10/omega10-combat.md	Bits ORed into the mapped word on a mask hit.
+type	ContPad	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Six-byte per-port button, axis and error record passed to osContGetReadData.
+field	ContPad.button	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Input halfword at +0 augmented with stick direction bits before translation.
+field	ContPad.stick_x	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Signed horizontal byte at +2 with strict magnitude thresholds of 20 and 60.
+field	ContPad.stick_y	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Signed vertical byte at +3 with a strict magnitude threshold of 20.
+field	ContPad.errnum	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Error byte at +4. Values 4 and 8 skip translation.
+type	ButtonMap	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Four-byte translation record in a fourteen-entry table.
+field	ButtonMap.mask	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Input intersection mask in the first halfword.
+field	ButtonMap.bits	src/n64/resident/platform/pad_input.c	docs/campaigns/omega/10/omega10-combat.md	Bits ORed into the mapped word on a mask hit.
 type	MovingRecord	src/n64/include/moving_record.h	docs/campaigns/omega/10/omega10-combat.md	0xB8-byte table C rope record. Working copies have the same stride and initially use two points.
 field	MovingRecord.x	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	World X of the rope origin. The working copy supplies the base X on capture.
 field	MovingRecord.y	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	World Y of the rope origin. The scan adds signed point offsets.
 field	MovingRecord.count	src/n64/include/moving_record.h	docs/campaigns/omega/10/omega10-combat.md	Logical point count at +C. The working copy can differ from the stage count.
-field	MovingRecord.h	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	Nonzero active halfword at +12. Tested before any point access.
+field	MovingRecord.active	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	Nonzero active halfword at +12. Tested before any point access.
 field	MovingRecord.points	src/n64/include/moving_record.h	docs/campaigns/omega/10/omega10-combat.md	Sixteen physical slots of eight bytes from +38. Signed dx and dy are relative to the origin.
-field	Controller.field65C	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	On rope attachment takes signed actor velocity bits at +14 shifted right four.
-field	Controller.field660	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives the computed capture X in world units.
-field	Controller.field664	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives actor Y in world units less 24 and signed bounds height.
-field	Controller.field670	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Horizontal projection multiplier on the rope process. Reset to zero on capture.
-field	Controller.field674	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope process word paired with +670. Initialized to 0x1000 on capture.
+field	Controller.rope_sway	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	On rope attachment takes signed actor velocity bits at +14 shifted right four.
+field	Controller.rope_grip_x	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives the computed capture X in world units.
+field	Controller.rope_grip_y	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives actor Y in world units less 24 and signed bounds height.
+field	Controller.rope_direction_x	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Horizontal projection multiplier on the rope process. Reset to zero on capture.
+field	Controller.rope_direction_y	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope process word paired with +670. Initialized to 0x1000 on capture.
 signature	actor_check_rope_contact	src/n64/resident/combat/rope_contact.c	docs/campaigns/omega/10/omega10-combat.md	Accepts a rope record, actor, rope index and player controller. Returns a zero or one result tested by 80024CB4. Caller also places the index in s0.
 signature	game_frame_loop	src/n64/resident/runtime/frame_loop.c	docs/campaigns/omega/10/omega10-frame-loop.md	Caller 80002570 supplies no consumed arguments. Initializes persistent frame state and does not return.
 signature	path_evaluate_motion	src/n64/resident/world/stage_path.c	docs/campaigns/omega/10/omega10-frame-loop.md	Path index, parameter, speed, output parameter, X, Y, Z destinations, actor and optional tangent. Both callers supply nine arguments.

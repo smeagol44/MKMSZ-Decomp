@@ -30,11 +30,11 @@ pointers essential.
    803BA528. Even charging every handle 80..23F another 512 bytes
    leaves 56,024 bytes below 80400000. [Palette storage](../../../../src/n64/resident/render/resources.c)
    persists at most once per handle until the image arena itself is
-   reset. A [5F frontend reset](../../../../src/n64/resident/ui/frontend_start.c) starts lower
+   reset. A [5F frontend reset](../../../../src/n64/resident/ui/new_run.c) starts lower
    still, at 8034DE20 after that package. Dynamic textures descend
    from the opposite end. The largest initial charge here is 32×64
    for the player plus four 32×26 requests, just 5,376 bytes.
-2. At a reused-bank start, [transient release](../../../../src/n64/resident/render/segment_wp_8001c8d0.c)
+2. At a reused-bank start, [transient release](../../../../src/n64/resident/render/texture_slots.c)
    skips fixed entries, even busy ones, but releases **every** stack
    slot. Removing the last live stack entry restores 80400000. A
    previously released stack with no live entries also has that top.
@@ -61,7 +61,7 @@ pointers essential.
    four textures. A quit that abandons that startup goes through a
    cold load on subsequent stage entry. Even one extra six-frame
    HUD charge of 1,144 bytes fits the preceding margin.
-5. The actor pool has static backing. A [pool reset](../../../../src/n64/resident/actors/segment_wp_80024520.c)
+5. The actor pool has static backing. A [pool reset](../../../../src/n64/resident/actors/fighter_lifecycle.c)
    rewrites links and subsequent allocations clear or reuse records.
    Neither operation erases the four owner words in the retained
    overlay. Even if repeated HUD charges eventually cause texture
@@ -92,23 +92,23 @@ pickups fit even before crediting any release.
   selector, including a retained overlay. File 49 sign streams start
   with descriptors, so a first owner's advance does not recursively
   allocate. None of the ten pickups is a script record.
-* [80017024](../../../../src/n64/resident/world/segment_wp_80017024.c) waits eight ticks and for
+* [80017024](../../../../src/n64/resident/world/stage_processes.c) waits eight ticks and for
   101 before releasing control. Omitting it leaves the loader mode.
   The enemy loop follows the lifts. Outside the intro it polls
   8009A9C8, set to three at stage start, every two ticks, then waits
   one more tick before scanning. The [frame loop](../../../../src/n64/resident/runtime/frame_loop.c)
   decrements that word after dispatch, at most once per frame. During
   the intro the enemy loop starts later still.
-* The nine [player placements](../../../../src/n64/resident/unclassified/8003/segment_wp_8003bf4c.c) miss
+* The nine [player placements](../../../../src/n64/resident/world/stage_processes.c) miss
   the active trigger boxes except 21 (zoom). They are all more than
   1,500 units from the panel wake center 14,068. The passage tests
   at selectors 1, 2, 3 and 5 start left of their wall X minus 203.
   802EED58 waits six ticks. 802EE048 moves region data. Layer
   animation, gate images and the zoom children require no additional
-  actor. The [late encounter](../../../../src/n64/resident/unclassified/8006/prison_encounter.c) uses the
+  actor. The [late encounter](../../../../src/n64/resident/world/prison_boss_start.c) uses the
   existing auxiliary model. It waits four ticks before loading at
   earlier selectors. At selector nine it enters 8006F588 as action
-  303, where [8006DC18](../../../../src/n64/resident/unclassified/8006/segment_wp_8006dc18.c) waits four
+  303, where [8006DC18](../../../../src/n64/resident/world/prison_bridge_boss.c) waits four
   ticks before deciding a response. This bound applies only to the
   startup sign requests, not subsequent gameplay effects.
 
@@ -138,7 +138,7 @@ the absent last stop or the current stop. Each row has its own
 floor with a strictly decreasing sequence of reachable Y values.
 From its current stop the selected step of ±5 therefore enters the
 movement loop and the clamped last update reaches the next stop.
-Even before the first update [80064EC8](../../../../src/n64/resident/audio/segment_wp_80064ec8.c)
+Even before the first update [80064EC8](../../../../src/n64/resident/audio/sound_effects.c)
 sets bytes 4 and 5. At arrival 80064DD0 uses the latest pan and level.
 
 Run `python3 tools/run_trace.py prison_lifts "$ROM"`. The probe loads

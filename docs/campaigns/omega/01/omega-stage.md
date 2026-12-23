@@ -15,7 +15,7 @@ The child has one contiguous range with no open edges or shared bytes,
 bounded by the return at 802F074C and its delay slot.
 
 Prison table 802F26A0 indexes records 102 and 106. The 0x48 stride and
-word at +0x30 agree with prison_b.c. The two halfwords at 802F2712 are
+word at +0x30 agree with prison_crusher.c. The two halfwords at 802F2712 are
 runtime flags, beyond file 9F. The child sets its flag before reading
 it. The parent can clear it on the path to 802F1610. Each position
 update reloads the index and record after a wait. The last subtraction
@@ -72,7 +72,7 @@ and the next entry starts at the extended bound.
 * 802ECEFC first decrements the step by calling 80038488 when the
   selector differs from three. The +900 at 802E729C's record 21,
   offset +0x10, pairs with the subtraction in
-  [802ECE5C](../../../../src/n64/overlays/temple/temple_wp_802ece5c.c). The controller selection
+  [802ECE5C](../../../../src/n64/overlays/temple/temple_encounter.c). The controller selection
   checks each lookup result before testing its existing actor. Word
   800A1620 gets 1 and 0, consistent with the integer view in
   stage_start.c. This does not settle how all other users type it.

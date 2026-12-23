@@ -14,7 +14,7 @@ SIDES = (0x80302000, 0x80303000)
 ACTORS = (0x80304000, 0x80305000)
 BUTTONS = (0x80306000, 0x80306100)
 REQUESTS = (0x80307000, 0x80307100)
-# The only populated slots in the first seven mode-1 rows are at field78 == 4.
+# The only populated slots in the first seven mode-1 rows are at kind == 4.
 MODE_ONE = (0x8003C870, 0x8003C9B4, 0x8003C984, 0x8003C848,
             0x8003C94C, 0x8003C7E8, 0x8003C7F0)
 MODE_ZERO = 0x8003C7E0
@@ -25,8 +25,7 @@ def wrapper_arguments(p):
     """Run each matched caller up to its transfer to the dispatcher."""
     found = {}
     for r in rows("config/functions.tsv"):
-        if r["unit"] not in {"menu_calls", "segment_wp_80014da8", "segment_wp_80014e18",
-                             "segment_wp_80014ee0", "segment_wp_80014f50"}:
+        if r["unit"] != "menu_calls" and r["start"] not in {"80014DA8", "80014E18", "80014EE0", "80014F50"}:
             continue
         p.reg(UC_MIPS_REG_SP, STACK)
         p.run(int(r["start"], 16), DISPATCH)

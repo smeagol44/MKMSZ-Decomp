@@ -4,7 +4,7 @@
 
 extern u32 draw_peek_node(void);
 extern void draw_submit_by_texture(int key);
-extern int field_800BF304;
+extern int view_focal_length;
 extern int random_uniform(unsigned int n);
 extern Actor *actor_alloc(void);
 extern void controller_wait(int);
@@ -20,7 +20,7 @@ extern int field_800A16A0[4];
 #define CORNER(n, xx, yy) { \
     p->vertices.fields[n].x = xx; \
     p->vertices.fields[n].y = yy; \
-    p->vertices.fields[n].z = field_800BF304; \
+    p->vertices.fields[n].z = view_focal_length; \
     p->vertices.fields[n].s = 0; \
     p->vertices.fields[n].t = 0; \
     p->vertices.fields[n].r = white[0]; \

@@ -1,9 +1,9 @@
 #include "action_calls.h"
-extern void func_8002F264(void);
+extern void fire_god_spawn(void);
 extern int trigger_point_is_free(int x, int y);
 extern int D_801AE450, D_802ECD7C;
 
-void func_80063388(void)
+void enemy_spawn_beside_player_probe(void)
 {
     int i, left;
     D_801AE450 = 0;
@@ -35,9 +35,9 @@ void func_80063388(void)
             /* The actor slot holds a numeric clone argument at this point. */
             g_current_controller->actor = (Actor *)(i + 0x21);
             g_current_controller->stream = 0;
-            g_current_controller->records = 0;
+            g_current_controller->arg1 = 0;
             g_current_controller->arg0 = 0;
-            controller_clone_alloc((u16)(i + 2), func_8002F264);
+            controller_clone_alloc((u16)(i + 2), fire_god_spawn);
             goto pause;
         }
         continue;

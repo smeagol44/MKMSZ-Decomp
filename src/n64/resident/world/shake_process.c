@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "pad_pulse.h"
-extern int field_8009A928, field_8009A92C, field_8009FC54;
+extern int camera_shake_offset, field_8009A92C, camera_shake_level;
 extern short field_8009FC14[32];
 
 void camera_shake_process(int level)
@@ -11,10 +11,10 @@ void camera_shake_process(int level)
     int i, cycle;
     int vertical, horizontal;
 
-    if (field_8009FC54 && field_8009FC54 >= level)
+    if (camera_shake_level && camera_shake_level >= level)
         level = 0u - level;
     else
-        field_8009FC54 = level;
+        camera_shake_level = level;
     /* The two pulse widths are min(8, abs(level)) and max(1, 8 - abs(level)). */
     if ((level != 0) & (delay > 0)) {
         if (cycles > 0)
@@ -29,15 +29,15 @@ void camera_shake_process(int level)
         /* A competing shake can change the active level during each wait. */
         i = 0;
         do {
-            if (!field_8009FC54) {
+            if (!camera_shake_level) {
                 level = 0u - level;
-                field_8009FC54 = level;
-            } else if (level > 0 && field_8009FC54 != level)
+                camera_shake_level = level;
+            } else if (level > 0 && camera_shake_level != level)
                 level = 0u - level;
             if (level > 0) {
                 vertical = field_8009FC14[i++] * level;
                 horizontal = field_8009FC14[i++] * level;
-                field_8009A928 = vertical;
+                camera_shake_offset = vertical;
                 field_8009A92C = horizontal;
             } else {
                 i += 2;
@@ -45,10 +45,10 @@ void camera_shake_process(int level)
             controller_wait((u16)delay);
         } while (i < 32);
     }
-    if (field_8009FC54 == level) {
-        field_8009A928 = 0;
+    if (camera_shake_level == level) {
+        camera_shake_offset = 0;
         field_8009A92C = 0;
-        field_8009FC54 = 0;
+        camera_shake_level = 0;
     }
     controller_exit_current();
 }

@@ -6,8 +6,8 @@
  * Fire and Wind also test z. The payload depends on the stage and command. */
 typedef struct {
     int x, y, z, width, height, active, flags;
-    int field1C, field20, field24, field28, field2C;
-    int field30, field34, field38;
+    int arg0, arg1, arg2, arg3, arg4;
+    int arg5, arg6, arg7;
 } Trigger;
 typedef char check_scene_trigger_stride[sizeof(Trigger) == 0x3C ? 1 : -1];
 
@@ -27,10 +27,10 @@ enum {
  * Coordinates normally use actor units. Preserve the open-ended sentinels
  * and unscaled writes such as Fire subtype 18. */
 typedef struct {
-    int field0, field4;
+    int fade, fade_step;
     int min_x, max_x, x_mode;
     int min_y, max_y, y_mode;
-    int field20, field24;
+    int min_angle, max_angle;
     unsigned char pad28[0x14];
     int x, y;
 } TriggerWindow;

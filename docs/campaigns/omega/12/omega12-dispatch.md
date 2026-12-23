@@ -114,7 +114,7 @@ and `func_80028F3C` for precisely this entry. Pickup is just slot 22.
   outer direction test masks the input. Continuations test the whole
   word for exact equality. Other users of +644 need separate contracts.
 * The strike paths consume the high half of a changed history sample.
-  [80015898](../../../../src/n64/resident/unclassified/8001/segment_wp_80015898.c) writes the event id in that
+  [80015898](../../../../src/n64/resident/combat/input_tests.c) writes the event id in that
   half and a time sample in the other half. The earlier comparison at
   +688 is of the entire word. A second event with the same id and a
   different time can therefore take the changed-sample path.

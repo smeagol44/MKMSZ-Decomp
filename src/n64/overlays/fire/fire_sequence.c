@@ -2,7 +2,7 @@
 #include "trigger_switch.h"
 #include "fire.h"
 
-extern byte field_802C1870[];
+extern byte music_track_params[];
 extern signed char field_802C187B;
 extern Trigger *scene_trigger;
 extern void effect_burst_pair_in_box(int, int, int, int, int);
@@ -45,9 +45,9 @@ void fire_run_paired_effect_sequence(void)
     fire_jet_count = 0;
     playing = 0;
     sfx_stop_all();
-    *(int *)field_802C1870 = 0x100;
+    *(int *)music_track_params = 0x100;
     field_802C187B = 1;
-    wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x22D, 1, (int)music_track_params);
     sequence = 0;
     for (;;) {
         if (!fire_jet_count) {

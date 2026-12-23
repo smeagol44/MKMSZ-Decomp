@@ -84,7 +84,7 @@ global	8003CE64	established	Player moves	docs/campaigns/sigma/sigma2.md	Requests
 global	8003CE84	established	Player moves	docs/campaigns/sigma/sigma2.md	Requests ordinary move 2, whose table entry is zero.	No direct caller or pointer recognized. Calling it would hang in 80032FBC.
 global	8003CEA4	established	Player moves	docs/campaigns/sigma/sigma2.md	Requests ordinary move 1, whose table entry is zero.	No direct caller or pointer recognized. Calling it would hang in 80032FBC.
 global	8003CEC4	established	Player moves	docs/campaigns/sigma/sigma2.md	Requests ordinary move 0, whose table entry is zero.	No direct caller or pointer recognized. Calling it would hang in 80032FBC.
-global	8003CEE4	partial	Player state	docs/campaigns/sigma/sigma2.md	Toggles bit 0 of 800C11D8 and ends the action. The pursuit loops pause while that word is set.	No direct caller or pointer recognized.
+global	8003CEE4	established	Player state	docs/campaigns/sigma/sigma8.md	Toggles bit 0 of 800C11D8, which pauses the two pursuit loops, and ends the action.	No recognized reference in the stock image (sigma8/unreferenced.tsv).
 global	8003D814	established	Animation	docs/campaigns/sigma/sigma2.md	Plays one phase of secondary slot 1 at period 2.	No direct caller or pointer recognized.
 global	8003D840	established	Animation	docs/campaigns/sigma/sigma2.md	Plays one phase of secondary slot 2 at period 2.	No direct caller or pointer recognized.
 global	8003D8DC	established	Animation	docs/campaigns/sigma/sigma2.md	Plays one phase of secondary slot 5 at period 2.	No direct caller or pointer recognized.

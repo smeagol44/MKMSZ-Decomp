@@ -18,7 +18,7 @@ reference scan are addressed individually below.
 
 ## Wind contact
 
-Wind's regular setup in wind_c.c launches this before the region
+Wind's regular setup in wind_stage_events.c launches this before the region
 process 802EDF30. It checks trigger 27 at offset 0x654 in the
 106-record geometry loaded on that route (see [Wind geometry](../01/omega-wind-event.md)).
 The player takes precedence over types 2–4. The first other contact
@@ -68,7 +68,7 @@ tools, following [the build instructions](../../../../README.md#build).
 
 ```sh
 make census
-for unit in wind_contact wind_c fire_sequence fire_setup segment_wp_800627b0
+for unit in wind_contact wind_stage_events fire_sequence fire_setup segment_wp_800627b0
 do
     python3 tools/trial.py baserom.z64 "$unit"
 done
@@ -83,7 +83,7 @@ controller. As with Water 802F26EC, it takes the actor from an existing
 controller, with no intervening clone. The predicate checks overlap
 inclusively and then health. The center waits and reactions differ.
 The two damage halfwords at sp+0x3C and sp+0x3E stay live through the
-entire loop. [8002E1FC](../../../../src/n64/resident/combat/segment_wp_8002e1fc.c) mutates its
+entire loop. [8002E1FC](../../../../src/n64/resident/combat/opponent_queries.c) mutates its
 input. The separate volatile coordinate words reproduce the original
 stores and reloads. The word between the two boxes and damage is
 unused. No original variable names or types are inferred.

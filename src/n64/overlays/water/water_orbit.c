@@ -9,7 +9,7 @@ extern int field_802F2E8C;
 extern int field_802F2E94;
 extern int field_802F2EA0;
 extern int field_802F2EA4;
-extern void func_80035D34(int);
+extern void stage_begin_scene_change(int);
 extern int angle_sine_q12(int a);
 extern int angle_cosine_q12_alt(int a);
 extern void water_player_drown(void);
@@ -43,11 +43,11 @@ static inline void orbit(void)
 
     timer = 0;
     for (;;) {
-        field_80111DF0.width = 0x400;
+        stage_camera.width = 0x400;
         target = (u32)field_802F2EA4 - (DIFFERENCE(field_802F2EA4, field_802F2E8C) >> 1);
-        player_actor->phase = -1;
+        player_actor->velocity_y = -1;
         y = player_actor->y >> 8;
-        player_actor->step = 0;
+        player_actor->acceleration_y = 0;
         /* Stock tests both directions in sequence even after the first adjustment. */
         if (y > target)
             y -= 4;
@@ -67,7 +67,7 @@ static inline void orbit(void)
             radius = 0x1AC;
 
         if (timer-- < 0) {
-            func_80035D34(3);
+            stage_begin_scene_change(3);
             timer = 5000;
         }
         controller_wait(2);
@@ -83,7 +83,7 @@ void water_run_player_orbit(void)
             frames = 0;
             while ((player_actor->render & 0x800)
                     && above_threshold()
-                    && g_player_controller->field654) {
+                    && g_player_controller->health) {
                 if (frames >= 7)
                     orbit();
                 controller_wait(2);

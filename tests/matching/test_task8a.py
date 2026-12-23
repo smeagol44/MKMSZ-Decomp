@@ -42,9 +42,9 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(leaf(key, [0, JR_RA, 0], {}, {(key[0], key[1]+12)}, {key}, 0), "weak")
 
     def test_element_width_and_signed_low(self):
-        access = "M2C_FIELD(((a->field78 * 2) + 0x800A0000), u16 *, -0x474)"
+        access = "M2C_FIELD(((a->kind * 2) + 0x800A0000), u16 *, -0x474)"
         decls = []
-        self.assertEqual(indexed(access, decls, {}), "field_8009FB8C[a->field78]")
+        self.assertEqual(indexed(access, decls, {}), "field_8009FB8C[a->kind]")
         self.assertEqual(decls, ["extern u16 field_8009FB8C[];"])
         wrong = access.replace("* 2", "* 4")
         self.assertEqual(indexed(wrong, [], {}), wrong)
@@ -54,8 +54,8 @@ class RecoveryTests(unittest.TestCase):
 
     def test_call_specific_register_lifetime(self):
         body = ("actor_clear_motion(g_current_controller->actor);\n"
-                "    func_800328FC(M2C_ERROR(/* Read from unset register $a0 */));")
-        asm = "jal func_8002B1C0\n sh $zero, 0x6AA($v0)\n jal func_800328FC\n nop"
+                "    action_exit(M2C_ERROR(/* Read from unset register $a0 */));")
+        asm = "jal func_8002B1C0\n sh $zero, 0x6AA($v0)\n jal action_exit\n nop"
         self.assertIn("live_a0", preserved_argument(body, [], asm))
         self.assertEqual(preserved_argument(body, [], asm.replace("nop", "move $a0, $v1")), body)
 

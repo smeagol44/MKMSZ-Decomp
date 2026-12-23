@@ -6,33 +6,18 @@ from collections import Counter, defaultdict
 from layout import SIZE, OUT, read_rom, layout, rows, require
 from frontier import write
 from native import records
-
-GROUPS = {
-    "motion_combat": "floor_contact ice_clone_contact freeze_contact uppercut_bursts impact_projectiles contact_effects kind12_defeat model_contact_hazards geometry_height trigger_height trigger_limits projectile_tests player_tests approach_loops motion airborne_pair combat reaction_preamble combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses pulse_reaction combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser nearest_facing approach_reaction aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes player_fall earth_grab earth_recovery earth_encounter_end stage_collision rope_contact rope_wait encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling polar_blast uppercut_particles debug_opponent encounter_region floor_margin encounter_overlap encounter_pose capture_offsets triple_limits stage_search armed_shot cold_actions reaction_kinds strike_volumes rope_motion partner_sequences scripted_defeat floor_hold_effect player_trail earth_monk_effects",
-    "decisions": "decision_queries enemy_approach enemy_polling enemy_steps decisions decision_calls decision_checks decision_ranges decision_tables decision_resume grunt_aim controller_decisions",
-    "animation_actions": "animation_interpreter actor_steps animation_phases player_dispatch animation animation_leaves actions action_sequences control_actions sequence_actions timed_action check_input_records streams action_dispatch action_selectors",
-    "actor_process": "actors actor_transitions actor_lifecycle actor_stride controller controller_park controller_actions actor_spawn actor_pair step_controller actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes effect_waits scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process opponent_camera stage_opponents fortress_start enemy_commands actor_update follow_actor slot_probe moving_slots mirrored_effect temple_slot6_actor earth_boss_lift boss_dust_line",
-    "graphics_resources": "display_scheduling draw_buckets effect_spawn glyph_alignment panel_fades scene_frames stage_fades texture_4bpp texture_8bpp ui_texture contact_burst model_grid texture_table resources texture_groups text effect_actions files descriptor actor_effects clone_effect effect_actor encounter_effects particle_emitter scene_model model_quads model_effects upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser scale_triples wind_flash draw_start display_setup display_swap scene_tree scene_vertices quad_offsets scene_faces scene_layers scene_clipped view_triangle view_point view_winding display_lists",
-    "math": "transform_scale engine_math split_vector axis_tests axis_value path_bases matrix_ops vector_root view_vector random_threshold",
-    "state_panels": "trigger_window inventory_panel message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write pad_accessory scroll_panels pad_menus menu_dispatch stage_panel gameplay_hud options_panel password_screen stage_loading_panel input_setup input_history page_sequence panel_numbers panel_bar stage_save save_list retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start frame_loop panel_book inventory_menu",
-    "pickup_inventory": "fortress_crystals inventory_selection stage_keys manager pickups special awards inventory rewards",
-    "utilities": "pi_transfer arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4 image_dispatch",
-    "library_candidates": "memory byte_fill math_80089BD0 math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130 math_8008A220 io_8008A500 io_8008A850 io_8008B220 io_8008B36C io_8008B600 io_8008B6B4 io_8008B430 io_8008CFD0 io_8008D160 io_8008D2F0 io_8008CB60 io_8008CED0 io_8008C260 io_800936D4 io_80093AA0 io_8008FB70 io_80092F20 io_80093140 io_800931D0 io_80093240 io_80095100 io_80095290 io_80093130 io_80093300 io_80093354 io_800933C0 io_80095330 pak_release_chain cartridge_device disk_device pi_device_manager pi_init_access_queue pi_acquire_access pi_release_access u64_shift_right u64_remainder u64_divide u64_shift_left s64_remainder s64_divide u64_multiply u64_divide_by_short s64_modulo s64_shift_right string_find_char string_format string_sink long_divide wide_divide text_format text_convert text_from_integer text_from_real real_unpack text_place_digits disk_interrupt disk_stop_transfer",
-}
-# Task 7 rewrites keep address-range units until a subsystem is established.
-SEGMENT_GROUP = "unclassified_segments"
-
+from source_tree import source
 
 # Preserve the Task 6 cohort for historical reproduction.
 CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "effect_play_at_copied_position"}
 
 
 FIXED_REGISTERS = CONSTRAINED | {
-    "strike_test_volumes", "rope_run_motion", "func_8005E1FC", "func_80044CB4",
-    "func_802ED05C", "func_802ED364", "func_802EF3F0", "func_80062010", "temple_create_exit_actor",
+    "strike_test_volumes", "rope_run_motion", "debris_run_piece", "quan_chi_palette_attack",
+    "earth_monk_strike_effect", "earth_monk_burning_effect", "earth_boss_lift_cycle", "blood_fall_process", "temple_create_exit_actor",
     "boss_spawn_dust_line",
-    "pad_probe_once", "fire_scan_player_walls",
-    "pad_open_pak", "pad_probe_port",
+    "osContInit", "fire_scan_player_walls",
+    "osPfsInitPak", "__osPfsGetStatus",
     "prison_stage_capture", "prison_urn_burst",
     "bridge_scan_contact_zones",
     "view_winding_test",
@@ -40,11 +25,11 @@ FIXED_REGISTERS = CONSTRAINED | {
     "actor_check_rope_contact",
     "controller_poll_moving_slots",
     "player_react_to_pulse",
-    "emit_kind12_fragments", "run_kind12_defeat",
+    "fire_god_emit_fragments", "fire_god_run_defeat",
     "grunt_fire_shot",
-    "player_ice_clone", "func_80059D6C",
-    "func_800572C4",
-    "func_80057478",
+    "player_ice_clone", "special_ice_clone_test_contact",
+    "monk_drop_weapon",
+    "grunt_drop_weapon",
     "game_frame_loop",
     "contact_hull_contains_xy",
     "actor_list_insert",
@@ -57,19 +42,19 @@ FIXED_REGISTERS = CONSTRAINED | {
     "story_panel_pan_right_single",
     "scene_draw_camera_leaf", "scene_project_vertices", "scene_draw_layer_sprites", "scene_emit_clipped_faces", "scene_emit_model_quads",
     "display_swap_framebuffer",
-    "fortress_process_award_changes", "fortress_place_trigger_23",
+    "fortress_process_award_changes", "fortress_place_block_23",
     "scene_link_tables",
     "encounter_pose_step_forward", "encounter_pose_step_reverse", "strike_overlaps_encounter_region",
-    "synth_voice_parameter", "synth_pull_output",
-    "synth_pull_voice", "synth_pull_rate", "synth_rate_parameter",
-    "synth_pull_delay", "synth_set_delay_parameter",
-    "sine_f32", "cosine_f32",
+    "alEnvmixerParam", "alSavePull",
+    "alEnvmixerPull", "alResamplePull", "alResampleParam",
+    "alFxPull", "alFxParamHdl",
+    "__sinf", "__cosf",
     "decode_fighter_image_blocks",
     "save_draw_list", "actor_set_stride", "save_write_slot", "pad_sample_retrace",
     "debug_select_character", "debug_start_character_menu", "bridge_boss_beam",
     "test_arena_create_opponent",
     "gameplay_hud",
-    "func_8005499C", "func_80054A08",
+    "throw_store_pair_words", "throw_airborne_pair_partner",
     "bridge_swap_encounter_parts", "earth_run_encounter_gate",
     "earth_player_platform_launch",
     "actor_update_and_draw_list",
@@ -82,10 +67,10 @@ FIXED_REGISTERS = CONSTRAINED | {
     "draw_brighten_quad_rgb", "earth_boss_approach",
     "actor_run_airborne_motion", "actor_run_timed_motion", "wind_place_nearby_trigger_sources",
     "temple_play_intro",
-    "prison_bridge_boss_approach", "func_8004F468", "fire_scan_player_jets", "fire_scan_opponent_jets",
-    "new_run_process", "earth_boss_grab", "func_8006A594",
+    "prison_bridge_boss_approach", "reaction_hazard_launch_by_mode", "fire_scan_player_jets", "fire_scan_opponent_jets",
+    "new_run_process", "earth_boss_grab", "earth_boss_run",
     "animation_run_variant_effect", "launch_staged_projectile", "effect_play_over_player", "effect_drop_debris",
-    "launch_texture_groups", "scene_publish_layer_offsets", "temple_begin_boss_defeat", "func_802F2DA8",
+    "launch_texture_groups", "scene_publish_layer_offsets", "temple_begin_boss_defeat", "wind_boss_defeat_sequence",
     "prison_play_intro", "prison_run_lift",
     "pad_probe_accessory", "run_particle_emitter",
     "water_run_flood", "water_scan_scene_triggers", "water_update_level_and_platforms", "water_draw_spiral", "water_patrol_contact_hazard",
@@ -124,18 +109,9 @@ def group(r, sdk):
         return r["scope"]
     if r["start"] in sdk:
         return "sdk"
-    # Independently reconstructed synth code. Candidate library origin only.
-    if r["unit"].startswith("audio_") and (
-        "80088D00" <= r["start"] < "8008A3C0" or "8008FB80" <= r["start"] < "80092E84"
-    ):
-        return "library_candidates"
-    if r["unit"].startswith("audio_"):
-        return "audio"
-    if r["unit"].startswith("segment_"):
-        return SEGMENT_GROUP
-    return next(
-        (name for name, units in GROUPS.items() if r["unit"] in units.split()), "other"
-    )
+    # The folder of the source file is the one record of its subsystem.
+    folder = source(r["unit"]).relative_to("src/n64").parts
+    return folder[1] if folder[0] == "resident" else folder[0]
 
 
 def subsystem(manifest, sdk):
@@ -317,7 +293,7 @@ def main(rom):
             )
             targets = 1
         if (scope, pc) in (("global", 0x80008F84), ("global", 0x800093F4)):
-            # 80008EC4 calls field_8009A73C[actor->field78] when nonzero.
+            # 80008EC4 calls field_8009A73C[actor->kind] when nonzero.
             # The table length is not established; count words up to the
             # first value that is not zero or a resident code address.
             base = 0x8009A73C - by_name[scope].vma + by_name[scope].start

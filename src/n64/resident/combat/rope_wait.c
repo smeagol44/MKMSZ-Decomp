@@ -2,8 +2,8 @@
 #include "restart.h"
 #include "moving_record.h"
 
-extern void enemy_start_kind_cameras(void), enemy_apply_kind_traits(void), func_80008408(void);
-extern int func_800343E8(void);
+extern void enemy_start_kind_cameras(void), enemy_apply_kind_traits(void), enemy_reset_reaction_memory(void);
+extern int actor_faces_player(void);
 extern void enemy_turn_then_end(void), enemy_decide(void), animation_start_primary(short);
 
 #define INDEX (g_current_controller->field69C & 0x7FFF)
@@ -16,18 +16,18 @@ void fighter_wait_by_rope(void)
     u32 dx, dy;
     enemy_start_kind_cameras();
     enemy_apply_kind_traits();
-    func_80008408();
-    if ((u16)func_800343E8() == 0x4000) RESUME_WITH_TARGET(enemy_turn_then_end);
+    enemy_reset_reaction_memory();
+    if ((u16)actor_faces_player() == 0x4000) RESUME_WITH_TARGET(enemy_turn_then_end);
     actor_clear_motion(g_current_controller->actor);
     g_current_controller->actor->y = g_current_controller->floor_y < 30000 ?
         g_current_controller->floor_y : g_current_controller->actor->y;
-    field_80111FF0[INDEX].f14 |= 0x4000;
+    moving_records[INDEX].flags |= 0x4000;
     animation_start_primary(40);
     animation_advance((byte *)g_current_controller->actor);
     do {
         controller_wait(2);
-        field_80111FF0[INDEX].f14 |= 0x4000;
-        field_80111FF0[INDEX].f14 |= INDEX;
+        moving_records[INDEX].flags |= 0x4000;
+        moving_records[INDEX].flags |= INDEX;
         dx = (g_player_controller->actor->x >> 8) - (g_current_controller->actor->x >> 8);
         dy = (g_player_controller->actor->y >> 8) - (g_current_controller->actor->y >> 8);
         /* Low-word products and sum, then a signed threshold. */

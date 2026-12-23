@@ -5,12 +5,12 @@
 [The canonical registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/6c86468c31f58911ebf3b47762cfb7ac0b5579c1/wiki/Function-Registry.md)
 identifies 8008A500 and the ignored return. The descriptive name
 `ai_pcm_enqueue` follows the [Ghidra metadata](https://github.com/smeagol44/MKMSZ-Ghidra/blob/aaa499ccaf1d5d08260750571aeffdb4288508cf/analysis/functions.tsv).
-[The task builder](../../../../src/n64/resident/audio/8007d/audio_8007D4A8.c) passes the previous frame's
+[The task builder](../../../../src/n64/resident/audio/audio_build_task.c) passes the previous frame's
 sample pointer and its byte length at 8007D4E8. 8008A500–8008A598 is a
 single 152-byte extent with zero shared bytes. It ends with a return
 and stack restore, followed by eight padding bytes.
 
-[The enqueue routine](../../../../src/n64/resident/platform/io_8008A500.c) reads the old byte at
+[The enqueue routine](../../../../src/n64/resident/libultra/io/osAiSetNextBuffer.c) reads the old byte at
 800A8220. If set, it subtracts 8192 from the address to translate.
 Independently, an **unadjusted** end address congruent to 8192 modulo
 16384 sets the next byte. Every other end clears it. At 8008A550 the
@@ -40,19 +40,19 @@ python3 tools/run_trace.py resident_io "$ROM"
 [Omega VIII](../08/omega8-audio.md) kept 800895D0 in assembly because the
 generic synthesizer's replacement arm needs one update record even when
 the update pool is empty. The bound comes from the **caller**, independent
-of the update count. The [allocator](../../../../src/n64/resident/audio/80089/audio_800895D0.c) occupies
+of the update count. The [allocator](../../../../src/n64/resident/libultra/audio/alSynAllocVoice.c) occupies
 800895D0–800896F8, 296 bytes with zero shared ownership. Its two indirect
 calls at 80089678 and 800896B8 use the filter pointer read at 8008962C.
-[Graph setup](../../../../src/n64/resident/audio/80088/audio_80088E40.c) installs 8009151C at +8 of each
+[Graph setup](../../../../src/n64/resident/libultra/audio/alSynNew.c) installs 8009151C at +8 of each
 unit's final filter, then publishes that filter at unit +0x0C. Mode 3
-appends the supplied [update](../../../../src/n64/resident/audio/80091/audio_8009151C.c). A separate
+appends the supplied [update](../../../../src/n64/resident/libultra/audio/alEnvmixerParam.c). A separate
 [non-stock configuration](../../../../tools/traces/audio/trace_wess_start.py) exercises that
 arm with three updates, including the subsequent start.
 
 The only direct allocation request at 800865A0 passes synth storage,
-an indexed 28-byte slot and a [five-byte configuration payload](../../../../src/n64/resident/audio/80086/audio_80086344.c).
+an indexed 28-byte slot and a [five-byte configuration payload](../../../../src/n64/resident/audio/wess/wess_start_voice.c).
 The binder storage and synth pool have **the same count** as the WESS
-voice table. Display setup calls [audio setup](../../../../src/n64/resident/unclassified/8000/segment_wp_800012ec.c)
+voice table. Display setup calls [audio setup](../../../../src/n64/resident/audio/audio_driver_start.c)
 at 800008B8. It raises the voice setting by eight to 32 before either
 initialization. 8007CCEC and 8007CEE0 use 800A800C for the graph and
 zeroed slots at the base held in 800BA460. 8007E31C zeroes the bank
@@ -65,20 +65,20 @@ lists, valid tracks and serialized WESS processing. Each active WESS
 voice owns the slot at its index and **one distinct, zero-delay active
 unit**. All remaining units are pending or available.
 
-* [The selector](../../../../src/n64/resident/audio/80087/audio_80087AD8.c) starts a free WESS voice or
+* [The selector](../../../../src/n64/resident/audio/wess/wess_select_voice.c) starts a free WESS voice or
   retires its chosen victim before rebinding. 80087614 sets the active
   bit immediately before calling the start path, so the new owner is
   still owed one unit on entry to allocation. The only two bind sites
   are 80087BAC and 80087CF4. Both regular notes and captured replay go
   through this selector.
 * Thus fewer than 32 units are already bound at each such request.
-  [Physical selection](../../../../src/n64/resident/audio/80089/audio_800896F8.c) takes pending first and
+  [Physical selection](../../../../src/n64/resident/libultra/audio/_allocatePVoice.c) takes pending first and
   available second. It returns a unit through the out pointer and a
   **zero** replacement flag. The caller clears the delay at 800896C8
   and links the slot and unit in both directions. The later start
   message can fail without undoing this binding.
-* On [retirement](../../../../src/n64/resident/audio/80087/audio_800876C4.c), stop may fail to queue.
-  [Release](../../../../src/n64/resident/audio/80089/audio_80089530.c) still moves the zero-delay unit to
+* On [retirement](../../../../src/n64/resident/audio/wess/wess_retire_voice.c), stop may fail to queue.
+  [Release](../../../../src/n64/resident/libultra/audio/alSynFreeVoice.c) still moves the zero-delay unit to
   pending immediately and clears the slot. Only the delayed route
   would need another update. Poll expiry and replacement are the only
   observed retirement callers. Collection merely moves pending units

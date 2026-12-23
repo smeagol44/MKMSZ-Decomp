@@ -1,13 +1,13 @@
 kind	identifier	source	evidence	contract
-signature	wind_hold_view_near_point	src/n64/overlays/wind/wind_wp_802ed5e8.c	docs/campaigns/sigma/sigma6.md	Process. arg0 is the number of two tick passes, records the held fixed X, args[0] the fixed view Y and args[1] nonzero selects view scale 750.
+signature	wind_hold_view_near_point	src/n64/overlays/wind/wind_camera.c	docs/campaigns/sigma/sigma6.md	Process. arg0 is the number of two tick passes, records the held fixed X, args[0] the fixed view Y and args[1] nonzero selects view scale 750.
 signature	wind_drop_platform	src/n64/overlays/wind/wind_platform.c	docs/campaigns/sigma/sigma6.md	Process. args[6] is the platform index 0 to 9 and args[7] the trigger record that is enabled again when the player leaves to the left.
-signature	wind_run_avalanche	src/n64/overlays/wind/wind_c.c	docs/campaigns/sigma/sigma6.md	Process. args[6] is the hit box record. The setup also starts it at selectors 5 to 8 to place the finished pile without waits.
-signature	wind_boss_hover	src/n64/overlays/wind/wind_wp_802f3698.c	docs/campaigns/sigma/sigma6.md	vel points at the caller's vertical speed, target is the fixed height and count the single tick waits.
-signature	wind_boss_approach	src/n64/overlays/wind/wind_wp_802f3b94.c	docs/campaigns/sigma/sigma6.md	count bounds the passes, vel and target are passed on to the hover.
-signature	earth_run_pillar	src/n64/overlays/earth/earth_b.c	docs/campaigns/sigma/sigma6.md	Process. args[6] is a pillar record: word 0 crusher flag, word 1 floor, word 2 block, words 3 on the objects ended by 0.
-signature	earth_find_near_collapsing_floor	src/n64/overlays/earth/earth_wp_802f49d4.c	docs/campaigns/sigma/sigma6.md	Returns a floor number of the 0 ended list 802F597C, the nearest in X, or 0 for none.
-signature	earth_player_pose_on_pillar	src/n64/overlays/earth/earth_wp_802f1f00.c	docs/campaigns/sigma/sigma6.md	Player action. args[6] is 1, 2 or 3 for the word of stream 4 to show.
-signature	water_distance_volume	src/n64/overlays/water/water_wp_802f2818.c	docs/campaigns/sigma/sigma6.md	r is a trigger record: X, Y, width at word 3 and height at word 4. Returns 0 to 7F.
+signature	wind_run_avalanche	src/n64/overlays/wind/wind_stage_events.c	docs/campaigns/sigma/sigma6.md	Process. args[6] is the hit box record. The setup also starts it at selectors 5 to 8 to place the finished pile without waits.
+signature	wind_boss_hover	src/n64/overlays/wind/wind_boss.c	docs/campaigns/sigma/sigma6.md	vel points at the caller's vertical speed, target is the fixed height and count the single tick waits.
+signature	wind_boss_approach	src/n64/overlays/wind/wind_boss.c	docs/campaigns/sigma/sigma6.md	count bounds the passes, vel and target are passed on to the hover.
+signature	earth_run_pillar	src/n64/overlays/earth/earth_pillar.c	docs/campaigns/sigma/sigma6.md	Process. args[6] is a pillar record: word 0 crusher flag, word 1 floor, word 2 block, words 3 on the objects ended by 0.
+signature	earth_find_near_collapsing_floor	src/n64/overlays/earth/earth_falls.c	docs/campaigns/sigma/sigma6.md	Returns a floor number of the 0 ended list 802F597C, the nearest in X, or 0 for none.
+signature	earth_player_pose_on_pillar	src/n64/overlays/earth/earth_player.c	docs/campaigns/sigma/sigma6.md	Player action. args[6] is 1, 2 or 3 for the word of stream 4 to show.
+signature	water_distance_volume	src/n64/overlays/water/water_effects.c	docs/campaigns/sigma/sigma6.md	r is a trigger record: X, Y, width at word 3 and height at word 4. Returns 0 to 7F.
 signature	bridge_boss_apply_damage	src/n64/overlays/bridge/bridge_process.c	docs/campaigns/sigma/sigma6.md	amount is subtracted from the low half of the boss health. When called by the boss itself the defeat replaces the caller and the call does not return.
-signature	prison_run_crusher	src/n64/overlays/prison/prison_b.c	docs/campaigns/sigma/sigma6.md	Process. args[6] is the crusher index 0 to 6 of the object and trigger lists.
-signature	fortress_wait_for_guards	src/n64/overlays/fortress/fortress_wp_802ecea4.c	docs/campaigns/sigma/sigma6.md	Process without arguments. It keeps the current health in 801AE4C0 before the reload.
+signature	prison_run_crusher	src/n64/overlays/prison/prison_crusher.c	docs/campaigns/sigma/sigma6.md	Process. args[6] is the crusher index 0 to 6 of the object and trigger lists.
+signature	fortress_wait_for_guards	src/n64/overlays/fortress/fortress_encounter.c	docs/campaigns/sigma/sigma6.md	Process without arguments. It keeps the current health in 801AE4C0 before the reload.

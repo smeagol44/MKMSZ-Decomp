@@ -5,8 +5,8 @@
  * and compared one byte at a time. Slot 6 is the confirmation cursor. */
 extern int D_8009F740;
 extern int field_800A0318;
-extern short field_800A5FA8;
-extern short field_800A5FAA;
+extern short difficulty_setting;
+extern short start_lives;
 extern byte field_800AE948[];
 extern byte field_800AE9B8[];
 extern byte field_800AE9C0[];
@@ -17,13 +17,13 @@ extern byte field_800B15B0[];
 extern byte field_800B20B4[];
 extern byte field_800B22B8[];
 extern byte field_800B273C[];
-extern volatile u16 field_800BF2EE[];
-extern int field_8011200C;
-extern byte field_802C1870[];
-extern int field_802E72C8;
+extern volatile u16 player_buttons[];
+extern int player_experience;
+extern byte music_track_params[];
+extern int stage_setup_count;
 extern void new_run_process(void);
 extern void story_show_book_or_credits(short mode);
-extern void func_80017F70(int);
+extern void credits_end_stub(int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
@@ -38,7 +38,7 @@ extern int g_default_inventory_template[10];
 extern char field_800AE940[];
 extern byte field_800AE954[], field_800AE970[], field_800AE988[], field_800AE9A0[];
 
-#define PAD field_800BF2EE[0]
+#define PAD player_buttons[0]
 #define PRESSED(mask) ((PAD & (mask)) && !(prev & (mask)))
 #define BACKDROP() (\
     draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0), \
@@ -58,7 +58,7 @@ void password_menu_run(Controller *self)
     byte glyph[2] = {0, 0};
     char *code = field_800AE940;
 
-    difficulty = field_800A5FA8;
+    difficulty = difficulty_setting;
     prev = -1;
     /* This masked value cannot equal 1. Preserve the stock comparison and
      * volatile pad reads. The exits are in the button handlers. */
@@ -126,7 +126,7 @@ void password_menu_run(Controller *self)
         glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
 
         /* Menu convention at +6F8 is a selector, never dereferenced here. */
-        self->records = (struct Pickup *)3;
+        self->arg1 = (struct Pickup *)3;
         self->arg0 = cursor;
         if (cursor != 6)
             self->args[0] = 0;
@@ -139,15 +139,15 @@ void password_menu_run(Controller *self)
     stage_id = -1;
     if (CODE('T', 'H', 'W', 'M', 'S', 'B')) {
         stage_id = 1;
-        field_8011200C = 50;
+        player_experience = 50;
     }
     if (CODE('Z', 'V', 'R', 'K', 'D', 'M')) {
         stage_id = 2;
-        field_8011200C = 260;
+        player_experience = 260;
     }
     if (CODE('C', 'N', 'S', 'Z', 'D', 'G')) {
         stage_id = 3;
-        field_8011200C = 150;
+        player_experience = 150;
     }
     if (CODE('R', 'G', 'T', 'K', 'C', 'S')) {
         if (difficulty < 2) {
@@ -155,11 +155,11 @@ void password_menu_run(Controller *self)
             return;
         }
         stage_id = 4;
-        field_8011200C = 700;
+        player_experience = 700;
     }
     if (CODE('J', 'Y', 'P', 'P', 'H', 'D')) {
         stage_id = 5;
-        field_8011200C = 500;
+        player_experience = 500;
     }
     if (CODE('Q', 'F', 'T', 'L', 'W', 'N')) {
         if (difficulty < 2) {
@@ -167,7 +167,7 @@ void password_menu_run(Controller *self)
             return;
         }
         stage_id = 8;
-        field_8011200C = 800;
+        player_experience = 800;
     }
     if (CODE('X', 'J', 'K', 'N', 'Z', 'T')) {
         if (difficulty < 2) {
@@ -175,17 +175,17 @@ void password_menu_run(Controller *self)
             return;
         }
         stage_id = 9;
-        field_8011200C = 2750;
+        player_experience = 2750;
     }
     if (CODE('G', 'T', 'T', 'B', 'H', 'R')) {
-        field_800A5FAA = 1000;
+        start_lives = 1000;
         sfx_play_panned(0x142, 0, 0x3F);
     }
     if (CODE('C', 'R', 'V', 'D', 'T', 'S')) {
         wess_stop_all();
         story_show_book_or_credits(2);
-        func_80017F70(320);
-        wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
+        credits_end_stub(320);
+        wess_play_tagged_event_with_params(0x22D, 1, (int)music_track_params);
     }
     if (CODE('T', 'D', 'F', 'C', 'L', 'T')) {
         D_8009F740 = 1;
@@ -205,7 +205,7 @@ void password_menu_run(Controller *self)
             return;
         }
         stage_id = 9;
-        field_8011200C = 20000;
+        player_experience = 20000;
     }
 
     if (stage_id != -1) {
@@ -226,7 +226,7 @@ void password_menu_run(Controller *self)
             controller_wait(2);
         }
         stock_default_inventory_loader();
-        field_802E72C8 = 0;
+        stage_setup_count = 0;
         g_stage_selector = 0;
         controller_clone_alloc(0x15, new_run_process);
         controller_exit_current();

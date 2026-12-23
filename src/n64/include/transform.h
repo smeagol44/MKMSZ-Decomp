@@ -11,8 +11,8 @@ typedef struct {
 } Transform;
 
 extern Transform field_802C1768;
-extern float field_801114F8[3][3];
-extern float field_8011151C, field_80111520, field_80111524;
+extern float installed_rotation[3][3];
+extern float installed_translation_x, installed_translation_y, installed_translation_z;
 
 typedef char check_transform[sizeof(Transform) == 0x20 ? 1 : -1];
 

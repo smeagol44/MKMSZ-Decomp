@@ -28,9 +28,9 @@ cannot establish a signature, a field meaning or an original symbol.
 
 | Location | Responsibility |
 |---|---|
-| [Resident](../src/n64/resident/) | Global units grouped by their main subject. Follow existing neighbors in actors, AI, audio, combat, inventory, math, platform, rendering, resources, runtime, save, UI and world. Use `mixed` for established cross-domain units and `unclassified` when evidence is insufficient. Address subdirectories in large families only help browsing. |
+| [Resident](../src/n64/resident/) | Global units grouped by their main subject. Follow existing neighbors in actors, AI, audio, combat, inventory, math, platform, rendering, resources, runtime, save, UI and world. `audio/wess` holds the sound driver, one file per linked IDO unit. `libultra` holds the Nintendo library routines kept as local C, one file per routine, in the folders of the public library. Use `mixed` for established cross-domain units. A new unit starts in `unclassified` until its subject is known. |
 | [Overlays](../src/n64/overlays/) | One stage per bank. For example, `overlay_fire` lives under `fire/`. A common VMA gives no reason to combine stage implementations. |
-| [Multiple scopes](../src/n64/multi_scope/) | Six inherited translation units with several linker scopes. Preserve each row's bank and review all peers before splitting. |
+| [Multiple scopes](../src/n64/multi_scope/) | Five inherited translation units with several linker scopes. Preserve each row's bank and review all peers before splitting. |
 | [Include](../src/n64/include/) | Unique, flat N64 header names. Use quoted basename includes. Keep private declarations local and introduce shared layouts only with producer and consumer evidence. |
 | [Assembly](../asm/) and [configuration](../config/) | Startup and context assembly, layout, symbols, compiler exceptions, accepted digests, semantic evidence and migrations. Keep generated listings and all media outside Git. |
 | [Tools](../tools/) and [probes](../tools/traces/README.md) | Build and audit entry points remain at the tool root. Run domain probes through `python3 tools/run_trace.py NAME`. Keep their imports inert and use package-qualified helper imports. |
@@ -48,8 +48,8 @@ cannot establish a signature, a field meaning or an original symbol.
    once supported. Keep a pure path move separate from source edits.
 2. Keep the stem when moving a file. Check profile exceptions, quoted
    includes, linker symbols, test and host fixtures, evidence references
-   and [reporting groups](../tools/coverage_map.py). For directory changes
-   use a fresh reader process. Do not assume flat globs enumerate N64 code.
+   and register tables. The coverage report takes its groups from the
+   folders. For directory changes use a fresh reader process. Do not assume flat globs enumerate N64 code.
 3. Consider grouping only with a common purpose, compatible profiles and
    reviewed declarations. Check ordering, local symbols, relocations,
    scheduled instructions, BSS, switch vectors and callers. Preserve

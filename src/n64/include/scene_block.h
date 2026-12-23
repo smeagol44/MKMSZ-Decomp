@@ -5,7 +5,7 @@
 /* First counted array of the scene file, before floors, moving records
  * and triggers. Fire indexes this same collision list for wall contacts. */
 typedef struct {
-    int x, y, z, width, height, field14;
+    int x, y, z, width, height, active;
     u32 flags;
     byte pad1C[0x20];
 } Block;

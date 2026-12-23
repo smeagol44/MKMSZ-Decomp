@@ -1,7 +1,7 @@
 # Synthesizer ramp at 800919F4
 
 The two direct calls at 8009175C and 800917C8 in
-[the voice mixer](../../../../src/n64/resident/audio/80091/audio_800915F0.c) pass current and target
+[the voice mixer](../../../../src/n64/resident/libultra/audio/_pullSubFrame.c) pass current and target
 levels as doubles in f12 and f14, then the sample count and a pointer
 to the low halfword on the stack. Both sites consume the returned
 high halfword. [The command producer](../10/omega10-audio.md#voice-ramps)
@@ -9,7 +9,7 @@ packs these into 16.16 coefficients. The complete 0x48 frame and
 return with delay slot precede the existing 80091C74 level evaluator.
 This is independently reconstructed game-resident library code.
 
-[The C](../../../../src/n64/resident/audio/80091/audio_800919F4.c) deliberately forms a reciprocal
+[The C](../../../../src/n64/resident/libultra/audio/_getRate.c) deliberately forms a reciprocal
 before testing the duration. The DIV.D at 80091A18 is in the branch
 delay slot. Boot at 8008EE78 and thread creation at 8008ECF8 set FCSR
 to 0x01000800. See CTC1 at 80096804, the save at 8008ED38 to thread

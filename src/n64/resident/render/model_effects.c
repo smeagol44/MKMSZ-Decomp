@@ -92,7 +92,7 @@ void model_run_xz_quads(void)
     model.colors = colors;
     transform_rotation_yxz(field_800A1618, &model.transform);
     model.transform.x = g_current_controller->arg0 >> 8;
-    model.transform.y = (int)g_current_controller->records >> 8;
+    model.transform.y = (int)g_current_controller->arg1 >> 8;
     model.transform.z = (int)g_current_controller->args[0] >> 8;
     actor = actor_alloc();
     model.layer = player_actor->layer;
@@ -199,7 +199,7 @@ void model_run_xy_quads(void)
     model.colors = colors;
     transform_rotation_yxz(field_800A1618, &model.transform);
     model.transform.x = g_current_controller->arg0 >> 8;
-    model.transform.y = (int)g_current_controller->records >> 8;
+    model.transform.y = (int)g_current_controller->arg1 >> 8;
     model.transform.z = (int)g_current_controller->args[0] >> 8;
     actor = actor_alloc();
     model.layer = player_actor->layer;

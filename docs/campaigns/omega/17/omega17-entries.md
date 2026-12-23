@@ -63,7 +63,7 @@ This settles the extent, not the purpose. The 16 rows stay partial.
 
 ## A double helper
 
-[synth_scale_by_power](../../../../src/n64/resident/audio/80091/audio_800919D0.c)
+[synth_scale_by_power](../../../../src/n64/resident/libultra/audio/_ldexpf.c)
 at 800919D0 multiplies a double by a power of two. It sits between two matched
 functions of the synthesizer and does the opposite of the one before it. No
 caller was found, so its row is partial too.

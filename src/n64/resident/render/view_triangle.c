@@ -20,14 +20,14 @@ void transform_view_triangle(SceneVertex *v0, SceneVertex *v1, SceneVertex *v2,
     } else if (flags & 1) {
         a = ax; b = bx; c = cx;
     } else {
-        float m = field_801114F8[0][0]; a = m * ax; b = m * bx; c = m * cx;
+        float m = installed_rotation[0][0]; a = m * ax; b = m * bx; c = m * cx;
     }
     flags >>= 2;
     if (!(flags & 2)) {
         if (flags & 1) {
             a += ay; b += by; c += cy;
         } else {
-            float m = field_801114F8[0][1]; a += m * ay;
+            float m = installed_rotation[0][1]; a += m * ay;
             b += m * by; c += m * cy;
         }
     }
@@ -36,12 +36,12 @@ void transform_view_triangle(SceneVertex *v0, SceneVertex *v1, SceneVertex *v2,
         if (flags & 1) {
             a += az; b += bz; c += cz;
         } else {
-            float m = field_801114F8[0][2]; a += m * az;
+            float m = installed_rotation[0][2]; a += m * az;
             b += m * bz; c += m * cz;
         }
     }
     flags >>= 2;
-    a += field_8011151C; b += field_8011151C; c += field_8011151C;
+    a += installed_translation_x; b += installed_translation_x; c += installed_translation_x;
     p->x = a; q->x = b; r->x = c;
 
     if (flags & 2) {
@@ -49,14 +49,14 @@ void transform_view_triangle(SceneVertex *v0, SceneVertex *v1, SceneVertex *v2,
     } else if (flags & 1) {
         a = ax; b = bx; c = cx;
     } else {
-        float m = field_801114F8[1][0]; a = m * ax; b = m * bx; c = m * cx;
+        float m = installed_rotation[1][0]; a = m * ax; b = m * bx; c = m * cx;
     }
     flags >>= 2;
     if (!(flags & 2)) {
         if (flags & 1) {
             a += ay; b += by; c += cy;
         } else {
-            float m = field_801114F8[1][1]; a += m * ay;
+            float m = installed_rotation[1][1]; a += m * ay;
             b += m * by; c += m * cy;
         }
     }
@@ -65,12 +65,12 @@ void transform_view_triangle(SceneVertex *v0, SceneVertex *v1, SceneVertex *v2,
         if (flags & 1) {
             a += az; b += bz; c += cz;
         } else {
-            float m = field_801114F8[1][2]; a += m * az;
+            float m = installed_rotation[1][2]; a += m * az;
             b += m * bz; c += m * cz;
         }
     }
     flags >>= 2;
-    a += field_80111520; b += field_80111520; c += field_80111520;
+    a += installed_translation_y; b += installed_translation_y; c += installed_translation_y;
     p->y = a; q->y = b; r->y = c;
 
     if (flags & 2) {
@@ -78,14 +78,14 @@ void transform_view_triangle(SceneVertex *v0, SceneVertex *v1, SceneVertex *v2,
     } else if (flags & 1) {
         a = ax; b = bx; c = cx;
     } else {
-        float m = field_801114F8[2][0]; a = m * ax; b = m * bx; c = m * cx;
+        float m = installed_rotation[2][0]; a = m * ax; b = m * bx; c = m * cx;
     }
     flags >>= 2;
     if (!(flags & 2)) {
         if (flags & 1) {
             a += ay; b += by; c += cy;
         } else {
-            float m = field_801114F8[2][1]; a += m * ay;
+            float m = installed_rotation[2][1]; a += m * ay;
             b += m * by; c += m * cy;
         }
     }
@@ -94,12 +94,12 @@ void transform_view_triangle(SceneVertex *v0, SceneVertex *v1, SceneVertex *v2,
         if (flags & 1) {
             a += az; b += bz; c += cz;
         } else {
-            float m = field_801114F8[2][2]; a += m * az;
+            float m = installed_rotation[2][2]; a += m * az;
             b += m * bz; c += m * cz;
         }
     }
     flags >>= 2;
-    a += field_80111524; b += field_80111524; c += field_80111524;
+    a += installed_translation_z; b += installed_translation_z; c += installed_translation_z;
     p->z = a > 1.0f ? a : 1.0f;
     q->z = b > 1.0f ? b : 1.0f;
     r->z = c > 1.0f ? c : 1.0f;

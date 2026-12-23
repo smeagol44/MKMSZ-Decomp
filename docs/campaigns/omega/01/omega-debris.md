@@ -1,6 +1,6 @@
 # Resident effect at 8005EAD4
 
-[The C implementation](../../../../src/n64/resident/unclassified/8005/debris_motion.c) covers 692 bytes
+[The C implementation](../../../../src/n64/resident/combat/hit_effects.c) covers 692 bytes
 at ROM 0005F6D4, up to 8005ED88 exclusive. The two existing
 [launch wrappers](../../../../src/n64/resident/mixed/process_launch.c) call it at 8005EDBC
 and 8005EDDC. The first wrapper sets the +6F8 word to 0x50000
@@ -32,7 +32,7 @@ Reproduce with the clean USA input.
 ```sh
 make census
 grep 8005EAD4 build/flow.tsv
-python3 tools/workbench.py check global 8005EAD4 8005ED88 src/n64/resident/unclassified/8005/debris_motion.c
+python3 tools/workbench.py check global 8005EAD4 8005ED88 src/n64/resident/combat/hit_effects.c
 ```
 
 Static and implementation evidence. The default GCC comparison

@@ -2,10 +2,10 @@
 
 | Entry | Bytes | Name | What had held it |
 | --- | ---: | --- | --- |
-| 80080ADC | 612 | [wess_update_track_params](../../../../src/n64/resident/audio/80080/audio_80080ADC.c) | A shift count not proven below 32 |
-| 80082B7C | 620 | [wess_write_track_params](../../../../src/n64/resident/audio/80082/audio_80082B7C.c) | The same shift |
-| 80083694 | 1,240 | [wess_create_edit_sequence](../../../../src/n64/resident/audio/80083/audio_80083694.c) | Register allocation, and two unchecked limits |
-| 80084C44 | 292 | [wess_notify_marker](../../../../src/n64/resident/audio/80084/audio_80084C44.c) | No producer of an active record |
+| 80080ADC | 612 | [wess_update_track_params](../../../../src/n64/resident/audio/wess/wess_update_track_params.c) | A shift count not proven below 32 |
+| 80082B7C | 620 | [wess_write_track_params](../../../../src/n64/resident/audio/wess/wess_write_track_params.c) | The same shift |
+| 80083694 | 1,240 | [wess_create_edit_sequence](../../../../src/n64/resident/audio/wess/wess_create_edit_sequence.c) | Register allocation, and two unchecked limits |
+| 80084C44 | 292 | [wess_notify_marker](../../../../src/n64/resident/audio/wess/wess_notify_marker.c) | No producer of an active record |
 
 The names describe what the code does. They are not original symbols.
 Exact bytes do not settle any question about use in play.

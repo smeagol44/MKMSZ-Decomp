@@ -1,6 +1,6 @@
 #include "inventory_panel.h"
 
-extern byte *field_80291C10;
+extern byte *player_package;
 
 void draw_inventory_health_bar(int health, int x, int y)
 {
@@ -8,7 +8,7 @@ void draw_inventory_health_bar(int health, int x, int y)
     DrawNode *p;
     int z, width, ratio, h;
     int x0, y0, y1;
-    byte *base = field_80291C10;
+    byte *base = player_package;
     byte red, cyan;
 
     h = *(short *)(base + *(int *)(base + *(int *)(base + *(int *)(base + 0xFA8))) + 4);
@@ -16,7 +16,7 @@ void draw_inventory_health_bar(int health, int x, int y)
     ratio = ((health << 8) / METER_FULL) * 10; width = (int)((u32)h * ratio) >> 8;
     if (width == 0)
         return;
-    z = field_800BF304;
+    z = view_focal_length;
     p = (DrawNode *)draw_peek_node();
     p->kind = DRAW_UNTEXTURED_QUAD;
     p->tiles = 0;

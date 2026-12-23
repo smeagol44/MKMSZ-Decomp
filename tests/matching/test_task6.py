@@ -10,6 +10,7 @@ from external_sdk import catalog
 from frontier import identity
 from large import annotate, refinements
 from semantics import historical_digests
+from source_tree import unit_migrations
 from layout import digest, layout, rows, SIZE
 from native import records
 from packages import decode
@@ -48,9 +49,11 @@ class ReviewTests(unittest.TestCase):
             self.assertEqual(
                 (r["bytes"], r["tier"]), (original["bytes"], original["tier"])
             )
+        moves = unit_migrations()
         for r in promoted:
             body = matches[identity(r)]
-            self.assertEqual(body["unit"], r["unit"])
+            moved = moves.get(identity(r), {}).get("previous")
+            self.assertIn(r["unit"], {body["unit"], moved})
             self.assertEqual(
                 int(body["end"], 16) - int(body["start"], 16), int(r["bytes"])
             )

@@ -3,8 +3,8 @@
 #include "target_access.h"
 #include "scene_geometry.h"
 
-extern SceneObject *field_802ECD70;
-extern Actor *field_802C1900;
+extern SceneObject *prison_bridge_boss_pose;
+extern Actor *encounter_actor;
 extern byte field_800B9BB0, field_800C2402;
 extern int stage_id;
 extern byte *field_802E6E50, *field_801114F0, *pickup_resources;
@@ -14,20 +14,20 @@ extern signed char sfx_pan_at_fixed_x(int);
 extern void camera_shake_single_tick(void);
 
 #define SCALED(word) ((u32)((int)((u32)(word) * 0x70) >> 8) << 8)
-#define MIRRORED() (field_802C1900->render & 0x10)
+#define MIRRORED() (encounter_actor->render & 0x10)
 #define SELF g_current_controller
 
 static __inline__ int anchor_x(void)
 {
-    u32 offset = SCALED(field_802ECD70[9].t.x);
-    u32 x = field_802C1900->x;
+    u32 offset = SCALED(prison_bridge_boss_pose[9].t.x);
+    u32 x = encounter_actor->x;
 
     if (!MIRRORED())
         return x - offset;
     return offset + x;
 }
 
-#define ANCHOR_Y (SCALED(field_802ECD70[9].t.y) + field_802C1900->y + 0x1200)
+#define ANCHOR_Y (SCALED(prison_bridge_boss_pose[9].t.y) + encounter_actor->y + 0x1200)
 
 /* The Bridge attack at 8006EB8C uses this same object-nine anchor.
  * Keep the two palette temporaries distinct and finish X before GCC
@@ -74,7 +74,7 @@ typedef char check_burst_offset[sizeof(BurstOffset) == 6 ? 1 : -1];
 static __inline__ int row_x(short distance)
 {
     u32 offset = (u32)distance << 8;
-    u32 x = field_802C1900->x;
+    u32 x = encounter_actor->x;
 
     if (!MIRRORED())
         return x - offset;
@@ -89,7 +89,7 @@ static __inline__ void emit_row(BurstOffset *rows, byte *source, int palette_off
     pickup_resources = source;
     palette = pickup_resources + palette_offset;
     effect_create_actor(14, palette, row_x(ROW.x),
-                        field_802C1900->y + ((u32)ROW.y << 8), 0, 0x30);
+                        encounter_actor->y + ((u32)ROW.y << 8), 0, 0x30);
     /* Unchecked read/modify/write, followed by an X read for pan. */
     TARGET_AT(u16, SELF->actor, 0x8C) &= ~0x1000;
 }

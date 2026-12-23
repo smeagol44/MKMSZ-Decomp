@@ -3,7 +3,7 @@
 
 #include "stage_path.h"
 
-extern union { int flat[16], matrix[4][4]; } field_800B8C80;
+extern union { int flat[16], matrix[4][4]; } path_basis;
 extern short field_8009F738;
 extern void path_load_catmull_rom_numerator_q13(int *m);
 extern void path_weight_columns_q13(int *a, int b[4][4], int *out);

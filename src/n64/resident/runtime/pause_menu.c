@@ -2,8 +2,8 @@
 #include "action_calls.h"
 extern void controller_remove_masked(u16, u16);
 extern byte field_800B1E20[];
-extern volatile u16 field_800BF2EE[];
-extern u16 field_802ECE18;
+extern volatile u16 player_buttons[];
+extern u16 game_mode;
 extern short field_800C11AA, scheduler_mode;
 extern void pad_cancel_pulses(void), actor_reset_world_state(void), return_to_title_menu(void);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -35,19 +35,19 @@ void pause_menu_process(void)
     previous = -1;
     page = 0;
     choice = 0;
-    saved = field_802ECE18;
-    field_802ECE18 = 0x1B;
+    saved = game_mode;
+    game_mode = 0x1B;
     scheduler_mode = 3;
     controller_wait(2);
     pad_cancel_pulses();
     wess_queue_global_pause(1, 3);
 
-    buttons = field_800BF2EE;
+    buttons = player_buttons;
     for (;;) {
         if (PRESS(0x800)) {
             pad_probe_accessory();
             scheduler_mode = 1;
-            field_802ECE18 = saved;
+            game_mode = saved;
             controller_exit_current();
         }
         if (PRESS(0x100)) page = 1;
@@ -72,7 +72,7 @@ void pause_menu_process(void)
             if (PRESS(2)) {
                 sfx_play_panned(0x1FD, 0, 63);
                 if (choice == 0) {
-                    field_802ECE18 = 6;
+                    game_mode = 6;
                     /* Only the current active chain participates in this sweep. */
                     controller_remove_masked(0, 0);
                     actor_reset_world_state();

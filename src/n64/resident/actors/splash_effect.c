@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern int field_802C0FF0;
+extern int front_layer;
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
 extern void burst_particle(void);
@@ -11,7 +11,7 @@ extern byte *pickup_resources;
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 
-void func_8005FEBC(void)
+void effect_water_splash(void)
 {
     int color, palette, texture;
     u32 count;
@@ -22,7 +22,7 @@ void func_8005FEBC(void)
 
     count = g_current_controller->args[1];
     x = g_current_controller->arg0;
-    y = (int)g_current_controller->records;
+    y = (int)g_current_controller->arg1;
     z = g_current_controller->args[0];
     color = g_current_controller->args[2];
     index = g_current_controller->args[4] * 4;
@@ -47,9 +47,9 @@ void func_8005FEBC(void)
     g_current_controller->actor->render = 0x1040;
     g_current_controller->actor->flags = 0x2002;
     g_current_controller->actor->palette = palette - 0x80;
-    g_current_controller->actor->fieldD8 = 0;
-    g_current_controller->actor->layer = field_802C0FF0;
-    *(short *)&g_current_controller->actor->fieldEC = -1;
+    g_current_controller->actor->body_height = 0;
+    g_current_controller->actor->layer = front_layer;
+    *(short *)&g_current_controller->actor->draw_priority = -1;
     actor = g_current_controller->actor;
     actor->channels[0][0] = actor->channels[0][1] = actor->channels[0][2] = actor->channels[0][3] =
         actor->channels[1][0] = actor->channels[1][1] = actor->channels[1][2] = actor->channels[1][3] =
@@ -84,7 +84,7 @@ void water_spawn_splash_burst(void)
 
     count = g_current_controller->args[3];
     x1 = g_current_controller->arg0;
-    x2 = (u32)g_current_controller->records;
+    x2 = (u32)g_current_controller->arg1;
     y1 = g_current_controller->args[0];
     y2 = g_current_controller->args[1];
     index = g_current_controller->args[4] * 4;
@@ -111,8 +111,8 @@ void water_spawn_splash_burst(void)
     g_current_controller->actor->render = 0x1040;
     g_current_controller->actor->flags = 0x3022;
     g_current_controller->actor->palette = palette - 0x80;
-    g_current_controller->actor->fieldD8 = 0x6C;
-    g_current_controller->actor->layer = field_802C0FF0;
+    g_current_controller->actor->body_height = 0x6C;
+    g_current_controller->actor->layer = front_layer;
     entry = *(u32 *)entry;
     g_current_controller->stream = pickup_resources + entry;
     actor_list_insert(g_current_controller->actor, &active_actors);

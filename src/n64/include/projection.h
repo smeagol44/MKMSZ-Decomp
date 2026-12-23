@@ -1,10 +1,10 @@
 #ifndef MKMSZ_PROJECTION_H
 #define MKMSZ_PROJECTION_H
 
-extern void matrix_identity_f32(float (*)[4]);
-extern void matrix_frustum_f32(float (*)[4], float, float, float, float, float, float, float);
-extern void matrix_pack_fixed(float (*)[4], unsigned *);
-extern void matrix_pack_identity(unsigned *);
+extern void guMtxIdentF(float (*)[4]);
+extern void guFrustumF(float (*)[4], float, float, float, float, float, float, float);
+extern void guMtxF2L(float (*)[4], unsigned *);
+extern void guMtxIdent(unsigned *);
 
 /* The packed identity expands both loops in place. The packed frustum
  * expands only the frustum and calls the two standalone helpers. Keep a
@@ -37,7 +37,7 @@ extern void matrix_pack_identity(unsigned *);
 
 #define MATRIX_FRUSTUM(matrix, left, right, bottom, top, near, far, scale) { \
     int i, j; \
-    matrix_identity_f32(matrix); \
+    guMtxIdentF(matrix); \
     matrix[0][0] = 2.0f * near / (right - left); \
     matrix[1][1] = 2.0f * near / (top - bottom); \
     matrix[2][0] = (right + left) / (right - left); \

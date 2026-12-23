@@ -39,18 +39,18 @@ enum { PI_DEVICE_DISK = 2 };
 #define DISK_STATUS 0xA5000508
 #define DISK_CONTROL 0xA5000510
 
-extern PiDevice *field_800A8F9C;
+extern PiDevice *__osPiTable;
 extern unsigned __osDisableInt(void);
 extern void __osRestoreInt(unsigned);
 extern void bzero(void *, int);
 
 /* The open disk device and the set of enabled interrupts. */
-extern PiDevice *field_8010BCEC;
-extern unsigned field_800A8FD0;
+extern PiDevice *__osDiskHandle;
+extern unsigned __OSGlobalIntMask;
 extern void __osLeoResume(void);
 extern int osEPiRawStartDma(PiDevice *device, int direction, unsigned address, unsigned dram,
                             unsigned bytes);
-extern void disk_stop_transfer(void);
+extern void __osLeoAbnormalResume(void);
 
 enum {
     DISK_WRITE = 1,

@@ -4,13 +4,13 @@
  * immediately following the slots. No strings are copied on insertion. */
 typedef unsigned char byte;
 typedef unsigned int u32;
-extern byte *copy_bytes_forward(byte *, const byte *, u32);
+extern byte *libc_memcpy(byte *, const byte *, u32);
 
 void init_package_dictionary(void)
 {
     int next, width, i;
     byte *literal;
-    PackagePhrase *table = (PackagePhrase *)field_80112014;
+    PackagePhrase *table = (PackagePhrase *)decode_buffer;
     i = 0;
     width = PACKAGE_INITIAL_BITS;
     next = 0;
@@ -34,6 +34,6 @@ void add_package_phrase(byte *data, int length, int *next, int *width)
 
 int emit_package_phrase(int index, byte *output)
 {
-    copy_bytes_forward(output, field_801114E8[index].data, field_801114E8[index].length);
+    libc_memcpy(output, field_801114E8[index].data, field_801114E8[index].length);
     return field_801114E8[index].length;
 }

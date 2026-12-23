@@ -36,6 +36,6 @@ This counterexample is what lies outside it.
 ## WESS marker callback at 80084C44
 
 The trial moved to production in Omega XVII as
-[wess_notify_marker](../../src/n64/resident/audio/80084/audio_80084C44.c).
+[wess_notify_marker](../../src/n64/resident/audio/wess/wess_notify_marker.c).
 The open questions about its producer and target are unchanged and are
 recorded with [its evidence](../../docs/campaigns/omega/17/omega17-audio.md).

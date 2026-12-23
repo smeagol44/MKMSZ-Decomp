@@ -46,7 +46,7 @@ STACK, RETURN = 0x807F0000, 0x807FF000
 FLOOR_AT, ACTOR, CONTROLLER, ROPE, OTHER = 0x80600000, 0x80601000, 0x80602000, 0x80603000, 0x80604000
 SERVICES = {0x80071498: 0, 0x80070934: 1, 0x80064FA4: 2, 0x80064C18: 3, 0x80032CD4: 4}
 GLOBALS = ("player_actor g_player_controller g_current_controller stage_id field_802C1884 stage_lower_bound "
-           "field_80111E20").split()
+           "trigger_window_max_y").split()
 SIZES = {0x20: 1, 0x21: 2, 0x23: 4, 0x24: 1, 0x25: 2, 0x28: 1, 0x29: 2, 0x2B: 4}
 FLAGS = ("-m32 -std=gnu89 -O1 -fno-builtin -fwrapv -fno-strict-aliasing -fno-pic -no-pie -w -Isrc/n64/include "
          "-fsanitize=bounds -fsanitize-undefined-trap-on-error").split()
@@ -281,7 +281,7 @@ def host(folder, name, option):
     program = folder / name
     (folder / "floor_contact_layout.h").write_text(
         "#define REGIONS { " + ", ".join(f"{{ {a:#x}u, {n} }}" for a, n in REGIONS) + " }\n")
-    data = [*GLOBALS, "func_80025E48"]
+    data = [*GLOBALS, "player_catch_floor_end_process"]
     subprocess.run(["gcc", f"-I{folder}", *FLAGS, option, "src/n64/resident/combat/floor_contact.c",
                     str(Path(__file__).with_name("floor_contact_host.c")), "-o", str(program),
                     *(f"-Wl,--defsym={n}={NAMES.get(n, 0x80025E48):#x}" for n in data)], check=True)

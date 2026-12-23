@@ -1,15 +1,15 @@
 #include "action_calls.h"
 extern short field_8009A8A0;
-extern short field_8009A8CC;
+extern short undead_scorpion_flag;
 extern Controller *field_802909E0;
-extern byte field_802C1870[];
-extern Actor *field_802C18F4;
-extern u16 field_802ECD88;
-extern void func_80028CBC(void);
+extern byte music_track_params[];
+extern Actor *uppercut_prop_actor;
+extern u16 strike_was_blocked;
+extern void sfx_play_player_1b_or_1c(void);
 extern int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 sel);
 extern void animation_start_primary(short index);
-extern void func_80032D28(void);
-extern void func_800334F4(void);
+extern void combo_finish(void);
+extern void sfx_restart_after_delay(void);
 extern void player_scripted_uppercut_effects(void);
 extern void sfx_play_random_kind_sound(int base, unsigned int n, int b, int c, int d);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -25,8 +25,8 @@ void player_uppercut(void)
     u16 result;
 
     action_begin(actor);
-    func_80028CBC();
-    sfx_play_random_kind_sound(0, 2U, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_player_1b_or_1c();
+    sfx_play_random_kind_sound(0, 2U, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_start_primary(0xB);
     controller_wait(1);
     animation_advance((byte *)actor);
@@ -34,10 +34,10 @@ void player_uppercut(void)
     if (field_802909E0 != 0) {
         controller = field_802909E0;
         field_802909E0 = 0;
-        field_800BF308 = 1;
+        special_lock = 1;
         g_current_controller->action = 0x10E;
         if (stage_id == 0) {
-            field_8009A8CC = 1;
+            undead_scorpion_flag = 1;
         } else {
             field_8009A8A0 = 0;
         }
@@ -48,47 +48,47 @@ void player_uppercut(void)
         install_action(controller, boss_scripted_uppercut_defeat);
         controller_wait(1);
         animation_advance((byte *)actor);
-        if (field_802C18F4 != 0) {
-            field_802C18F4->flags &= ~0x20;
-            field_802C18F4->x = player_actor->x + (player_actor->render & 0x10 ? -0x58F9u : 0x58F9u);
-            field_802C18F4->y = player_actor->y + 0x1DBCu;
+        if (uppercut_prop_actor != 0) {
+            uppercut_prop_actor->flags &= ~0x20;
+            uppercut_prop_actor->x = player_actor->x + (player_actor->render & 0x10 ? -0x58F9u : 0x58F9u);
+            uppercut_prop_actor->y = player_actor->y + 0x1DBCu;
         }
         sfx_play_panned(0x1A, 0, sfx_pan_from_view());
         controller_wait(2);
         controller_wait(0xB4);
         g_current_controller->stream += 8;
-        if (field_802C18F4 != 0) {
-            field_802C18F4->step = 0x7851;
+        if (uppercut_prop_actor != 0) {
+            uppercut_prop_actor->acceleration_y = 0x7851;
         }
         wess_stop_tag(1);
         if (stage_id == 0) {
-            wess_play_tagged_event_with_params(0x212, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x212, 1, (int)music_track_params);
             g_current_controller->arg0 = 0xB4;
-            g_current_controller->records = (struct Pickup *)0x210;
+            g_current_controller->arg1 = (struct Pickup *)0x210;
         } else {
-            wess_play_tagged_event_with_params(0x242, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x242, 1, (int)music_track_params);
             g_current_controller->arg0 = 0xB4;
-            g_current_controller->records = (struct Pickup *)0x23E;
+            g_current_controller->arg1 = (struct Pickup *)0x23E;
         }
-        controller_clone_alloc(0x15, func_800334F4);
-        field_800BF308 = 0;
+        controller_clone_alloc(0x15, sfx_restart_after_delay);
+        special_lock = 0;
     }
-    g_current_controller->field6C2 = 8;
+    g_current_controller->strike_index = 8;
     result = action_run_strike_window(0U, 2U, 0x10EU, 0xB, 1U, 8U) & 0xFFFF;
     g_current_controller->action = 0x603;
     if (result == 0x4000) {
         controller_wait(10);
-    } else if (field_802ECD88 == 1) {
+    } else if (strike_was_blocked == 1) {
         controller_wait(18);
     } else {
-        if (g_current_controller->field640->field6BC & 0x200) {
-            field_800BF308 = 1;
+        if (g_current_controller->opponent->trait_flags & 0x200) {
+            special_lock = 1;
             controller_wait(0x38);
-            field_800BF308 = 0;
+            special_lock = 0;
         }
         controller_wait(32);
     }
     g_current_controller->action = 0x603;
     animation_play_phase(4U);
-    func_80032D28();
+    combo_finish();
 }

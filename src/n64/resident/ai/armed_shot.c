@@ -1,13 +1,13 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern byte *field_80111528, *field_802E823C;
-extern int field_8009A644[];
-extern void grunt_shot_process(void), func_8005E1FC(void);
+extern byte *grunt_shot_file, *field_802E823C;
+extern int traits_by_kind[];
+extern void grunt_shot_process(void), debris_run_piece(void);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 
 typedef struct {
-    u32 x, y, vx, vy, field50, field54, field4C;
+    u32 x, y, vx, vy, draw_offset_x, draw_offset_y, roll;
     int recoil;
     int offset_x, offset_y;
 } ShotRecord;
@@ -31,20 +31,20 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
 
     /* The table has one row per armed kind. The clone inherits the
      * two offsets and kind, then receives the other words directly. */
-    index = g_current_controller->actor->field78 - 21;
+    index = g_current_controller->actor->kind - 21;
     shot = (ShotRecord *)(index * sizeof(ShotRecord) + (u32)table);
     g_current_controller->arg0 = shot->offset_x;
-    g_current_controller->records = (struct Pickup *)shot->offset_y;
-    g_current_controller->args[0] = g_current_controller->actor->field78;
+    g_current_controller->arg1 = (struct Pickup *)shot->offset_y;
+    g_current_controller->args[0] = g_current_controller->actor->kind;
     child = controller_clone_alloc(0x806, grunt_shot_process);
     /* Preserve attempted guest stores even if the allocator returned zero. */
     TARGET_AT(u32, child, 0x680) = shot->x;
     TARGET_AT(u32, child, 0x684) = shot->y;
     TARGET_AT(u32, child, 0x688) = shot->vx;
     TARGET_AT(u32, child, 0x68C) = shot->vy;
-    TARGET_AT(u32, child, 0x690) = shot->field50;
-    TARGET_AT(u32, child, 0x694) = shot->field54;
-    last = shot->field4C;
+    TARGET_AT(u32, child, 0x690) = shot->draw_offset_x;
+    TARGET_AT(u32, child, 0x694) = shot->draw_offset_y;
+    last = shot->roll;
     TARGET_AT(int, child, 0x69C) = strike;
     TARGET_AT(u32, child, 0x698) = last;
 
@@ -63,16 +63,16 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
         controller_wait(1);
     animation_play_phase(4);
 
-    if (actor->field78 == 24 && g_player_controller->action == 0x610) {
+    if (actor->kind == 24 && g_player_controller->action == 0x610) {
         register Controller *owner __asm__("$5");
 
-        actor->base = field_80111528;
-        g_current_controller->actor->field78 = 20;
+        actor->base = grunt_shot_file;
+        g_current_controller->actor->kind = 20;
         animation_select_stream(0, 0);
         actor->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
 
         owner = g_current_controller;
         floor = owner->floor_y + 0xB900U;
@@ -82,7 +82,7 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
         TARGET_AT(u32, child, 0x68C) = 0;
         TARGET_AT(u32, child, 0x680) = floor;
         actor->render &= ~0x100;
-        owner->field6BC &= 1;
-        owner->field6BC |= field_8009A644[owner->actor->field78];
+        owner->trait_flags &= 1;
+        owner->trait_flags |= traits_by_kind[owner->actor->kind];
     }
 }

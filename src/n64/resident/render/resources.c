@@ -7,7 +7,7 @@ typedef unsigned char byte;
 
 extern u32 texture_top, resource_floor, texture_mode;
 extern int palette_mode;
-extern int func_80003138(byte *);
+extern int debug_print_stub(byte *);
 extern byte palette_error[], handle_error[];
 int palette_new(byte *, short, short);
 void palette_free(short);
@@ -142,7 +142,7 @@ void palette_upload(byte *source, int count_word, short id, short mode)
     PaletteHandle *h;
     if (count > 256) count = 256;
     if (!palette_mode) count = 256;
-    if (id - PALETTE_BIAS < 0) func_80003138(handle_error);
+    if (id - PALETTE_BIAS < 0) debug_print_stub(handle_error);
     h = &handles[id];
     h->size = (unsigned short)(id - 0x100) < 0x40 ? PALETTE_PRESERVED : 256;
     h->index = id - PALETTE_BIAS;
@@ -168,7 +168,7 @@ int palette_new(byte *source, short count, short mode)
             return i;
         }
     }
-    return func_80003138(palette_error);
+    return debug_print_stub(palette_error);
 }
 
 void palette_free(short id)

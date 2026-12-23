@@ -13,9 +13,9 @@ extern void sfx_play_random_sound(int, int, int, signed char);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern signed char sfx_pan_from_view(void);
 extern void player_set_horizontal_velocity(Actor *, u32);
-extern void func_80028C68(void), action_begin(Actor *);
+extern void sfx_play_player_2_or_1d(void), action_begin(Actor *);
 extern short field_802ECCC8, field_800C11B4;
-extern byte field_8009F988[], field_8009F9E8[];
+extern byte input_map_empty[], input_map_standing[];
 
 void player_enter_crouch(void)
 {
@@ -41,7 +41,7 @@ void actor_start_run(void)
 {
     int speed = 0x90000;
     Actor *actor;
-    if (g_current_controller->actor->field78 == 10) {
+    if (g_current_controller->actor->kind == 10) {
         speed = 0xB0000;
         sfx_play_random_sound(0x17D, 1, 0, sfx_pan_from_view());
     }
@@ -58,80 +58,80 @@ void actor_start_run(void)
 
 static __inline__ void step101(void)
 {
-    func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_player_2_or_1d();
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     g_current_controller->action = 0x101;
     animation_play_phase(4);
 }
 
-void func_8002FB08(void)
+void fighter_play_two_jabs(void)
 {
     animation_select_stream(0, 14);
     step101();
     step101();
 }
 
-void func_80031C10(void)
+void fighter_turn_in_place(void)
 {
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
     actor_clear_motion(g_current_controller->actor);
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     animation_select_stream(0, 3);
     animation_play_phase(2);
 }
 
-void func_80032AF8(Controller *c);
+void actor_release_attachment(Controller *c);
 
 void fighter_enter_block(void)
 {
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
-    func_80032AF8(g_current_controller);
+    actor_release_attachment(g_current_controller);
     actor_clear_motion(g_current_controller->actor);
     animation_select_stream(0, 12);
     g_current_controller->action = 0x700;
     animation_play_phase(3);
 }
 
-void func_80032AF8(Controller *c)
+void actor_release_attachment(Controller *c)
 {
     Controller *other;
     g_current_controller->floor_y = 0x1000000;
-    if (c->field6B0) {
-        other = c->field644;
+    if (c->rope_attached) {
+        other = c->rope_partner;
         if (other) {
-            other->field644 = 0;
-            c->field6EC = 12;
+            other->rope_partner = 0;
+            c->rope_cooldown = 12;
         }
     }
     if (c == g_player_controller) c->field69C = 0;
-    c->field644 = 0;
-    c->field6B0 = 0;
+    c->rope_partner = 0;
+    c->rope_attached = 0;
 }
 
 void actor_restore_normal_input(void)
 {
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F9E8);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_standing);
 }
 
 /* The second attachment alone honors render bit 7. Unlink before
  * reading the controller field, even when the texture was retained. */
 void actor_remove_attachments(void)
 {
-    Actor *a = g_current_controller->field648;
+    Actor *a = g_current_controller->attachment;
     if (a) {
-        if (a->texture102) texture_release(a->texture102);
+        if (a->owned_texture) texture_release(a->owned_texture);
         actor_list_remove(a, &active_actors);
-        g_current_controller->field648 = 0;
-        if (a->field4) controller_remove(a->field4);
+        g_current_controller->attachment = 0;
+        if (a->owner) controller_remove(a->owner);
     }
-    a = g_current_controller->field64C;
+    a = g_current_controller->second_attachment;
     if (a) {
-        if (a->texture102 && !(a->render & 0x80)) texture_release(a->texture102);
+        if (a->owned_texture && !(a->render & 0x80)) texture_release(a->owned_texture);
         actor_list_remove(a, &active_actors);
-        g_current_controller->field64C = 0;
-        if (a->field4) controller_remove(a->field4);
+        g_current_controller->second_attachment = 0;
+        if (a->owner) controller_remove(a->owner);
     }
 }
 
@@ -139,12 +139,12 @@ typedef struct { short index, active, size, field6; } PaletteView;
 extern PaletteView actor_palette_table[];
 extern u32 field_800B1448[];
 
-void func_80034740(void)
+void actor_apply_frozen_palette(void)
 {
     Actor *a = g_current_controller->actor;
-    u16 id = palette_acquire(a->base + field_800B1448[a->field78] + 4, 256, 0) - 0x80;
+    u16 id = palette_acquire(a->base + field_800B1448[a->kind] + 4, 256, 0) - 0x80;
     a->palette = id;
-    a->field80 = actor_palette_table[(short)id].active;
+    a->palette_active = actor_palette_table[(short)id].active;
     a->render &= ~0x1000;
 #define RESET_CHANNEL(i) \
     g_current_controller->actor->channels[2][i] = -128; \
@@ -158,7 +158,7 @@ void func_80034740(void)
 }
 
 extern int fighter_is_low(void);
-int func_800349C0(void)
+int player_is_low(void)
 {
     Controller *current = g_current_controller;
     Actor *a = current->actor;
@@ -179,7 +179,7 @@ u32 controller_other_player_action(Controller *c)
     return player->action;
 }
 
-void func_80035528(int start)
+void animation_step_back_two_frames(int start)
 {
     int next = (int)g_current_controller->stream - 24;
     g_current_controller->stream = (byte *)next;
@@ -188,7 +188,7 @@ void func_80035528(int start)
 }
 
 extern void effect_play_over_player(void), enemy_ground_strike_process(void), enemy_end_action(void);
-void func_8003DE58(void)
+void player_show_paired_overlay_effects(void)
 {
     int id = texture_acquire(76, 64);
     if (id > 0) {
@@ -219,33 +219,33 @@ void enemy_launch_ground_strike(void)
 }
 
 extern int action_run_strike_window(int, int, int, int, int, int);
-extern u16 field_802ECD88;
-extern void func_80032D28(void);
+extern u16 strike_was_blocked;
+extern void combo_finish(void);
 
-void func_8003FFC4(void)
+void fire_god_uppercut(void)
 {
     Actor *a = g_current_controller->actor;
     action_begin(a);
     sfx_play_random_sound(0x14B, 2, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_start_primary(0x4B);
     controller_wait(1);
     animation_advance((byte *)a);
     controller_wait(1);
-    g_current_controller->field6C2 = 12;
+    g_current_controller->strike_index = 12;
     action_run_strike_window(0, 2, 0x10E, 0x4B, 1, 12);
     g_current_controller->action = 0x603;
-    if (field_802ECD88 == 1) controller_wait(10);
+    if (strike_was_blocked == 1) controller_wait(10);
     g_current_controller->action = 0x603;
     animation_play_phase(4);
-    func_80032D28();
+    combo_finish();
 }
 
 /* Removal skips the current controller. Recycle the actor before the
  * final self-removal, which hands control back to the dispatcher. */
 void projectile_remove_actor_and_exit(Actor *actor)
 {
-    controller_remove(actor->field4);
+    controller_remove(actor->owner);
     actor_list_remove(actor, &active_actors);
     controller_exit_current();
 }

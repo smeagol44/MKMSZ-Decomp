@@ -29,15 +29,15 @@ int player_overlaps_encounter_region(EncounterRegion *region, int x, int y)
     right.x = actor_right_pixels(player_actor);
     ADJUST();
 
-    field_802E71E8.x = player_actor->x >> 8;
-    field_802E71E8.y = player_actor->y >> 8;
-    field_802E71E8.z = player_actor->z >> 8;
-    field_802E7278.x0 = left.x - field_802E71E8.x;
-    field_802E7278.y0 = left.y - field_802E71E8.y;
-    field_802E7278.z0 = 0;
-    field_802E7278.x1 = right.x - field_802E71E8.x;
-    field_802E7278.y1 = right.y - field_802E71E8.y;
-    field_802E7278.z1 = 0;
+    encounter_body_center.x = player_actor->x >> 8;
+    encounter_body_center.y = player_actor->y >> 8;
+    encounter_body_center.z = player_actor->z >> 8;
+    encounter_body_box.x0 = left.x - encounter_body_center.x;
+    encounter_body_box.y0 = left.y - encounter_body_center.y;
+    encounter_body_box.z0 = 0;
+    encounter_body_box.x1 = right.x - encounter_body_center.x;
+    encounter_body_box.y1 = right.y - encounter_body_center.y;
+    encounter_body_box.z1 = 0;
 
     left.y = actor_top_fixed(player_actor) >> 8;
     right.y = actor_bottom_fixed(player_actor) >> 8;
@@ -45,21 +45,21 @@ int player_overlaps_encounter_region(EncounterRegion *region, int x, int y)
     right.x = actor_right_fixed(player_actor) >> 8;
     ADJUST();
 
-    field_802C1758.x = x;
-    if (!(field_802C1900->render & 0x10))
-        field_802C1758.x += (u32)region->x_when_unflipped;
-    field_802C1758.y = y;
-    field_802C1758.z = field_802C1900->z >> 8;
-    low.p.x = field_802C1758.x + (u32)region->x0 * 2;
-    low.p.y = field_802C1758.y + (u32)region->y0 * 2 + 0xD8;
-    high.p.x = field_802C1758.x + (u32)region->x1 * 2;
-    high.p.y = field_802C1758.y + (u32)region->y1 * 2 + 0xD8;
-    field_80111DD0.x0 = region->x0;
-    field_80111DD0.y0 = (u32)region->y0 + 0x6C;
-    field_80111DD0.z0 = 0;
-    field_80111DD0.x1 = region->x1;
-    field_80111DD0.y1 = (u32)region->y1 + 0x6C;
-    field_80111DD0.z1 = 0;
+    encounter_blow_center.x = x;
+    if (!(encounter_actor->render & 0x10))
+        encounter_blow_center.x += (u32)region->x_when_unflipped;
+    encounter_blow_center.y = y;
+    encounter_blow_center.z = encounter_actor->z >> 8;
+    low.p.x = encounter_blow_center.x + (u32)region->x0 * 2;
+    low.p.y = encounter_blow_center.y + (u32)region->y0 * 2 + 0xD8;
+    high.p.x = encounter_blow_center.x + (u32)region->x1 * 2;
+    high.p.y = encounter_blow_center.y + (u32)region->y1 * 2 + 0xD8;
+    encounter_blow_box.x0 = region->x0;
+    encounter_blow_box.y0 = (u32)region->y0 + 0x6C;
+    encounter_blow_box.z0 = 0;
+    encounter_blow_box.x1 = region->x1;
+    encounter_blow_box.y1 = (u32)region->y1 + 0x6C;
+    encounter_blow_box.z1 = 0;
     if ((int)right.x < low.p.x || (int)right.y < low.p.y ||
         (int)left.x > high.p.x || (int)left.y > high.p.y)
         return 0x4000;

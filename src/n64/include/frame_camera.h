@@ -15,7 +15,7 @@ typedef struct {
     int pad60[5], tx, ty, tz;
 } FrameCamera;
 typedef char check_frame_camera[sizeof(FrameCamera) == 0x80 ? 1 : -1];
-extern FrameCamera field_80111DF0;
+extern FrameCamera stage_camera;
 
 /* +4 in Fortress and Water. The window starts at +0x18. */
 typedef struct {

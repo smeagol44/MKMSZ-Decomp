@@ -217,11 +217,11 @@ doesn't establish what value the record carries at run time.
 
 | Site | Function | Source |
 |---|---|---|
-| 8006F0C0 | 8006EEEC | [bridge_encounter_attacks.c](../../../src/n64/resident/unclassified/8006/bridge_encounter_attacks.c) |
+| 8006F0C0 | 8006EEEC | [bridge_encounter_attacks.c](../../../src/n64/resident/world/bridge_encounter_attacks.c) |
 | bridge 802F119C | 802F0E84 | [bridge_ranged.c](../../../src/n64/overlays/bridge/bridge_ranged.c) |
 | fire 802EE790, 802EE91C | `fire_dispatch_trigger_event` | [fire_event.c](../../../src/n64/overlays/fire/fire_event.c) |
 | fire 802EFD78, 802EFF70, 802F00E4, 802F0258 | 802EFB68 | [fire_contact.c](../../../src/n64/overlays/fire/fire_contact.c) |
-| wind 802EDC38 | 802EDA98 | [wind_wp_802eda98.c](../../../src/n64/overlays/wind/wind_wp_802eda98.c) |
+| wind 802EDC38 | 802EDA98 | [wind_wp_802eda98.c](../../../src/n64/overlays/wind/wind_player.c) |
 
 Under the conditional reading, the inherited value would be 0, left by the
 dispatcher's own clear, or a request still pending from an in-range producer.

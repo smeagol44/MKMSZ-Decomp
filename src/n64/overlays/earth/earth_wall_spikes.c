@@ -5,7 +5,7 @@
 
 extern int actor_bottom_fixed(Actor *);
 extern void earth_rope_hit_reaction(void);
-extern void func_80032AF8(Controller *);
+extern void actor_release_attachment(Controller *);
 extern void hit_blood_start(void);
 extern void player_fall_transition(void);
 
@@ -51,8 +51,8 @@ void earth_cycle_wall_spikes(void)
                     if (!region)
                         break;
                     y = scene_objects[region].y;
-                    bottom = (actor_bottom_fixed(player_actor) >> 8) - player_actor->fieldD8 * 2;
-                    if (g_player_controller->field6B0 && (u32)(bottom - y - 22) < 205 &&
+                    bottom = (actor_bottom_fixed(player_actor) >> 8) - player_actor->body_height * 2;
+                    if (g_player_controller->rope_attached && (u32)(bottom - y - 22) < 205 &&
                         DISTANCE(REGION.x, X) < 500 &&
                         ((REGION.x < X && !(player_actor->render & 0x10)) ||
                          (REGION.x > X && (player_actor->render & 0x10)))) {
@@ -69,10 +69,10 @@ void earth_cycle_wall_spikes(void)
                         /* Even exhaustion issues the write before the
                          * test that selects the player's next action. */
                         TARGET_AT(Actor *, child, 0x6E0) = player;
-                        if (!target->field654) {
-                            func_80032AF8(target);
-                            player_actor->step = 0x7851;
-                            player_actor->phase = 0;
+                        if (!target->health) {
+                            actor_release_attachment(target);
+                            player_actor->acceleration_y = 0x7851;
+                            player_actor->velocity_y = 0;
                             g_player_controller->args[6] = -1;
                             g_player_controller->saved_entry = player_fall_transition;
                             install_action(g_player_controller, player_fall_transition);

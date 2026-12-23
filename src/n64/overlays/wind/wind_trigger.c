@@ -7,7 +7,7 @@ void wind_apply_window_trigger(Trigger *trigger)
 {
     switch (TRIGGER_SUBTYPE(trigger->flags)) {
     case 0:
-        field_8009A914 = 0;
+        stage_view_mode = 0;
         view_scale = 0x200;
         break;
     case 1:
@@ -21,79 +21,79 @@ void wind_apply_window_trigger(Trigger *trigger)
         field_802C0D60.flags = trigger->flags;
         break;
     case 3:
-        field_8009A914 = 1;
+        stage_view_mode = 1;
         break;
     case 4:
-        field_8009FBF8 = 1;
-        field_8009FBF4 = trigger->field1C;
-        field_8009FBFC = trigger->field20;
+        view_divisor_override = 1;
+        view_divisor_target = trigger->arg0;
+        view_divisor_duration = trigger->arg1;
         break;
     case 5:
         trigger_window.max_x = (u32)trigger->x << 8;
         trigger_window.x_mode = 1;
-        trigger_window.field20 = trigger->field1C;
-        trigger_window.field24 = trigger->field20;
+        trigger_window.min_angle = trigger->arg0;
+        trigger_window.max_angle = trigger->arg1;
         break;
     case 6:
         trigger_window.min_x = (u32)trigger->x << 8;
         trigger_window.x_mode = 1;
-        trigger_window.field20 = trigger->field1C;
-        trigger_window.field24 = trigger->field20;
+        trigger_window.min_angle = trigger->arg0;
+        trigger_window.max_angle = trigger->arg1;
         break;
     case 7:
         trigger_window.max_y = ((u32)trigger->y - trigger->height) << 8;
         trigger_window.min_y = 0x90000000;
         trigger_window.y_mode = 1;
-        trigger_window.field20 = trigger->field1C;
-        trigger_window.field24 = trigger->field20;
+        trigger_window.min_angle = trigger->arg0;
+        trigger_window.max_angle = trigger->arg1;
         break;
     case 8:
         trigger_window.max_y = (u32)trigger->y << 8;
         trigger_window.min_y = 0x90000000;
         trigger_window.y_mode = 1;
-        trigger_window.field20 = trigger->field1C;
-        trigger_window.field24 = trigger->field20;
+        trigger_window.min_angle = trigger->arg0;
+        trigger_window.max_angle = trigger->arg1;
         break;
     case 9:
-        field_8009FC08 = 1;
-        field_8009FC04 = trigger->field1C;
-        field_8009FC0C = trigger->field20;
+        view_scale_override = 1;
+        view_scale_target = trigger->arg0;
+        view_scale_duration = trigger->arg1;
         break;
     case 10:
-        if ((trigger->field1C - view_scale < 0 ? view_scale - trigger->field1C : trigger->field1C - view_scale) > 16) {
-            field_8009FC08 = 1;
-            field_8009FC10 = field_8009FC04 = trigger->field1C;
-            field_8009FC0C = trigger->field20;
+        if ((trigger->arg0 - view_scale < 0 ? view_scale - trigger->arg0 : trigger->arg0 - view_scale) > 16) {
+            view_scale_override = 1;
+            view_scale_default = view_scale_target = trigger->arg0;
+            view_scale_duration = trigger->arg1;
         }
         break;
     case 11:
         trigger_window.max_x = ((u32)trigger->x + (trigger->width >> 1)) << 8;
         trigger_window.x_mode = 1;
-        trigger_window.field20 = trigger->field1C;
-        trigger_window.field24 = trigger->field20;
+        trigger_window.min_angle = trigger->arg0;
+        trigger_window.max_angle = trigger->arg1;
         break;
     case 12:
         trigger_window.min_x = ((u32)trigger->x - (trigger->width >> 1)) << 8;
         trigger_window.x_mode = 1;
-        trigger_window.field20 = trigger->field1C;
-        trigger_window.field24 = trigger->field20;
+        trigger_window.min_angle = trigger->arg0;
+        trigger_window.max_angle = trigger->arg1;
         break;
     case 14:
         /* The conditional adjustment really is followed by a zero store. */
-        if (field_80111DF0.bias_x < -8)
-            field_80111DF0.bias_x += 8;
-        else if (field_80111DF0.bias_x > 8)
-            field_80111DF0.bias_x -= 8;
-        field_80111DF0.bias_x = 0;
-        if ((field_80111DF0.width -= 8) < 0)
-            field_80111DF0.width = 0;
+        if (stage_camera.bias_x < -8)
+            stage_camera.bias_x += 8;
+        else if (stage_camera.bias_x > 8)
+            stage_camera.bias_x -= 8;
+        stage_camera.bias_x = 0;
+        if ((stage_camera.width -= 8) < 0)
+            stage_camera.width = 0;
         break;
     case 15:
-        trigger_window.max_y = ((u32)scene_floors[trigger->field1C].y - trigger->field20) << 8;
-        trigger_window.min_y = ((u32)scene_floors[trigger->field1C].y - trigger->field20) << 8;
+        trigger_window.max_y = ((u32)scene_floors[trigger->arg0].y - trigger->arg1) << 8;
+        trigger_window.min_y = ((u32)scene_floors[trigger->arg0].y - trigger->arg1) << 8;
         trigger_window.y_mode = 1;
-        trigger_window.field20 = trigger->field34;
-        trigger_window.field24 = trigger->field38;
+        trigger_window.min_angle = trigger->arg6;
+        trigger_window.max_angle = trigger->arg7;
         break;
     }
 }

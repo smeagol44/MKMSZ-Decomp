@@ -17,12 +17,12 @@ scoped calls. This count comes from specific address constructions, so
 it need not be exhaustive. For example:
 
 - [8004F034](../../../../src/n64/resident/combat/hit_reactions.c) clips a quarter from either vertical
-  end of the player bounds and asks for eight particles. [8004F280](../../../../src/n64/resident/combat/segment_wp_8004f280.c)
+  end of the player bounds and asks for eight particles. [8004F280](../../../../src/n64/resident/combat/launch_hit_reactions.c)
   uses full bounds of the current actor and requests fifteen on stage 8.
   Other stages pass a different argument layout to 8005ED88.
 - [Bridge](../../../../src/n64/overlays/bridge/bridge_zones.c) writes the **controller address** into
   the first child's +6E0. Its second request supplies an actor. In the
-  [Prison](../../../../src/n64/overlays/prison/prison_b.c) and [Temple](../../../../src/n64/overlays/temple/temple_b.c) scans a
+  [Prison](../../../../src/n64/overlays/prison/prison_crusher.c) and [Temple](../../../../src/n64/overlays/temple/temple_crushing_column.c) scans a
   caller can remove the actor before dispatch. A slot can have stale or
   replacement contents. The burst samples only an aligned halfword at
   +78 of a nonzero incoming record, before requesting an actor of its own.
@@ -81,7 +81,7 @@ Recheck with the private image and [target access suite](../12/omega12-low-acces
 ```sh
 python3 tools/run_trace.py burst_contracts "$ROM"
 python3 tools/run_trace.py burst_lifetime "$ROM"
-python3 tools/trial.py "$ROM" contact_burst segment_wp_8006085c segment_wp_800566ac uppercut_particles hit_reactions segment_wp_8004f280 bridge_frame_hazards bridge_zones contact_reactions earth_crush earth_floor_drop earth_platform prison_b temple_b wind_c
+python3 tools/trial.py "$ROM" contact_burst segment_wp_8006085c segment_wp_800566ac uppercut_particles hit_reactions segment_wp_8004f280 bridge_frame_hazards bridge_zones contact_reactions earth_crush earth_floor_drop earth_platform prison_crusher temple_crushing_column wind_stage_events
 ```
 
 ## From partner handoff to projectile and model
@@ -242,7 +242,7 @@ python3 tools/trial.py "$ROM" actor_update actor_effects earth_crush ice_project
 The [Wiki's armed-family transition](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
 connects the floor query to the detached weapon process. The separate
 [Omega XII tests](../12/omega12-combat-stores.md) cover 800572C4. The five
-branches of [80057478](../../../../src/n64/resident/combat/segment_8005_w3.c) now preserve their
+branches of [80057478](../../../../src/n64/resident/combat/recovery.c) now preserve their
 own unchecked class 0x207 publication order. The obsolete private view
 of controller padding is gone. This is a preservation improvement to
 an existing match, with no additional bytes.

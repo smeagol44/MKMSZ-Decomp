@@ -3,9 +3,9 @@
 #include "scene_floor.h"
 
 extern SceneFloor *scene_floors;
-extern int field_8009A914, view_scale;
-extern int field_8009FBF4, field_8009FBF8, field_8009FBFC;
-extern int field_8009FC04, field_8009FC08, field_8009FC0C, field_8009FC10;
+extern int stage_view_mode, view_scale;
+extern int view_divisor_target, view_divisor_override, view_divisor_duration;
+extern int view_scale_target, view_scale_override, view_scale_duration, view_scale_default;
 extern int stage_lower_bound;
 
 /* All three stages copy trigger fields to the same offsets in this prefix. */
@@ -21,7 +21,7 @@ extern struct {
  * stores in each arm so GCC can choose where to merge the common tails. */
 #define COMMON_TRIGGER_CASES(p) \
     case 0:                                                                \
-        field_8009A914 = 0;                                                \
+        stage_view_mode = 0;                                                \
         view_scale = 0x200;                                                \
         break;                                                             \
     case 1:                                                                \
@@ -35,48 +35,48 @@ extern struct {
         field_802C0D60.flags = (p)->flags;                                 \
         break;                                                             \
     case 3:                                                                \
-        field_8009A914 = 1;                                                \
+        stage_view_mode = 1;                                                \
         break;                                                             \
     case 4:                                                                \
-        field_8009FBF8 = 1;                                                \
-        field_8009FBF4 = (p)->field1C;                                     \
-        field_8009FBFC = (p)->field20;                                     \
+        view_divisor_override = 1;                                                \
+        view_divisor_target = (p)->arg0;                                     \
+        view_divisor_duration = (p)->arg1;                                     \
         break;                                                             \
     case 5:                                                                \
         trigger_window.max_x = (u32)(p)->x << 8;                           \
         trigger_window.min_x = 0x90000000;                                 \
         trigger_window.x_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 6:                                                                \
         trigger_window.max_x = 0x70000000;                                 \
         trigger_window.min_x = (u32)(p)->x << 8;                           \
         trigger_window.x_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 7:                                                                \
         trigger_window.min_y = ((u32)(p)->y << 8) - ((u32)(p)->height << 7);\
         trigger_window.max_y = 0x70000000;                                 \
         trigger_window.y_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 8:                                                                \
         trigger_window.max_y = (u32)(p)->y << 8;                           \
         trigger_window.min_y = 0x90000000;                                 \
         trigger_window.y_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 9:                                                                \
-        field_8009FC08 = 1;                                                \
-        field_8009FC04 = (p)->field1C;                                     \
-        field_8009FC0C = (p)->field20;                                     \
+        view_scale_override = 1;                                                \
+        view_scale_target = (p)->arg0;                                     \
+        view_scale_duration = (p)->arg1;                                     \
         break;                                                             \
     case 10:                                                               \
-        field_8009FC08 = 1;                                                \
-        field_8009FC10 = field_8009FC04 = (p)->field1C;                    \
-        field_8009FC0C = (p)->field20;                                     \
+        view_scale_override = 1;                                                \
+        view_scale_default = view_scale_target = (p)->arg0;                    \
+        view_scale_duration = (p)->arg1;                                     \
         break

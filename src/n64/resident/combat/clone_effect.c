@@ -16,7 +16,7 @@ void run_scattered_particle(void)
         player_set_horizontal_velocity((byte *)g_current_controller->actor, random_uniform(0x1C000));
     else
         player_set_horizontal_velocity((byte *)g_current_controller->actor, 0u - random_uniform(0x1C000));
-    g_current_controller->actor->phase = 0xFFFF0000u - random_uniform(0x30000);
+    g_current_controller->actor->velocity_y = 0xFFFF0000u - random_uniform(0x30000);
     animation_play_phase(4);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
@@ -31,7 +31,7 @@ void emit_particles_at_owner(void)
     for (i = 0; i < g_current_controller->field680; i++) {
         Controller *child = controller_clone_alloc(0x28, run_scattered_particle);
         child->arg0 = owner->actor->x;
-        child->records = (struct Pickup *)owner->actor->y;
+        child->arg1 = (struct Pickup *)owner->actor->y;
         child->args[0] = owner->actor->z;
         controller_wait(9);
     }

@@ -13,10 +13,10 @@ void animation_set_period_six(void)
 
 void animation_stage_linked_actor(void)
 {
-    g_current_controller->args[6] = (u32)g_current_controller->field63C;
+    g_current_controller->args[6] = (u32)g_current_controller->opponent_actor;
 }
 
 void animation_stage_attachment(void)
 {
-    g_current_controller->args[6] = (u32)g_current_controller->field648;
+    g_current_controller->args[6] = (u32)g_current_controller->attachment;
 }

@@ -15,7 +15,7 @@ const char wess_stock_sha256[65] = "9c18254abf6722b95aa782fcd310bd95f6bcf147da66
 #define SN64_OFFSET 0x947C80u /* passed by the boot caller at 80001430 */
 #define PAN_GAIN_OFFSET 0xA9DA0u /* synth_pan_gain, 800A91A0 */
 #define SAMPLE_OFFSET 0x9B0650u  /* config.samples at boot */
-#define SFX_OFFSET 0xA2330u      /* field_800A1730 */
+#define SFX_OFFSET 0xA2330u      /* sound_descriptors */
 
 static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static int16_t be16(const uint8_t *p) { return (int16_t)(uint16_t)(p[0] << 8 | p[1]); }

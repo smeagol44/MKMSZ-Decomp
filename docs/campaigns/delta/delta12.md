@@ -21,7 +21,7 @@ Production integration and any architectural commitment are left to Aurora IV.
 1. **The game's recovered display-list code produces a complete graphics
    task on a PC for a synthetic scene.** Nine matching units
    (`src/n64/resident/render/draw_start.c`, `draw_nodes.c`,
-   `draw_buckets.c`, `display_lists.c`, `segment_wp_80001228.c` and four
+   `draw_buckets.c`, `display_lists.c`, `display_events.c` and four
    math units), passed through the repository's host-profile transformation
    and compiled for i386 with RDRAM mapped at `0x80000000`, build a 616-byte
    task that calls the ROM's two stock static lists. Walked in full it holds

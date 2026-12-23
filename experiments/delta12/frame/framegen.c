@@ -36,16 +36,16 @@ typedef struct { uint32_t address; int available; } FramebufferSlot;
 typedef char check_node[sizeof(DrawNode) == 0x58 ? 1 : -1];
 
 /* Game symbols, resolved by the build script to their N64 addresses. */
-extern DrawBuffer field_802C1B38[];
+extern DrawBuffer display_lists[];
 extern FramebufferSlot field_80111FE0[];
-extern DrawNode *field_802C1BB8;
-extern volatile int D_80291C00, D_8010BD0C, D_800EEC24, D_802E7DAC, D_802E7298;
+extern DrawNode *draw_node_cursor;
+extern volatile int display_list_index, D_8010BD0C, D_800EEC24, pending_framebuffer, D_802E7298;
 extern uint32_t *D_802C18F0;
 extern Texture textures[];
 extern uint32_t texture_ptr[], field_802E73E0[];
 extern Handle field_80290A00[];
-extern int field_800BF304;
-extern uint16_t field_800C1F80[];
+extern int view_focal_length;
+extern uint16_t draw_brightness_table[];
 extern void (*field_8009F708[])(DrawNode *);
 extern uint32_t D_8009A548[16];
 extern uint32_t field_800A5E40[], field_800A5F10[];
@@ -130,7 +130,7 @@ static void make_textures(void)
 
 static DrawNode *node(int kind, int texture, int palette, int combine, int mode)
 {
-    DrawNode *n = field_802C1BB8;
+    DrawNode *n = draw_node_cursor;
     memset(n, 0, sizeof *n);
     n->kind = (uint16_t)kind;
     n->texture = (uint16_t)texture;
@@ -159,7 +159,7 @@ static int scene(void)
 {
     static const unsigned char white[4][4] = { {255,255,255,255}, {255,255,255,255}, {255,255,255,255}, {255,255,255,255} };
     static const unsigned char shade[4][4] = { {255,0,0,255}, {0,255,0,255}, {0,0,255,255}, {255,255,0,255} };
-    int z = 2 * field_800BF304;
+    int z = 2 * view_focal_length;
     DrawNode *n;
 
     n = node(1, 0xFFFF, 0, 2, 0x0C084000);   /* untextured, shaded */
@@ -221,15 +221,15 @@ int main(int argc, char **argv)
     }
     /* What display_setup_tasks establishes, without its OS calls. */
     for (int i = 0; i < 2; i++) {
-        field_802C1B38[i].dl = (uint32_t *)(0x80291C20u + i * 0x17800u);
-        field_802C1B38[i].available = 1;
+        display_lists[i].dl = (uint32_t *)(0x80291C20u + i * 0x17800u);
+        display_lists[i].available = 1;
         field_80111FE0[i].address = 0x80300000u + i * 0x25800u;
         field_80111FE0[i].available = 1;
     }
-    D_80291C00 = D_8010BD0C = D_800EEC24 = D_802E7298 = -1;
-    D_802E7DAC = 0;                 /* the framebuffer the scheduler claimed */
-    field_800BF304 = 128;           /* projection near plane; z = 256 maps 2 units to a pixel */
-    field_800C1F80[0] = 128;        /* no brightness pass */
+    display_list_index = D_8010BD0C = D_800EEC24 = D_802E7298 = -1;
+    pending_framebuffer = 0;                 /* the framebuffer the scheduler claimed */
+    view_focal_length = 128;           /* projection near plane; z = 256 maps 2 units to a pixel */
+    draw_brightness_table[0] = 128;        /* no brightness pass */
     void (*saved[3])(DrawNode *);
     memcpy(saved, field_8009F708, sizeof saved);  /* the console's own pointers */
     field_8009F708[0] = draw_emit_textured_quad;
@@ -238,8 +238,8 @@ int main(int argc, char **argv)
     make_textures();
 
     draw_begin_frame();
-    int slot = D_80291C00;
-    DrawNode *first = field_802C1BB8;
+    int slot = display_list_index;
+    DrawNode *first = draw_node_cursor;
     int count = scene();
     draw_emit_buckets();
     memcpy(field_8009F708, saved, sizeof saved);  /* keep the image compiler-independent */
@@ -257,7 +257,7 @@ int main(int argc, char **argv)
     if (!f) { perror(task); return 4; }
     for (int i = 0; i < 16; i++) fprintf(f, "%08X\n", D_8009A548[i]);
     fclose(f);
-    printf("slot %d, %d bytes of commands at %08X\n", slot, field_802C1B38[slot].command_bytes,
+    printf("slot %d, %d bytes of commands at %08X\n", slot, display_lists[slot].command_bytes,
            D_8009A548[12]);
     return 0;
 }

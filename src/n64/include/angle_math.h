@@ -1,9 +1,9 @@
 #ifndef MKMSZ_ANGLE_MATH_H
 #define MKMSZ_ANGLE_MATH_H
 
-extern float sine_f32(float);
-extern float cosine_f32(float);
-extern const float field_800B4110;
+extern float __sinf(float);
+extern float __cosf(float);
+extern const float __libm_qnan_f;
 
 /* Both paths approximate sine after range reduction. Keep the four
  * double coefficients at their distinct addresses for each entry. */

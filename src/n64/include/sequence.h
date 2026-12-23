@@ -161,7 +161,7 @@ typedef struct {
 extern SequenceState *sequence_state;
 extern SequenceState *wess_state(void);
 extern int wess_claim_slot(SequenceEntry *, int, int, int, int);
-extern unsigned char field_800A8017;
+extern unsigned char wess_slot_count_byte;
 extern int wess_has_event(int id), wess_bank_loaded(void);
 
 /* Callback offsets relative to the per-driver pointer, not the table base. */
@@ -190,8 +190,8 @@ typedef union {
     TrackDriver named;
     void (*commands[19])(SequenceTrack *);
 } TrackDispatch;
-extern TrackDriver *field_800A7FD0[];
-extern int field_800A8014;
+extern TrackDriver *wess_drivers[];
+extern int wess_slot_count;
 extern void wess_set_mute_duration(int releaseMs);
 extern int wess_mute_duration(void);
 extern void wess_resume_track(SequenceTrack *track, SequenceSlot *slot);

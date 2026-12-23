@@ -5,10 +5,10 @@
 
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void reaction_delayed_stumble(void);
 extern void reaction_airborne_launch(void);
-extern byte field_800C2458[];
+extern byte scene_block_active[];
 
 #define WALL_INDEX fire_rod_blocks[i]
 #define WALL scene_blocks[WALL_INDEX]
@@ -17,12 +17,12 @@ extern byte field_800C2458[];
     if ((box_left + 0x18) < WALL.x) { \
         player_actor->render &= 0xFFEF; \
         controller_apply_damage(g_player_controller, &damage); \
-        actor_set_input_map(g_player_controller->actor, (int) field_8009F988); \
+        actor_set_input_map(g_player_controller->actor, (int) input_map_empty); \
         actor_install_reaction((int)target, g_player_controller); \
     } else { \
         player_actor->render |= 0x10; \
         controller_apply_damage(g_player_controller, &damage); \
-        actor_set_input_map(g_player_controller->actor, (int) field_8009F988); \
+        actor_set_input_map(g_player_controller->actor, (int) input_map_empty); \
         actor_install_reaction((int)target, g_player_controller); \
     }
 
@@ -40,15 +40,15 @@ void fire_scan_player_walls(void)
     for (;;) {
         box_left = player_actor->x - 0x1800u;
         box_right = player_actor->x + 0x1800u;
-        box_top = actor_top_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9);
-        box_bottom = actor_bottom_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9);
+        box_top = actor_top_fixed(player_actor) - ((u32)player_actor->body_height << 9);
+        box_bottom = actor_bottom_fixed(player_actor) - ((u32)player_actor->body_height << 9);
         box_left >>= 8;
         box_right >>= 8;
         box_top >>= 8;
         box_bottom >>= 8;
         nearest = 28000;
         for (i = 0; i < 7; i++) {
-            field_800C2458[WALL_INDEX] = 1;
+            scene_block_active[WALL_INDEX] = 1;
             wall_left = WALL.x - 42;
             wall_right = WALL.x + 42;
             wall_top = WALL.y - 42;
@@ -57,8 +57,8 @@ void fire_scan_player_walls(void)
             if (distance < nearest) nearest = distance;
             if (box_right >= wall_left && box_left <= wall_right &&
                 box_bottom >= wall_top && box_top <= wall_bottom &&
-                g_player_controller->field654 != 0) {
-                field_800C2458[WALL_INDEX] = 0;
+                g_player_controller->health != 0) {
+                scene_block_active[WALL_INDEX] = 0;
                 if ((box_bottom >= wall_bottom && box_top <= wall_top) ||
                     box_top > wall_bottom) {
                     PLAYER_HIT(reaction_delayed_stumble);
@@ -69,7 +69,7 @@ void fire_scan_player_walls(void)
                 g_current_controller->args[3] = 8;
                 g_current_controller->args[2] = 0;
                 g_current_controller->arg0 = (u32)wall_left << 8;
-                g_current_controller->records = (struct Pickup *) ((u32)wall_right << 8);
+                g_current_controller->arg1 = (struct Pickup *) ((u32)wall_right << 8);
                 g_current_controller->args[0] = ((u32)wall_top << 8) + 0xD800;
                 g_current_controller->args[1] = ((u32)wall_bottom << 8) + 0xD800;
                 /* The store is in the wait delay slot, including on failure. */

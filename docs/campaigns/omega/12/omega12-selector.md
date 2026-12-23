@@ -39,7 +39,7 @@ numbers and counts are decimal.
    map or vector ranges. The two map cells are written at `8002B070`
    and `8002B080`. Wind `802F1C48` also stores at displacement `1C08`,
    but relative to `*800C2568`, [floor record](https://github.com/smeagol44/MKMSZ-Randomizer/blob/6c86468c31f58911ebf3b47762cfb7ac0b5579c1/wiki/Data-Structures-and-Encodings.md)
-   39 in [SYNC](../../../../src/n64/overlays/wind/wind_b.c). All five `addiu +638` controller
+   39 in [SYNC](../../../../src/n64/overlays/wind/wind_gusts.c). All five `addiu +638` controller
    fills write `[638,6D8)`, stopping before the type and request.
 5. On the indexed path `80028F94` clears the field **after** the
    unsigned load. The jump uses the saved value. The global gate wins
@@ -65,10 +65,10 @@ writer, and checks the exact vector word read and the clear.
 
 | Scope and reference | What the selected path does |
 |---|---|
-| Global `8006F0C0`, Bridge `802F119C` | After [damage](../../../../src/n64/resident/combat/segment_wp_8002e1fc.c) returns `8000`, install `80028F3C` if `+6B2` is zero, otherwise `80053410`. |
+| Global `8006F0C0`, Bridge `802F119C` | After [damage](../../../../src/n64/resident/combat/opponent_queries.c) returns `8000`, install `80028F3C` if `+6B2` is zero, otherwise `80053410`. |
 | Fire `802EFD78`, `802EFF70`, `802F00E4`, `802F0258` | Same decision for the [center and three jets](../../../../src/n64/overlays/fire/fire_contact.c). The six damage tests include the real damage call, both alternatives and the installer. |
 | Fire `802EE91C` | A nonzero `+654` and clear bit `4000` at `+6BC` permit a decrement. Reaching zero installs the player entry directly. |
-| Wind `802EDC38` | [Restart the current process](../../../../src/n64/overlays/wind/wind_wp_802eda98.c) immediately through `8007CB84`. The test begins after the preceding animation helper. |
+| Wind `802EDC38` | [Restart the current process](../../../../src/n64/overlays/wind/wind_player.c) immediately through `8007CB84`. The test begins after the preceding animation helper. |
 | Fire `802EE790` | **Normally unreachable continuation.** The isolated suffix preserves the request. The preceding stage change exits the process. |
 
 The last distinction matters. [Fire event](../../../../src/n64/overlays/fire/fire_event.c)

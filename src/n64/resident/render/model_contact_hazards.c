@@ -5,9 +5,9 @@
 #include "target_access.h"
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
-extern int field_802C0FF0;
+extern int front_layer;
 extern int random_uniform(unsigned int n);
-extern void func_8003B150(void), func_8004EB70(void);
+extern void player_death_by_contact(void), reaction_model_contact(void);
 extern signed char sfx_pan_at_world_x(int x);
 extern int sfx_descriptor_level(int slot);
 extern int scene_advance_from_source(int target_id, int source_id);
@@ -85,13 +85,13 @@ void run_model_contact_hazards(void)
                     actor_bottom_fixed(player_actor) - 0xD800 > FIXED(Y(id)) + 0x124F8 &&
                     FIXED(X(id)) <= actor_right_fixed(player_actor) &&
                     FIXED(X(id)) >= actor_left_fixed(player_actor)) {
-                    if (distance < 20 || !g_player_controller->field654) {
+                    if (distance < 20 || !g_player_controller->health) {
                         Controller *child, *player;
-                        player_actor->layer = field_802C0FF0 + 1;
+                        player_actor->layer = front_layer + 1;
                         g_current_controller->args[3] = 18;
                         g_current_controller->args[2] = player_actor->z;
                         g_current_controller->arg0 = actor_left_fixed(player_actor);
-                        g_current_controller->records = (struct Pickup *)actor_right_fixed(player_actor);
+                        g_current_controller->arg1 = (struct Pickup *)actor_right_fixed(player_actor);
                         g_current_controller->args[0] = actor_top_fixed(player_actor);
                         g_current_controller->args[1] = actor_bottom_fixed(player_actor);
                         child = controller_clone_alloc(0x15, spawn_contact_burst);
@@ -99,14 +99,14 @@ void run_model_contact_hazards(void)
                          * delay slot even when the clone returned zero. */
                         player = g_player_controller;
                         TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = player_actor;
-                        install_action(player, func_8003B150);
+                        install_action(player, player_death_by_contact);
                     } else {
                         int x;
                         controller_apply_damage(g_player_controller, &damage);
                         x = X(id);
-                        g_player_controller->saved_entry = func_8004EB70;
+                        g_player_controller->saved_entry = reaction_model_contact;
                         g_player_controller->args[6] = (u32)x << 8;
-                        actor_install_reaction((int)func_8004EB70, g_player_controller);
+                        actor_install_reaction((int)reaction_model_contact, g_player_controller);
                     }
                 }
             }

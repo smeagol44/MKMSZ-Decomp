@@ -16,14 +16,14 @@ extern signed char sfx_pan_from_view(void);
 extern void sfx_play_kind_sound(int, int, int, int);
 extern int random_permille(int);
 extern u32 controller_other_player_action(Controller *);
-extern short difficulty, field_800BF308;
-extern Controller *field_802C194C;
-extern void func_80009BB4(void), enemy_block(void), func_8000814C(void);
-extern void func_800057E8(void), enemy_idle_random(void), func_800069B0(void), func_80007FF4(void);
+extern short difficulty, special_lock;
+extern Controller *throw_victim;
+extern void enemy_wait_for_player_attack(void), enemy_block(void), enemy_counter_with_uppercut(void);
+extern void enemy_jump_toward(void), enemy_idle_random(void), enemy_act_jump_attack(void), enemy_enter_guard_stance(void);
 extern int enemy_engage_chance(void);
 extern void fighter_vertical_jump(u32), action_begin_special(Actor *), reaction_airborne_knockdown(void);
 extern void reaction_stumble(void), fighter_land_hard(void);
-extern void func_80005B50(void), func_80005ABC(void), enemy_end_action(void);
+extern void enemy_set_jump_away(void), enemy_set_jump_toward(void), enemy_end_action(void);
 /* Reads +6F4..+708 as x1, x2, y1, y2, z, requested count.
  * The optional record in +6E0 is sampled only for its halfword at +78. */
 extern void spawn_contact_burst(void);

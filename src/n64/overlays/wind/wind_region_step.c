@@ -7,13 +7,13 @@ typedef struct {
     byte pad18[0x14];
     int x, y, z;
     byte pad38[0xC];
-    int field44;
+    int frame_index;
 } WindRegion;
 typedef struct {
     short index, arg;
 } RegionPair;
 typedef struct {
-    int field0, field4;
+    int x, y;
     byte pad8[0x34];
 } Record3C;
 extern WindRegion *scene_objects;
@@ -40,7 +40,7 @@ void wind_run_plate_door(void)
 
     field_802F6888 = 0;
     for (j = 0; field_802F6098[j].index != -1; j++) {
-        REGION(j).field44 = 1;
+        REGION(j).frame_index = 1;
         REGION(j).base_x = REGION(j).x;
         REGION(j).base_y = REGION(j).y;
         REGION(j).base_z = REGION(j).z;
@@ -52,10 +52,10 @@ void wind_run_plate_door(void)
             active = 1;
             for (i = 1; i < STEPS - 1; i++) {
                 if (i < 21)
-                    scene_blocks[15].field0 += 10;
+                    scene_blocks[15].x += 10;
                 if (i == 21) {
-                    scene_blocks[15].field0 -= 0xC8;
-                    scene_blocks[15].field4 -= 0x11F;
+                    scene_blocks[15].x -= 0xC8;
+                    scene_blocks[15].y -= 0x11F;
                 }
                 for (j = 0; field_802F6098[j].index != -1; j++)
                     scene_advance_from_source(field_802F6098[j].index, field_802F6098[j].arg);
@@ -74,10 +74,10 @@ void wind_run_plate_door(void)
             active = 0;
             for (i = STEPS - 1; i >= 2; i--) {
                 if (i < 22)
-                    scene_blocks[15].field0 -= 10;
+                    scene_blocks[15].x -= 10;
                 if (i == 22) {
-                    scene_blocks[15].field0 += 0xC8;
-                    scene_blocks[15].field4 += 0x11F;
+                    scene_blocks[15].x += 0xC8;
+                    scene_blocks[15].y += 0x11F;
                 }
                 for (j = 0; field_802F6098[j].index != -1; j++)
                     scene_reverse_from_source(field_802F6098[j].index, field_802F6098[j].arg);

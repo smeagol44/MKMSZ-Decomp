@@ -8,7 +8,7 @@ typedef struct {
     int x;
     int y;
     unsigned char pad34[4];
-    short field38, field3A;
+    short flags, frame_count;
     unsigned char pad3C[0xC];
 } EventRegion;
 

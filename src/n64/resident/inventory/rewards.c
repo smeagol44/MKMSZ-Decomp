@@ -73,14 +73,14 @@ void pickup_strength(void)
 extern byte pickup_palette[];
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short), glyph_draw_at_cursor(int, int);
-extern int field_800ED930, field_802ECD98, field_802C0FEC;
+extern int text_x, text_y, text_spacing;
 
 /* Shared draw state used by both the reward popup and inventory panel. */
 void presentation_setup(int x, int y, int arg)
 {
-    field_800ED930 = x;
-    field_802ECD98 = y;
-    field_802C0FEC = arg;
+    text_x = x;
+    text_y = y;
+    text_spacing = arg;
 }
 
 void pickup_presentation_spawn(void)

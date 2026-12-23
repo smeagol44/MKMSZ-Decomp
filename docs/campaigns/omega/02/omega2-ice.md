@@ -8,7 +8,7 @@ Entries and reachable lengths refer to the census before promotion.
 ## Bridge setup and moving floor
 
 [Setup](../../../../src/n64/overlays/bridge/bridge_setup.c) at 802ECE78–802ED530 adds 1,720 bytes.
-The [resident loader](../../../../src/n64/resident/world/stage_start_w1.c) for stage ID 8 loads
+The [resident loader](../../../../src/n64/resident/world/stage_start_boss_rooms.c) for stage ID 8 loads
 file 9B at 802ECE30 on the fresh path. It calls 802ECE78 at 80011F84.
 This establishes the bank independently of the after-return candidate.
 See also the [Bridge catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Bridge.md)
@@ -22,7 +22,7 @@ The first actor has already been written by the loader before entry.
 None of the clone returns are consumed.
 
 As in the Fire setup, the width is a rounded word and the palette
-count comes from a word read. The four calls of [802EF1AC](../../../../src/n64/overlays/bridge/bridge_wp_802ef1ac.c)
+count comes from a word read. The four calls of [802EF1AC](../../../../src/n64/overlays/bridge/bridge_hazard_regions.c)
 inherit the two halfword modes, region and trigger pointers and the
 slot index via controller +6F4 through +700. The region pairs at
 802F2088, 2090, 2098 and 20A0 end in trigger pairs four bytes later.
@@ -35,7 +35,7 @@ to 802EFD08 is followed by 36 bytes from 802F00A4 restoring ra, s4
 through s0 and the 0x40 frame. The conservative address sweep flags
 802F00C7 at 8000BCD8. The apparent high half at 8000BCB4 is killed
 by the load at 8000BCB8 and two more loads. The low immediate is
-added to the return of 80015F80 in [8000BC54](../../../../src/n64/resident/ai/segment_wp_8000bc54.c).
+added to the return of 80015F80 in [8000BC54](../../../../src/n64/resident/ai/enemy_acts.c).
 This is a distance, with no incoming reference to the tail. The next
 entry is the matched 802F00C8, cloned at 802EDC84.
 
@@ -89,20 +89,20 @@ and linked together. Their 0x48-stride view uses a signed halfword at
   eight saved registers and reverses the 0x38-byte frame. The tail
   reference sweep found no incoming references or other owners.
 
-[Panel numbers](../../../../src/n64/resident/inventory/panel_numbers.c) at 80074D90–80074FBC add
-556 bytes. The [inventory display](../../../../src/n64/resident/mixed/segment_8007_w4.c) calls
+[Panel numbers](../../../../src/n64/resident/inventory/experience.c) at 80074D90–80074FBC add
+556 bytes. The [inventory display](../../../../src/n64/resident/ui/inventory_display.c) calls
 this entry at 80072CB8. The words at 800A6324 and 800A6328 point to
 the two labels. The two buffers begin eight bytes apart with five
 printable positions followed by zeroes in the stock data. Indexing
 the digits in descending order preserves the last byte of zero
 termination. The signed value for the second label comes from the
-same table as [the cap](../../../../src/n64/resident/inventory/segment_wp_80074fbc.c). No new bounds
+same table as [the cap](../../../../src/n64/resident/inventory/evaluate_power_tier.c). No new bounds
 or sign handling. Compare the [native text evidence](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Native-HUD-and-UI.md).
 
 ```sh
 python3 tools/workbench.py check global 800701D8 80070488 src/n64/resident/world/stage_opponents.c
 python3 tools/workbench.py check global 80070488 80070704 src/n64/resident/world/stage_opponents.c
-python3 tools/workbench.py check global 80074D90 80074FBC src/n64/resident/inventory/panel_numbers.c
+python3 tools/workbench.py check global 80074D90 80074FBC src/n64/resident/inventory/experience.c
 python3 tools/units.py
 ```
 
@@ -114,18 +114,18 @@ selects this call at 8002CB48. Its first argument comes from the
 caller's saved word at SP+3C. A result of 8000 hex takes the early
 return at 8002DFD8. The first argument passes through to 800665D0,
 which loads signed halfwords at offsets 0, 2, 4 and 6. The pose
-stride agrees with [802F1664](../../../../src/n64/overlays/bridge/bridge_wp_802f1664.c).
+stride agrees with [802F1664](../../../../src/n64/overlays/bridge/bridge_boss.c).
 Both calls restore the original 802C1900 pointer. Only a 4000 hex
 result retries on part zero. For the six listed player actions the
 choice of [802F18E0](../../../../src/n64/overlays/bridge/bridge_recoil.c) or
-[802F1768](../../../../src/n64/overlays/bridge/bridge_wp_802f1768.c) depends on that retry.
+[802F1768](../../../../src/n64/overlays/bridge/bridge_boss_light_hit.c) depends on that retry.
 A signed nonpositive halfword at controller +654 goes directly to
 the sound path, bypassing the byte write for action 101 hex.
 
 The transfer scan flags two resident calls to numerical address
 802F1D34. Both call the [Prison entry](../../../../src/n64/overlays/prison/prison_trigger_zoom.c).
-8006DB28 runs inside the stage 4 arm of [8006D694](../../../../src/n64/resident/world/stage_exits.c)
-and 8006F9F8 runs in the child of [Prison 802ED5C8](../../../../src/n64/overlays/prison/prison_wp_802ed5c8.c).
+8006DB28 runs inside the stage 4 arm of [8006D694](../../../../src/n64/resident/world/prison_bridge_boss.c)
+and 8006F9F8 runs in the child of [Prison 802ED5C8](../../../../src/n64/overlays/prison/prison_camera.c).
 Apparent addresses at 8004875C and 80068E20 instead add constants
 to a coordinate and a resource pointer respectively. Loads kill the
 high-half values in both cases.
@@ -147,9 +147,9 @@ expressions on one source line avoids an additional assembler nop.
 ```sh
 python3 tools/workbench.py check overlay_bridge 802F1B00 802F1D70 src/n64/overlays/bridge/bridge_contact.c
 python3 tools/workbench.py check global 800749E8 80074D90 src/n64/resident/ui/panel_bar.c --debug
-python3 tools/workbench.py check global 800728B0 80073588 src/n64/resident/mixed/segment_8007_w4.c
-python3 tools/workbench.py check global 80073E74 80074084 src/n64/resident/mixed/segment_8007_w4.c
-python3 tools/workbench.py check global 800750F0 80075320 src/n64/resident/mixed/segment_8007_w4.c
+python3 tools/workbench.py check global 800728B0 80073588 src/n64/resident/ui/inventory_display.c
+python3 tools/workbench.py check global 80073E74 80074084 src/n64/resident/ui/inventory_display.c
+python3 tools/workbench.py check global 800750F0 80075320 src/n64/resident/inventory/experience.c
 ```
 
 ## Fortress player motion
@@ -158,7 +158,7 @@ python3 tools/workbench.py check global 800750F0 80075320 src/n64/resident/mixed
 The class 58 hex clone in the [Fortress boss](../01/omega-fortress-boss.md)
 loads this address at 802ED790 and 802ED794 and calls 8002830C at
 802ED7D8. Two apparent interior references have other explanations.
-The resident call at 8006DB08 is the [stage 4 Prison path](../../../../src/n64/resident/world/stage_exits.c)
+The resident call at 8006DB08 is the [stage 4 Prison path](../../../../src/n64/resident/world/prison_bridge_boss.c)
 to 802ED57C. At 8004B3C4 the subtraction of 2A00 hex applies to
 actor X loaded at 8004B3BC. It does not use the earlier high half.
 
@@ -180,7 +180,7 @@ python3 tools/workbench.py check overlay_fortress 802ED550 802ED6FC src/n64/over
 The class 70 hex clone at 8000E688 passes 80071500 in a1.
 [Stage starts](../../../../src/n64/resident/world/stage_start.c), [Bridge](../../../../src/n64/overlays/bridge/bridge_process.c)
 and [Fortress](../../../../src/n64/overlays/fortress/fortress_encounters.c) also install this process.
-The [reset helper](../../../../src/n64/resident/unclassified/8000/utility.c) starts at the exclusive end.
+The [reset helper](../../../../src/n64/resident/ai/enemy_entry.c) starts at the exclusive end.
 All internal references found outside the entry come from the ten
 ordered slots at 800AD7A0. The unsigned bound before 8007168C checks
 ten entries. Slot 5 and the out-of-range arm share the epilogue at
@@ -203,7 +203,7 @@ catalogued vector digest. Those 40 data bytes do not count as code.
 * A slot with first halfword -1 gets its quota from the record,
   concurrent limit from the first reset word and zero count and delay.
   Later eligible visits decrement the delay. The comparison at +4
-  is signed. Only success from [800719F0](../../../../src/n64/resident/unclassified/8007/segment_wp_800719f0.c)
+  is signed. Only success from [800719F0](../../../../src/n64/resident/actors/enemy_lifecycle.c)
   spends quota, increments the count and rearms the delay from opcode
   4. The shift pair passes the type as a signed halfword.
   Assigning the index increment after the 800A1690 selection kept
@@ -273,7 +273,7 @@ subtract 2800 hex from actor X after a load at 8002A8A0 and 80046D98
 respectively. The subtraction at 8004B3C4 is described above.
 
 After each two-tick wait a fall beyond the lower limit plus 10000 hex
-clears 800A5FA0 and calls [80035D34](../../../../src/n64/resident/unclassified/8003/life_transition.c) with 1.
+clears 800A5FA0 and calls [80035D34](../../../../src/n64/resident/world/stage_processes.c) with 1.
 Like the [Fire scan](../../../../src/n64/overlays/fire/fire_scan.c), this process restores
 the window before traversing the list. Bridge uses inclusive XY bounds
 without a Z check. The upper two bits of the low halfword select
@@ -293,13 +293,13 @@ python3 tools/workbench.py check overlay_bridge 802ED5EC 802ED880 src/n64/overla
 ## Bridge ranged attack
 
 [802F0E84–802F1270](../../../../src/n64/overlays/bridge/bridge_ranged.c) adds 1,004 bytes.
-[802F1538](../../../../src/n64/overlays/bridge/bridge_wp_802f1538.c) selects this routine at
+[802F1538](../../../../src/n64/overlays/bridge/bridge_boss.c) selects this routine at
 802F1614 for distance greater than 190 and byte 802F220C clear.
 The following [attack](../../../../src/n64/overlays/bridge/bridge_actions.c) starts at 802F1270.
 The outside-reference scan finds three apparent interior addresses.
 8003467C ORs bit 12 into the halfword loaded at 80034670.
 80065C4C and 80065C58 are two writable pointers in
-[80065C38](../../../../src/n64/resident/unclassified/8006/segment_wp_80065c38.c). That process is cloned
+[80065C38](../../../../src/n64/resident/world/stage_processes.c). That process is cloned
 by the [Stage 7 TEST LAB path](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
 through 80065668 and 80065BAC. Neither is a Bridge code entry.
 
@@ -309,15 +309,15 @@ through 80065668 and 80065BAC. Neither is a Bridge code entry.
   the process actor after projecting part two using 802C19C8. Frame
   12 sets this word to 4, initializes the neighboring fields and
   starts sound 21C hex unless the queried state already equals 3.
-* Starting at frame 14 and tick 21, [802F1664](../../../../src/n64/overlays/bridge/bridge_wp_802f1664.c)
+* Starting at frame 14 and tick 21, [802F1664](../../../../src/n64/overlays/bridge/bridge_boss.c)
   checks the record at 802F2150. Its first stock word is 2.
   Only a return of 8000 hex with player +654 nonzero advances the
   counter. The first and alternate qualifying contacts recompute X.
   The signed division by 512 retains the bias before shifting.
-  [802F0D08](../../../../src/n64/overlays/bridge/bridge_wp_802f0d08.c) uses the resulting
+  [802F0D08](../../../../src/n64/overlays/bridge/bridge_effects.c) uses the resulting
   802F2204 minus 6C00 hex. The clone result is unused.
 * Damage resets to 3 for actions 700 and 701 hex or 5 otherwise.
-  The low half of the [damage result](../../../../src/n64/resident/combat/segment_wp_8002e1fc.c)
+  The low half of the [damage result](../../../../src/n64/resident/combat/opponent_queries.c)
   gates the action change. After the last wait, the signed difficulty
   index selects a signed halfword at 802F2168 for controller +6FC.
   The five stock values are 70, 70, 40, 15 and 4.
@@ -343,7 +343,7 @@ identifies 800798A8 as the automatic stage-save flow.
 The caller initially enters state 3, where [80079A00](../../../../src/n64/resident/ui/pad_menus.c)
 already writes the menu controller. Every route to state 2 passes
 through [80079C88](../../../../src/n64/resident/save/save_panels.c). That function either checks
-for a nonnegative [available slot](../../../../src/n64/resident/ui/segment_wp_80079f04.c) or
+for a nonnegative [available slot](../../../../src/n64/resident/save/note_list.c) or
 sends control to state 1. State 1 returns 2 only after setting a
 slot's used word to one. The new function obtains the index again,
 then clears that word and records the pre-increment global sequence.
@@ -368,7 +368,7 @@ path. Those paths retain incoming s2 as the third formatter argument.
 The caller loads its six-slot vector address 800AEEC0 into s2 at
 8007992C–30. Its dispatch leaves s2 unchanged at 80079988. The first
 callee 80079F04 uses v0, v1 and a0 and preserves s2. Following the
-[Wind precedent](../../../../src/n64/overlays/wind/wind_c.c), an empty output constraint captures
+[Wind precedent](../../../../src/n64/overlays/wind/wind_stage_events.c), an empty output constraint captures
 that value after the call. It emits no instructions. Capturing it at
 entry instead moves the s2 save ahead of ra. This preserves the
 unusual default path without claiming that the vector is a valid
@@ -381,7 +381,7 @@ nonnegative length and returns the length.
 [SaveBuffer](../../../../src/n64/include/save_buffer.h) supplies both the 0x7C-stride
 records and the word view. The ten inventory entries and eight
 zero-extended halfwords go to the same arrays read by the restore
-screen. The repeated +60 hex store precedes the [checksum](../../../../src/n64/resident/unclassified/8003/segment_wp_8003c748.c).
+screen. The repeated +60 hex store precedes the [checksum](../../../../src/n64/resident/save/save_storage.c).
 Three one-tick waits precede the [write](../../../../src/n64/resident/save/save_write.c).
 On success a rising edge of button 2 returns 5. On failure the
 [status dispatcher](../../../../src/n64/resident/save/save_status.c) runs and the caller gets 3.

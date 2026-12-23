@@ -12,15 +12,15 @@ extern int osGetIntMask(void);
 extern int osSetIntMask(int);
 extern Queue field_802C1B68;
 extern void *D_802909C4;
-extern int func_8008F1A0(Queue *, void *, int);
+extern int osRecvMesg(Queue *, void *, int);
 typedef struct IoMesg IoMesg;
 extern IoMesg D_802C1930;
-extern int D_802E7D98;
+extern int pi_transfers_blocked;
 extern void osWritebackDCache(void *, unsigned int);
 extern void osWritebackDCacheAll(void);
 extern void osInvalDCache(void *, int);
 extern void osInvalICache(void *, int);
-extern int func_8008E0E0(IoMesg *, int, int, unsigned int, void *, unsigned int, Queue *);
+extern int osPiStartDma(IoMesg *, int, int, unsigned int, void *, unsigned int, Queue *);
 
 /* Shared scratch. Even a zero length submits one transfer. Only the last
  * completion bit is polled, with no timeout or per-chunk wait. */
@@ -65,7 +65,7 @@ PiTransfer *pi_submit_transfer(PiTransfer *transfer)
     mask = osGetIntMask();
     osSetIntMask(1);
     /* Idle requests bypass both queues. */
-    if (D_8009A590) {
+    if (pi_active_transfer) {
         if (transfer->flags & PI_QUEUE_FRONT) {
             deque_push_front(list, (Link *)transfer);
         } else {
@@ -82,21 +82,21 @@ PiTransfer *pi_submit_transfer(PiTransfer *transfer)
 void pi_completion_thread(void *unused)
 {
     for (;;) {
-        func_8008F1A0(&field_802C1B68, &D_802909C4, 1);
-        D_8009A590->flags |= PI_COMPLETE;
+        osRecvMesg(&field_802C1B68, &D_802909C4, 1);
+        pi_active_transfer->flags |= PI_COMPLETE;
         /* Drain the priority list before taking any ordinary work. */
         if (D_800B7564.first)
             pi_start_transfer((PiTransfer *)deque_pop_front(&D_800B7564));
         else if (D_800B755C.first)
             pi_start_transfer((PiTransfer *)deque_pop_front(&D_800B755C));
         else
-            D_8009A590 = 0;
+            pi_active_transfer = 0;
     }
 }
 
 void pi_start_transfer(PiTransfer *transfer)
 {
-    D_8009A590 = transfer;
+    pi_active_transfer = transfer;
     if (transfer) {
         if (transfer->flags & PI_TO_DEVICE) {
             if (transfer->flags & PI_CACHE_OP) osWritebackDCache(transfer->dram, transfer->bytes);
@@ -108,8 +108,8 @@ void pi_start_transfer(PiTransfer *transfer)
             if (transfer->flags & PI_EXTRA_READ_OP) osInvalICache(transfer->dram, transfer->bytes);
         }
         /* The inhibit word gates submission only, after cache operations. */
-        if (!D_802E7D98)
-            func_8008E0E0(&D_802C1930, 0, transfer->flags & PI_TO_DEVICE, transfer->device, transfer->dram, transfer->bytes,
+        if (!pi_transfers_blocked)
+            osPiStartDma(&D_802C1930, 0, transfer->flags & PI_TO_DEVICE, transfer->device, transfer->dram, transfer->bytes,
                           &field_802C1B68);
     }
 }

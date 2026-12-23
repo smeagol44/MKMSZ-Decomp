@@ -7,9 +7,9 @@ typedef struct {
     byte pad34[0x14];
 } Region;
 
-extern short field_8009FBE8;
+extern short view_limits_locked;
 extern short field_800BF286;
-extern int field_800EEC1C;
+extern int gameplay_hold;
 extern short field_801114EC;
 extern Region *scene_objects;
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -54,8 +54,8 @@ void temple_move_map_trigger_regions(void)
         scene_trigger->flags &= ~0x80;
         old_x = trigger_window.x;
         old_y = trigger_window.y;
-        field_8009FBE8 = 1;
-        field_800EEC1C = 1;
+        view_limits_locked = 1;
+        gameplay_hold = 1;
         trigger_window.x_mode = 1;
         trigger_window.x = trigger_window.max_x = trigger_window.min_x = -0xD8000;
         trigger_window.y_mode = 1;
@@ -73,14 +73,14 @@ void temple_move_map_trigger_regions(void)
         scene_objects[296].y -= 730U;
         scene_objects[330].y -= 730U;
         controller_wait(60);
-        field_8009FBE8 = 0;
+        view_limits_locked = 0;
         trigger_window.x_mode = 0;
         field_800BF286 = 0;
         trigger_window.x = trigger_window.max_x = trigger_window.min_x = old_x;
         trigger_window.y_mode = 0;
         field_801114EC = 0;
         trigger_window.y = trigger_window.min_y = trigger_window.max_y = old_y;
-        field_800EEC1C = 0;
+        gameplay_hold = 0;
         controller_clone_alloc(0x15, temple_watch_exit_triggers);
         g_stage_selector = 5;
         controller_exit_current();

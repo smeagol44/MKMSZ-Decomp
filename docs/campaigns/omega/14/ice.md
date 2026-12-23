@@ -11,7 +11,7 @@ The 644 bytes end at 80059FF0 exclusive. The preceding oscillation
 helper ends at the entry and the next independently matched body
 starts at the end. The three direct calls at 80059AC8, 80059CC4 and
 80059D0C come from the [moving clone](../../../../src/n64/resident/actors/effect_processes.c)
-and [oscillation](../../../../src/n64/resident/unclassified/8005/segment_wp_80059c80.c).
+and [oscillation](../../../../src/n64/resident/combat/ice_specials.c).
 They consume the low half of v0, with 0x8000 selecting 80059BEC.
 The no-argument interface and numeric name preserve both call sites'
 existing declarations. There is no cross-platform symbol claim.

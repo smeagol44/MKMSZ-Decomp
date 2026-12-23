@@ -10,33 +10,33 @@
 
 #define PARTNER TARGET_RECORD(Actor, other)
 #define CHILD TARGET_RECORD(Controller, saved)
-#define STRIKES field_800AF340[g_current_controller->actor->field78]
+#define STRIKES strike_lists_by_kind[g_current_controller->actor->kind]
 
-extern int *field_800AF340[];
-extern int field_80111DB8, field_802C0FA4, field_802E7E08;
-extern u16 field_802ECD88;
+extern int *strike_lists_by_kind[];
+extern int effect_spawn_x, effect_spawn_z, effect_spawn_y;
+extern u16 strike_was_blocked;
 extern int palette_acquire(byte *source, short count, short mode);
 extern int random_uniform(unsigned int n);
 extern int stage_id;
 extern signed char sfx_pan_at_fixed_x(int x);
-extern u16 func_8002BA04(int a, u16 b);
+extern u16 strike_query(int a, u16 b);
 extern void actor_remove_attachments(void);
 extern void actor_step_with_partner(int dx, int dy);
 extern void actor_wall_distances(Actor *a, int *left, int *right);
 extern void animation_skip_phase(void);
-extern void func_80044BEC(void);
-extern void func_80044F8C(void), func_80045048(void), func_80045104(void), func_800451B0(void);
-extern void func_800465E0(void), func_800466C0(void), func_80046834(void);
-extern void func_80047AD0(void);
-extern void func_80047BC8(void);
-extern void func_80047D20(void);
-extern void func_8005AAE4(void);
+extern void quan_chi_palette_effect(void);
+extern void quan_chi_flying_effect_partner(void), quan_chi_flying_effect_leave(void), quan_chi_flying_effect_hold(void), quan_chi_flying_effect(void);
+extern void quan_chi_thrown_effect_partner(void), quan_chi_thrown_effect_impact(void), quan_chi_thrown_effect_flight(void);
+extern void shinnok_held_effect_4(void);
+extern void shinnok_thrown_effect_impact(void);
+extern void shinnok_thrown_effect_flight(void);
+extern void fighter_drop_from_air_action(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void model_launch_green_quads(void), prepare_detachable_projectile(void);
 extern void run_detached_projectile(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 
-void func_80044CB4(void)
+void quan_chi_palette_attack(void)
 {
     int left;
     int right;
@@ -59,12 +59,12 @@ void func_80044CB4(void)
     tick = 0;
     sfx_play_panned(0x1E9, 0, (int)sfx_pan_at_fixed_x(g_current_controller->actor->x));
     /* The parent link is stored in the delay slot of the first wait. */
-    TARGET_DELAY_SLOT_AT(u32, controller_clone_alloc(0x800, func_80044BEC), 0x680) =
+    TARGET_DELAY_SLOT_AT(u32, controller_clone_alloc(0x800, quan_chi_palette_effect), 0x680) =
         (u32)g_current_controller;
     controller_wait(2);
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1U, 1);
     target = saved->actor;
     g_current_controller = saved;
@@ -84,8 +84,8 @@ void func_80044CB4(void)
             actor_face_opponent(actor);
         }
         first = g_current_controller;
-        other = first->field648;
-        g_current_controller = PARTNER->field4;
+        other = first->attachment;
+        g_current_controller = PARTNER->owner;
         animation_select_second_phase(0x42);
         g_current_controller = first;
         animation_select_second_phase(0x41);
@@ -97,19 +97,19 @@ void func_80044CB4(void)
                 register byte *base __asm__("$2") = actor->base + 0x4EBD0;
                 palette = palette_acquire(base + 4, 0x100, 0) - PALETTE_BIAS;
                 actor->palette = palette;
-                actor->field80 = field_80290A00[(short)palette].active;
+                actor->palette_active = field_80290A00[(short)palette].active;
             }
             if (frame == 1) {
                 nextPalette = palette_acquire(actor->base + 0x4EA4C, 0x100, 0) - PALETTE_BIAS;
                 actor->palette = nextPalette;
-                actor->field80 = field_80290A00[(short)nextPalette].active;
+                actor->palette_active = field_80290A00[(short)nextPalette].active;
                 current = g_current_controller->actor;
                 current->flags &= ~0x100;
             }
             second = g_current_controller;
-            other = second->field648;
+            other = second->attachment;
             frame += 1;
-            g_current_controller = PARTNER->field4;
+            g_current_controller = PARTNER->owner;
             animation_advance((byte *)other);
             g_current_controller = second;
             animation_advance((byte *)actor);
@@ -119,7 +119,7 @@ void func_80044CB4(void)
     actor_remove_attachments();
 }
 
-void func_800453C8(void)
+void quan_chi_launch_flying_effect(void)
 {
     Actor *actor;
     Actor *other;
@@ -127,16 +127,16 @@ void func_800453C8(void)
 
     actor = g_current_controller->actor;
     action_begin(actor);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 2);
     animation_advance((byte *)actor);
-    saved = controller_clone_alloc(0x800, func_80044F8C);
+    saved = controller_clone_alloc(0x800, quan_chi_flying_effect_partner);
     TARGET_DELAY_SLOT_AT(u32, saved, 0x680) = (u32)g_current_controller;
     controller_wait(2);
     animation_select_stream(1, 2);
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 3);
     g_current_controller = saved;
     sfx_play_panned(2, 0, sfx_pan_from_view());
@@ -147,28 +147,28 @@ void func_800453C8(void)
     actor_step_with_partner(0, 0);
     controller_wait(4);
     if (actor->render & 0x10)
-        field_80111DB8 = actor->x - 0x5A00;
+        effect_spawn_x = actor->x - 0x5A00;
     else
-        field_80111DB8 = actor->x + 0x5A00;
-    field_802E7E08 = g_current_controller->actor->y - 0x9000;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = actor->x + 0x5A00;
+    effect_spawn_y = g_current_controller->actor->y - 0x9000;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
-    if (func_8002BA04(STRIKES[0x10], 0) != 0x8000 &&
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
+    if (strike_query(STRIKES[0x10], 0) != 0x8000 &&
         (actor_step_with_partner(0, 0), controller_wait(4),
-         func_8002BA04(STRIKES[0x11], 0) != 0x8000)) {
+         strike_query(STRIKES[0x11], 0) != 0x8000)) {
         actor_step_with_partner(0, 0);
         controller_wait(4);
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_800451B0);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, quan_chi_flying_effect);
     } else {
-        g_current_controller->field648 = 0;
-        if (field_802ECD88 == 1)
-            install_action(PARTNER->field4, func_80045048);
+        g_current_controller->attachment = 0;
+        if (strike_was_blocked == 1)
+            install_action(PARTNER->owner, quan_chi_flying_effect_leave);
         else
-            install_action(PARTNER->field4, func_80045104);
+            install_action(PARTNER->owner, quan_chi_flying_effect_hold);
     }
     animation_advance((byte *)actor);
     controller_wait(0x3C);
@@ -176,7 +176,7 @@ void func_800453C8(void)
     animation_play_phase(3);
 }
 
-void func_80045A0C(void)
+void quan_chi_burst_attack(void)
 {
     Actor *actor;
     Actor *other;
@@ -186,7 +186,7 @@ void func_80045A0C(void)
     actor = g_current_controller->actor;
     action_begin(actor);
     tick = 0;
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 4);
     animation_advance((byte *)actor);
     saved = controller_clone_alloc(0x800, prepare_detachable_projectile);
@@ -194,8 +194,8 @@ void func_80045A0C(void)
     controller_wait(2);
     animation_select_stream(1, 4);
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 5);
     g_current_controller = saved;
     do {
@@ -205,24 +205,24 @@ void func_80045A0C(void)
             sfx_play_panned(0x13, 0, sfx_pan_from_view());
     } while (tick < 7);
     if (actor->render & 0x10)
-        field_80111DB8 = actor->x - 0x5000;
+        effect_spawn_x = actor->x - 0x5000;
     else
-        field_80111DB8 = actor->x + 0x5000;
-    field_802E7E08 = g_current_controller->actor->y - 0x8000;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = actor->x + 0x5000;
+    effect_spawn_y = g_current_controller->actor->y - 0x8000;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
-    g_current_controller->field648 = 0;
-    install_action(PARTNER->field4, run_detached_projectile);
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
+    g_current_controller->attachment = 0;
+    install_action(PARTNER->owner, run_detached_projectile);
     controller_wait(0x3C);
     animation_select_second_phase(0x45);
     animation_play_phase(3);
 }
 
 /* The caller passes a value. This body never reads it. */
-void func_800469B0(int ticks)
+void quan_chi_throw_effect_airborne(int ticks)
 {
     Actor *actor;
     Actor *other;
@@ -231,7 +231,7 @@ void func_800469B0(int ticks)
 
     actor = g_current_controller->actor;
     action_begin_special(actor);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 9);
     animation_advance((byte *)actor);
     controller_wait(3);
@@ -241,45 +241,45 @@ void func_800469B0(int ticks)
     controller_wait(3);
     animation_advance((byte *)actor);
     sfx_play_panned(0x1C3, 0, sfx_pan_from_view());
-    saved = controller_clone_alloc(0x800, func_800465E0);
+    saved = controller_clone_alloc(0x800, quan_chi_thrown_effect_partner);
     parent = g_current_controller;
     TARGET_AT(int, saved, 0x684) = 0x6E00;
     TARGET_DELAY_SLOT_AT(u32, saved, 0x680) = (u32)parent;
     controller_wait(2);
     current = g_current_controller->actor;
     if (current->render & 0x10)
-        field_80111DB8 = current->x - 0x9600;
+        effect_spawn_x = current->x - 0x9600;
     else
-        field_80111DB8 = current->x + 0x9600;
-    field_802E7E08 = g_current_controller->actor->y - 0xC000;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = current->x + 0x9600;
+    effect_spawn_y = g_current_controller->actor->y - 0xC000;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 10);
     g_current_controller = saved;
     actor_step_with_partner(0x6E00, 0);
     controller_wait(3);
     actor_step_with_partner(0x6E00, 0);
     controller_wait(3);
-    if (func_8002BA04(STRIKES[27], 0) != 0x8000 &&
+    if (strike_query(STRIKES[27], 0) != 0x8000 &&
         (actor_step_with_partner(0x6E00, 0), controller_wait(3),
-         func_8002BA04(STRIKES[28], 0) != 0x8000)) {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_80046834);
+         strike_query(STRIKES[28], 0) != 0x8000)) {
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, quan_chi_thrown_effect_flight);
     } else {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_800466C0);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, quan_chi_thrown_effect_impact);
     }
     controller_wait(0x3C);
-    func_8005AAE4();
+    fighter_drop_from_air_action();
 }
 
-void func_80046C94(void)
+void quan_chi_throw_effect(void)
 {
     Actor *actor;
     Actor *other;
@@ -288,7 +288,7 @@ void func_80046C94(void)
 
     actor = g_current_controller->actor;
     action_begin(actor);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 11);
     animation_advance((byte *)actor);
     controller_wait(3);
@@ -298,46 +298,46 @@ void func_80046C94(void)
     controller_wait(3);
     animation_advance((byte *)actor);
     sfx_play_panned(0x1C3, 0, sfx_pan_from_view());
-    saved = controller_clone_alloc(0x800, func_800465E0);
+    saved = controller_clone_alloc(0x800, quan_chi_thrown_effect_partner);
     parent = g_current_controller;
     TARGET_AT(int, saved, 0x684) = 0;
     TARGET_DELAY_SLOT_AT(u32, saved, 0x680) = (u32)parent;
     controller_wait(2);
     current = g_current_controller->actor;
     if (current->render & 0x10)
-        field_80111DB8 = current->x - 0x2800;
+        effect_spawn_x = current->x - 0x2800;
     else
-        field_80111DB8 = current->x + 0x2800;
-    field_802E7E08 = g_current_controller->actor->y - 0xB800;
-    field_802C0FA4 = g_current_controller->actor->z;
+        effect_spawn_x = current->x + 0x2800;
+    effect_spawn_y = g_current_controller->actor->y - 0xB800;
+    effect_spawn_z = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
-    CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
-    CHILD->args[0] = field_802C0FA4;
+    CHILD->arg0 = effect_spawn_x;
+    CHILD->arg1 = (struct Pickup *)effect_spawn_y;
+    CHILD->args[0] = effect_spawn_z;
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 10);
     g_current_controller = saved;
     actor_step_with_partner(0, 0);
     controller_wait(3);
     actor_step_with_partner(0, 0);
     controller_wait(3);
-    if (func_8002BA04(STRIKES[24], 0) != 0x8000 &&
+    if (strike_query(STRIKES[24], 0) != 0x8000 &&
         (actor_step_with_partner(0, 0), controller_wait(3),
-         func_8002BA04(STRIKES[25], 0) != 0x8000)) {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_80046834);
+         strike_query(STRIKES[25], 0) != 0x8000)) {
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, quan_chi_thrown_effect_flight);
     } else {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_800466C0);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, quan_chi_thrown_effect_impact);
     }
     controller_wait(0x32);
     animation_select_second_phase(0x4C);
     animation_play_phase(4);
 }
 
-void func_80047E10(void)
+void shinnok_three_phase_throw(void)
 {
     Actor *other;
     Actor *actor;
@@ -385,7 +385,7 @@ void func_80047E10(void)
         } else {
             tick = 0;
             sfx_play_panned(0x1E7, 0, (int)sfx_pan_from_view());
-            controller = controller_clone_alloc(0x800, func_80047AD0);
+            controller = controller_clone_alloc(0x800, shinnok_held_effect_4);
             parent = g_current_controller;
             /* Even if the request failed, attempt X, Y and parent in order. */
             TARGET_AT(int, controller, 0x684) = dx;
@@ -393,8 +393,8 @@ void func_80047E10(void)
             TARGET_DELAY_SLOT_AT(u32, controller, 0x680) = (u32)parent;
             controller_wait(2);
             controller = g_current_controller;
-            other = controller->field648;
-            g_current_controller = PARTNER->field4;
+            other = controller->attachment;
+            g_current_controller = PARTNER->owner;
             animation_select_stream(1U, 4);
             g_current_controller = controller;
             do {
@@ -406,18 +406,18 @@ void func_80047E10(void)
             controller_wait(2);
             actor_step_with_partner(dx, dy);
             controller_wait(2);
-            if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78][index], 0U) & 0xFFFF) == 0x8000) {
-                g_current_controller->field648 = 0;
-                install_action(PARTNER->field4, func_80047BC8);
+            if ((strike_query(strike_lists_by_kind[g_current_controller->actor->kind][index], 0U) & 0xFFFF) == 0x8000) {
+                g_current_controller->attachment = 0;
+                install_action(PARTNER->owner, shinnok_thrown_effect_impact);
             } else {
                 actor_step_with_partner(dx, dy);
                 controller_wait(2);
-                if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78][index + 1], 0U) & 0xFFFF) == 0x8000) {
-                    g_current_controller->field648 = 0;
-                    install_action(PARTNER->field4, func_80047BC8);
+                if ((strike_query(strike_lists_by_kind[g_current_controller->actor->kind][index + 1], 0U) & 0xFFFF) == 0x8000) {
+                    g_current_controller->attachment = 0;
+                    install_action(PARTNER->owner, shinnok_thrown_effect_impact);
                 } else {
-                    g_current_controller->field648 = 0;
-                    install_action(PARTNER->field4, func_80047D20);
+                    g_current_controller->attachment = 0;
+                    install_action(PARTNER->owner, shinnok_thrown_effect_flight);
                 }
             }
         }

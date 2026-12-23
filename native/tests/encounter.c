@@ -133,14 +133,14 @@ static void *fail_second(void (*entry)(void *), void *arg)
 static void contact(unsigned tick, int attack, const Controller *source,
                     const Controller *target, u16 hp, u16 result)
 {
-    printf("%u %u %u %u %u %u", tick, source->type, (unsigned)attack, hp, result, target->field654);
+    printf("%u %u %u %u %u %u", tick, source->type, (unsigned)attack, hp, result, target->health);
     const Controller *pair[] = {source, target};
     for (int i = 0; i < 2; ++i) {
         const Controller *c = pair[i];
         const Actor *a = c->actor;
         printf(" %d %d %u %u %u %u %d %d %u %u %d %u", a->x, a->y, a->render, a->flags,
                a->width, a->height, a->bounds->dx, a->bounds->dy, c->action,
-               c->field6BC, c->floor_y, *c->input);
+               c->trait_flags, c->floor_y, *c->input);
     }
     putchar('\n');
 }

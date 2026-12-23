@@ -8,7 +8,7 @@ int enemy_floor_ahead(int unused, int margin)
     register Controller *c __asm__("$4") = g_current_controller;
     Actor *a = c->actor;
     register u32 table __asm__("$5") = (u32)scene_floors;
-    register int index __asm__("$3") = c->field6D2;
+    register int index __asm__("$3") = c->floor_index;
     u32 floor = index * 0xB8 + table;
     register u32 base __asm__("$4") = *(u32 *)floor;
     register int crossed __asm__("$2");

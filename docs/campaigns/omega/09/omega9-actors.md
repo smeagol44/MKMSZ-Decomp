@@ -61,7 +61,7 @@ temporary-stack path. That caller's arena-capacity question remains open.
 
 The [pulse producer](../../../../src/n64/resident/mixed/controller_io.c) accepts a priority,
 duration, two wait lengths, two increments and two intervals. The
-[worker](../../../../src/n64/resident/platform/segment_wp_8000209c.c) reads the waits unsigned at
+[worker](../../../../src/n64/resident/platform/pad_input.c) reads the waits unsigned at
 800020E0 and 80002158, but compares signed intervals at 8000211C and
 8000218C. A replacement request removes the previous process before
 the nullable clone. On failure the old settings remain. The [camera

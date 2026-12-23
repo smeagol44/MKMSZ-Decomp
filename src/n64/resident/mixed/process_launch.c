@@ -1,12 +1,12 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void enemy_start_kind_cameras(void), pickup_action(void), func_8003FE88(void);
+extern void enemy_start_kind_cameras(void), pickup_action(void), fire_god_random_effect(void);
 extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int), camera_shake_process(int);
 extern void hit_blood_process(void), texture_release(int), palette_release(short);
 extern void actor_flip_facing(byte *), actor_apply_local_displacement(byte *, int, int);
 extern Actor *actor_alloc(void);
-extern byte field_802C1870[], *field_801AF418;
+extern byte music_track_params[], *field_801AF418;
 extern int field_800A1610;
 
 void fighter_start_dispatch(void)
@@ -16,11 +16,11 @@ void fighter_start_dispatch(void)
     RESUME(pickup_action);
 }
 
-void func_800334F4(void)
+void sfx_restart_after_delay(void)
 {
     controller_wait((u16)g_current_controller->arg0);
     wess_stop_tag(1);
-    wess_play_tagged_event_with_params((int)g_current_controller->records, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params((int)g_current_controller->arg1, 1, (int)music_track_params);
     controller_exit_current();
 }
 
@@ -37,11 +37,11 @@ void camera_shake_single_tick(void)
     camera_shake_process(c->args[7]);
 }
 
-void func_8003FF70(void)
+void fire_god_launch_six_effects(void)
 {
     int i;
     for (i = 0; i < 6; i++) {
-        controller_clone_alloc(0x28, func_8003FE88);
+        controller_clone_alloc(0x28, fire_god_random_effect);
         controller_wait(4);
     }
     controller_exit_current();
@@ -58,12 +58,12 @@ void hit_blood_start(void)
     Controller *c;
     if (field_800A1610 >= 5) controller_exit_current();
     c = g_current_controller;
-    c->records = (struct Pickup *)0x50000;
+    c->arg1 = (struct Pickup *)0x50000;
     c->args[0] = -0x1000;
     hit_blood_process();
 }
 
-void func_8005EDD4(void)
+void effect_blood_unlimited(void)
 {
     hit_blood_process();
 }
@@ -82,7 +82,7 @@ void effect_run_owner(void)
     controller_exit_current();
 }
 
-void func_80063FC4(void)
+void stage_insert_render_200_actor(void)
 {
     Actor *actor = actor_alloc();
     actor->render = 0x200;

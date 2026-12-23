@@ -21,15 +21,15 @@ typedef struct {
 typedef struct {
     int x, y;
     Bounds *bounds;
-    u32 saved_velocity_x, field14, step, phase, flags;
-    u16 field78;
+    u32 saved_velocity_x, velocity_x, acceleration_y, velocity_y, flags;
+    u16 kind;
 } Actor;
 typedef struct {
     Actor *actor;
-    u16 field6A6, timer, action, field6BC, field654;
+    u16 animation_period, timer, action, trait_flags, health;
 } Controller;
 
-#define ANIMATION_PERIOD(c) ((c)->field6A6)
+#define ANIMATION_PERIOD(c) ((c)->animation_period)
 enum {
     ANIMATION_LONG_PERIOD = 0xfff,
     STRIKE_INSET_X = 1,
@@ -40,9 +40,9 @@ enum {
     DAMAGE_HP_DEPLETED = 0x8000
 };
 static short field_802E823A, field_800B7574, field_800B7576, field_800A63FC[10];
-static int field_800C11A4, field_8011200C, field_802C1BA4, stage_id, D_8009F740;
+static int field_800C11A4, player_experience, field_802C1BA4, stage_id, D_8009F740;
 static u16 field_800C0938;
-static byte field_800C2458[6];
+static byte scene_block_active[6];
 static Controller *g_player_controller, *g_current_controller;
 static Actor *player_actor;
 static Trigger scene_trigger[14];
@@ -150,11 +150,11 @@ bool project_call(Stage *s, unsigned id)
         case id_player_set_horizontal_velocity:
             if (id == id_actor_clear_motion) {
                 actor_clear_motion(&actor);
-                put32(s, a + 0x10, actor.step);
-                put32(s, a + 0x18, actor.phase);
+                put32(s, a + 0x10, actor.acceleration_y);
+                put32(s, a + 0x18, actor.velocity_y);
             } else
                 player_set_horizontal_velocity((byte *)&actor, b);
-            put32(s, a + 0x14, actor.field14);
+            put32(s, a + 0x14, actor.velocity_x);
             put32(s, a + 0x58, actor.saved_velocity_x);
             break;
         case id_animation_rate_init: {
@@ -162,7 +162,7 @@ bool project_call(Stage *s, unsigned id)
             g_current_controller = &controller;
             animation_rate_init((u16)a);
             g_current_controller = NULL;
-            put16(s, current + 0x6a6, controller.field6A6);
+            put16(s, current + 0x6a6, controller.animation_period);
             put16(s, current + 0x6a8, controller.timer);
             break;
         }
@@ -181,15 +181,15 @@ bool project_call(Stage *s, unsigned id)
             if (id == id_controller_apply_damage) {
                 Word owner = word_at(s, a + 0x6e0);
                 actor.flags = word_at(s, owner + 0x64);
-                actor.field78 = (u16)half_at(s, owner + 0x78);
+                actor.kind = (u16)half_at(s, owner + 0x78);
                 controller.actor = &actor;
-                controller.field654 = (u16)half_at(s, a + 0x654);
-                controller.field6BC = (u16)half_at(s, a + 0x6bc);
+                controller.health = (u16)half_at(s, a + 0x654);
+                controller.trait_flags = (u16)half_at(s, a + 0x6bc);
                 D_8009F740 = (Signed)word_at(s, 0x8009f740);
                 u16 damage = (u16)half_at(s, b);
                 r[2] = controller_apply_damage(&controller, &damage);
                 put16(s, b, damage);
-                put16(s, a + 0x654, controller.field654);
+                put16(s, a + 0x654, controller.health);
             } else {
                 field_800C0938 = (u16)half_at(s, 0x800c0938);
                 short variant;
@@ -203,9 +203,9 @@ bool project_call(Stage *s, unsigned id)
             stage_id = (Signed)word_at(s, 0x8009a910);
             if (stage_id != 0 || a > 65535) return false;
             field_800A63FC[0] = (short)half_at(s, 0x800a63fc);
-            field_8011200C = (Signed)word_at(s, 0x8011200c);
+            player_experience = (Signed)word_at(s, 0x8011200c);
             r[2] = evaluate_power_tier((Signed)a);
-            put32(s, 0x8011200c, field_8011200C);
+            put32(s, 0x8011200c, player_experience);
             put32(s, 0x802c1ba4, field_802C1BA4);
             s->state.tier = (int)r[2];
             break;
@@ -228,7 +228,7 @@ bool project_call(Stage *s, unsigned id)
         }
         case id_temple_end_boss_defeat:
             temple_end_boss_defeat();
-            put8(s, 0x800c245d, field_800C2458[5]);
+            put8(s, 0x800c245d, scene_block_active[5]);
             break;
         default:
             return false;

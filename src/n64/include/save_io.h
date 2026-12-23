@@ -6,7 +6,7 @@
 #include "save_buffer.h"
 
 extern int D_800A0314;
-extern byte field_801AE688[], D_800A0300[], D_800A0310[];
+extern byte controller_pak[], D_800A0300[], D_800A0310[];
 extern int pad_find_save_note(void *, u16, u32, byte *, byte *, int *);
 extern int pad_allocate_save_note(void *, u16, u32, byte *, byte *, int *);
 extern int pak_read_save_image(void *, int *, void *);

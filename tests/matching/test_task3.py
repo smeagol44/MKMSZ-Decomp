@@ -87,7 +87,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(best(row), (0, ["gcc2", "gcc3"]))
 
     def test_ido_rejects_gap(self):
-        unit = [r for r in records() if r["unit"] == "audio_state"]
+        unit = [r for r in records() if r["unit"] == "wess_system_state"]
         with self.assertRaises(ValueError):
             ido_unit([unit[0], unit[-1]], unit, "-O2")
 

@@ -30,8 +30,8 @@ void actor_cull_outside_view(Controller *c)
     top = centerY - h - 320;
     right = centerX + w + 1600;
     bottom = centerY + h + 320;
-    if (!(c->field6BC & 4)) {
-        kind = actor->field78;
+    if (!(c->trait_flags & 4)) {
+        kind = actor->kind;
         if (kind == 0x12)
             return;
         if (kind == 0x1C)
@@ -43,20 +43,20 @@ void actor_cull_outside_view(Controller *c)
         if (((c->action == 0x502) & (dx > 0x1F400)) &&
             !(c->field69C & 0x8000) && D_801AE450 != 1) {
             if (c->action == 0x502) {
-                field_801AE720[c->actor->fieldF8].count--;
+                field_801AE720[c->actor->spawn_slot].count--;
             } else {
-                field_801AE720[c->actor->fieldF8].count--;
-                field_801AE720[c->actor->fieldF8].value++;
+                field_801AE720[c->actor->spawn_slot].count--;
+                field_801AE720[c->actor->spawn_slot].value++;
             }
             remove_pair(c);
         }
         if ((c->actor->y >> 8) > bottom && field_800A1690) {
-            field_801AE720[c->actor->fieldF8].count--;
+            field_801AE720[c->actor->spawn_slot].count--;
             remove_pair(c);
         } else if ((c->actor->x >> 8) > right || (c->actor->x >> 8) < left ||
                    (c->actor->y >> 8) > bottom || (c->actor->y >> 8) < top) {
-            field_801AE720[c->actor->fieldF8].count--;
-            field_801AE720[c->actor->fieldF8].value++;
+            field_801AE720[c->actor->spawn_slot].count--;
+            field_801AE720[c->actor->spawn_slot].value++;
             remove_pair(c);
         }
     }

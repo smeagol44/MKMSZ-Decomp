@@ -19,36 +19,36 @@ extern void animation_rate_init(u16), animation_rate_advance(void);
 extern int animation_advance(byte *);
 extern void fighter_vertical_jump(u32), sfx_play_kind_sound(int, int, int, int);
 extern signed char sfx_pan_from_view(void);
-extern short field_800BF308;
-extern int field_800EEC1C;
-extern short field_800EEC20, field_802C1A04, field_802ECCC8, field_800C11B4, field_800C1F68;
-extern int field_8009A8D8, field_8009A8DC, field_802C0FF0;
+extern short special_lock;
+extern int gameplay_hold;
+extern short field_800EEC20, gameplay_started, field_802ECCC8, field_800C11B4, field_800C1F68;
+extern int earth_boss_active, prison_bridge_boss_active, front_layer;
 extern int field_802E7DFC;
-extern int *field_800AF340[];
-extern byte field_8009F988[], D_8009F9A0[], field_8009F9B8[];
-extern byte field_8009F9D0[], field_8009F9E8[], field_8009FA00[];
+extern int *strike_lists_by_kind[];
+extern byte input_map_empty[], input_map_somersault[], input_map_attached[];
+extern byte input_map_crouching[], input_map_standing[], input_map_vertical_jump[];
 extern u16 pickup_state;
 
-extern void func_80028C68(void), func_80028DEC(void), func_8002B08C(void);
+extern void sfx_play_player_2_or_1d(void), fighter_wait_for_gameplay(void), input_count_rapid_jumps(void);
 extern int player_test_block_input(void), player_read_jump_direction(void);
 extern void player_rise_from_crouch(void), player_enter_crouch(void), player_enter_crouch_block(void);
 extern void player_directional_jump(u16, u16, int, int);
 extern int controller_test_back_input(Controller *);
 extern void fighter_show_in_front(void);
-extern u16 func_8002BA04(int, u16);
-extern int player_opponent_in_close_range(void), func_8002E41C(void), throw_find_target(Actor *, int);
+extern u16 strike_query(int, u16);
+extern int player_opponent_in_close_range(void), player_opponent_in_close_range_b(void), throw_find_target(Actor *, int);
 extern void throw_action_process(void);
 extern void fighter_loop_idle(void);
-extern void func_80031C10(void), func_80031C7C(void);
+extern void fighter_turn_in_place(void), fighter_play_primary_5(void);
 extern Controller *player_find_nearest_opponent(void);
 extern void fighter_land_vertical_jump(void), player_leave_block(void), fighter_enter_block(void);
-extern void func_80032AF8(Controller *);
+extern void actor_release_attachment(Controller *);
 extern void player_move_high_kick(void), player_move_sweep(void), player_move_uppercut(void), player_move_crouch_low_kick(void);
 extern void player_move_crouch_high_kick(void), player_move_crouch_punch(void), player_move_roundhouse(void), player_move_low_kick(void);
 extern void action_run_recovery(u16, u16), player_vertical_jump_attack(int), player_somersault_kick(void), player_somersault_punch(void);
-extern void func_80035528(int), continue_panel_run(void);
+extern void animation_step_back_two_frames(int), continue_panel_run(void);
 extern void player_kick_combo(void), player_punch_combo(void);
-extern void func_800572C4(Actor *), func_80057478(Actor *);
+extern void monk_drop_weapon(Actor *), grunt_drop_weapon(Actor *);
 extern void sfx_play_random_kind_sound(int, u32, int, int, int);
 extern void sfx_play_panned(int, int, int);
 extern void actor_flip_facing(byte *);
@@ -75,7 +75,7 @@ enum {
  * The two cursors need not belong to the same animation stream. */
 #define DELTA(a, b) ((int)((u32)(a) - (u32)(b)))
 #define AXIS_DISTANCE(a, b) (DELTA(a, b) < 0 ? DELTA(b, a) : DELTA(a, b))
-#define WORDS(c) (DELTA((c)->field67C, (c)->stream) >> 2)
+#define WORDS(c) (DELTA((c)->stream_start, (c)->stream) >> 2)
 #define STREAM_DISTANCE(c) (WORDS(c) < 0 ? -WORDS(c) : WORDS(c))
 
 /* Consume even the zero terminator. The byte cursor advances by four
@@ -92,8 +92,8 @@ enum {
  * its vertical position relative to the first point (rope_contact.c).
  * Each step saves the old position before updating the partner. */
 #define MOVE_ATTACHED(delta) {                                              \
-    CUR->field644->field66C = CUR->field644->field668;                      \
-    CUR->field644->field668 = (u32)CUR->field644->field668 + (delta);       \
+    CUR->rope_partner->previous_rope_distance = CUR->rope_partner->rope_distance;                      \
+    CUR->rope_partner->rope_distance = (u32)CUR->rope_partner->rope_distance + (delta);       \
 }
 
 /* Three more ticks follow each initial step. These tests require the
@@ -132,29 +132,29 @@ void player_process(void)
     actor = CUR->actor;
     request = CUR->request;
     turn_latch = 0;
-    if (field_800EEC1C == 0) {
-        if (CUR->field6B0 != 0)
+    if (gameplay_hold == 0) {
+        if (CUR->rope_attached != 0)
             goto attached;
         CUR->request = 0;
         goto *actions[request];
     }
 slot0:
-    actor_set_input_map(actor, (int)field_8009F9E8);
-    CUR->field6BE |= 1;
-    if (field_800EEC1C == 0)
+    actor_set_input_map(actor, (int)input_map_standing);
+    CUR->control_flags |= 1;
+    if (gameplay_hold == 0)
         controller_wait(1);
 restart:
-    func_80028DEC();
+    fighter_wait_for_gameplay();
 slot1:
     if (CUR->action == 0x502)
         for (;;)
             controller_wait(1);
-    actor_set_input_map(CUR->actor, (int)field_8009F9E8);
+    actor_set_input_map(CUR->actor, (int)input_map_standing);
     /* GCC tests +6B0 and +6B2 together as a single word here. */
-    if (CUR->field654 == 0 && CUR->field6B0 == 0 && CUR->field6B2 == 0) {
+    if (CUR->health == 0 && CUR->rope_attached == 0 && CUR->airborne_ticks == 0) {
         if (CUR->action != 0x509) {
-            func_800572C4(CUR->actor);
-            func_80057478(CUR->actor);
+            monk_drop_weapon(CUR->actor);
+            grunt_drop_weapon(CUR->actor);
             CUR->action = 0x502;
             actor_clear_motion(actor);
             CUR->args[3] = (u32)CUR->stream;
@@ -162,7 +162,7 @@ slot1:
             animation_play_phase(5);
             animation_play_phase(5);
             sfx_play_panned(0x10, 0, sfx_pan_from_view());
-            sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), CUR->actor->field78);
+            sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), CUR->actor->kind);
         }
         CUR->action = 0x502;
         if (CUR == g_player_controller)
@@ -170,16 +170,16 @@ slot1:
         for (;;)
             controller_wait(1);
     }
-    if (CUR->field6B0 != 0)
+    if (CUR->rope_attached != 0)
         goto attached;
-    if ((int)CUR->actor->fieldE8 < 0 && field_802E7DFC != (int)field_8009F988)
+    if ((int)CUR->actor->held_floor < 0 && field_802E7DFC != (int)input_map_empty)
         goto enter_30F;
     if (*CUR->input & DOWN)
         goto slot17;
     CUR->field6C0 = 0;
     fighter_loop_idle();
     for (;;) {
-        if (field_802C1A04 == 0)
+        if (gameplay_started == 0)
             goto restart;
         controller_wait(1);
         if ((u16)player_test_block_input() == 0x8000)
@@ -198,9 +198,9 @@ slot1:
     /* The pointer-sized scratch field +68C holds a direction mask in
      * these states. Input history uses that same offset for a controller. */
 walk_left:
-    if (CUR->actor == player_actor && field_8009A8DC == 0 && field_8009A8D8 == 0) {
-        CUR->actor->fieldEC = 0;
-        CUR->actor->layer = field_802C0FF0;
+    if (CUR->actor == player_actor && prison_bridge_boss_active == 0 && earth_boss_active == 0) {
+        CUR->actor->draw_priority = 0;
+        CUR->actor->layer = front_layer;
     }
     {
         Controller *movement = CUR;
@@ -209,9 +209,9 @@ walk_left:
     }
     goto walk;
 walk_right:
-    if (CUR->actor == player_actor && field_8009A8DC == 0 && field_8009A8D8 == 0) {
-        CUR->actor->fieldEC = 0;
-        CUR->actor->layer = field_802C0FF0;
+    if (CUR->actor == player_actor && prison_bridge_boss_active == 0 && earth_boss_active == 0) {
+        CUR->actor->draw_priority = 0;
+        CUR->actor->layer = front_layer;
     }
     {
         Controller *movement = CUR;
@@ -220,19 +220,19 @@ walk_right:
     }
 walk:
     CUR->action = 0;
-    if (CUR->field6B0 != 0) {
+    if (CUR->rope_attached != 0) {
         if (!((int)CUR->field68C & *CUR->input))
             goto end;
         for (;;) {
-            if (CUR->field678 <= 0)
+            if (CUR->sway_energy <= 0)
                 goto end;
             controller_wait(1);
             CHECK_LUNGE();
             if ((int)CUR->field68C == LEFT)
-                CUR->field644->field65C -= 0xC000U;
+                CUR->rope_partner->rope_sway -= 0xC000U;
             else
-                CUR->field644->field65C += 0xC000U;
-            CUR->field678 -= 8;
+                CUR->rope_partner->rope_sway += 0xC000U;
+            CUR->sway_energy -= 8;
             if (!((int)CUR->field68C & *CUR->input))
                 goto end;
         }
@@ -245,19 +245,19 @@ walk:
     if (CUR->args[2] != 0) {
         CUR->stream = (byte *)actor_prepare_backward_step();
     } else {
-        if ((u16)func_8002EAFC(actor) == 0x8000)
+        if ((u16)input_test_run(actor) == 0x8000)
             goto run;
         CUR->stream = (byte *)actor_prepare_forward_step();
     }
     animation_rate_init((u16)CUR->arg0);
-    player_set_horizontal_velocity((byte *)actor, (u32)CUR->records);
+    player_set_horizontal_velocity((byte *)actor, (u32)CUR->arg1);
     CUR->field680 = (u32)CUR->stream;
-    CUR->field67C = animation_select_stream(0, (short)(u32)CUR->stream);
+    CUR->stream_start = animation_select_stream(0, (short)(u32)CUR->stream);
     do {
         if (field_802ECCC8 >= 13 || field_800C11B4 >= 13)
             goto contact_step;
         controller_wait(1);
-        if (CUR->field680 == 1 && (u16)func_8002EAFC(actor) == 0x8000)
+        if (CUR->field680 == 1 && (u16)input_test_run(actor) == 0x8000)
             goto run;
         CHECK_LUNGE();
         animation_rate_advance();
@@ -274,7 +274,7 @@ contact_step:
     CUR->action = 0x305;
     animation_select_stream(1, 0x27);
     animation_rate_init(4);
-    if ((int)CUR->actor->field14 < 0) {
+    if ((int)CUR->actor->velocity_x < 0) {
         CUR->actor->render |= ACTOR_FLIP_X;
         player_set_horizontal_velocity((byte *)CUR->actor, 0xFFFCC000);
     } else {
@@ -325,33 +325,33 @@ run_loop:
                 goto stop;
             CUR->args[3] = 0x73333;
         }
-        if (actor->field14 == CUR->args[3])
+        if (actor->velocity_x == CUR->args[3])
             goto stop;
         if (!((int)CUR->field68C & *CUR->input))
             goto stop;
         goto run_loop;
     }
 slot16:
-    if (CUR->field6B0 != 0) {
+    if (CUR->rope_attached != 0) {
         CUR->stream = (byte *)0x28;
         animation_rate_init(4);
         player_set_horizontal_velocity((byte *)actor, 0);
         CUR->field680 = (u32)CUR->stream;
-        CUR->field67C = animation_select_stream(0, (short)(u32)CUR->stream);
+        CUR->stream_start = animation_select_stream(0, (short)(u32)CUR->stream);
         CUR->field68C = (Controller *)UP;
         do {
-            actor->phase = 0;
-            actor->field14 = 0;
+            actor->velocity_y = 0;
+            actor->velocity_x = 0;
             MOVE_ATTACHED(-6);
             animation_rate_advance();
             controller_wait(1);
         } while ((int)CUR->field68C & *CUR->input);
-        actor->phase = 0;
+        actor->velocity_y = 0;
         goto stop;
     }
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     CHECK_LUNGE();
-    actor_set_input_map(actor, (int)field_8009FA00);
+    actor_set_input_map(actor, (int)input_map_vertical_jump);
     CUR->args[6] = field_800EEC20 - (short)(actor->y >> 16);
     fighter_vertical_jump(0);
     action_exit(actor);
@@ -360,23 +360,23 @@ slot16:
     animation_advance((byte *)actor);
     goto slot18;
 slot17:
-    if (CUR->field6B0 != 0) {
+    if (CUR->rope_attached != 0) {
         CUR->field68C = (Controller *)DOWN;
         do {
-            actor->phase = 0;
-            actor->field14 = 0;
+            actor->velocity_y = 0;
+            actor->velocity_x = 0;
             MOVE_ATTACHED(6);
             controller_wait(1);
         } while ((int)CUR->field68C & *CUR->input);
-        actor->phase = 0;
+        actor->velocity_y = 0;
     stop:
         actor_clear_motion(actor);
         goto end;
     }
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_enter_crouch();
 slot18:
-    actor_set_input_map(actor, (int)field_8009F9D0);
+    actor_set_input_map(actor, (int)input_map_crouching);
 crouch:
     CUR->action = 0x302;
     controller_wait(1);
@@ -386,11 +386,11 @@ crouch:
     if (*CUR->input & DOWN)
         goto crouch;
 slot19:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_rise_from_crouch();
     goto end;
 slot6:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_enter_crouch_block();
 slot20:
     controller_wait(1);
@@ -417,11 +417,11 @@ slot20:
 lunge_2:
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
-    func_80032AF8(CUR);
-    CUR->actor->field38 = CUR->actor->x;
-    CUR->actor->field3C = CUR->actor->y;
-    func_8002B08C();
-    if ((u16)func_8002EAFC(actor) == 0x8000)
+    actor_release_attachment(CUR);
+    CUR->actor->previous_x = CUR->actor->x;
+    CUR->actor->previous_y = CUR->actor->y;
+    input_count_rapid_jumps();
+    if ((u16)input_test_run(actor) == 0x8000)
         player_directional_jump(0x1A, 0x1B, 0xFFF9B334, 0xFFF9B334);
     else
         player_directional_jump(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
@@ -429,17 +429,17 @@ lunge_2:
 lunge_1:
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
-    func_80032AF8(CUR);
-    CUR->actor->field38 = CUR->actor->x;
-    CUR->actor->field3C = CUR->actor->y;
-    func_8002B08C();
-    if ((u16)func_8002EAFC(actor) == 0x8000)
+    actor_release_attachment(CUR);
+    CUR->actor->previous_x = CUR->actor->x;
+    CUR->actor->previous_y = CUR->actor->y;
+    input_count_rapid_jumps();
+    if ((u16)input_test_run(actor) == 0x8000)
         player_directional_jump(0x1B, 0x1A, 0x64CCC, 0x64CCC);
     else
         player_directional_jump(0x1B, 0x1A, 0x39999, 0x64CCC);
     goto end;
 slot11:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     fighter_enter_block();
 slot21:
     controller_wait(1);
@@ -459,12 +459,12 @@ slot21:
     player_leave_block();
     goto end;
 slot23:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80031C10();
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
+    fighter_turn_in_place();
     goto end;
 slot24:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80031C7C();
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
+    fighter_play_primary_5();
     if (*CUR->input & DOWN)
         goto slot18;
     goto slot19;
@@ -472,7 +472,7 @@ slot22:
     /* The pickup request shares the idle entry when no pickup is active. */
     if (pickup_state == 0)
         goto slot1;
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     fighter_show_in_front();
     actor_clear_motion(actor);
     if (pickup_state != 0x30C)
@@ -493,7 +493,7 @@ slot22:
         controller_wait(6);
     }
 slot9:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     fighter_show_in_front();
     if ((u16)player_opponent_in_close_range() == 0x8000)
         goto move_4D3A8;
@@ -502,10 +502,10 @@ slot9:
     /* Sample history before each strike. A change within five polls
      * leaves the new sample in arg0. The high half is the input id. */
 strike_101_first:
-    CUR->field688 = func_8002B9D4();
-    CUR->field6C2 = 2;
-    func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
+    CUR->field688 = input_history_peek_previous();
+    CUR->strike_index = 2;
+    sfx_play_player_2_or_1d();
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x101;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -513,7 +513,7 @@ strike_101_first:
         goto cancel;
     }
     CUR->args[6] = 0;
-    sample_result = (u16)func_8002B948(5, func_8002B0F8(2));
+    sample_result = (u16)combo_wait_for_press(5, strike_query_index(2));
     if (sample_result == 0x4000) {
         phase = 0xE;
         goto cancel;
@@ -531,18 +531,18 @@ strike_101_first:
         goto cancel;
     }
 strike_101_second:
-    CUR->field688 = func_8002B9D4();
-    func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
-    CUR->field6C2 = 2;
+    CUR->field688 = input_history_peek_previous();
+    sfx_play_player_2_or_1d();
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
+    CUR->strike_index = 2;
     CUR->action = 0x101;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
         phase = 0xE;
         goto finish;
     }
-    sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][2], 0) == 0x4000 ? 2 : -1);
+    sample_result = (u16)combo_wait_for_press(5,
+            strike_query(strike_lists_by_kind[actor->kind][2], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xE;
         goto finish;
@@ -572,16 +572,16 @@ move_4D3A8:
     goto end;
 slot10:
     actor_clear_motion(actor);
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     if ((u16)throw_find_target(actor, 0x50) == 0x8000)
         RESUME(throw_action_process);
     fighter_show_in_front();
     animation_select_stream(0, 0xF);
 strike_102_first:
-    CUR->field688 = func_8002B9D4();
-    CUR->field6C2 = 3;
-    func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
+    CUR->field688 = input_history_peek_previous();
+    CUR->strike_index = 3;
+    sfx_play_player_2_or_1d();
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x102;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -589,8 +589,8 @@ strike_102_first:
         goto cancel;
     }
     CUR->args[6] = 1;
-    sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 3 : -1);
+    sample_result = (u16)combo_wait_for_press(5,
+            strike_query(strike_lists_by_kind[actor->kind][3], 0) == 0x4000 ? 3 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto cancel;
@@ -608,18 +608,18 @@ strike_102_first:
         goto cancel;
     }
 strike_102_second:
-    CUR->field688 = func_8002B9D4();
-    CUR->field6C2 = 3;
-    func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
+    CUR->field688 = input_history_peek_previous();
+    CUR->strike_index = 3;
+    sfx_play_player_2_or_1d();
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x102;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
         phase = 0xF;
         goto finish;
     }
-    sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 2 : -1);
+    sample_result = (u16)combo_wait_for_press(5,
+            strike_query(strike_lists_by_kind[actor->kind][3], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto finish;
@@ -641,28 +641,28 @@ finish:
     animation_skip_phase();
     goto cancel_tail;
 slot4:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_move_uppercut();
     goto end;
 slot5:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_move_crouch_punch();
     if (*CUR->input & DOWN)
         goto slot18;
     goto slot19;
 slot12:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     if ((u16)controller_test_back_input(CUR) == 0x8000) {
         player_move_sweep();
         goto end;
     }
-    if ((u16)func_8002E41C() == 0x8000)
+    if ((u16)player_opponent_in_close_range_b() == 0x8000)
         goto move_4D280;
     player_move_high_kick();
     goto end;
 slot13:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
-    if ((u16)func_8002E41C() == 0x8000)
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
+    if ((u16)player_opponent_in_close_range_b() == 0x8000)
         goto move_4D280;
     if ((u16)controller_test_back_input(CUR) == 0x8000) {
         player_move_roundhouse();
@@ -698,19 +698,19 @@ slot8:
         goto slot18;
     goto slot19;
 slot2:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_somersault_punch();
     goto end;
 slot3:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_somersault_kick();
     goto end;
 slot14:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_vertical_jump_attack(0);
     goto end;
 slot15:
-    actor_set_input_map(CUR->actor, (int)field_8009F988);
+    actor_set_input_map(CUR->actor, (int)input_map_empty);
     player_vertical_jump_attack(1);
     goto end;
 launch_negative_x:
@@ -721,14 +721,14 @@ launch_negative_x:
     goto launch_from_30F;
 attached:
     if (animation_find_cursor_word(CUR, 0, 0x28, 8) == -1) {
-        actor_set_input_map(actor, (int)field_8009F9B8);
+        actor_set_input_map(actor, (int)input_map_attached);
         CUR->stream = (byte *)0x28;
         animation_rate_init(2);
         player_set_horizontal_velocity((byte *)actor, 0);
         CUR->field680 = (u32)CUR->stream;
         first_frame = animation_select_stream(0, (short)(u32)CUR->stream);
         cursor_owner = CUR;
-        cursor_owner->field67C = first_frame;
+        cursor_owner->stream_start = first_frame;
         while (NEXT_WORD(cursor_owner))
             ;
         animation_advance((byte *)CUR->actor);
@@ -742,29 +742,29 @@ attached:
     attachment_stream = (int)CUR->stream;
     animation_rate_advance();
     for (;;) {
-        while (field_800EEC1C != 0)
+        while (gameplay_hold != 0)
             controller_wait(1);
         controller_wait(1);
-        actor_set_input_map(actor, (int)field_8009F9B8);
+        actor_set_input_map(actor, (int)input_map_attached);
         input_bits = *CUR->input;
         turn_held &= input_bits;
         if (CUR->field69C & 0x100) {
-            CUR->field644->field66C = CUR->field644->field668;
+            CUR->rope_partner->previous_rope_distance = CUR->rope_partner->rope_distance;
             CUR->field69C = 0;
             input_bits = *CUR->input;
             if (input_bits & (LEFT | RIGHT)) {
-                CUR->field644->field644 = 0;
-                if (CUR->field6B0 != 0)
-                    CUR->field6EC = 12;
-                CUR->field644 = 0;
+                CUR->rope_partner->rope_partner = 0;
+                if (CUR->rope_attached != 0)
+                    CUR->rope_cooldown = 12;
+                CUR->rope_partner = 0;
                 CUR->field69C = 0;
-                CUR->field6B0 = 0;
+                CUR->rope_attached = 0;
                 if (player_actor->render & ACTOR_FLIP_X)
                     player_actor->x += 0x2800U;
                 else
                     player_actor->x -= 0x2800U;
-                player_actor->layer = field_802C0FF0;
-                player_actor->field38 = player_actor->x;
+                player_actor->layer = front_layer;
+                player_actor->previous_x = player_actor->x;
                 fighter_loop_idle();
                 animation_advance((byte *)CUR->actor);
                 goto end;
@@ -779,7 +779,7 @@ attached:
             if (directions == LEFT)
                 goto lunge_2;
         }
-        if (field_80111FF0[CUR->field644->field680].f14 & 0x8000)
+        if (moving_records[CUR->rope_partner->field680].flags & 0x8000)
             continue;
     flip:
         /* Keep a copy in v0 for the shared turn test. GCC can then
@@ -840,7 +840,7 @@ attached:
             if (step_turn == 0 && (input_bits & TURN))
                 goto flip;
             MOVE_ATTACHED(10);
-            func_80035528(attachment_stream);
+            animation_step_back_two_frames(attachment_stream);
             CONTINUE_ATTACHED_STEP(10);
             CONTINUE_ATTACHED_STEP(10);
             CONTINUE_ATTACHED_STEP(10);
@@ -851,12 +851,12 @@ attached:
             continue;
         i = 4 - i;
         while (i-- > 0)
-            func_80035528(attachment_stream);
+            animation_step_back_two_frames(attachment_stream);
         controller_wait(1);
     }
 enter_30F:
     CUR->actor->flags &= ~0x100;
-    actor_set_input_map(actor, (int)field_8009F9B8);
+    actor_set_input_map(actor, (int)input_map_attached);
     animation_select_stream(0, 0x46);
     animation_start_primary(0x46);
     CUR->action = 0x30F;
@@ -865,15 +865,15 @@ enter_30F:
     animation_play_phase(4);
     animation_rate_init(4);
 wait_30F:
-    field_800BF308 = 1;
+    special_lock = 1;
     CUR->action = 0x30F;
     controller_wait(2);
     animation_rate_advance();
-    actor_set_input_map(actor, (int)field_8009F9B8);
+    actor_set_input_map(actor, (int)input_map_attached);
     input_bits = *CUR->input;
     if (input_bits & UP) {
         sfx_play_panned(0xA0, 0, sfx_pan_from_view());
-        sfx_play_kind_sound(8, 0, sfx_pan_from_view(), CUR->actor->field78);
+        sfx_play_kind_sound(8, 0, sfx_pan_from_view(), CUR->actor->kind);
         if (CUR->actor->render & ACTOR_FLIP_X)
             goto launch_negative_x;
         player_set_horizontal_velocity((byte *)actor, 0x1CCCC);
@@ -882,9 +882,9 @@ wait_30F:
     if (input_bits & DOWN) {
         CUR->action = 0x30A;
         CUR->floor_y = 0x7D0000;
-        CUR->actor->fieldE8 = 0;
+        CUR->actor->held_floor = 0;
         CUR->actor->y += 0x800U;
-        CUR->actor->field3C += 0xC00U;
+        CUR->actor->previous_y += 0xC00U;
         CUR->args[4] = 0;
         actor_run_airborne_motion(CUR->actor, 0xD, 0, 0x7851, 4, 0x16);
         action_exit(CUR->actor);
@@ -895,14 +895,14 @@ wait_30F:
     input_bits = 0;
     goto wait_30F;
 launch_from_30F:
-    CUR->actor->fieldE8 = 0;
+    CUR->actor->held_floor = 0;
     CUR->action = 0x308;
     animation_select_stream(0, 0x1A);
     CUR->stream += 4;
     animation_advance((byte *)CUR->actor);
     CUR->args[4] = 0;
-    actor_set_input_map(CUR->actor, (int)D_8009F9A0);
-    field_800BF308 = 0;
+    actor_set_input_map(CUR->actor, (int)input_map_somersault);
+    special_lock = 0;
     actor_run_airborne_motion(CUR->actor, 0xD, 0xFFF0F5C3, 0x7851, 2, -1);
     fighter_land_vertical_jump();
     action_exit(CUR->actor);

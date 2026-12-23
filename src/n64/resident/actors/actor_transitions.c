@@ -1,68 +1,68 @@
 #include "draw_brightness.h"
 #include "action_calls.h"
-extern byte field_8009F988[], field_8009F9E8[];
-extern int field_800EEC1C, field_802C0FF0, field_8009F748[];
-extern short field_802C1A04, field_800C11F8, field_802ECE18, field_800BF2EE;
+extern byte input_map_empty[], input_map_standing[];
+extern int gameplay_hold, front_layer, body_height_by_kind[];
+extern short gameplay_started, stage_reload_pending, game_mode, player_buttons;
 extern u16 field_8009FA7C[], field_802C184E, field_802ECCC4, field_802909C0, field_802C1BF8;
-extern Actor *actor_802E83DC;
+extern Actor *second_fighter_actor;
 extern void fighter_loop_idle(void), throw_action_process(void), fighter_set_start_x(Actor *),
     animation_start_primary(short);
 extern int fighter_wall_behind(Controller *, int, int);
 extern void fighter_land_vertical_jump(void);
 extern void dispatch_stage_loader(void);
-void actor_shift_x_with_kind_11_wrap(void)
+void actor_shift_left_with_water_god_wrap(void)
 {
     Actor *a = g_current_controller->actor;
     Actor *left,*right;
     a->x = (u32)a->x - 0x19000;
     left = g_current_controller->actor;
-    if (left->field78 == 11) {
+    if (left->kind == 11) {
         if (left->x < 0x5d00) left->x += 0x32000;
         right = g_current_controller->actor;
         if (right->x > 0x333cb) right->x -= 0x32000;
     }
 }
-void func_80028DEC(void)
+void fighter_wait_for_gameplay(void)
 {
     actor_clear_motion(g_current_controller->actor);
     fighter_loop_idle();
-    if (field_800EEC1C) {
-        actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
-        field_800BF308 = 1;
+    if (gameplay_hold) {
+        actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
+        special_lock = 1;
     }
     do {
         controller_wait(1);
         animation_rate_advance();
-    } while (!field_802C1A04 || field_800EEC1C);
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F9E8);
-    field_800BF308 = 0;
+    } while (!gameplay_started || gameplay_hold);
+    actor_set_input_map(g_current_controller->actor, (int)input_map_standing);
+    special_lock = 0;
 }
 void enemy_try_throw_counter(Controller *c)
 {
-    if ((c->field6BC & 0x100) && random_permille(field_8009FA7C[difficulty]) != 0x4000 &&
+    if ((c->trait_flags & 0x100) && random_permille(field_8009FA7C[difficulty]) != 0x4000 &&
         c->action != 0x610 && fighter_wall_behind(c, 200, 1) != 0x8000) {
-        field_802C194C = g_player_controller;
+        throw_victim = g_player_controller;
         actor_install_reaction((int)throw_action_process, c);
         controller_wait(8);
         action_exit(g_current_controller->actor);
     }
 }
-void func_8002FC24(void)
+void opponent_enter_mirrored(void)
 {
     if (field_802C184E != field_802ECCC4 && (field_802909C0 != 6 || (field_802C1BF8 ^ 1) == 0))
         field_802C184E = field_802ECCC4;
-    actor_802E83DC->texture_copy = 0x21;
-    actor_802E83DC->tag = 2;
-    actor_802E83DC->layer = field_802C0FF0;
-    actor_802E83DC->fieldD8 = field_8009F748[actor_802E83DC->field78];
-    fighter_set_start_x(actor_802E83DC);
-    g_current_controller->actor = actor_802E83DC;
+    second_fighter_actor->texture_copy = 0x21;
+    second_fighter_actor->tag = 2;
+    second_fighter_actor->layer = front_layer;
+    second_fighter_actor->body_height = body_height_by_kind[second_fighter_actor->kind];
+    fighter_set_start_x(second_fighter_actor);
+    g_current_controller->actor = second_fighter_actor;
     animation_start_primary(0);
 }
 void fighter_vertical_jump(u32 entry)
 {
     gameplay_sfx_wrapper(0x13, 0, sfx_pan_from_view());
-    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     g_current_controller->action = 0x30a;
     animation_select_stream(0, 0x16);
     g_current_controller->stream += 4;
@@ -74,17 +74,17 @@ void fighter_vertical_jump(u32 entry)
 }
 void stage_reload_with_fade(void)
 {
-    field_800C11F8 = 1;
-    field_802ECE18 = 0x1a;
+    stage_reload_pending = 1;
+    game_mode = 0x1a;
     if (g_current_controller->arg0) {
         controller_clone_alloc(0x101, stage_fade_out);
         while (controller_find_masked(0x101, 0xffff))
             controller_wait(2);
     }
-    field_800BF2EE = 0;
+    player_buttons = 0;
     dispatch_stage_loader();
 }
-void func_8003BA64(void)
+void fighter_show_landing(void)
 {
     int sound;
     g_current_controller->action = 0x304;

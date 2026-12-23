@@ -26,12 +26,12 @@ typedef union {
 typedef char check_pad_packets[(sizeof(PadRead) == 8 && sizeof(PadStatus) == 8 &&
                                sizeof(PadPif) == 64) ? 1 : -1];
 
-extern PadPif pad_pif;
-extern PadByte pad_channel_count, pad_command;
-extern void si_acquire_access(void), si_release_access(void);
-extern int si_begin_transfer(int direction, void *buffer);
-extern void pad_unpack_status(PadByte *present, PadQuery *ports);
-extern void pad_pack_status(PadByte command);
-extern void pad_pack_read(void);
+extern PadPif __osContPifRam;
+extern PadByte __osMaxControllers, __osContLastCmd;
+extern void __osSiGetAccess(void), __osSiRelAccess(void);
+extern int __osSiRawStartDma(int direction, void *buffer);
+extern void __osContGetInitData(PadByte *present, PadQuery *ports);
+extern void __osPackRequestData(PadByte command);
+extern void __osPackReadData(void);
 
 #endif

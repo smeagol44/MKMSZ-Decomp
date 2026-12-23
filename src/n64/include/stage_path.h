@@ -26,7 +26,7 @@ typedef char check_path[sizeof(Path) == 0x270 ? 1 : -1];
 #define PATH_SEGMENT(a) (((byte *)(a))[0xE1])
 #define PATH_SCALE_BIAS (sizeof(Path) - 0x194)
 
-extern Path *field_802C0FA8;
+extern Path *stage_motion_path;
 extern int path_try_attach_actor(Path *, Actor *, Controller *, int);
 extern int path_refine_actor_parameter(Path *, Actor *, Controller *, int);
 /* The frame loop retains the previous Y slot across inactive paths. */

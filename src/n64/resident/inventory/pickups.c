@@ -47,6 +47,6 @@ void pickup_extra_life(void)
 
 void pickup_mana(void)
 {
-    g_player_controller->field656 = METER_FULL;
+    g_player_controller->mana = METER_FULL;
     gameplay_sfx_wrapper(PICKUP_SFX, 0, 0x40);
 }

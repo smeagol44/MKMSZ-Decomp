@@ -2,11 +2,11 @@
 #include "contact_bounds.h"
 #include "encounter_pose.h"
 
-extern int D_800BF280, field_800EEB84, field_802C0CE8;
+extern int __osEepromTimer, field_800EEB84, game_clock;
 extern int stage_id, bridge_802F1E64;
 extern short field_800C11BE, field_802C1AB0, field_802E8298;
-extern Controller *field_800C11DC;
-extern Actor *field_802C1900;
+extern Controller *prison_bridge_boss;
+extern Actor *encounter_actor;
 extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void prison_bridge_boss_apply_damage(int);
@@ -15,33 +15,33 @@ extern void prison_bridge_boss_light_hit(void), prison_bridge_boss_medium_hit(vo
 #define SCALE(value) ((int)((u32)(value) * 0x70) >> 9)
 #define SOUND() \
     sound = random_permille(500) == 0x8000 ? 3 : 4; \
-    sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(field_802C1900->x))
+    sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(encounter_actor->x))
 
 #define TIMED_RESPONSE() \
-    if (field_800C11DC->action == 0x701) { \
+    if (prison_bridge_boss->action == 0x701) { \
         SOUND(); \
     } else { \
         reset = 1; \
     } \
-    if ((int)((u32)field_802C0CE8 - D_800BF280) < 100) { \
-        install_action(field_800C11DC, prison_bridge_boss_light_hit); \
+    if ((int)((u32)game_clock - __osEepromTimer) < 100) { \
+        install_action(prison_bridge_boss, prison_bridge_boss_light_hit); \
     } else { \
         field_800C11BE = 0; \
-        install_action(field_800C11DC, prison_bridge_boss_medium_hit); \
+        install_action(prison_bridge_boss, prison_bridge_boss_medium_hit); \
     }
 
 #define RESPONSE() \
-    if (field_800C11DC->action == 0x700) { \
+    if (prison_bridge_boss->action == 0x700) { \
         SOUND(); \
-    } else if ((field_800C11DC->action == 0x503) | (field_800C11DC->action == 0x300)) { \
+    } else if ((prison_bridge_boss->action == 0x503) | (prison_bridge_boss->action == 0x300)) { \
         prison_bridge_boss_apply_damage(1); \
         SOUND(); \
         second = 0xB0; \
         if (random_permille(500) == 0x8000) second = 0xAF; \
-        sfx_play_panned(second, 6, sfx_pan_at_fixed_x(field_802C1900->x)); \
+        sfx_play_panned(second, 6, sfx_pan_at_fixed_x(encounter_actor->x)); \
     } else { \
         reset = 1; \
-        install_action(field_800C11DC, prison_bridge_boss_heavy_hit); \
+        install_action(prison_bridge_boss, prison_bridge_boss_heavy_hit); \
     }
 
 int encounter_process_pose_strike(short *rect)
@@ -49,14 +49,14 @@ int encounter_process_pose_strike(short *rect)
     int sound, second;
     short reset;
 
-    g_player_controller->field63C = player_actor;
-    g_player_controller->field640 = g_current_controller;
+    g_player_controller->opponent_actor = player_actor;
+    g_player_controller->opponent = g_current_controller;
     reset = 0;
-    if (field_802C1900->z == 0) {
-        if (strike_overlaps_encounter_region(rect, SCALE(field_802ECD70[12].x), SCALE(field_802ECD70[6].x),
-                          SCALE(field_802ECD70[1].y), 0) == 0x4000)
+    if (encounter_actor->z == 0) {
+        if (strike_overlaps_encounter_region(rect, SCALE(prison_bridge_boss_pose[12].x), SCALE(prison_bridge_boss_pose[6].x),
+                          SCALE(prison_bridge_boss_pose[1].y), 0) == 0x4000)
             goto failed;
-        if ((short)field_800C11DC->field654 <= 0)
+        if ((short)prison_bridge_boss->health <= 0)
             goto sound_only;
 
         /* Keep separate cases for the stock switch comparisons. */
@@ -72,32 +72,32 @@ int encounter_process_pose_strike(short *rect)
             TIMED_RESPONSE();
             break;
         case 0x101:
-            if (field_800C11DC->action == 0x701) {
+            if (prison_bridge_boss->action == 0x701) {
                 SOUND();
                 break;
             }
-            if (field_802C1AB0 != -1 && ((int)((u32)field_802C0CE8 - field_800EEB84) < 20 || !field_802C1AB0)) {
+            if (field_802C1AB0 != -1 && ((int)((u32)game_clock - field_800EEB84) < 20 || !field_802C1AB0)) {
                 field_802C1AB0++;
             } else {
                 field_802C1AB0 = -1;
                 reset = 1;
-                install_action(field_800C11DC, prison_bridge_boss_light_hit);
+                install_action(prison_bridge_boss, prison_bridge_boss_light_hit);
                 break;
             }
-            field_800EEB84 = field_802C0CE8;
+            field_800EEB84 = game_clock;
             reset = 1;
             if (field_802C1AB0 >= 4) {
                 field_802C1AB0 = 0;
                 if (!field_800C11BE) {
                     field_800C11BE = -1;
-                    install_action(field_800C11DC, prison_bridge_boss_heavy_hit);
+                    install_action(prison_bridge_boss, prison_bridge_boss_heavy_hit);
                 } else {
-                    install_action(field_800C11DC, prison_bridge_boss_light_hit);
+                    install_action(prison_bridge_boss, prison_bridge_boss_light_hit);
                 }
             } else if (!field_802E8298) {
-                install_action(field_800C11DC, prison_bridge_boss_medium_hit);
+                install_action(prison_bridge_boss, prison_bridge_boss_medium_hit);
             } else {
-                install_action(field_800C11DC, prison_bridge_boss_light_hit);
+                install_action(prison_bridge_boss, prison_bridge_boss_light_hit);
             }
             break;
         case 0x103:
@@ -110,20 +110,20 @@ int encounter_process_pose_strike(short *rect)
             RESPONSE();
             break;
         case 0x200:
-            if (field_800C11DC->action == 0x700) {
+            if (prison_bridge_boss->action == 0x700) {
                 SOUND();
             } else {
                 reset = 1;
-                install_action(field_800C11DC, prison_bridge_boss_heavy_hit);
+                install_action(prison_bridge_boss, prison_bridge_boss_heavy_hit);
             }
             break;
         case 0x201:
-            if (field_800C11DC->action == 0x700) {
+            if (prison_bridge_boss->action == 0x700) {
 sound_only:
                 SOUND();
             } else {
                 reset = 1;
-                install_action(field_800C11DC, prison_bridge_boss_heavy_hit);
+                install_action(prison_bridge_boss, prison_bridge_boss_heavy_hit);
             }
             break;
         default:

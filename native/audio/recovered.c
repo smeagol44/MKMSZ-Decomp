@@ -33,11 +33,11 @@ const RampTable ramp_log_offsets = {
 int wess_samples_for_usec(int output_rate, int usec)
 {
     Synth synth = {output_rate};
-    return synth_samples_for_usec(&synth, usec);
+    return _timeToSamplesNoRound(&synth, usec);
 }
 
 int wess_aligned_samples_for_usec(int output_rate, int usec)
 {
     Synth synth = {output_rate};
-    return synth_aligned_samples_for_usec(&synth, usec);
+    return _timeToSamples(&synth, usec);
 }

@@ -54,8 +54,9 @@ OSIntMask osSetIntMask(OSIntMask mask) { OSIntMask was = compat.int_mask; compat
 uint32_t osGetCount(void) { return (uint32_t)compat.count; }
 OSTime osGetTime(void) { return compat.count; }
 
-/* Messages. */
-void osCreateMesgQueue(OSMesgQueue *mq, OSMesg *msg, int32_t count)
+/* Messages. The recovered source holds this library routine under the same name,
+ * so its copy takes over when both are linked. */
+__attribute__((weak)) void osCreateMesgQueue(OSMesgQueue *mq, OSMesg *msg, int32_t count)
 {
     mq->mtqueue = mq->fullqueue = 0;
     mq->validCount = 0;

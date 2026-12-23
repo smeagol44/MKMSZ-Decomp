@@ -34,12 +34,12 @@ typedef int Vertex[4];
 
 extern int actor_bottom_pixels(Actor *), actor_left_pixels(Actor *), actor_top_pixels(Actor *);
 extern int actor_right_pixels(Actor *), actor_pair_spans_block(Actor *, Actor *);
-extern int field_8009A8D8, field_8009A8DC;
-extern byte field_8009F988[];
+extern int earth_boss_active, prison_bridge_boss_active;
+extern byte input_map_empty[];
 extern short field_8010BCE8;
-extern byte field_802C0C80;
+extern byte bridge_boss_active;
 extern int field_802E83D8, field_802C1BA0;
-extern u16 field_802ECD88;
+extern u16 strike_was_blocked;
 extern void award_scaled_experience(Controller *, u16);
 extern void emit_particles_at_snapshot(void), reaction_knockdown_off_ledge(void);
 /* Only the Bridge member of this overlay address has been reviewed. */
@@ -48,12 +48,12 @@ extern void normal_from_three_points(int *, int *, int *, short *);
 extern int sqrt_unsigned_via_float(unsigned int);
 extern int stage_id;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
-extern void actor_clear_20(void), actor_clear_2000(void);
-extern Transform field_800B8CC0;
+extern void actor_show(void), actor_disable_blending(void);
+extern Transform local_motion_transform;
 /* encounter_boxes.h declares these four as records. Reading them through
  * record or cast forms changes the stock instructions here. */
-extern int field_802E71E8[3], field_802C1758[3];
-extern Corner field_802E7278[2], field_80111DD0[2];
+extern int encounter_body_center[3], encounter_blow_center[3];
+extern Corner encounter_body_box[2], encounter_blow_box[2];
 extern Corner field_800C2408[8], field_8010BCA8[8];
 extern Vertex field_800EEC30[9], field_800C1270[9];
 /* Eight corners, their mean, then the translation. The fourth word of
@@ -62,14 +62,14 @@ extern Vertex field_802C1078[10], field_800EECD8[10];
 extern ContactHull field_80111F08, field_802C16C8;
 extern Controller *field_802909B4;
 extern Process field_800A1190[], field_800A1290[];
-extern Strike **field_800AF340[];
+extern Strike **strike_lists_by_kind[];
 #define CURRENT g_current_controller
 #define PLAYER g_player_controller
-#define BODY field_802E7278
-#define BLOW field_80111DD0
-#define MATRIX field_800B8CC0
-#define BODY_CENTER field_802E71E8
-#define BLOW_CENTER field_802C1758
+#define BODY encounter_body_box
+#define BLOW encounter_blow_box
+#define MATRIX local_motion_transform
+#define BODY_CENTER encounter_body_center
+#define BLOW_CENTER encounter_blow_center
 #define BH field_80111F08
 #define TH field_802C16C8
 
@@ -84,7 +84,7 @@ extern Strike **field_800AF340[];
     MATRIX.y = ((actor)->y >> 8) - 216;                                                                \
     MATRIX.z = (actor)->z >> 8;                                                                        \
     angles[0] = angles[2] = 0;                                                                         \
-    angles[1] = -(actor)->fieldAE;                                                                     \
+    angles[1] = -(actor)->yaw;                                                                     \
     transform_rotation_xyz(angles, &MATRIX);                                                           \
     transform_install_rotation(&MATRIX);                                                               \
     transform_install_translation(&MATRIX);                                                            \
@@ -163,9 +163,9 @@ extern Strike **field_800AF340[];
         dy = 1
 #define BOUNDS(target, adjust)                                                                         \
     firstPoint.p.y = actor_top_pixels((target)->actor);                                                \
-    if (adjust) firstPoint.p.y += 108 - (target)->actor->fieldD8;                                      \
+    if (adjust) firstPoint.p.y += 108 - (target)->actor->body_height;                                      \
     lastPoint.p.y = actor_bottom_pixels((target)->actor);                                              \
-    if (adjust) lastPoint.p.y += 108 - (target)->actor->fieldD8;                                       \
+    if (adjust) lastPoint.p.y += 108 - (target)->actor->body_height;                                       \
     firstPoint.p.x = actor_left_pixels((target)->actor);                                               \
     lastPoint.p.x = actor_right_pixels((target)->actor);                                               \
     if (!(adjust)) {                                                                                   \
@@ -175,7 +175,7 @@ extern Strike **field_800AF340[];
     } else {                                                                                           \
         width = lastPoint.p.x - firstPoint.p.x;                                                        \
         if (width < 0) width = firstPoint.p.x - lastPoint.p.x;                                         \
-        if ((target)->actor->field78 == 0) width *= 2;                                                 \
+        if ((target)->actor->kind == 0) width *= 2;                                                 \
     }                                                                                                  \
     contact_inset_horizontal(&firstPoint.fields, &lastPoint.fields, width, hit->flags);                \
     BODY_CENTER[0] = (target)->actor->x >> 8;                                                          \
@@ -241,7 +241,7 @@ u16 strike_test_volumes(Strike *hit, u16 query)
     if (!PLAYER) return 8;
     hits = 0;
     if ((CURRENT->type != 1) & (CURRENT->type != 0x700)) {
-        field_802ECD88 = 0;
+        strike_was_blocked = 0;
         if (PLAYER->actor->flags & 0x100) return 0x4000;
         DISCARDED_SOURCE();
         GEOMETRY(PLAYER, 0, field_800EEC30, field_800C1270);
@@ -260,17 +260,17 @@ u16 strike_test_volumes(Strike *hit, u16 query)
         if (hit->reaction == 6 && PLAYER->action == 0x302) return 0x4000;
         if (actor_pair_spans_block(PLAYER->actor, CURRENT->actor)) return 0x4000;
         if (query == 1) return 0x8000;
-        actor_set_input_map(PLAYER->actor, (int)field_8009F988);
-        CURRENT->field6BC |= 2;
-        PLAYER->field63C = CURRENT->actor;
-        PLAYER->field640 = CURRENT;
-        CURRENT->field63C = PLAYER->actor;
-        CURRENT->field640 = PLAYER;
-        PLAYER->field6C4 = CURRENT->action;
+        actor_set_input_map(PLAYER->actor, (int)input_map_empty);
+        CURRENT->trait_flags |= 2;
+        PLAYER->opponent_actor = CURRENT->actor;
+        PLAYER->opponent = CURRENT;
+        CURRENT->opponent_actor = PLAYER->actor;
+        CURRENT->opponent = PLAYER;
+        PLAYER->incoming_action = CURRENT->action;
         if ((u16)strike_test_input_block(&variant, hit->flags) == 0x8000) {
             damage = hit->damage & 255;
-            field_802ECD88 = 1;
-            if ((short)PLAYER->field654 - damage > 0) {
+            strike_was_blocked = 1;
+            if ((short)PLAYER->health - damage > 0) {
                 PLAYER->saved_entry = field_800A1290[hit->reaction & 255];
                 install_action(PLAYER, field_800A1290[hit->reaction & 255]);
                 controller_apply_damage(PLAYER, &damage);
@@ -292,9 +292,9 @@ u16 strike_test_volumes(Strike *hit, u16 query)
         }
         return 0x8000;
     }
-    if (field_8009A8D8 && earth_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
-    if (field_8009A8DC && encounter_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
-    if (field_802C0C80 && overlay_target_802F1B00((short *)hit) == 0x8000) return 0x8000;
+    if (earth_boss_active && earth_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
+    if (prison_bridge_boss_active && encounter_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
+    if (bridge_boss_active && overlay_target_802F1B00((short *)hit) == 0x8000) return 0x8000;
     goto targets;
 miss:
     /* Emits nothing. It keeps this exit apart from the last return. */
@@ -306,12 +306,12 @@ targets:
         if (!target) {
             if (stage_id != 3) continue;
             if (i >= 3) continue; /* Always false. The stock body repeats the test. */
-            if (hit != field_800AF340[player_actor->field78][19]) continue;
+            if (hit != strike_lists_by_kind[player_actor->kind][19]) continue;
             target = controller_find_masked(i + 0x50, 0xFFFF);
         }
-        if (!target || target->action == 0x502 || !target->field654 || target->action == 0x619)
+        if (!target || target->action == 0x502 || !target->health || target->action == 0x619)
             continue;
-        field_802ECD88 = 0;
+        strike_was_blocked = 0;
         if (target->actor->flags & 0x100) continue;
         if (!(player_actor->render & 16) ? player_actor->x > target->actor->x
                                          : player_actor->x < target->actor->x)
@@ -338,10 +338,10 @@ targets:
             }
         if (!contact) continue;
         if (actor_pair_spans_block(target->actor, CURRENT->actor)) return 0x4000;
-        if (PLAYER->action == 0x1A && target->actor->field78 == 10 && (target->actor->flags & 0x2000))
+        if (PLAYER->action == 0x1A && target->actor->kind == 10 && (target->actor->flags & 0x2000))
             continue;
         if (target->action == 0x610 && PLAYER->action == 0x1E) continue;
-        if (target->actor->field78 == 12 && PLAYER->action == 0x1E) {
+        if (target->actor->kind == 12 && PLAYER->action == 0x1E) {
             COLD_EFFECT(5);
             TARGET_DELAY_SLOT_AT(int, child, 0x688) = -0x3C00;
             continue;
@@ -352,25 +352,25 @@ targets:
             field_802E83D8 = target->actor->x;
             field_802C1BA0 = target->actor->y;
         }
-        actor_set_input_map(CURRENT->field63C, (int)field_8009F988);
-        PLAYER->field63C = target->actor;
-        PLAYER->field640 = target;
-        target->field63C = PLAYER->actor;
-        target->field640 = PLAYER;
-        target->field6C4 = CURRENT->action;
+        actor_set_input_map(CURRENT->opponent_actor, (int)input_map_empty);
+        PLAYER->opponent_actor = target->actor;
+        PLAYER->opponent = target;
+        target->opponent_actor = PLAYER->actor;
+        target->opponent = PLAYER;
+        target->incoming_action = CURRENT->action;
         if ((u16)strike_test_action_block(target, &variant, hit->flags) == 0x8000) {
             damage = hit->damage & 255;
-            field_802ECD88 = 1;
+            strike_was_blocked = 1;
             if (target->type == i + 0x50) {
-                if ((int)source->field14 > 0)
+                if ((int)source->velocity_x > 0)
                     field_802E83D8 = (u32)firstPoint.p.x << 8;
                 else
                     field_802E83D8 = (u32)lastPoint.p.x << 8;
-                target->field654--;
+                target->health--;
             } else {
-                if ((target->actor->field78 == 10) | (target->actor->field78 == 8)) {
-                    actor_clear_2000();
-                    actor_clear_20();
+                if ((target->actor->kind == 10) | (target->actor->kind == 8)) {
+                    actor_disable_blending();
+                    actor_show();
                 }
                 install_action(target, field_800A1290[hit->reaction & 255]);
                 controller_apply_damage(target, &damage);
@@ -379,20 +379,20 @@ targets:
             hits++;
         } else {
             damage = hit->damage >> 8;
-            if (target->actor->field78 == 29 && source->tag == 0x700 &&
+            if (target->actor->kind == 29 && source->tag == 0x700 &&
                 ((target->action != 0x21) & (target->action != 0x610)) &&
-                (((int)source->field14 > 0 && target->actor->render & 16) ||
-                 ((int)source->field14 < 0 && !(target->actor->render & 16))))
+                (((int)source->velocity_x > 0 && target->actor->render & 16) ||
+                 ((int)source->velocity_x < 0 && !(target->actor->render & 16))))
                 goto skip_reaction;
-            if (!(target->actor->field78 == 8 && target->action == 0x117) &&
-                !(target->actor->field78 == 12 && source->tag == 0x700) &&
-                !(target->actor->field78 == 29 && target->actor->tag == 0x40)) {
+            if (!(target->actor->kind == 8 && target->action == 0x117) &&
+                !(target->actor->kind == 12 && source->tag == 0x700) &&
+                !(target->actor->kind == 29 && target->actor->tag == 0x40)) {
                 actor_install_reaction((int)field_800A1190[hit->reaction >> 8], target);
                 controller_apply_damage(target, &damage);
                 award_scaled_experience(target, hit->xp >> 8);
             }
 skip_reaction:
-            if (target->actor->field78 == 12 && source->tag == 0x700) {
+            if (target->actor->kind == 12 && source->tag == 0x700) {
                 COLD_EFFECT(8);
                 TARGET_AT(int, child, 0x688) = -0x3C00;
             }

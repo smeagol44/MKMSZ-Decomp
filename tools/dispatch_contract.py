@@ -78,8 +78,14 @@ def c_sources(root=ROOT):
             yield path.relative_to(root).as_posix(), n, line
 
 
+def linker_symbols():
+    text = (ROOT / "config/symbols.ld").read_text()
+    return {name: int(value, 16) for name, value in re.findall(r"^(\w+) = 0x([0-9A-F]{8});", text, re.M)}
+
+
 def c_census(root=ROOT):
     stores, ids, maps = [], [], []
+    symbols = linker_symbols()
     for name, n, line in c_sources(root):
         for m in C_STORE.finditer(line):
             stores.append(dict(where=f"{name}:{n}", text=m.group(1).strip(), value=literal(m.group(1))))
@@ -88,8 +94,7 @@ def c_census(root=ROOT):
                 ids.append(dict(where=f"{name}:{n}", value=literal(m.group(1))))
         for m in C_MAP.finditer(line):
             sym = m.group(2)
-            addr = re.search(r"([0-9A-F]{8})$", sym)
-            maps.append(dict(where=f"{name}:{n}", map=sym, address=int(addr.group(1), 16) if addr else None))
+            maps.append(dict(where=f"{name}:{n}", map=sym, address=symbols.get(sym)))
     return stores, ids, maps
 
 

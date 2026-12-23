@@ -19,12 +19,12 @@ The following first-dispatch bound is specific to this intro.
   rewind go through the reset at 80010354. The call at 800104A8 reaches
   [Prison setup](../../../../src/n64/overlays/prison/prison_setup.c), which checks that flag before the
   intro request at 802EDCA8. Other selectors take the 80071500 branch.
-  The [separate selector-10 route](../../../../src/n64/resident/world/stage_exits.c) calls 802ED57C,
+  The [separate selector-10 route](../../../../src/n64/resident/world/prison_bridge_boss.c) calls 802ED57C,
   not the Prison setup entry. No other stock entry reference was found.
-* [Reset](../../../../src/n64/resident/ai/control_actions.c) calls [80024520](../../../../src/n64/resident/actors/segment_wp_80024520.c).
+* [Reset](../../../../src/n64/resident/ai/control_actions.c) calls [80024520](../../../../src/n64/resident/actors/fighter_lifecycle.c).
   The 79 links starting at 8010BD20 end with a zero at 80111388, giving
   80 actors of stride 0x118. Up to loader exit the only allocations after
-  reset are 80010384 and 8001039C, the [player](../../../../src/n64/resident/actors/segment_wp_8002ecf4.c)
+  reset are 80010384 and 8001039C, the [player](../../../../src/n64/resident/actors/fighter_lifecycle.c)
   via 8002EF3C and the auxiliary model at 8006F8F4. There is no cooperative
   wait between reset and exit, including during the file 94 load.
 * [Clone](../../../../src/n64/resident/mixed/controller.c) inserts after the current process with wait
@@ -57,7 +57,7 @@ The following first-dispatch bound is specific to this intro.
 At most 4 + 10 + 11 = 25 actors have been taken when the intro requests
 one. Palette failure does not skip the request. Both subsequent child
 requests ignore their results. The 30 pairs of animation tick and wait
-repeat after installing the [player action](../../../../src/n64/overlays/prison/prison_segment.c) at
+repeat after installing the [player action](../../../../src/n64/overlays/prison/prison_player.c) at
 802ED658, which clears flag 0x20 and starts airborne motion. The call at 802EDB1C
 retains [the separate 80044CB4 hold](../../tasks/task13.md). Its internal unchecked
 controller store at 80044D44 comes after yields. This bound cannot
@@ -79,7 +79,7 @@ selectors, or later effect requests during gameplay.
 
 ## Why the two later processes stay in assembly
 
-* [802F02C0](../../../../src/n64/overlays/prison/prison_wp_802f02c0.c) tests the player's facing,
+* [802F02C0](../../../../src/n64/overlays/prison/prison_camera.c) tests the player's facing,
   position and action 0x200. The resulting 802EFD54 waits ten ticks,
   checks [the Strength Urn flag](../../../../src/n64/resident/inventory/status_callbacks.c) at 801AE47C
   and on the nonzero path requests 802EFA80 at index 0x1F. Each of its

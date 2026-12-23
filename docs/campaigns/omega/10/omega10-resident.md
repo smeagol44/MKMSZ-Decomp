@@ -30,7 +30,7 @@ label, stack, s3 and return count. It covers empty and full lists,
 duplicate sequences, excluded endpoints and unknown stages.
 
 Despite the old field name, a nonzero flag at 800B9BE4 makes a slot
-**available**. The [first-free search](../../../../src/n64/resident/ui/segment_wp_80079f04.c)
+**available**. The [first-free search](../../../../src/n64/resident/save/note_list.c)
 returns the first such index or -1. Creation clears the flag, the
 [erase screen](../../../../src/n64/resident/ui/pad_menus.c) writes one, and the list considers
 only zero flags. Record order uses the saved global sequence. Equal
@@ -151,7 +151,7 @@ references into those spans. The stack arguments on the first entry,
 fresh argument reads on the other two and separate results agree with
 three operations independently visible in the called 80019228. The
 callee at 80070ECC also confirms the matrix order, though it writes
-words without the depth clamp. The [installer](../../../../src/n64/resident/math/segment_wp_800710f0.c)
+words without the depth clamp. The [installer](../../../../src/n64/resident/math/transform_install_rotation.c)
 explains the two shortcut bits. With signed halfword coordinates and
 Q12 coefficients the absolute dot product is at most 786432 before
 translation. Word conversion requires a bounded translation, for
@@ -204,8 +204,8 @@ restart at 80007C48 precedes all rope writes.
 The distance comparison requires the active player and fighter for
 the entire wait. The branch on the player pointer at 80003900 comes
 **after** the actor and position loads. The fallback value 100000
-cannot protect them. The [player setup](../../../../src/n64/resident/actors/segment_wp_8002ecf4.c)
-publishes both pointers and [teardown](../../../../src/n64/resident/world/segment_wp_80035fc0.c)
+cannot protect them. The [player setup](../../../../src/n64/resident/actors/fighter_lifecycle.c)
+publishes both pointers and [teardown](../../../../src/n64/resident/world/stage_transition.c)
 removes other processes before clearing them. As with the opponent
 camera, this does not make an injected process safe during a reset.
 
@@ -219,7 +219,7 @@ does not assume this is a playable state.
 
 ## Pulse reaction at 80045EFC
 
-The two installs in [80046318](../../../../src/n64/resident/combat/combat_pulses.c) first publish
+The two installs in [80046318](../../../../src/n64/resident/combat/enemy_pulse_attack.c) first publish
 the attacker at player controller +680. The [reaction](../../../../src/n64/resident/combat/pulse_reaction.c)
 picks the side from player render bit 4, chases only when the facing
 order allows, then snaps to the attacker's X plus or minus 0x3C00.

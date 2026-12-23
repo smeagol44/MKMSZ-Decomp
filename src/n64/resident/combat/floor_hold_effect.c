@@ -5,9 +5,9 @@
  * docs/campaigns/omega/15/omega15-shared.md. */
 #include "action_calls.h"
 #include "target_access.h"
-extern byte *field_80291C10, field_800B1A24[];
-extern short field_802E7DE8;
-extern int field_802C0FF0;
+extern byte *player_package, field_800B1A24[];
+extern short floor_ice_active;
+extern int front_layer;
 /* The leading words of a scene floor, with its points from one end
  * to the other. */
 typedef struct {
@@ -19,12 +19,12 @@ extern int palette_acquire(byte *source, short count, short mode);
 extern void palette_release(short id);
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
-extern void emit_particles_at_snapshot(void), func_8004E728(void);
+extern void emit_particles_at_snapshot(void), reaction_ice_floor_hold(void);
 extern void sfx_play_panned(int, int, int);
 
 #define MADE TARGET_RECORD(Actor, actor)
 
-void func_8005F6D0(void)
+void special_ice_floor_hold(void)
 {
     Actor *source, *actor, *other;
     Controller *target, *found, *child;
@@ -36,7 +36,7 @@ void func_8005F6D0(void)
     short index, pass, floor_index;
 
     target = 0;
-    field_802E7DE8 = 1;
+    floor_ice_active = 1;
     source = g_current_controller->actor;
     floor_index = g_current_controller->arg0;
     palette = palette_acquire(field_800B1A24, 0x100, 0);
@@ -45,11 +45,11 @@ void func_8005F6D0(void)
     texture = texture_acquire(0x48, 0xC);
     if (texture < 0)
         palette_release(palette);
-    base = field_80291C10;
+    base = player_package;
     selector = (u32 *)(base + 0xFCC);
     actor = actor_from_selector(selector, 0, base, 1);
     selector = (u32 *)*selector;
-    g_current_controller->stream = field_80291C10 + (u32)selector;
+    g_current_controller->stream = player_package + (u32)selector;
     MADE->palette = palette - 128;
     MADE->texture_copy = texture;
     MADE->render = 0x1040;
@@ -58,7 +58,7 @@ void func_8005F6D0(void)
     MADE->x = source->x + (source->render & 0x10 ? -0x12200 : 0x12200);
     MADE->y = (scene_floors[floor_index].y << 8) + 0xD800;
     floor = &scene_floors[floor_index];
-    MADE->layer = field_802C0FF0 + 1;
+    MADE->layer = front_layer + 1;
     past_first = ((floor->x + floor->points[0].dx) << 8) + 0x4800;
     past_first -= MADE->x;
     past_last = ((floor->x + floor->points[floor->count - 1].dx) << 8) - 0x4800;
@@ -67,7 +67,7 @@ void func_8005F6D0(void)
         MADE->x += past_first;
     else if (past_last > 0)
         MADE->x -= past_last;
-    MADE->fieldD8 = 0x6C;
+    MADE->body_height = 0x6C;
     MADE->flags = 0x2002;
     actor_list_insert(actor, &active_actors);
     animation_advance((byte *)actor);
@@ -83,19 +83,19 @@ void func_8005F6D0(void)
             if (found && ((found->action != 0x624) & (found->action != 0x503)) &&
                 ((found->action != 0x610) & (found->action != 0x502))) {
                 other = found->actor;
-                if (!(other->flags & 0x100) && !found->field6B2 && other->field78 != 11 &&
+                if (!(other->flags & 0x100) && !found->airborne_ticks && other->kind != 11 &&
                     other->y == MADE->y - 0xD800 &&
                     (MADE->x - other->x >= 0 ? MADE->x - other->x < 0x4800
                                              : other->x - MADE->x < 0x4800)) {
-                    if (found->actor->field78 == 12) {
+                    if (found->actor->kind == 12) {
                         target = found;
                         goto shatter;
                     }
                     target = found;
                     target->args[6] = pass;
                     target->args[7] = MADE->x;
-                    target->saved_entry = func_8004E728;
-                    actor_install_reaction((int)func_8004E728, target);
+                    target->saved_entry = reaction_ice_floor_hold;
+                    actor_install_reaction((int)reaction_ice_floor_hold, target);
                 }
             }
         }
@@ -119,7 +119,7 @@ finish:
     controller_wait(8);
     animation_advance((byte *)actor);
     controller_wait(8);
-    field_802E7DE8 = 0;
+    floor_ice_active = 0;
     actor_list_remove(actor, &active_actors);
     texture_release(texture);
     controller_exit_current();
