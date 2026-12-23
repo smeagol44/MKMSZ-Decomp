@@ -132,6 +132,14 @@ Temple 0, Wind 1, Earth 3, Water 2, Fire 5, Prison 4, Bridge 8, Fortress 9.
 Fortress hands over to 11, the ending: 8000E06C shows cards D and 2 and leaves
 through the credit and game over path with no lives. The lab stops there.
 
+[`campaign-handoff.tsv`](sigma6/campaign-handoff.tsv) keeps two numbers apart.
+`next_id` is the stage number with which the loader is entered and `sampled_id`
+the number left at the end of that step. They agree for the first seven changes.
+In the placed change from Fortress, step 30 enters the dispatcher with −11,
+8000E06C with 11 and then 80035578, the process for a lost life, still with 11.
+The step ends with −1 and no lives. So −1 is what the ending leaves behind, not
+the number of a next stage.
+
 ### 5. One retry for all
 
 `stage_reload_with_fade` (80035F38) reloads the same stage. A lost life reaches
@@ -146,7 +154,8 @@ reached by the same reload at a higher retry point.
 Three stage processes read a counter before they set it: 802F0E7C (gusts),
 802EE920 (Water platform) and the source scan 802F1D70. Their first pass uses
 whatever the register or stack held. It changes only the phase of an animation
-or a splash. A host build should pick zero and say so.
+or a splash. The original sets no value. A host build that starts from zero makes
+an adaptation of its own, not original behavior, and should say so.
 
 ## The campaign, stage by stage
 

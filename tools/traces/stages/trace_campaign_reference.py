@@ -8,7 +8,11 @@ The rows show what the code does from that state, not that a player reaches it.
   processes and the player's position at first control.
 - `handoff` starts the original transition process in each stage with a chosen
   record of experience, items, lives and awards, declines the save menu and
-  compares the record before and after.
+  compares the record before and after. `next_id` is the stage number with
+  which the stage loader is entered. `sampled_id` is the number left at the end
+  of that step. They differ for the ending, which gives up its number at once.
+  `entries` lists step, routine and number at the dispatcher, the loader and,
+  for the ending, the lost-life process that it continues into.
 - `retry` starts the original process for a lost life in each stage with two
   lives left. The question to continue after the last life was not run.
 
@@ -24,7 +28,7 @@ from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_A1
 
 from layout import read_rom, require, rows
 from traces.combat.fight_lab import CLONE, CURRENT, SENTINEL
-from traces.stages.stage_lab import EXPERIENCE, SKIP_MENU, STAGES, Stage
+from traces.stages.stage_lab import DISPATCH_STAGE, EXPERIENCE, SKIP_MENU, STAGES, Stage
 from traces.stages.temple_lab import LIVES, SELECTOR, STAGE
 from traces.stages.trace_campaign_run import AWARDS, INVENTORY, INVENTORY_SLOTS
 
@@ -32,6 +36,9 @@ FOLDER = Path("docs/campaigns/sigma/sigma6")
 TRANSITION, RELOAD, LIFE_LOST, ARGUMENT = 0x80035FC0, 0x80035F38, 0x80035578, 0x6F4
 # The last retry point that each loader and overlay tests for.
 SELECTORS = {0: 5, 1: 9, 3: 8, 2: 6, 5: 5, 4: 10, 8: 10, 9: 9}
+# What dispatch_stage_loader starts for each stage number.
+LOADERS = {0: 0x8000E0E0, 1: 0x8000F004, 3: 0x8000E800, 2: 0x8000F7D0, 5: 0x800108FC, 4: 0x8000FF28, 8: 0x80011780,
+           9: 0x8001205C, 11: 0x8000E06C}
 RECORD = {"experience": 1234, "lives": 3, "items": (4, 1, 14, 17, 20, 23, 26, 29, 32), "awards": 7}
 # Two presses of Down reach "no", and two of Use leave the menu between stages.
 DECLINE = [0x4000] * 2 + [0] * 30 + [2] * 2 + [0] * 30 + [2] * 2
@@ -123,13 +130,20 @@ def handoff(rom, stage):
     for i in range(INVENTORY_SLOTS):
         lab.put(INVENTORY + 4 * i, RECORD["items"][i] if i < len(RECORD["items"]) else -1)
     before, start, count = record(lab), lab.steps, len(lab.files)
+    entries = []
+    for address in (DISPATCH_STAGE, LIFE_LOST, *LOADERS.values()):
+        lab.on(address, lambda address=address: entries.append(
+            (lab.steps - start + 1, address, lab.get(STAGE, signed=True))))
     launch(lab, TRANSITION, argument=1)
     lab.until(lambda: lab.get(STAGE, signed=True) != stage, 200)
     changed = lab.steps - start
-    following = record(lab)["stage"]
+    sampled = record(lab)["stage"]
+    following = next(number for _, address, number in entries if address in LOADERS.values())
+    require(LOADERS[following] in [address for _, address, _ in entries], f"{STAGES[stage]} enters another loader")
     menu = lab.until(lambda: standing(lab) or following not in STAGES, 900, [0] * 40 + DECLINE)
     after = record(lab)
-    return (STAGES[stage], stage, STAGES.get(following, "ending"), abs(following), changed,
+    return (STAGES[stage], stage, STAGES.get(following, "ending"), following, sampled, changed,
+            " ".join(f"{step}:{address:08X}:{number}" for step, address, number in entries),
             lab.steps - start if menu and following in STAGES else "-", before["experience"], after["experience"],
             before["lives"], after["lives"], before["items"], after["items"], before["awards"], after["awards"],
             after["selector"], " ".join(name for _, name, _ in lab.files[count:]) or "-")
@@ -151,8 +165,8 @@ def retry(rom, stage):
 
 
 HEADS = {"entry": "stage\tplaced_selector\tselector\tcontrol_step\tx\ty\tawards\tfiles\tprocesses",
-         "handoff": "stage\tid\tnext\tnext_id\tchange_steps\tcontrol_steps\texperience\tnext_experience\tlives\tnext_lives"
-                    "\titems\tnext_items\tawards\tnext_awards\tnext_selector\tfiles",
+         "handoff": "stage\tid\tnext\tnext_id\tsampled_id\tchange_steps\tentries\tcontrol_steps\texperience"
+                    "\tnext_experience\tlives\tnext_lives\titems\tnext_items\tawards\tnext_awards\tnext_selector\tfiles",
          "retry": "stage\tcontrol_steps\tlives\tnext_lives\tretry_point"
                   "\tnext_retry_point\texperience\tnext_experience\titems\tnext_items\thealth\tfiles"}
 KINDS = {"entry": entry, "handoff": handoff, "retry": retry}
