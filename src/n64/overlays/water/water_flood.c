@@ -11,7 +11,7 @@
 
 extern void draw_prepend_node(int);
 extern short g_stage_selector;
-extern u16 field_801AE4C0;
+extern short field_801AE4C0;
 extern short field_800C11F8;
 extern Trigger *scene_trigger;
 extern byte *pickup_resources, field_8009F988[];

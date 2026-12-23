@@ -3,7 +3,7 @@
 
 extern byte *field_80112008; /* file 8F */
 extern int field_802C0FF0, field_802E72C8;
-extern u16 field_801AE4C0;
+extern short field_801AE4C0;
 extern short field_800C11F8, g_stage_selector;
 extern int palette_acquire(byte *, short, short), random_uniform(int);
 extern void actor_sample_floor_y(Actor *), stage_reload_with_fade(void);

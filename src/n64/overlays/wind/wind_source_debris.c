@@ -11,7 +11,7 @@ extern short field_802F6636;
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern int random_uniform(int), random_spread(int);
-extern void actor_run_timed_motion(Actor *, int, int, int, int, int);
+extern void actor_run_timed_motion(Actor *, int, int, int, u16, int);
 extern void func_8005DEF4(void);
 
 #define SELF g_current_controller

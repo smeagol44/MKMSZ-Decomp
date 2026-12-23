@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "triples.h"
 #include "event_region.h"
 #include "moving_record.h"
 #include "pickup.h"
@@ -27,7 +28,8 @@ extern u32 stage_awards;
 extern byte *pickup_resources, *field_801114C0, *field_802E7268;
 extern byte field_800C2458[], field_801AE580[];
 extern Pickup water_records[];
-extern int field_802F2C10[], field_802F2B3C[], field_802F2B48, field_802F2B80;
+extern ParticleEmitter field_802F2B3C;
+extern int field_802F2C10[], field_802F2B48, field_802F2B80;
 
 #define START(id, range_x, test) {                                    \
     WaterArgs *args = (WaterArgs *)g_current_controller;               \
@@ -126,7 +128,7 @@ void water_setup_stage_processes(void)
     controller_clone_alloc(0x15, water_update_type_two_contact);
 
     palette = palette_acquire(pickup_resources + 0x4208, 256, 0);
-    g_current_controller->arg0 = (int)field_802F2B3C;
+    g_current_controller->arg0 = (int)&field_802F2B3C;
     controller_clone_alloc(0x49, run_particle_emitter);
     field_802F2B80 = 0;
     field_802F2B48 = palette;
