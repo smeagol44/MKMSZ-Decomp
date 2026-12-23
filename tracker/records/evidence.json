@@ -1,11 +1,11 @@
 {
   "build": {
-    "revision": "1254ddf90085396c1491ee25d194227d0f92bf37",
-    "pr": 188,
-    "observed": "2026-12-23T09:51:11Z",
-    "method": "Aurora V · USA Rev. 0 · make n64-check with prior main report · identical N64 inputs throughout the run ending at",
+    "revision": "9fa8e1002cd623aaeaef16d31564a9ada1c62b54",
+    "pr": 190,
+    "observed": "2026-12-23T12:05:00Z",
+    "method": "Sigma VII · USA Rev. 0 · make verify, make verify-sdk, cmp and verify_growth against the e76312e8 report, with 123 renamed functions · N64 inputs unchanged since",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes", "Census, dashboard and label vector passed"]
+    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes, with all 2,277 earlier matches preserved", "Census, dashboard and label vector passed"]
   },
   "suite": {
     "revision": "8f89266baa2d658c7c814aa1f8c5d29678df0ba4",
