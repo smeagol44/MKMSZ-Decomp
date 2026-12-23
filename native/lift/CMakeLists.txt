@@ -76,6 +76,10 @@ if(MSVC)
 else()
   set(lift_flags -w -fwrapv -ffp-contract=off)
 endif()
+# One generated unit of 150,000 lines. GCC needs minutes for it at -O3.
+if(NOT MSVC)
+  list(APPEND lift_flags -O1)
+endif()
 set_source_files_properties("${lifted}" DIRECTORY "${temple}" PROPERTIES COMPILE_OPTIONS "${lift_flags}")
 
 if(BUILD_TESTING)

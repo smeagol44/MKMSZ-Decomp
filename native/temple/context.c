@@ -196,6 +196,7 @@ static Thread *target(Stage *s, Contexts *c, Word record)
 
 void context_save(Stage *s, Word record)
 {
+    if (s->lift.shadow) lift_saved(s, record);
     store(s, record);
 }
 

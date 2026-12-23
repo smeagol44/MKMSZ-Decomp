@@ -15,6 +15,7 @@
 static unsigned find(const Stage *s, Word pc)
 {
     unsigned lo = 0, hi = lift_count_total;
+    if (!s->lift.live) return lift_count_total;
     while (lo < hi) {
         unsigned mid = (lo + hi) / 2;
         if (lift_table[mid].start < pc)
@@ -309,6 +310,14 @@ static void mismatch(Stage *s, unsigned k, const char *what, Word where, Word na
     if (l->strict) fail(s, "lifted call differs", lift_table[k].start);
 }
 
+/* A saved context holds the caller's registers and stack pointer. */
+static bool in_saved(const LiftState *l, Word a)
+{
+    for (unsigned i = 0; i < l->saves; i++)
+        if (a - l->saved[i] < 48) return true;
+    return false;
+}
+
 /* Run k natively, undo it, run the original instructions, compare. */
 static void compare(Stage *s, unsigned k, Word pc)
 {
@@ -329,6 +338,7 @@ static void compare(Stage *s, unsigned k, Word pc)
         return;
     }
     l->journal_len = 0;
+    l->saves = 0;
     l->min_sp = entry_sp;
     l->sound_sp = SOUND_STACK;
     l->journal_on = l->shadow = l->mute = true;
@@ -386,7 +396,8 @@ static void compare(Stage *s, unsigned k, Word pc)
         *expected = 0;
         /* Ignore only dead stack bytes, not the gap between the
          * normal and sound stacks. */
-        if ((a >= l->min_sp && a < entry_sp) || (a >= l->sound_sp && a < SOUND_STACK + 32)) continue;
+        if ((a >= l->min_sp && a < entry_sp) || (a >= l->sound_sp && a < SOUND_STACK + 32) || in_saved(l, a))
+            continue;
         if (!different && value != *p) {
             mismatch(s, k, "byte", a, value, *p);
             different = true;
@@ -423,6 +434,14 @@ static void compare(Stage *s, unsigned k, Word pc)
         mismatch(s, k, "sound events", native_events, native_sound, l->sound_hash);
 }
 
+void lift_saved(Stage *s, Word record)
+{
+    LiftState *l = &s->lift;
+    if (in_saved(l, record)) return;
+    if (l->saves == sizeof(l->saved) / sizeof(l->saved[0])) fail(s, "saved contexts", record);
+    l->saved[l->saves++] = record;
+}
+
 void lift_abandon(Stage *s)
 {
     if (s->lift.original) fail(s, "only the original call switches threads", s->pc);
@@ -449,7 +468,7 @@ bool lift_service(Stage *s, Word pc)
 
 StageLift stage_lift(const Stage *s)
 {
-    StageLift v = {lift_count_total, 0, 0, 0, 0, "", 0, {""}};
+    StageLift v = {lift_count_total, 0, 0, 0, 0, "", 0, {""}, 0};
     if (!s || !s->lift.live) return v;
     for (unsigned k = 0; k < lift_count_total; k++) {
         v.live += s->lift.live[k] != 0;
@@ -459,6 +478,7 @@ StageLift stage_lift(const Stage *s)
     v.mismatches = s->lift.mismatches;
     v.first_mismatch = s->lift.first_mismatch;
     v.leftovers = s->lift.leftovers;
+    v.switched = s->lift.switched;
     for (unsigned i = 0; i < 8; i++)
         v.leftover[i] = s->lift.leftover[i];
     return v;

@@ -138,6 +138,18 @@ Fiber *fiber_host(void)
     return calloc(1, sizeof(Fiber));
 }
 
+/* Apart, because getcontext counts as returning twice. */
+static bool prepare(ucontext_t *context, void *stack, size_t size, Fiber *f)
+{
+    uint64_t bits = (uint64_t)(uintptr_t)f;
+    if (getcontext(context)) return false;
+    context->uc_stack.ss_sp = stack;
+    context->uc_stack.ss_size = size;
+    context->uc_link = NULL;
+    makecontext(context, (void (*)(void))run, 2, (unsigned)(bits >> 32), (unsigned)bits);
+    return true;
+}
+
 Fiber *fiber_open(size_t size, void (*entry)(void *), void *argument)
 {
     size_t page = (size_t)sysconf(_SC_PAGESIZE);
@@ -147,16 +159,12 @@ Fiber *fiber_open(size_t size, void (*entry)(void *), void *argument)
     f->argument = argument;
     f->length = (size + page - 1) / page * page + page;
     f->map = mmap(NULL, f->length, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    if (f->map == MAP_FAILED || mprotect(f->map, page, PROT_NONE) || getcontext(&f->context)) {
+    if (f->map == MAP_FAILED || mprotect(f->map, page, PROT_NONE) ||
+        !prepare(&f->context, (char *)f->map + page, f->length - page, f)) {
         if (f->map != MAP_FAILED) munmap(f->map, f->length);
         free(f);
         return NULL;
     }
-    f->context.uc_stack.ss_sp = (char *)f->map + page;
-    f->context.uc_stack.ss_size = f->length - page;
-    f->context.uc_link = NULL;
-    uint64_t bits = (uint64_t)(uintptr_t)f;
-    makecontext(&f->context, (void (*)(void))run, 2, (unsigned)(bits >> 32), (unsigned)bits);
     return f;
 }
 

@@ -4,6 +4,9 @@
  * whose contents belong to a compiler and not to the game. Unlike a compared
  * call this covers code that waits, creates or ends threads. Requires the
  * owner's image; prints addresses and counts. */
+#ifndef _WIN32
+#define _XOPEN_SOURCE 700
+#endif
 #include "context.h"
 #include "lift_runtime.h"
 #include <stdio.h>

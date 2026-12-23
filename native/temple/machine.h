@@ -28,6 +28,8 @@ typedef struct {
     bool journal_on, verify, strict, shadow, mute, interpret, original;
     jmp_buf retreat;
     Word min_sp, sound_sp;
+    Word saved[4]; /* thread records that the compared call saved */
+    unsigned saves;
     unsigned long long compared, mismatches, switched;
     uint32_t sound_hash, sound_events;
     char first_mismatch[192], leftover[8][64];
@@ -80,6 +82,7 @@ void lift_bind(Stage *s);
 bool lift_service(Stage *s, Word pc);
 bool lift_bound(const Stage *s, Word pc);
 void lift_abandon(Stage *s);
+void lift_saved(Stage *s, Word record);
 void lift_release(Stage *s);
 void lift_journal(Stage *s, Word a, Word n);
 void lift_sound(Stage *s, const Sound *e);

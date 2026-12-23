@@ -56,6 +56,8 @@ typedef struct {
     /* Reads of a local that no path had assigned (lift_leftover). */
     unsigned long long leftovers;
     const char *leftover[8];
+    /* Compared calls that reached a thread switch and ran once instead. */
+    unsigned long long switched;
 } StageLift;
 typedef struct {
     const char *name;
