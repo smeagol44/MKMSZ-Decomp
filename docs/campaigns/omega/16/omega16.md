@@ -112,16 +112,19 @@ This shows neither that a pool empties in play nor what a console does at addres
 
 ## Verification
 
+Run on this work merged with [Sigma VII](../../sigma/sigma7.md), which landed during
+the campaign, unless a row says otherwise.
+
 | Check | Result |
 | --- | --- |
-| `make n64-check` against the e76312e report | Assembly, mixed and external SDK ROMs all have SHA-256 `9c18254a…ffc6`. 2,284 of 2,284 match and all 2,277 earlier rows are unchanged |
+| `make n64-check` against the e76312e report | Assembly, mixed and external SDK ROMs all have SHA-256 `9c18254a…ffc6`. 2,284 of 2,284 match and all 2,277 earlier rows are kept, 123 of them under Sigma VII's reviewed names |
 | `unchecked_overlay_records` | 30 record cases and both sides of the zero divisor pass on stock code |
 | Target access inventory | 55 units and every site counted. All 75 functions in them are exact. 27 of 29 probes pass, the other two need the PS1 archive |
-| `make quality` parts | 1,258 units. No new signature or object disagreement against e76312e |
+| `make quality` parts | 1,258 units. 99 signature and 59 object groups, as at e76312e, with none new. The portability part was measured just before the merge |
 | Native build with lifting required | 16 of 16 CTests |
 | Native runs | Temple `b1087c80`, solo `f33831c0`, duel `6d82f43a` and the five-stage route `7dc16d36`, as before |
 | Strict lift comparison | Temple 814,720 and campaign 24,119,628 compared calls, 0 mismatches |
-| Unit tests | TESTS |
+| Unit tests | On GitHub: 587 run in two shards, 580 pass and 7 are skipped. Here: the same 587, 3 skipped |
 
 `wind_802F2CAC` is the only new function that the lifter can run natively. The
 other six wait or capture a register, so the native build keeps interpreting
