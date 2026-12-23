@@ -79,7 +79,7 @@ extern int func_8003C1D0(void), pad_check_card_flag_clear(void);
 extern int func_8007AD84(int, Controller *);
 extern void dispatch_stage_loader(void), func_80064AC4(void), func_80064AF4(void);
 extern void func_800762C4(Controller *);
-extern void func_80077D48(void);
+extern void menu_cursor_process(void);
 extern void controller_remove_masked(u16, u16);
 
 typedef struct {
@@ -511,7 +511,7 @@ void func_8007739C(Controller *self)
    and indexed by its field 0x6F4 (the menu cursor). Each frame it draws
    sprite 0x3CC + frame / 2 (an 18-frame cycle) at x - offset[frame / 2],
    and a mirrored one at 320 - (x + offset) when field 0x6FC is 1. */
-void func_80077D48(void)
+void menu_cursor_process(void)
 {
     Spots6 s0 = field_800AEC0C;
     Spots4 s1 = field_800AEC24;
@@ -707,7 +707,7 @@ void func_80078A18(int slot)
     controller_exit_current();
 }
 
-/* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
+/* Creates a menu_cursor_process controller (0x100) and, when field_802C0F94 == 1,
    polls pad_probe_accessory / func_8007AD84, then (pad_check_card_flag_clear and
    save_read_buffer(&field_800B9BE0) both zero) loads the settings from the
    occupied record with the largest sequence number: field_800A5FA8/difficulty,
@@ -730,7 +730,7 @@ void func_80078C40(void)
 
     sel = 0;
     g_current_controller->records = (struct Pickup *)-1;
-    c = controller_clone_alloc(0x100, func_80077D48);
+    c = controller_clone_alloc(0x100, menu_cursor_process);
     if (field_802C0F94 == 1) {
         do {
             status = pad_probe_accessory();
@@ -881,7 +881,7 @@ void func_80078C40(void)
    seven-line text page; writes sel / 4 / 0 to controller fields
    0x6F4 / 0x6F8 / 0x6FC each frame. Button 2 returns sel. Hypothesis: a
    yes/no confirmation box. */
-int func_80079A00(Controller *self)
+int title_menu_choose_start(Controller *self)
 {
     int sel;
     int prev;
@@ -1228,7 +1228,7 @@ void func_8007BC44(void)
     }
     prev = -1;
     g_current_controller->records = (struct Pickup *)-1;
-    c = controller_clone_alloc(0x100, func_80077D48);
+    c = controller_clone_alloc(0x100, menu_cursor_process);
     status = pad_probe_accessory();
     if ((status < 2 || func_8007AD84(status, c) == 0) && status == 1) {
         return;

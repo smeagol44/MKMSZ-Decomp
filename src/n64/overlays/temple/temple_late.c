@@ -8,12 +8,12 @@ extern short g_stage_selector;
 extern byte field_800C2458[], field_801AE580[];
 extern Trigger *scene_trigger;
 
-void func_802ECEEC(void)
+void temple_end_boss_defeat(void)
 {
     field_800C2458[5] = 0;
 }
 
-void func_802EEF28(void)
+void temple_open_shaft(void)
 {
     int target = 0x78300;
     D_802ECD7C = 0;

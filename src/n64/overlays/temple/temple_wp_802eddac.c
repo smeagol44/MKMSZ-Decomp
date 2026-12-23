@@ -8,7 +8,7 @@ extern void func_8003BA64(void);
 extern void pickup_action(void);
 extern int D_802F19DC[];
 
-void func_802EDDAC(void)
+void temple_run_opening_leap(void)
 {
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     g_current_controller->action = 0x308;

@@ -29,7 +29,7 @@ extern void func_80002DA8(int *p);
 extern void func_8000D8DC(void);
 extern int func_800343E8(void);
 extern void launch_texture_groups(int);
-extern void func_80063BB4(void);
+extern void remove_active_opponents(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067BF4(void);
@@ -72,7 +72,7 @@ void func_8006F9EC(void)
         controller_clone_alloc(0x15, func_8000D8DC);
         controller_wait(4);
         controller_remove_masked(0x70, 0xFFFF);
-        func_80063BB4();
+        remove_active_opponents();
         arena_rewind((u32)field_802C0FA0);
         field_802C1AB8 = (byte *)arena_bump_alloc(file_unpacked_size(0x54));
         raw_file_load(0x54, field_802C1AB8);

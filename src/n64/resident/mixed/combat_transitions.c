@@ -226,7 +226,7 @@ byte *throw_resolve_target_stream(int bank, short index)
     target->stream = old;
     return result;
 }
-void func_80063B74(Controller *c)
+void controller_remove_with_actor(Controller *c)
 {
     actor_list_remove(c->actor, &active_actors);
     controller_remove(c);

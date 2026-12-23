@@ -1,11 +1,11 @@
 /* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
-extern void func_802EDDAC();
+extern void temple_run_opening_leap();
 extern short field_802F1A80;
 extern byte field_8009F988[];
 
-void func_802EDF2C(void)
+void temple_place_opening_player(void)
 {
     field_802F1A80 = -0x9E;
     player_actor->field3C = -0x5000;
@@ -14,8 +14,8 @@ void func_802EDF2C(void)
     player_actor->flags = (player_actor->flags & ~0x20) | 0x8000;
     g_player_controller->field6B2 = 1;
     controller_wait(0x3C);
-    g_player_controller->saved_entry = func_802EDDAC;
-    install_action(g_player_controller, func_802EDDAC);
+    g_player_controller->saved_entry = temple_run_opening_leap;
+    install_action(g_player_controller, temple_run_opening_leap);
     controller_exit_current();
 }
 

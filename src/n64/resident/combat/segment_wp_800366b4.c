@@ -5,7 +5,7 @@ extern int embedded_image_decode_dispatch(byte *p);
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void rope_run_motion(void);
 
-void func_800366B4(void)
+void rope_start_all(void)
 {
     int i, j;
 

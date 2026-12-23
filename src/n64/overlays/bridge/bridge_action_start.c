@@ -18,7 +18,7 @@ extern byte field_802C0C80;
 extern int field_802C1928;
 extern Actor *field_802C19C8;
 extern void func_8000D8DC(void);
-extern void func_80063BB4(void);
+extern void remove_active_opponents(void);
 extern void func_802F059C(void);
 extern void func_802F079C(void);
 extern int raw_file_load(int id, void *dst);
@@ -41,7 +41,7 @@ void func_802F088C(void)
     field_800BF358 = field_802C19C8->x - 0x10000U;
     field_802C1928 = field_802C19C8->x + 0xA5800U;
     controller_remove_masked(0x70U, 0xFFFFU);
-    func_80063BB4();
+    remove_active_opponents();
     if (field_80111528) {
         arena_rewind((u32)field_80111528);
         field_80111528 = 0;

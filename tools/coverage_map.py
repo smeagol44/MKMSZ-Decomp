@@ -29,7 +29,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 FIXED_REGISTERS = CONSTRAINED | {
     "strike_test_volumes", "rope_run_motion", "func_8005E1FC", "func_80044CB4",
-    "func_802ED05C", "func_802ED364", "func_802EF3F0", "func_80062010", "func_802EF6DC",
+    "func_802ED05C", "func_802ED364", "func_802EF3F0", "func_80062010", "temple_create_exit_actor",
     "pad_probe_once", "fire_scan_player_walls",
     "pad_open_pak", "pad_probe_port",
     "prison_stage_capture", "prison_urn_burst",
@@ -84,7 +84,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_8006DCD4", "func_8004F468", "fire_scan_player_jets", "fire_scan_opponent_jets",
     "func_8000D260", "func_80069A20", "func_8006A594",
     "animation_run_variant_effect", "launch_staged_projectile", "func_80062294", "func_800625DC",
-    "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
+    "launch_texture_groups", "scene_publish_layer_offsets", "temple_begin_boss_defeat", "func_802F2DA8",
     "prison_play_intro", "prison_run_lift",
     "pad_probe_accessory", "run_particle_emitter",
     "water_scan_scene_triggers", "water_update_level_and_platforms", "water_draw_spiral", "water_patrol_contact_hazard",

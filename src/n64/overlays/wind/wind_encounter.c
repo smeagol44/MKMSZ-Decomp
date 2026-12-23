@@ -7,7 +7,7 @@ extern byte field_802C1870[];
 extern signed char field_802C187B;
 extern int field_802F6860;
 extern void run_particle_emitter(void);
-extern void func_80063BB4(void);
+extern void remove_active_opponents(void);
 extern void sfx_stop_all(void);
 extern void func_80071B20(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
@@ -43,7 +43,7 @@ void func_802ED7A0(void)
     controller_remove_masked(0x49, 0xFFFF);
     controller_remove_masked(0x4C, 0xFFFF);
     controller_remove_masked(0x4D, 0xFFFF);
-    func_80063BB4();
+    remove_active_opponents();
 
     g_current_controller->args[0] = 8;
     g_current_controller->args[2] = 3;

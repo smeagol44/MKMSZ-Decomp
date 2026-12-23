@@ -1,0 +1,8 @@
+kind	identifier	source	evidence	contract
+signature	temple_run_crushing_column	src/n64/overlays/temple/temple_b.c	docs/campaigns/sigma/sigma5.md	Process. args[6] is the scene object 0x137 to 0x13A and args[7] the rest height. The actor word is the rest time in ticks and the low half of the stream word the start delay, both written as whole integers by the setup.
+signature	temple_scan_scene_triggers	src/n64/overlays/temple/temple_zones.c	docs/campaigns/sigma/sigma5.md	Process without arguments, one pass every two ticks. Owns the view limits while 8009FBE8 is clear.
+signature	temple_check_fall_trigger	src/n64/overlays/temple/temple_wp_802f1630.c	docs/campaigns/sigma/sigma5.md	Trigger index, -1 or -2. The first value counts passes before the fall, the last installs it at once and passes -1 on.
+signature	temple_run_final_gate	src/n64/overlays/temple/temple_gates.c	docs/campaigns/sigma/sigma5.md	Process or direct call. Never returns: every path exits the current controller.
+signature	temple_create_exit_actor	src/n64/overlays/temple/temple_slot6_actor.c	docs/campaigns/sigma/sigma5.md	No arguments. Returns the actor, or 0 after a failed palette or texture allocation. The caller releases both.
+signature	temple_begin_boss_defeat	src/n64/overlays/temple/temple_wp_802ece5c.c	docs/campaigns/sigma/sigma5.md	No arguments. The current controller must own the defeated boss actor.
+signature	remove_active_opponents	src/n64/resident/mixed/actions.c	docs/campaigns/sigma/sigma5.md	No arguments, no result. Removes the controllers of slots 2, 3 and 4 and one 0x207 child. Slot 5 is not touched.

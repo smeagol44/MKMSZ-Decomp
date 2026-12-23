@@ -1,6 +1,6 @@
 #include "actors.h"
 extern int temple_player_overlaps_trigger(int);
-extern Actor *func_802EF6DC(void);
+extern Actor *temple_create_exit_actor(void);
 extern void transition_to_mapped_stage(void);
 extern void texture_release(int id);
 extern void palette_release(short id);
@@ -16,7 +16,7 @@ void temple_watch_exit_triggers(void)
     for (;;) {
         while (!temple_player_overlaps_trigger(6))
             controller_wait(0x3C);
-        a = func_802EF6DC();
+        a = temple_create_exit_actor();
         while ((!temple_player_overlaps_trigger(1) || g_player_controller->action != 0x308) && temple_player_overlaps_trigger(6))
             controller_wait(2);
         if (temple_player_overlaps_trigger(6))

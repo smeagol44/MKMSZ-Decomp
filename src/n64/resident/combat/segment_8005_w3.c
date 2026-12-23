@@ -99,7 +99,7 @@ void fighter_get_up(int arg0)
  * field_802C18F4 is cleared and releases everything.  The palette offset is
  * assigned to a local inside the argument (keeps the constant in its own pseudo
  * before the base load); stream offsets go through a local as well. */
-void func_8005601C(void)
+void player_scripted_uppercut_effects(void)
 {
     int pal, palette, texture, limit, offset, phase;
     u32 speed;

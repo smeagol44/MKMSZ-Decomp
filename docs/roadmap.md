@@ -9,7 +9,7 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on the remaining unchecked allocations. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XV](campaigns/omega/15/omega15.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | [Temple sparring](campaigns/aurora/aurora3.md) runs interacting fighters. Compare reaction continuations, moving ground and camera ownership. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
+| 2 | **Aurora: native engineering** | [Temple sparring](campaigns/aurora/aurora3.md) runs interacting fighters. Compare reaction continuations, moving ground and camera ownership. [Sigma V](campaigns/sigma/sigma5.md#what-aurora-iv-needs) lists what the full stage needs, in order. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
@@ -164,7 +164,8 @@ The goal is rounded to an instruction. It changes no review rule.
    Confirm the read-only claims about interrupted projectiles and mana spent
    on a refused special in a running game before relying on them.
 
-6. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md). Take
+6. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md) and
+   Temple is complete in [Sigma V](campaigns/sigma/sigma5.md). Take
    Bridge next. Its text already matches, so the work is semantic. Then
    review the four units that `tools/constraint_sweep.py` can free of every
    binding without touching a capture of incoming state.

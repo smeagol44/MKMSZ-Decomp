@@ -5,7 +5,7 @@ extern byte field_8009F988[];
 extern byte D_800B16C0[];
 extern byte *field_80291C10;
 extern int palette_acquire(byte *source, short count, short mode);
-void func_80036824(void)
+void player_crushed_action(void)
 {
     int pal;
     g_current_controller->action = 0x502;

@@ -10,8 +10,8 @@ extern u16 *field_802909AC;
 extern u16 field_800EEB90[];
 extern int field_802909D8, field_802C0CE8;
 extern u16 field_802E823A, field_802ECE18;
-extern void func_80015D90(u32 mask, int base);
-extern u16 func_80015DF4(u16 mask, u16 *table);
+extern void pad_queue_button_edges(u32 mask, int base);
+extern u16 pad_remap_buttons(u16 mask, u16 *table);
 extern int func_800707B4(int);
 extern unsigned int lives;
 extern short scheduler_mode;
@@ -52,14 +52,14 @@ void func_80015950(void)
     }
 
     if ((field_802ECE18 == 2) | (field_802ECE18 == 7)) {
-        field_800BF2EC.pad[1] = func_80015DF4(field_800BF2EC.pad[1], (u16 *)field_801114C8);
-        SECOND = func_80015DF4(SECOND, field_800C1250);
+        field_800BF2EC.pad[1] = pad_remap_buttons(field_800BF2EC.pad[1], (u16 *)field_801114C8);
+        SECOND = pad_remap_buttons(SECOND, field_800C1250);
     } else if (field_802ECE18 == 0x19) {
         FIRST = 0;
         *(volatile u16 *)&field_800BF2EC = 0;
     } else {
-        field_800BF2EC.pad[1] = func_80015DF4(field_800BF2EC.pad[1], field_800BF338);
-        SECOND = func_80015DF4(SECOND, field_800BF338);
+        field_800BF2EC.pad[1] = pad_remap_buttons(field_800BF2EC.pad[1], field_800BF338);
+        SECOND = pad_remap_buttons(SECOND, field_800BF338);
     }
     if (field_802ECE18 == 2 && field_802909D8) FIRST |= 4;
     if (field_8009AFF6 == 1 && !field_8009AFF4) FIRST = 0;
@@ -100,7 +100,7 @@ void func_80015950(void)
     copy = previous;
     if (changed && field_802ECE18 != 0x16) {
         pressed = changed & BOTH;
-        if (pressed) func_80015D90(pressed & ~(previous | older), 32);
-        func_80015D90(~BOTH & copy, 0);
+        if (pressed) pad_queue_button_edges(pressed & ~(previous | older), 32);
+        pad_queue_button_edges(~BOTH & copy, 0);
     }
 }

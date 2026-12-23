@@ -38,6 +38,21 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
+### Sigma V · Temple, start to finish
+
+[Sigma V](campaigns/sigma/sigma5.md) plays stock Temple from new game to Wind
+in Unicorn. Aurora IV should replay the same
+[pad tape](campaigns/sigma/sigma5/temple-tape.tsv) and match its
+[events](campaigns/sigma/sigma5/temple-run.tsv).
+
+**First checks.** `python3 tools/run_trace.py temple_run "$ROM" --check` (60 s),
+then `python3 tools/overlay_host.py "$ROM" --stage temple`. Fix the three
+[byte-order sites](campaigns/sigma/sigma5.md#running-temples-c-on-a-host)
+before running that C on a PC. For another stage, start from
+[temple_lab.py](../tools/traces/stages/temple_lab.py) and let the loading panel
+run: it clears the player pointers on a retry. Before a rename, search `native/` too, because its
+projection selects functions by name.
+
 ### Sigma IV · combat timing
 
 [Sigma IV](campaigns/sigma/sigma4.md) explains the owner's Aurora III
@@ -76,33 +91,29 @@ Keep captures of incoming state even when the bytes match without them.
 
 ### Sigma III · Fire, the reference overlay
 
-All Fire functions have names and established [contracts](campaigns/sigma/sigma3.md).
-For the next overlay run `python3 tools/overlay_host.py "$ROM"`. All 27
-scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
-starting with Bridge, whose text already matches. Floors flagged 0x77 pass a
-step at +B4 to the [floor contact](../src/n64/resident/combat/floor_contact.c).
+For the next overlay follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
+starting with Bridge, whose text already matches. Fire's 27 host scenarios
+must still agree. Floors flagged 0x77 pass a step at +B4 to the
+[floor contact](../src/n64/resident/combat/floor_contact.c).
 
 ### Aurora III · native checkpoint
 
 [Temple encounter](campaigns/aurora/aurora3.md) dispatches two fighters
 with recovered approach, contact helpers, damage and palette lifetimes.
 Keep owner-tested solo f33831c0, duel 6d82f43a and Night Signal a7755c63.
-Run [both instruction comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
-Next verify full reactions, active floor and timing on [devices](../native/RUN.md).
-Flat contact samples grant no matching credit.
+Run [both instruction comparisons](../native/README.md#optional-comparison-with-the-original-instructions),
+then verify on [devices](../native/RUN.md).
 
 ### Omega XIV · strike contact
 
-[Atlas I](campaigns/atlas/atlas1.md) merged at `63692ca`.
 [Omega XIV](campaigns/omega/14/omega14.md) added the 644-byte
 [Ice Clone contact](campaigns/omega/14/ice.md) match in
 [#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164).
-Mark checked its three unchecked effect stores.
 [Sigma](campaigns/sigma/sigma.md)
 classified the resident enemy decisions and shared random generator.
 [Sigma II](campaigns/sigma/sigma2.md) classified the character systems in
 8002B000–80061000 and lists the [stock character tables](campaigns/sigma/sigma2-catalog.md).
-It renamed 197 functions. Look up old `func_` labels by address.
+Look up old `func_` labels by address.
 
 Start at [source ownership](architecture.md). Resolve scope and start in
 the manifest, then the unique unit stem under `src/n64`. Use
@@ -117,10 +128,6 @@ accepted XII's access sites individually. Continue reviewing every new site.
 lists candidate platform seams. Waits scale with retraces, movement does
 not. [Cadence](campaigns/prism/prism2-runtime.md) still lacks PS1 and console
 observations. Ask before any emulator run.
-
-**Collision is C now.** [strike_test_volumes](campaigns/omega/15/omega15-collision.md)
-equals the stock body. Its two discarded conditionals are inferred, so do not
-cite them as evidence. The overlay target 802F1B00 is reviewed for Bridge only.
 
 **Query effects.** The [three AI entries](campaigns/omega/14/queries.md)
 exercise the real wrapper and core. A kind-12 branch can emit and

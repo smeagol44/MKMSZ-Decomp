@@ -28,7 +28,7 @@ void contact_inset_horizontal(ContactPointYX *left, ContactPointYX *right, short
     }
 }
 
-void func_8002EC78(void)
+void stage_create_player(void)
 {
     field_802E6E58 = field_8009FA90[field_800EED78];
     player_create_controller();

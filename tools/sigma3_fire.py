@@ -161,11 +161,11 @@ def table(headings, data):
     return "\n".join(lines + ["| " + " | ".join(map(str, row)) + " |" for row in data])
 
 
-def index():
-    """Every Fire function with its reviewed contract, from the ledgers."""
+def index(scope="overlay_fire"):
+    """Every function of a stage with its reviewed contract, from the ledgers."""
     manifest = {(r["scope"], r["start"]): r for r in rows("config/functions.tsv") if r["status"] == "match"}
     reviews = semantics.reviews(sorted(Path("config/semantics").glob("*.tsv")), manifest)
-    for r in sorted((r for r in rows("config/functions.tsv") if r["scope"] == "overlay_fire"), key=lambda r: r["start"]):
+    for r in sorted((r for r in rows("config/functions.tsv") if r["scope"] == scope), key=lambda r: r["start"]):
         review = reviews.get((r["scope"], r["start"]), {})
         yield (r["start"], r["name"], f"{r['unit']}.c", int(r["end"], 16) - int(r["start"], 16),
                review.get("class", "unclassified"), review.get("contract", "-"))
