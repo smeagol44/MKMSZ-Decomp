@@ -8,8 +8,16 @@ set(lifted "${CMAKE_CURRENT_BINARY_DIR}/lifted.c")
 # otherwise builds an empty table, leaving every function to the interpreter.
 set(AURORA_LIFT AUTO CACHE STRING "Run lifted recovered C natively in Temple: AUTO, ON or OFF")
 set_property(CACHE AURORA_LIFT PROPERTY STRINGS AUTO ON OFF)
+# Steam Runtime 3 uses Python 3.9. Generate with the build host's Python
+# from the same checkout, then compile that source inside the pinned SDK.
+set(AURORA_LIFT_SOURCE "" CACHE FILEPATH "Fresh lift.py output for an older SDK")
 set(lift_enabled OFF)
-if(NOT AURORA_LIFT STREQUAL "OFF")
+if(AURORA_LIFT_SOURCE AND NOT AURORA_LIFT STREQUAL "OFF")
+  if(NOT EXISTS "${AURORA_LIFT_SOURCE}")
+    message(FATAL_ERROR "Missing lifted source for SDK build")
+  endif()
+  set(lifted "${AURORA_LIFT_SOURCE}")
+elseif(NOT AURORA_LIFT STREQUAL "OFF")
   # The lifter preprocesses with the C compiler itself, or the clang next to clang-cl.
   set(lift_cpp "")
   if(NOT MSVC AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
@@ -49,7 +57,7 @@ if(lift_enabled)
   # A custom command drives only targets in its own directory.
   add_custom_target(lift_source DEPENDS "${lifted}")
   add_dependencies(stage lift_source)
-else()
+elseif(NOT AURORA_LIFT_SOURCE OR AURORA_LIFT STREQUAL "OFF")
   file(WRITE "${lifted}" "#include \"lift_runtime.h\"\n"
     "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n")
 endif()

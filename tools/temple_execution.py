@@ -1,10 +1,11 @@
-"""Private paired Temple replay. Only aggregate counts leave the temporary build.
+"""Private paired Temple or continuous campaign replay. Only aggregate counts leave the temporary build.
 
 temple-v2 adds the lifted recovered C (native/lift). The hybrid run binds the
 hand bridge and every lifted function, the control run neither, and a third
 run compares each lifted call with the original instructions."""
 import argparse
 import csv
+import hashlib
 import json
 import os
 import re
@@ -21,10 +22,21 @@ def patch(path, before, after):
     return text.replace(before, after)
 
 
-def measure(rom, detail=None):
+# Use distinct counter ranges for different owners of the same overlay PC.
+# The counter address is internal. Always report the original address and scope.
+SCOPES = ["global", *("overlay_" + name for name in
+                      ("bridge", "earth", "fire", "fortress", "prison", "temple", "water", "wind"))]
+
+
+def identity(scope, pc):
+    return (SCOPES.index(scope) << 32) | int(pc, 16)
+
+
+def measure(rom, detail=None, campaign=False):
     root = Path.cwd()
     subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "native", "src/n64", "config",
-                    "docs/campaigns/sigma/sigma5/temple-tape.tsv"], check=True)
+                    "docs/campaigns/sigma/sigma5/temple-tape.tsv", "docs/campaigns/sigma/sigma6",
+                    "tools/temple_execution.py"], check=True)
     with TemporaryDirectory() as work:
         tmp = Path(work)
         subprocess.run([sys.executable, "native/player/project.py", work], check=True)
@@ -33,31 +45,35 @@ def measure(rom, detail=None):
                         tmp / "lift.tsv"], check=True)
         # Observe only actual instruction fetches, after return sentinels and service hooks.
         machine = patch("native/temple/machine.c", "Word op = big32(s->ram + off)",
-                        'if (pc >= 0x802ece30 && s->overlay != 0xa0) fail(s, "unexpected overlay", pc); '
-                        "hits[off / 4]++; Word op = big32(s->ram + off)")
-        (tmp / "machine.c").write_text("unsigned long long hits[0x800000 / 4];\n" + machine)
+                        'unsigned bank = pc < 0x802ece30 ? 0 : s->overlay - 0x9a; '
+                        'if (bank > 8) fail(s, "unexpected overlay", pc); '
+                        "hits[bank][off / 4]++; Word op = big32(s->ram + off)")
+        (tmp / "machine.c").write_text("unsigned long long hits[9][0x800000 / 4];\n" + machine)
         stage = patch("native/temple/stage.c", "bind_projections(s);",
                       'if (!getenv("PROFILE_NO_BRIDGE")) bind_projections(s);')
         (tmp / "stage.c").write_text(stage)
-        driver = patch("native/tests/stage.c", "stage_close(s);", """
+        driver = patch("native/tests/campaign.c" if campaign else "native/tests/stage.c", "stage_close(s);", """
     fprintf(stderr, "bridge %u %u\\n", s->state.projected, s->state.entries);
     StageLift lifted = stage_lift(s);
     fprintf(stderr, "lift %u %u %llu %llu %llu\\n", lifted.functions, lifted.live, lifted.calls,
             lifted.compared, lifted.mismatches);
     StageLiftFunction fn;
     for (unsigned k = 0; stage_lift_function(s, k, &fn); ++k)
-        if (fn.calls) fprintf(stderr, "native %08x %llu\\n", fn.start, fn.calls);
-    for (unsigned i = 0; i < RAM_SIZE / 4; ++i)
-        if (hits[i]) fprintf(stderr, "%08x %llu\\n", 0x80000000u + 4*i, hits[i]);
+        if (fn.calls) fprintf(stderr, "native %x%08x %llu\\n", lift_table[k].overlay ?
+                             lift_table[k].overlay - 0x9a : 0, fn.start, fn.calls);
+    for (unsigned b = 0; b < 9; ++b)
+        for (unsigned i = 0; i < RAM_SIZE / 4; ++i)
+            if (hits[b][i]) fprintf(stderr, "%x%08x %llu\\n", b, 0x80000000u + 4*i, hits[b][i]);
     stage_close(s);""")
-        if driver.count("Stage *s = stage_open(rom, ROM_SIZE, retry);") != 1:
+        opening = ("Stage *s = campaign_start(rom, ROM_SIZE, 0, 0, 2, shared ? CAMPAIGN_LIVE : CAMPAIGN_REFERENCE);"
+                   if campaign else "Stage *s = stage_open(rom, ROM_SIZE, retry);")
+        if driver.count(opening) != 1:
             raise ValueError("Review sound capture setup")
-        driver = driver.replace("Stage *s = stage_open(rom, ROM_SIZE, retry);",
-                                "Stage *s = stage_open(rom, ROM_SIZE, retry);\n"
+        driver = driver.replace(opening, opening + "\n"
                                 "    if (*stage_error(s)) return 1;\n"
                                 "    stage_listen(s, discard, NULL);")
-        (tmp / "driver.c").write_text("""#include "machine.h"
-extern unsigned long long hits[];
+        (tmp / "driver.c").write_text("""#include "lift_runtime.h"
+extern unsigned long long hits[9][RAM_SIZE / 4];
 static void discard(void *ctx, const Sound *event) {}
 """ + driver)
         exe = tmp / "measure"
@@ -87,23 +103,26 @@ static void discard(void *ctx, const Sound *event) {}
         trace, calls, mask, counts, lifted, native_calls = run(True)
         control, off_calls, off_mask, baseline, off_lift, _ = run(False)
         compared, _, _, _, check, _ = run(True, compare=True)
-        if trace != control or compared != control or len(trace.splitlines()) != 4461 or off_calls or off_mask \
+        if trace != control or compared != control or len(trace.splitlines()) != (37376 if campaign else 4461) or off_calls or off_mask \
                 or off_lift["live"] or off_lift["calls"]:
-            raise ValueError("Paired Temple traces disagree or control still uses native code")
+            raise ValueError("Paired traces disagree or control still uses native code")
+        if campaign and hashlib.sha256(trace.encode()).hexdigest() != (
+                "24c4b8c0bc901b3f3e9eafca87a7a80b9e64ae64b0797b655aa2db728b999f57"):
+            raise ValueError("The measurement differs from Sigma VI")
         if check["mismatches"] or not check["compared"]:
             raise ValueError("Lifted calls differ from the original instructions")
         bindings = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]+)u", (tmp / "stage_ids.inc").read_text())]
-        bridge = {addr for i, addr in enumerate(bindings) if mask & (1 << i)}
+        bridge = {addr if addr < 0x802ece30 else (6 << 32) | addr for i, addr in enumerate(bindings) if mask & (1 << i)}
         native = set(bridge)
         with open("config/functions.tsv") as manifest:
-            functions = {int(row["start"], 16): row for row in csv.DictReader(manifest, delimiter="\t")
-                         if row["scope"] in ("global", "overlay_temple") and row["status"] == "match"}
+            functions = {identity(row["scope"], row["start"]): row for row in csv.DictReader(manifest, delimiter="\t")
+                         if (campaign or row["scope"] in ("global", "overlay_temple")) and row["status"] == "match"}
         if mask.bit_length() > len(bindings) or not native <= functions.keys() \
                 or not native_calls.keys() <= functions.keys():
             raise ValueError("Unexpected bridge manifest")
         native |= native_calls.keys()
         interpreted = counts.keys() & functions.keys()
-        extents = [(addr, int(row["end"], 16)) for addr, row in sorted(functions.items())]
+        extents = [(addr, identity(row["scope"], row["end"])) for addr, row in sorted(functions.items())]
         if any(end > start for (_, end), (start, _) in zip(extents, extents[1:])):
             raise ValueError("Ambiguous code extents")
         costs = {addr: sum(counts.get(pc, 0) for pc in range(addr, end, 4)) for addr, end in extents}
@@ -124,7 +143,7 @@ static void discard(void *ctx, const Sound *event) {}
                     steps=len(trace.splitlines()), bridge_calls=calls, bridge_functions=len(bridge),
                     interpreted_entries=sum(counts[addr] for addr in interpreted),
                     interpreted_functions=len(interpreted), mixed_functions=len(native & interpreted),
-                    method="temple-v2", top=top,
+                    method="campaign-v1" if campaign else "temple-v2", top=top,
                     lifted_available=lifted["available"], lifted_live=lifted["live"],
                     lifted_functions=len(native_calls), lifted_calls=lifted["calls"],
                     lifted_compared=check["compared"], lifted_mismatches=check["mismatches"], matched_fetches=sum(costs.values()), interpreted=sum(counts.values()), baseline=sum(baseline.values()))
@@ -133,7 +152,8 @@ static void discard(void *ctx, const Sound *event) {}
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
+    parser.add_argument("--campaign", action="store_true", help="profile Sigma VI through Prison entry")
     parser.add_argument("--detail", help="write every executed matched function, its remaining "
                         "interpreter fetches, native calls and lift result (counts only)")
     args = parser.parse_args()
-    print(json.dumps(measure(args.rom, args.detail), indent=2))
+    print(json.dumps(measure(args.rom, args.detail, args.campaign), indent=2))

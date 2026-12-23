@@ -51,6 +51,7 @@ static void install(Stage *s)
     /* IV's differential retains its original renderer boundary. Campaign
      * runs the producers, texture groups, decompression and upload drain.
      * This includes gameplay processes launched by texture groups. */
+    if (s->mode != TEMPLE_REGRESSION) s->hooks[TITLE / 4] = 1;
     if (s->mode == TEMPLE_REGRESSION) {
         const Word legacy[] = {0x1ca68, 0x1b57c, 0x322c,  0x1d1bc, 0x1d7f0, 0x1d6ec, 0x1dc00, 0x1a8e0,
                                0x1aae8, 0x24f74, 0x1eae4, 0x1ebb8, 0x1ca88, 0x1d520, 0x1d474, 0x1d3f0,
@@ -357,6 +358,14 @@ bool stage_step(Stage *s, uint16_t p)
         call(s, 0x80015950, false, 0, 0);
         ++s->state.retraces;
         at = execute(s, 0x80000000u + SPIN);
+    }
+    /* The original game-over and continue jobs own input until the
+     * actual request to run the front end. A negative ID is also used
+     * between stages and cannot identify this boundary. */
+    if (at == TITLE) {
+        s->state.ended = true;
+        ++s->state.step;
+        return true;
     }
     if (at != FRAME && at != 0x142cc) fail(s, "frame return", at);
     sample(s);

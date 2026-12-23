@@ -14,7 +14,7 @@ typedef struct {
     uint32_t awards;
     int slots[10];
     unsigned overlay;
-    bool inventory;
+    bool inventory, ended;
     int item_slot, power_index, power_page;
     char items[10][24], description[12][40];
     unsigned projected, entries;

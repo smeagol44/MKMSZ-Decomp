@@ -122,7 +122,7 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
             return SDL_SetError("%s", stage_error(p->stage));
         const StageState *v = stage_state(p->stage);
         if (!music_check(p->music, v->step, p->length)) return false;
-        if (!p->campaign && v->stage && !p->exit_step) p->exit_step = v->step;
+        if ((v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
         if (v->player.action) ++p->active_steps;
         clock->digest = digest(clock->digest, v);
     }

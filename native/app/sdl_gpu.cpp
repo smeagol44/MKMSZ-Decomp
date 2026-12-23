@@ -263,6 +263,11 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
     constexpr ImU32 white = IM_COL32(241,243,237,255), ice = IM_COL32(126,222,247,255);
     constexpr ImU32 amber = IM_COL32(255,188,86,255), panel = IM_COL32(8,10,14,218);
     canvas.wash({0,0},{1280,720},0x000000ff,0x000000ff);
+    if (s.ended) {
+        label(640,315,36,white,"GAME OVER");
+        label(640,394,20,ice,"R OR LOW PUNCH   RESTART     /     ESC   QUIT");
+        return;
+    }
     if (v.queue) {
         campaign_frame(canvas,r,*v.queue);
         return;

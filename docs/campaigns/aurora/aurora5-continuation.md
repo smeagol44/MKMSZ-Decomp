@@ -18,9 +18,11 @@ traces, extracted art, audio and builds outside Git.
   inventory run the original draw producers. The offline mix and atlas
   check passed (918,971 texture bindings, no missing, digest 7dc16d36).
 - Direct starts use the dispatcher then a stock reload for checkpoints,
-  including boss scenes. Water 4 waits for movement on a rope. Next
-  verify all placements, measure dispatch, test packaged builds and update
-  docs/tracker with results. No claim of a live-input clear.
+  including boss scenes. Water 4 waits for movement on a rope. All 70
+  placements passed with live sound RNG, plus placed losses and exits.
+  Campaign and Temple verification stay separate. Next run
+  `tools/temple_execution.py "$ROM" --campaign`, test the SDK builds and
+  update docs/tracker with results. No claim of a live-input clear.
 - Track visual, sound and input results separately from simulation. Exercise
   the packaged binaries and record outstanding hardware checks before review.
 - Reference points are Sigma VI's campaign tables, Delta XIV's depth tests
