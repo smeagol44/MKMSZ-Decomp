@@ -1,17 +1,22 @@
-"""Build the external source profile. Never install a masked signature."""
+"""Catalog of the external SDK and its producer for the third ROM build.
+
+Without a local ultralib checkout nothing here compiles. The assembly and
+mixed builds then keep the SDK ranges as assembly generated from the ROM.
+
+    python3 tools/external_sdk.py    # game code and SDK as two measurements, no ROM needed
+"""
 
 import json
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from frontier import write
-from layout import OUT, digest, require, rows
-from sdk import probe
-from sdk_asm import VARIANT, compile_asm
-from sdk_exact import check, pfs_object
+from layout import layout, require, rows
+
+# One linker input section after another, from the first library object to the last.
+LIBRARY = 0x80088D00, 0x80097EA0
 
 
 def catalog():
+    """Routines outside recovered C that the SDK owns, plus the local queue function."""
     combined = {r["start"]: r for r in rows("config/sdk.tsv")}
     for r in rows("config/sdk_external.tsv"):
         old = combined.get(r["start"], r)
@@ -20,81 +25,61 @@ def catalog():
     return list(combined.values())
 
 
-def compile_sdk(rom, root, maintained):
-    folder = OUT / "sdk"
-    folder.mkdir(exist_ok=True)
-    units = [
-        str(p.relative_to(root / "src").with_suffix(""))
-        for group in ("os", "io")
-        for p in sorted((root / "src" / group).glob("*.c"))
-    ]
-    require(
-        len(units) == 159 and len(set(Path(u).name for u in units)) == len(units),
-        "expected pinned ultralib os/io source tree",
-    )
-    with ThreadPoolExecutor(4) as pool:
-        inventory = [
-            hit
-            for hits in pool.map(lambda u: probe(rom, root, "I", u), units)
-            for hit in hits
-        ]
-    (OUT / "sdk_extended.json").write_text(json.dumps(inventory, indent=2))
-    exact, variant = {}, {}
-    report = check(rom, "I", inventory=inventory, accepted=exact)
-    amended = check(rom, "I", pfs_object(), inventory=inventory, accepted=variant)
-    report.extend(("I+clear", *r[1:]) for r in amended if r[1] == "io/pfsisplug")
-    write(
-        OUT / "sdk_extended.tsv",
-        "version unit pc name bytes relocations status missing differing_offsets",
-        report,
-    )
-    for pc, item in variant.items():
-        if item[1] == "io/pfsisplug":
-            require(pc not in exact, pc)
-            exact[pc] = item
-    assembled, addresses = compile_asm(rom, root)
-    require(not exact.keys() & assembled.keys(), "SDK compiler and assembler overlap")
-    write(OUT / "sdk_asm.tsv", "symbol address", sorted((k, f"{v:08X}") for k, v in addresses.items()))
-    exact.update(assembled)
-    observed = []
-    replacements = {}
-    end = 0
-    for pc, (name, unit, code) in sorted(exact.items()):
-        start = int(pc, 16)
-        require(
-            end <= start and 0x8007CBD0 <= start < start + len(code) <= 0x80098270, pc
-        )
-        end = start + len(code)
-        profile = "I+clear" if unit == "io/pfsisplug" else "I"
-        if pc in assembled:
-            profile = "I+asm+signal" if unit == VARIANT else "I+asm"
-        observed.append(
-            dict(
-                start=pc,
-                size=str(len(code)),
-                name=name,
-                unit=unit,
-                profile=profile,
-                sha256=digest(code),
-            )
-        )
-        path = folder / (pc + ".bin")
-        path.write_bytes(code)
-        replacements["global", start] = (len(code), path)
-    require(
-        observed == rows("config/sdk_external.tsv"), "external SDK verification drift"
-    )
-    # The queue implementation is already compiled from maintained C. Compare
-    # both producers and let the external profile supply this range only once.
-    for (scope, pc), (size, path) in maintained.items():
-        if scope != "global":
-            continue
-        for (_, addr), (n, local) in replacements.items():
-            if pc < addr + n and addr < pc + size:
-                require(
-                    pc == addr == 0x8008ECA0
-                    and size == n
-                    and path.read_bytes() == local.read_bytes(),
-                    "SDK overlap",
-                )
-    return replacements
+def measure():
+    """Game code and library as separate partitions of the mapped CPU bytes.
+
+    A routine that is local C and also reproduced from the SDK sources stays
+    matching C in the project total. It belongs to the library here.
+    """
+    low, high = LIBRARY
+    size = lambda found: sum(int(r["size"]) for r in found)
+    inside = lambda r: low <= int(r["start"], 16) < high
+    mapped = sum(r.end - r.start for r in layout()[0] if r.role in ("cpu", "asm"))
+    matching = [dict(r, size=int(r["end"], 16) - int(r["start"], 16))
+                for r in rows("config/functions.tsv") if r["status"] == "match"]
+    local = {r["start"]: r["size"] for r in matching if r["scope"] == "global" and inside(r)}
+    external, overlap = rows("config/sdk_external.tsv"), rows("config/sdk_overlap.tsv")
+    require({r["start"]: int(r["size"]) for r in overlap} == local, "local library C without an SDK counterpart")
+    identified = [r for r in catalog() if r["start"] not in local]
+    require(all(map(inside, external)), "SDK routine outside the library")
+    library = json.loads(Path("config/sdk_library.json").read_text())
+    require((library["external_bytes"], library["overlap_bytes"]) == (size(external), size(overlap))
+            and library["linked_text_bytes"] == high - low, "stale SDK summary")
+    assembly = size(r for r in rows("config/context.tsv") if not inside(r))
+    require(assembly == size(rows("config/context.tsv")), "maintained assembly inside the library")
+    game = mapped - (high - low)
+    game_c = sum(r["size"] for r in matching) - size(overlap)
+    startup = sum(r.end - r.start for r in layout()[0] if r.role == "asm")
+    return dict(game=dict(bytes=game, matching_c=game_c, functions=len(matching) - len(overlap),
+                          assembly=assembly + startup, zeros=game - game_c - assembly - startup),
+                sdk=dict(bytes=high - low, routines=size(external) + size(overlap),
+                         functions=len(external) + len(overlap), identified=size(identified),
+                         reproduced=size(external), overlap=size(overlap), overlap_functions=len(overlap),
+                         padding=high - low - size(external) - size(overlap),
+                         data=library["linked_data_bytes"] + library["linked_rodata_bytes"],
+                         objects=library["objects"], revised=library["revised_units"], commit=library["commit"]))
+
+
+def compile_sdk(rom, root):
+    """Link the whole library and return its routines and its initialized data.
+
+    The library then also supplies the routines this repository has as C, so
+    the external ROM joins recovered game code to an independent library.
+    """
+    from sdk_library import FOLDER, build
+    library, external, overlap = build(rom, root)
+    base, text = library.sections[".text"]
+    routines = {}
+    for r in external + overlap:
+        start, size = int(r["start"], 16), int(r["size"])
+        path = FOLDER / (r["start"] + ".bin")
+        path.write_bytes(text[start - base:start - base + size])
+        routines["global", start] = size, path
+    data = [library.sections[n] for n in (".data", ".rodata")]
+    print("SDK", len(external), "external routines,", len(overlap), "also held as local C,",
+          sum(len(d) for _, d in data), "data bytes")
+    return routines, data
+
+
+if __name__ == "__main__":
+    print(json.dumps(measure(), indent=2))

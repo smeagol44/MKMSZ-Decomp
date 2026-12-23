@@ -1,0 +1,15 @@
+{
+  "source": "https://github.com/decompals/ultralib",
+  "commit": "e24c836796df4bf520ff8b11a5c9d2cea3a66cbd",
+  "objects": 141,
+  "revised_units": 20,
+  "external_functions": 104,
+  "external_bytes": 24272,
+  "overlap_functions": 132,
+  "overlap_bytes": 36756,
+  "linked_text_bytes": 61856,
+  "linked_data_bytes": 4800,
+  "linked_rodata_bytes": 1616,
+  "globals": 24,
+  "single_reference_globals": 12
+}

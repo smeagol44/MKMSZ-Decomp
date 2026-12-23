@@ -81,4 +81,5 @@ caller was found, so its row is partial too.
 
 The last two rows are **not explained**. Compiling the neighbors of the first
 two in one file, with and without debug lines, did not produce the extra word.
-None of these bytes is counted as matching C.
+None of these bytes is counted as matching C. [Omega XVIII](../18/omega18.md#zeros)
+later explained the row at 8008EAEC.

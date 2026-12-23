@@ -109,6 +109,7 @@ def production(counts, matched, manifest, mode):
         maintained_asm=counts["asm"],
         generated_asm=counts["cpu"] - fallback,
         external_sdk=counts["external_sdk"],
+        external_sdk_data=counts["external_sdk_data"],
         reconstructed_data=counts["table"] + counts["relocated_data"],
         binary_passthrough=counts["binary"],
         unknown_passthrough=counts["unknown"],
@@ -211,9 +212,7 @@ def ledger(regions, ownership, manifest, sdk, context):
             claimed[scope, addr] = label
 
     for r in sdk:
-        label = {"I": "sdk_verified", "I+clear": "sdk_variant"}.get(
-            r.get("profile"), "sdk_masked_only"
-        )
+        label = "sdk_revised" if r.get("profile", "").startswith("revised") else "sdk_verified"
         claim("global", int(r["start"], 16), int(r["size"]), label)
     for r in context:
         claim("global", int(r["start"], 16), int(r["size"]), "context_asm")

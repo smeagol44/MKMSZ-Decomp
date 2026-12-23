@@ -101,7 +101,7 @@ may switch stacks. On main it could not look inside the assembly.
 
 | Tool | Purpose |
 | --- | --- |
-| [sdk_asm.py](../../../../tools/sdk_asm.py) | Rebuilds the SDK's assembly routines from the external sources and checks every bit |
+| [sdk_asm.py](https://github.com/smeagol44/MKMSZ-Decomp/blob/be68e8c/tools/sdk_asm.py) | Rebuilds the SDK's assembly routines from the external sources and checks every bit |
 | [contexts.py](../../../../tools/contexts.py) | Now checks any maintained assembly file listed in `config/context.tsv` |
 | [empty_entries.py](../../../../tools/empty_entries.py) | Boundaries, references and PS1 places of the empty returns |
 | [gap_audit.py](../../../../tools/gap_audit.py) | Separates object alignment from zeros it cannot explain |
