@@ -56,6 +56,11 @@ def table(path=TABLE):
     return result
 
 
+# (file, address) pairs whose spelling means another object. The actor table is
+# indexed by enemy class, which starts at 2, so its base lies on the draw cursor.
+OTHER_OBJECTS = {("character_spawn.c", "802C1BB8")}
+
+
 def scope_of(path):
     parts = Path(path).parts
     if "overlays" in parts:
@@ -109,7 +114,8 @@ def apply_globals(names, write):
     shared = choose(headers, "global", names)[0]
     for path, text in texts.items():
         scope = scope_of(path)
-        mapping, left = choose(text, scope, names)
+        own = {k: v for k, v in names.items() if (path.name, k[1]) not in OTHER_OBJECTS}
+        mapping, left = choose(text, scope, own)
         for name, spelling in {n: s for s, n in shared.items()}.items():
             mine = {s for s, n in mapping.items() if n == name}
             if path.suffix == ".h" or not mine or mine == {spelling}:

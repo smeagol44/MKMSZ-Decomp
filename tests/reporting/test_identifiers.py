@@ -51,6 +51,11 @@ class IdentifierTests(unittest.TestCase):
         self.assertEqual(self.port("func_802ECE30(); D_8009FFFF;"), "func_802ECE30(); D_8009FFFF;")
         self.assertEqual(self.port("func_802ECE30();", "bridge"), "bridge_start_delayed_track();")
 
+    def test_applying_the_table_again_changes_nothing(self):
+        with contextlib.redirect_stdout(io.StringIO()) as shown:
+            rename_identifiers.apply_globals(rename_identifiers.global_names(rename_identifiers.table()), False)
+        self.assertTrue(shown.getvalue().startswith("0 source files"), shown.getvalue())
+
     def test_second_spelling_yields_to_an_included_header(self):
         """The header keeps the name, however far away its include is."""
         files = {

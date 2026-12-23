@@ -181,7 +181,7 @@ the new names. The lifter itself was not changed.
 * The twenty-minute lab replay of Temple through Prison was repeated. Every
   count in `campaign-functions.tsv` is the same. It gained three rows for
   functions that matched after Sigma VI.
-* 612 repository tests, the native build and its 16 tests pass. The native
+* 613 repository tests, the native build and its 16 tests pass. The native
   campaign gives the pinned trace over 37,376 steps. The host platform checks
   compile all 878 files for every 32-bit host.
 * The PS1 correspondence tables were rebuilt. Only the names changed.
