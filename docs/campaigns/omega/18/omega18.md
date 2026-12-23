@@ -149,4 +149,21 @@ No SDK source, object or header is in this repository. The
 
 ## Verification
 
-@@VERIFY@@
+Run on e6d87f8. The one later code change separates the explained zeros in the
+gap audit, which was run again.
+
+| Check | Result |
+| --- | --- |
+| Assembly, mixed and external ROMs | All three have SHA-256 `9c18254a…ffc6`, the original |
+| Matching C | 2,374 of 2,374. The mixed and external reports are identical, and the report from main loses or gains nothing |
+| Library link | 0 differing words in 61,856 bytes of `.text`, 4,800 of `.data` and 1,616 of `.rodata` |
+| Edits removed one at a time | 35 of 35 are needed |
+| Object order | 141 of 141 from the archive search |
+| Unit tests, here | 605 run in two shards, 599 pass and 6 are skipped |
+| Mapped-byte audit | 0 candidates |
+| Older per-file SDK check | Same results as on main |
+| Trilogy comparison | Both shared differences found |
+| Tracker | Validation and the Chrome smoke test pass at four widths |
+
+**Not run.** No emulator or console, because no byte of the game changed. The native
+build was not run here. Its inputs, the C sources and the hold list, are untouched.
