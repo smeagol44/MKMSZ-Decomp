@@ -112,6 +112,17 @@ ones: no rule or hold was chosen with them. All of them had also passed on
 found fewer functions, but never none. A fourth would probably find a few
 more. All that were found are held.
 
+### What a hold does not do
+
+A hold only takes the layout away. The function is then interpreted where it
+can wait inside a process or write a word that a new process reads, and still
+runs natively elsewhere. It is not a hard deny like
+[lift_holds.tsv](../../../config/lift_holds.tsv). Of the 110 held functions 49 run
+in the campaign: 42 only interpreted, 6 only natively and `draw_ui_text` both
+ways. Neither the paired runs nor the comparison of single calls found a wrong
+result in those native calls, but nobody has yet sorted the holds into faulty
+layouts and faulty results. Mark's review pointed this out.
+
 ### Not tested
 
 - A GPU, a real game window or audible sound. This machine has neither a GPU
@@ -124,7 +135,7 @@ more. All that were found are held.
 
 Nine functions make up 91% of it. [interpreted.tsv](prometheus3/interpreted.tsv)
 lists every function that is interpreted or held, with its instructions on
-both routes and the first evidence. The [follow-up plan](#follow-up-plan)
+both routes, its native calls in the campaign and the first evidence. The [follow-up plan](#follow-up-plan)
 groups them by cause.
 
 
@@ -141,6 +152,24 @@ groups them by cause.
 
 The next campaign can start from this branch. Nothing it needs is elsewhere,
 except the owner's image.
+
+### Before this can merge
+
+From Mark's review of the draft:
+
+1. **Sort the 110 holds.** Find out for each if only the layout is wrong or
+   also the native result. Until the evidence clears it, the second kind needs
+   a hard deny for dispatch and for direct native calls, with negative tests.
+   Keep the three existing holds. A known failure to test with is
+   `pickup_manager`: `lockstep "$ROM" --stage=3 --retry=6 --seed=103
+   --steps=4000` differed at step 454 while it had its row. Test a function
+   that is known to be right beside it, and Fire seed 71.
+2. **Decide what a normal run does at an unproven place.** Today it prints a
+   warning, uses zero for an unknown leftover word and goes on. Strict
+   comparison and `lockstep` stop. No run here reached such a place, and that
+   doesn't show that no route does. Test one that is newly reached.
+3. **Repeat the checks on the final version**, with the shared-sound route, the
+   installed package and the comparison with earlier matches.
 
 ### Groups by shared cause
 

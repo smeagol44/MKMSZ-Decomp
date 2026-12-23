@@ -159,8 +159,10 @@ That is evidence and not a proof. Four things limit what can go wrong:
   comparison and `lockstep` fail.
 - `--check` compares every row on state from another seed, and `lockstep`
   compares whole routes. A function that fails either goes into
-  [held.tsv](derive/held.tsv) with the reason. It gets no row and stays
-  interpreted until a change explains the difference.
+  [held.tsv](derive/held.tsv) with the reason. It gets no row until a
+  change explains the difference. That isn't a ban on native code: without a
+  row it still runs natively [where nothing is left for a thread](#what-runs-natively-inside-a-guest-thread).
+  Only [lift_holds.tsv](../../config/lift_holds.tsv) keeps a function interpreted everywhere.
 
 [paired.py](derive/paired.py) runs `lockstep` on 97 routes at once, or on more
 generated ones with `--seeds`. With `--culprits` it replays each difference and
