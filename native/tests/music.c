@@ -79,6 +79,21 @@ static bool check(Music *m)
     CHECK(SDL_GetAudioStreamData(m->stream, split, 4 * BLOCK) == 4 * BLOCK);
     for (int i = 0; i < 2 * BLOCK; i++)
         CHECK(!split[i]);
+    /* The producer now runs seconds ahead of this device. Both
+     * transitions must be delivered in order by the lead limit. */
+    CHECK(reset_stream(m));
+    unsigned prior = m->retimed;
+    gain.step = 90;
+    post(m, &gain);
+    gain.step++;
+    gain.params.level = 42;
+    post(m, &gain);
+    CHECK(m->retimed == prior + 2 && m->trim == audio_tick(gain.step));
+    for (int i = 0; i < LEAD; i++)
+        render_block(m, split);
+    CHECK(m->seq.master_music == 127);
+    render_block(m, split);
+    CHECK(m->seq.master_music == 42 && SDL_GetAtomicInt(&m->read) == SDL_GetAtomicInt(&m->write));
     CHECK(m->delayed == 1 && !m->failed && !m->dropped);
     return true;
 }

@@ -8,7 +8,7 @@
 enum { CAPACITY = 512, BLOCK = 184, LEAD = 4 };
 typedef struct {
     Sound command;
-    unsigned due;
+    unsigned due, deadline;
 } Pending;
 struct Music {
     SDL_AudioStream *stream;
@@ -17,7 +17,7 @@ struct Music {
     WessSequencer seq;
     Pending queue[CAPACITY];
     SDL_AtomicInt read, write, cursor;
-    unsigned dropped, delayed, worst, music, effects, controls, peak, starts;
+    unsigned dropped, delayed, worst, retimed, trim, music, effects, controls, peak, starts;
     bool offline, failed;
 };
 
@@ -70,9 +70,9 @@ static void render_block(Music *m, int16_t *samples)
     while (pos != end) {
         const Pending *p = &m->queue[pos];
         if (p->due > cursor) break;
-        if (p->due < cursor) {
+        if (p->deadline < cursor) {
             ++m->delayed;
-            if (cursor - p->due > m->worst) m->worst = cursor - p->due;
+            if (cursor - p->deadline > m->worst) m->worst = cursor - p->deadline;
         }
         apply(m, &p->command);
         pos = (pos + 1) % CAPACITY;
@@ -119,9 +119,21 @@ static void post(void *data, const Sound *command)
         ++m->dropped;
         return;
     }
-    /* Keep the intended onset even when the producer is already late.
-     * The consumer measures each missed deadline once, at application. */
-    m->queue[pos] = (Pending){*command, audio_tick(command->step) + LEAD};
+    /* A slow device may advance fewer blocks than nominal wall time.
+     * Never schedule live input more than LEAD blocks beyond its cursor.
+     * Both clocks are monotone. Retain the original deadline to measure
+     * missed onsets, including commands already late at publication. */
+    unsigned deadline = audio_tick(command->step) + LEAD;
+    unsigned due = deadline;
+    if (!m->offline) {
+        unsigned limit = (unsigned)SDL_GetAtomicInt(&m->cursor) + LEAD;
+        if (due > limit) {
+            ++m->retimed;
+            if (due - limit > m->trim) m->trim = due - limit;
+            due = limit;
+        }
+    }
+    m->queue[pos] = (Pending){*command, due, deadline};
     SDL_SetAtomicInt(&m->write, next);
 }
 
@@ -194,10 +206,11 @@ void music_close(Music *m)
 {
     if (!m) return;
     if (m->stream) SDL_DestroyAudioStream(m->stream);
+    int pending = (CAPACITY + SDL_GetAtomicInt(&m->write) - SDL_GetAtomicInt(&m->read)) % CAPACITY;
     printf("WESS music=%u effects=%u updates=%u starts=%u peak=%u dropped=%u delayed=%u worst_blocks=%u "
-           "failed=%d\n",
+           "retimed=%u max_trim_blocks=%u pending=%d failed=%d\n",
            m->music, m->effects, m->controls, m->starts, m->peak, m->dropped, m->delayed, m->worst,
-           m->failed);
+           m->retimed, m->trim, pending, m->failed);
     wess_synth_free(&m->synth);
     wess_bank_free(&m->bank);
     SDL_free(m);
