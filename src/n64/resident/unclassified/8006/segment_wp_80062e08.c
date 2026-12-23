@@ -24,7 +24,7 @@ extern int field_800BF304;
     p->v[n].b = color[n][2];       \
     p->v[n].a = 0x80
 
-void func_80062E08(void)
+void screen_flash_process(void)
 {
     byte color[4][4];
     Prim *p;

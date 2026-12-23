@@ -5,7 +5,7 @@
 extern void actor_apply_local_displacement(byte *, int, int);
 extern int action_run_strike_window(int, int, int, int, int, int);
 extern void action_run_recovery(u16 action, u16 ticks);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void func_80028C68(void);
 extern void func_80028CBC(void);
 extern void player_run_standing_kick(u16 a, u16 b, u16 c, u16 d);
@@ -57,7 +57,7 @@ void player_crouch_punch(void)
 
     temp_s0 = g_current_controller->actor;
     func_80028C68();
-    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     action_begin(temp_s0);
     g_current_controller->field6C2 = 5;
     action_run_strike_window(2, 3, 0x108, 8, 1, 5);
@@ -70,7 +70,7 @@ void player_crouch_high_kick(void)
 
     temp_s0 = g_current_controller->actor;
     func_80028CBC();
-    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     action_begin(temp_s0);
     g_current_controller->field6C2 = 6;
     g_current_controller->arg0 = action_run_strike_window(2, 3, 0x106, 9, 5, 6) & 0xFFFF;
@@ -82,7 +82,7 @@ void player_crouch_low_kick(void)
 
     temp_s0 = g_current_controller->actor;
     func_80028CBC();
-    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     action_begin(temp_s0);
     g_current_controller->field6C2 = 7;
     action_run_strike_window(2, 2, 0x107, 0xA, 2, 7);
@@ -92,7 +92,7 @@ void player_low_kick(void)
 {
     action_begin(g_current_controller->actor);
     func_80028CBC();
-    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->field6C2 = 1;
     player_run_standing_kick(1U, 0x104U, 0x12U, 1U);
 }
@@ -102,7 +102,7 @@ void player_high_kick(void)
     action_begin(g_current_controller->actor);
     g_current_controller->field6C2 = 0;
     func_80028CBC();
-    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     player_run_standing_kick(1U, 0x103U, 0x11U, 0U);
 }
 
@@ -114,7 +114,7 @@ void func_80034AE8(void)
 void special_slide_entry(void)
 {
     field_800BF308 = 1;
-    gameplay_sfx_wrapper(0x1F, 0, (int) func_80064FA4());
+    gameplay_sfx_wrapper(0x1F, 0, (int) sfx_pan_from_view());
     func_80059690(0x10);
 }
 
@@ -142,7 +142,7 @@ void func_8003F180(void)
     }
     temp_v1->x = var_v0;
     func_8003DE58();
-    gameplay_sfx_wrapper(0xF7, 0, (int) func_80064FA4());
+    gameplay_sfx_wrapper(0xF7, 0, (int) sfx_pan_from_view());
     player_move_uppercut();
     enemy_end_action();
 }

@@ -10,7 +10,7 @@ extern void palette_cache_reset(void);
 extern u32 func_8008E910(void);
 extern short field_800C1310[];
 extern short field_802C0F78;
-extern void func_80015950(void);
+extern void pad_sample_retrace(void);
 
 /* Keep the three writes interleaved as the stock initializer does. */
 #define SET_BUTTON(slot, mask) \
@@ -39,7 +39,7 @@ void input_setup_buttons(void)
     SET_BUTTON(14, 0x4000);
     SET_BUTTON(15, 0x8000);
     func_800008D4();
-    display_set_frame_callback((u32) &func_80015950);
+    display_set_frame_callback((u32) &pad_sample_retrace);
     field_800C11D4 = field_800C1310;
     field_802C0F78 = 0;
     func_800008DC();

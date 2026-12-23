@@ -5,8 +5,8 @@ extern short field_802E83E0;
 extern u16 field_802ECD88;
 extern int random_uniform(int);
 extern void fighter_show_in_front(void), actor_prioritize_current_draw(void), animation_skip_phase(void), animation_seek_before_terminator(void);
-extern void func_80064B98(int, int, int, int, int);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void wind_boss_place_held_player(int, int), wind_boss_advance_held_player(int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int strike_test_contact_by_index(Actor *, int);
@@ -243,7 +243,7 @@ void wind_boss_grab_and_throw(int unused, int floor)
     animation_select_stream(1, 1);
     state = 0x4000;
     actor_prioritize_current_draw();
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     if (a->x < g_player_controller->actor->x)
         target_x = g_player_controller->actor->x - 0x3C00;
     else
@@ -286,7 +286,7 @@ done:
     g_current_controller = self;
     field_802E83E0 = 0x3000;
     animation_select_stream(1, 8);
-    func_80064D08(0x95, 3, 0, func_80064FA4());
+    sfx_play_random_sound(0x95, 3, 0, sfx_pan_from_view());
     wind_boss_place_held_player(0xA, 0x64);
     animation_advance((byte *)a);
     controller_wait(4);
@@ -316,7 +316,7 @@ done:
     a->step = 1;
     g_player_controller->actor->step = 1;
     if ((u32)random_uniform(1000) < 500) {
-        func_80064D08(0x9A, 2, 0, func_80064FA4());
+        sfx_play_random_sound(0x9A, 2, 0, sfx_pan_from_view());
         animation_select_stream(1, 0xA);
         g_current_controller = g_player_controller;
         animation_select_stream(1, 0x16);
@@ -346,7 +346,7 @@ done:
         animation_skip_phase();
         animation_play_phase(3);
     } else {
-        func_80064D08(0x98, 2, 0, func_80064FA4());
+        sfx_play_random_sound(0x98, 2, 0, sfx_pan_from_view());
         animation_select_stream(1, 9);
         g_current_controller = g_player_controller;
         animation_select_stream(1, 0x16);

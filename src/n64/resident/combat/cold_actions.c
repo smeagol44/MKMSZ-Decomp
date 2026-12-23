@@ -3,15 +3,15 @@
 
 extern void emit_particles_at_owner(void), func_800556A4(void), sfx_stop_descriptor(int);
 extern void reaction_preamble(int, int, int, int);
-extern void func_80064B98(int, unsigned, int, int, int);
+extern void sfx_play_random_kind_sound(int, unsigned, int, int, int);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 
 void fire_launch_reaction(void)
 {
     Controller *child, *owner;
 
-    func_80064B98(13, 3, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     reaction_preamble(0, 0, 1, 0);
     func_800556A4();
 
@@ -22,7 +22,7 @@ void fire_launch_reaction(void)
     TARGET_AT(u32, child, 0x680) = 7;
     TARGET_DELAY_SLOT_AT(Controller *, child, 0x684) = owner;
 
-    gameplay_sfx_wrapper(0x143, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x143, 0, sfx_pan_from_view());
     if (g_current_controller == g_player_controller)
         pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);
     g_current_controller->args[4] = 0;

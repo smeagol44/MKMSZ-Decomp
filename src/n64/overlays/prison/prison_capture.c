@@ -6,7 +6,7 @@ extern byte field_8009F988[], field_802C1870[], *field_80291C10;
 extern int field_80111E0C;
 extern void prison_player_hold_capture(void), prison_show_capturing_boss(void), func_802F0754(void);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void hit_blood_start(void), func_80064B98(int, unsigned, int, int, int);
+extern void hit_blood_start(void), sfx_play_random_kind_sound(int, unsigned, int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 
 /* Stock reloads the action between the two pairs of tests. */
@@ -63,8 +63,8 @@ void prison_stage_capture(void)
     g_current_controller->args[6] = player_actor->x;
     g_current_controller->args[7] = player_actor->y;
     g_current_controller->arg0 = player_actor->z;
-    func_80064B00(0x10, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->field78);
-    func_80064B98(6, 2, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->field78);
+    sfx_play_kind_sound(0x10, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->field78);
     child = controller_clone_alloc(0x15, hit_blood_start);
     hero = player_actor;
     base = field_80291C10;

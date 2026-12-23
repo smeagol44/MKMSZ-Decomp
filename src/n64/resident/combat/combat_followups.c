@@ -5,7 +5,7 @@
 extern void actor_prioritize_current_draw(void);
 extern void actor_flip_facing(byte *), func_800556A4(void), fighter_land_knockdown(void);
 extern void emit_particles_at_owner(void);
-extern void func_80064D08(int, int, int, signed char), animation_seek_before_terminator(void);
+extern void sfx_play_random_sound(int, int, int, signed char), animation_seek_before_terminator(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern short field_802E83E0;
 void throw_victim_slide_out(void), throw_victim_launch_15(void), throw_victim_launch_40_short(void);
@@ -51,7 +51,7 @@ void func_8005B350(void)
     Actor *actor = g_current_controller->actor;
     Controller *child;
     throw_prepare_ground_pair(actor);
-    func_80064D08(0x14B, 2, 0, func_80064FA4());
+    sfx_play_random_sound(0x14B, 2, 0, sfx_pan_from_view());
     animation_play_throw_start(3U);
     controller_wait(3);
     child = controller_clone_alloc(0x100, emit_particles_at_owner);
@@ -153,8 +153,8 @@ void throw_victim_launch_15(void)
 {
     u16 damage = 15;
     Actor *actor = g_current_controller->actor;
-    gameplay_sfx_wrapper(16, 0, func_80064FA4());
-    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
+    gameplay_sfx_wrapper(35, 0, sfx_pan_from_view());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
@@ -168,8 +168,8 @@ void throw_victim_launch_40_short(void)
 {
     u16 damage = 40;
     Actor *actor = g_current_controller->actor;
-    gameplay_sfx_wrapper(16, 0, func_80064FA4());
-    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
+    gameplay_sfx_wrapper(35, 0, sfx_pan_from_view());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x48000, -0x5A3D7, 0x7851, 0xFFF, -1);
@@ -183,8 +183,8 @@ void throw_victim_launch_30(void)
 {
     u16 damage = 30;
     Actor *actor = g_current_controller->actor;
-    gameplay_sfx_wrapper(16, 0, func_80064FA4());
-    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
+    gameplay_sfx_wrapper(35, 0, sfx_pan_from_view());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x48000, -0x3C28F, 0x7851, 0xFFF, -1);
@@ -198,8 +198,8 @@ void throw_victim_launch_40(void)
 {
     u16 damage = 40;
     Actor *actor = g_current_controller->actor;
-    gameplay_sfx_wrapper(16, 0, func_80064FA4());
-    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
+    gameplay_sfx_wrapper(35, 0, sfx_pan_from_view());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);

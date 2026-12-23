@@ -4,7 +4,7 @@ extern Controller *controller_find_masked(u16 type, u16 mask);
 extern void controller_remove(Controller *target);
 extern int D_800A1688;
 extern int D_800A168C;
-void func_80063CC4(void)
+void auxiliary_remove_process(void)
 {
     int count = 0;
     Controller *c;

@@ -56,7 +56,7 @@ void func_802ED05C(void)
         CHILD->fieldD8 = 108;
         CHILD->flags = 0x2002;
         actor_list_insert(CHILD, &active_actors);
-        sfx_play_panned(0xC8, 0, func_80064FA4());
+        sfx_play_panned(0xC8, 0, sfx_pan_from_view());
         animation_rate_init(1);
         field_802F5D9C = -52;
         outcome = 0x4000;
@@ -131,7 +131,7 @@ void func_802ED364(void)
                 g_player_controller->args[6] = monk->x;
                 g_player_controller->saved_entry = reaction_hazard_hit;
                 actor_install_reaction((int)reaction_hazard_hit, g_player_controller);
-                sfx_play_panned(0xC7, 0, func_80064FA4());
+                sfx_play_panned(0xC7, 0, sfx_pan_from_view());
             }
             EMITTER.limits[0] = ABS(EMITTER.limits[0]);
             EMITTER.bounce_y = SELF->args[0];

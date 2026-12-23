@@ -6,7 +6,7 @@ extern int actor_outside_padded_view(Actor *a);
 extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void func_8004CE6C(int);
 extern int strike_test_contact_by_index(Actor *, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern void wess_queue_tag_update(int value, void *record);
 extern byte field_802C1B88[];
 
@@ -18,7 +18,7 @@ int projectile_run_flight(Actor *actor, u16 arg)
     func_8004CE6C(arg);
     do {
         controller_wait(1);
-        field_802C1B88[5] = func_80064FA4();
+        field_802C1B88[5] = sfx_pan_from_view();
         wess_queue_tag_update(7, field_802C1B88);
         animation_rate_advance();
         if (actor_outside_padded_view(g_current_controller->actor))

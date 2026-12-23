@@ -1,6 +1,6 @@
 #include "action_calls.h"
-extern void func_80064B98(int, int, int, int, int);
-extern void func_80064D08(int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
+extern void sfx_play_random_sound(int, int, int, int);
 extern void actor_set_velocity_toward_opponent(Controller *, Actor *, int);
 extern int strike_test_contact_by_index(Actor *, int);
 
@@ -9,12 +9,12 @@ void func_800492DC(void)
     Actor *a = g_current_controller->actor;
     int r = 0x4000;
     int i;
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 0);
     actor_set_velocity_toward_opponent(g_current_controller, a, 0x40000);
     for (i = 0; i < 20; i++) {
         if (!(i & 7))
-            func_80064D08(0x17F, 3, 0, func_80064FA4());
+            sfx_play_random_sound(0x17F, 3, 0, sfx_pan_from_view());
         animation_advance((byte *)a);
         controller_wait(1);
         if (i >= 5)

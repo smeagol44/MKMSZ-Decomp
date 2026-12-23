@@ -17,8 +17,8 @@ extern byte *animation_select_stream(u16, short);
 extern void animation_select_second_phase(short), animation_play_phase(u16);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern int animation_advance(byte *);
-extern void fighter_vertical_jump(u32), func_80064B00(int, int, int, int);
-extern signed char func_80064FA4(void);
+extern void fighter_vertical_jump(u32), sfx_play_kind_sound(int, int, int, int);
+extern signed char sfx_pan_from_view(void);
 extern short field_800BF308;
 extern int field_800EEC1C;
 extern short field_800EEC20, field_802C1A04, field_802ECCC8, field_800C11B4, field_800C1F68;
@@ -46,10 +46,10 @@ extern void func_80032AF8(Controller *);
 extern void player_move_high_kick(void), player_move_sweep(void), player_move_uppercut(void), player_move_crouch_low_kick(void);
 extern void player_move_crouch_high_kick(void), player_move_crouch_punch(void), player_move_roundhouse(void), player_move_low_kick(void);
 extern void action_run_recovery(u16, u16), player_vertical_jump_attack(int), player_somersault_kick(void), player_somersault_punch(void);
-extern void func_80035528(int), func_80035578(void);
+extern void func_80035528(int), continue_panel_run(void);
 extern void player_kick_combo(void), player_punch_combo(void);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
-extern void func_80064B98(int, u32, int, int, int);
+extern void sfx_play_random_kind_sound(int, u32, int, int, int);
 extern void sfx_play_panned(int, int, int);
 extern void actor_flip_facing(byte *);
 extern int actor_prepare_backward_step(void), actor_prepare_forward_step(void);
@@ -161,12 +161,12 @@ slot1:
             animation_select_stream(0, 0x2A);
             animation_play_phase(5);
             animation_play_phase(5);
-            sfx_play_panned(0x10, 0, func_80064FA4());
-            func_80064B00(0xA, 0, func_80064FA4(), CUR->actor->field78);
+            sfx_play_panned(0x10, 0, sfx_pan_from_view());
+            sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), CUR->actor->field78);
         }
         CUR->action = 0x502;
         if (CUR == g_player_controller)
-            func_80035578();
+            continue_panel_run();
         for (;;)
             controller_wait(1);
     }
@@ -505,7 +505,7 @@ strike_101_first:
     CUR->field688 = func_8002B9D4();
     CUR->field6C2 = 2;
     func_80028C68();
-    func_80064B98(0, 2, 0, func_80064FA4(), CUR->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
     CUR->action = 0x101;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -533,7 +533,7 @@ strike_101_first:
 strike_101_second:
     CUR->field688 = func_8002B9D4();
     func_80028C68();
-    func_80064B98(0, 2, 0, func_80064FA4(), CUR->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
     CUR->field6C2 = 2;
     CUR->action = 0x101;
     animation_play_phase(3);
@@ -581,7 +581,7 @@ strike_102_first:
     CUR->field688 = func_8002B9D4();
     CUR->field6C2 = 3;
     func_80028C68();
-    func_80064B98(0, 2, 0, func_80064FA4(), CUR->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
     CUR->action = 0x102;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -611,7 +611,7 @@ strike_102_second:
     CUR->field688 = func_8002B9D4();
     CUR->field6C2 = 3;
     func_80028C68();
-    func_80064B98(0, 2, 0, func_80064FA4(), CUR->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
     CUR->action = 0x102;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -872,8 +872,8 @@ wait_30F:
     actor_set_input_map(actor, (int)field_8009F9B8);
     input_bits = *CUR->input;
     if (input_bits & UP) {
-        sfx_play_panned(0xA0, 0, func_80064FA4());
-        func_80064B00(8, 0, func_80064FA4(), CUR->actor->field78);
+        sfx_play_panned(0xA0, 0, sfx_pan_from_view());
+        sfx_play_kind_sound(8, 0, sfx_pan_from_view(), CUR->actor->field78);
         if (CUR->actor->render & ACTOR_FLIP_X)
             goto launch_negative_x;
         player_set_horizontal_velocity((byte *)actor, 0x1CCCC);

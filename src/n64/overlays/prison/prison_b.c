@@ -29,7 +29,7 @@ extern short field_802F2448[], field_802F2454[];
 extern int field_802F26E8[];
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_80035578(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
+extern void continue_panel_run(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern void func_8005AA00(void);
 extern signed char sfx_pan_at_world_x(int);
@@ -163,7 +163,7 @@ void prison_run_crusher(void)
                 short h = hit;
                 if (h) {
                     controller_wait(0xD2);
-                    func_80035578();
+                    continue_panel_run();
                     controller_exit_current();
                 }
             }

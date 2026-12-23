@@ -7,9 +7,9 @@ extern void animation_seek_before_terminator(void);
 extern int controller_opponent_side(Controller *);
 extern void action_exit(Actor *);
 extern void fighter_land_directional_jump(void);
-extern void func_80064B00(int, int, int, int);
+extern void sfx_play_kind_sound(int, int, int, int);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void player_directional_jump_tick(void);
 extern byte field_8009F988[];
@@ -29,8 +29,8 @@ void player_directional_jump(u16 front, u16 back, int speed, int alt)
         && g_current_controller->args[3] < (u32)g_current_controller->stream && D_800C11A8)
         speed = alt;
     duration = front;
-    gameplay_sfx_wrapper(0x13, 0, func_80064FA4());
-    func_80064B00(8, 0, func_80064FA4(), g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x13, 0, sfx_pan_from_view());
+    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     if (!(actor->render & 0x10)) duration = back;
     actor_clear_motion(actor);
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);

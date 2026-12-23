@@ -6,7 +6,7 @@
 extern void animation_step_primary_at_word(u16, u16);
 extern int action_run_strike_window(int, int, int, int, int, int);
 extern void action_run_recovery(u16 action, u16 ticks);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern u16 field_8009FB8C[];
 extern u16 g_stage_selector;
 extern void pickup_presentation_spawn(void);
@@ -59,8 +59,8 @@ void player_sweep(void)
 
     actor = g_current_controller->actor;
     action_begin(actor);
-    gameplay_sfx_wrapper(0x12, 0, (int) func_80064FA4());
-    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x12, 0, (int) sfx_pan_from_view());
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->field6C2 = 0xD;
     if ((action_run_strike_window(2, (int) field_8009FB8C[actor->field78], 0x105, 0x15, 3, 0xD) & 0xFFFF) == 0x8000) {
         controller_wait(0xA);

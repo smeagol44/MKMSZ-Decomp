@@ -6,7 +6,7 @@ extern int actor_bottom_fixed(Actor *);
 extern int actor_top_fixed(Actor *);
 extern int field_8009A8E4, field_802C0FF0;
 extern int field_80111E44[3];
-extern void func_80035578(void);
+extern void continue_panel_run(void);
 extern int palette_acquire(byte *, short, short);
 extern byte *pickup_resources;
 extern void player_set_horizontal_velocity(byte *, u32);
@@ -67,7 +67,7 @@ void earth_player_floor_drop(void)
         SELF->arg0 = center - (width >> 2) - 0x2800;
         SELF->records = (struct Pickup *)(center + (width >> 2) - 0x2800);
     }
-    gameplay_sfx_wrapper(0xB1, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0xB1, 0, sfx_pan_from_view());
     palette = palette_acquire(pickup_resources + 0x471C, 256, 0);
     if (palette > 0) {
         SELF->actor->palette = palette - 0x80;
@@ -99,5 +99,5 @@ void earth_player_floor_drop(void)
             controller_wait(1);
         }
     }
-    func_80035578();
+    continue_panel_run();
 }

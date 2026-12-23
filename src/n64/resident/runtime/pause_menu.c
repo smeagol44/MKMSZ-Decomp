@@ -5,10 +5,10 @@ extern byte field_800B1E20[];
 extern volatile u16 field_800BF2EE[];
 extern u16 field_802ECE18;
 extern short field_800C11AA, scheduler_mode;
-extern void pad_cancel_pulses(void), func_8000D080(void), return_to_title_menu(void);
+extern void pad_cancel_pulses(void), actor_reset_world_state(void), return_to_title_menu(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet);
-extern void func_80077A28(int x, int y, int w, int h);
+extern void menu_draw_highlight(int x, int y, int w, int h);
 extern void wess_queue_global_pause(int, int);
 extern int text_width(signed char *text, int spacing);
 extern byte field_800AA360[], field_800AA368[], field_800AA380[], field_800AA38C[];
@@ -62,8 +62,8 @@ void pause_menu_process(void)
                 sfx_play_panned(0x1FD, 0, 63);
                 page = choice == 0 ? 0 : 2;
             }
-            if (choice == 0) func_80077A28(125, 99, 70, 10);
-            else func_80077A28(140, 114, 40, 10);
+            if (choice == 0) menu_draw_highlight(125, 99, 70, 10);
+            else menu_draw_highlight(140, 114, 40, 10);
         } else {
             CENTER(field_800AA394, 100);
             CENTER(field_800AA39C, 120);
@@ -75,7 +75,7 @@ void pause_menu_process(void)
                     field_802ECE18 = 6;
                     /* Only the current active chain participates in this sweep. */
                     controller_remove_masked(0, 0);
-                    func_8000D080();
+                    actor_reset_world_state();
                     controller_clone_alloc(0x15, return_to_title_menu);
                     scheduler_mode = 0;
                     controller_exit_current();
@@ -83,8 +83,8 @@ void pause_menu_process(void)
                     page = 1;
                 }
             }
-            if (choice == 0) func_80077A28(145, 119, 30, 10);
-            else func_80077A28(145, 134, 30, 10);
+            if (choice == 0) menu_draw_highlight(145, 119, 30, 10);
+            else menu_draw_highlight(145, 134, 30, 10);
         }
         previous = *buttons & 0xFFFF;
         controller_wait(1);

@@ -10,9 +10,9 @@ extern void emit_kind12_fragments(void);
 extern void wait_for_pickup_handoff(void);
 extern void run_kind12_offset_effect(void);
 extern void func_800556A4(void);
-extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
+extern void sfx_play_random_kind_sound(int base, unsigned int n, int b, int c, int d);
 extern void sfx_play_panned(int slot, int arg, int value);
-extern void func_80064D08(int base, unsigned int n, int arg, int value);
+extern void sfx_play_random_sound(int base, unsigned int n, int arg, int value);
 extern void wess_play_tagged_event_with_params(int id, int tag, int paramsAddress);
 extern void wess_stop_tag(int tag);
 
@@ -41,19 +41,19 @@ void run_kind12_defeat(void)
     field_802C187B = 1;
     wess_play_tagged_event_with_params(0x22F, 1, (int)field_802C1870);
     action_begin(actor);
-    func_80064D08(0x14B, 2U, 0, func_80064FA4());
+    sfx_play_random_sound(0x14B, 2U, 0, sfx_pan_from_view());
     animation_select_stream(0U, 0x21);
     animation_play_phase(2U);
-    sfx_play_panned(0x144, 0, func_80064FA4());
+    sfx_play_panned(0x144, 0, sfx_pan_from_view());
     repeats = 0;
     do {
         animation_select_stream(1U, 4);
         animation_play_phase(4U);
-        func_80064B98(2, 4, 0, func_80064FA4(), g_current_controller->actor->field78);
+        sfx_play_random_kind_sound(2, 4, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
         repeats += 1;
     } while (repeats < 4);
-    sfx_play_panned(0x15E, 0, func_80064FA4());
-    func_80064B00(12, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_panned(0x15E, 0, sfx_pan_from_view());
+    sfx_play_kind_sound(12, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
 
     /* The first two writes issue in the following waits. Never put a
      * guard around a failed clone. The guest still attempts the store. */
@@ -69,7 +69,7 @@ void run_kind12_defeat(void)
         animation_play_phase(4U);
         pulses += 1;
     } while (pulses < 5);
-    sfx_play_panned(0x16D, 0, func_80064FA4());
+    sfx_play_panned(0x16D, 0, sfx_pan_from_view());
 
     TARGET_DELAY_SLOT_AT(Actor *, controller_clone_alloc(0x15, emit_kind12_fragments), 0x6E0) =
         g_current_controller->actor;

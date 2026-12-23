@@ -21,7 +21,7 @@ void earth_player_throw_reaction(void)
             player_actor->fieldEC = 0;
     } else {
         damage = 0x19;
-        gameplay_sfx_wrapper(0x1E, 0, func_80064FA4());
+        gameplay_sfx_wrapper(0x1E, 0, sfx_pan_from_view());
         func_800579D4();
         animation_select_stream(0, 0x2F);
     }
@@ -36,7 +36,7 @@ void earth_player_throw_reaction(void)
     }
     controller_apply_damage(g_player_controller, &damage);
     func_800579D4();
-    gameplay_sfx_wrapper(0x10, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x10, 0, sfx_pan_from_view());
     g_current_controller->actor = (Actor *)1;
     g_current_controller->args[6] = 1;
     controller_clone_alloc(0x15, camera_shake_unit_amplitude);
@@ -46,7 +46,7 @@ void earth_player_throw_reaction(void)
                                    field_802C1900->render & 0x10 ? -0x32666 : 0x32666);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 13, -0xB47AE, 0x7851, 2, -1);
-    gameplay_sfx_wrapper(0x10, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x10, 0, sfx_pan_from_view());
     controller_clone_alloc(0x15, spawn_knockdown_dust);
     if (!g_player_controller->field654) {
         g_current_controller->action = 0x509;

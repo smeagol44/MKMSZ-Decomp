@@ -1,13 +1,13 @@
 #include "action_calls.h"
 extern void player_run_standing_kick(u16, u16, u16, u16);
 extern void throw_run_by_kind(void), func_80031C10(void), fighter_land_vertical_jump(void);
-extern void func_80055F08(void), func_80028D10(void), func_80028D54(void);
+extern void func_80055F08(void), sfx_play_enemy_voice(void), sfx_play_player_voice(void);
 extern u32 field_800C11D8;
 
-void func_80028DA8(void)
+void sfx_play_fighter_voice(void)
 {
-    if (g_current_controller != g_player_controller) func_80028D10();
-    else func_80028D54();
+    if (g_current_controller != g_player_controller) sfx_play_enemy_voice();
+    else sfx_play_player_voice();
 }
 
 void throw_action_process(void)

@@ -10,7 +10,7 @@ extern void animation_seek_before_terminator(void);
 extern void func_80032D28(void);
 extern int controller_is_player(void);
 extern void func_80056D50(void);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void pickup_action(void);
 extern void func_80056A8C(void);
 extern int field_800A141C;
@@ -44,7 +44,7 @@ void fighter_get_up(int arg0)
         func_80056D50();
     }
     if (g_current_controller->actor->field78 == 0xC)
-        func_80064D08(0x14B, 2, 0, func_80064FA4());
+        sfx_play_random_sound(0x14B, 2, 0, sfx_pan_from_view());
     func_80032D28();
     if ((u16)controller_is_player() == 0x4000) {
         animation_select_stream(0, arg0);

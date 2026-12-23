@@ -4,7 +4,7 @@ extern void func_80028CBC(void), fighter_land_vertical_jump(void), fighter_fall_
 extern Controller *player_find_nearest_opponent(void);
 extern int fighter_hang_or_land(Actor *, int);
 extern u16 player_poll_air_strike(u16, u16, u16, u32, short);
-extern void func_80064B98(int, unsigned int, int, int, int);
+extern void sfx_play_random_kind_sound(int, unsigned int, int, int, int);
 
 #define CHOOSE(actionId, index, count, animation) { \
     g_current_controller->action = actionId; \
@@ -16,7 +16,7 @@ extern void func_80064B98(int, unsigned int, int, int, int);
             actor_face_opponent(actor); \
     } \
     func_80028CBC(); \
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78); \
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78); \
     g_current_controller->field6C2 = index; \
     g_current_controller->args[2] = 4; \
     result = player_poll_air_strike(index, count, 3, 0x7851, animation); \

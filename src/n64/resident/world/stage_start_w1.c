@@ -12,14 +12,14 @@ extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
-extern void func_800707CC(int, int, int), func_8000D080(void), stage_create_player(void);
+extern void func_800707CC(int, int, int), actor_reset_world_state(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
 extern void gameplay_hud(void), actor_separation_process(void), draw_item_status_loop(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
-extern void scene_update_layer_origins(void), func_80065668(void);
+extern void scene_update_layer_origins(void), test_arena_create_opponent(void);
 extern void transform_install_rotation(void *);
 extern void transform_install_translation(void *);
 extern short g_stage_selector, field_800C11F8;
@@ -58,12 +58,12 @@ typedef struct {
     byte pad[0x71C];
     int field71C;
 } ControllerTail;
-extern void stage_state_init(void), func_8000E000(int), title_menu_run(void), func_8000D940(void);
+extern void stage_state_init(void), story_show_book_or_credits(int), title_menu_run(void), stage_loading_panel_process(void);
 extern void release_transient_image_slots(void), sfx_stop_all(void), func_80017F78(int, int, int);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern u32 arena_next_payload_peek(void);
-extern void stage_enable_gameplay(void), func_8001710C(void), overlay_target_802ECE78(void);
+extern void stage_enable_gameplay(void), demo_enable_gameplay(void), overlay_target_802ECE78(void);
 extern void overlay_target_802ECE30(void);
 /* 802F2200..802F2230 is cleared after loading overlay 0x9B (bridge labels
  * live in it). A second label at 802F2230: with one symbol GCC reuses the
@@ -86,7 +86,7 @@ typedef struct {
  * the model table with scene_link_tables, creates the root and one scenery
  * actor and starts the usual processes. The store order of the first block
  * is the one that reproduces the ROM schedule (see docs/campaigns/tasks/task8b/W1.md). */
-void func_80011070(void)
+void stage_start_fire_god_room(void)
 {
     volatile int probe; /* stack slot written with constants below; purpose unknown */
     byte info[0x28];
@@ -149,7 +149,7 @@ void func_80011070(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     probe = sizeof(Controller);
     probe = sizeof(Actor);
     probe = 0xFA98;
@@ -199,7 +199,7 @@ void func_80011070(void)
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
     controller_clone_alloc(0x15, scene_update_layer_origins);
-    func_80065668();
+    test_arena_create_opponent();
     field_800EED78 = 4;
     field_802E6E4C = 0x40;
     field_802C100A = 1;
@@ -230,7 +230,7 @@ void stage_start_bridge(void)
     if (g_stage_selector == 0 && !field_8009AFF6) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
-            func_8000E000(0xA);
+            story_show_book_or_credits(0xA);
             title_menu_run();
         }
         field_80291C0C = 0;
@@ -240,7 +240,7 @@ void stage_start_bridge(void)
     else
         g_current_controller->arg0 = -1;
     func_80017F78(0xFF, 0xFF, 0);
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 8;
     view_scale = 0x258;
@@ -299,7 +299,7 @@ void stage_start_bridge(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     field_800C11D8 = 0;
     field_800EEB8C = field_80112014;
     func_800707EC(info);
@@ -387,6 +387,6 @@ void stage_start_bridge(void)
     if (field_802ECE18 != 0x19)
         controller_clone_alloc(0x75, stage_enable_gameplay);
     else
-        controller_clone_alloc(0x75, func_8001710C);
+        controller_clone_alloc(0x75, demo_enable_gameplay);
     controller_exit_current();
 }

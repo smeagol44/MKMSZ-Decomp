@@ -5,8 +5,8 @@ void fighter_land_directional_jump(void);
 extern Controller *player_find_nearest_opponent(void);
 extern void func_80028CBC(void);
 extern void fighter_show_in_front(void);
-extern signed char func_80064FA4(void);
-extern void func_80064B98(int, int, int, int, int);
+extern signed char sfx_pan_from_view(void);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern u16 player_poll_air_strike(int, int, int, int, int);
 extern u16 fighter_hang_or_land(Actor *, int);
 extern void fighter_fall_to_floor(Actor *);
@@ -22,7 +22,7 @@ void player_somersault_kick(void)
             actor_face_opponent(actor);
     }
     func_80028CBC();
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     g_current_controller->field6C2 = 11;
     g_current_controller->action = 0x200;
     g_current_controller->args[2] = 4;

@@ -85,11 +85,11 @@ global	8000B898	func_8000B898	8	8	8	stock	partial	Enemy decisions
 global	8000B8A0	enemy_start_kind_cameras	448	208	208	stock	established	Enemy decisions
 global	8000BA60	enemy_floor_ahead	160	160	160	stock	established	Enemy decisions
 global	8000BB00	func_8000BB00	236	60	60	stock	established	Enemy decisions
-global	8000D080	func_8000D080	56	56	56	stock	established	Stage setup
-global	8000D940	func_8000D940	1728	596	604	stock	established	Stage setup
-global	8000E000	func_8000E000	108	20	20	replaced	established	Stage setup
+global	8000D080	actor_reset_world_state	56	56	56	stock	established	Stage setup
+global	8000D940	stage_loading_panel_process	1728	596	604	stock	established	Stage setup
+global	8000E000	story_show_book_or_credits	108	20	20	replaced	established	Stage setup
 global	8000E0E0	stage_start_temple	1824	1772	1800	stock	established	Stage setup
-global	8000F004	stage_start_wind	1996	100	100	stock	partial	Stage setup
+global	8000F004	stage_start_wind	1996	100	100	stock	established	Stage setup
 global	80012E04	game_frame_loop	5380	2296	2296	stock	established	Frame scheduling
 global	800145D8	input_setup_buttons	580	580	580	stock	established	Controller input
 global	80014860	input_release_button_0	56	32	32	stock	established	Controller input
@@ -109,13 +109,13 @@ global	80015164	input_press_button_9	80	48	48	stock	established	Controller input
 global	800151B4	input_press_button_7	80	0	48	stock	established	Controller input
 global	80015204	input_press_button_8	80	48	48	stock	established	Controller input
 global	800154B4	input_press_button_10	80	48	48	stock	established	Controller input
-global	80015504	func_80015504	44	28	28	stock	established	Controller input
+global	80015504	input_release_button_10	44	28	28	stock	established	Controller input
 global	80015530	input_press_button_11	100	68	68	stock	established	Controller input
-global	80015594	func_80015594	44	28	28	stock	established	Controller input
-global	800155C0	func_800155C0	728	564	564	stock	established	Controller input
-global	80015898	func_80015898	60	60	60	stock	established	Controller input
-global	800158DC	func_800158DC	116	100	100	stock	established	Controller input
-global	80015950	func_80015950	1088	744	744	stock	partial	Frame scheduling
+global	80015594	input_release_button_11	44	28	28	stock	established	Controller input
+global	800155C0	input_handle_button_event	728	564	564	stock	established	Controller input
+global	80015898	input_append_history	60	60	60	stock	established	Controller input
+global	800158DC	input_require_active_side	116	100	100	stock	established	Controller input
+global	80015950	pad_sample_retrace	1088	744	744	stock	established	Frame scheduling
 global	80015D90	pad_queue_button_edges	100	100	100	stock	established	Controller input
 global	80015DF4	pad_remap_buttons	80	80	80	stock	established	Controller input
 global	80015E44	random_seed	96	96	96	stock	established	Engine math
@@ -319,7 +319,7 @@ global	80034C8C	actor_wall_distances	244	236	236	stock	established	Collision
 global	80034E70	normal_from_three_points	272	272	272	stock	established	Transform math
 global	80034F80	contact_hull_contains_xy	208	208	208	stock	established	Transform math
 global	80035260	actor_outside_padded_view	368	336	336	stock	established	Actor rendering
-global	80035578	func_80035578	1980	0	372	stock	partial	Stage setup
+global	80035578	continue_panel_run	1980	0	372	stock	established	Front end
 global	80035FC0	transition_to_mapped_stage	292	216	216	stock	established	Stage loading
 global	800366B4	rope_start_all	368	356	356	stock	established	Collision
 global	80036824	player_crushed_action	320	0	304	stock	established	Stage falls
@@ -459,13 +459,13 @@ global	80064930	func_80064930	8	8	8	replaced	established	Resident loops
 global	800649F8	sfx_stop_all	32	16	16	replaced	established	Audio
 global	80064AC4	func_80064AC4	8	8	8	replaced	established	Resident loops
 global	80064AF4	func_80064AF4	8	8	8	replaced	established	Resident loops
-global	80064B00	func_80064B00	152	32	32	replaced	established	Audio
-global	80064B98	func_80064B98	128	56	56	replaced	established	Audio
+global	80064B00	sfx_play_kind_sound	152	32	32	replaced	established	Audio
+global	80064B98	sfx_play_random_kind_sound	128	56	56	replaced	established	Audio
 global	80064C18	sfx_play_panned	240	76	76	replaced	established	Audio
-global	80064D08	func_80064D08	112	48	48	replaced	established	Audio
+global	80064D08	sfx_play_random_sound	112	48	48	replaced	established	Audio
 global	80064D78	sfx_stop_descriptor	88	24	24	replaced	established	Audio
 global	80064EC8	sfx_play_tagged	220	72	72	replaced	established	Audio
-global	80064FA4	func_80064FA4	328	92	92	replaced	established	Audio
+global	80064FA4	sfx_pan_from_view	328	92	92	replaced	established	Audio
 global	800650EC	sfx_pan_at_world_x	276	80	80	replaced	established	Audio
 global	80065200	sfx_pan_at_fixed_x	280	84	84	replaced	established	Audio
 global	80065CE0	file_unpacked_size	132	44	44	replaced	established	File packages
@@ -479,7 +479,7 @@ global	80066478	arena_rewind	20	20	20	stock	established	Arena
 global	8006648C	arena_top_reallocate	48	48	48	stock	established	Arena
 global	80070710	fill_bytes_signed_count	36	36	36	stock	established	Actor lifecycle
 global	8007077C	func_8007077C	8	8	8	replaced	established	Resident loops
-global	800707B4	func_800707B4	16	16	16	replaced	partial	Transform math
+global	800707B4	pad_read_sample_word	16	16	16	replaced	established	Controller input
 global	800707C4	func_800707C4	8	8	8	replaced	partial	Frame scheduling
 global	800707CC	func_800707CC	8	8	8	stock	established	Resident loops
 global	800707DC	func_800707DC	8	8	8	replaced	partial	Frame scheduling
@@ -511,7 +511,7 @@ global	80073E74	draw_ui_text	528	276	276	stock	established	Inventory display
 global	800741B4	inventory_item_count	56	0	56	stock	established	Inventory
 global	80074FBC	evaluate_power_tier	308	212	212	stock	established	Experience
 global	80075448	inventory_insert	64	64	64	stock	established	Inventory
-global	800798A8	title_menu_run	344	64	64	stock	established	Glyph rendering
+global	800798A8	title_menu_run	344	64	64	stock	established	Save menus
 global	8007AD00	stock_inventory_sanitizer	76	72	72	stock	established	Inventory
 global	8007AD4C	stock_default_inventory_loader	56	56	56	stock	established	Inventory
 global	8007F548	wess_stop_all	36	20	20	replaced	established	Audio

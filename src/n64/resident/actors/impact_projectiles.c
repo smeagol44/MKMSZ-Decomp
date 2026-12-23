@@ -15,7 +15,7 @@ extern void player_set_horizontal_velocity(byte *data, u32 velocity);
 extern void texture_release(int id);
 
 extern void model_launch_green_quads(void);
-extern void func_80064D08(int base, unsigned int count, int unused, int value);
+extern void sfx_play_random_sound(int base, unsigned int count, int unused, int value);
 extern void animation_skip_phase(void);
 extern FloorSearchRow *scene_floors;
 
@@ -34,7 +34,7 @@ void run_detached_projectile(void)
     int contact;
     u32 acceleration;
 
-    sfx_play_panned(0x1CC, 0, func_80064FA4());
+    sfx_play_panned(0x1CC, 0, sfx_pan_from_view());
     if (g_current_controller->actor->render & 0x10) {
         a->field14 = -0x20000;
         acceleration = -0x5000;
@@ -60,7 +60,7 @@ void run_detached_projectile(void)
         else
             g_current_controller->actor->x = g_player_controller->actor->x - 0x1E00;
         g_current_controller->actor->y += 0x5000;
-        func_80064D08(0x1C4, 4, 0, func_80064FA4());
+        sfx_play_random_sound(0x1C4, 4, 0, sfx_pan_from_view());
         field_80111DB8 = g_current_controller->actor->x;
         field_802E7E08 = g_current_controller->actor->y - 0xD000u;
         field_802C0FA4 = g_current_controller->actor->z;
@@ -108,7 +108,7 @@ void run_player_alignment_strike(void)
     TARGET_AT(int, impact, 0x6F4) = x;
     TARGET_AT(int, impact, 0x6F8) = y;
     TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
-    sfx_play_panned(0x1C8, 0, func_80064FA4());
+    sfx_play_panned(0x1C8, 0, sfx_pan_from_view());
     animation_select_stream(1, 7);
     do {
         animation_advance((byte *)g_current_controller->actor);
@@ -181,7 +181,7 @@ void run_descending_projectile(void)
     TARGET_AT(int, impact, 0x6F4) = x;
     TARGET_AT(int, impact, 0x6F8) = y;
     TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
-    sfx_play_panned(0x1CB, 0, func_80064FA4());
+    sfx_play_panned(0x1CB, 0, sfx_pan_from_view());
     animation_select_stream(1, 6);
     g_current_controller->actor->y += 0x3C00;
     animation_play_phase(2);
@@ -226,9 +226,9 @@ void run_trailing_projectile(void)
     if (contact == 0x8000) {
         actor_clear_motion(g_current_controller->actor);
         if (field_802ECD88 == 1)
-            sfx_play_panned(0x1CA, 0, func_80064FA4());
+            sfx_play_panned(0x1CA, 0, sfx_pan_from_view());
         else
-            sfx_play_panned(0x1CB, 0, func_80064FA4());
+            sfx_play_panned(0x1CB, 0, sfx_pan_from_view());
         if (g_current_controller->actor->render & 0x10)
             field_80111DB8 = g_player_controller->actor->x + 0x1400;
         else

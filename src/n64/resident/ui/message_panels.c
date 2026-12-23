@@ -6,7 +6,7 @@ extern byte field_800B20B4[], field_800B15B0[];
 extern byte field_800AEF2C[], field_800AEF48[], field_800AF0CC[], field_800AF0E0[];
 extern byte field_800AF0F4[], field_800AF110[], field_800AE9F8[];
 
-int func_8007AE18(void)
+int save_message_no_pak(void)
 {
     int remaining = 149;
     do {
@@ -22,7 +22,7 @@ int func_8007AE18(void)
     return 0;
 }
 
-int func_8007B1AC(void)
+int save_message_corrupted(void)
 {
     int remaining = 149;
     do {
@@ -38,7 +38,7 @@ int func_8007B1AC(void)
     return 0;
 }
 
-int func_8007B2CC(void)
+int save_message_check_connection(void)
 {
     int remaining = 149;
     do {

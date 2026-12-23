@@ -17,7 +17,7 @@ extern Actor *field_802C0DA0;
 extern u32 field_802E822C;
 extern int field_802E82AC;
 extern void load_image_package(byte *);
-extern void func_8000D080(void);
+extern void actor_reset_world_state(void);
 extern void dispatch_stage_loader(void);
 extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
@@ -28,10 +28,10 @@ extern int field_8009A618, field_8009A61C;
 extern void wess_stop_all(void);
 extern int raw_file_load(int id, void *dst);
 extern int stage_id;
-extern void func_80016B10(void);
+extern void new_run_reset_state(void);
 extern byte field_800B15D8[];
 
-void func_8000D260(void)
+void new_run_process(void)
 {
     /* The saved s0 starts at sp+0x40. The intervening area is untouched. */
     byte unused[0x30];
@@ -44,7 +44,7 @@ void func_8000D260(void)
     func_80064AC4();
     arena_cursor_reset();
     field_802E822C = arena_next_payload_peek();
-    func_80016B10();
+    new_run_reset_state();
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     field_8009A9C8 = 0x1E;
     draw_begin_frame();
@@ -63,7 +63,7 @@ void func_8000D260(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     active_actors = field_802C0DA0 = actor_alloc();
     field_802E82AC = 0;
     g_player_controller = 0;

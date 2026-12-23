@@ -14,7 +14,7 @@ extern void controller_wait(int ticks);
 extern void stock_inventory_sanitizer(void);
 extern void stock_default_inventory_loader(void);
 
-void func_8000D0B8(void)
+void debug_select_stage(void)
 {
     int sel, phase, frame, i, y;
     int prev;

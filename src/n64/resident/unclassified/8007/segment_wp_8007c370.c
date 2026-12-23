@@ -2,7 +2,7 @@
 extern byte field_800AF304[];
 typedef struct { byte pad0[0xA]; signed char ext; byte padB[3]; signed char name[16]; } NameRec;
 
-void func_8007C370(NameRec *rec, byte *out)
+void note_decode_name(NameRec *rec, byte *out)
 {
     byte *tbl = field_800AF304;
     int i = 0;

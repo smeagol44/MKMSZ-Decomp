@@ -8,7 +8,7 @@ typedef struct SortNode {
     short z;
 } SortNode;
 
-void func_80028000(SortNode *cur)
+void actor_list_sort_pass(SortNode *cur)
 {
     SortNode *prev;
     SortNode *next;

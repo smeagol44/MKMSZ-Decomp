@@ -5,14 +5,14 @@
 #include "experience.h"
 extern void reaction_push_attacker_from_corner(int threshold);
 extern void fighter_land_knockdown(void);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void func_800572C4(Actor *);
 extern void func_80057478(Actor *);
 extern void func_80053028(int, int, int, int);
 extern void hit_spawn_blood(void);
 extern void animation_play_primary(u16 ticks, short index);
 extern void animation_start_primary(short index);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void reaction_run_light_stagger(void);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void reaction_run_launch(void);
@@ -47,8 +47,8 @@ extern void throw_victim_slide_out(void);
 
 void func_80050198(void)
 {
-    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     reaction_push_attacker_from_corner(3);
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
@@ -61,8 +61,8 @@ void func_80050590(void)
 {
     Actor *temp_v1;
 
-    func_80064B00(0x10, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_kind_sound(0x10, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     hit_spawn_blood();
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
@@ -76,8 +76,8 @@ void func_80050590(void)
 
 void func_80051028(void)
 {
-    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     g_current_controller->arg0 = 0x39999;
     reaction_stumble();
@@ -108,7 +108,7 @@ void func_800513AC(void)
 
 void reaction_airborne_launch(void)
 {
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, 0, 0, 0);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x64CCC, -0xB47AE, 0x8EE1, 4, 0x1E);
@@ -127,15 +127,15 @@ void func_800514F0(void)
 
 void func_80051548(void)
 {
-    func_80064D08(0x185, 3, 0, func_80064FA4());
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     reaction_run_light_stagger();
 }
 
 void func_800515BC(void)
 {
-    func_80064B00(0x15, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_kind_sound(0x15, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     reaction_run_light_stagger();
 }
 
@@ -143,8 +143,8 @@ void func_800516B4(void)
 {
     Actor *temp_v1;
 
-    func_80064B00(0x15, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_kind_sound(0x15, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
@@ -155,8 +155,8 @@ void func_800516B4(void)
 
 void func_80051DA0(void)
 {
-    gameplay_sfx_wrapper(0x14, 0, (int) func_80064FA4());
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x14, 0, (int) sfx_pan_from_view());
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_800556A4();
     func_80053028(0, (int) reaction_airborne_knockdown, 0, 0);
     g_current_controller->action = 0x507;
@@ -293,8 +293,8 @@ void func_80054B20(void)
 
     hit_spawn_blood();
     func_800556A4();
-    func_80064B98(0x11, 2, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0x11, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, (int) &func_800532F8, 0, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
@@ -339,8 +339,8 @@ void func_80055364(void)
 
     hit_spawn_blood();
     func_800556A4();
-    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, (int) &func_800532F8, 2, (int) func_80052E88);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
@@ -357,8 +357,8 @@ void reaction_long_launch(void)
 
     hit_spawn_blood();
     func_800556A4();
-    func_80064B98(0x11, 2, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0x11, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, 0, 2, 0);
     temp_a0 = g_current_controller->actor;
     temp_a0->flags |= 4;
@@ -433,8 +433,8 @@ void func_80055E9C(void)
 
 void func_80057B04(void)
 {
-    func_80064D08(0x185, 3, 0, func_80064FA4());
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
@@ -448,8 +448,8 @@ void func_80057B04(void)
 
 void func_80057C14(void)
 {
-    func_80064D08(0x185, 3, 0, func_80064FA4());
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
@@ -472,7 +472,7 @@ void func_80057DFC(void)
     var_s0 = 0;
     controller->field680 = 0xA;
     controller->field684 = g_player_controller;
-    func_80064D08(0x154, 3, 0, func_80064FA4());
+    sfx_play_random_sound(0x154, 3, 0, sfx_pan_from_view());
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     animation_select_stream(0U, 0x20);
     actor_set_velocity_from_opponent(g_current_controller, temp_s1, 0x10000);
@@ -491,8 +491,8 @@ void func_80057EDC(void)
 
     temp_s0 = g_current_controller->actor;
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
-    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_800556A4();
     actor_set_velocity_from_opponent(g_current_controller, temp_s0, 0x60000);
     g_current_controller->args[4] = 0;
@@ -505,11 +505,11 @@ void func_80057FF0(void)
 {
     if (g_current_controller->field63C->field78 == 0xE)
 {
-        func_80064D08(0x185, 3, 0, func_80064FA4());
+        sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     } else {
-        func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+        sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
     }
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
@@ -522,8 +522,8 @@ void func_80057FF0(void)
 
 void func_80058134(void)
 {
-    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     g_current_controller->arg0 = 0x39999;
     reaction_stumble();
@@ -533,11 +533,11 @@ void func_800581E4(void)
 {
     if (g_current_controller->field63C->field78 == 0xF)
 {
-        func_80064D08(0x185, 3, 0, func_80064FA4());
+        sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     } else {
-        func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+        sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
     }
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
@@ -555,11 +555,11 @@ void func_80058354(void)
 {
     if (g_current_controller->field63C->field78 == 0xF)
 {
-        func_80064D08(0x185, 3, 0, func_80064FA4());
+        sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     } else {
-        func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+        sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
     }
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
@@ -586,8 +586,8 @@ void func_80058884(void)
 void func_80058930(void)
 {
     func_80053028(0, 0, 1, 0);
-    func_80064B00(0x10, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_kind_sound(0x10, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0xACCCC, 0x4B333, 0x7851, 5, 0x1E);
     func_800556A4();
@@ -598,8 +598,8 @@ void func_80058930(void)
 
 void func_80058BA8(void)
 {
-    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     func_800556A4();
     g_current_controller->arg0 = 0x2B333;
@@ -608,8 +608,8 @@ void func_80058BA8(void)
 
 void func_80058C60(void)
 {
-    func_80064B00(0x10, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_kind_sound(0x10, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
@@ -625,8 +625,8 @@ void func_80058C60(void)
 void func_80058D88(void)
 {
     func_80053028(0, (int) &reaction_light_hit_airborne, 0, (int) func_80052D54);
-    func_80064B98(0x13, 2, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0x13, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = g_current_controller->actor->y + 0x2800;
@@ -640,8 +640,8 @@ void func_80058D88(void)
 void func_80058EB0(void)
 {
     func_800556A4();
-    func_80064B98(0x13, 2, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0x13, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, 0, 1, 0);
     g_current_controller->action = 0x61E;
     g_current_controller->args[4] = 0;
@@ -652,8 +652,8 @@ void func_80058EB0(void)
 
 void func_80059208(void)
 {
-    gameplay_sfx_wrapper(0x1E5, 0, (int) func_80064FA4());
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x1E5, 0, (int) sfx_pan_from_view());
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_800556A4();
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     g_current_controller->args[4] = 0;

@@ -10,7 +10,7 @@ extern byte field_8009FA00[];
 extern u32 field_800C1334;
 extern u32 field_802C0DA0;
 extern u32 field_802C16C4;
-extern void func_80028000(u32 *);
+extern void actor_list_sort_pass(u32 *);
 extern void animation_run_variant_effect(void);
 
 void func_80025230(void)
@@ -36,11 +36,11 @@ void func_80025230(void)
     action_exit(g_current_controller->actor);
 }
 
-void func_80027FB8(void)
+void actor_list_sort_all(void)
 {
-    func_80028000(&field_802C0DA0);
-    func_80028000(&field_800C1334);
-    func_80028000(&field_802C16C4);
+    actor_list_sort_pass(&field_802C0DA0);
+    actor_list_sort_pass(&field_800C1334);
+    actor_list_sort_pass(&field_802C16C4);
 }
 
 void animation_spawn_variant_effect(void)

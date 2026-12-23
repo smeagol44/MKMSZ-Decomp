@@ -2,7 +2,7 @@
 extern byte field_8009F988[];
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
-extern void func_80035578(void);
+extern void continue_panel_run(void);
 extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
 
 void wind_player_torn_apart(void)
@@ -39,6 +39,6 @@ void wind_player_torn_apart(void)
     controller_clone_alloc(0x15, func_8005E530);
     gameplay_sfx_wrapper(0x1A, 0, 0x40);
     controller_wait(0x78);
-    func_80035578();
+    continue_panel_run();
     controller_wait(10000);
 }

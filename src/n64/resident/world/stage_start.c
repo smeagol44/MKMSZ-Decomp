@@ -13,7 +13,7 @@ extern byte field_802F1A80[], field_802F1AE0[];
  * live across the calls; the ROM rematerializes it, as separate segment
  * symbols would. Hypothesis only. */
 extern byte overlay_end_802F1AE0[];
-extern void stage_state_init(void), wess_stop_all(void), func_8000E000(int), func_8000D940(void);
+extern void stage_state_init(void), wess_stop_all(void), story_show_book_or_credits(int), stage_loading_panel_process(void);
 extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
@@ -22,7 +22,7 @@ extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
-extern void func_800707CC(int, int, int), func_8000D080(void), stage_create_player(void);
+extern void func_800707CC(int, int, int), actor_reset_world_state(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
@@ -60,7 +60,7 @@ void stage_start_temple(void)
     field_802C1A8C = 0;
     if (g_stage_selector == 0) {
         field_800C11F8 = 0;
-        func_8000E000(0x12);
+        story_show_book_or_credits(0x12);
         field_8009A8CC = 0;
         g_stage_selector = 1;
         field_800EEC1C = 1;
@@ -71,7 +71,7 @@ void stage_start_temple(void)
         g_current_controller->arg0 = 0;
     else
         g_current_controller->arg0 = -1;
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     field_8009A8E4 = 0x8C00;
     field_8009A90C = 0;
@@ -132,7 +132,7 @@ void stage_start_temple(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     info.size = sizeof(Controller);
     info.size = sizeof(Actor);
     info.size = 0xFA98;
@@ -206,7 +206,7 @@ void stage_start_earth(void)
     if (g_stage_selector == 0) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
-            func_8000E000(0x19);
+            story_show_book_or_credits(0x19);
             title_menu_run();
         }
         field_80291C0C = 0;
@@ -216,7 +216,7 @@ void stage_start_earth(void)
         g_current_controller->arg0 = 3;
     else
         g_current_controller->arg0 = -1;
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 3;
     field_8009A8E4 = 0x9400;
@@ -269,7 +269,7 @@ void stage_start_earth(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     info.size = sizeof(Controller);
     info.size = sizeof(Actor);
     info.size = 0xFA98;
@@ -348,7 +348,7 @@ void stage_start_earth(void)
 extern short field_8009AFF6;
 extern u16 field_802ECE18;
 extern int view_divisor, field_8009FC10, field_8009A918, field_800BF298[2];
-extern void sfx_stop_all(void), func_8001710C(void);
+extern void sfx_stop_all(void), demo_enable_gameplay(void);
 extern byte field_802F6860[], field_802F6A20[], overlay_end_802F6A20[], field_800B30E4[];
 extern byte *field_802C19DC, *field_802909AC;
 typedef struct {
@@ -368,7 +368,7 @@ void stage_start_wind(void)
     if (g_stage_selector == 0 && !field_8009AFF6) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
-            func_8000E000(6);
+            story_show_book_or_credits(6);
             title_menu_run();
         }
         field_80291C0C = 0;
@@ -378,7 +378,7 @@ void stage_start_wind(void)
         g_current_controller->arg0 = 1;
     else
         g_current_controller->arg0 = -1;
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     sfx_stop_all();
     controller_wait(0x40);
     stage_id = 1;
@@ -457,7 +457,7 @@ void stage_start_wind(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     field_800BF298[0] = field_800A0284[stage_id].value;
     field_8009A918 = 0xFFE4F000;
     field_800BF298[1] = 0;
@@ -498,7 +498,7 @@ void stage_start_wind(void)
     if (field_802ECE18 != 0x19)
         controller_clone_alloc(0x75, stage_enable_gameplay);
     else
-        controller_clone_alloc(0x75, func_8001710C);
+        controller_clone_alloc(0x75, demo_enable_gameplay);
     controller_exit_current();
 }
 
@@ -515,7 +515,7 @@ void stage_start_water(void)
     stage_state_init();
     if (g_stage_selector == 0) {
         if (!field_80291C0C) {
-            func_8000E000(4);
+            story_show_book_or_credits(4);
             title_menu_run();
         }
         field_80291C0C = 0;
@@ -525,7 +525,7 @@ void stage_start_water(void)
         g_current_controller->arg0 = 2;
     else
         g_current_controller->arg0 = -1;
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 2;
     field_8009A9C8 = 0x1E;
@@ -602,7 +602,7 @@ void stage_start_water(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     field_800BF298[0] = field_800A0284[stage_id].value;
     field_8009A918 = 0xFFE4F000;
     field_800BF298[1] = 0;
@@ -647,7 +647,7 @@ void stage_start_water(void)
 
 extern void overlay_target_802ED538(void), overlay_target_802EDBAC(void);
 extern byte field_802F26D0[], field_802F2720[], overlay_end_802F2720[], field_800B361C[];
-extern void func_80035578(void), func_80063FC4(void), scene_update_layer_origins(void), scene_load_auxiliary_model(void);
+extern void continue_panel_run(void), func_80063FC4(void), scene_update_layer_origins(void), scene_load_auxiliary_model(void);
 extern int field_8009F718, lives, field_8009A8DC;
 extern short field_800EEB7C, field_801AE45C;
 extern byte *field_800B7570, *field_802C1AB8, *field_802E7DC4, *field_80112008, *field_80111528,
@@ -666,11 +666,11 @@ void stage_start_prison(void)
     field_800EEB7C = 0;
     if (g_stage_selector == 0) {
         if (!field_80291C0C) {
-            func_8000E000(7);
+            story_show_book_or_credits(7);
             if (difficulty < 2) {
                 field_801AE45C = 0;
                 lives = 0;
-                func_80035578();
+                continue_panel_run();
             }
             title_menu_run();
         }
@@ -682,15 +682,15 @@ void stage_start_prison(void)
     }
     if (!field_802E72C8 && g_stage_selector == 5) {
         if (!field_8009A8CC)
-            func_8000E000(8);
+            story_show_book_or_credits(8);
         else
-            func_8000E000(9);
+            story_show_book_or_credits(9);
     }
     if (!field_802E72C8 && g_stage_selector == 1)
         g_current_controller->arg0 = 4;
     else
         g_current_controller->arg0 = -1;
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 4;
     field_8009A9C8 = 3;
@@ -746,7 +746,7 @@ void stage_start_prison(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     field_8009A918 = field_800A0284[stage_id].value;
     list = &active_actors;
     *list = field_802C0DA0 = actor_alloc();
@@ -848,7 +848,7 @@ void stage_start_fire(void)
     if (g_stage_selector == 0) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
-            func_8000E000(0x1A);
+            story_show_book_or_credits(0x1A);
             title_menu_run();
         }
         field_80291C0C = 0;
@@ -857,7 +857,7 @@ void stage_start_fire(void)
         g_current_controller->arg0 = 5;
     else
         g_current_controller->arg0 = -1;
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 5;
     field_8009A9C8 = 0x1E;
@@ -936,7 +936,7 @@ void stage_start_fire(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     func_800707EC(info);
     field_800BF298[0] = field_800A0284[stage_id].value;
     field_800BF298[1] = 0;

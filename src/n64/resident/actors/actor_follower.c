@@ -32,7 +32,7 @@ void func_80048604(void)
         animation_select_stream(1, 5);
         if (projectile)
             g_current_controller->stream += 8;
-        sfx_play_panned(0x1E6, 0, func_80064FA4());
+        sfx_play_panned(0x1E6, 0, sfx_pan_from_view());
         animation_rate_init(3);
         ticks = 0;
         cooldown = 0;
@@ -50,7 +50,7 @@ void func_80048604(void)
             if (cooldown == 0) {
                 if (func_8002BA04(field_800AF340[self->field78][0x18], 0) == 0x8000) {
                     cooldown = 10;
-                    sfx_play_panned(0x1E5, 0, func_80064FA4());
+                    sfx_play_panned(0x1E5, 0, sfx_pan_from_view());
                     owner->field684 = (Controller *)1;
                 }
             } else {

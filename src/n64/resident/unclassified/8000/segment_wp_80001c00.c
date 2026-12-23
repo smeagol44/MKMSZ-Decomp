@@ -1,6 +1,6 @@
 extern int func_8008C680(void *, int, void *);
 extern int func_8008CA50(void *, int *);
-void func_80001C00(void *a0, char *a1, int *out, int *flag)
+void pad_read_note_states(void *a0, char *a1, int *out, int *flag)
 {
     int i;
     for (i = 0; i < 16; i++) {

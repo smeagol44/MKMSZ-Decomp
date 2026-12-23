@@ -1,4 +1,4 @@
-int func_80075488(char *s, int i, int d)
+int password_step_letter(char *s, int i, int d)
 {
     int c = s[i] + d;
 

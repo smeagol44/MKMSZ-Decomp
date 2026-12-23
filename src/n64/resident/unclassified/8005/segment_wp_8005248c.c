@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void animation_play_primary(u16, short), func_80053028(int, int, int, int);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern int controller_opponent_side(Controller *), fighter_is_low(void);
 extern void reaction_light_hit_airborne(void);
 extern void D_80052D54(void);
@@ -9,8 +9,8 @@ extern void D_80062010(void);
 void func_8005248C(void)
 {
     g_current_controller->field6CA++;
-    func_80064B98(19, 2, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(4, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)D_80052D54);
     if (g_current_controller->actor->field78 == 11) {
         g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);

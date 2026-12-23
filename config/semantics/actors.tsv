@@ -10,10 +10,10 @@ global	80001F0C	established	Controller input	docs/campaigns/omega/09/omega9-acto
 global	80001F8C	established	Controller input	docs/campaigns/omega/09/omega9-actors.md	Rejects disabled, suppressed or lower-priority requests. Cancels before cloning and publishes eight settings only after success.	-
 global	8000209C	established	Controller input	docs/campaigns/omega/09/omega9-actors.md	Alternates on and off waits with independent length increments until signed duration expires, then resets priority, stops and exits.	-
 global	8001481C	established	Process scheduling	src/n64/resident/mixed/process_calls.c	Recycles all noncurrent controllers whose type has the high bit clear.	-
-global	80014D10	partial	Process scheduling	src/n64/resident/mixed/process_calls.c	Exits the current process without additional work.	The event that selects this particular exit callback is unresolved.
-global	80014D30	partial	Process scheduling	src/n64/resident/mixed/process_calls.c	Exits the current process through a second independent entry.	The reason for a separate callback at this address is unknown.
-global	80015254	partial	Process scheduling	src/n64/resident/mixed/process_calls.c	Forwards directly to current-process exit.	The caller event is unresolved.
-global	80015408	partial	Process scheduling	src/n64/resident/mixed/process_calls.c	Forwards directly to current-process exit.	The purpose of this event slot is unresolved.
+global	80014D10	partial	Process scheduling	src/n64/resident/mixed/process_calls.c	Exits the current process without additional work.	The callback table 8009A9D4 has no record for it, and no other reference is recognized.
+global	80014D30	established	Controller input	tools/traces/platform/trace_input_callbacks.py	Process for the press of input bit 9 on the first pad. Exits without work.	-
+global	80015254	established	Controller input	tools/traces/platform/trace_input_callbacks.py	Process for the press of START on the second pad. Exits without work.	-
+global	80015408	established	Controller input	tools/traces/platform/trace_input_callbacks.py	Process for the release of the inventory button (bit 8) on the first pad. Exits without work.	-
 global	80017F80	established	Actor rendering	docs/campaigns/omega/02/omega2-resident.md	Integrates actor motion or paths, projects saved positions, dispatches draw variants and flushes the display list. Preserves the path output slot across actors.	-
 global	80018CBC	established	Actor rendering	docs/campaigns/omega/07/omega7-strip.md	Projects and queues textured segments anchored to the first point, overriding the computed direction with a vertical vector.	-
 global	8001A8E0	established	Actor rendering	docs/campaigns/omega/02/omega2-resident.md	Submits the compressed black quad with alpha 0xC0 when actor bits 0x2010 select exactly 0x10.	-

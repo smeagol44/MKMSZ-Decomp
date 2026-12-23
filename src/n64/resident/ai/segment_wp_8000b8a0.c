@@ -3,7 +3,7 @@ extern Controller *controller_clone_alloc(int type, Process entry);
 extern Controller *controller_find_masked(u16 type, u16 mask);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void sfx_stop_descriptor(int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern void camera_track_opponent(void);
 extern void func_8004889C(void);
 
@@ -14,7 +14,7 @@ void enemy_start_kind_cameras(void)
     u16 t;
     if (g_current_controller->actor->field78 == 12) {
         sfx_stop_descriptor(0x14A);
-        gameplay_sfx_wrapper(0x14A, 0, func_80064FA4());
+        gameplay_sfx_wrapper(0x14A, 0, sfx_pan_from_view());
         c = controller_clone_alloc(0x51, camera_track_opponent);
         c->field680 = 600;
         *(int *)&c->field684 = 750;

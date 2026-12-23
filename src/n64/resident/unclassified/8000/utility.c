@@ -8,11 +8,11 @@ void enemy_state_reset(void)
     enemy_reset_words[3] = 0;
 }
 
-extern int func_80017F68(unsigned char *);
+extern int debug_discard_text(unsigned char *);
 
 int func_80003138(unsigned char *message)
 {
-    return func_80017F68(message);
+    return debug_discard_text(message);
 }
 
 /* Empty in this revision. The context switch still calls both sites. */

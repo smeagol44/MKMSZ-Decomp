@@ -12,8 +12,8 @@ extern void func_80053028(int, int, int, int), fighter_land_knockdown(void), fun
 extern void func_800572C4(Actor *), func_80057478(Actor *);
 extern void func_8005FB60(void), func_80060A3C(void), model_run_xy_quads(void);
 extern void func_80061FB0(void);
-extern void func_80064B98(int, u32, int, int, int), sfx_play_panned(int, int, int);
-extern void func_80064D08(int, u32, int, int);
+extern void sfx_play_random_kind_sound(int, u32, int, int, int), sfx_play_panned(int, int, int);
+extern void sfx_play_random_sound(int, u32, int, int);
 
 #define ACTOR (g_current_controller->actor)
 #define ARG(i) (g_current_controller->args[i])
@@ -85,8 +85,8 @@ void reaction_grid_launch(void)
         pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);
     func_800572C4(ACTOR);
     func_80057478(ACTOR);
-    sfx_play_panned(30, 0, func_80064FA4());
-    func_80064B98(6, 2, 0, func_80064FA4(), ACTOR->field78);
+    sfx_play_panned(30, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), ACTOR->field78);
 
     launch_effects(0);
     g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
@@ -108,15 +108,15 @@ void reaction_uppercut_launch(void)
     func_80057478(ACTOR);
     if (!field_800A132A) {
         if (ACTOR->field78 == 11) {
-            func_80064B00(16, 0, func_80064FA4(), ACTOR->field78);
+            sfx_play_kind_sound(16, 0, sfx_pan_from_view(), ACTOR->field78);
         } else if (g_current_controller->field63C->field78 == 15) {
-            func_80064D08(0x185, 3, 0, func_80064FA4());
+            sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
         } else {
-            func_80064B00(16, 0, func_80064FA4(), g_current_controller->field63C->field78);
+            sfx_play_kind_sound(16, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
         }
     }
     field_800A132A = 0;
-    func_80064B98(6, 2, 0, func_80064FA4(), ACTOR->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), ACTOR->field78);
 
     func_800556A4();
     launch_effects(1);

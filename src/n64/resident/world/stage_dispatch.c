@@ -20,20 +20,20 @@ extern byte field_802C0C80;
 extern short field_802C1A04;
 extern unsigned char field_802C1C00[];
 extern short field_802E7DE8;
-extern void func_8000E06C(void);
+extern void stage_start_ending(void);
 extern void stage_start_temple(void);
 extern void stage_start_earth(void);
 extern void stage_start_wind(void);
 extern void stage_start_water(void);
 extern void stage_start_prison(void);
 extern void stage_start_fire(void);
-extern void func_80011070(void);
+extern void stage_start_fire_god_room(void);
 extern void stage_start_bridge(void);
-extern void func_80016768(void);
+extern void demo_playback_process(void);
 extern void func_80017F78(int, int, int);
 extern void palette_cache_reset(void);
 extern int stage_id;
-extern void func_8000D6B0(void);
+extern void debug_start_character_menu(void);
 extern void stage_start_fortress(void);
 extern int field_8009F714;
 extern int field_800C11FC;
@@ -72,7 +72,7 @@ void dispatch_stage_loader(void)
     palette_cache_reset();
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     if (field_8009AFF6 != 0) {
-        controller_clone_alloc(0x15, func_80016768);
+        controller_clone_alloc(0x15, demo_playback_process);
     }
     func_80017F78(0, 0, 255);
     if (stage_id < 0) {
@@ -87,12 +87,12 @@ void dispatch_stage_loader(void)
     case 5: controller_clone_alloc(0x15, stage_start_fire); break;
     case 8: controller_clone_alloc(0x15, stage_start_bridge); break;
     case 9: controller_clone_alloc(0x15, stage_start_fortress); break;
-    case 11: controller_clone_alloc(0x15, func_8000E06C); break;
+    case 11: controller_clone_alloc(0x15, stage_start_ending); break;
     case 10:
-        if (D_800C1F64 < 0) controller_clone_alloc(0x15, func_8000D6B0);
-        else controller_clone_alloc(0x15, func_80011070);
+        if (D_800C1F64 < 0) controller_clone_alloc(0x15, debug_start_character_menu);
+        else controller_clone_alloc(0x15, stage_start_fire_god_room);
         break;
-    case 7: controller_clone_alloc(0x15, func_80011070); break;
+    case 7: controller_clone_alloc(0x15, stage_start_fire_god_room); break;
     }
     func_80017F78(255, 0, 255);
     controller_exit_current();

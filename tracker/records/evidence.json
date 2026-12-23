@@ -1,11 +1,11 @@
 {
   "build": {
-    "revision": "1254ddf90085396c1491ee25d194227d0f92bf37",
-    "pr": 188,
-    "observed": "2026-12-23T09:51:11Z",
-    "method": "Aurora V · USA Rev. 0 · make n64-check with prior main report · identical N64 inputs throughout the run ending at",
+    "revision": "9fa8e1002cd623aaeaef16d31564a9ada1c62b54",
+    "pr": 190,
+    "observed": "2026-12-23T12:05:00Z",
+    "method": "Sigma VII · USA Rev. 0 · make verify, make verify-sdk, cmp and verify_growth against the e76312e8 report, with 123 renamed functions · N64 inputs unchanged since",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes", "Census, dashboard and label vector passed"]
+    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes, with all 2,277 earlier matches preserved", "Census, dashboard and label vector passed"]
   },
   "suite": {
     "revision": "8f89266baa2d658c7c814aa1f8c5d29678df0ba4",
@@ -100,7 +100,10 @@
     ["Night Signal", "Native x64", "Linux, Windows and a Steam Runtime container ran the 30 Hz synthetic application with and without the HUD. Four more global audio units matched host oracles. Physical latency remains unmeasured.", "Window, trace and component probes · Aurora I", "docs/campaigns/aurora/aurora1.md"],
     ["Campaign, Temple to Fire", "N64", "One input tape of 37,090 steps plays Temple, Wind, Earth, Water and Fire with their bosses in the original code, through every stage change. One route. Drawing, sound requests and file transfers are replaced and slowdown is not modeled.", "Bounded MIPS · Sigma VI", "docs/campaigns/sigma/sigma6.md"],
     ["Stage changes and retries", "N64", "All eight stages started, retried at every retry point, lost a life and handed over in placed scenarios. Boss areas need the stage loaded first.", "Bounded MIPS · Sigma VI", "docs/campaigns/sigma/sigma6.md"],
-    ["Lab services", "N64", "Services replaced in the lab were run in their original form one at a time for 1,000 Temple steps. Only sound requests changed the game, through the shared random state.", "Bounded MIPS · Sigma VI", "docs/campaigns/sigma/sigma6.md"]
+    ["Lab services", "N64", "Services replaced in the lab were run in their original form one at a time for 1,000 Temple steps. Only sound requests changed the game, through the shared random state.", "Bounded MIPS · Sigma VI", "docs/campaigns/sigma/sigma6.md"],
+    ["Front end and saves", "N64", "The original boot, title, options, 12 passwords, continue panel and between-stage save menus ran under pad tapes, with saving, loading and erasing on a modeled 16-note Controller Pak. Drawing, sound and fades are replaced. No console or emulator run.", "Bounded MIPS · Sigma VII", "docs/campaigns/sigma/sigma7.md"],
+    ["Input callbacks", "N64", "The callback records of both pads and the button maps ran on synthetic player states. A recorded tape played back to the same input. No stock path to the second pad's controls is known.", "Bounded MIPS · Sigma VII", "docs/campaigns/sigma/sigma7.md"],
+    ["Story panels and resident helpers", "N64", "Six story books, 11 moving pages, the credits, developer menus and small resident helpers ran in placed scenes. Several helpers ran on synthetic records and have no recognized caller.", "Bounded MIPS · Sigma VII", "docs/campaigns/sigma/sigma7.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/campaigns/omega/08/omega8-audio.md"],

@@ -3,7 +3,7 @@ void controller_wait(int ticks);
 extern int *scene_trigger;
 extern int D_802F1194[];
 extern int D_802F1214[];
-void func_80065C38(void)
+void test_arena_toggle_triggers(void)
 {
     int *p = D_802F1194;
     int *q = D_802F1214;

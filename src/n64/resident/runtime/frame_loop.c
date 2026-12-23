@@ -48,7 +48,7 @@ extern short field_802C0F94;
 extern unsigned char field_802C1C00[];
 extern short field_802ECE18;
 extern void pad_request_sample(void);
-extern void func_8001459C(void);
+extern void frontend_launch_boot_screens(void);
 extern void input_setup_buttons(void);
 extern void draw_stage_gradient(void);
 extern void func_80064930(void);
@@ -203,7 +203,7 @@ void game_frame_loop(void)
     field_800EEC1C = 0;
     field_800C255A = 1;
     reset_image_slots();
-    controller_clone_alloc(0x15, func_8001459C);
+    controller_clone_alloc(0x15, frontend_launch_boot_screens);
     controller_dispatch();
     palette_upload(field_8009A8AC, 256, 0x1C1, 0);
 

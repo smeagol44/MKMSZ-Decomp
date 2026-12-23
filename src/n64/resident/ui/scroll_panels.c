@@ -62,7 +62,7 @@ extern void draw_prepend_node(int);
 
 /* Layout 0: two images scrolled vertically for 300 frames, and a third image
  * with its own palette scrolled at the rate in word 18. */
-void func_80020410(Book *book, Entry *entries, int index)
+void story_panel_pan_up_three(Book *book, Entry *entries, int index)
 {
     byte color[4][4];
     Layout info;
@@ -100,9 +100,9 @@ void func_80020410(Book *book, Entry *entries, int index)
         top = scroll / info.w[19];
         bottom = info.w[3] - top;
         third = info.w[13] - scroll / info.w[18];
-        func_80020384(tex1, entries[index].palette - 0x80, 0x44, -top + 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex2, entries[index].palette - 0x80, 0x44, bottom + 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex3, palette - 0x80, 0x44, third + 0x19, 2, -1, 0x0C084000);
+        story_draw_picture(tex1, entries[index].palette - 0x80, 0x44, -top + 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex2, entries[index].palette - 0x80, 0x44, bottom + 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex3, palette - 0x80, 0x44, third + 0x19, 2, -1, 0x0C084000);
         DRAW_MASKS();
         scroll += scroll < (limit - 0x78) * info.w[19];
         controller_wait(2);
@@ -115,7 +115,7 @@ void func_80020410(Book *book, Entry *entries, int index)
 
 /* Layout 1: two images scrolled horizontally for 270 frames while a third
  * image with its own palette moves right and down every second frame. */
-void func_80020A14(Book *book, Entry *entries, int index)
+void story_panel_pan_with_flyer(Book *book, Entry *entries, int index)
 {
     byte color[4][4];
     /* Palette bias 0x80 held in a u16 local: only this form makes the first
@@ -159,9 +159,9 @@ void func_80020A14(Book *book, Entry *entries, int index)
         DRAW_LINES();
         top = scroll / info.w[19];
         bottom = info.w[2] - top;
-        func_80020384(tex1, entries[index].palette - bias, -top + 0x44, 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex2, entries[index].palette - 0x80, bottom + 0x44, 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex3, palette - bias, x, y + 0x19, 2, -1, 0x0C084000);
+        story_draw_picture(tex1, entries[index].palette - bias, -top + 0x44, 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex2, entries[index].palette - 0x80, bottom + 0x44, 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex3, palette - bias, x, y + 0x19, 2, -1, 0x0C084000);
         DRAW_MASKS();
         if (scroll < (limit - 0xB7) * info.w[19]) {
             scroll++;
@@ -213,9 +213,9 @@ void func_80020A14(Book *book, Entry *entries, int index)
             DRAW_LINES();                                                                     \
             top = scroll / info.w[19];                                                        \
             bottom = info.w[2] - top;                                                         \
-            func_80020384(tex1, entries[index].palette - 0x80, -top + 0x44, 0x19, 5, -1,      \
+            story_draw_picture(tex1, entries[index].palette - 0x80, -top + 0x44, 0x19, 5, -1,      \
                           0x0C084000);                                                        \
-            func_80020384(tex2, entries[index].palette - 0x80, bottom + 0x44, 0x19, 5, -1,    \
+            story_draw_picture(tex2, entries[index].palette - 0x80, bottom + 0x44, 0x19, 5, -1,    \
                           0x0C084000);                                                        \
             DRAW_MASKS();                                                                     \
             scroll += scroll < (limit - 0xB7) * info.w[19];                                   \
@@ -226,11 +226,11 @@ void func_80020A14(Book *book, Entry *entries, int index)
         controller_wait(3);                                                                   \
     }
 
-HSCROLL_PANEL(func_80021014, 2)
+HSCROLL_PANEL(story_panel_pan_left_a, 2)
 
 /* Fixed-size variant: two images at fixed entry offsets, the second with
  * its own palette, scrolled down by 0x50 lines for 600 frames. */
-void func_80021520(Book *book, Entry *entries, int index)
+void story_panel_pan_down_two(Book *book, Entry *entries, int index)
 {
     byte color[4][4];
     int tex1, palette, prev;
@@ -254,8 +254,8 @@ void func_80021520(Book *book, Entry *entries, int index)
         if ((field_800BF2EE & 2) && !(prev & 2)) break;
         prev = field_800BF2EE;
         DRAW_LINES();
-        func_80020384(tex1, entries[index].palette - 0x80, 0x44, -(scroll / 2) + 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex2, palette - 0x80, x2 + 0x44, -scroll + 0x19, 2, -1, 0x0C084000);
+        story_draw_picture(tex1, entries[index].palette - 0x80, 0x44, -(scroll / 2) + 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex2, palette - 0x80, x2 + 0x44, -scroll + 0x19, 2, -1, 0x0C084000);
         DRAW_MASKS();
         scroll -= scroll > 0;
         controller_wait(2);
@@ -266,12 +266,12 @@ void func_80021520(Book *book, Entry *entries, int index)
 }
 
 
-HSCROLL_PANEL(func_800219A8, 3)
-HSCROLL_PANEL(func_80021EB4, 4)
+HSCROLL_PANEL(story_panel_pan_left_b, 3)
+HSCROLL_PANEL(story_panel_pan_left_c, 4)
 
 /* Layout 5: like layouts 2-4 but the two images start scrolled to the end
  * and scroll back to the start. */
-void func_800223C0(Book *book, Entry *entries, int index)
+void story_panel_pan_right(Book *book, Entry *entries, int index)
 {
     byte color[4][4];
     Layout info;
@@ -304,8 +304,8 @@ void func_800223C0(Book *book, Entry *entries, int index)
         DRAW_LINES();
         top = scroll / info.w[19];
         bottom = info.w[2] - top;
-        func_80020384(tex1, entries[index].palette - 0x80, -top + 0x44, 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex2, entries[index].palette - 0x80, bottom + 0x44, 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex1, entries[index].palette - 0x80, -top + 0x44, 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex2, entries[index].palette - 0x80, bottom + 0x44, 0x19, 5, -1, 0x0C084000);
         DRAW_MASKS();
         scroll -= 0 < scroll;
         controller_wait(wait);
@@ -318,7 +318,7 @@ void func_800223C0(Book *book, Entry *entries, int index)
 /* Only book 11, page 1 uses this single-image panel (time -11).
  * v1 holds the draw mode only for the call. Letting GCC hoist it
  * across the loop instead spills the previous button word. */
-void func_800228B8(Book *book, Entry *entries, int index)
+void story_panel_pan_right_single(Book *book, Entry *entries, int index)
 {
     byte color[4][4];
     int tex1, count, scroll, i, j, z, prev, stop, delta;
@@ -340,7 +340,7 @@ void func_800228B8(Book *book, Entry *entries, int index)
         prev = field_800BF2EE;
         DRAW_LINES();
         flags = 0x0C084000;
-        func_80020384(tex1, entries[index].palette - 0x80, -scroll + 0x44, 0x19, 5, -1, flags);
+        story_draw_picture(tex1, entries[index].palette - 0x80, -scroll + 0x44, 0x19, 5, -1, flags);
         DRAW_MASKS();
         if (scroll != stop) scroll -= delta;
         controller_wait(2);
@@ -352,7 +352,7 @@ void func_800228B8(Book *book, Entry *entries, int index)
  * with its own palette. The scroll starts at 0x170 except for index 1 and
  * counts up to 0x170 for 600 frames. x2, x3 and y3 are kept as variables:
  * the ROM rebuilds 0x100, 0x189 and 8 in registers before adding to them. */
-void func_80022C58(Book *book, Entry *entries, int index)
+void story_panel_pan_left_three(Book *book, Entry *entries, int index)
 {
     byte color[4][4];
     int tex1, tex2, palette, count, prev, tex3, scroll, i, j, z, half, x2, x3, y3;
@@ -382,9 +382,9 @@ void func_80022C58(Book *book, Entry *entries, int index)
         prev = field_800BF2EE;
         DRAW_LINES();
         half = scroll / 2;
-        func_80020384(tex1, entries[index].palette - 0x80, -half + 0x44, 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex2, entries[index].palette - 0x80, x2 - half + 0x44, 0x19, 5, -1, 0x0C084000);
-        func_80020384(tex3, palette - 0x80, x3 - scroll + 0x44, y3 + 0x19, 2, -1, 0x0C084000);
+        story_draw_picture(tex1, entries[index].palette - 0x80, -half + 0x44, 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex2, entries[index].palette - 0x80, x2 - half + 0x44, 0x19, 5, -1, 0x0C084000);
+        story_draw_picture(tex3, palette - 0x80, x3 - scroll + 0x44, y3 + 0x19, 2, -1, 0x0C084000);
         DRAW_MASKS();
         scroll += scroll < 0x170;
         controller_wait(2);
@@ -429,9 +429,9 @@ void panel_scroll_bidirectional(Book *book, Entry *entries, int index)
         if ((field_800BF2EE & 2) && !(prev & 2)) break;
         prev = field_800BF2EE;
         DRAW_LINES();
-        func_80020384(tex1, entries[index].palette - 0x80,
+        story_draw_picture(tex1, entries[index].palette - 0x80,
                       left - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
-        func_80020384(tex2, entries[index].palette - 0x80,
+        story_draw_picture(tex2, entries[index].palette - 0x80,
                       right - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
         DRAW_MASKS();
         if (scroll != stop) scroll += delta;
@@ -468,9 +468,9 @@ void panel_scroll_forward(Book *book, Entry *entries, int index)
         if ((field_800BF2EE & 2) && !(prev & 2)) break;
         prev = field_800BF2EE;
         DRAW_LINES();
-        func_80020384(tex1, entries[index].palette - 0x80,
+        story_draw_picture(tex1, entries[index].palette - 0x80,
                       left - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
-        func_80020384(tex2, entries[index].palette - 0x80,
+        story_draw_picture(tex2, entries[index].palette - 0x80,
                       right - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
         DRAW_MASKS();
         if (scroll != stop) scroll += delta;

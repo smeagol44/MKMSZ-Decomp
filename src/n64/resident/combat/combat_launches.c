@@ -12,7 +12,7 @@ void func_80052064(void)
     Actor *actor = g_current_controller->actor;
     g_current_controller->field6CA++;
     func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)func_80052D30);
-    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, func_80064FA4());
+    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
         func_8005792C();
     else
@@ -52,7 +52,7 @@ void func_80052278(void)
     Actor *actor = g_current_controller->actor;
     g_current_controller->field6CA++;
     func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)func_80052D30);
-    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, func_80064FA4());
+    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
         func_8005792C();
     else

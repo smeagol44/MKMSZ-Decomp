@@ -4,7 +4,7 @@ extern Process field_800A132C[];
 extern void func_80054650(int, int, int);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void func_80053028(int, int, int, int);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void call_800328FC_live_a0(void);
 extern byte field_802C1B64;
 
@@ -24,7 +24,7 @@ void func_80058F9C(void)
 {
     int ticks;
 
-    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_80053028(0, 0, 1, 0);
     g_current_controller->action = 0x61D;
     animation_select_second_phase(0x20);

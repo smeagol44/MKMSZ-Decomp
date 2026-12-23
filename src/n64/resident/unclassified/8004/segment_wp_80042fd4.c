@@ -2,7 +2,7 @@
 extern void func_80042BCC(void), func_80042C78(void), func_80042DB8(void);
 extern int func_8002BA04(int, int);
 extern void actor_step_with_partner(int, int);
-extern void func_80064B98(int, int, int, signed char, u16);
+extern void sfx_play_random_kind_sound(int, int, int, signed char, u16);
 extern byte *field_800AF340[];
 
 void func_80042FD4(void)
@@ -12,8 +12,8 @@ void func_80042FD4(void)
     Actor *partner;
     int i;
     action_begin(a);
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    gameplay_sfx_wrapper(0x1AE, 0, func_80064FA4());
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x1AE, 0, sfx_pan_from_view());
     animation_select_stream(1, 0);
     animation_advance((byte *)a);
     controller_wait(3);

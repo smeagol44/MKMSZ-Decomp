@@ -59,7 +59,7 @@ int func_80059D6C(void)
             actor_install_reaction((int)func_800557E0, target);
         }
         if (target->actor->field78 == 12) {
-            gameplay_sfx_wrapper(0x145, 0, func_80064FA4());
+            gameplay_sfx_wrapper(0x145, 0, sfx_pan_from_view());
             child = controller_clone_alloc(0x28, emit_particles_at_snapshot);
             owner = g_current_controller;
             /* Even a failed allocation reaches these three guest stores. */

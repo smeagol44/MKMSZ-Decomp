@@ -31,7 +31,7 @@ extern void func_80047AD0(void);
 extern void func_80047BC8(void);
 extern void func_80047D20(void);
 extern void func_8005AAE4(void);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void model_launch_green_quads(void), prepare_detachable_projectile(void);
 extern void run_detached_projectile(void);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -127,7 +127,7 @@ void func_800453C8(void)
 
     actor = g_current_controller->actor;
     action_begin(actor);
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 2);
     animation_advance((byte *)actor);
     saved = controller_clone_alloc(0x800, func_80044F8C);
@@ -139,7 +139,7 @@ void func_800453C8(void)
     g_current_controller = PARTNER->field4;
     animation_select_stream(1, 3);
     g_current_controller = saved;
-    sfx_play_panned(2, 0, func_80064FA4());
+    sfx_play_panned(2, 0, sfx_pan_from_view());
     actor_step_with_partner(0, 0);
     controller_wait(4);
     actor_step_with_partner(0, 0);
@@ -186,7 +186,7 @@ void func_80045A0C(void)
     actor = g_current_controller->actor;
     action_begin(actor);
     tick = 0;
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 4);
     animation_advance((byte *)actor);
     saved = controller_clone_alloc(0x800, prepare_detachable_projectile);
@@ -202,7 +202,7 @@ void func_80045A0C(void)
         actor_step_with_partner(0, 0);
         controller_wait(4);
         if (!(tick++ & 1))
-            sfx_play_panned(0x13, 0, func_80064FA4());
+            sfx_play_panned(0x13, 0, sfx_pan_from_view());
     } while (tick < 7);
     if (actor->render & 0x10)
         field_80111DB8 = actor->x - 0x5000;
@@ -231,7 +231,7 @@ void func_800469B0(int ticks)
 
     actor = g_current_controller->actor;
     action_begin_special(actor);
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 9);
     animation_advance((byte *)actor);
     controller_wait(3);
@@ -240,7 +240,7 @@ void func_800469B0(int ticks)
     animation_advance((byte *)actor);
     controller_wait(3);
     animation_advance((byte *)actor);
-    sfx_play_panned(0x1C3, 0, func_80064FA4());
+    sfx_play_panned(0x1C3, 0, sfx_pan_from_view());
     saved = controller_clone_alloc(0x800, func_800465E0);
     parent = g_current_controller;
     TARGET_AT(int, saved, 0x684) = 0x6E00;
@@ -288,7 +288,7 @@ void func_80046C94(void)
 
     actor = g_current_controller->actor;
     action_begin(actor);
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 11);
     animation_advance((byte *)actor);
     controller_wait(3);
@@ -297,7 +297,7 @@ void func_80046C94(void)
     animation_advance((byte *)actor);
     controller_wait(3);
     animation_advance((byte *)actor);
-    sfx_play_panned(0x1C3, 0, func_80064FA4());
+    sfx_play_panned(0x1C3, 0, sfx_pan_from_view());
     saved = controller_clone_alloc(0x800, func_800465E0);
     parent = g_current_controller;
     TARGET_AT(int, saved, 0x684) = 0;
@@ -384,7 +384,7 @@ void func_80047E10(void)
             controller_wait(3);
         } else {
             tick = 0;
-            sfx_play_panned(0x1E7, 0, (int)func_80064FA4());
+            sfx_play_panned(0x1E7, 0, (int)sfx_pan_from_view());
             controller = controller_clone_alloc(0x800, func_80047AD0);
             parent = g_current_controller;
             /* Even if the request failed, attempt X, Y and parent in order. */

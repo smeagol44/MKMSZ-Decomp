@@ -6,7 +6,7 @@ service	name	steps	first_game_change	first_random_change	stop
 800019C8	pad_request_sample	0	-	-	Invalid memory read (UC_ERR_READ_UNMAPPED) at 80096958, ra 80093280
 800019F0	pad_read_mapped_buttons	0	-	-	Unhandled CPU exception (UC_ERR_EXCEPTION) at 00000000, ra 8008F204
 80002DC8	load_image_package	1000	-	-	-
-8000E000	func_8000E000	0	-	-	Unhandled CPU exception (UC_ERR_EXCEPTION) at 00000000, ra 80023B4C
+8000E000	story_show_book_or_credits	0	-	-	Unhandled CPU exception (UC_ERR_EXCEPTION) at 00000000, ra 80023B4C
 80019114	scene_draw_model_in_range	47	-	-	loop stopped at 80019B68 by None
 80019C24	scene_draw_camera_leaf	23	-	-	loop stopped at 8001B12C by None
 8001A60C	scene_draw_layer_sprites	1000	-	-	-

@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void texture_release(int);
 extern void model_launch_green_quads(void);
 extern int field_80111DB8;
@@ -16,7 +16,7 @@ void func_800466C0(void)
     else
         a->x = g_player_controller->actor->x - 0x1E00;
     g_current_controller->actor->y += 0x1E00;
-    func_80064D08(0x1C4, 4, 0, func_80064FA4());
+    sfx_play_random_sound(0x1C4, 4, 0, sfx_pan_from_view());
     field_80111DB8 = g_current_controller->actor->x;
     field_802E7E08 = g_current_controller->actor->y - 0xE000;
     D_802C0FA4 = g_current_controller->actor->z;

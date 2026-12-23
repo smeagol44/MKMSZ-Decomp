@@ -6,7 +6,7 @@ extern u16 func_8002BA04(int a, u16 b);
 extern void animation_seek_before_terminator(void);
 extern void actor_apply_local_displacement(byte *, int, int);
 extern void actor_align_animation_helper(Actor *src, Actor *dst);
-extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
+extern void sfx_play_random_kind_sound(int base, unsigned int n, int b, int c, int d);
 
 void enemy_grab_and_throw(void)
 {
@@ -16,7 +16,7 @@ void enemy_grab_and_throw(void)
     actor = g_current_controller->actor;
     g_current_controller->action = 0x504;
     action_begin(actor);
-    func_80064B00(0xB, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(0xB, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1U, 0);
     animation_play_phase(4U);
     if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field44, 0U) & 0xFFFF) == 0x8000) {
@@ -55,7 +55,7 @@ void enemy_grab_and_throw(void)
             actor_apply_local_displacement((byte *)g_player_controller->actor, -0xE, 0x20);
             animation_advance((byte *)actor);
             controller_wait(4);
-            func_80064B98(0, 2U, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+            sfx_play_random_kind_sound(0, 2U, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
             animation_play_phase(4U);
             player_actor->flags &= ~0x80;
             actor->flags &= ~0x100;

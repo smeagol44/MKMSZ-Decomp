@@ -49,7 +49,7 @@ void pause_start_release(void)
     controller_exit_current();
 }
 
-void func_8001547C(void)
+void input_second_release_start(void)
 {
     if (scheduler_mode == 2) {
         scheduler_mode = 0;
@@ -57,7 +57,7 @@ void func_8001547C(void)
     controller_exit_current();
 }
 
-void func_80017F68(byte *arg0)
+void debug_discard_text(byte *arg0)
 {
 
 }

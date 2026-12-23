@@ -7,8 +7,8 @@
    80075000-80077400. Each screen loops on controller_wait, reads the pad word
    field_800BF2EE (rising edges against the previous frame), draws a backdrop
    of four draw_ui_texture tiles and text lines through glyph_draw_aligned_text, and
-   reports the cursor to its controller (fields 0x6F4-0x6FC). What the screens
-   are (options, code entry) is a hypothesis from their behaviour. */
+   reports the cursor to its controller (fields 0x6F4-0x6FC). The stock
+   text on each screen names it. trace_frontend_menus.py plays them. */
 
 extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC, field_800A5FAE;
 extern unsigned int lives;
@@ -28,11 +28,11 @@ extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern void func_800762BC(void);
 extern void wess_queue_sfx_level(signed char), wess_queue_music_level(signed char), wess_set_pan_mode(signed char);
-extern void func_80077BB8(int, int, int, int);
+extern void menu_draw_level_bar(int, int, int, int);
 extern void func_8008E880(char *, char *, int);
-extern void func_80077850(short *);
-extern void func_80077958(short *, int);
-extern void func_80077A28(int, int, int, int);
+extern void button_map_to_rows(short *);
+extern void button_map_store_row(short *, int);
+extern void menu_draw_highlight(int, int, int, int);
 
 extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8[];
 extern void wess_stop_all(void);
@@ -40,7 +40,7 @@ extern int stage_id;
 extern u16 g_stage_selector;
 extern int field_800A0318, field_8011200C, field_802E72C8;
 extern void stock_default_inventory_loader(void);
-extern void func_8000D260(void);
+extern void new_run_process(void);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define PRESSED(bit) ((PAD & (bit)) && !(prev & (bit)))
@@ -66,19 +66,19 @@ extern byte field_800AEFB0[], field_800AEEF8[], field_800AEEFC[];
 extern byte field_800AF16C[], field_800AF180[], field_800AF19C[], field_800AF1B8[], field_800AF1D0[];
 extern byte field_800AF1E4[], field_800AF1F4[], field_800AF210[], field_800AF220[], field_800AF230[];
 extern byte field_800AF238[], field_800AF24C[];
-extern int func_8003C6D8(void);
+extern int pad_repair_accessory(void);
 extern byte field_800AF2D8[], field_800AF2E4[], field_800AF2EC[];
 extern byte *field_800AF298[16];
 extern byte field_801AE688[], field_800A6D34[];
-extern void func_80001B6C(byte *, byte *);
-extern void func_80001C00(byte *, byte *, byte **, int *);
-extern int func_8007C128(int, int, byte **);
-extern void func_8007C180(byte *, byte **, int, short *, short *, short *);
-extern void func_80078A18(int);
+extern void pad_delete_note(byte *, byte *);
+extern void pad_read_note_states(byte *, byte *, byte **, int *);
+extern int note_step_selection(int, int, byte **);
+extern void note_draw_list(byte *, byte **, int, short *, short *, short *);
+extern void save_load_slot(int);
 extern int func_8003C1D0(void), pad_check_card_flag_clear(void);
-extern int func_8007AD84(int, Controller *);
+extern int save_show_status(int, Controller *);
 extern void dispatch_stage_loader(void), func_80064AC4(void), func_80064AF4(void);
-extern void func_800762C4(Controller *);
+extern void options_menu_run(Controller *);
 extern void menu_cursor_process(void);
 extern void controller_remove_masked(u16, u16);
 
@@ -102,7 +102,7 @@ extern Spots7 field_800AEC4C;
 extern Offsets9 field_800AEC80;
 extern byte field_800AEED8[], field_800AEEE8[], field_800AEF00[], field_800AEF18[];
 extern byte field_800AF088[], field_800AF0A0[], field_800AF0B8[];
-extern void func_8007BC44(void);
+extern void note_manager_run(void);
 extern int g_live_inventory[10];
 extern short field_8009A8CC, field_800C11B2, field_802C1A04;
 extern int field_800EEC1C, field_8009FBF0;
@@ -111,15 +111,15 @@ extern byte field_80291C0C;
 extern byte field_800AEA08[], field_800AEA1C[], field_800AEA2C[], field_800AEA38[], field_800AEA4C[];
 extern byte field_800AE948[];
 extern byte field_800AF124[], field_800AF140[], field_800AF158[];
-int func_8007B690(Controller *);
+int save_prompt_repair(Controller *);
 
 /* Rising edge against a pad word sampled once per frame. */
 #define EDGE(bit) ((pad & (bit)) && !(prev & (bit)))
 
 /* Message page (title field_800AE948, five lines) shown until 0x800 is the
-   pad state (never exactly 1, as in func_80076D74) or button 1 is pressed.
-   Called by func_8007550C when an entered code needs difficulty 2 or more. */
-void func_80076088(void)
+   pad state (never exactly 1, as in options_sound_page) or button 1 is pressed.
+   Called by password_menu_run when an entered code needs difficulty 2 or more. */
+void password_show_denied(void)
 {
     int prev;
 
@@ -145,7 +145,7 @@ void func_80076088(void)
     }
 }
 
-/* Same layout as func_80076D74 for three numeric entries: entry 0 steps
+/* Same layout as options_sound_page for three numeric entries: entry 0 steps
    field_800A5FA8 (0..4; at 2 or more it clamps field_800A5FAA to 6 and
    field_800A5FAC to 4), entry 1 field_800A5FAA (up to 12, or 6 when
    field_800A5FA8 >= 2, down to 3), entry 2 field_800A5FAC (up to 8 or 4,
@@ -153,7 +153,7 @@ void func_80076088(void)
    to lives and field_800A5FAC to field_801AE45C. Entry 0 is drawn from a
    local copy of the five-pointer table field_800AEAFC, the others through
    func_8008E880(buf, field_800AEB30, value) (a formatting call, by its use). */
-void func_800766BC(Controller *self)
+void options_game_page(Controller *self)
 {
     char buf[8];
     NameTable names;
@@ -288,7 +288,7 @@ void func_800766BC(Controller *self)
    field_800A5FAE on their edges for entry 2. Button 2 on entry 3 or button 1
    leaves. Each frame forwards field_800A5FA6/field_800A5FA4 scaled by 127/100
    and field_800A5FAF to the audio setters 8007FCBC/8007FA70/8007FF14. */
-void func_80076D74(Controller *self)
+void options_sound_page(Controller *self)
 {
     int sel;
     int prev;
@@ -399,8 +399,8 @@ void func_80076D74(Controller *self)
         }
         glyph_draw_aligned_text(text, 160, 170, 1, field_800B15B0, 0x3DF, 1);
         glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
-        func_80077BB8(111, 71, field_800A5FA4, 4);
-        func_80077BB8(111, 126, field_800A5FA6, 4);
+        menu_draw_level_bar(111, 71, field_800A5FA4, 4);
+        menu_draw_level_bar(111, 126, field_800A5FA6, 4);
         self->arg0 = sel;
         self->records = (struct Pickup *)1;
         self->args[0] = 1;
@@ -410,14 +410,14 @@ void func_80076D74(Controller *self)
 }
 
 /* Nine rows: eight key slots (cursor 0-7) and an exit row (8). Each frame
-   func_80077850 fills keys[8]; each slot's name comes from a local copy of
+   button_map_to_rows fills keys[8]; each slot's name comes from a local copy of
    the nine-pointer table field_800AEBB4 indexed by its key, and the drawn
-   widths are kept for the edit frame (func_80077A28). In edit mode
+   widths are kept for the edit frame (menu_draw_highlight). In edit mode
    0x8000/0x2000 edges step the selected key (wrapping 0..7) and
-   func_80077958(keys, sel) is called. Button 1 or 0x800 leaves; button 2
+   button_map_store_row(keys, sel) is called. Button 1 or 0x800 leaves; button 2
    enters edit mode, or leaves on the exit row. Writes -1 to controller field
-   0x6F8 once. Likely a button-assignment screen (hypothesis). */
-void func_8007739C(Controller *self)
+   0x6F8 once. Nothing keeps one action from two buttons. */
+void options_controller_page(Controller *self)
 {
     short keys[8];
     short widths[8];
@@ -443,20 +443,20 @@ void func_8007739C(Controller *self)
         draw_ui_texture(field_800B24E0, 0x3BF, 220, 120, 0);
         glyph_draw_aligned_text(field_800AEBD8, 160, 18, 1, field_800B22B8, 0x320, 1);
         width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
-        func_80077850(keys);
+        button_map_to_rows(keys);
         for (i = 0, y = 37; i < 8; i++) {
             widths[i] = glyph_draw_aligned_text(names.e[keys[i]], 48, y, 1, field_800B15B0, 0x3DF, 0);
             y += 22;
         }
         if (sel < 4) {
-            func_80077A28(15, sel * 22 + 31, 22, 21);
+            menu_draw_highlight(15, sel * 22 + 31, 22, 21);
         } else if (sel < 8) {
-            func_80077A28(13, sel * 22 + 31, 24, 21);
+            menu_draw_highlight(13, sel * 22 + 31, 24, 21);
         } else {
-            func_80077A28(160 - (width + 5) / 2, 208, width + 4, 13);
+            menu_draw_highlight(160 - (width + 5) / 2, 208, width + 4, 13);
         }
         if (editing) {
-            func_80077A28(46, sel * 22 + 36, widths[sel] + 4, 12);
+            menu_draw_highlight(46, sel * 22 + 36, widths[sel] + 4, 12);
         }
         if (PRESSED(1) || PRESSED(0x800)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
@@ -491,7 +491,7 @@ void func_8007739C(Controller *self)
             if (keys[sel] >= 8) {
                 keys[sel] = 0;
             }
-            func_80077958(keys, sel);
+            button_map_store_row(keys, sel);
         }
         if (PRESSED(2)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
@@ -505,7 +505,7 @@ void func_8007739C(Controller *self)
     }
 }
 
-/* Process created by func_80078C40 (a highlight marker for the menus). The
+/* Process created by title_menu_process (a highlight marker for the menus). The
    tables of (x, y) pairs are local copies of field_800AEC0C..field_800AEC78,
    selected by the current controller's field 0x6F8 (records; -1 hides it)
    and indexed by its field 0x6F4 (the menu cursor). Each frame it draws
@@ -547,14 +547,14 @@ void menu_cursor_process(void)
     }
 }
 
-/* Save-slot list. Returns through func_8007AD84 when pad_check_card_flag_clear or
+/* Save-slot list. Returns through save_show_status when pad_check_card_flag_clear or
    pad_probe_accessory report a status; shows a three-frame message, then
-   save_read_buffer(&field_800B9BE0) (retrying while func_8007AD84 returns
+   save_read_buffer(&field_800B9BE0) (retrying while save_show_status returns
    nonzero). The list is laid out by save_draw_list(w, x, y, ids), which
    returns the entry count; the extra last row leaves. Button 2 on an entry
    shows a message until field_800A0318 is set or button 2 is pressed, then
-   calls func_80078A18(ids[sel]). Hypothesis: a load-game screen. */
-void func_8007816C(Controller *self)
+   calls save_load_slot(ids[sel]). */
+void save_load_menu(Controller *self)
 {
     short w[16];
     short x[16];
@@ -575,7 +575,7 @@ void func_8007816C(Controller *self)
         status = pad_probe_accessory();
     }
     if (status != 0) {
-        func_8007AD84(status, self);
+        save_show_status(status, self);
         return;
     }
     for (;;) {
@@ -594,7 +594,7 @@ void func_8007816C(Controller *self)
         if (status == 0) {
             break;
         }
-        if (func_8007AD84(status, self) == 0) {
+        if (save_show_status(status, self) == 0) {
             return;
         }
     }
@@ -634,7 +634,7 @@ void func_8007816C(Controller *self)
                 controller_wait(2);
             }
             pad_probe_accessory();
-            func_80078A18(ids[sel]);
+            save_load_slot(ids[sel]);
         }
         draw_ui_texture(field_800B22DC, 0x3C0, 0, 0, 0);
         draw_ui_texture(field_800B22DC, 0x3C1, 120, 0, 0);
@@ -652,9 +652,9 @@ void func_8007816C(Controller *self)
             sel = count;
         }
         if (sel == count) {
-            func_80077A28(160 - (width + 4) / 2, 208, width + 4, 13);
+            menu_draw_highlight(160 - (width + 4) / 2, 208, width + 4, 13);
         } else {
-            func_80077A28(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
+            menu_draw_highlight(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
         }
         prev = PAD;
         controller_wait(1);
@@ -666,30 +666,30 @@ void func_8007816C(Controller *self)
    g_live_inventory (+0x10, ten words), field_801114C8 (+0x38), the option
    shorts (+0x58..+0x6C; +0x64 is also passed to wess_set_pan_mode) and
    field_801AE45C (+0x78); then clears run fields and starts dispatch_stage_loader.
-   Called by func_8007816C. */
-void func_80078A18(int slot)
+   Called by save_load_menu. */
+void save_load_slot(int slot)
 {
     int i;
     int value;
 
     stage_id = field_800B9BE0.fields.records[slot].stage;
-    field_800A5FAA = field_800B9BE0.fields.records[slot].f8;
+    field_800A5FAA = field_800B9BE0.fields.records[slot].startLives;
     lives = field_800B9BE0.fields.records[slot].lives;
-    field_8011200C = field_800B9BE0.fields.records[slot].fC;
+    field_8011200C = field_800B9BE0.fields.records[slot].experience;
     for (i = 0; i < 10; i++) {
         g_live_inventory[i] = field_800B9BE0.fields.records[slot].inventory[i];
     }
     for (i = 0; i < 8; i++) {
-        field_801114C8[i] = field_800B9BE0.fields.records[slot].f38[i];
+        field_801114C8[i] = field_800B9BE0.fields.records[slot].buttonMap[i];
     }
-    field_800A5FA8 = difficulty = field_800B9BE0.fields.records[slot].f58;
-    field_800A5FA4 = field_800B9BE0.fields.records[slot].f5C;
-    field_800A5FA6 = field_800B9BE0.fields.records[slot].f60;
-    field_800A5FAE = value = field_800B9BE0.fields.records[slot].f64;
+    field_800A5FA8 = difficulty = field_800B9BE0.fields.records[slot].difficulty;
+    field_800A5FA4 = field_800B9BE0.fields.records[slot].effectsVolume;
+    field_800A5FA6 = field_800B9BE0.fields.records[slot].musicVolume;
+    field_800A5FAE = value = field_800B9BE0.fields.records[slot].stereo;
     wess_set_pan_mode(value);
-    field_8009A8CC = field_800B9BE0.fields.records[slot].f68;
-    field_800A5FAC = field_800B9BE0.fields.records[slot].f6C;
-    field_801AE45C = field_800B9BE0.fields.records[slot].f78;
+    field_8009A8CC = field_800B9BE0.fields.records[slot].undeadScorpion;
+    field_800A5FAC = field_800B9BE0.fields.records[slot].startContinues;
+    field_801AE45C = field_800B9BE0.fields.records[slot].continues;
     controller_remove_masked(0, 0);
     wess_stop_all();
     func_80064AF4();
@@ -708,16 +708,16 @@ void func_80078A18(int slot)
 }
 
 /* Creates a menu_cursor_process controller (0x100) and, when field_802C0F94 == 1,
-   polls pad_probe_accessory / func_8007AD84, then (pad_check_card_flag_clear and
+   polls pad_probe_accessory / save_show_status, then (pad_check_card_flag_clear and
    save_read_buffer(&field_800B9BE0) both zero) loads the settings from the
    occupied record with the largest sequence number: field_800A5FA8/difficulty,
    field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
    field_800A5FAE and eight shorts of field_801114C8. Then a two-entry menu:
    entry 0 resets the run state, shows one or two message pages and starts
-   func_8000D260 via controller_clone_alloc + controller_exit_current; entry 1 opens
-   func_800762C4. After 900 idle frames it alternates stage_id 8 / 1 through
-   field_800A6D32 and starts dispatch_stage_loader (an attract-mode hypothesis). */
-void func_80078C40(void)
+   new_run_process via controller_clone_alloc + controller_exit_current; entry 1 opens
+   options_menu_run. After 900 idle frames it alternates stage_id 8 / 1 through
+   field_800A6D32 and starts dispatch_stage_loader with 8009AFF6 at -1, which plays a recorded demo. */
+void title_menu_process(void)
 {
     Controller *c;
     int sel;
@@ -734,7 +734,7 @@ void func_80078C40(void)
     if (field_802C0F94 == 1) {
         do {
             status = pad_probe_accessory();
-        } while (status >= 2 && func_8007AD84(status, c) == 0);
+        } while (status >= 2 && save_show_status(status, c) == 0);
         if (pad_check_card_flag_clear() == 0 && save_read_buffer(&field_800B9BE0) == 0) {
             best = -1;
             max = -1;
@@ -745,14 +745,14 @@ void func_80078C40(void)
                 }
             }
             if (best != -1) {
-                field_800A5FA8 = difficulty = field_800B9BE0.fields.records[best].f58;
-                field_800A5FAA = field_800B9BE0.fields.records[best].f8;
-                field_800A5FAC = field_800B9BE0.fields.records[best].f6C;
-                field_800A5FA4 = field_800B9BE0.fields.records[best].f5C;
-                field_800A5FA6 = field_800B9BE0.fields.records[best].f60;
-                field_800A5FAE = field_800B9BE0.fields.records[best].f64;
+                field_800A5FA8 = difficulty = field_800B9BE0.fields.records[best].difficulty;
+                field_800A5FAA = field_800B9BE0.fields.records[best].startLives;
+                field_800A5FAC = field_800B9BE0.fields.records[best].startContinues;
+                field_800A5FA4 = field_800B9BE0.fields.records[best].effectsVolume;
+                field_800A5FA6 = field_800B9BE0.fields.records[best].musicVolume;
+                field_800A5FAE = field_800B9BE0.fields.records[best].stereo;
                 for (i = 0; i < 8; i++) {
-                    field_801114C8[i] = field_800B9BE0.fields.records[best].f38[i];
+                    field_801114C8[i] = field_800B9BE0.fields.records[best].buttonMap[i];
                 }
             }
         }
@@ -843,10 +843,10 @@ void func_80078C40(void)
                     prev = PAD;
                     controller_wait(2);
                 }
-                controller_clone_alloc(0x15, func_8000D260);
+                controller_clone_alloc(0x15, new_run_process);
                 controller_exit_current();
             case 1:
-                func_800762C4(c);
+                options_menu_run(c);
                 break;
             default:
                 return;
@@ -879,8 +879,8 @@ void func_80078C40(void)
 
 /* Two-choice prompt (0x1000/0x4000 edges toggle sel, starting at 1) over a
    seven-line text page; writes sel / 4 / 0 to controller fields
-   0x6F4 / 0x6F8 / 0x6FC each frame. Button 2 returns sel. Hypothesis: a
-   yes/no confirmation box. */
+   0x6F4 / 0x6F8 / 0x6FC each frame. Button 2 returns sel. The text
+   asks whether to save the game. title_menu_run is the menu between stages. */
 int title_menu_choose_start(Controller *self)
 {
     int sel;
@@ -920,12 +920,12 @@ int title_menu_choose_start(Controller *self)
     }
 }
 
-/* Same list as func_8007816C after a 150-frame message. Button 2 on an
+/* Same list as save_load_menu after a 150-frame message. Button 2 on an
    entry opens a two-choice box (choice 0/1, toggled by 0x4000/0x1000);
    confirming choice 1 sets field_800B9BE0.fields.available[ids[sel]] = 1. The exit row
-   returns 2 when any entry was changed, else 3. Hypothesis: a delete-save
-   screen. */
-int func_80079F3C(Controller *self)
+   returns 2 when any entry was changed, else 3, so the
+   caller writes the pending save into a freed slot. */
+int save_erase_menu(Controller *self)
 {
     short w[16];
     short x[16];
@@ -1007,18 +1007,18 @@ int func_80079F3C(Controller *self)
         count = save_draw_list(w, x, y, ids);
         width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
         if (sel == count) {
-            func_80077A28(160 - (width + 4) / 2, 208, width + 4, 13);
+            menu_draw_highlight(160 - (width + 4) / 2, 208, width + 4, 13);
         } else {
-            func_80077A28(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
+            menu_draw_highlight(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
         }
         if (confirm) {
             glyph_draw_aligned_text(field_800AEFB0, 160, 80, -1, field_800B15B0, 0x3DF, 1);
             yes = glyph_draw_aligned_text(field_800AEEF8, 160, 95, -1, field_800B15B0, 0x3DF, 1);
             width = glyph_draw_aligned_text(field_800AEEFC, 160, 110, -1, field_800B15B0, 0x3DF, 1);
             if (choice == 0) {
-                func_80077A28(160 - (yes + 4) / 2, 93, yes + 4, 13);
+                menu_draw_highlight(160 - (yes + 4) / 2, 93, yes + 4, 13);
             } else {
-                func_80077A28(160 - (width + 4) / 2, 108, width + 4, 13);
+                menu_draw_highlight(160 - (width + 4) / 2, 108, width + 4, 13);
             }
         }
         prev = PAD;
@@ -1027,9 +1027,9 @@ int func_80079F3C(Controller *self)
 }
 
 /* Same two-choice prompt starting at 0 with marker table 5 over a six-line
-   page. Button 2 with sel 1 writes -1 to field 0x6F8 and runs func_8007BC44
+   page. Button 2 with sel 1 writes -1 to field 0x6F8 and runs note_manager_run
    (the Controller Pak note list); always returns 0. */
-int func_8007AF38(Controller *self)
+int save_prompt_pak_full(Controller *self)
 {
     int sel;
     int prev;
@@ -1052,7 +1052,7 @@ int func_8007AF38(Controller *self)
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
             if (sel != 0) {
                 self->records = (struct Pickup *)-1;
-                func_8007BC44();
+                note_manager_run();
             }
             return 0;
         }
@@ -1071,10 +1071,10 @@ int func_8007AF38(Controller *self)
     }
 }
 
-/* Two-choice prompt (as func_8007AF38, marker table 5, no 0x6FC write) over
+/* Two-choice prompt (as save_prompt_pak_full, marker table 5, no 0x6FC write) over
    a six-line page. Button 2 returns 0 for choice 0; for choice 1 it returns
-   1 unless pad_probe_accessory() == 2, in which case it returns func_8007B690(self). */
-int func_8007B410(Controller *self)
+   1 unless pad_probe_accessory() == 2, in which case it returns save_prompt_repair(self). */
+int save_prompt_new_pak(Controller *self)
 {
     int sel;
     int prev;
@@ -1110,7 +1110,7 @@ int func_8007B410(Controller *self)
             if (pad_probe_accessory() != 2) {
                 return 1;
             }
-            return func_8007B690(self);
+            return save_prompt_repair(self);
         }
         prev = PAD;
         controller_wait(1);
@@ -1120,9 +1120,9 @@ int func_8007B410(Controller *self)
 /* Two-choice prompt (0x1000/0x4000 edges toggle sel) over a ten-line text
    page; writes sel and 7 to controller fields 0x6F4/0x6F8. Button 2 on
    choice 0 returns 0 unless pad_probe_accessory() == 2; on choice 1 it returns 0
-   when func_8003C6D8() == 1, or when it is 0 and pad_probe_accessory() != 2.
+   when pad_repair_accessory() == 1, or when it is 0 and pad_probe_accessory() != 2.
    Otherwise a 150-frame message is shown and the prompt continues. */
-int func_8007B690(Controller *self)
+int save_prompt_repair(Controller *self)
 {
     int sel;
     int prev;
@@ -1171,7 +1171,7 @@ int func_8007B690(Controller *self)
                     controller_wait(1);
                 }
             } else {
-                status = func_8003C6D8();
+                status = pad_repair_accessory();
                 if (status == 1) {
                     return 0;
                 }
@@ -1194,14 +1194,14 @@ int func_8007B690(Controller *self)
 }
 
 /* Returns at once when pad_check_card_flag_clear() is nonzero, or when pad_probe_accessory()
-   reports 1 (also after func_8007AD84 for statuses >= 2 returning 0).
-   Otherwise lists entries through func_80001C00(field_801AE688,
-   field_800A6D34, names, &count) / func_8007C128 (cursor step) /
-   func_8007C180 (layout and draw); row 16 leaves. Button 2 on an entry asks
-   for confirmation; choice 1 calls func_80001B6C(field_801AE688,
-   &field_800A6D34[sel * 32]) and rebuilds the list. Hypothesis: deleting
-   entries of a 32-byte-record list (likely Controller Pak notes). */
-void func_8007BC44(void)
+   reports 1 (also after save_show_status for statuses >= 2 returning 0).
+   Otherwise lists entries through pad_read_note_states(field_801AE688,
+   field_800A6D34, names, &count) / note_step_selection (cursor step) /
+   note_draw_list (layout and draw); row 16 leaves. Button 2 on an entry asks
+   for confirmation; choice 1 calls pad_delete_note(field_801AE688,
+   &field_800A6D34[sel * 32]) and rebuilds the list. The records are the note
+   states of osPfsFileState and the title reads GAME NOTES. */
+void note_manager_run(void)
 {
     NameTable16 names;
     short w[16];
@@ -1230,12 +1230,12 @@ void func_8007BC44(void)
     g_current_controller->records = (struct Pickup *)-1;
     c = controller_clone_alloc(0x100, menu_cursor_process);
     status = pad_probe_accessory();
-    if ((status < 2 || func_8007AD84(status, c) == 0) && status == 1) {
+    if ((status < 2 || save_show_status(status, c) == 0) && status == 1) {
         return;
     }
     controller_remove(c);
-    func_80001C00(field_801AE688, field_800A6D34, names.e, &count);
-    sel = func_8007C128(-1, 1, names.e);
+    pad_read_note_states(field_801AE688, field_800A6D34, names.e, &count);
+    sel = note_step_selection(-1, 1, names.e);
     for (;;) {
         pad = PAD;
         dir = 0;
@@ -1259,7 +1259,7 @@ void func_8007BC44(void)
                 choice ^= 1;
             }
         }
-        sel = func_8007C128(sel, dir, names.e);
+        sel = note_step_selection(sel, dir, names.e);
         if (EDGE(2)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
             if (sel == 16) {
@@ -1271,9 +1271,9 @@ void func_8007BC44(void)
             } else {
                 confirm = 0;
                 if (choice == 1) {
-                    func_80001B6C(field_801AE688, &field_800A6D34[sel * 32]);
-                    func_80001C00(field_801AE688, field_800A6D34, names.e, &count);
-                    sel = func_8007C128(sel - 1, 1, names.e);
+                    pad_delete_note(field_801AE688, &field_800A6D34[sel * 32]);
+                    pad_read_note_states(field_801AE688, field_800A6D34, names.e, &count);
+                    sel = note_step_selection(sel - 1, 1, names.e);
                 }
             }
         }
@@ -1284,21 +1284,21 @@ void func_8007BC44(void)
         draw_ui_texture(field_800B20B4, 0x3B9, 160, 120, 0);
         glyph_draw_aligned_text(field_800AF2D8, 25, 20, 1, field_800B2724, 10, 0);
         glyph_draw_aligned_text(field_800AF2E4, 250, 20, 1, field_800B2724, 10, 0);
-        func_8007C180(field_800A6D34, names.e, count, w, x, y);
+        note_draw_list(field_800A6D34, names.e, count, w, x, y);
         width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 0, field_800B2724, 10, 1);
         if (sel == 16) {
-            func_80077A28(160 - (width + 4) / 2, 209, width + 4, 11);
+            menu_draw_highlight(160 - (width + 4) / 2, 209, width + 4, 11);
         } else {
-            func_80077A28(x[sel] - 2, y[sel] - 1, w[sel] + 3, 11);
+            menu_draw_highlight(x[sel] - 2, y[sel] - 1, w[sel] + 3, 11);
         }
         if (confirm) {
             glyph_draw_aligned_text(field_800AF2EC, 25, 200, 1, field_800B2724, 10, 0);
             yes = glyph_draw_aligned_text(field_800AEEF8, 35, 210, 1, field_800B2724, 10, 1);
             width = glyph_draw_aligned_text(field_800AEEFC, 75, 210, 1, field_800B2724, 10, 1) + 4;
             if (choice == 0) {
-                func_80077A28(35 - (yes + 4) / 2, 209, yes + 4, 11);
+                menu_draw_highlight(35 - (yes + 4) / 2, 209, yes + 4, 11);
             } else {
-                func_80077A28(75 - width / 2, 209, width, 11);
+                menu_draw_highlight(75 - width / 2, 209, width, 11);
             }
         }
         controller_wait(1);

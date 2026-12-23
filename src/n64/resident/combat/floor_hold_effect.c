@@ -105,7 +105,7 @@ void func_8005F6D0(void)
     }
     goto finish;
 shatter:
-    sfx_play_panned(0x145, 0, func_80064FA4());
+    sfx_play_panned(0x145, 0, sfx_pan_from_view());
     child = controller_clone_alloc(0x28, emit_particles_at_snapshot);
     TARGET_RECORD(Controller, child)->field680 = 8;
     TARGET_RECORD(Controller, child)->field688 = -0x3C00;

@@ -19,7 +19,7 @@ void func_8003D3D4(void)
     animation_play_phase(3U);
     controller_wait(0xE);
     hit = 0x4000;
-    sfx_play_panned(0x12, 0, (int) func_80064FA4());
+    sfx_play_panned(0x12, 0, (int) sfx_pan_from_view());
     animation_select_stream(1U, 6);
     animation_advance((byte *) actor);
     actor->phase = -0x80000;
@@ -85,7 +85,7 @@ void func_8003D3D4(void)
             }
             animation_select_second_phase(0x47);
             animation_play_phase(3U);
-            sfx_play_panned(0x10, 0, (int) func_80064FA4());
+            sfx_play_panned(0x10, 0, (int) sfx_pan_from_view());
             func_800556A4();
             if (pass != 1) {
                 actor_install_reaction((int)func_8003D370, g_player_controller);

@@ -67,16 +67,16 @@ static u16 func_8002BA04(int attack, u16 flags)
     return 0x4000; /* No target in the training lane. */
 }
 static int throw_find_target(Actor *a, int range) { (void)a; (void)range; return 0x4000; }
-static signed char func_80064FA4(void) { return 0; }
+static signed char sfx_pan_from_view(void) { return 0; }
 static void gameplay_sfx_wrapper(int id, int channel, int pan)
 {
     (void)id; (void)channel; (void)pan;
     pose.sounds++;
 }
 #define sfx_play_panned gameplay_sfx_wrapper
-#define func_80064B00(a,b,c,d) gameplay_sfx_wrapper(a,b,c)
-#define func_80064B98(a,b,c,d,e) gameplay_sfx_wrapper(a,b,d)
-#define func_80064D08(a,b,c,d) gameplay_sfx_wrapper(a,b,d)
+#define sfx_play_kind_sound(a,b,c,d) gameplay_sfx_wrapper(a,b,c)
+#define sfx_play_random_kind_sound(a,b,c,d,e) gameplay_sfx_wrapper(a,b,d)
+#define sfx_play_random_sound(a,b,c,d) gameplay_sfx_wrapper(a,b,d)
 #define controller_exit_current() unsupported("controller exit")
 #define throw_action_process() unsupported("throw")
 /* Return to the host sparring policy after a completed enemy action.
@@ -95,7 +95,7 @@ static void gameplay_sfx_wrapper(int id, int channel, int pan)
 #define func_80056A8C() ((void)0)
 #define func_800572C4(a) unsupported("defeat")
 #define func_80057478(a) unsupported("defeat")
-#define func_80035578() unsupported("defeat")
+#define continue_panel_run() unsupported("defeat")
 #define func_80035528(v) unsupported("attached")
 #define animation_step_bounds_stream(a) unsupported("non-scripted actor")
 #define animation_find_cursor_word(c,a,b,d) (unsupported("attachment"), -1)
@@ -238,7 +238,7 @@ static void input(PlayerInput event)
     for (unsigned i = 0; i < COUNT(buttons); i++) {
         if (!(event.pressed & buttons[i])) continue;
         g_current_controller = &history;
-        func_800155C0(i == 5 ? 11 : i, field_801AF3B0, 0, 1);
+        input_handle_button_event(i == 5 ? 11 : i, field_801AF3B0, 0, 1);
         g_current_controller = player;
         if (install) {
             install = false;

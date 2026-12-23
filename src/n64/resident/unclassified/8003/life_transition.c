@@ -9,12 +9,12 @@ extern short field_800C11F8;
 extern u32 field_802E822C;
 extern short field_802ECE18;
 extern void pad_cancel_pulses(void);
-extern void func_8000D080(void);
-extern void func_8000D260(void);
+extern void actor_reset_world_state(void);
+extern void new_run_process(void);
 extern void dispatch_stage_loader(void);
 extern void func_80017F78(int a, int b, int c);
 extern void reset_image_slots(void);
-extern void func_80035578(void);
+extern void continue_panel_run(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern int sfx_descriptor_status(int slot);
 extern void wess_stop_all(void);
@@ -44,7 +44,7 @@ void func_80035D34(int state)
     }
     pad_cancel_pulses();
     wess_stop_all();
-    func_8000D080();
+    actor_reset_world_state();
     arena_rewind(field_802E822C);
     if ((reason == 0x16) | (reason == 0x1B)) {
         field_800C11F8 = 1;
@@ -53,10 +53,10 @@ void func_80035D34(int state)
     }
     field_800A5FA0 = 0;
     if (lives == 0) {
-        func_80035578();
+        continue_panel_run();
         controller_remove_masked(0U, 0U);
         reset_image_slots();
-        controller_clone_alloc(0x15, func_8000D260);
+        controller_clone_alloc(0x15, new_run_process);
         controller_clone_alloc(0x101, stage_fade_in);
         controller_wait(0xC);
         controller_exit_current();

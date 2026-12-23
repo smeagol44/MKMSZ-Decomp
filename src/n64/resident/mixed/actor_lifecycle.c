@@ -9,9 +9,9 @@ extern void actor_set_input_map(Actor *, int), actor_clear_motion(Actor *);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16), animation_rate_init(u16);
 extern void animation_skip_phase(void), animation_start_primary(short), animation_step_secondary_at_word(u16, short);
-extern void func_80064D08(int, int, int, signed char);
-extern void func_80064B98(int, int, int, int, int);
-extern signed char func_80064FA4(void);
+extern void sfx_play_random_sound(int, int, int, signed char);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
+extern signed char sfx_pan_from_view(void);
 extern void player_set_horizontal_velocity(Actor *, u32);
 extern void func_80028C68(void), action_begin(Actor *);
 extern short field_802ECCC8, field_800C11B4;
@@ -43,7 +43,7 @@ void actor_start_run(void)
     Actor *actor;
     if (g_current_controller->actor->field78 == 10) {
         speed = 0xB0000;
-        func_80064D08(0x17D, 1, 0, func_80064FA4());
+        sfx_play_random_sound(0x17D, 1, 0, sfx_pan_from_view());
     }
     g_current_controller->action = 0x30E;
     animation_select_stream(0, 0x2B);
@@ -59,7 +59,7 @@ void actor_start_run(void)
 static __inline__ void step101(void)
 {
     func_80028C68();
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     g_current_controller->action = 0x101;
     animation_play_phase(4);
 }
@@ -187,7 +187,7 @@ void func_80035528(int start)
     animation_advance((byte *)g_current_controller->actor);
 }
 
-extern void func_80062294(void), enemy_ground_strike_process(void), enemy_end_action(void);
+extern void effect_play_over_player(void), enemy_ground_strike_process(void), enemy_end_action(void);
 void func_8003DE58(void)
 {
     int id = texture_acquire(76, 64);
@@ -197,16 +197,16 @@ void func_8003DE58(void)
         g_current_controller->args[2] = 3;
         g_current_controller->args[3] = 1;
         g_current_controller->args[4] = id;
-        controller_clone_alloc(0x100, func_80062294);
+        controller_clone_alloc(0x100, effect_play_over_player);
         g_current_controller->args[1] = 0;
-        controller_clone_alloc(0x100, func_80062294);
+        controller_clone_alloc(0x100, effect_play_over_player);
         g_current_controller->args[4] = saved;
     }
 }
 
 void enemy_launch_ground_strike(void)
 {
-    func_80064D08(0x107, 5, 0, func_80064FA4());
+    sfx_play_random_sound(0x107, 5, 0, sfx_pan_from_view());
     animation_select_stream(1, 2);
     animation_play_phase(3);
     controller_clone_alloc(0x800, enemy_ground_strike_process);
@@ -226,8 +226,8 @@ void func_8003FFC4(void)
 {
     Actor *a = g_current_controller->actor;
     action_begin(a);
-    func_80064D08(0x14B, 2, 0, func_80064FA4());
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_sound(0x14B, 2, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_start_primary(0x4B);
     controller_wait(1);
     animation_advance((byte *)a);

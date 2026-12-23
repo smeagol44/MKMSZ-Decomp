@@ -2,9 +2,9 @@
 extern int random_uniform(int);
 extern int texture_acquire(short, short);
 extern Controller *controller_clone_alloc(int, Process);
-extern void func_80062448(void), func_800625DC(void);
-extern void func_80064D08(int, int, int, signed char);
-extern signed char func_80064FA4(void);
+extern void effect_play_at_copied_position(void), effect_drop_debris(void);
+extern void sfx_play_random_sound(int, int, int, signed char);
+extern signed char sfx_pan_from_view(void);
 
 void func_8003E448(void)
 {
@@ -20,9 +20,9 @@ void func_8003E448(void)
         g_current_controller->args[2] = 4;
         g_current_controller->args[3] = 1;
         g_current_controller->args[4] = tex;
-        controller_clone_alloc(0x100, func_80062448);
+        controller_clone_alloc(0x100, effect_play_at_copied_position);
         g_current_controller->args[4] = saved;
-        func_80064D08(0xF8, 2, 0, func_80064FA4());
+        sfx_play_random_sound(0xF8, 2, 0, sfx_pan_from_view());
     }
     for (i = 0; i < 4;) {
         g_current_controller->arg0 = g_current_controller->actor->x + ((random_uniform(0x1E) - 0xF) << 8);
@@ -31,6 +31,6 @@ void func_8003E448(void)
         g_current_controller->args[0] = g_current_controller->actor->z;
         g_current_controller->args[1] = (random_uniform(0x1000) - 0x800) << 8;
         g_current_controller->args[2] = (random_uniform(0x800) - 0x400) << 8;
-        controller_clone_alloc(0x100, func_800625DC);
+        controller_clone_alloc(0x100, effect_drop_debris);
     }
 }

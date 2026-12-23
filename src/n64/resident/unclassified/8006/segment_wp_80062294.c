@@ -8,7 +8,7 @@ extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16);
 extern byte *field_8010BCF0;
 #define G g_current_controller
-void func_80062294(void)
+void effect_play_over_player(void)
 {
     int palette;
     {

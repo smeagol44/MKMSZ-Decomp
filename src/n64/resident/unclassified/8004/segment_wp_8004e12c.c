@@ -8,7 +8,7 @@ extern void action_exit(Actor *);
 extern void func_80053028(int, int, int, int);
 extern void fighter_land_hard(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern byte D_802F535C[];
 void func_8004E12C(void)
 {
@@ -17,7 +17,7 @@ void func_8004E12C(void)
     int x = a->x;
     g_current_controller->args[6] = (a->render & 0x10) ? x - 1 : x + 1;
     func_80053028(2, 0, 0, 0);
-    gameplay_sfx_wrapper(0xC7, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0xC7, 0, sfx_pan_from_view());
     g_current_controller->arg0 = 3;
     g_current_controller->records = (struct Pickup *)g_current_controller->actor;
     controller_clone_alloc(0x15, (Process)D_802F535C);

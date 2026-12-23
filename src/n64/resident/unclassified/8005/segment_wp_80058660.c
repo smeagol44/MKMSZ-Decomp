@@ -1,13 +1,13 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
-extern signed char func_80064FA4(void);
-extern void func_80064B98(int, int, int, int, int);
+extern signed char sfx_pan_from_view(void);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void fighter_land_hard(void), func_800556A4(void);
 void func_80058660(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_80064B98(6, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_800556A4();
     func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
     if (g_current_controller->field63C->render & 0x10)

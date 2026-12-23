@@ -1,6 +1,6 @@
 extern int D_800B9BE4[];
 
-int func_80079F04(void)
+int save_find_free_slot(void)
 {
     int i;
     for (i = 0; i < 14; i++) {

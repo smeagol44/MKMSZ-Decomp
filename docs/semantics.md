@@ -65,6 +65,9 @@ inventory and regenerate the README graphics when tooltips change.
 plans a batch, and `--apply` performs the mechanical part. It refuses
 anything but an exact numeric label and an unused name. It only lists
 mentions in tools, tests, experiments and docs for manual review.
+The observed-function tables under [Sigma V](campaigns/sigma/sigma5/) and
+[Sigma VI](campaigns/sigma/sigma6/) are compared with the manifest, so refresh
+their names with their probes' `--write`.
 
 ## Shared contracts
 

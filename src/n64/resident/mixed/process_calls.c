@@ -28,9 +28,9 @@ extern void wess_queue_global_resume(int);
 
 void controller_remove_low_types(void) { controller_remove_masked(0, 0x8000); }
 void func_80014D10(void) { controller_exit_current(); }
-void func_80014D30(void) { controller_exit_current(); }
-void func_80015254(void) { controller_exit_current(); }
-void func_80015408(void) { controller_exit_current(); }
+void input_press_bit_9(void) { controller_exit_current(); }
+void input_second_press_start(void) { controller_exit_current(); }
+void input_release_inventory(void) { controller_exit_current(); }
 void func_8003CF8C(void) { func_80059690(4); }
 void func_8003D350(void) { fighter_get_up(0x21); }
 void func_8003D814(void)
@@ -81,9 +81,9 @@ void func_80055FE0(void)
 }
 
 void func_80059670(void) { controller_exit_current(); }
-void func_80064A38(int id) { wess_queue_event_resume(id); }
-void func_80064A58(void) { wess_queue_global_pause(1, 3); }
-void func_80064A7C(void) { wess_queue_global_resume(1); }
+void audio_resume_event(int id) { wess_queue_event_resume(id); }
+void audio_pause_all(void) { wess_queue_global_pause(1, 3); }
+void audio_resume_all(void) { wess_queue_global_resume(1); }
 void earth_boss_held_player_pose(void)
 {
     animation_select_stream(1, 8);

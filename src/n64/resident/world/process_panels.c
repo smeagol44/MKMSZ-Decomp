@@ -7,7 +7,7 @@ extern short field_800C255A, field_8009AFF4, field_8009AFF6, field_802ECE18;
 extern int field_8009AF38, field_8009A9D0;
 extern void presentation_setup(int, int, int);
 extern void reset_image_slots(void), reset_frontend_state(void);
-extern void func_80078C40(void), func_80079510(void), func_80035578(void);
+extern void title_menu_process(void), frontend_run_boot_screens(void), continue_panel_run(void);
 
 void draw_load_wait_text(void)
 {
@@ -32,20 +32,20 @@ void return_to_title_menu(void)
     controller_wait(2);
     reset_image_slots();
     reset_frontend_state();
-    controller_clone_alloc(0x15, func_80078C40);
+    controller_clone_alloc(0x15, title_menu_process);
     field_8009A9D0 = 1;
     controller_exit_current();
 }
 
-void func_8001459C(void)
+void frontend_launch_boot_screens(void)
 {
-    controller_clone_alloc(0x15, func_80079510);
+    controller_clone_alloc(0x15, frontend_run_boot_screens);
     field_8009A9D0 = 1;
     controller_exit_current();
 }
 
 /* 80015614 supplies four argument words. Only a0 is read. */
-void func_800158DC(int value, int side, int mode, int id)
+void input_require_active_side(int value, int side, int mode, int id)
 {
     if ((u16)field_802ECE18 != 0x13) {
         if ((u16)value != 1) controller_exit_current();
@@ -57,7 +57,7 @@ stop:
     controller_exit_current();
 }
 
-void func_80016768(void)
+void demo_playback_process(void)
 {
     controller_wait(20);
     controller_wait(120);
@@ -67,6 +67,6 @@ void func_80016768(void)
             controller_wait(2);
         } while (field_8009AFF6);
     }
-    controller_clone_alloc(0, func_80035578);
+    controller_clone_alloc(0, continue_panel_run);
     controller_exit_current();
 }
