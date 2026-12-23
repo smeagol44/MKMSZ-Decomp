@@ -108,7 +108,7 @@ three. The child reads signed halfword indices and adjusts the word at
 +0x30 of the selected 0x48-byte record. The next read uses the slot again
 to index the enable byte. The two six-step sequences differ in their last
 waits. The final step restores the flag and exits without a wait. Compare
-[the child](../../../../src/n64/overlays/bridge/bridge_pulse.c) with [its parent](../../../../src/n64/overlays/bridge/bridge_wp_802ef1ac.c).
+[the child](../../../../src/n64/overlays/bridge/bridge_pulse.c) with [its parent](../../../../src/n64/overlays/bridge/bridge_hazard_regions.c).
 
 Water's two fade sequences retain the negative final volume step. Their
 post-decrements and the existing per-unit debug profile reproduce the
@@ -140,7 +140,7 @@ starting census. Both match at the usual -O2 without register bindings.
   they use v0. Interleave the two groups while preserving order inside
   each. Moving the last use of 0x400 before the 0x4800 assignment
   shortened its live range and resolved the final six register differences.
-* [Aerial slam](../../../../src/n64/resident/unclassified/8003/aerial_slam.c), 8003D3D4–8003D814,
+* [Aerial slam](../../../../src/n64/resident/combat/enemy_ground_specials.c), 8003D3D4–8003D814,
   adds 1,088 bytes. The direct call at 8000C5A0 is in decision_calls.c.
   The actor positions use wrapping word arithmetic. The two passes
   differ in both the controller action and the wait. Writing the
@@ -186,7 +186,7 @@ nullable process paths remain in assembly.
 | Earth resident paths | 3 | 2,296 | [Encounter, attack and falling actor](omega-earth-encounter.md) |
 | Fire | 2 | 2,196 | [Setup](omega-fire-setup.md) and [platforms](omega-fire-platforms.md) |
 | Debris | 1 | 692 | [Failure path](omega-debris.md) |
-| Fresh start | 1 | 520 | [Frontend](../../../../src/n64/resident/ui/frontend_start.c) |
+| Fresh start | 1 | 520 | [Frontend](../../../../src/n64/resident/ui/new_run.c) |
 
 Three independent class 0x15 clones at 80035EC8, 80076044 and 800793F8
 supply 8000D260. The closed, unshared range ends at 8000D468. Both

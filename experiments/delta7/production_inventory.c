@@ -2,7 +2,7 @@
  *
  * Compiled with host compilers exactly as they are in src/:
  *   src/n64/resident/inventory/inventory.c          five functions
- *   src/n64/resident/inventory/segment_wp_80074fbc.c evaluate_power_tier
+ *   src/n64/resident/inventory/evaluate_power_tier.c evaluate_power_tier
  * and checked against independent oracles in tools/delta7_oracles.py, which
  * follow the recorded contracts (config/contracts/pickups.tsv, the inventory
  * sanitizer comment, and the Wiki XP thresholds used by

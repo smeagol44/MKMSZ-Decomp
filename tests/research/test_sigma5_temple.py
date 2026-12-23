@@ -18,7 +18,7 @@ class HostStageTests(unittest.TestCase):
         stage = stage_record("temple")
         names, _ = symbols(stage.scope)
         units = {r["unit"] for r in rows("config/functions.tsv") if r["scope"] == stage.scope}
-        self.assertLessEqual(units - {"awards", "temple_wp_802f174c"}, set(stage.units))
+        self.assertLessEqual(units - {"awards", "temple_effects"}, set(stage.units))
         self.assertLessEqual({n for n in stage.services}, names.keys())
         for unit, old, new, _ in stage.mutants:
             self.assertIn(unit, stage.units)

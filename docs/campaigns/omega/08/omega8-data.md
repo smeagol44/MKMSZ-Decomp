@@ -27,7 +27,7 @@ open. No static edge into the four stubs or interior entry was found.
 Argument registers are recorded as words without guessing unused types.
 
 MKMSZ calls the decoder at 8007E628, 800882A8 and 8008871C. The existing
-[bank](../../../../src/n64/resident/audio/8007e/audio_8007E31C.c) and [event](../../../../src/n64/resident/audio/80088/audio_800880EC.c)
+[bank](../../../../src/n64/resident/audio/wess/wess_load_bank.c) and [event](../../../../src/n64/resident/audio/wess/wess_read_event.c)
 loaders agree on the first byte, file, offset, destination and byte
 count. 80083BA8 installs a word in 800BA594. The indirect call at
 80083BD8 has a matching five-argument ABI, copying the stack argument

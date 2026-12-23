@@ -16,8 +16,8 @@ All are in production units.
 | 80056420 | 404 | [uppercut_particles](../../../../src/n64/resident/combat/uppercut_particles.c) | unchecked actor |
 | 8005A198 | 580 | [player_trail](../../../../src/n64/resident/actors/player_trail.c) | unchecked actor |
 | 8005F6D0 | 1,168 | [floor_hold_effect](../../../../src/n64/resident/combat/floor_hold_effect.c) | nonmatching |
-| 80060A3C | 728 | [segment_wp_80060d14](../../../../src/n64/resident/actors/segment_wp_80060d14.c) | unchecked actors |
-| 80062010 | 644 | [segment_wp_80061fb0](../../../../src/n64/resident/unclassified/8006/segment_wp_80061fb0.c) | unchecked actor |
+| 80060A3C | 728 | [segment_wp_80060d14](../../../../src/n64/resident/actors/package_effects.c) | unchecked actors |
+| 80062010 | 644 | [segment_wp_80061fb0](../../../../src/n64/resident/combat/hit_effects.c) | unchecked actor |
 | Earth 802ED05C | 776 | [earth_monk_effects](../../../../src/n64/overlays/earth/earth_monk_effects.c) | wrong handles on exit |
 | Earth 802ED364 | 1,088 | same | wrong handles on exit |
 | Earth 802EF3F0 | 2,036 | [earth_boss_lift](../../../../src/n64/overlays/earth/earth_boss_lift.c) | unchecked actor |

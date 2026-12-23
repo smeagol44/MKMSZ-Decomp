@@ -140,7 +140,7 @@ then differs. Each build has the same sequence of a stub, a four-word
 helper and that partner after the return.
 
 - The first call passes the incoming argument words through untouched.
-  At N64 8005499C and PS1 8005F414, the [helper](../../../../src/n64/resident/combat/segment_wp_8005499c.c)
+  At N64 8005499C and PS1 8005F414, the [helper](../../../../src/n64/resident/combat/held_reactions.c)
   saves those words and s4, calls masked removal and writes the words
   through the **incoming** s4. The stores in register order target
   +690, +69C, +698, +694 on N64, and +390, +39C, +398, +394 on PS1.
@@ -148,7 +148,7 @@ helper and that partner after the return.
   The precondition is an aligned writable block still valid at the
   stores. No route proving the owner of that block is known. In
   particular the code does not load s4 from the current controller.
-- The [partner](../../../../src/n64/resident/combat/segment_wp_80054a08.c), N64 80054A08 and PS1
+- The [partner](../../../../src/n64/resident/combat/held_reactions.c), N64 80054A08 and PS1
   8005F480, compares signed low v1 against 160. It sets the integer
   part of X to 262 below that threshold or 57 otherwise, and Y to
   239. The caller installs this address rather than calling it
@@ -186,7 +186,7 @@ No palette or texture is released if actor preparation fails.
 for 802EE920 and 802EFD78 with no wait, removal or free between them.
 If the second succeeded the first necessarily did too. Both insert after
 the same current node. The sender therefore precedes a persistent
-[process](../../../../src/n64/overlays/water/water_wp_802ee920.c) of its own class. Neither handle
+[process](../../../../src/n64/overlays/water/water_mechanisms.c) of its own class. Neither handle
 escapes setup. The persistent node loops on two ticks without an exit,
 class change or nested clone. It writes +6F4 at 802EEA28, 802EEA68
 and 802EEA88, never reads that slot. The sender likewise remains 0x15.
@@ -197,7 +197,7 @@ I checked global and Water census edges for disrupting that order.
 
 * Of 32 masked removals, exact-type kills miss 0x15. The low-type
   and full clears remove both when run by a third process. Neither
-  member calls a clear. The pause, continue and [life transition](../../../../src/n64/resident/unclassified/8003/life_transition.c)
+  member calls a clear. The pause, continue and [life transition](../../../../src/n64/resident/world/stage_processes.c)
   paths either leave both or clear both. Both [isolation](../../../../src/n64/resident/mixed/controller.c)
   routes at 8002427C and 80073688 suspend dispatch of the old chain
   until rejoin at 800244CC and 80073BC8.
@@ -219,7 +219,7 @@ I checked global and Water census edges for disrupting that order.
   similar 800604CC has additional callers including combat paths for
   which the same suffix argument has not been established.
 
-The [typed child](../../../../src/n64/resident/actors/segment_wp_8006085c.c) retains its original 480
+The [typed child](../../../../src/n64/resident/actors/particle_steps.c) retains its original 480
 bytes. Only the non-link portion is copied on allocation. Sixteen
 three-tick waits refresh bytes +60 through +9F, apply 0x8000 to velocity Y
 and clear flags bit 5. The child needs its source and parent to stay
@@ -258,7 +258,7 @@ First-dispatch order assumes wait-one clones expire on that pass
 (`scheduler_extra <= 0x8000` at each test), as in the Water analysis.
 
 1. After loading bank 80 the [Wind startup](../../../../src/n64/resident/world/stage_start.c) at
-   8000F53C calls 8000D080, which reaches [80024520](../../../../src/n64/resident/actors/segment_wp_80024520.c).
+   8000F53C calls 8000D080, which reaches [80024520](../../../../src/n64/resident/actors/fighter_lifecycle.c).
    It installs the free head at 8010BD20 and writes 79 links with
    0x118 stride. Only the first four records matter here. The first two
    allocations are at 8000F584 and 8000F59C. The call at 8000F5F4 leads
@@ -363,7 +363,7 @@ It bypasses PS1 drawing between setup and the final wait in each loop.
 
 * **800604CC–8006085C** matched 912/912 bytes in a local GCC trial.
   Recreate from [the Water emitter](../../../../src/n64/resident/actors/splash_effect.c) with signed
-  spans instead of magnitudes, [debris colors](../../../../src/n64/resident/unclassified/8005/debris_motion.c),
+  spans instead of magnitudes, [debris colors](../../../../src/n64/resident/combat/hit_effects.c),
   selector 0xF8C at 80291C10 and a two-tick wait before release. Keep
   `request + 57` in an unsigned temporary before subtracting the sum of
   live and requested counts. At live + request + 1 ≥ 59 this still

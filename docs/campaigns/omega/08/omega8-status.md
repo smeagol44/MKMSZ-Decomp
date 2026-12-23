@@ -1,6 +1,6 @@
 # Five WESS status queries
 
-The contiguous [status unit](../../../../src/n64/resident/audio/audio_status_tables.c) adds five exact
+The contiguous [status unit](../../../../src/n64/resident/audio/wess/wess_activity_strings.c) adds five exact
 functions and 1,728 global bytes. These are **layout-supported matches**.
 Trilogy does not supply these bodies. Its WESSLIB objects (including
 WESSLIBD) place the queued command writer only 56 bytes after `data_close`,

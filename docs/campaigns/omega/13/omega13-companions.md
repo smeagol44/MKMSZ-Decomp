@@ -12,7 +12,7 @@ names describe observed behavior.
 The [canonical action notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Player-Actions-and-Special-Moves.md)
 associate 8004AB0C with a blue tint. At the N64 implementation level
 the [five wrappers](../../../../src/n64/resident/actors/actor_effects.c) request two localized
-3D effects through [80044964](../../../../src/n64/resident/actors/segment_wp_80044964.c). The last
+3D effects through [80044964](../../../../src/n64/resident/actors/package_effects.c). The last
 parameter controls how many times the vertical XY model changes before
 removal. The fixtures inspect model data in memory. The final visual
 appearance on screen remains untested.
@@ -30,7 +30,7 @@ Each installer supplies position through controller +6F4, +6F8 and
 Y word here. The launcher now uses target-width conversions without
 dereferencing a pointer to an incompatible type.
 
-[8004B71C](../../../../src/n64/resident/world/segment_wp_8004b71c.c) takes width, X and Y in
+[8004B71C](../../../../src/n64/resident/world/floor_queries.c) takes width, X and Y in
 integer coordinates. Among enabled rows at or below Y, the first with
 the smallest eligible Y wins. Both X edges must lie within the inclusive
 endpoints. Each edge uses width shifted right by one, so widths 40 and
@@ -61,7 +61,7 @@ producers or guarantee allocation success.
 
 The [fragment grid tests](omega13-model.md) isolate the first child.
 Here a kind-10 launcher runs the mirror constructor 80060A3C, animation
-advance 800304C0, [80060D14](../../../../src/n64/resident/actors/segment_wp_80060d14.c), grid and
+advance 800304C0, [80060D14](../../../../src/n64/resident/actors/package_effects.c), grid and
 XY branch with real palette and texture operations. Sound, shake and
 random draws remain stubbed as in the grid probe. Each pass supplies
 one extra tick.

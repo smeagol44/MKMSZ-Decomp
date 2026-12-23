@@ -25,8 +25,7 @@ def wrapper_arguments(p):
     """Run each matched caller up to its transfer to the dispatcher."""
     found = {}
     for r in rows("config/functions.tsv"):
-        if r["unit"] not in {"menu_calls", "segment_wp_80014da8", "segment_wp_80014e18",
-                             "segment_wp_80014ee0", "segment_wp_80014f50"}:
+        if r["unit"] != "menu_calls" and r["start"] not in {"80014DA8", "80014E18", "80014EE0", "80014F50"}:
             continue
         p.reg(UC_MIPS_REG_SP, STACK)
         p.run(int(r["start"], 16), DISPATCH)

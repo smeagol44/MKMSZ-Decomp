@@ -71,7 +71,7 @@ leaves that head empty. From 802F0AD4 there is no yield, removal or
 other allocator between the six clones and the first motion launch.
 
 * Below selector 4 the process sets 802F2E7C to 2 and attempts to
-  launch [8003ABF8](../../../../src/n64/resident/unclassified/8003/segment_wp_8003abf8.c) on child zero.
+  launch [8003ABF8](../../../../src/n64/resident/world/geometry_offsets.c) on child zero.
 * Otherwise it waits for 802F2E7C to be zero, then sets it to 2 and
   attempts the same launch on child two. Setup zeroes the word at
   802ED158. The only other direct writer outside this coordinator

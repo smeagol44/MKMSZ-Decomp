@@ -18,7 +18,7 @@ or user save is involved.
 
 The [display event or timer thread](../../../../src/n64/resident/render/display_setup.c) invokes
 [80015950](../../../../src/n64/resident/runtime/retrace_input.c) separately from the main loop.
-[800019F0](../../../../src/n64/resident/platform/segment_wp_800019f0.c) at 800142C4 publishes mapped
+[800019F0](../../../../src/n64/resident/platform/pad_input.c) at 800142C4 publishes mapped
 buttons. The callback applies the button table, updates the pad word at
 800BF2EE and can queue edges. The main loop drains the queue at
 800130F8–800131A4 and then dispatches. The probe supplies the two ticks
@@ -30,7 +30,7 @@ required by the poll at 80014280. It varies one additional callback.
    40 (Z pressed) awaits the next pass. Publish Z alone at 800142C4.
 2. **Before the drain**, a callback adds index 11 (Start released).
    The drain walks backward, inserting at the head. The
-   [inventory gate](../../../../src/n64/resident/runtime/segment_wp_80014fc0.c) runs first, sees
+   [inventory gate](../../../../src/n64/resident/runtime/pause_input.c) runs first, sees
    Start up and launches inventory. At 80073688 the release handler
    is a saved successor. Input mode 0x16 suppresses further events.
    Another Start press cannot pause. A new Z press rejoins the saved

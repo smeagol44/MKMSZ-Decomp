@@ -83,7 +83,7 @@ controller. As with Water 802F26EC, it takes the actor from an existing
 controller, with no intervening clone. The predicate checks overlap
 inclusively and then health. The center waits and reactions differ.
 The two damage halfwords at sp+0x3C and sp+0x3E stay live through the
-entire loop. [8002E1FC](../../../../src/n64/resident/combat/segment_wp_8002e1fc.c) mutates its
+entire loop. [8002E1FC](../../../../src/n64/resident/combat/opponent_queries.c) mutates its
 input. The separate volatile coordinate words reproduce the original
 stores and reloads. The word between the two boxes and damage is
 unused. No original variable names or types are inferred.

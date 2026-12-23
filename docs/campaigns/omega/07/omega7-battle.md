@@ -2,7 +2,7 @@
 
 ## 80062908–80062B7C · 628 bytes
 
-At 80032DC8, [the matched caller](../../../../src/n64/resident/inventory/segment_wp_80032d28.c)
+At 80032DC8, [the matched caller](../../../../src/n64/resident/inventory/experience.c)
 registers this no-argument process under type 0x4E using its existing
 D_80062908 alias. It seeds controller +0x718 and +0x714 from unsigned
 halfwords. The callback reads these through args[7] and args[6]. Neither

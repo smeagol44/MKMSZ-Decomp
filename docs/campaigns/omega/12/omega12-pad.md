@@ -21,14 +21,14 @@ between two new entries keeps its separate ownership.
 [Omega IX](../09/omega9-actors.md) left 800019C8 partial pending evidence
 about its callee. The [frame loop](../../../../src/n64/resident/runtime/frame_loop.c) calls it after
 controller dispatch and before optional contact updates. The wrapper
-passes queue 802E72A8 to [pad_begin_read](../../../../src/n64/resident/platform/io_8008B220.c) and
+passes queue 802E72A8 to [pad_begin_read](../../../../src/n64/resident/libultra/io/osContStartReadData.c) and
 ignores its return, as does the poll path after consuming a sample.
 The 40-byte wrapper is now called pad_request_sample and retains its
 existing digest.
 
 The read starter serializes access to SI. Unless the previous command
 at 802C0FE8 is already 1, it packs a poll, submits a direction-one
-[transfer](../../../../src/n64/resident/platform/io_80093240.c) and waits for a queue message even
+[transfer](../../../../src/n64/resident/libultra/io/__osSiRawStartDma.c) and waits for a queue message even
 if submission returned an error. It then fills the buffer backwards with
 sixteen **words** of value 255, zeros word fifteen and requests a
 direction-zero transfer. It sets the command to 1 even on failure,
@@ -61,7 +61,7 @@ The submission at 8008ADF8–8008AE00 stores its address at +4 through
 the current pointer from 800A9320 at 8008B0AC and exchanges the two
 at 8008B0BC and 8008B0CC. It copies 48 bytes from the new current
 context back into the next one, which can obscure the distinction
-in snapshots. The [getter](../../../../src/n64/resident/platform/io_8008A850.c) reads +4 through
+in snapshots. The [getter](../../../../src/n64/resident/libultra/io/osViGetCurrentFramebuffer.c) reads +4 through
 800A9320 while interrupts are disabled and restores the prior enable
 bit. The frame tick compares the returned address against two slots.
 The earlier vi_get_context at 80093130 returns the pointer itself.

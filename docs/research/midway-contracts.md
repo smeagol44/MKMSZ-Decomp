@@ -110,7 +110,7 @@ at 80030E4C if the callback returns.
 | Decimal token | MKMSZ behavior and differences from the historical interpreter |
 |---|---|
 | 1–5, 8, 9 | Relative jump, horizontal flip, signed adjustments to X alone or both X and Y (80% of the X offset, 85% of the Y offset), immediate frame without sleep, kind-dependent jump and vertical flip. Token 5 returns 0x8001. An ordinary frame returns 0x4001, a zero terminator 0x4002. |
-| 6 | Advance the stream, skip index zero, otherwise call through 8009F95C. Indices 1–9 resolve to maintained functions. [1](../../src/n64/resident/mixed/actor_fields.c) and [2](../../src/n64/resident/actors/segment_wp_80028c18.c) consume an additional word for timing and sound respectively. There is no upper-bound check. |
+| 6 | Advance the stream, skip index zero, otherwise call through 8009F95C. Indices 1–9 resolve to maintained functions. [1](../../src/n64/resident/mixed/actor_fields.c) and [2](../../src/n64/resident/actors/animation_playback.c) consume an additional word for timing and sound respectively. There is no upper-bound check. |
 | 7, 13, 15 | 7 and 15 share 80030B54 and discard one word instead of playing a sound there. 13 continues directly at 80030E4C. Transferring the old palette behavior would be incorrect. |
 | 11, 12, 14 | 11 installs an auxiliary actor at controller +648. 12 and 14 copy it to +714, align and recursively advance it, then restore the original actor. 12 continues scanning and 14 returns 0x4001. |
 | 16 | MKMSZ extension. A separate actor at +650 may be allocated or reused. The older command set stops at 15. |
@@ -133,7 +133,7 @@ for timing](../campaigns/omega/05/omega5.md) covers a particular path through th
   sign selection on facing mask 0x10, and return 1 or 2. MKMSZ also sets
   actions 0x305 and 0x307. No shared roster or table length follows.
 * Trilogy 8003E470 is a probable relative of the strike path through
-  [8002BA04](../../src/n64/resident/unclassified/8002/segment_wp_8002ba04.c) into 8002BADC. MKJOY.C checks
+  [8002BA04](../../src/n64/resident/combat/strike_queries.c) into 8002BADC. MKJOY.C checks
   four defender extents, applies a squeeze and separates blocked and hit
   damage. N64 calls the four extent helpers at 8002BB8C–8002BBD4. The
   player-target path at 8002C9C4 reads chip damage at +B, tests for

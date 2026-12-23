@@ -10,21 +10,21 @@ field	Controller.floor_index	src/n64/include/actors.h	docs/campaigns/sigma/sigma
 field	Controller.strike_index	src/n64/include/actors.h	tools/sigma_engine.py	Index of the player's strike record that decision_query_player_strike queries via 8002BA04 with a1 = 1. The mode leaves earlier kind-12 effects possible.
 field	Controller.saved_entry	src/n64/include/actors.h	tools/sigma_engine.py	Restart bookkeeping word. enemy_poll_reactions ORs bit 30 into it on every poll and the wait loops record their own entry here.
 signature	random_seed	src/n64/resident/math/engine_math.c	tools/sigma_engine.py	Two signed halfword seeds. No result. Model-checked against the PS1 counterpart 80032B78.
-signature	random_step	src/n64/resident/math/segment_wp_80015ea4.c	tools/sigma_engine.py	No argument. Returns the new 16-bit state value sign-extended.
+signature	random_step	src/n64/resident/math/random_numbers.c	tools/sigma_engine.py	No argument. Returns the new 16-bit state value sign-extended.
 signature	random_word	src/n64/resident/math/engine_math.c	tools/sigma_engine.py	No argument. Returns the product of two steps and publishes it at 800C11A4.
 signature	random_spread	src/n64/resident/math/engine_math.c	tools/sigma_engine.py	Signed limit. Returns a value in 1-limit..limit, or zero for a zero limit without drawing.
 signature	random_permille	src/n64/resident/math/random_threshold.c	tools/sigma_engine.py	Uses only the low halfword of n. Returns 0x8000 or 0x4000. Model-checked against PS1 80032CF4.
-signature	random_uniform	src/n64/resident/math/segment_wp_80015f80.c	tools/sigma_engine.py	Unsigned bound n. Returns 1..n, or zero for n = 0.
-signature	enemy_level_chance	src/n64/resident/ai/segment_wp_8000789c.c	tools/sigma_engine.py	Pointer to ten halfword per-mille values. Returns 0x8000 or 0x4000 in the low halfword.
-signature	enemy_run_random_action	src/n64/resident/ai/segment_wp_80007914.c	tools/sigma_engine.py	Pointer to a count word followed by entries. Calls one entry and leaves through action_exit, so it does not return normally.
+signature	random_uniform	src/n64/resident/math/random_numbers.c	tools/sigma_engine.py	Unsigned bound n. Returns 1..n, or zero for n = 0.
+signature	enemy_level_chance	src/n64/resident/ai/decision_tests.c	tools/sigma_engine.py	Pointer to ten halfword per-mille values. Returns 0x8000 or 0x4000 in the low halfword.
+signature	enemy_run_random_action	src/n64/resident/ai/enemy_choices.c	tools/sigma_engine.py	Pointer to a count word followed by entries. Calls one entry and leaves through action_exit, so it does not return normally.
 signature	enemy_restart_on_chance	src/n64/resident/ai/decisions.c	tools/sigma_engine.py	Pointer to a Decision row. Returns only when the chance fails.
-signature	enemy_react_by_repetition	src/n64/resident/ai/segment_wp_8000b630.c	tools/sigma_engine.py	Player action halfword and a pointer to two entries. Returns only when the roll declines.
-signature	enemy_count_repeated_action	src/n64/resident/ai/segment_wp_8000b71c.c	tools/sigma_engine.py	Player action halfword. Leaves the count in args[1] and returns 2 for no match or 1 otherwise.
-signature	enemy_restart_if_strike_connects	src/n64/resident/ai/segment_wp_80008174.c	tools/sigma_engine.py	Strike record index and restart entry. Returns only when the query yields 0x4000.
+signature	enemy_react_by_repetition	src/n64/resident/ai/enemy_responses.c	tools/sigma_engine.py	Player action halfword and a pointer to two entries. Returns only when the roll declines.
+signature	enemy_count_repeated_action	src/n64/resident/ai/decision_tests.c	tools/sigma_engine.py	Player action halfword. Leaves the count in args[1] and returns 2 for no match or 1 otherwise.
+signature	enemy_restart_if_strike_connects	src/n64/resident/ai/enemy_entry.c	tools/sigma_engine.py	Strike record index and restart entry. Returns only when the query yields 0x4000.
 signature	decision_query_player_strike	src/n64/resident/ai/decision_queries.c	tools/sigma_engine.py	No argument. Returns the query word of 8002BA04 for the player's +6C2 record.
 signature	enemy_idle_for	src/n64/resident/ai/enemy_polling.c	docs/campaigns/sigma/sigma.md	Unsigned tick count. Returns after the count unless facing loss restarts the controller.
 signature	enemy_advance_until_near	src/n64/resident/ai/enemy_approach.c	docs/campaigns/sigma/sigma.md	Pointer to an unsigned tick count decremented in place and a signed pixel limit. Returns 2.
 signature	enemy_run_until_near	src/n64/resident/ai/enemy_approach.c	docs/campaigns/sigma/sigma.md	Unsigned tick count and signed pixel limit. Returns 2 unless the pursuit flag ends the action.
-signature	enemy_retreat_until_far	src/n64/resident/ai/segment_wp_80004ba0.c	docs/campaigns/sigma/sigma.md	Unsigned tick count and signed pixel limit. Returns 2.
+signature	enemy_retreat_until_far	src/n64/resident/ai/enemy_choices.c	docs/campaigns/sigma/sigma.md	Unsigned tick count and signed pixel limit. Returns 2.
 signature	enemy_floor_ahead	src/n64/resident/ai/floor_margin.c	docs/campaigns/sigma/sigma.md	Unused first argument and a pixel margin. Returns 1 while floor remains ahead, otherwise 0.
-signature	action_exit	src/n64/resident/combat/segment_wp_800328fc.c	docs/campaigns/sigma/sigma.md	Current actor. Never returns: every path restarts the controller.
+signature	action_exit	src/n64/resident/combat/action_state.c	docs/campaigns/sigma/sigma.md	Current actor. Never returns: every path restarts the controller.

@@ -21,8 +21,8 @@ import native_readiness  # noqa: E402
 
 UNITS = [
     "render/draw_start", "render/draw_nodes", "render/draw_buckets", "render/display_lists",
-    "render/segment_wp_80001228", "math/math_8008A0E0", "math/math_8008A130",
-    "math/math_80089FA0", "math/math_80089D20",
+    "render/display_events", "libultra/gu/guMtxIdentF", "libultra/gu/guMtxIdent",
+    "libultra/gu/guMtxF2L", "libultra/gu/guFrustumF",
 ]
 # GCC 2.7.2 emits external bodies for the two __inline__ helpers (gnu89 rules).
 FLAGS = ["-m32", "-O1", "-std=gnu89", "-fgnu89-inline", "-fno-strict-aliasing", "-fno-pie",

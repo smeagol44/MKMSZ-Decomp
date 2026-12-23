@@ -22,29 +22,29 @@ type	Entry	src/n64/include/panel_book.h	docs/campaigns/sigma/sigma7.md	Run-time 
 field	Book.music	src/n64/include/panel_book.h	tools/traces/inventory/trace_story_panels.py	Event started before the first page.
 type	Line	src/n64/include/panel_book.h	tools/traces/inventory/trace_story_panels.py	24-byte text line of a story page: screen x and y, alignment, first glyph of the font, palette and text pointers. Credit pages use the same record.
 type	Layout	src/n64/resident/ui/scroll_panels.c	tools/traces/inventory/trace_story_panels.py	Twenty words that place the two or three pictures of a moving page. Six records at 800AD23C, selected by the routine.
-type	Sequence	src/n64/resident/ui/page_sequence.c	tools/traces/inventory/trace_story_panels.py	Credits header at 8009F670: music event, page count and page records.
-field	Page.duration	src/n64/resident/ui/page_sequence.c	tools/traces/inventory/trace_story_panels.py	Seconds at +0. All 21 stock pages hold ten.
-type	TestEntry	src/n64/resident/unclassified/8006/debug_opponent.c	tools/traces/actors/trace_resident_helpers.py	28-byte row of the developer fighter table at 8009AC0C: package slot and file, optional second pair, spawn kind, sound bank and the file whose size is reserved.
-field	TestEntry.dest	src/n64/resident/unclassified/8006/debug_opponent.c	tools/traces/actors/trace_resident_helpers.py	Package slot that receives the loaded fighter file.
-field	TestEntry.file	src/n64/resident/unclassified/8006/debug_opponent.c	tools/traces/actors/trace_resident_helpers.py	Fighter file number.
-field	TestEntry.extra	src/n64/resident/unclassified/8006/debug_opponent.c	tools/traces/actors/trace_resident_helpers.py	Second package slot or zero. Fighters that share a base file name it here.
-field	TestEntry.actor	src/n64/resident/unclassified/8006/debug_opponent.c	tools/traces/actors/trace_resident_helpers.py	Fighter kind passed to the spawn process 80071B20. The menu label of the row names the kind.
-type	NameRec	src/n64/resident/unclassified/8007/segment_wp_8007c370.c	tools/traces/inventory/trace_frontend_menus.py	32-byte note state of the accessory library: size, game, company, extension and 16-byte name.
-field	NameRec.name	src/n64/resident/unclassified/8007/segment_wp_8007c370.c	tools/traces/inventory/trace_frontend_menus.py	Sixteen character codes at +0x0E, zero ended.
-signature	frontend_run_boot_screens	src/n64/resident/unclassified/8007/timed_panels.c	tools/traces/inventory/trace_frontend_menus.py	Process entry without arguments. Does not return.
+type	Sequence	src/n64/resident/ui/credits.c	tools/traces/inventory/trace_story_panels.py	Credits header at 8009F670: music event, page count and page records.
+field	Page.duration	src/n64/resident/ui/credits.c	tools/traces/inventory/trace_story_panels.py	Seconds at +0. All 21 stock pages hold ten.
+type	TestEntry	src/n64/resident/world/test_arena_create_opponent.c	tools/traces/actors/trace_resident_helpers.py	28-byte row of the developer fighter table at 8009AC0C: package slot and file, optional second pair, spawn kind, sound bank and the file whose size is reserved.
+field	TestEntry.dest	src/n64/resident/world/test_arena_create_opponent.c	tools/traces/actors/trace_resident_helpers.py	Package slot that receives the loaded fighter file.
+field	TestEntry.file	src/n64/resident/world/test_arena_create_opponent.c	tools/traces/actors/trace_resident_helpers.py	Fighter file number.
+field	TestEntry.extra	src/n64/resident/world/test_arena_create_opponent.c	tools/traces/actors/trace_resident_helpers.py	Second package slot or zero. Fighters that share a base file name it here.
+field	TestEntry.actor	src/n64/resident/world/test_arena_create_opponent.c	tools/traces/actors/trace_resident_helpers.py	Fighter kind passed to the spawn process 80071B20. The menu label of the row names the kind.
+type	NameRec	src/n64/resident/save/note_list.c	tools/traces/inventory/trace_frontend_menus.py	32-byte note state of the accessory library: size, game, company, extension and 16-byte name.
+field	NameRec.name	src/n64/resident/save/note_list.c	tools/traces/inventory/trace_frontend_menus.py	Sixteen character codes at +0x0E, zero ended.
+signature	frontend_run_boot_screens	src/n64/resident/ui/frontend_menus.c	tools/traces/inventory/trace_frontend_menus.py	Process entry without arguments. Does not return.
 signature	save_show_status	src/n64/resident/save/save_status.c	tools/traces/inventory/trace_frontend_menus.py	Status code and the menu cursor process. Returns zero to give up or one to retry.
 signature	save_write_slot	src/n64/resident/world/stage_save.c	tools/traces/inventory/trace_frontend_menus.py	Takes the menu cursor process. Returns the next state of the between-stage menu, 5 or 3.
 signature	save_prepare_slot	src/n64/resident/save/save_panels.c	tools/traces/inventory/trace_frontend_menus.py	Takes the menu cursor process. Returns the next state of the between-stage menu, 1, 2 or 3.
 signature	save_load_menu	src/n64/resident/ui/pad_menus.c	tools/traces/inventory/trace_frontend_menus.py	Takes the menu cursor process. Returns only when nothing was loaded.
 signature	save_load_slot	src/n64/resident/ui/pad_menus.c	tools/traces/inventory/trace_frontend_menus.py	Slot number from 0 to 13. Does not return.
-signature	note_step_selection	src/n64/resident/unclassified/8007/segment_wp_8007c128.c	tools/traces/inventory/trace_frontend_menus.py	Index, step of plus or minus one, and sixteen status words where zero marks an occupied note.
-signature	note_decode_name	src/n64/resident/unclassified/8007/segment_wp_8007c370.c	tools/traces/inventory/trace_frontend_menus.py	Note record and an output buffer of at least 19 bytes.
-signature	password_step_letter	src/n64/resident/unclassified/8007/segment_wp_80075488.c	tools/traces/inventory/trace_frontend_menus.py	Code text, index and a step of plus or minus one. Also changes the text when it skips a vowel.
+signature	note_step_selection	src/n64/resident/save/note_list.c	tools/traces/inventory/trace_frontend_menus.py	Index, step of plus or minus one, and sixteen status words where zero marks an occupied note.
+signature	note_decode_name	src/n64/resident/save/note_list.c	tools/traces/inventory/trace_frontend_menus.py	Note record and an output buffer of at least 19 bytes.
+signature	password_step_letter	src/n64/resident/ui/frontend_menus.c	tools/traces/inventory/trace_frontend_menus.py	Code text, index and a step of plus or minus one. Also changes the text when it skips a vowel.
 signature	story_play_book	src/n64/resident/ui/panel_book.c	tools/traces/inventory/trace_story_panels.py	Book number from 0 to 27.
-signature	story_draw_picture	src/n64/resident/unclassified/8002/segment_wp_80020384.c	tools/traces/inventory/trace_story_panels.py	Texture, palette, screen x and y, depth key, alpha and draw mode.
+signature	story_draw_picture	src/n64/resident/ui/story_picture.c	tools/traces/inventory/trace_story_panels.py	Texture, palette, screen x and y, depth key, alpha and draw mode.
 signature	input_drop_press	src/n64/resident/mixed/actions.c	tools/traces/platform/trace_input_callbacks.py	Button number and ring address. Uses neither.
-signature	trigger_point_is_free	src/n64/resident/unclassified/8006/segment_wp_80063dc0.c	tools/traces/actors/trace_resident_helpers.py	World x and y with eight fraction bits.
-signature	menu_draw_highlight	src/n64/resident/unclassified/8007/segment_wp_80077a28.c	tools/traces/inventory/trace_frontend_menus.py	Screen x, y, width and height in pixels.
-signature	menu_draw_level_bar	src/n64/resident/unclassified/8007/segment_wp_80077bb8.c	tools/traces/inventory/trace_frontend_menus.py	Screen x, y, level in pixels and height.
-signature	continue_panel_run	src/n64/resident/unclassified/8003/continue_panel.c	tools/traces/inventory/trace_frontend_menus.py	No arguments. Returns only when the stage restarts.
+signature	trigger_point_is_free	src/n64/resident/world/trigger_point_is_free.c	tools/traces/actors/trace_resident_helpers.py	World x and y with eight fraction bits.
+signature	menu_draw_highlight	src/n64/resident/ui/frontend_menus.c	tools/traces/inventory/trace_frontend_menus.py	Screen x, y, width and height in pixels.
+signature	menu_draw_level_bar	src/n64/resident/ui/menu_level_bar.c	tools/traces/inventory/trace_frontend_menus.py	Screen x, y, level in pixels and height.
+signature	continue_panel_run	src/n64/resident/ui/continue_panel.c	tools/traces/inventory/trace_frontend_menus.py	No arguments. Returns only when the stage restarts.
 signature	input_handle_button_event	src/n64/resident/platform/input_history.c	tools/traces/platform/trace_input_callbacks.py	Button number, history ring, side and mode, one for a press. Does not return.

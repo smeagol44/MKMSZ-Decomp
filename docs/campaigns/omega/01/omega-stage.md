@@ -72,7 +72,7 @@ and the next entry starts at the extended bound.
 * 802ECEFC first decrements the step by calling 80038488 when the
   selector differs from three. The +900 at 802E729C's record 21,
   offset +0x10, pairs with the subtraction in
-  [802ECE5C](../../../../src/n64/overlays/temple/temple_wp_802ece5c.c). The controller selection
+  [802ECE5C](../../../../src/n64/overlays/temple/temple_encounter.c). The controller selection
   checks each lookup result before testing its existing actor. Word
   800A1620 gets 1 and 0, consistent with the integer view in
   stage_start.c. This does not settle how all other users type it.

@@ -24,13 +24,16 @@ def inventory(manifest, catalog, source=Path("src")):
         counts = Counter(ACCESS.findall(path.read_text()))
         if counts:
             found[path.stem] = tuple(counts[form] for form in FORMS)
-    expected = {}
+    expected, reviewed = {}, set()
     probes = set()
     traces = trace_catalog()
     for r in catalog:
         unit = r["unit"]
-        require(unit in by_unit and unit not in expected, ("unknown or duplicate unit", unit))
-        expected[unit] = tuple(int(r[column]) for column in FORMS.values())
+        # A file that gathers several functions has one row per probe.
+        require(unit in by_unit and (unit, r["probe"]) not in reviewed, ("unknown or duplicate unit", unit))
+        reviewed.add((unit, r["probe"]))
+        expected[unit] = tuple(a + int(r[column]) for a, column in
+                               zip(expected.get(unit, (0,) * len(FORMS)), FORMS.values()))
         # Only the shift count is reviewed for both compilers.
         compilers = ("gcc",) if any(expected[unit][:3]) else ("gcc", "ido")
         require(all(x["scope"] == r["scope"] and x["status"] == "match" and

@@ -12,7 +12,7 @@ Baseline: merged PR #7 (9468a00). No gameplay or emulator automation was used. A
 | Live exact drafts rewritten by tools/promote.py | 163 | 23,344 |
 | Total | 190 | 51,200 |
 
-Nine new functions are larger than 1 KiB: 8000E0E0, 8000E800, 8000F004, 8000F7D0, 8000FF28 and 800108FC in [stage_start.c](../../../src/n64/resident/world/stage_start.c), 8006D694 in [stage_exits.c](../../../src/n64/resident/world/stage_exits.c), 80008EC4 in [decision_ranges.c](../../../src/n64/resident/ai/decision_ranges.c) and 80071B20 in [character_spawn.c](../../../src/n64/resident/actors/character_spawn.c). Task 6 had solved only one case over 1 KiB.
+Nine new functions are larger than 1 KiB: 8000E0E0, 8000E800, 8000F004, 8000F7D0, 8000FF28 and 800108FC in [stage_start.c](../../../src/n64/resident/world/stage_start.c), 8006D694 in [stage_exits.c](../../../src/n64/resident/world/prison_bridge_boss.c), 80008EC4 in [decision_ranges.c](../../../src/n64/resident/ai/decision_ranges.c) and 80071B20 in [character_spawn.c](../../../src/n64/resident/actors/character_spawn.c). Task 6 had solved only one case over 1 KiB.
 
 8006CD58 matches once its callee 8006E15C takes a single argument, as the stock caller passes it. The original never loads a1 there. Four nonmatches remain in assembly:
 

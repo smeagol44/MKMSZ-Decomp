@@ -218,7 +218,7 @@ python3 tools/run_trace.py audio_commands "$ROM"
 
 ## Batch 10 · Texture, palette and slot tables
 
-[80002DC8](../../../../src/n64/resident/render/texture_table.c) adds 880 resident bytes under
+[80002DC8](../../../../src/n64/resident/render/load_image_package.c) adds 880 resident bytes under
 GCC 2.7.2 -O2 -g. It starts immediately after 80002DA8 and its
 single return at 80003130 with delay slot ends at 80003138. Both
 neighbors match. The census has 29 direct calls and no open edge.

@@ -20,7 +20,7 @@ tagged-source path at 8002DF84 requests **eight** and counts a contact.
 They pass the target controller in +684 and −0x3C00 in +688. Neither
 checks its returned controller before the +680 count write.
 
-[The emitter](../../../../src/n64/resident/combat/segment_wp_8003fdd0.c) needs that target's actor
+[The emitter](../../../../src/n64/resident/combat/hit_effects.c) needs that target's actor
 when it first runs. It captures X, adjusted Y and Z once. Its own
 children at 8003FC04 get the three words through +6F4, +6F8 and +6FC.
 A failed particle allocation still consumes an attempt and a nine-tick

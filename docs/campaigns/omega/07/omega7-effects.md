@@ -56,8 +56,8 @@ keep loaded values live across calls. No incoming register is inferred.
   Slot 2 cannot have succeeded after slot 1 failed in the uninterrupted
   clone loop. Thus normal execution through that read into scheduling
   requires both. This proves no safety property of the parent itself.
-* The [alternate](../../../../src/n64/resident/unclassified/8006/segment_wp_80065428.c) and
-  [debug](../../../../src/n64/resident/unclassified/8006/debug_opponent.c) routes use the single triple
+* The [alternate](../../../../src/n64/resident/combat/fire_god.c) and
+  [debug](../../../../src/n64/resident/world/test_arena_create_opponent.c) routes use the single triple
   at 800A43EC. Call 802EDDC4 immediately follows geometry setup.
   Failed allocation leaves the head empty through this motion launch.
   The target remains in its indefinite motion loop. Stage setup calls

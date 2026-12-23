@@ -1,16 +1,16 @@
 kind	identifier	source	evidence	contract
 field	MovingRecord.flags	src/n64/include/moving_record.h	docs/campaigns/omega/11/omega11-actors.md	Word at +14. Bit 0x2000 inhibits the three-class vacancy request and participates in the two-class alternative.
 field	Controller.field69C	src/n64/include/actors.h	docs/campaigns/omega/11/omega11-actors.md	80071B20 copies the stream word here. Bit 0x8000 selects rope waiting and affects the 80063080 slot poll.
-signature	actor_pool_reset	src/n64/resident/actors/segment_wp_80024520.c	docs/campaigns/omega/11/omega11-actors.md	8000D080 invokes the reset without arguments and consumes no return value.
+signature	actor_pool_reset	src/n64/resident/actors/fighter_lifecycle.c	docs/campaigns/omega/11/omega11-actors.md	8000D080 invokes the reset without arguments and consumes no return value.
 signature	effect_run_owner	src/n64/resident/mixed/process_launch.c	docs/campaigns/omega/11/omega11-actors.md	Process entry passed at 8005F2A0. Uses the current controller and exits through the scheduler.
-signature	effect_follow_owner	src/n64/resident/actors/segment_wp_8005ee94.c	docs/campaigns/omega/11/omega11-actors.md	Process entry passed at 8005F308. Receives its owner in an inherited controller word and exits through the scheduler.
-signature	temple_launch_five_effects	src/n64/overlays/temple/temple_wp_802f0918.c	docs/campaigns/omega/11/omega11-actors.md	Temple 802EFCC4 passes one region index and consumes no result.
-type	EffectFrame	src/n64/resident/actors/segment_wp_8005ee94.c	tools/traces/actors/trace_effect_ownership.py	The 64-byte block at actor +60 copied from an effect owner every four ticks.
+signature	effect_follow_owner	src/n64/resident/actors/fighter_lifecycle.c	docs/campaigns/omega/11/omega11-actors.md	Process entry passed at 8005F308. Receives its owner in an inherited controller word and exits through the scheduler.
+signature	temple_launch_five_effects	src/n64/overlays/temple/temple_encounter.c	docs/campaigns/omega/11/omega11-actors.md	Temple 802EFCC4 passes one region index and consumes no result.
+type	EffectFrame	src/n64/resident/actors/fighter_lifecycle.c	tools/traces/actors/trace_effect_ownership.py	The 64-byte block at actor +60 copied from an effect owner every four ticks.
 field	Actor.owner	src/n64/include/actors.h	tools/traces/actors/trace_effect_ownership.py	In a successful effect group the original actor and every duplicate contain the owner controller at +4.
 field	Actor.bounds	src/n64/include/actors.h	tools/traces/actors/trace_effect_ownership.py	The pointer at +7C can reference a different actor's inline bounds at +108 after copying an effect template.
-field	Actor.frame_pending	src/n64/include/actors.h	src/n64/resident/actors/segment_wp_8005ee94.c	The effect follower clears this halfword after every owner-frame copy.
+field	Actor.frame_pending	src/n64/include/actors.h	src/n64/resident/actors/fighter_lifecycle.c	The effect follower clears this halfword after every owner-frame copy.
 field	Actor.base	src/n64/include/actors.h	tools/traces/stages/trace_earth_rope.py	At +98 the Earth strip actor holds a mutable 184-byte working record. Old and replacement actors can point to the same record.
 field	Controller.actor	src/n64/include/actors.h	tools/traces/stages/trace_earth_rope.py	The clone inherits +6E0 even for processes without actors. Earth ropes retain the last texture group frame count there. Earth 802EF344 receives a shared actor.
-signature	earth_oscillate_slot6_velocity	src/n64/overlays/earth/earth_wp_802ef344.c	docs/campaigns/omega/11/omega11-actors.md	Earth 802EF5A0 clones this process with no explicit arguments. It acts on the inherited actor and waits until removed by another process.
+signature	earth_oscillate_slot6_velocity	src/n64/overlays/earth/earth_mechanisms.c	docs/campaigns/omega/11/omega11-actors.md	Earth 802EF5A0 clones this process with no explicit arguments. It acts on the inherited actor and waits until removed by another process.
 field	Actor.acceleration_y	src/n64/include/actors.h	tools/traces/stages/trace_earth_rope.py	Earth 802EF344 uses +10 as a signed increment to +18. The magnitude is 0x1400 and the direction reverses every 20 updates after the first endpoint.
 field	Actor.velocity_y	src/n64/include/actors.h	tools/traces/stages/trace_earth_rope.py	For the Earth slot 6 actor this is a vertical velocity at +18 consumed by 80017F80. Its isolated range is -0xC800 through +0xC800.

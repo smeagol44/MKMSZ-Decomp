@@ -17,7 +17,7 @@ scoped calls. This count comes from specific address constructions, so
 it need not be exhaustive. For example:
 
 - [8004F034](../../../../src/n64/resident/combat/hit_reactions.c) clips a quarter from either vertical
-  end of the player bounds and asks for eight particles. [8004F280](../../../../src/n64/resident/combat/segment_wp_8004f280.c)
+  end of the player bounds and asks for eight particles. [8004F280](../../../../src/n64/resident/combat/launch_hit_reactions.c)
   uses full bounds of the current actor and requests fifteen on stage 8.
   Other stages pass a different argument layout to 8005ED88.
 - [Bridge](../../../../src/n64/overlays/bridge/bridge_zones.c) writes the **controller address** into

@@ -24,10 +24,10 @@ All 1,011 digests from `main` are kept. No Task 8B range overlaps a matching ran
 | [stage_start_w1](../../../../src/n64/resident/world/stage_start_w1.c) | global | 2 | 4,076 | 80011070, 80011780 |
 | [earth_b](../../../../src/n64/overlays/earth/earth_b.c) | earth | 1 | 3,932 | 802F2038 |
 | [segment_8005_w3](../../../../src/n64/resident/combat/segment_8005_w3.c) | global | 3 | 3,144 | 80054218, 8005601C, 80057478 |
-| [segment_8003_w2](../../../../src/n64/resident/unclassified/8003/segment_8003_w2.c) | global | 1 | 2,952 | 8003E5F8 |
+| [segment_8003_w2](../../../../src/n64/resident/combat/water_god.c) | global | 1 | 2,952 | 8003E5F8 |
 | [prison_b](../../../../src/n64/overlays/prison/prison_b.c) | prison | 1 | 2,580 | 802EEF04 |
 | [package_decoder](../../../../src/n64/resident/resources/package_decoder.c) | global | 1 | 672 | 8007C620 (Task 7 nonmatch) |
-| [audio_clock](../../../../src/n64/resident/audio/audio_clock.c) | global | 1 | 132 | 80083D38 wess_tick_service (Task 7 nonmatch) |
+| [audio_clock](../../../../src/n64/resident/audio/wess/wess_tick_service.c) | global | 1 | 132 | 80083D38 wess_tick_service (Task 7 nonmatch) |
 
 The per-worker notes give hedged observed behaviour, type and signature decisions, and the evidence for each function: [W1](W1.md), [W2](W2.md), [W3](W3.md), [W4](W4.md), [W5](W5.md), [W6](W6.md) and [W7](W7.md). Unit names describe a subsystem only where the code supports it. pad_menus holds controller-driven menu and save-slot screens, and scroll_panels holds the scrolling picture panels. The other units keep address or overlay names until a subsystem is established.
 
@@ -94,5 +94,5 @@ Workers W1–W6 each took an address range or a set of overlays. W7 took the non
 make verify verify-sdk test ROM="$ROM" ULTRA=../ultralib
 python3 tools/units.py
 python3 tools/trial.py "$ROM" pad_menus
-python3 tools/workbench.py --rom "$ROM" check global 8003E5F8 8003F180 src/n64/resident/unclassified/8003/segment_8003_w2.c
+python3 tools/workbench.py --rom "$ROM" check global 8003E5F8 8003F180 src/n64/resident/combat/water_god.c
 ```

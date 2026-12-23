@@ -17,10 +17,9 @@ from overlay_host import SERVICES as SHARED
 from traces.stages.temple_lab import Temple
 
 SCOPE, SETUP = "overlay_temple", 0x802EE650
-UNITS = ("temple_action temple_b temple_gates temple_intro temple_late temple_segment temple_setup "
-         "temple_slot6_actor temple_trigger_move temple_wp_802ece5c temple_wp_802eddac temple_wp_802edfbc "
-         "temple_wp_802ee0a0 temple_wp_802ee9b8 temple_wp_802ef5e4 temple_wp_802ef890 temple_wp_802f0918 "
-         "temple_wp_802f1630 temple_zones special stage_reset stage_waits scene_frames trigger_window").split()
+UNITS = ("temple_action temple_b temple_encounter temple_falls temple_gates temple_intro temple_late temple_map "
+         "temple_mechanisms temple_opening temple_pickups temple_setup temple_slot6_actor temple_trigger_move "
+         "temple_triggers temple_zones stage_reset stage_waits scene_frames trigger_window").split()
 CURSOR, ANIMATION, DIRECTION, INPUT = CELLS + 8, CELLS + 12, CELLS + 16, CELLS + 24
 SERVICES = {**{name: spec for name, spec in SHARED.items() if not name.startswith("fire_")},
             "actor_left_fixed": ("LEFT", "w"), "actor_right_fixed": ("RIGHT", "w"),
@@ -44,7 +43,7 @@ MUTANTS = [
     ("temple_trigger_move", "x < 10", "x < 9", "map mechanism"),
     ("temple_setup", "== 5)", "== 4)", "setup"),
     ("temple_late", "0x7000 &&", "0x700000 &&", "shaft"),
-    ("temple_wp_802f1630", "field_802F1A7C++", "field_802F1A7C += 2", "trigger scan"),
+    ("temple_falls", "field_802F1A7C++", "field_802F1A7C += 2", "trigger scan"),
 ]
 
 

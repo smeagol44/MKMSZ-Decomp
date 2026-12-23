@@ -10,7 +10,7 @@ without identifying an asset by appearance.
 Earth calls 8002830C at 802EFE00 with class 0x15, entry 8003B340 and
 inherited argument words +714/+718 holding 802F5C70 and zero. Fortress
 does the same at 802EF27C with 802F155C and 802F1584. See the
-[Earth setup](../../../../src/n64/overlays/earth/earth_omega_802efbe4.c) and [Fortress analysis](../01/omega-fortress-init.md).
+[Earth setup](../../../../src/n64/overlays/earth/earth_setup.c) and [Fortress analysis](../01/omega-fortress-init.md).
 Load file 9C or 9E respectively when interpreting those addresses.
 Each supplied list starts with the signed halfword 18 followed by
 18 distinct signed halfword IDs.
@@ -51,11 +51,11 @@ exclusive without register bindings or empty assembly.
 * Below distance 20, or when player HP is already zero, the controller
   changes layer, captures the four player bounds, Z and count 18,
   then requests a class 0x15 burst at 800604CC and installs 8003B150.
-  The [player action](../../../../src/n64/resident/combat/segment_wp_8003b150.c) sets action 0x502,
+  The [player action](../../../../src/n64/resident/combat/defeat_reactions.c) sets action 0x502,
   zeroes HP and launches further effects. This path does not subtract
   the hazard damage first.
 * At larger distances the controller passes the address of its damage
-  halfword to [8002E1FC](../../../../src/n64/resident/combat/segment_wp_8002e1fc.c). It installs
+  halfword to [8002E1FC](../../../../src/n64/resident/combat/opponent_queries.c). It installs
   8004EB70 with the current fixed X word at player +714. The return
   from the damage helper does not choose the branch on this pass.
   The initial value is twice difficulty plus four. A reduction or

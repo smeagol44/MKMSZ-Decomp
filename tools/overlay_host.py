@@ -58,7 +58,7 @@ FLAGS = ["-m32", "-std=gnu89", "-fno-builtin", "-fwrapv", "-fno-strict-aliasing"
          "-ffreestanding", "-ftrivial-auto-var-init=zero", "-w", "-Isrc/n64/include"]
 UNITS = ("fire fire_camera fire_contact fire_event fire_geometry fire_setup fire_bobbing fire_scan "
          "fire_scene_motion fire_flame_cycle fire_platforms fire_player_walls fire_sequence fire_trigger "
-         "fire_wall_contact geometry_motion geometry_height segment_wp_8003abf8 scene_frames segment_wp_800627b0").split()
+         "fire_wall_contact geometry_motion geometry_height geometry_offsets scene_frames package_effects").split()
 # name: (kind, argument shape, constant). w is a word, h its low halfword and
 # p a pointer into the caller's stack. Everything else reached by the units is
 # logged with the default shape.

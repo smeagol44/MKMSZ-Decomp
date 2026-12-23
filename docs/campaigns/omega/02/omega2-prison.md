@@ -52,7 +52,7 @@ for a, b, count, header, row, entry in [
 ## Resident process
 
 8006C0D0–8006C27C has a single closed, unshared 428-byte extent.
-[The process](../../../../src/n64/resident/unclassified/8006/prison_images.c) keeps the 0x20 actor ID path,
+[The process](../../../../src/n64/resident/world/prison_bridge_boss.c) keeps the 0x20 actor ID path,
 including the repeated two-tick waits. The traced setup writes
 0x1F at 8006FB74. The alternate case waits for zero Z, starts
 sound 12F hex, updates pan each cycle and stops channel 31 hex.

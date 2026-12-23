@@ -3,13 +3,13 @@
 [802ED6FC](../../../../src/n64/overlays/fortress/fortress_boss.c) adds **4,716 bytes** in Fortress
 file 9E at ROM 000C0BFC through 000C1E68 exclusive. This resolves
 the previously parked [Task 8B candidate](../../tasks/task8b/W6.md). The
-[hit wrapper](../../../../src/n64/overlays/fortress/fortress_wp_802ed478.c) keeps its previously
+[hit wrapper](../../../../src/n64/overlays/fortress/fortress_quan_chi.c) keeps its previously
 matched 216 bytes and now returns the result used by the process.
 
 ## Entry and extent
 
 The [amulet pickup](../../../../src/n64/multi_scope/special.c) installs 8004903C as the
-continuation. The [continuation](../../../../src/n64/resident/inventory/segment_wp_8004903c.c)
+continuation. The [continuation](../../../../src/n64/resident/inventory/continue_amulet.c)
 calls 802ED6FC at 800490AC. A resident call into the common overlay
 window alone would be ambiguous. In Fortress, the new body clones
 the matching 802ED39C at 802ED9AC, calls the matching 802ED478
@@ -36,7 +36,7 @@ at 802EEB6C and 802EEB70.
   result from 802ED478 with 0x8000. The wrapper's final call at
   802ED538 goes to 80066F94. Its epilogue leaves v0 unchanged.
   The resident routine selects 0x4000 and 0x8000 near 80067278.
-  The integer result agrees with the existing [Bridge caller](../../../../src/n64/overlays/bridge/bridge_wp_802f1664.c).
+  The integer result agrees with the existing [Bridge caller](../../../../src/n64/overlays/bridge/bridge_boss.c).
 - Actor +AE is tested as signed. The hit frame and damage halfwords
   retain the observed widths. Keeping the little-endian frame count
   in a local inside an inline comparison restored both saved-register
@@ -74,6 +74,6 @@ print(tail_references(rom, 'overlay_fortress', 0x802ED6FC, 0x802ED700))
 print(tail_references(rom, 'overlay_fortress', 0x802EE930, 0x802EE968,
                       skip=set(range(0xC1E34, 0xC1E68, 4))))
 PY
-python3 tools/workbench.py check overlay_fortress 802ED478 802ED550 src/n64/overlays/fortress/fortress_wp_802ed478.c
+python3 tools/workbench.py check overlay_fortress 802ED478 802ED550 src/n64/overlays/fortress/fortress_quan_chi.c
 python3 tools/workbench.py check overlay_fortress 802ED6FC 802EE968 src/n64/overlays/fortress/fortress_boss.c
 ```

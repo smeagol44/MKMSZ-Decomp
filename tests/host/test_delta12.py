@@ -31,7 +31,7 @@ runner = load("delta12_run", D12 / "run.py")
 fbdiff = load("delta12_fbdiff", D12 / "compare/fbdiff.py")
 sdk = load("delta12_sdk", D12 / "sdk_coverage.py")
 
-EMITTERS = ["draw_start", "draw_nodes", "actor_update", "segment_wp_80001228"]
+EMITTERS = ["draw_start", "draw_nodes", "actor_update", "display_events"]
 
 
 def can_link_i386():

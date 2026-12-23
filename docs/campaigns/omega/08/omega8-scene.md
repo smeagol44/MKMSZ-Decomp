@@ -22,10 +22,10 @@ halfwords and uses texture dimensions. **Touching any of the four
 edges passes.** Do not port the historical predicate, list layout,
 signature or name. No direct homolog was established.
 
-* [80063E70](../../../../src/n64/resident/render/segment_wp_80063e70.c) publishes the offset
-  table. [80063E90](../../../../src/n64/resident/render/segment_wp_80063e90.c) and
+* [80063E70](../../../../src/n64/resident/render/scene_layer_updates.c) publishes the offset
+  table. [80063E90](../../../../src/n64/resident/render/scene_layer_origins.c) and
   [80063FC4](../../../../src/n64/resident/mixed/process_launch.c) assign it to actor +0x98.
-  [80064788](../../../../src/n64/resident/render/segment_wp_80064788.c) updates the first eight
+  [80064788](../../../../src/n64/resident/render/scene_layer_origins.c) updates the first eight
   origins. The draw loop uses all 17 offsets. An offset addresses a
   16-byte header, then 24-byte pieces until byte 3 is nonzero.
 * This resolves the [incoming s3 question](../02/omega2.md) for the six
@@ -43,8 +43,8 @@ signature or name. No direct homolog was established.
   reads the initialized position pair, RGB, texture, palette, flags,
   key, alpha, mode and combine. Its color scaler preserves byte 3.
 * File 42 requests texture 790 from bank 47. Bank 6E omits that image.
-  [Fortress setup](../../../../src/n64/resident/unclassified/8001/fortress_start.c) still loads 42 on that path
-  and selects [802EEDD0](../../../../src/n64/overlays/fortress/fortress_wp_802eedd0.c), which sets
+  [Fortress setup](../../../../src/n64/resident/world/stage_processes.c) still loads 42 on that path
+  and selects [802EEDD0](../../../../src/n64/overlays/fortress/fortress_setup.c), which sets
   the skip gate. Slot 790 itself lies within the initialized table.
   No conclusion about later gate changes, resource lifetime or actual
   rendering on that path follows from file membership.
@@ -63,8 +63,8 @@ table paths follow [the earlier scene analysis](../07/omega7-scene-tree.md).
   tile ID indexes the paired file after subtracting 0x800. Each of
   7,712 color-flag lookups reads the signed slot at entry +2. All
   resolve to IDs 130 through 196 in the corresponding image banks,
-  inside the [0x48C-slot table](../../../../src/n64/resident/render/segment_wp_8001c98c.c).
-  [Color scaling](../../../../src/n64/resident/render/color_scale.c) leaves the flag byte intact.
+  inside the [0x48C-slot table](../../../../src/n64/resident/render/texture_slots.c).
+  [Color scaling](../../../../src/n64/resident/render/draw_queue.c) leaves the flag byte intact.
   The null-table path instead needs a valid direct texture ID. None
   of the paired files supplies evidence for using its biased IDs there.
 * This emitter accepts a zero low-word cross product. It writes the
@@ -83,7 +83,7 @@ table paths follow [the earlier scene analysis](../07/omega7-scene-tree.md).
 
 All five calls from [the scene walker](../../../../src/n64/resident/render/scene_tree.c) at
 8001A18C, 8001A1E4, 8001A254, 8001A2BC and 8001A314 take a pointer
-and count from paired arrays. The [deduplicator](../../../../src/n64/resident/render/segment_wp_8000353c.c)
+and count from paired arrays. The [deduplicator](../../../../src/n64/resident/render/scene_layer_updates.c)
 supplies signed halfword triples. The checker bounds every original
 mesh's vertex count by four times its face count, below 32,768.
 The [arena](../../../../src/n64/resident/world/arena.c) allocates ten bytes per vertex before
@@ -104,7 +104,7 @@ integer components and adds the screen center.
 
 ### Conversion domain
 
-The [matrix installer](../../../../src/n64/resident/math/segment_wp_800710f0.c) divides signed
+The [matrix installer](../../../../src/n64/resident/math/transform_install_rotation.c) divides signed
 halfwords by 4096. Each component of a matrix times a vertex therefore
 has magnitude at most 3 × 8 × 32,768 = 786,432. For installed translations
 of magnitude at most 2²² and a focal magnitude at most 400, even a depth
@@ -127,9 +127,9 @@ domain for those bounds, including the extra rotations before projection.
   auxiliary scale magnitude at most 0x100 in 8.8 fixed point.
   The largest tree endpoint is 50,876. The five auxiliary files have
   initial translations at most 1,633 and no frames. For examples see
-  [Bridge](../../../../src/n64/resident/world/stage_start_w1.c), [Fortress](../../../../src/n64/resident/unclassified/8001/fortress_start.c)
-  and [8006F870](../../../../src/n64/resident/render/segment_wp_8006f870.c).
-* Each [rotation](../../../../src/n64/resident/math/view_vector.c) multiplies a component bound
+  [Bridge](../../../../src/n64/resident/world/stage_start_w1.c), [Fortress](../../../../src/n64/resident/world/stage_processes.c)
+  and [8006F870](../../../../src/n64/resident/render/scene_layer_updates.c).
+* Each [rotation](../../../../src/n64/resident/math/transform_rotate_words.c) multiplies a component bound
   by at most 24, allowing the full signed Q12 coefficient range.
   On the auxiliary path apply this factor before adding the actor and
   camera, then once more for the view. On the primary path apply it
@@ -139,7 +139,7 @@ domain for those bounds, including the extra rotations before projection.
   initialization](../../../../src/n64/resident/world/stage_view_init.c) and [Wind event](../../../../src/n64/overlays/wind/wind_event.c).
   These are explicit preconditions. Tree endpoints do not clamp the
   camera. This calculation does not exhaust all camera motion, runtime
-  actor changes, [focal blends](../../../../src/n64/resident/math/segment_wp_8003baf0.c) or
+  actor changes, [focal blends](../../../../src/n64/resident/math/transforms.c) or
   out-of-range floating exceptions.
 
 ## Reproduction

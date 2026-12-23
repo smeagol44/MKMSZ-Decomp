@@ -107,7 +107,7 @@ sensitive to line breaks in the projection and HUD units.
 | Unclassified matching bytes | 374,656 | 371,440 |
 
 Of the 76 additions, 71 have descriptive names. The sole prior rename
-is [burst_particle](../../../../src/n64/resident/actors/segment_wp_8006085c.c), with a scoped
+is [burst_particle](../../../../src/n64/resident/actors/particle_steps.c), with a scoped
 [digest-backed migration](../../../../config/semantic-renames.tsv). Seven
 previously unclassified functions became established and five became
 partial. Four prior partial audio contracts became established. All

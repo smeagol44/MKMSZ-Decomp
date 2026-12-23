@@ -126,7 +126,7 @@ keep the low 64 bits. Both divisions are unsigned, first by 60 and
 then by the sign-extended first input. The returned word comes from
 v1. No zero-divisor guard was added.
 
-The IDO object for [the rate conversion](../../../../src/n64/resident/audio/80083/audio_80083CC4.c)
+The IDO object for [the rate conversion](../../../../src/n64/resident/audio/wess/wess_compute_track_step.c)
 independently requests two __ll_mul and two __ull_div relocations.
 The linker labels describe that toolchain ABI. They give no matching
 credit for the helper bodies. Inspect with

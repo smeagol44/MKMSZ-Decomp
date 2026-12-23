@@ -10,23 +10,23 @@ imported samples enter the analysis.
 
 ## From a definition to a running track
 
-[Cold boot](../../../../src/n64/resident/unclassified/8000/segment_wp_800012ec.c) starts by reading fourteen live
+[Cold boot](../../../../src/n64/resident/audio/audio_driver_start.c) starts by reading fourteen live
 settings into words 1–14. Word zero is the mask, bit n selecting word n+1.
-The [initializer](../../../../src/n64/resident/audio/8007c/audio_8007CCEC.c) consumes the voice and update
-limits. The [allocator](../../../../src/n64/resident/audio/8007c/audio_8007CEE0.c) uses the two DMA counts,
+The [initializer](../../../../src/n64/resident/audio/audio_initialize.c) consumes the voice and update
+limits. The [allocator](../../../../src/n64/resident/audio/audio_allocate_buffers.c) uses the two DMA counts,
 block size and PCM reserve, including the original 320-frame reserve. The
-[cache scan](../../../../src/n64/resident/audio/8007d/audio_8007D860.c) tests retention using a strict
-deadline. The [workspace loop](../../../../src/n64/resident/audio/8007e/audio_8007E31C.c) uses the remaining
+[cache scan](../../../../src/n64/resident/audio/audio_recycle_dma.c) tests retention using a strict
+deadline. The [workspace loop](../../../../src/n64/resident/audio/wess/wess_load_bank.c) uses the remaining
 settings for slots, tracks, gate bytes, counter bytes, marker records,
 per-slot indices and return-stack words. A marker is eight bytes and its
 registration counter is separate from activation. The
 [callback hold](../08/omega8-api.md) remains.
 
-The [definition loader](../../../../src/n64/resident/audio/80088/audio_800885C4.c) installs a pointer at
-table +0x20. The [entry reader](../../../../src/n64/resident/audio/80088/audio_800880EC.c) uses the row
+The [definition loader](../../../../src/n64/resident/audio/wess/wess_load_event_table.c) installs a pointer at
+table +0x20. The [entry reader](../../../../src/n64/resident/audio/wess/wess_read_event.c) uses the row
 count to allocate 12-byte descriptors. It publishes the pointer at row
-+0x0C **before** transfer. The [validator](../../../../src/n64/resident/audio/8007d/audio_8007DDAC.c) and
-[clear operation](../../../../src/n64/resident/audio/80088/audio_800888F0.c) agree on that same word.
++0x0C **before** transfer. The [validator](../../../../src/n64/resident/audio/wess/wess_has_event.c) and
+[clear operation](../../../../src/n64/resident/audio/wess/wess_forget_event.c) agree on that same word.
 A non-null pointer is the engine's residency test. It does not prove
 successful transfer after an error. 80087FFC tests only the index.
 80088028 and 80088098 count nested opens, so 80088B8C returning early
@@ -56,9 +56,9 @@ descriptor bytes. See [the two assembly selector holds](../02/omega2-parameters.
 ## Queue delivery
 
 Read fifteen consecutive big-endian words at ROM 0xA8C50, the global
-table at 800A8050. [Drainage](../../../../src/n64/resident/audio/80084/audio_80084718.c) dispatches bytes
+table at 800A8050. [Drainage](../../../../src/n64/resident/audio/wess/wess_drain_queue.c) dispatches bytes
 through these entries and resets the shared write cursor afterward.
-The [opcode append](../../../../src/n64/resident/audio/audio_queue.c) uses a 512-byte limit,
+The [opcode append](../../../../src/n64/resident/audio/wess/wess_append_opcode.c) uses a 512-byte limit,
 separate from the 8192-byte payload limit. The following payload order
 is independently visible at the producer and the receiver's calls to
 800846D4. An unqualified value occupies one O32 word.
@@ -112,7 +112,7 @@ or exclude generated commands outside these streams. Up to three bytes
 after the first end are left uninterpreted.
 
 Run from the repository root with the private clean ROM. Widths come
-from the same table used by the [interpreter](../../../../src/n64/resident/audio/80085/audio_80085C8C.c).
+from the same table used by the [interpreter](../../../../src/n64/resident/audio/wess/wess_advance_tracks.c).
 
 ```sh
 PYTHONPATH=tools python3 - "$ROM" <<'PY'
@@ -181,7 +181,7 @@ even when there are no active tracks. Command 35 is empty. The stock
 scan includes command 35 at 315 positions. The other empty table entries
 are classified only to the extent justified by a calling site.
 
-[Track setup](../../../../src/n64/resident/audio/8007e/audio_8007E90C.c) and [tempo commands](../02/omega2-events.md)
+[Track setup](../../../../src/n64/resident/audio/wess/wess_initialize_track.c) and [tempo commands](../02/omega2-events.md)
 combine pulses per beat and beats per minute. 80083CC4 divides by 60
 and then the 120 Hz tick rate with 16 fractional bits. The tick service
 adds 0x85555 fractional milliseconds and returns via the 8333 microsecond

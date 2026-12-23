@@ -4,7 +4,7 @@ The [Wind source](../../../src/n64/overlays/wind/wind_c.c) now matches 2,148 byt
 
 ## Independent extent
 
-* The resident restart in [func_80056D50](../../../src/n64/resident/combat/action_dispatch.c) takes selector 8 to 802F2DA8. The address is formed at 80056ED4–D8, saved at 80056EE4 and installed in the delay slot of the restart at 80056EF0. The restart alone does not distinguish banks.
+* The resident restart in [func_80056D50](../../../src/n64/resident/combat/defeat_reactions.c) takes selector 8 to 802F2DA8. The address is formed at 80056ED4–D8, saved at 80056EE4 and installed in the delay slot of the restart at 80056EF0. The restart alone does not distinguish banks.
 * Only Earth and Wind contain mapped CPU code at that address. In Earth it lies in the middle of the independently matched 802F2038–802F2F94. In Wind the preceding matched record callback ends at 802F2DA8. The new entry opens a 0x60-byte frame. Its calls at 802F324C and 802F35C0 target the Wind routine 802F3698, also called by matched Wind 802F4E2C. At 802F33A4 it hands the allocator the Wind entry 802ED5E8. This establishes the scoped code boundary without asserting that a particular gameplay route reaches it.
 * The loop backedge at 802F35D0 leaves 2,096 bytes of reachable flow. The following 52 bytes restore the same ten saved registers at the same slots and undo the 0x60-byte frame. The next independently called and matched function starts at 802F360C. The census therefore moves 2,096 bytes out of weak flow and adds 52 matching bytes outside flow.
 * The first counter test at 802F3120 uses s7 before assignment. A GCC output constraint captures that incoming register without emitting instructions. Its initial value is unknown.

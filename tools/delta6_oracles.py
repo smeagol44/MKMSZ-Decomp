@@ -616,7 +616,7 @@ def float_probe(pointer_bits):
 # ---------------------------------------------------------------------------
 # production_probe.c (unmodified src/ units on a host)
 
-PRODUCTION_UNITS = ("src/n64/resident/math/engine_math.c", "src/n64/resident/math/segment_wp_80015ea4.c", "src/n64/resident/math/segment_wp_80015f80.c",
+PRODUCTION_UNITS = ("src/n64/resident/math/engine_math.c", "src/n64/resident/math/random_numbers.c",
                     "src/n64/resident/math/random_threshold.c", "src/n64/resident/math/vector_root.c")
 PRODUCTION_FUNCTIONS = ("random_seed", "random_word", "random_spread", "random_step", "random_uniform",
                         "random_permille", "vector_length_estimate")

@@ -22,10 +22,12 @@ FLAGS = ["-G", "0", "-mgp32", "-mfp32", "-mips3"]
 # Selects the stock form of TARGET_SHIFT_COUNT in target_access.h.
 BARE_SHIFTS = "-DTARGET_BARE_SHIFTS"
 UNIT_FLAGS = {
-    "facing": ["-fno-expensive-optimizations"],
-    "special": ["-fno-cse-skip-blocks"],
-    "segment_8000_no_skip": ["-fno-cse-skip-blocks"],
-    "segment_8005_no_skip": ["-fno-cse-skip-blocks"],
+    "actor_face_opponent": ["-fno-expensive-optimizations"],
+    "player_floor_test": ["-fno-cse-skip-blocks"],
+    "shinnok_amulet": ["-fno-cse-skip-blocks"],
+    "temple_map": ["-fno-cse-skip-blocks"],
+    "enemy_act_pursue_with_jump": ["-fno-cse-skip-blocks"],
+    "actor_scale_channels": ["-fno-cse-skip-blocks"],
 }
 DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
 DEBUG_SWITCHES = True

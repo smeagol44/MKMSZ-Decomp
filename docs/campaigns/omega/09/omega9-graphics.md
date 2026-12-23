@@ -23,18 +23,18 @@ The observed address transfer, swap and release are the decisive evidence.
 Two separate checks are needed before a new pending list can run. The previous
 list must be free of SP work and the framebuffer index awaiting DP must be clear.
 
-[Thread 4](../../../../src/n64/resident/render/segment_wp_80000a70.c) receives tokens 1, 2 and 5 for SP,
+[Thread 4](../../../../src/n64/resident/render/display_event_thread.c) receives tokens 1, 2 and 5 for SP,
 DP and pre-NMI respectively. Setup binds OS events 4, 9 and 14 to those
 values. Token 3 comes from VI once per retrace. The [SDK catalogue](../../../../config/sdk_external.tsv)
 identifies the event setters, yield request, yield status check, message send
 and VI swap. The [scheduler wakeup](../../../../src/n64/resident/mixed/controller_io.c) posts token 4,
-which runs 80000F4C. Audio from [8007D3FC](../../../../src/n64/resident/audio/8007d/audio_8007D3FC.c) can request
+which runs 80000F4C. Audio from [8007D3FC](../../../../src/n64/resident/audio/audio_next_task.c) can request
 a graphics yield. On SP notification the graphics task might already have
 finished. Only a task that yielded should restart after the audio task finishes.
 
 [Input setup](../../../../src/n64/resident/platform/input_setup.c) registers a callback address via 80000F3C.
 The handler for token 3 calls it when the TV type is nonzero. TV type zero
-gets [thread 8](../../../../src/n64/resident/render/segment_wp_80000b20.c) and a separate timer queue.
+gets [thread 8](../../../../src/n64/resident/render/display_events.c) and a separate timer queue.
 
 The probe starts from synthetic slot contents. It executes the stock handlers
 in a prescribed order with a synthetic audio task, intercepting message sends,
@@ -68,7 +68,7 @@ before the [three renderer paths](../02/omega2-resident.md). At 8001D754 the old
 local color view began at +0x10 with RGB at +4. This matches the node's
 vertex base +8 and each vertex's RGB at +0xC. Four scale values exercise
 all twelve channel bytes and preserve the rest of the node, including alpha.
-The [cursor sprite](../../../../src/n64/resident/render/segment_wp_8001d520.c) and [text](../../../../src/n64/resident/render/glyph_text.c)
+The [cursor sprite](../../../../src/n64/resident/render/glyph_cursor.c) and [text](../../../../src/n64/resident/render/glyph_text.c)
 both submit kind 2. The second argument of 8001D520 selects a palette.
 The key passed to submission is zero. The separate numeric text wrappers
 retain their address names because apparent multi-digit behavior is unresolved.
@@ -76,7 +76,7 @@ retain their address names because apparent multi-digit behavior is unresolved.
 ## Scene records and transform arithmetic
 
 The [parser](../../../../src/n64/resident/render/scene_parser.c) supplies four raw corners per 36-byte
-face to the [index builder](../../../../src/n64/resident/render/segment_wp_8000353c.c). It replaces
+face to the [index builder](../../../../src/n64/resident/render/scene_layer_updates.c). It replaces
 each XYZ triple with an index and two texture coordinates shifted left five.
 The [projector and emitters](../08/omega8-scene.md) use the resulting six-byte
 vertex and ten-byte projected layouts. The [camera-leaf traversal](../07/omega7-scene-tree.md)

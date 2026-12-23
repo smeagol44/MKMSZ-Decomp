@@ -26,7 +26,7 @@ builds identical to the original.
 | 80036964 `rope_run_motion` | 3,812 | [rope_motion](../../../../src/n64/resident/combat/rope_motion.c) | No exact trial, unchecked actor |
 | 80047E10 | 876 | [partner_sequences](../../../../src/n64/resident/combat/partner_sequences.c) | Partner read after a wait |
 | 80056A8C | 708 | [scripted_defeat](../../../../src/n64/resident/combat/scripted_defeat.c) | Nonmatching |
-| 8005E1FC | 820 | [debris_processes](../../../../src/n64/resident/unclassified/8005/debris_processes.c) | Unchecked actor |
+| 8005E1FC | 820 | [debris_processes](../../../../src/n64/resident/combat/debris_processes.c) | Unchecked actor |
 | 8005FB60 | 860 | [mirrored_effect](../../../../src/n64/resident/actors/mirrored_effect.c) | Two unchecked actors |
 
 ## The record rule

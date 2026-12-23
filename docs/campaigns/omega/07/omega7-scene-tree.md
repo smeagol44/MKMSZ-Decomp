@@ -17,8 +17,8 @@ describe the scene tree. The N64 code establishes the data flow.
   [Bridge](../../../../src/n64/resident/world/stage_start_w1.c) for all three paths.
 * All 15 direct parser calls use constant file IDs, including alternative
   loads in [stage_start](../../../../src/n64/resident/world/stage_start.c),
-  [fortress_start](../../../../src/n64/resident/unclassified/8001/fortress_start.c) and the extra scene in
-  [8006F870](../../../../src/n64/resident/render/segment_wp_8006f870.c). The 17 distinct stock inputs
+  [fortress_start](../../../../src/n64/resident/world/stage_processes.c) and the extra scene in
+  [8006F870](../../../../src/n64/resident/render/scene_layer_updates.c). The 17 distinct stock inputs
   have depths 2, 4, 7, 8, 10 or 12. Both depth and depth minus one are
   valid 32-bit shift counts. Both axis spans fit in a signed word and
   every split narrows or retains each interval.

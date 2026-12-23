@@ -1,7 +1,7 @@
 /* Delta VI production probe: host execution of unmodified matching source.
  *
- * The runner compiles five translation units from src/ exactly as they are
- * (engine_math.c, segment_wp_80015ea4.c, segment_wp_80015f80.c,
+ * The runner compiles four translation units from src/ exactly as they are
+ * (engine_math.c, random_numbers.c,
  * random_threshold.c, vector_root.c) with host compilers, links them with this
  * harness, and compares the output with the same oracles as the synthetic
  * components: Sigma's RandomModel and Omega's vector-root contract.

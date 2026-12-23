@@ -97,7 +97,7 @@ python3 tools/trial.py "$ROM" fire_camera fire_setup stage_reset
 ## Earth 802F1ED8–802F1F00 · 40 bytes
 
 [Task 8C](../../tasks/task8c-handoff.md) flagged an ambiguous resident address.
-The matched [8006D694](../../../../src/n64/resident/world/stage_exits.c) now identifies its use.
+The matched [8006D694](../../../../src/n64/resident/world/prison_bridge_boss.c) now identifies its use.
 In the stage 8 arm, case 1, 8006D8F0 computes 802F1EEC for a read,
 mask and store of bridge_records[1].parameter. 8006D914 writes its x
 at 802F1ED8. These are Bridge data, with base 802F1EA8, stride 0x30
@@ -136,11 +136,11 @@ The [Randomizer enemy catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blo
 identifies the two singleton records. To reproduce, walk the ten stock
 stream pointers published in stage_start.c, fortress_start.c and
 bridge_setup.c. [80071500](../../../../src/n64/resident/actors/enemy_commands.c) decodes the kind.
-[800719F0](../../../../src/n64/resident/unclassified/8007/segment_wp_800719f0.c) puts it in args[0] for
+[800719F0](../../../../src/n64/resident/actors/enemy_lifecycle.c) puts it in args[0] for
 [80071B20](../../../../src/n64/resident/actors/character_spawn.c). The [actor constructor](../../../../src/n64/resident/actors/actor_spawn.c)
 writes that kind at +0x78. Only Temple (ROM B3A94, kind 0x12) and
 Fortress (B4014, kind 0x1C) have either kind in these streams. Both
-use opcode 6. [Fortress setup](../../../../src/n64/resident/unclassified/8001/fortress_start.c) selects
+use opcode 6. [Fortress setup](../../../../src/n64/resident/world/stage_processes.c) selects
 800B33A8 with stage selector below 8. Fortress has stage ID 9.
 These facts identify the stream producer only. Other paths to the
 resident call still need bank evidence.

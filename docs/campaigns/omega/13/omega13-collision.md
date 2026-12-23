@@ -8,7 +8,7 @@ two transform branches and the original differential controls.
 
 ## The first point can inherit a face edge
 
-[80034F80](../../../../src/n64/resident/math/segment_wp_80034f80.c) tests XY against six faces
+[80034F80](../../../../src/n64/resident/math/transforms.c) tests XY against six faces
 even though both input vertices and face anchors also carry Z. A positive
 dot product rejects the point. [The normalizer](../01/omega-matrix.md) writes
 nothing on zero displacement. The relevant input on that path is two
@@ -22,7 +22,7 @@ are empty. These scans cannot rule out constructed pointers. With SP
 measured inside 8002BADC, the sequence is as follows.
 
 1. The final defensive face uses corners 3, 2 and 6. At 80034EA4,
-   [80034E70](../../../../src/n64/resident/math/segment_wp_80034e70.c) writes its first edge's
+   [80034E70](../../../../src/n64/resident/math/normal_from_three_points.c) writes its first edge's
    Z component, corner 2 minus corner 3, at SP − 0x48 + 0x28.
 2. The projected point test supplies SP − 0x40 + 0x20 as the direction
    buffer at 80034FC4. The addresses coincide. Zero XY on the first
@@ -72,7 +72,7 @@ zero flags and discards the halfword. The strike call at 8002C9A0 passes
 
 The input test rejects when 800C0938 is set, CURRENT is PLAYER, the
 player is above its stored floor, or the actor at CURRENT+63C has bit
-4 set. [8002B194](../../../../src/n64/resident/combat/segment_wp_8002b194.c) follows CURRENT+640,
+4 set. [8002B194](../../../../src/n64/resident/combat/strike_queries.c) follows CURRENT+640,
 then +638, and checks Block mask 8. With Block held, Down mask 0x4000
 returns 0x8000 and variant 1 before flag 2 is tested. Flag 2 disables
 the remaining standing path. This qualifies the Wiki shorthand for
@@ -97,7 +97,7 @@ The opponent receives the hero and PLAYER in +63C and +640, yet
 +6C4 receives 0x321. The projectile's own links are unchanged.
 This establishes the difference between action source and partner for
 this path. There is no general guarantee of ownership, reciprocity or
-lifetime across a wait. [800318E4](../../../../src/n64/resident/actors/segment_wp_800318e4.c) borrows
+lifetime across a wait. [800318E4](../../../../src/n64/resident/actors/animation_playback.c) borrows
 the linked +640 controller's stream for paired animation and gets the
 second actor independently from the original controller's +714.
 

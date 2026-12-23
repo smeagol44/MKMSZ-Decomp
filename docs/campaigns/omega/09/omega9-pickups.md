@@ -53,7 +53,7 @@ It confirms three details of the
 
 Eye, Formula, Shield and Strength set masks 1, 2, 4 and 8 in two
 halfwords. At 80073BD0 the menu consumes pending bits at 802ECCC6 and
-requests class 0x100 processes. The [icon loop](../../../../src/n64/resident/ui/segment_wp_80072800.c)
+requests class 0x100 processes. The [icon loop](../../../../src/n64/resident/ui/inventory_display.c)
 reads 800A5FA0 instead. [Expiry routines](../../../../src/n64/resident/mixed/player_status.c) clear
 that second mask. The probe stubs creation and waits, then executes each
 routine separately up to process exit. Formula sees health reach zero on
@@ -76,7 +76,7 @@ halfwords +654 and +656 respectively. The
 these labels independently of the bar colors. The adjacent +658
 halfword is also filled by the health urn. Its purpose remains open.
 
-The [XP evaluator](../../../../src/n64/resident/inventory/segment_wp_80074fbc.c) compares the global
+The [XP evaluator](../../../../src/n64/resident/inventory/evaluate_power_tier.c) compares the global
 experience word against the stage cap. Only a clamp replaces its input
 argument. It stores the strip width and returns the tier. The probe tests
 both sides of all nine
@@ -84,8 +84,8 @@ both sides of all nine
 under stage IDs 0–10 and a separate case where the argument differs
 from global XP. A separate loop counter in place of the reused divisor
 changed five linked words under GCC 2.7.2. The
-[award helper](../../../../src/n64/resident/inventory/segment_wp_8002e104.c) compares before and after
-tiers and passes the increased tier to the [popup](../../../../src/n64/resident/inventory/segment_wp_80062ff0.c).
+[award helper](../../../../src/n64/resident/inventory/experience.c) compares before and after
+tiers and passes the increased tier to the [popup](../../../../src/n64/resident/inventory/experience.c).
 The popup uses the one-based table at 800A5FAC. The panel uses
 zero-based indexes starting at the next word. The award helper retains
 the unchecked allocation result and its existing halfword argument.
@@ -93,9 +93,9 @@ Caller declarations still disagree on the amount width.
 
 ## Texture and palette lifetimes
 
-The [package walk](../../../../src/n64/resident/render/texture_table.c), [frame group
-launcher](../../../../src/n64/resident/render/texture_groups.c), [frame indexer](../../../../src/n64/resident/render/segment_wp_80038048.c)
-and [timed uploader](../../../../src/n64/resident/render/segment_wp_8001bc98.c) share a 12-byte
+The [package walk](../../../../src/n64/resident/render/load_image_package.c), [frame group
+launcher](../../../../src/n64/resident/render/texture_groups.c), [frame indexer](../../../../src/n64/resident/render/texture_frame_index.c)
+and [timed uploader](../../../../src/n64/resident/render/texture_frame_index.c) share a 12-byte
 header. Preserve their different packing and remainder tests. The
 package tests bit 31 and normalizes the width low byte. The frame
 readers test nonzero and use the stored width. The launcher uses a
@@ -110,7 +110,7 @@ agree with the [Wiki slot layout](https://github.com/smeagol44/MKMSZ-Randomizer/
 A fixed free slot may be reused without refreshing its draw dimensions.
 Dynamic allocations descend from 80400000 and release only recovers
 space when the top allocation goes away. Fixed backing grows from the
-opposite end. Compare the two bounds in [arena reset](../../../../src/n64/resident/render/segment_wp_8001ca38.c).
+opposite end. Compare the two bounds in [arena reset](../../../../src/n64/resident/render/texture_slots.c).
 
 The [linker addresses](../../../../config/symbols.ld) give two useful identities.
 For a valid CPU handle h, the eight-byte record at 80290600 + 8h is
@@ -125,7 +125,7 @@ backing pointer. No claim of safe resizing follows.
 Queue suppression compares backing addresses, even across texture
 and palette kinds. A synthetic alias tests this path. The single-entry
 drain skips it. The full-byte path passes pixel count to the
-[copy helper](../../../../src/n64/resident/math/segment_wp_800202cc.c), while the packed path
+[copy helper](../../../../src/n64/resident/math/aligned_copy.c), while the packed path
 swaps the nibbles of each byte. Color transfer reverses three groups
 of five bits and sets the low bit when the reloaded source is nonzero.
 Malformed dimensions, queue overflow, overlapping copies and exhaustion

@@ -1,17 +1,17 @@
 /* Delta VII production probe: the resident fixed-point transform helpers.
  *
- * Compiled with host compilers exactly as they are in src/n64/resident/math:
+ * Compiled with host compilers exactly as they are in src/n64/resident:
  *   transform_scale.c       transform_copy_current, transform_scale_columns
  *   split_vector.c          transform_split_words
- *   segment_wp_800710f0.c   transform_install_rotation
+ *   transform_install_rotation.c
  *   matrix_ops.c            transform_multiply_rotation, transform_set_translation,
  *                           transform_rotation_xyz, transform_rotation_yxz
- *   math_80089FA0.c         guMtxF2L
- *   math_8008A038.c         guMtxL2F
- *   math_8008A0E0.c         guMtxIdentF
- *   math_8008A130.c         guMtxIdent
+ *   guMtxF2L.c
+ *   guMtxL2F.c
+ *   guMtxIdentF.c
+ *   guMtxIdent.c
  *   scale_triples.c         scale_single_byte_triple, palette_scale_triples_12, palette_scale_triples_8
- *   byte_fill.c             fill_bytes (an IDO unit on the target)
+ *   fill_bytes.c            fill_bytes (an IDO unit on the target)
  * The oracles in tools/delta7_oracles.py follow the stated contracts: Q12
  * coefficients, signed 16.16 packing with integer words first, wrap-around
  * where the source says so, truncating division, IEEE binary32 per

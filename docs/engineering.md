@@ -76,9 +76,9 @@ print(report["object_review"]["global/800A81F4"])
 PYTHON
 ```
 
-For example, [the setter unit](../src/n64/resident/audio/audio_value.c) declares
+For example, [the setter unit](../src/n64/resident/audio/wess/wess_set_pan_mode.c) declares
 `field_800A81F4` as signed char and [the voice header](../src/n64/include/audio_voice.h)
-declares it as unsigned char. [One consumer](../src/n64/resident/audio/80087/audio_800871DC.c)
+declares it as unsigned char. [One consumer](../src/n64/resident/audio/wess/wess_change_pan.c)
 tests for zero. That test cannot decide the signedness, nor can the
 setter argument alone. Check the load widths and uses across callers
 before changing a shared declaration.
@@ -106,18 +106,18 @@ before changing a shared declaration.
 ### Source findings
 
 * **Calling conventions.** [The controller definition](../src/n64/resident/mixed/controller_io.c)
-  defines 80001BA0 with no parameters. [A caller](../src/n64/resident/platform/segment_wp_8003c2a0.c)
+  defines 80001BA0 with no parameters. [A caller](../src/n64/resident/platform/pad_input.c)
   declares a pointer argument and supplies D_801AE688. The extra register
   may be ignored on the target. The C declarations still disagree. For
   8000322C, compare [scroll_panels](../src/n64/resident/ui/scroll_panels.c) with
   [actor_update](../src/n64/resident/render/actor_update.c). The pointer and word roles reverse.
   A 64-bit compiler cannot treat this as harmless. Inspect live arguments,
   return consumers, address-taken uses and stock relocations before editing.
-* **Control and arithmetic.** [Track setup](../src/n64/resident/audio/8007e/audio_8007E90C.c)
+* **Control and arithmetic.** [Track setup](../src/n64/resident/audio/wess/wess_initialize_track.c)
   shifts 1U by a byte at line 35 on mask 0x10. Two of the calls into
-  8007EC4C pass zero for the parameter record. [80080A88](../src/n64/resident/audio/audio_sequence.c)
-  and [8007EF50](../src/n64/resident/audio/audio_trigger.c) forward a word. Its subsequent
-  [conversion to a pointer](../src/n64/resident/audio/8007e/audio_8007EC4C.c) and the selector range
+  8007EC4C pass zero for the parameter record. [80080A88](../src/n64/resident/audio/wess/wess_play_tagged_event.c)
+  and [8007EF50](../src/n64/resident/audio/wess/wess_play_event.c) forward a word. Its subsequent
+  [conversion to a pointer](../src/n64/resident/audio/wess/wess_claim_slot.c) and the selector range
   need review. Counts at least 32 are undefined in this C expression.
   The [#80 evidence](campaigns/omega/02/omega2-parameters.md#selector-shifts-retained-in-assembly)
   concerns *other* consumers. It proves neither reachability nor a bound

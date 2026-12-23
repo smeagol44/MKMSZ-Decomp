@@ -49,7 +49,7 @@ registers, including the contiguous-link check.
 
 ## Fortress startup
 
-[8001205C](../../../../src/n64/resident/unclassified/8001/fortress_start.c) spans 3,496 bytes to 80012E04.
+[8001205C](../../../../src/n64/resident/world/stage_processes.c) spans 3,496 bytes to 80012E04.
 The census reports one closed, unshared interval between the return of
 80011780 and the directly called 80012E04. The independent entry comes
 from [80016080](../../../../src/n64/resident/world/stage_dispatch.c). Case 9 materializes this
@@ -132,7 +132,7 @@ with alpha 0x40. The signed word at actor +0x0C is left unnamed.
   [Native HUD research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Native-HUD-and-UI.md)
   describes the glyph caller. The scope of use beyond these specific
   callers remains open.
-* [8002019C](../../../../src/n64/resident/render/color_scale.c) touches only the three RGB bytes per
+* [8002019C](../../../../src/n64/resident/render/draw_queue.c) touches only the three RGB bytes per
   color. The fourth is neither read nor cleared. If doubling overflows
   a channel, scale all three by a common 16.16 factor using the largest
   original channel. On that path the maximum is at least 128. The first

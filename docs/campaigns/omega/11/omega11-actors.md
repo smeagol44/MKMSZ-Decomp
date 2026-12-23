@@ -30,7 +30,7 @@ The other 13 sites have the following bounds.
 
 | Scope and call | Class source |
 |---|---|
-| Global 8000B970 | [Kind 29 companion](../../../../src/n64/resident/ai/segment_wp_8000b8a0.c) tries 2 and 3 |
+| Global 8000B970 | [Kind 29 companion](../../../../src/n64/resident/ai/enemy_entry.c) tries 2 and 3 |
 | Global 8001318C | [Frame actions](../../../../src/n64/resident/runtime/frame_loop.c) with nonzero entries in the 64-row table use 0x300 or 0x301 |
 | Global 800367E8 and 80065B7C, Water 802ED3D4, Bridge 802ED2E0, Wind 802ED248, Fire 802ED114 | Table C index plus 0x180. At most eight records per stock [geometry file](../../../../tools/traces/stages/trace_rope_contact.py) |
 | Global 80071AD4 | [Spawn limit](../10/omega10-scene.md) starts at two and the four observed writes choose one or two. 0x71 and 0x72 become 2 and 3 at 80071B68 |
@@ -95,7 +95,7 @@ dispatches with zero extra ticks. Neither fixture is a game boot.
 
 ### The actor pool
 
-[80024520](../../../../src/n64/resident/actors/segment_wp_80024520.c), called by the
+[80024520](../../../../src/n64/resident/actors/fighter_lifecycle.c), called by the
 [scene reset](../../../../src/n64/resident/ai/control_actions.c), writes 79 links from 8010BD20
 and a terminal null at 80111388. The resulting 80 actors have stride
 0x118. Reset clears the active head. It can reclaim every slot without
@@ -114,7 +114,7 @@ observable result for callers is current controller +6E0. It reads
 that same word to choose between two constructors. The controller's
 actor must be null for a new group, or a live template in the group
 whose owner is still published at 800B8D1C. No yield separates the
-requests in the [Temple group](../../../../src/n64/overlays/temple/temple_wp_802f0918.c).
+requests in the [Temple group](../../../../src/n64/overlays/temple/temple_encounter.c).
 
 | Input and pressure | Stock result |
 |---|---|
@@ -137,7 +137,7 @@ successful request alone cannot authenticate it.
 
 The [owner](../../../../src/n64/resident/mixed/process_launch.c) sets +708 before playing the phase,
 unlinks its actor, releases both handles, clears +708 and waits six ticks
-before exiting. The creator pre-sets the latch so a [follower](../../../../src/n64/resident/actors/segment_wp_8005ee94.c)
+before exiting. The creator pre-sets the latch so a [follower](../../../../src/n64/resident/actors/fighter_lifecycle.c)
 can run first. While set, the follower copies precisely +60 through +9F,
 clears +FA and waits four ticks. It holds no additional palette reference
 and removes only its own actor when the latch clears.
@@ -159,7 +159,7 @@ and removes only its own actor when the latch clears.
 This explains the ordering in the [resident fall](../../../../src/n64/resident/world/player_fall.c)
 and Temple bursts. The observed reuse window does not establish a visible
 artifact. There is no bound yet on coincident effects and other occupants
-at all 41 call sites. Keep the constructor in assembly. [Bridge 802F0D08](../../../../src/n64/overlays/bridge/bridge_wp_802f0d08.c)
+at all 41 call sites. Keep the constructor in assembly. [Bridge 802F0D08](../../../../src/n64/overlays/bridge/bridge_effects.c)
 tests +6E0 before setting velocities. The resident 8006D004 and 8006D388
 paths at 8006D1D0 and 8006D4C4 instead need positive resource bounds
 as well as a controller at the original request.
@@ -174,7 +174,7 @@ python3 tools/trial.py "$ROM" process_launch segment_wp_80024520 control_actions
 
 [Omega X](../10/omega10-combat.md#earth-lift-replacement-needs-another-actor)
 stopped before dispatching the sibling. [The new fixture](../../../../tools/traces/stages/trace_earth_rope.py)
-runs [Earth setup](../../../../src/n64/overlays/earth/earth_omega_802efbe4.c) and the resulting
+runs [Earth setup](../../../../src/n64/overlays/earth/earth_setup.c) and the resulting
 controller list, including the pickup manager, both ropes and the lifts.
 It loads stock files 9C, 30, 31, 33, 35 and 87. Selector 4 also uses the
 second mesh and encounter files 50–53. The regular scheduler runs with
@@ -199,7 +199,7 @@ The [first lift](../../../../src/n64/overlays/earth/earth_first_lift.c) removes 
 replaces it in the same controller slot. At selectors 1–2 the test
 forces contact and award bit 0 after the first scan, bypassing lift
 travel. At selectors 3–8 the normal four-tick wait expires on scan 5.
-In both paths the [later lift](../../../../src/n64/overlays/earth/earth_omega_802f1368.c) runs
+In both paths the [later lift](../../../../src/n64/overlays/earth/earth_later_lift.c) runs
 before the replacement. These are the **additional** actor costs in
 that dispatch, assuming successful controller requests.
 
@@ -229,7 +229,7 @@ overlap during actual lift travel.
 The canonical [Earth catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Earth.md)
 lists slot 6 as an unknown non-pickup resource at offset 1088.
 Earth 802EF3F0 passes file 30 +18 to [800281A0](../../../../src/n64/resident/mixed/actors.c) at
-802EF4C4, inserts the result and clones [802EF344](../../../../src/n64/overlays/earth/earth_wp_802ef344.c)
+802EF4C4, inserts the result and clones [802EF344](../../../../src/n64/overlays/earth/earth_mechanisms.c)
 at 802EF5A0. This accounts for the additional actor at selector 4
 and the second request in the table. The [index 1 award](../../../../src/n64/multi_scope/awards.c)
 sets 802F5520. This flag suppresses the later lift's slot 6 launch and

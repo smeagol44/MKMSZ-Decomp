@@ -206,7 +206,7 @@ def ub_check(tmp):
     if code != 0:
         return {"status": "unavailable", "reason": (err.strip().splitlines() or ["build failed"])[-1][:200]}
     code, _, err = d6.run([str(exe)])
-    hit = "math_80089FA0.c" in err and "outside the range" in err
+    hit = "guMtxF2L.c" in err and "outside the range" in err
     return {"status": "reported" if hit and code != 0 else "missed", "exit": code,
             "diagnostic": (err.strip().splitlines() or [""])[0][:200]}
 

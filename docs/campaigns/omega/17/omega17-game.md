@@ -3,7 +3,7 @@
 | Entry | Bytes | Name | What had held it |
 | --- | ---: | --- | --- |
 | 80073588 | 1,892 | [inventory_menu_process](../../../../src/n64/resident/ui/inventory_menu.c) | A shift by a second item ID, frame layout |
-| 8006BE3C | 648 | [boss_spawn_dust_line](../../../../src/n64/resident/unclassified/8006/boss_dust_line.c) | Three incoming registers and an unchecked actor |
+| 8006BE3C | 648 | [boss_spawn_dust_line](../../../../src/n64/resident/world/encounters.c) | Three incoming registers and an unchecked actor |
 | 8004BD28 | 3,064 | [special_polar_blast](../../../../src/n64/resident/combat/polar_blast.c) | No draft. Two unchecked actors |
 
 The names describe what the code does. They are not original symbols.

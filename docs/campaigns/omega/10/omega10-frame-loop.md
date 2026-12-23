@@ -3,7 +3,7 @@
 Global 80012E04–80014308 is [game_frame_loop](../../../../src/n64/resident/runtime/frame_loop.c),
 a project description. The only outside reference found by the
 [work-package scanner](../../../../tools/workpkg.py) is the call at 80002570.
-After the PI worker starts, [80002540](../../../../src/n64/resident/mixed/queue_setup.c) installs
+After the PI worker starts, [80002540](../../../../src/n64/resident/libultra/os/osCreateMesgQueue.c) installs
 the shared byte-buffer pointer at 80112014, initializes the arena and display, calls
 [800615D8](../../../../src/n64/resident/render/stage_fades.c) to fill 0x241 halfwords
 with 128, and calls this loop. The nominal zero return cannot be
@@ -31,7 +31,7 @@ found no conflicting range and the next independent function starts at
    ±48000. Otherwise the offset returns toward zero. The test for
    settling uses the magnitude **after** an arithmetic shift by eight.
 3. Restore the controller sentinel. [Retrace handling](../../../../src/n64/resident/runtime/retrace_input.c)
-   supplies masks at ID bases 0 and 32 to [80015D90](../../../../src/n64/resident/unclassified/8001/segment_wp_80015d90.c).
+   supplies masks at ID bases 0 and 32 to [80015D90](../../../../src/n64/resident/platform/pad_button_edges.c).
    It stacks at most 16 halfwords in 800C1310–800C1330. The loop pops
    them in reverse, indexing 64 eight-byte records at 8009A9D4. The
    first halfword supplies the controller type and the word at +4 its

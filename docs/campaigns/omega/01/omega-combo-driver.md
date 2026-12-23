@@ -30,5 +30,5 @@ again.
 make census
 python3 tools/workbench.py check global 8004D4C0 8004D764 src/n64/resident/combat/combo_parser.c --dir build/check-4d4
 python3 tools/workbench.py check global 8004D764 8004D9A8 src/n64/resident/combat/combo_parser.c --dir build/check-4d7-both
-python3 tools/workbench.py check global 80052810 80052898 src/n64/resident/unclassified/8005/segment_wp_80052810.c --dir build/check-52810b
+python3 tools/workbench.py check global 80052810 80052898 src/n64/resident/combat/recovery.c --dir build/check-52810b
 ```

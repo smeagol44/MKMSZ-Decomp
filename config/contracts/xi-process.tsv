@@ -20,4 +20,4 @@ field	ParticleEmitter.expired	src/n64/include/triples.h	docs/campaigns/omega/11/
 field	ParticleEmitter.step	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Function pointer at +78. Called for each node that passes the lifetime test, including new nodes.
 field	ParticleEmitter.initialize	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Function pointer at +7C. Called once per activated node before its initial lifetime test.
 signature	motion_step_three_components	src/n64/resident/actors/motion.c	docs/campaigns/omega/11/omega11-process.md	Receives the live particle and an unused emitter pointer at both direct calls and via +78. No result consumed.
-signature	particle_lifetime_expired	src/n64/resident/mixed/segment_8003_b.c	docs/campaigns/omega/11/omega11-process.md	Receives the particle and emitter. The dispatch at 80039A78 tests its Boolean word result.
+signature	particle_lifetime_expired	src/n64/resident/actors/particle_steps.c	docs/campaigns/omega/11/omega11-process.md	Receives the particle and emitter. The dispatch at 80039A78 tests its Boolean word result.

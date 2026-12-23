@@ -13,11 +13,11 @@ specific to the launch interval.
   64 ticks and sets the display countdown to 30. The earlier
   [loading panel](../../../../src/n64/resident/world/stage_loading_panel.c) sets it to zero only
   before its own first wait. The loader calls 8000D080 and through it
-  [80024520](../../../../src/n64/resident/actors/segment_wp_80024520.c), rebuilding all 80 actor
+  [80024520](../../../../src/n64/resident/actors/fighter_lifecycle.c), rebuilding all 80 actor
   records from 8010BD20 at stride 0x118. This happens on reload too.
   It is independent of how many controller links survived an earlier
   stage. The first two actors are scene records. The
-  [player](../../../../src/n64/resident/actors/segment_wp_8002ecf4.c) takes the third.
+  [player](../../../../src/n64/resident/actors/fighter_lifecycle.c) takes the third.
 * **Order.** Only non-six [setup](../../../../src/n64/overlays/water/water_setup.c) requests the
   spiral, at 802ED44C. Success requires that the eight moving-record
   requests and the scanner request at 802ED43C already succeeded.
@@ -35,7 +35,7 @@ specific to the launch interval.
   Next dispatch subtracts at least three from the controller's wait.
   A 30-tick wait therefore expires within ten further dispatches,
   well before the display countdown can expire. The
-  [input unlock](../../../../src/n64/resident/world/segment_wp_80017024.c) and
+  [input unlock](../../../../src/n64/resident/world/stage_processes.c) and
   [enemy manager](../../../../src/n64/resident/actors/enemy_commands.c) both wait on that countdown.
   A missing unlock leaves mode six and the initial player gate closed.
   In modes six and seven the 43 input entry points recycle without
@@ -58,9 +58,9 @@ gameplay processes. The HUD, status and separation processes, Water's
 [texture cycles](../../../../src/n64/resident/render/texture_groups.c), music, region and camera
 updates do not allocate actors in this interval. The
 [motion sequence](../../../../src/n64/overlays/water/water_motion.c) first needs an offset change
-of 256 in [steps of six](../../../../src/n64/resident/unclassified/8003/segment_wp_8003abf8.c) with a wait per
+of 256 in [steps of six](../../../../src/n64/resident/world/geometry_offsets.c) with a wait per
 step. Missing the motion clone instead leaves the completion flag set.
-The player starts at the [resident selector position](../../../../src/n64/resident/unclassified/8003/segment_wp_8003bf4c.c)
+The player starts at the [resident selector position](../../../../src/n64/resident/world/stage_processes.c)
 with the [motion gate](../../../../src/n64/resident/actors/actor_transitions.c) closed. The stock
 positions for selectors zero through five miss the switch at row 13,
 the splash areas even at maximum height and all eight patrols even

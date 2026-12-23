@@ -1,6 +1,6 @@
 scope	start	class	subsystem	evidence	contract	limits
 global	80002DC8	established	Texture and palette	tools/traces/render/trace_texture_table.py	Walk fixed image headers, palette records and seven-halfword reserves. Use stage-specific upload modes and restore the saved texture mode.	Requires positive image count, as in all fifteen stock packages. Transfer calls are stubbed in this probe.
-global	8000B864	established	Pickups	src/n64/multi_scope/special.c	Return 0x8000 if the player is above the stored floor and 0x4000 otherwise, including the missing-controller path.	-
+global	8000B864	established	Pickups	src/n64/resident/ai/player_floor_test.c	Return 0x8000 if the player is above the stored floor and 0x4000 otherwise, including the missing-controller path.	-
 global	8001BC4C	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Queue the payload after a 12-byte frame header using its slot and the current draw dimensions.	-
 global	8001BC98	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Loop over the controller frame group, queue each image, advance by its packed extent and wait the supplied interval.	Requires a positive count and correctly padded frames.
 global	8001BF70	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Allocate one byte per pixel upward from the resource floor. Immediately upload when a source is supplied.	-

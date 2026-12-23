@@ -9,7 +9,7 @@ signature	run_descending_projectile	src/n64/resident/actors/impact_projectiles.c
 signature	run_trailing_projectile	src/n64/resident/actors/impact_projectiles.c	tools/traces/combat/trace_projectile_transfer.py	No explicit arguments. Uses the inherited actor and supplies the final two processes with different payloads before exiting.
 signature	prepare_detachable_projectile	src/n64/resident/actors/actor_effects.c	tools/traces/combat/trace_projectile_transfer.py	No explicit arguments. The launcher's address comes through +680. The child publishes the actor back to that controller at +648.
 signature	spawn_projectile_trail	src/n64/resident/actors/actor_effects.c	tools/traces/combat/trace_projectile_transfer.py	No explicit arguments. Reads the inherited actor slot before constructing a stationary actor.
-signature	find_floor_by_span	src/n64/resident/world/segment_wp_8004b71c.c	tools/traces/stages/trace_floor_search.py	Width, X and Y in signed world pixels. Returns a sign-extended index or -1.
+signature	find_floor_by_span	src/n64/resident/world/floor_queries.c	tools/traces/stages/trace_floor_search.py	Width, X and Y in signed world pixels. Returns a sign-extended index or -1.
 type	FloorSearchRow	src/n64/include/floor_search.h	tools/traces/stages/trace_floor_search.py	Table F floor endpoint view with stride 0xB8. Only the counted prefix of points is interpreted.
 type	FloorPoint	src/n64/include/floor_search.h	tools/traces/stages/trace_floor_search.py	Stride eight between floor endpoints within the row.
 field	FloorSearchRow.x	src/n64/include/floor_search.h	tools/traces/stages/trace_floor_search.py	Base X word at zero, added to signed point offsets.
@@ -17,6 +17,6 @@ field	FloorSearchRow.y	src/n64/include/floor_search.h	tools/traces/stages/trace_
 field	FloorSearchRow.point_count	src/n64/include/floor_search.h	tools/traces/stages/trace_floor_search.py	Word at +0C used to find the last endpoint.
 field	FloorSearchRow.points	src/n64/include/floor_search.h	tools/traces/stages/trace_floor_search.py	The first endpoint is at +10 and the last address adds eight times count minus one.
 field	FloorPoint.dx	src/n64/include/floor_search.h	tools/traces/stages/trace_floor_search.py	Signed first halfword added to base X for both endpoints.
-signature	grunt_drop_weapon	src/n64/resident/combat/segment_8005_w3.c	tools/traces/combat/trace_disarm.py	Receives an actor pointer. Uses the current controller for inheritance, position and flags. The five handled paths issue requests and return no result.
+signature	grunt_drop_weapon	src/n64/resident/combat/recovery.c	tools/traces/combat/trace_disarm.py	Receives an actor pointer. Uses the current controller for inheritance, position and flags. The five handled paths issue requests and return no result.
 field	FloorPoint.dy	src/n64/include/floor_search.h	tools/traces/stages/trace_floor_search.py	Signed second halfword added to base Y for the per-actor sampler. The span query ignores this offset.
-signature	actor_sample_floor_y	src/n64/resident/world/segment_wp_80027d50.c	tools/traces/stages/trace_floor_search.py	Takes one actor and updates +C from its +2C and +30 fixed-point coordinates. No result used by callers.
+signature	actor_sample_floor_y	src/n64/resident/world/floor_queries.c	tools/traces/stages/trace_floor_search.py	Takes one actor and updates +C from its +2C and +30 fixed-point coordinates. No result used by callers.

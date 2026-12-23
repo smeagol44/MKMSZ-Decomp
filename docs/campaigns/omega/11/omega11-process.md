@@ -105,7 +105,7 @@ is a hypothesis. No active caller or Y-coordinate contract is claimed.
 ### What the 20 N64 records establish
 
 The [earlier callback evidence](../../tasks/task8c-handoff.md) locates the process
-and argument transfer. [Earth](../../../../src/n64/overlays/earth/earth_omega_802f029c.c) and
+and argument transfer. [Earth](../../../../src/n64/overlays/earth/earth_flying_monk.c) and
 [the resident uppercut](../../../../src/n64/resident/combat/uppercut_particles.c) now use the same
 [emitter layout](../../../../src/n64/include/triples.h) as the callback implementations.
 The process reads its argument after a four-tick wait. At 800395CC it
