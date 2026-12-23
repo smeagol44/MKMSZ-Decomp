@@ -115,7 +115,7 @@ def apply_globals(names, write):
             if path.suffix == ".h" or not mine or mine == {spelling}:
                 continue
             for s in mine:
-                if spelling in text or included(path, text, before, spelling):
+                if spelling in text or included(text, before, spelling):
                     mapping.pop(s)
                     left.append(s)
         new = substitute(text, mapping)
@@ -146,17 +146,17 @@ def apply_globals(names, write):
         print(f"  {s}: {' '.join(sorted(where))}")
 
 
-def included(path, text, before, spelling):
-    """Does a header this file includes, directly or not, use the spelling?"""
+def included(text, sources, spelling):
+    """Does a header that this text includes, directly or not, use the spelling?"""
     pending, seen = [text], set()
     while pending:
         for name in re.findall(r'#include "([^"]+)"', pending.pop()):
-            for p in texts:
-                if p.suffix == ".h" and p.name == Path(name).name and p not in seen:
-                    seen.add(p)
-                    if re.search(rf"\b{spelling}\b", texts[p]):
+            for path, source in sources.items():
+                if path.suffix == ".h" and path.name == Path(name).name and path not in seen:
+                    seen.add(path)
+                    if re.search(rf"\b{spelling}\b", source):
                         return True
-                    pending.append(texts[p])
+                    pending.append(source)
     return False
 
 

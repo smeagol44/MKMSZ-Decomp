@@ -84,7 +84,10 @@ would be missed. So the list means "no recognized reference" and never "dead".
 
 ### Corrected names
 
-146 descriptive names were replaced, 132 of them library routines. The other 14:
+[semantic-corrections.tsv](../../../config/semantic-corrections.tsv) has 146 rows,
+132 of them library routines. One of those, `osCreateMesgQueue`, had only an
+address before, so it already counts among the 661. The other 145 rows replaced a
+descriptive name, which gives the 806 changes above. The 14 outside the library:
 
 | Address | Old name | New name | Reason |
 |---|---|---|---|
@@ -178,7 +181,7 @@ the new names. The lifter itself was not changed.
 * The twenty-minute lab replay of Temple through Prison was repeated. Every
   count in `campaign-functions.tsv` is the same. It gained three rows for
   functions that matched after Sigma VI.
-* 611 repository tests, the native build and its 16 tests pass. The native
+* 612 repository tests, the native build and its 16 tests pass. The native
   campaign gives the pinned trace over 37,376 steps. The host platform checks
   compile all 878 files for every 32-bit host.
 * The PS1 correspondence tables were rebuilt. Only the names changed.
