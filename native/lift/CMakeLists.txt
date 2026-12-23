@@ -59,7 +59,7 @@ if(lift_enabled)
   add_dependencies(stage lift_source)
 elseif(NOT AURORA_LIFT_SOURCE OR AURORA_LIFT STREQUAL "OFF")
   file(WRITE "${lifted}" "#include \"lift_runtime.h\"\n"
-    "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n")
+    "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n")
 endif()
 
 target_sources(stage PRIVATE "${temple}/lift.c" "${lifted}")
@@ -88,9 +88,10 @@ if(BUILD_TESTING)
               "${fixture}/src/n64/include/fixture.h" "${fixture}/src/n64/resident/fixture.c"
               "${fixture}/src/n64/overlays/temple/fixture_temple.c"
               "${fixture}/src/n64/overlays/wind/fixture_wind.c" VERBATIM)
-    add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c" fixture/lifted.c)
+    add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c"
+      "${temple}/context.c" "${temple}/../core/fiber.c" fixture/lifted.c)
     set_source_files_properties(fixture/lifted.c PROPERTIES HEADER_FILE_ONLY ON)
-    target_include_directories(lift_fixture PRIVATE "${temple}" ../player ../audio "${CMAKE_CURRENT_BINARY_DIR}/fixture")
+    target_include_directories(lift_fixture PRIVATE "${temple}" ../core ../player ../audio "${CMAKE_CURRENT_BINARY_DIR}/fixture")
     set_source_files_properties(../tests/lift_fixture.c PROPERTIES COMPILE_OPTIONS "${lift_flags}")
     if(NOT WIN32)
       target_link_libraries(lift_fixture PRIVATE m)

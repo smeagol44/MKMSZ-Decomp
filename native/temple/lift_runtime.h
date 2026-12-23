@@ -15,6 +15,7 @@ typedef struct {
 typedef struct {
     Word start, end;
     unsigned overlay, ret; /* ret: 0 none, 1 word, 2 two words, 3 float, 4 double */
+    unsigned waits;        /* may switch threads, so it needs host stacks */
     void (*entry)(Stage *s);
     const char *name;
 } LiftEntry;
@@ -24,6 +25,7 @@ extern const unsigned lift_count_total;
 
 LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, LiftFloat fp);
 bool lift_live(const Stage *s, unsigned k);
+bool lift_direct(const Stage *s, unsigned k);
 Word lift_arg(Stage *s, unsigned slot);
 int32_t lift_f2i(Stage *s, double x);
 uint32_t lift_f2u(Stage *s, double x);

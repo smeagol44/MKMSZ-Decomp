@@ -1282,10 +1282,10 @@ class Program:
                 self.rejected[ident] = str(e)
             except Exception as e:  # pycparser or layout gaps: never silently lift
                 self.rejected[ident] = f"lifter: {type(e).__name__}: {e}"
-        self.exclude_switchers()
+        self.mark_switchers()
 
-    def exclude_switchers(self):
-        """Functions that may change stacks or never return never run natively.
+    def mark_switchers(self):
+        """Functions that may change stacks need a host stack per guest thread.
 
         Seeds: the scheduler's context assembly and every function with an
         indirect call, whose target is unknown. Taint flows to all callers,
@@ -1319,11 +1319,9 @@ class Program:
                 if caller not in tainted:
                     tainted[caller] = f"calls {ident[1]}, which may switch stacks"
                     work.append(caller)
-        for ident, reason in tainted.items():
+        for ident in tainted:
             if ident in self.lifted:
-                del self.lifted[ident]
-                self.order.remove(ident)
-                self.rejected[ident] = reason
+                self.lifted[ident]["waits"] = True
 
     def expanded_sites(self, env, name, scope, seen=None):
         """Call sites of a definition, including those of inlined helpers."""
@@ -1399,7 +1397,7 @@ class Program:
                                    [p for p, _ in low.params])
             ret_kw = "" if ret == "void" else "return "
             wrappers.append(f"static {ret} c_{scope}_{name}(Stage *s{params})\n{{\n"
-                            f"    if (lift_live(s, {k})) {{ {ret_kw}n_{scope}_{name}(s{names}); }}\n"
+                            f"    if (lift_direct(s, {k})) {{ {ret_kw}n_{scope}_{name}(s{names}); }}\n"
                             f"    else {{ {ret_kw}{call}; }}\n}}")
             p, text = self.frame_text(f"n_{scope}_{name}", info, k)
             protos += p
@@ -1426,10 +1424,10 @@ class Program:
             ret = self.lifted[ident]["low"].ft.ret
             kind = 0 if isinstance(ret, Void) else 3 if isinstance(ret, Flt) and ret.size == 4 \
                 else 4 if isinstance(ret, Flt) else 2 if size(ret) == 8 else 1
-            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {BANK[ident[0]]}, {kind}, "
+            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {BANK[ident[0]]}, {kind}, {int(self.lifted[ident].get('waits', False))}, "
                          f"e_{ident[0]}_{ident[1]}, \"{ident[1]}\"}},")
         if not idents:
-            lines.append("    {0, 0, 0, 0, 0, \"\"},")
+            lines.append("    {0, 0, 0, 0, 0, 0, \"\"},")
         lines.append("};")
         lines.append(f"const unsigned lift_count_total = {len(idents)}u;")
         (out / "lifted.c").write_text("\n".join(lines) + "\n", encoding="utf-8")

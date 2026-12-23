@@ -1,15 +1,17 @@
 /* Compatibility execution for code that cannot yet use host C (including
  * switches to stacks inside process records). Only the stage's user-mode
  * subset. No translation to executable memory, firmware or OS services. */
-#include "machine.h"
+#include "context.h"
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 void fail(Stage *s, const char *reason, Word detail)
 {
     snprintf(s->error, sizeof(s->error), "step %u PC %08x RA %08x: %s %08x", s->state.step + 1, s->pc,
              s->cpu.r[31], reason, detail);
-    longjmp(s->trap, 1);
+    context_leave(s, 0);
+    abort();
 }
 
 static double pair(const Word *f, Word n)

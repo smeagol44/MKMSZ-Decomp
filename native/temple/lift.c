@@ -8,6 +8,7 @@
  * dead stack below the entry SP, return registers and the stage's own state
  * must agree. AURORA_LIFT_VERIFY=strict stops the run at the first difference. */
 #include "lift_runtime.h"
+#include "context.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -60,10 +61,13 @@ void lift_bind(Stage *s)
         for (Word i = first; clear && i < last; i++)
             /* Different banks can overlap at any instruction. A hook is
              * only a hint to look up (loaded bank, PC), never a cached call. */
-            clear = !s->hooks[i] || (e->overlay && s->hooks[i] == LIFT_HOOK);
-        if (!clear || excluded(skip, e->name)) continue;
-        l->live[k] = 1;
-        s->hooks[first] = LIFT_HOOK;
+            clear = !s->hooks[i] || s->hooks[i] == BOUNDARY_HOOK || (e->overlay && s->hooks[i] == LIFT_HOOK) ||
+                    /* A service at the entry keeps the first say. */
+                    (i == first && s->hooks[i] < BOUNDARY_HOOK);
+        if (!clear || excluded(skip, e->name) || (e->waits && !s->threads)) continue;
+        bool guarded = s->hooks[first] && s->hooks[first] != LIFT_HOOK;
+        l->live[k] = guarded ? 2 : 1;
+        if (!guarded) s->hooks[first] = LIFT_HOOK;
     }
 }
 
@@ -80,6 +84,14 @@ void lift_release(Stage *s)
 bool lift_live(const Stage *s, unsigned k)
 {
     return s->lift.live[k] && !s->lift.interpret && (!lift_table[k].overlay || s->overlay == lift_table[k].overlay);
+}
+
+/* Whether recovered C may call k without going through its PC: no service
+ * wants to see the call and no comparison should start there. */
+bool lift_direct(const Stage *s, unsigned k)
+{
+    return s->lift.live[k] == 1 && !s->lift.interpret && (!s->lift.verify || s->lift.shadow) &&
+           (!lift_table[k].overlay || s->overlay == lift_table[k].overlay);
 }
 
 Word lift_arg(Stage *s, unsigned slot)
@@ -140,7 +152,12 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
     if (fp.f14w == 4) s->cpu.f[14] = bits32((float)fp.f14);
     if (fp.f14w == 8) lift_set_fpair(s, 14, fp.f14);
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
-    if (execute(s, entry) != RETURN_PC) fail(s, "lifted call did not return", entry);
+    Word off = entry - 0x80000000u;
+    if (off >= sizeof(s->hooks) * 4 || !s->hooks[off / 4] || !service(s, entry)) {
+        Word at = execute(s, entry);
+        if (at == TITLE) context_leave(s, at);
+        if (at != RETURN_PC) fail(s, "lifted call did not return", entry);
+    }
     LiftResult r = {s->cpu.r[2], s->cpu.r[3], s->cpu.f[0], s->cpu.f[1]};
     s->cpu = saved;
     s->pc = pc;
@@ -240,6 +257,19 @@ static void compare(Stage *s, unsigned k, Word pc)
     LiftState *l = &s->lift;
     Scalars before = scalars(s);
     Word entry_sp = s->cpu.r[29], ra = s->cpu.r[31];
+    l->original = false;
+    if (setjmp(l->retreat)) {
+        /* Reached a thread switch, which two runs cannot share. Undo the
+         * attempt and run once, natively. Its callees are compared one by
+         * one, and the paired machines (lockstep) cover its own effects. */
+        for (size_t i = l->journal_len; i-- > 0;)
+            *span(s, l->journal[i].addr, 1) = l->journal[i].old;
+        restore(s, &before);
+        l->shadow = l->journal_on = l->mute = false;
+        ++l->switched;
+        lift_table[k].entry(s);
+        return;
+    }
     l->journal_len = 0;
     l->min_sp = entry_sp;
     l->sound_sp = SOUND_STACK;
@@ -272,7 +302,7 @@ static void compare(Stage *s, unsigned k, Word pc)
      * the comparison, including writes present on only one side. */
     l->sound_hash = 2166136261u;
     l->sound_events = 0;
-    l->interpret = true;
+    l->interpret = l->original = true;
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
     if (execute(s, pc) != RETURN_PC) fail(s, "compared call did not return", pc);
     l->interpret = l->shadow = l->journal_on = false;
@@ -335,6 +365,12 @@ static void compare(Stage *s, unsigned k, Word pc)
         mismatch(s, k, "sound events", native_events, native_sound, l->sound_hash);
 }
 
+void lift_abandon(Stage *s)
+{
+    if (s->lift.original) fail(s, "only the original call switches threads", s->pc);
+    longjmp(s->lift.retreat, 1);
+}
+
 bool lift_service(Stage *s, Word pc)
 {
     LiftState *l = &s->lift;
@@ -353,7 +389,7 @@ StageLift stage_lift(const Stage *s)
     StageLift v = {lift_count_total, 0, 0, 0, 0, ""};
     if (!s || !s->lift.live) return v;
     for (unsigned k = 0; k < lift_count_total; k++) {
-        v.live += s->lift.live[k];
+        v.live += s->lift.live[k] != 0;
         v.calls += s->lift.calls[k];
     }
     v.compared = s->lift.compared;

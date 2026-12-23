@@ -1,6 +1,6 @@
 /* Campaign from the stock stage loader. See Sigma VI's
  * stage_lab.py for the service boundary and the attribution of addresses. */
-#include "machine.h"
+#include "context.h"
 #include "temple.h"
 #include <stdlib.h>
 
@@ -66,22 +66,43 @@ static void install(Stage *s)
     }
     /* The Sigma tapes start panel fades with the lab brightness state. */
     if (s->mode == CAMPAIGN_REFERENCE) s->hooks[0x615d8 / 4] = 1;
-    if (s->mode != CAMPAIGN_LIVE) memset(s->hooks + 0x649f8 / 4, 1, (0x65388 - 0x649f8) / 4);
-    memset(s->hooks + 0x7dce0 / 4, 1, (0x88cb8 - 0x7dce0) / 4);
+    if (s->mode != CAMPAIGN_LIVE) memset(s->hooks + 0x649f8 / 4, BOUNDARY_HOOK, (0x65388 - 0x649f8) / 4);
+    memset(s->hooks + 0x7dce0 / 4, BOUNDARY_HOOK, (0x88cb8 - 0x7dce0) / 4);
+    /* Processes on host stacks. AURORA_THREADS=off interprets the original
+     * switches, which keeps every function that can wait interpreted too. */
+    const char *threads = getenv("AURORA_THREADS");
+    s->threads = context_available() && !(threads && !strcmp(threads, "off"));
+    const Word switches[] = {CONTEXT_SAVE, CONTEXT_RESUME, CONTEXT_SWITCH, CONTEXT_RESTART};
+    for (unsigned i = 0; s->threads && i < COUNT(switches); ++i)
+        s->hooks[switches[i] / 4] = 1;
 }
 
-bool service(Stage *s, Word pc)
+static bool host_service(Stage *s, Word pc)
 {
     Word *r = s->cpu.r, value = 0;
     unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
-    if (hook == LIFT_HOOK) return lift_service(s, pc);
-    if (hook >= 2) return project_call(s, hook - 2);
+    if (hook >= 2 && hook < BOUNDARY_HOOK) return project_call(s, hook - 2);
     if (pc >= 0x800649f8 && s->sink && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
         if (!sound_service(s, pc, &value)) return false;
         r[2] = value;
         return true;
     }
     switch (pc) {
+    case 0x80000000u + CONTEXT_SAVE:
+        context_save(s, r[4]);
+        return true;
+    case 0x80000000u + CONTEXT_SWITCH:
+        if (s->lift.shadow) lift_abandon(s);
+        context_switch(s, r[4], r[5]);
+        return true;
+    case 0x80000000u + CONTEXT_RESUME:
+        if (s->lift.shadow) lift_abandon(s);
+        context_resume(s, r[4]);
+        break;
+    case 0x80000000u + CONTEXT_RESTART:
+        if (s->lift.shadow) lift_abandon(s);
+        context_restart(s, r[4]);
+        break;
     case 0x80078a18:
         /* Start the original restore job with the selected record. */
         r[4] = s->restore_slot;
@@ -157,6 +178,13 @@ bool service(Stage *s, Word pc)
     }
     r[2] = value;
     return true;
+}
+
+/* A service that declines leaves the call to recovered C, if any is bound. */
+bool service(Stage *s, Word pc)
+{
+    if (s->hooks[(pc - 0x80000000u) / 4] != LIFT_HOOK && host_service(s, pc)) return true;
+    return lift_service(s, pc);
 }
 
 static Word call(Stage *s, Word entry, bool args, Word first, Word second)
@@ -391,6 +419,7 @@ Stage *campaign_play(const uint8_t *rom, size_t size, unsigned number, unsigned 
 void stage_close(Stage *s)
 {
     if (s) {
+        context_release(s);
         lift_release(s);
         free(s->ram);
         free(s);
@@ -426,7 +455,14 @@ uint16_t campaign_pad(unsigned step)
 bool stage_step(Stage *s, uint16_t p)
 {
     if (!s || *s->error) return false;
-    if (setjmp(s->trap)) return false;
+    s->leave = 0;
+    if (setjmp(s->trap)) {
+        /* The front end was requested from below a recovered C caller. */
+        if (s->leave != TITLE) return false;
+        s->state.ended = true;
+        ++s->state.step;
+        return true;
+    }
     s->budget = 60000000;
     s->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);
     s->armed = false;

@@ -25,12 +25,14 @@ typedef struct {
     LiftWrite *journal;
     uint16_t *expected;
     size_t journal_len, journal_cap;
-    bool journal_on, verify, strict, shadow, mute, interpret;
+    bool journal_on, verify, strict, shadow, mute, interpret, original;
+    jmp_buf retreat;
     Word min_sp, sound_sp;
-    unsigned long long compared, mismatches;
+    unsigned long long compared, mismatches, switched;
     uint32_t sound_hash, sound_events;
     char first_mismatch[192];
 } LiftState;
+typedef struct Contexts Contexts;
 struct Stage {
     Registers cpu;
     uint8_t hooks[0x300000 / 4];
@@ -49,10 +51,17 @@ struct Stage {
     Word restore_slot;
     Word overlay;
     jmp_buf trap;
+    /* Set before a jump to trap that ends the step without an error. */
+    Word leave;
+    Contexts *contexts;
+    bool threads;
     char error[144];
     LiftState lift;
 };
-enum { LIFT_HOOK = 255 };
+/* Hook values. 1: a host service at this PC. 2 and up: the typed bridge.
+ * BOUNDARY_HOOK covers whole ranges of functions with a host service that is
+ * consulted at every PC but replaces only complete calls. */
+enum { BOUNDARY_HOOK = 254, LIFT_HOOK = 255 };
 
 void fail(Stage *s, const char *reason, Word detail);
 Word execute(Stage *s, Word start);
@@ -62,6 +71,7 @@ bool sound_service(Stage *s, Word pc, Word *value);
 bool service(Stage *s, Word pc);
 void lift_bind(Stage *s);
 bool lift_service(Stage *s, Word pc);
+void lift_abandon(Stage *s);
 void lift_release(Stage *s);
 void lift_journal(Stage *s, Word a, Word n);
 void lift_sound(Stage *s, const Sound *e);
