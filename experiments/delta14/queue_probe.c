@@ -11,6 +11,7 @@
  * pixels, palettes or decoded media are written.
  *
  *   queue_probe ROM [--every N] [--steps a,b,c] [--retry R] [--check] [--classic]
+ *               [--more-producers]
  *
  * --classic (patched build only) orders just the faces that the 320x240
  * game submits, for a node-by-node comparison with the queue.
@@ -37,10 +38,23 @@ static const struct { Word entry; const char *name; } producers[] = {
     {0x8001aae8, "actor_draw_inverted_quad"},
 };
 
-static void unhook(Stage *s)
+/* --more-producers also restores text and stage lighting. The default
+ * queue is the eight entries above; this is a separate run. */
+static const struct { Word entry; const char *name; } more[] = {
+    {0x8001ca88, "glyph_draw_aligned_text"},
+    {0x8001d1bc, "glyph_draw_fixed_text"},
+    {0x8001d3f0, "func_8001D3F0"},
+    {0x8001d474, "func_8001D474"},
+    {0x8001d520, "glyph_draw_at_cursor"},
+    {0x80024f74, "actor_apply_stage_lighting"},
+};
+
+static void unhook(Stage *s, bool extra)
 {
     for (unsigned i = 0; i < sizeof(producers) / sizeof(producers[0]); ++i)
         s->hooks[(producers[i].entry - 0x80000000u) / 4] = 0;
+    for (unsigned i = 0; extra && i < sizeof(more) / sizeof(more[0]); ++i)
+        s->hooks[(more[i].entry - 0x80000000u) / 4] = 0;
 }
 
 /* draw_begin_frame is hooked: clear the heads as it does. */
@@ -166,16 +180,18 @@ static bool same_state(const StageState *a, const StageState *b)
 int main(int argc, char **argv)
 {
     if (argc < 2) {
-        fprintf(stderr, "usage: queue_probe ROM [--every N] [--steps a,b] [--retry R] [--check]\n");
+        fprintf(stderr, "usage: queue_probe ROM [--every N] [--steps a,b] [--retry R] [--check] [--classic] "
+                        "[--more-producers]\n");
         return 2;
     }
     unsigned every = 0, retry = 0, picks[MAX_PICK], npick = 0;
-    bool check = false, classic = false;
+    bool check = false, classic = false, extra = false;
     for (int i = 2; i < argc; ++i) {
         if (!strcmp(argv[i], "--every") && i + 1 < argc) every = (unsigned)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--retry") && i + 1 < argc) retry = (unsigned)atoi(argv[++i]);
         else if (!strcmp(argv[i], "--check")) check = true;
         else if (!strcmp(argv[i], "--classic")) classic = true;
+        else if (!strcmp(argv[i], "--more-producers")) extra = true;
         else if (!strcmp(argv[i], "--steps") && i + 1 < argc) {
             for (char *p = argv[++i]; *p && npick < MAX_PICK;) {
                 picks[npick++] = (unsigned)strtoul(p, &p, 10);
@@ -198,7 +214,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "stage: %s / %s\n", stage_error(ref), stage_error(app));
         return 1;
     }
-    unhook(ref);
+    unhook(ref, extra);
     Visual *visual = visual_open(app);
     if (!visual) {
         fprintf(stderr, "visual_open failed\n");

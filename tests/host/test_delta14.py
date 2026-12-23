@@ -24,6 +24,7 @@ def load(name, path):
 
 
 compare = load("delta14_compare", D14 / "compare_order.py")
+prepare = load("delta14_prepare", D14 / "prepare.py")
 try:
     import numpy  # noqa: F401
     analyze = load("delta14_analyze", D14 / "analyze.py")
@@ -76,18 +77,26 @@ int main(void)
 
 
 class PatchTest(unittest.TestCase):
+    """The patch is for native/ at 5d3e198. Once Aurora V adopts it, or native/
+    moves on, the copy is not rebuilt here and these checks say why."""
+
     @classmethod
     def setUpClass(cls):
+        cls.state = prepare.base_state()
         cls.tmp = tempfile.TemporaryDirectory()
-        tree = Path(cls.tmp.name) / "tree"
-        subprocess.run(["python3", str(D14 / "prepare.py"), str(tree)], check=True, capture_output=True)
-        cls.native = tree / "native"
+        cls.native = None
+        if cls.state == "base":
+            tree = Path(cls.tmp.name) / "tree"
+            subprocess.run(["python3", str(D14 / "prepare.py"), str(tree)], check=True, capture_output=True)
+            cls.native = tree / "native"
 
     @classmethod
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
     def test_patch_applies_to_merged_native(self):
+        if self.state != "base":
+            self.skipTest(f"native/ is {self.state}; aurora-v.patch targets {prepare.BASE}")
         for name in ("temple/painter.c", "temple/painter.h"):
             self.assertTrue((self.native / name).is_file(), name)
         self.assertIn("painter.c", (self.native / "temple/CMakeLists.txt").read_text())
@@ -96,25 +105,49 @@ class PatchTest(unittest.TestCase):
             self.assertIn(field, visual)
         temple = (self.native / "player/temple.h").read_text()
         self.assertIn("uint16_t key, texture;", temple)
-        # The production tree is untouched.
-        self.assertFalse((ROOT / "native/temple/painter.c").exists())
+        self.assertEqual(prepare.base_state(self.native.parent), "applied")
+        for path, body in prepare.new_files().items():
+            self.assertEqual((self.native.parent / path).read_text(), body, path)
 
     def test_patch_touches_only_presentation(self):
-        files = [line.split(" b/", 1)[1] for line in (D14 / "aurora-v.patch").read_text().splitlines()
-                 if line.startswith("diff --git ")]
-        self.assertEqual(sorted(files), sorted([
+        self.assertEqual(sorted(path for path, _, _ in prepare.touched()), sorted([
             "native/player/temple.c", "native/player/temple.h", "native/temple/CMakeLists.txt",
             "native/temple/painter.c", "native/temple/painter.h", "native/temple/visual.c",
             "native/temple/visual.h"]))
+        self.assertIn(self.state, ("base", "applied", "moved"))
+
+    def test_scratch_output_refuses_unrelated_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            keep = tmp / "keep"
+            keep.mkdir()
+            (keep / "notes.txt").write_text("mine")
+            link = tmp / "link"
+            link.symlink_to(keep, target_is_directory=True)
+            for target in (keep, link, ROOT / "docs", ROOT, tmp / "file"):
+                if target.name == "file":
+                    target.write_text("x")
+                with self.assertRaises(SystemExit, msg=str(target)):
+                    prepare.scratch(target)
+            r = subprocess.run(["python3", str(D14 / "prepare.py"), str(keep)], capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertEqual((keep / "notes.txt").read_text(), "mine")
+            self.assertEqual(prepare.scratch(tmp / "new"), (tmp / "new").resolve())
+            marked = tmp / "marked"
+            marked.mkdir()
+            (marked / prepare.MARK).write_text("")
+            self.assertEqual(prepare.scratch(marked), marked.resolve())
 
     @unittest.skipUnless(compiler(), "no C compiler")
     def test_painter_matches_console_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
+            for path, body in prepare.new_files().items():
+                (Path(tmp) / Path(path).name).write_text(body)
             src = Path(tmp) / "t.c"
             src.write_text(HARNESS)
             exe = Path(tmp) / "t"
-            subprocess.run([compiler(), "-std=c11", "-Wall", "-Werror", "-I", str(self.native / "temple"),
-                            str(src), str(self.native / "temple/painter.c"), "-o", str(exe)], check=True)
+            subprocess.run([compiler(), "-std=c11", "-Wall", "-Werror", "-I", tmp,
+                            str(src), str(Path(tmp) / "painter.c"), "-o", str(exe)], check=True)
             out = subprocess.run([str(exe)], check=True, capture_output=True, text=True).stdout.splitlines()
         # Bucket 10 first, then bucket 5: B (head), then C grouped before A.
         self.assertEqual(out[0], "group 1:5 0:2 0:3 0:1 1:4 dropped=0")

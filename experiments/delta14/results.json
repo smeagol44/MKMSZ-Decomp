@@ -3,7 +3,7 @@
   "main": "5d3e198b69687e497e0fd516bb6f1f479196ce7a",
   "rom_sha256": "9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6",
   "route": "Sigma V Temple tape, 4,461 steps, plus 420 steps at each of retry points 1-5",
-  "units": "4:3 screen units, origin at the centre, 320x240 view; coverage counts pixels of each sprite's rectangle"
+  "units": "4:3 screen units, origin at the centre. Coverage and placement use sprite rectangles (transparent margins included) that analyze.py pairs with an original group of the same size at the nearest position; unpaired rectangles are not counted. The grid is the 320x240 view, also for the widescreen run."
  },
  "original_pipeline": {
   "view_matrix_rotation": "identity on every sampled step",
@@ -375,7 +375,15 @@
     "insert aurora face": 109,
     "replace aurora face": 29,
     "replace original face": 38
-   }
+   },
+   "aurora_tokens": {
+    "layers": 398,
+    "face": 892668,
+    "silhouette": 5520,
+    "sprite": 8277,
+    "rope": 909
+   },
+   "tokens": "filtered sequences: one token per visible face (tile, bucket), per sprite, silhouette or rope (slot, bucket, bands merged) and per layer run; not unique node or actor identities"
   },
   "retries": {
    "frames": 2100,
@@ -389,7 +397,14 @@
    "differences": {
     "delete original face": 2,
     "insert aurora face": 1
-   }
+   },
+   "aurora_tokens": {
+    "layers": 202,
+    "face": 432396,
+    "silhouette": 2546,
+    "sprite": 2607
+   },
+   "tokens": "filtered sequences: one token per visible face (tile, bucket), per sprite, silhouette or rope (slot, bucket, bands merged) and per layer run; not unique node or actor identities"
   }
  },
  "cost_ms": {
@@ -401,9 +416,37 @@
  },
  "gameplay": {
   "state_divergence_with_draw_producers": 0,
-  "state_divergence_with_text_and_lighting_producers": 0,
+  "state_divergence_with_more_producers": 0,
+  "more_producers_note": "separate run: queue_probe --check --more-producers also restores five text entries and actor_apply_stage_lighting; route and retries 1-5",
   "stage_trace_md5_merged_and_patched": "3eff9ade8c460bf414e1fdacca36d0c2",
   "patched_ctest": "11 of 11",
   "stage_paths": "identical output"
+ },
+ "sprite_rectangles_paired": {
+  "route_aurora4": {
+   "aurora_rectangles": 8836,
+   "original_groups": 9237,
+   "matched_pairs": 8105
+  },
+  "route_aurora_v": {
+   "aurora_rectangles": 8859,
+   "original_groups": 9237,
+   "matched_pairs": 8131
+  },
+  "route_aurora_v_wide": {
+   "aurora_rectangles": 8859,
+   "original_groups": 9237,
+   "matched_pairs": 8131
+  },
+  "retries_aurora4": {
+   "aurora_rectangles": 2623,
+   "original_groups": 2607,
+   "matched_pairs": 2607
+  },
+  "retries_aurora_v": {
+   "aurora_rectangles": 2622,
+   "original_groups": 2607,
+   "matched_pairs": 2607
+  }
  }
 }

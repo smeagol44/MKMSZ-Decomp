@@ -29,21 +29,26 @@ number below is in [`results.json`](../../../experiments/delta14/results.json).
    near 300 to 490, so it covers the feet and the lower legs.
 2. **The effect is large and route-wide.** Over all 4,461 steps, scene
    geometry ends up owning 8.0% of the fighters' sprite rectangles in
-   Aurora IV and 2.1% on the console. The console's 2.1% is real occlusion
+   Aurora IV and 2.1% on the console. These shares are over the 8,105 of
+   Aurora IV's 8,836 sprite rectangles that the analysis pairs with a
+   console sprite of the same size (§[2](#2-measuring-against-the-game-itself)). The console's 2.1% is real occlusion
    by foreground objects on layers 0 and 1. Fallen bodies, pillars and
    other wide sprites lose 26.5% in Aurora IV and 1.1% on the console. At
    the five retry points the fighters lose 8.7% against 0.5%.
 3. **A reference fix reproduces the console's order.** The
    [Aurora V patch](../../../experiments/delta14/aurora-v.patch) keeps each
    face's live layer, replays the producers in actor-list order into a host
-   form of the game's buckets, and adds the game's own shadows. Measured
-   on the same frames, it gives the console's coverage to within 0.1
-   percentage points in every class, on the route and at the retries, in
-   4:3 and in Aurora's wider view. Its order is identical to the console's,
-   node for node over every visible face, sprite, shadow, rope and layer
-   run, on 4,382 of 4,461 route frames and 2,097 of 2,100 retry frames.
-   8,853 of 8,859 sprites and all 5,520 shadows land within half a pixel
-   of the console's quads. It costs 0.019 ms per presented frame.
+   form of the game's buckets, and adds the game's own shadows. On the
+   paired rectangles (8,131 of 8,859 on the route, all 2,607 console
+   sprites at the retries) it gives the console's coverage to within 0.1
+   percentage points in every class. The widescreen run gives the same
+   shares, measured inside the 4:3 view. The filtered order (one token per
+   visible face, sprite, shadow, rope and layer run, keyed by texture slot
+   and bucket) is identical to the console's on 4,382 of 4,461 route frames
+   and 2,097 of 2,100 retry frames. Of 8,859 sprites and 5,520 shadows
+   paired with the nearest console band group of the same slot, 8,853 and
+   all 5,520 land within half a pixel. It costs 0.019 ms per presented
+   frame.
 4. **Five more differences change the picture.** Aurora IV draws without
    the impact screen shake, shows the scrolling layers on frames where the
    game hides them, draws ellipses where the game draws flattened
@@ -51,19 +56,22 @@ number below is in [`results.json`](../../../experiments/delta14/results.json).
    ahead of the console (§[4](#4-other-differences)). The patch corrects
    all but the lighting, which needs a hook removed from the runtime.
 5. **The game's own draw producers can run in Aurora without changing
-   play.** With the sprite, shadow, scene, text and lighting producers
+   play.** With the eight sprite, shadow, scene and layer producers
    restored, the interpreter reproduced every gameplay sample of the route
-   and the retries, at about 1.0 ms more per 30 Hz step. That makes a
+   and the retries, at about 1.0 ms more per 30 Hz step. A separate run
+   (`--more-producers`) also restored five text entries and the stage
+   lighting, with the same result. That makes a
    renderer that consumes the game's draw queue directly a practical target
    for the whole game (§[6](#6-a-renderer-for-the-whole-game)).
 
-| Sprite pixels owned by scene geometry | Aurora IV | Console | Aurora V patch |
+| Sprite pixels owned by scene geometry, paired rectangles | Aurora IV | Console | Aurora V patch |
 |---|---:|---:|---:|
 | Fighters (height 60 or more), route | 8.00% | 2.07% | 2.07% |
 | Wide sprites: fallen bodies, pillars, debris, route | 26.48% | 1.05% | 1.06% |
 | Small sprites: pickups, dust, torches, route | 3.56% | 2.22% | 2.15% |
 | Fighters, retry points 1 to 5 | 8.68% | 0.52% | 0.51% |
 | Fighter rectangles losing more than 2%, route | 4,135 | 291 | 291 |
+| Rectangles paired, route | 8,105 of 8,836 | of 9,237 groups | 8,131 of 8,859 |
 
 ## 1. How the console orders a frame
 
@@ -106,13 +114,24 @@ compares the gameplay state of both instances on every step. It writes
 coordinates, keys and identifiers only.
 
 [`analyze.py`](../../../experiments/delta14/analyze.py) paints both orders on a
-320×240 grid and counts, for every sprite, the pixels of its rectangle that
-scene geometry owns at the end of the frame. Rectangles include transparent
-margins, so the shares are comparative, not silhouette coverage.
+320×240 grid and counts, for each paired sprite, the pixels of its rectangle
+that scene geometry owns at the end of the frame. A pair is an Aurora
+rectangle and a console group of the same size, the console's nodes merged
+by texture slot, at the nearest position; unpaired rectangles are not
+counted, and the totals are in `results.json`. Rectangles include
+transparent margins, so the shares are comparative, not silhouette
+coverage. The grid is the 4:3 view, also for the widescreen run.
 [`compare_order.py`](../../../experiments/delta14/compare_order.py) reduces both
-orders to tokens and compares the sequences. Nodes that cover no pixel of the
-4:3 view, and faces whose first corner triangle covers less than 8 square
-pixels, are left out on both sides.
+orders to tokens and compares the sequences. A token is a tile or texture
+slot and a bucket, not a unique node or actor: two faces with the same tile
+in one bucket are interchangeable. Nodes that cover no pixel of the 4:3
+view, and faces whose first corner triangle covers less than 8 square
+pixels, are left out on both sides. Placement pairs each sprite or shadow
+with the nearest console band group of the same slot.
+
+The shipped probe restores eight producers. `--more-producers` adds the
+five text entries and `actor_apply_stage_lighting` for a separate run; the
+queue analysis above uses the default.
 
 Aurora's projection already matched the console. On 446 sampled frames,
 97.5% of the console's faces have an Aurora quad whose centre lies within
@@ -132,8 +151,11 @@ path in `stage_paths` are identical with and without it.
 | `native/player/temple.{c,h}` | Each `TempleQuad` carries its bucket key, tile ID, translucent flag and whether the 320×240 game would submit it. Faces use the console's integer culling. Objects that share a face table are walked together, as `scene_draw_camera_leaf` does. A `ScenePose` carries the live layer flags and live vertices |
 | `native/temple/visual.{c,h}` | Records producers in actor-list order, uses the view offset at 802C0F6C (with shake), the pre-integration actor position at +38, sprite and rope keys, the scrolling-layer switch at 8009FBF0 and the flattened silhouettes. `StageView.order` lists every item in console order. `visual_classic` restricts the order to the 4:3 submission set |
 
-The new fields leave the current presenter's output unchanged, so the patch
-can land before the presenter switches. Aurora V then replaces the
+The patch changes what the current presenter draws even before it switches
+order: actors move to the pre-integration position, the camera follows the
+shaken view offset, faces use the console's integer culling (keeping
+slivers that Aurora IV dropped) and the scene uses live layers and
+vertices. The order and silhouettes stay unused until Aurora V replaces the
 background, `geometry(false)`, sprites and `geometry(true)` passes in
 `temple_stage` with one loop:
 
@@ -226,5 +248,7 @@ python3 experiments/delta14/compare_order.py build/delta14/aurora5.jsonl
 PYTHONPATH=tools python3 -m unittest tests.host.test_delta14 -v
 ```
 
-Add `--retry N` for retry point N. Each full-route file is about 0.5 GB and
-stays under `build/`.
+Add `--retry N` for retry point N. `queue_probe "$ROM" --check --more-producers`
+repeats the separate text and lighting run. Each full-route file is about
+0.5 GB and stays under `build/`. `prepare.py` writes only a new directory or
+one it marked before, and only while `native/` is still the `5d3e198` base.

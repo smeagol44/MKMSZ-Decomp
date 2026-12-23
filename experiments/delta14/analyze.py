@@ -2,9 +2,16 @@
 
 Reads the JSON lines written by queue_probe and prints a summary of
 numbers only: which pixels of each sprite end up owned by scene geometry
-under the original bucket order and under Aurora IV's painter, how far
+under the original bucket order and under Aurora's painter, how far
 Aurora's sprite rectangles are from the original projected quads, and when
-the original draws shadows and scrolling layers. Coordinates are 4:3 screen
+the original draws shadows and scrolling layers.
+
+Coverage and placement are measured on pairs: each Aurora sprite rectangle
+is paired with an original group of the same size (nodes merged by texture
+slot) at the nearest position. Unpaired rectangles are not counted; the
+summary gives both totals and the number of pairs. Rectangles include
+transparent margins, and the grid covers the 320x240 view only, so a
+widescreen run is measured inside the 4:3 view. Coordinates are 4:3 screen
 units with the origin at the centre (x in -160..160, y in -120..120).
 
     python3 experiments/delta14/analyze.py build/delta14/out/q10.jsonl [--json out.json]
@@ -221,13 +228,18 @@ def main():
     layer_frames = layer_off = shadow_frames = 0
     keys = collections.Counter()
     frames = 0
+    counts = collections.Counter()
     for line in open(args.frames):
         f = json.loads(line)
         frames += 1
         owner = paint_original(f)
         orig = sprite_loss_original(f, owner)
         aur = sprite_loss_ordered(f) or sprite_loss_aurora(f)
-        for s, o in match(aur, orig):
+        pairs = match(aur, orig)
+        counts["aurora_rectangles"] += len(aur)
+        counts["original_groups"] += len(orig)
+        counts["matched_pairs"] += len(pairs)
+        for s, o in pairs:
             cls = shape(*s["wh"])
             for name, item in (("aurora", s), ("original", o)):
                 acc = loss[cls][name]
@@ -252,6 +264,8 @@ def main():
                 keys[("sprite_bucket", n["b"])] += 1
     summary = {
         "frames": frames,
+        "grid": f"{W}x{H} centred, the 4:3 view only",
+        "sprite_rectangles": dict(counts),
         "sprite_pixels_owned_by_geometry": {
             cls: {name: {"pixels": v[0], "geometry": v[1], "share": round(v[1] / max(1, v[0]), 4),
                          "sprites_over_2pct": v[2]} for name, v in d.items()}

@@ -5,7 +5,11 @@ holds the original buckets (emission order) and Aurora's ordered items.
 Both sides are reduced to a sequence of tokens: one per scene face (tile ID
 and bucket), one per sprite, silhouette or rope (texture slot and bucket,
 with the console's horizontal bands merged) and one per run of scrolling
-layer pieces. HUD, panels and text are excluded because Aurora draws its
+layer pieces. Tokens are not unique node or actor identities: two faces
+with the same tile in the same bucket are interchangeable here. Nodes
+that cover no pixel of the 4:3 view, and faces seen nearly edge-on, are
+dropped on both sides first. Placement pairs each sprite or silhouette
+with the nearest original band group of the same slot. HUD, panels and text are excluded because Aurora draws its
 own. Prints numbers only.
 
     python3 experiments/delta14/compare_order.py build/delta14/out/v10.jsonl [--json out.json]
@@ -157,6 +161,7 @@ def main():
     args = ap.parse_args()
     frames = exact = 0
     tokens = collections.Counter()
+    theirs = collections.Counter()
     differences = collections.Counter()
     examples = []
     corners = collections.defaultdict(list)
@@ -168,6 +173,8 @@ def main():
         a, b = original_tokens(f, args.everything), aurora_tokens(f, args.everything)
         for t in a:
             tokens[t[0]] += 1
+        for t in b:
+            theirs[t[0]] += 1
         if a == b:
             exact += 1
             continue
@@ -185,6 +192,7 @@ def main():
         "frames": frames,
         "identical_order": exact,
         "original_tokens": dict(tokens),
+        "aurora_tokens": dict(theirs),
         "differences": {" ".join(k): v for k, v in sorted(differences.items())},
         "examples": examples,
         "placement": {role: {"n": len(v), "within_half_pixel": sum(e <= 0.5 for e in v),
