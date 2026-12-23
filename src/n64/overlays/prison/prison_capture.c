@@ -4,7 +4,7 @@
 extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int);
 extern byte field_8009F988[], field_802C1870[], *field_80291C10;
 extern int field_80111E0C;
-extern void prison_player_hold_capture(void), func_80070488(void), func_802F0754(void);
+extern void prison_player_hold_capture(void), prison_show_capturing_boss(void), func_802F0754(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void hit_blood_start(void), func_80064B98(int, unsigned, int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
@@ -37,7 +37,7 @@ void prison_stage_capture(void)
     field_800BF308 = 1;
     install_action(g_player_controller, prison_player_hold_capture);
     g_current_controller->arg0 = (int)g_current_controller;
-    controller_clone_alloc(0x15, func_80070488);
+    controller_clone_alloc(0x15, prison_show_capturing_boss);
     controller_clone_alloc(0x15, func_802F0754);
     if (player_actor->render & 0x10) {
         index = ((u32 *)field_80291C10)[3];

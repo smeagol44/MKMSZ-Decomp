@@ -6,7 +6,7 @@ extern int field_802C1AB8;
 extern EncounterRegion D_800A4D50[];
 extern void D_8004EDB8(void);
 extern void func_80067CD0(int, int);
-void func_8006E42C(void)
+void prison_bridge_boss_quick_strike(void)
 {
     u16 damage;
     int triggered = 0, frame;

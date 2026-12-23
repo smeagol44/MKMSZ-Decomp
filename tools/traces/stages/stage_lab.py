@@ -8,6 +8,8 @@ services replaced are those of temple_lab.py plus the front-end drawing below.
 
 This module is the shared harness. Run `tools/run_trace.py campaign_run`.
 """
+from unicorn.mips_const import UC_MIPS_REG_PC
+
 from traces.combat.fight_lab import CLONE, package
 from traces.stages.temple_lab import STAGE, Temple
 
@@ -18,19 +20,31 @@ STAGES = {0: "temple", 1: "wind", 3: "earth", 2: "water", 5: "fire", 4: "prison"
 MENU = {0x80001F0C: "pad_cancel_pulses", 0x8003C5CC: "pad_probe_accessory", 0x800728B0: "draw_inventory_panel",
         0x800743A8: "menu selection quad", 0x80074520: "menu selection quad", 0x80074698: "menu selection quad"}
 TEXTURE_GROUPS = 0x80002DA8
+SOUND_REQUESTS = 0x800649F8, 0x80065388                          # in front of the sound driver
 
 
 class Stage(Temple):
-    """`stage` is the engine's stage number. `selector` 0 is the entry from the stage before."""
+    """`stage` is the engine's stage number. `selector` 0 is the entry from the stage before.
 
-    def __init__(self, rom, stage, selector=0, difficulty=2, lives=2, skip_menu=True, experience=0):
+    `stock_sound` runs the game's own sound requests and replaces only the driver behind them. They
+    draw from the random state that enemies use. The recorded tapes need it off, as in the Temple lab.
+    """
+
+    def __init__(self, rom, stage, selector=0, difficulty=2, lives=2, skip_menu=True, experience=0,
+                 stock_sound=False):
         self.number, self.skip_menu, self.experience = stage, skip_menu, experience
+        self.stock_sound = stock_sound
         super().__init__(rom, selector, difficulty, lives)
         for address in MENU:
             self.on(address, self.leave)
         # The Temple lab replaces this one too. It only records where the stage's texture groups are, and
         # launch_texture_groups starts gameplay processes from them, such as Earth's collapsing floors.
         self.on(TEXTURE_GROUPS, lambda: None)
+
+    def _stub(self, *_):
+        first, last = SOUND_REQUESTS
+        if not self.stock_sound or not first <= self.reg(UC_MIPS_REG_PC) < last:
+            super()._stub()
 
     def _file(self):
         super()._file()

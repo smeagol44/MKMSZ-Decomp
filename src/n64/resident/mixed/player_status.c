@@ -3,7 +3,7 @@
 #include "restart.h"
 
 extern void actor_remove_attachments(void), func_80034658(void), pickup_action(void);
-extern void approach_reaction(void), history_push_attack(void), func_8006D694(void);
+extern void approach_reaction(void), history_push_attack(void), prison_bridge_boss_defeated(void);
 extern byte field_8009F988[];
 extern int field_800EEC1C, field_800C25BC;
 extern short field_802ECCC8, field_800C11B4, field_800C1F68, field_801AE47C;
@@ -71,7 +71,7 @@ void func_80053520(void)
     history_push_attack();
 }
 
-void func_8006C27C(int amount)
+void prison_bridge_boss_apply_damage(int amount)
 {
     int delta = (int)((u32)amount * (6 - difficulty)) >> 2;
     u16 remaining;
@@ -81,10 +81,10 @@ void func_8006C27C(int amount)
     if ((short)remaining <= 0) {
         field_800C11DC->field654 = 0;
         if (g_current_controller != field_800C11DC) {
-            install_action(field_800C11DC, func_8006D694);
+            install_action(field_800C11DC, prison_bridge_boss_defeated);
             return;
         }
-        RESUME_WITH_TARGET(func_8006D694);
+        RESUME_WITH_TARGET(prison_bridge_boss_defeated);
     }
 }
 

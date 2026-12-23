@@ -25,7 +25,7 @@ extern void func_80053988(void);
 extern void func_80057980(void);
 extern int func_8005F368(int index, byte *source, int x, int y, int layer, int flags);
 extern void sfx_play_panned(int slot, int arg, int value);
-extern void func_80068D14(void);
+extern void earth_player_fragment_reaction(void);
 extern void palette_release(short id);
 extern byte *pickup_resources;
 extern void texture_release(int id);
@@ -70,8 +70,8 @@ void earth_falling_fragment(void)
                 g_player_controller->saved_entry = func_80053988;
                 actor_install_reaction((int)func_80053988, g_player_controller);
             } else {
-                g_player_controller->saved_entry = func_80068D14;
-                actor_install_reaction((int)func_80068D14, g_player_controller);
+                g_player_controller->saved_entry = earth_player_fragment_reaction;
+                actor_install_reaction((int)earth_player_fragment_reaction, g_player_controller);
             }
             break;
         }
@@ -91,7 +91,7 @@ void earth_falling_fragment(void)
     controller_exit_current();
 }
 
-void func_80069164(void)
+void earth_boss_ground_slam(void)
 {
     int i, frame;
     u32 *stream, word;

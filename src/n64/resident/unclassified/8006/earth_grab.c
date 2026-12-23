@@ -9,7 +9,7 @@ extern int field_802C0CE8;
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
-extern void func_80069408(void);
+extern void earth_boss_held_player_pose(void);
 extern void earth_player_throw_reaction(void);
 extern EncounterRegion field_800A4C50[];
 extern short field_802C1ACA;
@@ -18,7 +18,7 @@ extern short field_802C1ACA;
 #define MIRRORED() (field_802C1900->render & 0x10)
 #define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
 
-void func_80069A20(void)
+void earth_boss_grab(void)
 {
     int caught = 0, frame;
     /* Keep the original nonzero test in both loop delay slots. */
@@ -55,7 +55,7 @@ void func_80069A20(void)
                     player_actor->field54 = -225;
             }
             player_actor->field4C = 0x400;
-            install_action(g_player_controller, func_80069408);
+            install_action(g_player_controller, earth_boss_held_player_pose);
             g_player_controller->field6B2 = 1;
             player_actor->fieldEC = 10;
         }

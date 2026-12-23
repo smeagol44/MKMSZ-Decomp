@@ -5,7 +5,7 @@ extern void controller_swap(Controller *a, Controller *b);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern byte field_800B12DC[];
 
-void func_800695AC(void)
+void spawn_knockdown_dust(void)
 {
     int dir;
     int x;

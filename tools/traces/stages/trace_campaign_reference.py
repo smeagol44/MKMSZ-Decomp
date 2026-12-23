@@ -31,7 +31,7 @@ from traces.stages.trace_campaign_run import AWARDS, INVENTORY, INVENTORY_SLOTS
 FOLDER = Path("docs/campaigns/sigma/sigma6")
 TRANSITION, RELOAD, LIFE_LOST, ARGUMENT = 0x80035FC0, 0x80035F38, 0x80035578, 0x6F4
 # The last retry point that each loader and overlay tests for.
-SELECTORS = {0: 5, 1: 9, 3: 8, 2: 6, 5: 5, 4: 9, 8: 6, 9: 9}
+SELECTORS = {0: 5, 1: 9, 3: 8, 2: 6, 5: 5, 4: 10, 8: 10, 9: 9}
 RECORD = {"experience": 1234, "lives": 3, "items": (4, 1, 14, 17, 20, 23, 26, 29, 32), "awards": 7}
 # Two presses of Down reach "no", and two of Use leave the menu between stages.
 DECLINE = [0x4000] * 2 + [0] * 30 + [2] * 2 + [0] * 30 + [2] * 2

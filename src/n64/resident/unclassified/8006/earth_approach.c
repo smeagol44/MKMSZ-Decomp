@@ -11,8 +11,8 @@ extern byte field_802C1193[];
 extern int func_800343E8(void), overlay_target_802EF288(void);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(byte *, int);
-extern void camera_shake_unit_amplitude(void), func_80067C34(void), func_80068BB4(void);
-extern void func_80069164(void), func_8006A594(void), earth_boss_step_dust(void);
+extern void camera_shake_unit_amplitude(void), func_80067C34(void), earth_boss_guard_above(void);
+extern void earth_boss_ground_slam(void), func_8006A594(void), earth_boss_step_dust(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
@@ -36,7 +36,7 @@ void earth_boss_approach(void)
     step = field_800C11CC->arg0;
     delta = player_actor->x - field_802C1900->x;
     if (REACT()) {
-        func_80068BB4();
+        earth_boss_guard_above();
         return;
     }
     approach = ABS(delta) > 0xF0A5;
@@ -80,7 +80,7 @@ void earth_boss_approach(void)
                     scene_objects[D_800C114E].y >
                     ((int)(SCALED(field_8010BCA0[1].y) + field_802C1900->y) >> 8) - 20) {
                     if (random_permille(500) == 0x8000) {
-                        func_80069164();
+                        earth_boss_ground_slam();
                         RESUME(func_8006A594);
                         return;
                     }
@@ -92,7 +92,7 @@ void earth_boss_approach(void)
                 field_802C1900->x += step;
             }
             if (REACT()) {
-                func_80068BB4();
+                earth_boss_guard_above();
                 RESUME(func_8006A594);
                 return;
             }

@@ -14,7 +14,7 @@ extern void bridge_lower_floor_with_object(void);
 extern void bridge_place_lowered_floor(void);
 extern short g_stage_selector;
 extern u32 stage_awards;
-extern void func_800701D8(void);
+extern void bridge_boss_start_of_kind(void);
 extern void bridge_boss_start(void);
 /* Only halfword accesses at these bases are established. Array lengths are unknown. */
 extern short field_802F2208[];
@@ -59,7 +59,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
         field_802C1900->y = -0x500;
         field_802F2208[0] = 0;
         g_current_controller->arg0 = 0x21;
-        controller_clone_alloc(0x15, func_800701D8);
+        controller_clone_alloc(0x15, bridge_boss_start_of_kind);
         p->active = 0;
         field_802C19C8->flags |= 0x20;
         break;
@@ -81,7 +81,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
         field_802C1900->y = 0x400;
         field_802F2220[0] = 0;
         g_current_controller->arg0 = 0x20;
-        controller_clone_alloc(0x15, func_800701D8);
+        controller_clone_alloc(0x15, bridge_boss_start_of_kind);
         p->active = 0;
         field_802C19C8->flags |= 0x20;
         break;
@@ -125,7 +125,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
         D_802E729C->field13C += 0x140;
         field_802C1900->x = 0x40CB36;
         field_802C1900->y = 0x3B900;
-        controller_clone_alloc(0x15, func_800701D8);
+        controller_clone_alloc(0x15, bridge_boss_start_of_kind);
         p->active = 0;
         field_802C19C8->flags |= 0x20;
         break;

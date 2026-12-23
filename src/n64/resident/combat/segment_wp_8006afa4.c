@@ -8,7 +8,7 @@ extern Actor *field_802C1900;
 extern u16 field_800A5F54[];
 extern int func_800343E8(void);
 extern signed char sfx_pan_at_fixed_x(int);
-extern void func_80067CD0(int, int), func_80067C34(void), earth_boss_apply_damage(int), func_8006A548(void);
+extern void func_80067CD0(int, int), func_80067C34(void), earth_boss_apply_damage(int), earth_boss_mirror(void);
 extern EncounterPose *field_8010BCA0;
 extern void func_8006A594(void);
 /* A lethal transfer can leave before the 0x503 state is installed. */
@@ -16,7 +16,7 @@ void earth_boss_lift_reaction(void)
 {
     if ((short)field_800A5F54[field_802C1900->field78] >> 2 < (short)field_800C11CC->field654)
         field_802C184C = 0;
-    if ((u16)func_800343E8() == 0x4000) func_8006A548();
+    if ((u16)func_800343E8() == 0x4000) earth_boss_mirror();
     earth_boss_apply_damage(20);
     field_800C11CC->action = 0x503;
     gameplay_sfx_wrapper(0x14, 0, sfx_pan_at_fixed_x(field_802C1900->x));

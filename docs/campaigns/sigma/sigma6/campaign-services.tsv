@@ -1,0 +1,39 @@
+service	name	steps	first_game_change	first_random_change	stop
+800649F8	all sound requests	1000	369	48	-
+800008D4	func_800008D4	1000	-	-	-
+800008DC	func_800008DC	1000	-	-	-
+80000A48	display_wait_for_swap_idle	0	-	-	loop stopped at 80000A48 by None
+800019C8	pad_request_sample	0	-	-	Invalid memory read (UC_ERR_READ_UNMAPPED) at 80096958, ra 80093280
+800019F0	pad_read_mapped_buttons	0	-	-	Unhandled CPU exception (UC_ERR_EXCEPTION) at 00000000, ra 8008F204
+80002DC8	load_image_package	1000	-	-	-
+8000E000	func_8000E000	0	-	-	Unhandled CPU exception (UC_ERR_EXCEPTION) at 00000000, ra 80023B4C
+80019114	scene_draw_model_in_range	47	-	-	loop stopped at 80019B68 by None
+80019C24	scene_draw_camera_leaf	23	-	-	loop stopped at 8001B12C by None
+8001A60C	scene_draw_layer_sprites	1000	-	-	-
+8001A8E0	actor_draw_flat_black_quad	1000	-	-	-
+8001AAE8	actor_draw_inverted_quad	1000	-	-	-
+8001B53C	draw_submit_display_list	0	-	-	Unhandled CPU exception (UC_ERR_EXCEPTION) at 00000000, ra 8008F394
+8001B57C	draw_stage_gradient	1000	-	-	-
+8001B928	draw_begin_frame	1000	-	-	-
+8001CA68	presentation_setup	1000	-	-	-
+8001CA88	glyph_draw_aligned_text	1000	-	-	-
+8001D1BC	glyph_draw_fixed_text	1000	-	-	-
+8001D3F0	func_8001D3F0	1000	-	-	-
+8001D474	func_8001D474	1000	-	-	-
+8001D520	glyph_draw_at_cursor	1000	-	-	-
+8001D6EC	queue_image_upload	1000	-	-	-
+8001D7F0	drain_image_uploads	1000	-	-	-
+8001DC00	draw_project_sprite_bands	1000	-	-	-
+8001EAE4	draw_submit_by_texture	26	-	-	loop stopped at 8001EB34 by None
+8001EBB8	draw_prepend_node	1000	-	-	-
+8001EC20	draw_emit_buckets	1000	-	-	-
+80024F74	actor_apply_stage_lighting	1000	-	-	-
+800615D8	draw_set_brightness	1000	-	-	-
+80064930	func_80064930	1000	-	-	-
+8007077C	func_8007077C	1000	-	-	-
+80070784	func_80070784	1000	-	-	-
+800707C4	func_800707C4	1000	-	-	-
+800707DC	func_800707DC	1000	-	-	-
+8008E910	outside the C sources	1000	-	-	-
+8008E980	outside the C sources	1000	-	-	-
+8008EA30	outside the C sources	1000	-	-	-

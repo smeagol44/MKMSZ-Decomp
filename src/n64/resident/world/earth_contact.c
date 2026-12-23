@@ -7,7 +7,7 @@ extern Controller *field_800C11CC, *earth_controller_reload;
 extern Actor *field_802C1900;
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
-extern void earth_boss_apply_damage(int), earth_boss_light_hit(void), func_8006B118(void);
+extern void earth_boss_apply_damage(int), earth_boss_light_hit(void), earth_boss_heavy_hit_still(void);
 extern void earth_check_throw_window(void), earth_boss_heavy_hit(void);
 
 #define SOUND() \
@@ -72,7 +72,7 @@ int earth_process_pose_strike(short *rect)
         break;
     case 0x10B:
         CHECK_700();
-        CONTACT(func_8006B118);
+        CONTACT(earth_boss_heavy_hit_still);
         break;
     case 0x201:
         CHECK_700();

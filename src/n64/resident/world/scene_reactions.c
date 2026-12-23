@@ -11,14 +11,14 @@ extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067BF4(void);
 extern void func_80067CD0(byte *, int);
-extern void func_8006E2E0(void), func_8006E42C(void), func_8006E578(void), func_8006E6D4(void);
-extern void func_8006E82C(void), func_8006EA34(void), func_8006EB8C(void), func_8006EEEC(void);
+extern void prison_bridge_boss_low_strike(void), prison_bridge_boss_quick_strike(void), prison_bridge_boss_side_strike(void), prison_bridge_boss_long_strike(void);
+extern void prison_bridge_boss_grab(void), prison_bridge_boss_reach_strike(void), bridge_boss_kind_20_ranged(void), bridge_boss_kind_21_ranged(void);
 
 extern EncounterRegion field_800A4D98[];
 extern void D_8004F468(void), func_8004F7F8(void);
 
 /* Phase 2 selects the alternate frame step. The repeated frame check is in stock. */
-void func_8006E82C(void)
+void prison_bridge_boss_grab(void)
 {
     u16 damage;
     int triggered = 0, frame;
@@ -69,7 +69,7 @@ void func_8006E82C(void)
 
 /* Keep the original distance across the stream change, but re-read the actor's
  * position when testing whether the reaction is inside the two bounds. */
-void func_8006F1CC(void)
+void prison_bridge_boss_decide(void)
 {
     int x, cue, distance, react;
     short roll;
@@ -87,7 +87,7 @@ void func_8006F1CC(void)
         if (((action == 0x210) | (action == 0x215)) &&
             field_800BF358 < x && x < field_802C1928) {
             g_current_controller->action = 0x100;
-            func_8006E2E0();
+            prison_bridge_boss_low_strike();
             return;
         }
     }
@@ -108,33 +108,33 @@ void func_8006F1CC(void)
         ((g_player_controller->action == 0x210) | (g_player_controller->action == 0x215))) {
         int current_x;
         if (react && (current_x = field_802C1900->x) > field_800BF358 && current_x < field_802C1928)
-            func_8006E2E0();
+            prison_bridge_boss_low_strike();
         else if (random_permille(500) == 0x8000)
-            func_8006E42C();
+            prison_bridge_boss_quick_strike();
         else if (random_permille(250) == 0x8000)
-            func_8006E578();
+            prison_bridge_boss_side_strike();
         else if (field_802C1900->field78 != 0x1F)
-            func_8006E578();
+            prison_bridge_boss_side_strike();
         else
-            func_8006E82C();
+            prison_bridge_boss_grab();
     } else if (distance > 0xD622) {
         if (field_802C1900->field78 == 0x20)
-            func_8006EB8C();
+            bridge_boss_kind_20_ranged();
         else if (field_802C1900->field78 == 0x21)
-            func_8006EEEC();
+            bridge_boss_kind_21_ranged();
         else
-            func_8006E82C();
+            prison_bridge_boss_grab();
     } else {
         roll = random_uniform(100);
         if (roll < 33)
-            func_8006E6D4();
+            prison_bridge_boss_long_strike();
         else if (roll < 66)
-            func_8006E578();
+            prison_bridge_boss_side_strike();
         else if (field_802C1900->field78 == 0x20)
-            func_8006EB8C();
+            bridge_boss_kind_20_ranged();
         else if (field_802C1900->field78 == 0x21)
-            func_8006EEEC();
+            bridge_boss_kind_21_ranged();
         else
-            func_8006EA34();
+            prison_bridge_boss_reach_strike();
     }
 }

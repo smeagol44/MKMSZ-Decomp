@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Actor *field_802C1900;
 extern Controller *field_800C11DC;
-void func_8006F528(void)
+void prison_bridge_boss_mirror(void)
 {
     Actor *a = field_802C1900;
     a->fieldAE ^= 0x800;

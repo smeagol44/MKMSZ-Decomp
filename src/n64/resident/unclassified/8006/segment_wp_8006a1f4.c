@@ -7,7 +7,7 @@ extern int field_802E829C;
 extern EncounterRegion D_800A4C38;
 extern void func_8004EF08(void);
 extern void func_80067CD0(int, int);
-void func_8006A1F4(void)
+void earth_boss_long_strike(void)
 {
     u16 damage;
     int triggered = 0, frame, x;

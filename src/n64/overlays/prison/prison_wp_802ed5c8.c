@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern short g_stage_selector;
 extern void prison_toggle_window_triggers(void);
-extern void func_8006F9EC(void);
+extern void prison_boss_start(void);
 
 void prison_wait_for_late_scene(void)
 {
@@ -11,6 +11,6 @@ void prison_wait_for_late_scene(void)
         controller_wait(4);
     }
     prison_toggle_window_triggers();
-    controller_clone_alloc(0x15, func_8006F9EC);
+    controller_clone_alloc(0x15, prison_boss_start);
     controller_exit_current();
 }

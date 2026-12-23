@@ -35,9 +35,9 @@ extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067BF4(void);
 extern void func_80067C34(void);
 extern void func_80067CD0(byte *base, int index);
-extern void func_8006F528(void);
+extern void prison_bridge_boss_mirror(void);
 extern void func_8006F588(void);
-extern void func_8006F76C(void);
+extern void prison_bridge_boss_push_player_out(void);
 extern short g_stage_selector;
 extern void prison_802F1D34(void);
 extern int raw_file_load(int id, void *dst);
@@ -50,7 +50,7 @@ static __inline__ int swap_word(u32 u)
     return (u >> 24) | (((int)u >> 8) & 0xFF00) | ((u << 8) & 0xFF0000) | (u << 24);
 }
 
-void func_8006F9EC(void)
+void prison_boss_start(void)
 {
     short i;
     int frame;
@@ -129,7 +129,7 @@ void func_8006F9EC(void)
             controller_wait(2);
         }
         field_802C1900->z = 1;
-        controller_clone_alloc(0x15, func_8006F76C);
+        controller_clone_alloc(0x15, prison_bridge_boss_push_player_out);
         func_80067CD0(field_802C1AB8, 2);
         field_802ECD70->frame = 6;
         func_80067BF4();
@@ -138,14 +138,14 @@ void func_8006F9EC(void)
             field_802ECD70->frame = 0;
             func_80067C34();
             field_802C1900->fieldAE = 0;
-            func_8006F528();
+            prison_bridge_boss_mirror();
         } else {
             field_802C1900->fieldAE = 0;
             field_802ECD70->frame = swap_word(((u32 *)g_current_controller->stream)[1]);
             func_80067BF4();
         }
     } else {
-        controller_clone_alloc(0x15, func_8006F76C);
+        controller_clone_alloc(0x15, prison_bridge_boss_push_player_out);
         field_802C1900->fieldAE = 0;
     }
     field_802ECD70->frame = 0;

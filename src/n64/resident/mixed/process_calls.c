@@ -84,7 +84,7 @@ void func_80059670(void) { controller_exit_current(); }
 void func_80064A38(int id) { wess_queue_event_resume(id); }
 void func_80064A58(void) { wess_queue_global_pause(1, 3); }
 void func_80064A7C(void) { wess_queue_global_resume(1); }
-void func_80069408(void)
+void earth_boss_held_player_pose(void)
 {
     animation_select_stream(1, 8);
     animation_play_phase(2);
