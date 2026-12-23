@@ -1,51 +1,31 @@
 {
-  "revision": "879706df2e6027920055b1a3cb6c04c9ac0eeb0e",
+  "revision": "a5e906ef039fb12fdbeb670155d284c7cdefb9a5",
   "steps": 37376,
   "bridge_calls": 5677099,
   "bridge_functions": 22,
-  "interpreted_entries": 1597684,
-  "interpreted_functions": 521,
-  "mixed_functions": 1,
-  "method": "campaign-v1",
-  "top": [
+  "interpreted_entries": 0,
+  "interpreted_functions": 0,
+  "mixed_functions": 0,
+  "method": "campaign-v2",
+  "top": [],
+  "unrecovered": [
     {
       "scope": "global",
-      "start": "80019C24",
-      "name": "scene_draw_camera_leaf",
-      "fetches": 298196019
-    },
-    {
-      "scope": "global",
-      "start": "80017F80",
-      "name": "actor_update_and_draw_list",
-      "fetches": 232564843
-    },
-    {
-      "scope": "global",
-      "start": "80028610",
-      "name": "controller_dispatch",
-      "fetches": 210003861
-    },
-    {
-      "scope": "global",
-      "start": "80039564",
-      "name": "run_particle_emitter",
-      "fetches": 71950976
-    },
-    {
-      "scope": "global",
-      "start": "8005BFB0",
-      "name": "gameplay_hud",
-      "fetches": 54004581
+      "start": "80073588",
+      "end": "80073CB8",
+      "fetches": 26115
     }
   ],
-  "lifted_available": 972,
-  "lifted_live": 732,
-  "lifted_functions": 374,
-  "lifted_calls": 86024679,
-  "lifted_compared": 24119628,
+  "assembly_functions": 2,
+  "assembly_calls": 1833253,
+  "lifted_switched": 1151889,
+  "lifted_available": 2250,
+  "lifted_live": 2250,
+  "lifted_functions": 895,
+  "lifted_calls": 87622363,
+  "lifted_compared": 5576706,
   "lifted_mismatches": 0,
-  "matched_fetches": 1194468718,
-  "interpreted": 1352392405,
+  "matched_fetches": 0,
+  "interpreted": 26115,
   "baseline": 19315551878
 }

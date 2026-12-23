@@ -1,51 +1,24 @@
 {
-  "revision": "3236712d35556beaff66fee06c78ec50d8f06fde",
+  "revision": "a5e906ef039fb12fdbeb670155d284c7cdefb9a5",
   "steps": 4461,
   "bridge_calls": 279035,
   "bridge_functions": 22,
-  "interpreted_entries": 105491,
-  "interpreted_functions": 236,
+  "interpreted_entries": 0,
+  "interpreted_functions": 0,
   "mixed_functions": 0,
-  "method": "temple-v2",
-  "top": [
-    {
-      "scope": "global",
-      "start": "80017F80",
-      "name": "actor_update_and_draw_list",
-      "fetches": 14523003
-    },
-    {
-      "scope": "global",
-      "start": "80028610",
-      "name": "controller_dispatch",
-      "fetches": 14244072
-    },
-    {
-      "scope": "global",
-      "start": "8005BFB0",
-      "name": "gameplay_hud",
-      "fetches": 6949820
-    },
-    {
-      "scope": "overlay_temple",
-      "start": "802EF084",
-      "name": "temple_scan_scene_triggers",
-      "fetches": 5353119
-    },
-    {
-      "scope": "overlay_temple",
-      "start": "802F0AD0",
-      "name": "temple_blend_trigger_action_vertices",
-      "fetches": 1923755
-    }
-  ],
-  "lifted_available": 908,
-  "lifted_live": 658,
-  "lifted_functions": 222,
-  "lifted_calls": 4186641,
-  "lifted_compared": 814720,
+  "method": "temple-v3",
+  "top": [],
+  "unrecovered": [],
+  "assembly_functions": 2,
+  "assembly_calls": 26510,
+  "lifted_switched": 80246,
+  "lifted_available": 2250,
+  "lifted_live": 2250,
+  "lifted_functions": 458,
+  "lifted_calls": 4292132,
+  "lifted_compared": 261259,
   "lifted_mismatches": 0,
-  "matched_fetches": 53580811,
-  "interpreted": 59469517,
+  "matched_fetches": 0,
+  "interpreted": 0,
   "baseline": 432305327
 }

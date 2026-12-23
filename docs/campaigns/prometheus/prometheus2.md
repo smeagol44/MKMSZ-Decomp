@@ -19,8 +19,9 @@ one native, also agree on all 8 MB of RAM after every step.
 | Matched functions running as C | | 396 | 917 |
 | Lifted at build, of 2,284 | | 972 | 2,250 |
 
-The [Temple receipt](../../../tracker/records/temple-execution.json) went
-from 59,469,517 fetches to 0. Both baselines were unchanged.
+Measured with `tools/temple_execution.py` at a5e906e. The [Temple
+receipt](../../../tracker/records/temple-execution.json) went from 59,469,517
+fetches to 0. Both baselines are unchanged.
 
 The remaining work after Aurora V, by the reason it was interpreted, and
 what removed it:
@@ -131,7 +132,7 @@ another stack, pauses, leftover words, evaluation order and label tables.
 ### Not run here
 
 - Windowed play, Vulkan, Direct3D and audible output. This machine has no
-  GPU or sound device. CI replays the window on software Vulkan.
+  GPU or sound device. CI opens the window on software Vulkan without a ROM.
 - The Sigma V lab comparison (`temple_run.py`) and `campaign_run.py
   --oracle`. They need the Unicorn package, which is not installed. The
   recorded digests they produced are checked instead.
@@ -140,7 +141,10 @@ another stack, pauses, leftover words, evaluation order and label tables.
 ## What still needs the interpreter
 
 - **Code without recovered C.** Only the inventory menu ran, in the campaign
-  and in 24 generated runs over all eight stages. Omega XVII owns that code. Once a function matches, the next build lifts it with no change here.
+  and in 24 generated runs over all eight stages. Omega XVII recovers it in
+  PR #192. A trial merge of both branches lifted it with no change here. The
+  campaign then fetched 0 instructions, with the same digest and 0 memory
+  differences.
 - **34 matched functions that are not lifted.** 30 belong to WESS and have
   static locals without known addresses. The others are a variadic call and
   three controller probes. Host services replace all of them.
@@ -149,8 +153,8 @@ another stack, pauses, leftover words, evaluation order and label tables.
 
 ## Recommendations
 
-1. When the inventory menu matches, rerun both measurements. Zero fetches in
-   the campaign would then be expected.
+1. Once this and Omega XVII are both on main, repeat both measurements and
+   update the receipts.
 2. If an Earth, Water or Fire hazard ever looks out of phase on a new route,
    start with the ten fixed values.
 3. Keep `lockstep --seed` in every native campaign. It needs no tape and

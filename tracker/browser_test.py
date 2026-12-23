@@ -158,7 +158,9 @@ if __name__ == "__main__":
             assert "MIPS instructions" in panel.inner_text()
             if route == "campaign":
                 assert "Prison entry" in panel.inner_text()
-            panel.locator("summary").click()
-            assert panel.locator("tbody tr").count() == 5
+            rows = page.evaluate(f"SNAPSHOT.{route}_execution.top.length + SNAPSHOT.{route}_execution.unrecovered.length")
+            for fold in panel.locator("summary").all():
+                fold.click()
+            assert panel.locator("tbody tr").count() == rows
         assert page.locator("#understanding tbody tr").count() == 3
         browser.close()
