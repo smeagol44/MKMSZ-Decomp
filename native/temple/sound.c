@@ -40,7 +40,8 @@ static Word construct(Stage *s, Word pc)
 {
     Registers saved = s->cpu;
     /* Fifth argument to 80064B98 is on the incoming O32 stack. */
-    Word stack = 0x807b0000;
+    Word stack = SOUND_STACK;
+    if (s->lift.journal_on) lift_journal(s, stack, 32);
     memcpy(span(s, stack, 32), span(s, saved.r[29], 32), 32);
     s->cpu.r[29] = stack;
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
@@ -113,6 +114,11 @@ bool sound_service(Stage *s, Word pc, Word *value)
     default:
         return true;
     }
-    s->sink(s->context, &e);
+    if (s->lift.verify) {
+        const uint32_t fields[] = {(uint32_t)e.kind, (uint32_t)e.event, (uint32_t)e.tag, e.step};
+        for (unsigned i = 0; i < 4; i++)
+            s->lift.sound_hash = (s->lift.sound_hash ^ fields[i]) * 16777619u;
+    }
+    if (!s->lift.mute) s->sink(s->context, &e);
     return true;
 }

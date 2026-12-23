@@ -343,7 +343,7 @@ Word execute(Stage *s, Word start)
             r[rt] = (word_at(s, address & ~3u) >> shift) | (b & ~(UINT32_MAX >> shift));
             break;
         case 40:
-            *span(s, address, 1) = (uint8_t)b;
+            put8(s, address, b);
             break;
         case 41:
             put16(s, address, b);

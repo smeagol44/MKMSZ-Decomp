@@ -1,0 +1,1542 @@
+"""Lift matching N64 C into host C that operates on guest memory.
+
+The recovered source is the input; nothing under src/n64 is edited. Every
+object keeps its O32 layout and guest address. Pointers are guest words,
+loads and stores go through the stage's checked big-endian accessors and
+address-taken locals live in a frame on the guest stack. Calls to functions
+that are not lifted, or not live at run time, enter the interpreter with the
+O32 convention. Anything outside the supported subset is rejected with a
+reason; the interpreter keeps executing those functions.
+
+Usage: lift.py ROOT OUTDIR [--report FILE]
+"""
+import argparse
+import csv
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from pycparser import c_ast, c_parser
+
+VERSION = 1
+SWITCHES = (0x8007CA64, 0x8007CBD0)
+
+
+class Unsupported(Exception):
+    pass
+
+
+def need(cond, reason):
+    if not cond:
+        raise Unsupported(reason)
+
+
+# ---------------------------------------------------------------- types
+
+class Type:
+    pass
+
+
+class Void(Type):
+    def __repr__(self):
+        return "void"
+
+
+class Int(Type):
+    def __init__(self, size, signed):
+        self.size, self.signed = size, signed
+
+    def __repr__(self):
+        return ("s" if self.signed else "u") + str(self.size * 8)
+
+
+class Flt(Type):
+    def __init__(self, size):
+        self.size = size
+
+    def __repr__(self):
+        return "f" + str(self.size * 8)
+
+
+class Ptr(Type):
+    def __init__(self, to):
+        self.to = to
+
+    def __repr__(self):
+        return f"*{self.to!r}"
+
+
+class Arr(Type):
+    def __init__(self, of, n):
+        self.of, self.n = of, n
+
+
+class Fn(Type):
+    def __init__(self, ret, params, varargs):
+        self.ret, self.params, self.varargs = ret, params, varargs
+
+
+class Field:
+    def __init__(self, name, t, offset, bits=None):
+        self.name, self.t, self.offset, self.bits = name, t, offset, bits  # bits = (shift, width)
+
+
+class Rec(Type):
+    def __repr__(self):
+        return ("union " if self.union else "struct ") + str(self.tag)
+
+    def __init__(self, tag, union):
+        self.tag, self.union, self.fields, self.size, self.align, self.complete = tag, union, [], 0, 1, False
+
+    def field(self, name):
+        for f in self.fields:
+            if f.name == name:
+                return [f]
+            if f.name is None and isinstance(f.t, Rec):
+                inner = f.t.field(name)
+                if inner:
+                    return [f] + inner
+        return None
+
+
+S8, U8, S16, U16, S32, U32, S64, U64 = (Int(1, True), Int(1, False), Int(2, True), Int(2, False),
+                                       Int(4, True), Int(4, False), Int(8, True), Int(8, False))
+F32, F64, VOID = Flt(4), Flt(8), Void()
+
+
+def size(t):
+    if isinstance(t, (Int, Flt)):
+        return t.size
+    if isinstance(t, (Ptr, Fn)):
+        return 4
+    if isinstance(t, Arr):
+        need(t.n is not None, "incomplete array")
+        return t.n * size(t.of)
+    if isinstance(t, Rec):
+        need(t.complete, f"incomplete struct {t.tag}")
+        return t.size
+    raise Unsupported("size of void")
+
+
+def align(t):
+    if isinstance(t, (Int, Flt)):
+        return t.size
+    if isinstance(t, Ptr):
+        return 4
+    if isinstance(t, Arr):
+        return align(t.of)
+    if isinstance(t, Rec):
+        return t.align
+    return 1
+
+
+def scalar(t):
+    return isinstance(t, (Int, Flt, Ptr))
+
+
+def arith(t):
+    return isinstance(t, (Int, Flt))
+
+
+def ctype(t):
+    if isinstance(t, Int):
+        return ("int%d_t" if t.signed else "uint%d_t") % (t.size * 8)
+    if isinstance(t, Flt):
+        return "float" if t.size == 4 else "double"
+    if isinstance(t, Ptr):
+        return "Word"
+    if isinstance(t, Void):
+        return "void"
+    raise Unsupported(f"no host type for {t!r}")
+
+
+def decay(t):
+    if isinstance(t, Arr):
+        return Ptr(t.of)
+    if isinstance(t, Fn):
+        return Ptr(t)
+    return t
+
+
+def promote(t):
+    if isinstance(t, Int) and t.size < 4:
+        return S32
+    return t
+
+
+def common(a, b):
+    if isinstance(a, Flt) or isinstance(b, Flt):
+        return F64 if any(isinstance(t, Flt) and t.size == 8 for t in (a, b)) else F32
+    a, b = promote(a), promote(b)
+    if a.size != b.size:
+        return a if a.size > b.size else b
+    if not a.signed or not b.signed:
+        return Int(a.size, False)
+    return a
+
+
+# ---------------------------------------------------------------- environment
+
+ASM = re.compile(r'__asm__\s*(?:__volatile__\s*)?\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)')
+
+
+def asm_markers(text, unsafe):
+    """Register bindings disappear. Statements become marker calls; outputs
+    that are not tied to an identical input make the function unsupported."""
+    def repl(m):
+        body = m.group(1).strip()
+        if re.fullmatch(r'"\$\w+"', body):
+            return ""
+        parts = body.split(":")
+        outputs = parts[1].strip() if len(parts) > 1 else ""
+        inputs = parts[2] if len(parts) > 2 else ""
+        ok = True
+        for constraint, expr in re.findall(r'"([^"]*)"\s*\(([^)]*)\)', outputs):
+            if constraint.startswith("+"):
+                continue
+            ok &= any(c.isdigit() and e.strip() == expr.strip()
+                      for c, e in re.findall(r'"([^"]*)"\s*\(([^)]*)\)', inputs))
+        unsafe.append(not ok)
+        return f"__lift_asm({len(unsafe) - 1})"
+    return ASM.sub(repl, text)
+
+
+class Env:
+    def __init__(self, ast, compiler):
+        self.typedefs, self.tags, self.enums = {}, {}, {}
+        self.functions, self.globals, self.defined, self.defs = {}, {}, set(), {}
+        self.compiler = compiler
+        for ext in ast.ext:
+            if isinstance(ext, c_ast.FuncDef):
+                t = self.resolve(ext.decl.type)
+                self.functions[ext.decl.name] = t
+                self.defs.setdefault(ext.decl.name, []).append(ext)
+            elif isinstance(ext, c_ast.Typedef):
+                self.typedefs[ext.name] = self.resolve(ext.type)
+            elif isinstance(ext, c_ast.Decl):
+                t = self.resolve(ext.type)
+                if ext.name is None:
+                    continue
+                if isinstance(t, Fn):
+                    self.functions[ext.name] = t
+                else:
+                    if ext.name in self.globals and isinstance(t, Arr) and t.n is None:
+                        t = self.globals[ext.name]
+                    self.globals[ext.name] = t
+                    if "extern" not in ext.storage:
+                        self.defined.add(ext.name)
+
+    # Type names -------------------------------------------------------
+    def base(self, names):
+        names = [n for n in names if n not in ("const", "volatile")]
+        if names in (["void"],):
+            return VOID
+        if names == ["float"]:
+            return F32
+        if names in (["double"], ["long", "double"]):
+            return F64
+        if len(names) == 1 and names[0] in self.typedefs:
+            return self.typedefs[names[0]]
+        unsigned = "unsigned" in names
+        core = [n for n in names if n not in ("signed", "unsigned", "int")]
+        if core == ["char"]:
+            if "signed" in names:
+                return S8
+            if unsigned:
+                return U8
+            return U8 if self.compiler == "ido" else S8
+        if core == ["short"]:
+            return U16 if unsigned else S16
+        if core in ([], ["long"]):
+            return U32 if unsigned else S32
+        if core == ["long", "long"]:
+            return U64 if unsigned else S64
+        raise Unsupported(f"type {' '.join(names)}")
+
+    def record(self, node):
+        union = isinstance(node, c_ast.Union)
+        key = ("union " if union else "struct ") + (node.name or f"anon{id(node)}")
+        rec = self.tags.get(key)
+        if rec is None:
+            rec = self.tags[key] = Rec(node.name, union)
+        if node.decls is None or rec.complete:
+            return rec
+        offset = bitpos = 0
+        rec.align = 1
+        for d in node.decls:
+            t = self.resolve(d.type)
+            a = align(t)
+            if d.bitsize is not None:
+                width = self.const(d.bitsize)
+                unit = size(t) * 8
+                rec.align = max(rec.align, a)
+                if width == 0:
+                    bitpos = -(-bitpos // unit) * unit
+                    continue
+                if bitpos // unit != (bitpos + width - 1) // unit:
+                    bitpos = -(-bitpos // unit) * unit
+                start = bitpos // unit * unit // 8
+                rec.fields.append(Field(d.name, t, start, (unit - (bitpos % unit) - width, width)))
+                bitpos += width
+                if union:
+                    rec.size = max(rec.size, size(t))
+                    bitpos = 0
+                else:
+                    rec.size = max(rec.size, -(-bitpos // 8))
+                continue
+            if union:
+                rec.fields.append(Field(d.name, t, 0))
+                rec.size = max(rec.size, size(t) if not (isinstance(t, Arr) and t.n is None) else 0)
+            else:
+                offset = -(-max(-(-bitpos // 8), rec.size) // a) * a
+                rec.fields.append(Field(d.name, t, offset))
+                n = 0 if isinstance(t, Arr) and t.n is None else size(t)
+                rec.size = offset + n
+                bitpos = rec.size * 8
+            rec.align = max(rec.align, a)
+        rec.size = -(-rec.size // rec.align) * rec.align
+        rec.complete = True
+        return rec
+
+    def enum(self, node):
+        values = []
+        if node.values:
+            value = 0
+            for e in node.values.enumerators:
+                if e.value is not None:
+                    value = self.const(e.value)
+                self.enums[e.name] = value
+                values.append(value)
+                value += 1
+        if self.compiler == "gcc" and values and min(values) >= 0:
+            return U32
+        return S32
+
+    def resolve(self, node):
+        if isinstance(node, c_ast.TypeDecl):
+            return self.resolve(node.type)
+        if isinstance(node, c_ast.IdentifierType):
+            return self.base(node.names)
+        if isinstance(node, (c_ast.Struct, c_ast.Union)):
+            return self.record(node)
+        if isinstance(node, c_ast.Enum):
+            return self.enum(node)
+        if isinstance(node, c_ast.PtrDecl):
+            return Ptr(self.resolve(node.type))
+        if isinstance(node, c_ast.ArrayDecl):
+            n = None if node.dim is None else self.const(node.dim)
+            # Layout assertions use a negative size; a failure means the O32
+            # model disagrees with the source, so nothing in the unit lifts.
+            need(n is None or n >= 0, "layout assertion failed")
+            return Arr(self.resolve(node.type), n)
+        if isinstance(node, c_ast.FuncDecl):
+            ret = self.resolve(node.type)
+            params, varargs = [], False
+            if node.args is None:
+                return Fn(ret, None, False)
+            for p in node.args.params:
+                if isinstance(p, c_ast.EllipsisParam):
+                    varargs = True
+                    continue
+                t = self.resolve(p.type)
+                if isinstance(t, Void):
+                    continue
+                params.append(decay(t))
+            return Fn(ret, params, varargs)
+        if isinstance(node, c_ast.Typename):
+            return self.resolve(node.type)
+        if isinstance(node, c_ast.Decl):
+            return self.resolve(node.type)
+        raise Unsupported(f"type node {type(node).__name__}")
+
+    # Integer constant expressions --------------------------------------
+    def const(self, n):
+        if isinstance(n, c_ast.Constant):
+            return literal(n)[0]
+        if isinstance(n, c_ast.ID):
+            need(n.name in self.enums, f"constant {n.name}")
+            return self.enums[n.name]
+        if isinstance(n, c_ast.UnaryOp):
+            if n.op == "sizeof":
+                return size(self.resolve(n.expr)) if isinstance(n.expr, c_ast.Typename) else None
+            v = self.const(n.expr)
+            return {"-": -v, "+": v, "~": ~v, "!": int(not v)}[n.op]
+        if isinstance(n, c_ast.BinaryOp):
+            a, b = self.const(n.left), self.const(n.right)
+            ops = {"+": a + b, "-": a - b, "*": a * b, "<<": a << b if b >= 0 else 0, ">>": a >> b if b >= 0 else 0,
+                   "&": a & b, "|": a | b, "^": a ^ b, "<": int(a < b), ">": int(a > b), "<=": int(a <= b),
+                   ">=": int(a >= b), "==": int(a == b), "!=": int(a != b), "&&": int(bool(a and b)),
+                   "||": int(bool(a or b))}
+            if n.op in ("/", "%"):
+                need(b != 0, "constant division by zero")
+                q = abs(a) // abs(b) * (1 if (a >= 0) == (b >= 0) else -1)
+                return q if n.op == "/" else a - q * b
+            return ops[n.op]
+        if isinstance(n, c_ast.TernaryOp):
+            return self.const(n.iftrue) if self.const(n.cond) else self.const(n.iffalse)
+        if isinstance(n, c_ast.Cast):
+            v = self.const(n.expr)
+            t = self.resolve(n.to_type)
+            if isinstance(t, Int):
+                v &= (1 << t.size * 8) - 1
+                if t.signed and v >> (t.size * 8 - 1):
+                    v -= 1 << t.size * 8
+            return v
+        raise Unsupported(f"constant {type(n).__name__}")
+
+
+def literal(n):
+    v = n.value
+    if n.type == "char":
+        body = v[1:-1]
+        esc = {"\\n": 10, "\\t": 9, "\\0": 0, "\\\\": 92, "\\'": 39, '\\"': 34, "\\r": 13}
+        if body in esc:
+            return esc[body], S32
+        need(len(body) == 1, f"character {v}")
+        return ord(body), S32
+    need(n.type in ("int", "unsigned int", "long int", "unsigned long int", "long long int",
+                    "unsigned long long int"), f"literal {v}")
+    text = v.rstrip("uUlL")
+    suffix = v[len(text):].lower()
+    value = int(text, 0) if not re.fullmatch(r"0[0-7]+", text) else int(text, 8)
+    # C89 (gnu89) with 32-bit long: every unsuffixed constant below 2^32 is
+    # int, long or unsigned long; long long needs a suffix or a larger value.
+    if "ll" in suffix:
+        return value, U64 if "u" in suffix or value >= 1 << 63 else S64
+    if value < 1 << 31 and "u" not in suffix:
+        return value, S32
+    if value < 1 << 32:
+        return value, U32
+    return value, U64 if "u" in suffix or value >= 1 << 63 else S64
+
+
+# ---------------------------------------------------------------- values
+
+class V:
+    """Lowered expression. lv is None, ('var', name), ('mem', addr) or
+    ('bit', addr, shift, width)."""
+    def __init__(self, code, t, lv=None, pre=(), calls=0, impure=False, reads=False):
+        self.code, self.t, self.lv, self.pre = code, t, lv, list(pre)
+        self.calls, self.impure, self.reads = calls, impure, reads
+
+
+def merge(*vs):
+    pre = []
+    for v in vs:
+        pre += v.pre
+    return pre
+
+
+def wrap(pre, code):
+    return f"({', '.join(pre + [code])})" if pre else code
+
+
+LOAD = {"s8": "(int8_t)byte_at(s, {})", "u8": "(uint8_t)byte_at(s, {})", "s16": "(int16_t)half_at(s, {})",
+        "u16": "(uint16_t)half_at(s, {})", "s32": "(int32_t)word_at(s, {})", "u32": "word_at(s, {})",
+        "s64": "(int64_t)lift_ld64(s, {})", "u64": "lift_ld64(s, {})", "f32": "real32(word_at(s, {}))",
+        "f64": "lift_ldf64(s, {})"}
+STORE = {"s8": "lift_s8", "u8": "lift_u8", "s16": "lift_s16", "u16": "lift_u16", "s32": "lift_s32",
+         "u32": "lift_u32", "s64": "lift_s64", "u64": "lift_u64", "f32": "lift_f32", "f64": "lift_f64"}
+
+
+def key(t):
+    return "u32" if isinstance(t, Ptr) else repr(t)
+
+
+# ---------------------------------------------------------------- function lowering
+
+class Lowerer:
+    def __init__(self, unit, env, program, name, node, scope):
+        self.unit, self.env, self.p, self.name, self.node, self.scope = unit, env, program, name, node, scope
+        self.ft = env.resolve(node.decl.type)
+        self.temps, self.frame, self.calls_out, self.scopes = [], 0, 0, []
+        self.taken = set()
+        self.guest_calls = False
+        self.callees = set()
+        self.indirect = False
+        self.stores = False
+
+    # Locals ----------------------------------------------------------
+    def find(self, name):
+        for sc in reversed(self.scopes):
+            if name in sc:
+                return sc[name]
+        return None
+
+    def temp(self, t):
+        name = f"t{len(self.temps)}"
+        self.temps.append((name, t))
+        return name
+
+    def slot(self, t):
+        a = max(align(t), 4) if size(t) >= 4 else align(t)
+        self.frame = -(-self.frame // a) * a
+        off = self.frame
+        self.frame += size(t)
+        return off
+
+    def mark_taken(self, node):
+        class Visitor(c_ast.NodeVisitor):
+            def __init__(self, out):
+                self.out = out
+
+            def visit_UnaryOp(self, n):
+                if n.op == "&":
+                    target = n.expr
+                    while isinstance(target, (c_ast.StructRef, c_ast.ArrayRef)) and not (
+                            isinstance(target, c_ast.StructRef) and target.type == "->"):
+                        target = target.name
+                    if isinstance(target, c_ast.ID):
+                        self.out.add(target.name)
+                self.generic_visit(n)
+        Visitor(self.taken).visit(node)
+
+    def declare(self, name, t, mem=None):
+        if mem is None:
+            mem = name in self.taken or isinstance(t, (Arr, Rec))
+        if mem:
+            off = self.slot(t)
+            entry = ("mem", off, t)
+        else:
+            need(scalar(t), f"local {name}")
+            entry = ("var", f"v_{name}_{len(self.temps)}", t)
+            self.temps.append((entry[1], t))
+        self.scopes[-1][name] = entry
+        return entry
+
+    # Addresses --------------------------------------------------------
+    def global_address(self, name):
+        addr = self.p.address(name, self.scope)
+        need(addr is not None, f"no address for {name}")
+        return addr
+
+    # Expressions -------------------------------------------------------
+    def rv(self, v):
+        """Value of an expression after lvalue conversion and decay."""
+        if isinstance(v.t, Arr):
+            need(v.lv and v.lv[0] == "mem", "array value")
+            return V(v.lv[1], Ptr(v.t.of), None, v.pre, v.calls, v.impure, v.reads)
+        if isinstance(v.t, Fn):
+            need("@@NOADDR" not in v.code, f"no address for {v.lv[1] if v.lv else 'function'}")
+            return V(v.code, Ptr(v.t), None, v.pre, v.calls, v.impure, v.reads)
+        if v.lv is None or v.lv[0] == "var":
+            return V(v.code, v.t, None, v.pre, v.calls, v.impure, v.reads)
+        if v.lv[0] == "mem":
+            need(scalar(v.t), f"aggregate value {v.t!r}")
+            return V(LOAD[key(v.t)].format(v.lv[1]), v.t, None, v.pre, v.calls, v.impure, True)
+        if v.lv[0] == "bit":
+            _, addr, shift, width = v.lv
+            unit = LOAD[key(Int(v.t.size, False))].format(addr)
+            bits = v.t.size * 8
+            if v.t.signed:
+                code = f"(({ctype(promote(v.t))})((int32_t)((uint32_t){unit} << {32 - shift - width}) >> {32 - width}))"
+            else:
+                code = f"(({ctype(promote(v.t))})(((uint32_t){unit} >> {shift}) & {hex((1 << width) - 1)}u))"
+            need(bits <= 32, "wide bitfield")
+            # Narrower than int: the field promotes to int, signed or not.
+            t = S32 if width < 32 else v.t
+            return V(f"(({ctype(t)}){code})", t, None, v.pre, v.calls, v.impure, True)
+        raise Unsupported("value")
+
+    def convert(self, v, t):
+        """Convert an rvalue to t with O32 GCC semantics."""
+        f = v.t
+        if isinstance(t, Void):
+            return V(f"(void)({v.code})", VOID, None, v.pre, v.calls, v.impure, v.reads)
+        need(scalar(t), f"conversion to {t!r}")
+        need(scalar(f), f"conversion from {f!r}")
+        if isinstance(t, Flt):
+            if isinstance(f, Int) and not f.signed and f.size == 4:
+                code = f"(({ctype(t)})(double)({v.code}))"
+            elif isinstance(f, Int) and f.size == 8:
+                raise Unsupported("64-bit integer to float")
+            else:
+                need(not isinstance(f, Ptr), "pointer to float")
+                code = f"(({ctype(t)})({v.code}))"
+        elif isinstance(f, Flt):
+            need(isinstance(t, Int) and t.size <= 4, "float to wide integer")
+            helper = "lift_f2u" if not t.signed and t.size == 4 else "lift_f2i"
+            code = f"(({ctype(t)}){helper}(s, (double)({v.code})))"
+        else:
+            if isinstance(t, Ptr) or (isinstance(t, Int) and t.size == 4 and isinstance(f, Ptr)):
+                code = f"((Word)({v.code}))"
+            else:
+                code = f"(({ctype(t)})({v.code}))"
+        return V(code, t, None, v.pre, v.calls, v.impure, v.reads)
+
+    def truth(self, v):
+        v = self.rv(v)
+        need(scalar(v.t), "condition")
+        return V(f"(({v.code}) != 0)", S32, None, v.pre, v.calls, v.impure, v.reads)
+
+    def combine(self, a, b):
+        # Side effects on both sides of one operator have no fixed order.
+        need(not (a.impure and b.impure), "unsequenced side effects")
+        return merge(a, b), a.calls + b.calls, a.impure or b.impure, a.reads or b.reads
+
+    def ex(self, n):
+        meth = getattr(self, "ex_" + type(n).__name__, None)
+        need(meth is not None, f"expression {type(n).__name__}")
+        return meth(n)
+
+    def ex_Constant(self, n):
+        if n.type in ("float", "double"):
+            text = n.value
+            t = F32 if text.lower().endswith("f") else F64
+            need(not text.lower().endswith("l"), "long double literal")
+            return V(f"({text})", t)
+        need(n.type != "string", "string literal")
+        value, t = literal(n)
+        if t.size == 8:
+            return V(f"(({ctype(t)}){value}{'u' if not t.signed else ''}LL)", t)
+        return V(f"(({ctype(t)}){value}{'u' if not t.signed else ''})", t)
+
+    def ex_ID(self, n):
+        local = self.find(n.name)
+        if local:
+            kind, ref, t = local
+            if kind == "var":
+                return V(ref, t, ("var", ref))
+            if kind == "global":
+                return V("", t, ("mem", f"0x{self.global_address(ref):08x}u"))
+            return V("", t, ("mem", f"(fp + {ref}u)"))
+        if n.name in self.env.enums:
+            return V(f"((int32_t){self.env.enums[n.name]})", S32)
+        if n.name in self.env.functions and n.name not in self.env.globals:
+            addr = self.p.address(n.name, self.scope)
+            code = f"0x{addr:08x}u" if addr is not None else f"@@NOADDR {n.name}@@"
+            return V(code, self.env.functions[n.name], ("fn", n.name))
+        need(n.name in self.env.globals, f"undeclared {n.name}")
+        t = self.env.globals[n.name]
+        addr = f"0x{self.global_address(n.name):08x}u"
+        return V("", t, ("mem", addr))
+
+    def ex_Cast(self, n):
+        t = self.env.resolve(n.to_type)
+        v = self.rv(self.ex(n.expr))
+        return self.convert(v, t)
+
+    def ex_UnaryOp(self, n):
+        op = n.op
+        if op == "sizeof":
+            if isinstance(n.expr, c_ast.Typename):
+                t = self.env.resolve(n.expr)
+            else:
+                t = self.ex(n.expr).t
+            return V(f"((uint32_t){size(t)}u)", U32)
+        if op == "&":
+            v = self.ex(n.expr)
+            if v.lv and v.lv[0] == "fn":
+                need("@@NOADDR" not in v.code, f"no address for {v.lv[1]}")
+                return V(v.code, Ptr(v.t), None, v.pre)
+            need(v.lv and v.lv[0] == "mem", "address of non-memory")
+            return V(f"((Word){v.lv[1]})", Ptr(v.t), None, v.pre, v.calls, v.impure, v.reads)
+        if op == "*":
+            v = self.rv(self.ex(n.expr))
+            need(isinstance(v.t, Ptr), "dereference of non-pointer")
+            if isinstance(v.t.to, Fn):
+                return V(v.code, v.t.to, ("fnptr", v.code), v.pre, v.calls, v.impure, v.reads)
+            return V("", v.t.to, ("mem", f"({v.code})"), v.pre, v.calls, v.impure, v.reads)
+        if op in ("++", "--", "p++", "p--"):
+            return self.incdec(n.expr, op.strip("p"), op.startswith("p"))
+        v = self.rv(self.ex(n.expr))
+        if op == "!":
+            need(scalar(v.t), "!")
+            return V(f"(!({v.code}))", S32, None, v.pre, v.calls, v.impure, v.reads)
+        need(arith(v.t), f"unary {op}")
+        t = promote(v.t)
+        if op == "-":
+            return V(f"(({ctype(t)})-({ctype(t)})({v.code}))" if isinstance(t, Int) else f"(-({v.code}))",
+                     t, None, v.pre, v.calls, v.impure, v.reads)
+        if op == "+":
+            return V(f"(({ctype(t)})({v.code}))", t, None, v.pre, v.calls, v.impure, v.reads)
+        if op == "~":
+            need(isinstance(t, Int), "~ float")
+            return V(f"(({ctype(t)})~({ctype(t)})({v.code}))", t, None, v.pre, v.calls, v.impure, v.reads)
+        raise Unsupported(f"unary {op}")
+
+    def arith_op(self, op, a, b):
+        """Both rvalues. Returns (code, type)."""
+        ta, tb = a.t, b.t
+        if op in ("+", "-") and isinstance(ta, Ptr) and isinstance(tb, Int):
+            k = size(ta.to) if not isinstance(ta.to, Void) else 1
+            return f"((Word)(({a.code}) {op} (Word)({b.code}) * {k}u))", ta
+        if op == "+" and isinstance(tb, Ptr) and isinstance(ta, Int):
+            k = size(tb.to) if not isinstance(tb.to, Void) else 1
+            return f"((Word)(({b.code}) + (Word)({a.code}) * {k}u))", tb
+        if op == "-" and isinstance(ta, Ptr) and isinstance(tb, Ptr):
+            k = size(ta.to) if not isinstance(ta.to, Void) else 1
+            return f"((int32_t)(({a.code}) - ({b.code})) / {k})", S32
+        need(arith(ta) and arith(tb), f"operands of {op}")
+        if op in ("<<", ">>"):
+            need(isinstance(ta, Int) and isinstance(tb, Int), "float shift")
+            t = promote(ta)
+            bits = t.size * 8
+            m = re.fullmatch(r"\(\(u?int\d+_t\)(\d+)u?\)", b.code)
+            if m and int(m.group(1)) < bits:
+                count = m.group(1)
+            else:
+                count = f"(({b.code}) & {bits - 1})"
+            return f"(({ctype(t)})(({ctype(t)})({a.code}) {op} {count}))", t
+        t = common(ta, tb)
+        if op in ("/", "%"):
+            if isinstance(t, Int):
+                m = re.fullmatch(r"\(\(u?int\d+_t\)(\d+)u?(?:LL)?\)", b.code)
+                if not (m and int(m.group(1)) not in (0,)):
+                    helper = f"lift_{'s' if t.signed else 'u'}{'div' if op == '/' else 'mod'}{t.size * 8}"
+                    return f"{helper}(s, ({ctype(t)})({a.code}), ({ctype(t)})({b.code}))", t
+            need(not (op == "%" and isinstance(t, Flt)), "float modulo")
+        if op in ("&", "|", "^"):
+            need(isinstance(t, Int), f"float {op}")
+        return f"(({ctype(t)})(({ctype(t)})({a.code}) {op} ({ctype(t)})({b.code})))", t
+
+    def ex_BinaryOp(self, n):
+        op = n.op
+        if op in ("&&", "||"):
+            a, b = self.truth(self.ex(n.left)), self.truth(self.ex(n.right))
+            return V(f"({wrap(a.pre, a.code)} {op} {wrap(b.pre, b.code)})", S32, None, [],
+                     a.calls + b.calls, a.impure or b.impure, a.reads or b.reads)
+        a, b = self.rv(self.ex(n.left)), self.rv(self.ex(n.right))
+        pre, calls, impure, reads = self.combine(a, b)
+        if op in ("<", ">", "<=", ">=", "==", "!="):
+            if isinstance(a.t, Ptr) or isinstance(b.t, Ptr):
+                code = f"((Word)({a.code}) {op} (Word)({b.code}))"
+            else:
+                need(arith(a.t) and arith(b.t), "comparison")
+                t = common(a.t, b.t)
+                code = f"(({ctype(t)})({a.code}) {op} ({ctype(t)})({b.code}))"
+            return V(f"((int32_t){code})", S32, None, pre, calls, impure, reads)
+        code, t = self.arith_op(op, a, b)
+        return V(code, t, None, pre, calls, impure, reads)
+
+    def ex_TernaryOp(self, n):
+        c = self.truth(self.ex(n.cond))
+        a, b = self.rv(self.ex(n.iftrue)), self.rv(self.ex(n.iffalse))
+        if isinstance(a.t, Void) or isinstance(b.t, Void):
+            t = VOID
+        elif isinstance(a.t, Ptr) or isinstance(b.t, Ptr):
+            t = a.t if isinstance(a.t, Ptr) else b.t
+        else:
+            t = common(a.t, b.t)
+        if not isinstance(t, Void):
+            a, b = self.convert(a, t), self.convert(b, t)
+        code = f"({c.code} ? {wrap(a.pre, a.code)} : {wrap(b.pre, b.code)})"
+        return V(code, t, None, c.pre, c.calls + a.calls + b.calls, c.impure or a.impure or b.impure, True)
+
+    def ex_ExprList(self, n):
+        parts, calls, impure = [], 0, False
+        for e in n.exprs[:-1]:
+            v = self.rv(self.ex(e))
+            parts.append(wrap(v.pre, f"(void)({v.code})"))
+            calls += v.calls
+            impure |= v.impure
+        last = self.ex(n.exprs[-1])
+        if last.lv and last.lv[0] in ("mem", "var"):
+            last = self.rv(last)
+        return V(last.code, last.t, last.lv if last.lv and last.lv[0] == "fn" else None,
+                 parts + last.pre, calls + last.calls, impure or last.impure, True)
+
+    def member(self, base_addr, rec, name, pre, calls, impure, reads):
+        need(isinstance(rec, Rec), "member of non-struct")
+        path = rec.field(name)
+        need(path, f"field {name}")
+        off = sum(f.offset for f in path)
+        f = path[-1]
+        addr = f"((Word)({base_addr}) + {off}u)" if off else base_addr
+        if f.bits:
+            need(isinstance(f.t, Int), "bitfield type")
+            return V("", f.t, ("bit", addr, f.bits[0], f.bits[1]), pre, calls, impure, reads)
+        return V("", f.t, ("mem", addr), pre, calls, impure, reads)
+
+    def ex_StructRef(self, n):
+        if n.type == "->":
+            v = self.rv(self.ex(n.name))
+            need(isinstance(v.t, Ptr), "-> on non-pointer")
+            return self.member(v.code, v.t.to, n.field.name, v.pre, v.calls, v.impure, True)
+        v = self.ex(n.name)
+        need(v.lv and v.lv[0] == "mem", "member of non-memory struct")
+        return self.member(v.lv[1], v.t, n.field.name, v.pre, v.calls, v.impure, v.reads)
+
+    def ex_ArrayRef(self, n):
+        a, i = self.rv(self.ex(n.name)), self.rv(self.ex(n.subscript))
+        if isinstance(i.t, Ptr):
+            a, i = i, a
+        need(isinstance(a.t, Ptr) and isinstance(i.t, Int), "subscript")
+        pre, calls, impure, reads = self.combine(a, i)
+        code, t = self.arith_op("+", a, i)
+        return V("", t.to, ("mem", code), pre, calls, impure, True)
+
+    def store(self, lv, t, value):
+        """Return code that stores an already converted value and yields it."""
+        if lv[0] == "var":
+            return f"({lv[1]} = {value})"
+        if lv[0] == "mem":
+            self.stores = True
+            return f"{STORE[key(t)]}(s, {lv[1]}, {value})"
+        if lv[0] == "bit":
+            self.stores = True
+            _, addr, shift, width = lv
+            ut = Int(t.size, False)
+            mask = ((1 << width) - 1) << shift
+            tmp, val = self.temp(U32), self.temp(t)
+            unit = LOAD[key(ut)].format(tmp)
+            # The result is the value as read back from the field.
+            back = self.rv(V("", t, ("bit", tmp, shift, width))).code
+            return (f"({val} = {value}, {tmp} = {addr}, {STORE[key(ut)]}(s, {tmp}, ({ctype(ut)})(((uint32_t){unit} & "
+                    f"~{hex(mask)}u) | (((uint32_t){val} << {shift}) & {hex(mask)}u))), {back})")
+        raise Unsupported("store target")
+
+    def hoist(self, lv, pre):
+        """Evaluate a memory address once for read-modify-write."""
+        if lv[0] == "mem":
+            tmp = self.temp(U32)
+            return ("mem", tmp), pre + [f"{tmp} = {lv[1]}"]
+        if lv[0] == "bit":
+            tmp = self.temp(U32)
+            return ("bit", tmp, lv[2], lv[3]), pre + [f"{tmp} = {lv[1]}"]
+        return lv, pre
+
+    def incdec(self, target, op, post):
+        v = self.ex(target)
+        need(v.lv and v.lv[0] in ("var", "mem", "bit"), "increment target")
+        need(scalar(v.t), "increment of aggregate")
+        lv, pre = self.hoist(v.lv, v.pre)
+        cur = self.rv(V(lv[1] if lv[0] == "var" else "", v.t, lv))
+        one = V("((int32_t)1)", S32)
+        sign = "+" if op == "++" else "-"
+        if post:
+            old = self.temp(cur.t)
+            code, t = self.arith_op(sign, V(old, cur.t), one)
+            new = self.convert(V(code, t), v.t).code
+            pre = pre + [f"{old} = {cur.code}", self.store(lv, v.t, new)]
+            return V(old, cur.t, None, pre, v.calls, True, True)
+        code, t = self.arith_op(sign, cur, one)
+        new = self.convert(V(code, t), v.t).code
+        return V(self.store(lv, v.t, new), v.t, None, pre, v.calls, True, True)
+
+    def ex_Assignment(self, n):
+        lhs_t = self.ex(n.lvalue)
+        if isinstance(lhs_t.t, Rec):
+            # Structure copy: byte for byte, the value is not used.
+            rhs = self.ex(n.rvalue)
+            need(n.op == "=" and isinstance(rhs.t, Rec) and size(rhs.t) == size(lhs_t.t), "struct assignment")
+            need(lhs_t.lv and lhs_t.lv[0] == "mem" and rhs.lv and rhs.lv[0] == "mem", "struct assignment")
+            pre, calls, impure, reads = self.combine(lhs_t, rhs)
+            self.stores = True
+            return V(f"lift_copy(s, {lhs_t.lv[1]}, {rhs.lv[1]}, {size(lhs_t.t)}u)", VOID, None, pre, calls,
+                     True, True)
+        rhs = self.rv(self.ex(n.rvalue))
+        lhs = self.ex(n.lvalue)
+        need(lhs.lv and lhs.lv[0] in ("var", "mem", "bit"), "assignment target")
+        need(not (lhs.calls and rhs.calls), "calls on both sides of assignment")
+        pre = list(rhs.pre)
+        if n.op == "=":
+            value = self.convert(rhs, lhs.t)
+            if rhs.calls:
+                tmp = self.temp(lhs.t if not isinstance(lhs.t, Int) else lhs.t)
+                pre.append(f"{tmp} = {value.code}")
+                value = V(tmp, lhs.t)
+            pre += lhs.pre
+            code = self.store(lhs.lv, lhs.t, value.code)
+            return V(code, lhs.t, None, pre, lhs.calls + rhs.calls, True, True)
+        lv, lpre = self.hoist(lhs.lv, lhs.pre)
+        if rhs.calls:
+            tmp = self.temp(rhs.t)
+            pre.append(f"{tmp} = {rhs.code}")
+            rhs = V(tmp, rhs.t)
+        pre += lpre
+        cur = self.rv(V(lv[1] if lv[0] == "var" else "", lhs.t, lv))
+        code, t = self.arith_op(n.op[:-1], cur, rhs)
+        value = self.convert(V(code, t), lhs.t)
+        return V(self.store(lv, lhs.t, value.code), lhs.t, None, pre, lhs.calls + rhs.calls, True, True)
+
+    def ex_FuncCall(self, n):
+        if isinstance(n.name, c_ast.ID) and n.name.name == "__lift_asm":
+            index = int(n.args.exprs[0].value)
+            need(not self.p.unsafe_asm[self.unit][index], "register output in asm")
+            return V("((void)0)", VOID)
+        if isinstance(n.name, c_ast.ID) and n.name.name in ("__builtin_memcpy", "abs", "__builtin_abs") \
+                and not self.find(n.name.name) and n.name.name not in self.env.defs:
+            return self.intrinsic(n.name.name, [self.rv(self.ex(a)) for a in n.args.exprs])
+        if isinstance(n.name, c_ast.ID) and not self.find(n.name.name) and n.name.name not in self.env.functions \
+                and n.name.name not in self.env.globals:
+            self.env.functions[n.name.name] = Fn(S32, None, False)  # C89 implicit declaration
+        callee = self.ex(n.name)
+        if not (callee.lv and callee.lv[0] in ("fn", "fnptr")):
+            callee = self.rv(callee)
+        if isinstance(callee.t, Ptr) and isinstance(callee.t.to, Fn):
+            callee = V(callee.code, callee.t.to, ("fnptr", callee.code), callee.pre, callee.calls,
+                       callee.impure, callee.reads)
+        need(isinstance(callee.t, Fn), "call of non-function")
+        ft = callee.t
+        args = [self.rv(self.ex(a)) for a in (n.args.exprs if n.args else [])]
+        if ft.varargs:
+            fixed = len(ft.params)
+            need(len(args) >= fixed, "argument count")
+            extra = [promote(decay(a.t)) for a in args[fixed:]]
+            need(all(isinstance(t, (Int, Ptr)) and size(t) == 4 for t in extra), "variadic call")
+            ft = Fn(ft.ret, ft.params + extra, False)
+        if ft.params is None:
+            need(all(isinstance(a.t, (Int, Ptr)) and size(a.t) == 4 or isinstance(a.t, Int) and a.t.size < 4
+                     for a in args), "unprototyped call")
+            params = [promote(a.t) for a in args]
+        else:
+            params = ft.params
+            need(len(params) == len(args), "argument count")
+        for p in params:
+            need(scalar(p), "aggregate argument")
+        need(isinstance(ft.ret, Void) or scalar(ft.ret), "aggregate return")
+        conv = [self.convert(a, p) for a, p in zip(args, params)]
+        impures = sum(1 for a in conv if a.impure)
+        need(impures <= 1, "unsequenced calls in arguments")
+        pre = list(callee.pre)
+        codes = []
+        for a in conv:
+            pre += a.pre
+            if a.calls and len(conv) > 1:
+                tmp = self.temp(a.t)
+                pre.append(f"{tmp} = {a.code}")
+                codes.append(tmp)
+            else:
+                codes.append(a.code)
+        if callee.lv and callee.lv[0] == "fn":
+            target = callee.lv[1]
+            self.callees.add(target)
+            call = self.p.direct_call(self, target, ft, params, codes)
+        else:
+            self.indirect = True
+            self.guest_calls = True
+            call = self.p.guest_call(self, callee.code, ft.ret, params, codes)
+        if isinstance(ft.ret, Void):
+            pre.append(call)
+            return V("((void)0)", VOID, None, pre, 1, True, True)
+        tmp = self.temp(ft.ret)
+        pre.append(f"{tmp} = {call}")
+        return V(tmp, ft.ret, None, pre, 1, True, True)
+
+    def intrinsic(self, name, args):
+        """GCC expands these inline; nothing is called in the original."""
+        if name == "__builtin_memcpy":
+            need(len(args) == 3 and isinstance(args[0].t, Ptr) and isinstance(args[1].t, Ptr), "memcpy")
+            a = [self.convert(x, t) for x, t in zip(args, (args[0].t, args[1].t, U32))]
+            need(sum(1 for x in a if x.calls) == 0, "memcpy arguments with calls")
+            self.stores = True
+            return V(f"lift_copy(s, {a[0].code}, {a[1].code}, {a[2].code})", Ptr(VOID), None, merge(*a),
+                     0, True, True)
+        need(len(args) == 1 and isinstance(args[0].t, Int), "abs")
+        v = self.convert(args[0], S32)
+        tmp = self.temp(S32)
+        return V(f"(({tmp} = {v.code}) < 0 ? (int32_t)(0u - (uint32_t){tmp}) : {tmp})", S32, None, v.pre,
+                 v.calls, v.impure, v.reads)
+
+    # Statements -------------------------------------------------------
+    def stmt(self, n, out, depth):
+        ind = "    " * depth
+        if n is None:
+            return
+        if isinstance(n, c_ast.Compound):
+            out.append(ind + "{")
+            self.scopes.append({})
+            for item in n.block_items or []:
+                self.stmt(item, out, depth + 1)
+            self.scopes.pop()
+            out.append(ind + "}")
+        elif isinstance(n, c_ast.Decl):
+            need("static" not in n.storage, "static local")
+            t = self.env.resolve(n.type)
+            if "extern" in n.storage or isinstance(t, Fn):
+                need(n.init is None, "initialized extern")
+                if isinstance(t, Fn):
+                    self.env.functions.setdefault(n.name, t)
+                else:
+                    self.scopes[-1][n.name] = ("global", n.name, t)
+                return
+            need(not isinstance(t, Fn), "local function declaration")
+            if isinstance(t, Arr) and t.n is None and isinstance(n.init, c_ast.InitList):
+                t = Arr(t.of, len(n.init.exprs))
+            entry = self.declare(n.name, t)
+            if n.init is not None:
+                self.initialize(entry, t, n.init, out, ind)
+        elif isinstance(n, c_ast.DeclList):
+            for d in n.decls:
+                self.stmt(d, out, depth)
+        elif isinstance(n, c_ast.Typedef):
+            self.env.typedefs[n.name] = self.env.resolve(n.type)
+        elif isinstance(n, c_ast.Return):
+            if n.expr is None:
+                need(isinstance(self.ft.ret, Void), "return without value")
+                out.append(ind + "return;")
+            else:
+                v = self.convert(self.rv(self.ex(n.expr)), self.ft.ret)
+                out.append(ind + f"return {wrap(v.pre, v.code)};")
+        elif isinstance(n, c_ast.If):
+            c = self.truth(self.ex(n.cond))
+            out.append(ind + f"if ({wrap(c.pre, c.code)})")
+            self.block(n.iftrue, out, depth)
+            if n.iffalse is not None:
+                out.append(ind + "else")
+                self.block(n.iffalse, out, depth)
+        elif isinstance(n, c_ast.While):
+            c = self.truth(self.ex(n.cond))
+            out.append(ind + f"while ({wrap(c.pre, c.code)})")
+            self.block(n.stmt, out, depth)
+        elif isinstance(n, c_ast.DoWhile):
+            out.append(ind + "do")
+            self.block(n.stmt, out, depth)
+            c = self.truth(self.ex(n.cond))
+            out.append(ind + f"while ({wrap(c.pre, c.code)});")
+        elif isinstance(n, c_ast.For):
+            out.append(ind + "{")
+            self.scopes.append({})
+            if isinstance(n.init, (c_ast.DeclList, c_ast.Decl)):
+                self.stmt(n.init, out, depth + 1)
+                init = ""
+            elif n.init is not None:
+                v = self.rv(self.ex(n.init))
+                init = wrap(v.pre, f"(void)({v.code})")
+            else:
+                init = ""
+            cond = ""
+            if n.cond is not None:
+                c = self.truth(self.ex(n.cond))
+                cond = wrap(c.pre, c.code)
+            step = ""
+            if n.next is not None:
+                v = self.rv(self.ex(n.next))
+                step = wrap(v.pre, f"(void)({v.code})")
+            out.append(ind + f"    for ({init}; {cond}; {step})")
+            self.block(n.stmt, out, depth + 1)
+            self.scopes.pop()
+            out.append(ind + "}")
+        elif isinstance(n, c_ast.Switch):
+            v = self.rv(self.ex(n.cond))
+            need(isinstance(v.t, Int), "switch on non-integer")
+            t = promote(v.t)
+            out.append(ind + f"switch (({ctype(t)})({wrap(v.pre, v.code)}))")
+            self.block(n.stmt, out, depth)
+        elif isinstance(n, c_ast.Case):
+            out.append(ind + f"case {self.env.const(n.expr)}:")
+            for s in n.stmts or []:
+                self.stmt(s, out, depth + 1)
+        elif isinstance(n, c_ast.Default):
+            out.append(ind + "default:")
+            for s in n.stmts or []:
+                self.stmt(s, out, depth + 1)
+        elif isinstance(n, c_ast.Break):
+            out.append(ind + "break;")
+        elif isinstance(n, c_ast.Continue):
+            out.append(ind + "continue;")
+        elif isinstance(n, c_ast.Goto):
+            out.append(ind + f"goto L_{n.name};")
+        elif isinstance(n, c_ast.Label):
+            out.append(ind + f"L_{n.name}:;")
+            self.stmt(n.stmt, out, depth)
+        elif isinstance(n, c_ast.EmptyStatement):
+            out.append(ind + ";")
+        else:
+            v = self.ex(n)
+            if v.lv and v.lv[0] in ("mem", "bit"):
+                v = self.rv(v)
+            code = v.code if v.code else "(void)0"
+            out.append(ind + wrap(v.pre, f"(void)({code})") + ";")
+
+    def block(self, n, out, depth):
+        if isinstance(n, c_ast.Compound):
+            self.stmt(n, out, depth)
+        else:
+            out.append("    " * depth + "{")
+            self.scopes.append({})
+            self.stmt(n, out, depth + 1)
+            self.scopes.pop()
+            out.append("    " * depth + "}")
+
+    def initialize(self, entry, t, init, out, ind):
+        kind, ref, _ = entry
+        if kind == "var":
+            v = self.convert(self.rv(self.ex(init)), t)
+            out.append(ind + f"{ref} = {wrap(v.pre, v.code)};")
+            return
+        base = f"(fp + {ref}u)"
+        if not isinstance(init, c_ast.InitList) and isinstance(t, Rec):
+            v = self.ex(init)
+            need(isinstance(v.t, Rec) and size(v.t) == size(t) and v.lv and v.lv[0] == "mem",
+                 "aggregate initializer from expression")
+            self.stores = True
+            out.append(ind + wrap(v.pre, f"(void)lift_copy(s, {base}, {v.lv[1]}, {size(t)}u)") + ";")
+            return
+        if not isinstance(init, c_ast.InitList):
+            need(scalar(t), "aggregate initializer from expression")
+            v = self.convert(self.rv(self.ex(init)), t)
+            self.stores = True
+            out.append(ind + wrap(v.pre, f"(void){STORE[key(t)]}(s, {base}, {v.code})") + ";")
+            return
+        self.stores = True
+        out.append(ind + f"lift_zero(s, {base}, {size(t)}u);")
+        self.init_list(base, t, init, out, ind)
+
+    def init_list(self, addr, t, init, out, ind):
+        if isinstance(t, Arr):
+            need(isinstance(init, c_ast.InitList), "array initializer")
+            for i, e in enumerate(init.exprs):
+                need(not isinstance(e, c_ast.NamedInitializer), "designated initializer")
+                self.init_list(f"({addr} + {i * size(t.of)}u)", t.of, e, out, ind)
+        elif isinstance(t, Rec):
+            need(isinstance(init, c_ast.InitList) and not t.union, "struct initializer")
+            fields = [f for f in t.fields if f.name is not None]
+            for f, e in zip(fields, init.exprs):
+                need(not f.bits and not isinstance(e, c_ast.NamedInitializer), "bitfield initializer")
+                self.init_list(f"({addr} + {f.offset}u)", f.t, e, out, ind)
+        else:
+            if isinstance(init, c_ast.InitList):
+                need(len(init.exprs) == 1, "scalar braces")
+                init = init.exprs[0]
+            v = self.convert(self.rv(self.ex(init)), t)
+            out.append(ind + wrap(v.pre, f"(void){STORE[key(t)]}(s, {addr}, {v.code})") + ";")
+
+    def lower(self):
+        ft = self.ft
+        need(not ft.varargs and ft.params is not None, "variadic or unprototyped definition")
+        need(isinstance(ft.ret, Void) or scalar(ft.ret), "aggregate return")
+        slot_count(ft.params)
+        self.mark_taken(self.node.body)
+        self.scopes.append({})
+        params, prologue = [], []
+        decl_params = self.node.decl.type.args.params if self.node.decl.type.args else []
+        for p, t in zip([d for d in decl_params if not isinstance(self.env.resolve(d.type), Void)], ft.params):
+            need(scalar(t), "aggregate parameter")
+            pname = f"a_{p.name}"
+            params.append((pname, t))
+            if p.name in self.taken:
+                entry = self.declare(p.name, t, mem=True)
+                prologue.append(f"    (void){STORE[key(t)]}(s, (fp + {entry[1]}u), {pname});")
+            else:
+                self.scopes[-1][p.name] = ("var", pname, t)
+        body = []
+        self.stmt(self.node.body, body, 1)
+        self.params = params
+        return prologue, body
+
+
+# ---------------------------------------------------------------- program
+
+class Program:
+    def __init__(self, root, cpp=("gcc",)):
+        self.root, self.cpp = root, list(cpp)
+        self.rows = list(csv.DictReader((root / "config/functions.tsv").open(encoding="utf-8"), delimiter="\t"))
+        self.symbols = {}
+        for ld in [root / "config/symbols.ld", root / "config/overlay_temple.ld"]:
+            for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
+                self.symbols.setdefault((ld.stem, name), int(value, 16))
+        self.units = {p.stem: p for p in (root / "src").rglob("*.c")}
+        self.unsafe_asm = {}
+        self.envs = {}
+        self.lifted = {}    # (scope, name) -> info
+        self.rejected = {}
+        self.order = []
+        self.pending = []
+        self.helpers = {}
+
+    def env(self, unit, compiler):
+        if unit in self.envs:
+            return self.envs[unit]
+        path = self.units[unit]
+        unsafe = []
+        text = asm_markers(path.read_text(encoding="utf-8"), unsafe)
+        self.unsafe_asm[unit] = unsafe
+        pp = subprocess.run([*self.cpp, "-E", "-P", "-x", "c", "-nostdinc", "-undef", "-I", str(path.parent), "-I",
+                             str(self.root / "src/n64/include"), "-D__attribute__(x)=", "-D__extension__=",
+                             "-D__inline__=inline", "-D__volatile__=volatile", "-D__const__=const", "-"],
+                            input=text, capture_output=True, text=True)
+        if pp.returncode:
+            raise Unsupported("preprocessor: " + pp.stderr.strip().splitlines()[0])
+        ast = c_parser.CParser().parse(pp.stdout, unit)
+        env = Env(ast, compiler)
+        self.envs[unit] = env
+        return env
+
+    def function_row(self, name, scope):
+        for want in ([scope, "global"] if scope != "global" else ["global"]):
+            for r in self.rows:
+                if r["name"] == name and r["scope"] == want:
+                    return r
+        return None
+
+    def address(self, name, scope):
+        r = self.function_row(name, scope)
+        if r:
+            return int(r["start"], 16)
+        if scope == "overlay_temple" and ("overlay_temple", name) in self.symbols:
+            return self.symbols[("overlay_temple", name)]
+        if ("symbols", name) in self.symbols:
+            return self.symbols[("symbols", name)]
+        m = re.search(r"_([0-9A-Fa-f]{8})$", name)
+        if m and 0x80000000 <= int(m.group(1), 16) < 0x80800000:
+            return int(m.group(1), 16)
+        return None
+
+    def direct_call(self, low, target, ft, params, codes):
+        r = self.function_row(target, low.scope)
+        args = "".join(", " + c for c in codes)
+        if r is not None:
+            low.guest_calls = True  # fallback path when not live
+            low.calls_out = max(low.calls_out, slot_count(params))
+            guest = self.guest_call(low, f"0x{r['start']}u", ft.ret, params, codes)
+            self.pending.append(((r["scope"], target), ft, params, f"c_{r['scope']}_{target}(s{args})", guest))
+            return f"@@LC{len(self.pending) - 1}@@"
+        defs = low.env.defs.get(target, [])
+        if defs and self.address(target, low.scope) is None:
+            # A unit-local definition with no entry of its own was inlined by
+            # the original compiler. It runs only as part of its callers.
+            need(len(defs) == 1, f"helper {target} not unique")
+            helper = self.helper(low, target, defs[0])
+            same = ctype(helper.ft.ret) == ctype(ft.ret) and \
+                [ctype(t) for _, t in helper.params] == [ctype(t) for t in params]
+            need(same, f"helper {target} prototype")
+            low.guest_calls |= helper.guest_calls
+            low.calls_out = max(low.calls_out, helper.calls_out)
+            low.callees |= helper.callees
+            low.indirect |= helper.indirect
+            return f"h_{low.unit}_{target}(s{args})"
+        low.guest_calls = True
+        addr = self.address(target, low.scope)
+        need(addr is not None, f"no address for {target}")
+        return self.guest_call(low, f"0x{addr:08x}u", ft.ret, params, codes)
+
+    def helper(self, caller, name, node):
+        key = (caller.unit, name)
+        if key in self.helpers:
+            info = self.helpers[key]
+            need(info is not None, f"recursive helper {name}")
+            if isinstance(info, str):
+                raise Unsupported(info)
+            return info["low"]
+        self.helpers[key] = None
+        try:
+            low = Lowerer(caller.unit, caller.env, self, name, node, caller.scope)
+            prologue, body = low.lower()
+        except Unsupported as e:
+            self.helpers[key] = f"helper {name}: {e}"
+            raise Unsupported(self.helpers[key])
+        self.helpers[key] = dict(low=low, prologue=prologue, body=body)
+        return low
+
+    def guest_call(self, low, addr, ret, params, codes):
+        slot_count(params)
+        slots = []
+        fp = []
+        for i, (p, c) in enumerate(zip(params, codes)):
+            words = 2 if size(p) == 8 else 1
+            if words == 2 and len(slots) % 2:
+                slots.append("0u")
+            if isinstance(p, Flt) and i < 2 and isinstance(params[0], Flt):
+                reg = 12 if i == 0 else 14
+                fp.append((reg, p, c))
+                slots.extend(["0u"] * words)
+                continue
+            if isinstance(p, Flt) and p.size == 4:
+                slots.append(f"bits32({c})")
+            elif size(p) == 8:
+                bits = f"lift_bits64({c})" if isinstance(p, Flt) else f"(uint64_t)({c})"
+                slots.extend([f"(Word)({bits} >> 32)", f"(Word){bits}"])
+            else:
+                slots.append(f"(Word)({c})")
+        low.calls_out = max(low.calls_out, len(slots))
+        n = len(slots)
+        regs = ", ".join(slots) if slots else "0u"
+        fpinit = ", ".join(f".f{reg} = (double)({c}), .f{reg}w = {p.size}" for reg, p, c in fp)
+        call = (f"lift_call(s, {addr}, (const Word[]){{{regs}}}, {n}u, "
+                f"(LiftFloat){{{fpinit if fpinit else '0'}}})")
+        if isinstance(ret, Void):
+            return f"(void){call}"
+        if isinstance(ret, Flt) and ret.size == 4:
+            return f"real32({call}.f0)"
+        if isinstance(ret, Flt):
+            return f"lift_pair({call})"
+        if size(ret) == 8:
+            return f"({ctype(ret)})lift_wide({call})"
+        return f"({ctype(ret)}){call}.v0"
+
+    def lift_all(self):
+        candidates = [r for r in self.rows if r["scope"] in ("global", "overlay_temple") and r["status"] == "match"]
+        for r in candidates:
+            name, scope, unit = r["name"], r["scope"], r["unit"]
+            ident = (scope, name)
+            try:
+                need(unit in self.units, "missing unit")
+                env = self.env(unit, r["compiler"])
+                defs = env.defs.get(name, [])
+                need(len(defs) == 1, "definition not unique" if defs else "no definition")
+                low = Lowerer(unit, env, self, name, defs[0], scope)
+                prologue, body = low.lower()
+                self.lifted[ident] = dict(row=r, low=low, prologue=prologue, body=body)
+                self.order.append(ident)
+            except Unsupported as e:
+                self.rejected[ident] = str(e)
+            except Exception as e:  # pycparser or layout gaps: never silently lift
+                self.rejected[ident] = f"lifter: {type(e).__name__}: {e}"
+        self.exclude_switchers()
+
+    def exclude_switchers(self):
+        """Functions that may change stacks or never return never run natively.
+
+        Seeds: the scheduler's context assembly and every function with an
+        indirect call, whose target is unknown. Taint flows to all callers,
+        lifted or interpreted."""
+        seeds = {name for (bank, name), a in self.symbols.items()
+                 if bank == "symbols" and SWITCHES[0] <= a < SWITCHES[1]}
+        need(len(seeds) == 4, "review the context-switch assembly")
+        graph, tainted = {}, {}
+        for r in self.rows:
+            if r["scope"] not in ("global", "overlay_temple") or r["unit"] not in self.envs:
+                continue
+            env = self.envs[r["unit"]]
+            defs = env.defs.get(r["name"], [])
+            if len(defs) != 1:
+                continue
+            direct, indirect = self.expanded_sites(env, r["name"], r["scope"])
+            ident = (r["scope"], r["name"])
+            graph[ident] = direct
+            if indirect:
+                tainted[ident] = "indirect call may switch stacks"
+            elif direct & seeds:
+                tainted[ident] = "may switch stacks"
+        callers = {}
+        for ident, names in graph.items():
+            for name in names:
+                callers.setdefault(name, set()).add(ident)
+        work = list(tainted)
+        while work:
+            ident = work.pop()
+            for caller in callers.get(ident[1], ()):
+                if caller not in tainted:
+                    tainted[caller] = f"calls {ident[1]}, which may switch stacks"
+                    work.append(caller)
+        for ident, reason in tainted.items():
+            if ident in self.lifted:
+                del self.lifted[ident]
+                self.order.remove(ident)
+                self.rejected[ident] = reason
+
+    def expanded_sites(self, env, name, scope, seen=None):
+        """Call sites of a definition, including those of inlined helpers."""
+        seen = seen or set()
+        seen.add(name)
+        direct, indirect = call_sites(env.defs[name][0], env)
+        for callee in list(direct):
+            if callee in env.defs and len(env.defs[callee]) == 1 and callee not in seen \
+                    and self.address(callee, scope) is None:
+                more, ind = self.expanded_sites(env, callee, scope, seen)
+                direct |= more
+                indirect |= ind
+        return direct, indirect
+
+    # Emission ---------------------------------------------------------
+    def frame_text(self, tag, info, count=None):
+        """Body and frame-owning entry for a lifted function or helper."""
+        low = info["low"]
+        ret = ctype(low.ft.ret)
+        params = "".join(f", {ctype(t)} {p}" for p, t in low.params)
+        names = "".join(f", {p}" for p, _ in low.params)
+        ret_kw = "" if ret == "void" else "return "
+        out_area = 16 + 4 * max(0, low.calls_out - 4) if low.guest_calls else 0
+        frame = -(-(low.frame + out_area) // 8) * 8
+        temps = "".join(f"    {ctype(t)} {n};\n" for n, t in low.temps)
+        body = self.resolve_calls("\n".join(info["body"]))
+        prologue = info["prologue"]
+        if out_area:
+            # Locals sit above the outgoing argument area.
+            body = body.replace("(fp + ", f"(fp + {out_area}u + ")
+            prologue = [p.replace("(fp + ", f"(fp + {out_area}u + ") for p in prologue]
+        protos = [f"static {ret} b_{tag}(Stage *s, Word fp{params});", f"static {ret} {tag}(Stage *s{params});"]
+        text = [f"static {ret} b_{tag}(Stage *s, Word fp{params})", "{"]
+        if temps:
+            text.append(temps.rstrip("\n"))
+        text.append("    (void)fp;")
+        text += prologue
+        text.append(body)
+        text.append("}")
+        text.append(f"static {ret} {tag}(Stage *s{params})\n{{")
+        if count is not None:
+            text.append(f"    lift_count(s, {count});")
+        if frame:
+            text.append(f"    Word sp = s->cpu.r[29];\n    s->cpu.r[29] = sp - {frame}u;")
+            if ret == "void":
+                text.append(f"    b_{tag}(s, sp - {frame}u{names});\n    s->cpu.r[29] = sp;")
+            else:
+                text.append(f"    {ret} result = b_{tag}(s, sp - {frame}u{names});\n"
+                            f"    s->cpu.r[29] = sp;\n    return result;")
+        else:
+            text.append(f"    {ret_kw}b_{tag}(s, s->cpu.r[29]{names});")
+        text.append("}")
+        return protos, "\n".join(text)
+
+    def emit(self, out):
+        idents = sorted(self.order, key=lambda i: int(self.lifted[i]["row"]["start"], 16))
+        index = {ident: k for k, ident in enumerate(idents)}
+        lines = ["/* Generated by native/lift/lift.py from matching N64 C. Do not edit. */",
+                 '#include "lift_runtime.h"', ""]
+        protos, wrappers, bodies, stubs = [], [], [], []
+        used = set()
+        for ident in idents:
+            info = self.lifted[ident]
+            low, r = info["low"], info["row"]
+            scope, name = ident
+            ret = ctype(low.ft.ret)
+            params = "".join(f", {ctype(t)} {p}" for p, t in low.params)
+            names = "".join(f", {p}" for p, _ in low.params)
+            protos.append(f"static {ret} c_{scope}_{name}(Stage *s{params});")
+            k = index[ident]
+            # Wrapper used by other lifted code: native when live, otherwise interpreted.
+            call = self.guest_call(low, f"0x{r['start']}u", low.ft.ret, [t for _, t in low.params],
+                                   [p for p, _ in low.params])
+            ret_kw = "" if ret == "void" else "return "
+            wrappers.append(f"static {ret} c_{scope}_{name}(Stage *s{params})\n{{\n"
+                            f"    if (lift_live(s, {k})) {{ {ret_kw}n_{scope}_{name}(s{names}); }}\n"
+                            f"    else {{ {ret_kw}{call}; }}\n}}")
+            p, text = self.frame_text(f"n_{scope}_{name}", info, k)
+            protos += p
+            bodies.append(f"/* {scope} {r['start']} {name} ({r['unit']}) */\n" + text)
+            stubs.append(self.stub(ident, low))
+            used |= set(re.findall(r"\bh_(\w+)\(s", text))
+        # Inlined helpers reachable from emitted code, transitively.
+        emitted = set()
+        while True:
+            todo = sorted(k for k, v in self.helpers.items() if isinstance(v, dict) and k not in emitted
+                          and f"{k[0]}_{k[1]}" in used)
+            if not todo:
+                break
+            for key in todo:
+                emitted.add(key)
+                p, text = self.frame_text(f"h_{key[0]}_{key[1]}", self.helpers[key])
+                protos += p
+                bodies.append(f"/* inlined {key[1]} ({key[0]}) */\n" + text)
+                used |= set(re.findall(r"\bh_(\w+)\(s", text))
+        lines += protos + [""] + wrappers + [""] + bodies + [""] + stubs
+        lines.append("const LiftEntry lift_table[] = {")
+        for ident in idents:
+            r = self.lifted[ident]["row"]
+            ret = self.lifted[ident]["low"].ft.ret
+            kind = 0 if isinstance(ret, Void) else 3 if isinstance(ret, Flt) and ret.size == 4 \
+                else 4 if isinstance(ret, Flt) else 2 if size(ret) == 8 else 1
+            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {int(ident[0] == 'overlay_temple')}, {kind}, "
+                         f"e_{ident[0]}_{ident[1]}, \"{ident[1]}\"}},")
+        if not idents:
+            lines.append("    {0, 0, 0, 0, 0, \"\"},")
+        lines.append("};")
+        lines.append(f"const unsigned lift_count_total = {len(idents)}u;")
+        (out / "lifted.c").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def resolve_calls(self, text):
+        def repl(m):
+            ident, ft, params, native, guest = self.pending[int(m.group(1))]
+            info = self.lifted.get(ident)
+            if info:
+                low = info["low"]
+                same = ctype(low.ft.ret) == ctype(ft.ret) and \
+                    [ctype(t) for _, t in low.params] == [ctype(t) for t in params]
+                if same:
+                    return native
+            return guest
+        return re.sub(r"@@LC(\d+)@@", repl, text)
+
+    def stub(self, ident, low):
+        scope, name = ident
+        reads, slot, fpn = [], 0, 0
+        params = [t for _, t in low.params]
+        for i, t in enumerate(params):
+            words = 2 if size(t) == 8 else 1
+            if words == 2 and slot % 2:
+                slot += 1
+            if isinstance(t, Flt) and i < 2 and isinstance(params[0], Flt):
+                reg = 12 if i == 0 else 14
+                reads.append(f"real32(s->cpu.f[{reg}])" if t.size == 4 else f"lift_fpair(s, {reg})")
+            elif isinstance(t, Flt) and t.size == 4:
+                reads.append(f"real32(lift_arg(s, {slot}))")
+            elif size(t) == 8:
+                v = f"(((uint64_t)lift_arg(s, {slot}) << 32) | lift_arg(s, {slot + 1}))"
+                reads.append(f"lift_from_bits64({v})" if isinstance(t, Flt) else f"({ctype(t)}){v}")
+            else:
+                reads.append(f"({ctype(t)})lift_arg(s, {slot})")
+            slot += words
+        call = f"n_{scope}_{name}(s{''.join(', ' + r for r in reads)})"
+        ret = low.ft.ret
+        if isinstance(ret, Void):
+            tail = f"    {call};"
+        elif isinstance(ret, Flt) and ret.size == 4:
+            tail = f"    s->cpu.f[0] = bits32({call});"
+        elif isinstance(ret, Flt):
+            tail = f"    lift_set_fpair(s, 0, {call});"
+        elif size(ret) == 8:
+            tail = f"    uint64_t v = (uint64_t){call};\n    s->cpu.r[2] = (Word)(v >> 32);\n    s->cpu.r[3] = (Word)v;"
+        else:
+            tail = f"    s->cpu.r[2] = (Word){call};"
+        return f"static void e_{scope}_{name}(Stage *s)\n{{\n{tail}\n}}"
+
+
+def slot_count(params):
+    n = 0
+    for p in params:
+        if size(p) == 8:
+            n += n % 2 + 2
+        else:
+            n += 1
+    need(n <= 8, "too many argument words")
+    return n
+
+
+def call_sites(node, env):
+    """Names called directly, and whether any call goes through a pointer."""
+    class Visitor(c_ast.NodeVisitor):
+        def __init__(self):
+            self.direct, self.indirect, self.locals = set(), False, set()
+
+        def visit_Decl(self, n):
+            if n.name:
+                self.locals.add(n.name)
+            self.generic_visit(n)
+
+        def visit_FuncCall(self, n):
+            name = n.name
+            if isinstance(name, c_ast.ID) and name.name == "__lift_asm":
+                return
+            if isinstance(name, c_ast.ID) and name.name not in self.locals and (
+                    name.name in env.functions or name.name not in env.globals):
+                self.direct.add(name.name)
+            else:
+                self.indirect = True
+            self.generic_visit(n)
+    v = Visitor()
+    params = node.decl.type.args.params if node.decl.type.args else []
+    v.locals |= {p.name for p in params if getattr(p, "name", None)}
+    v.visit(node.body)
+    return v.direct, v.indirect
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("root", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--cpp", default=os.environ.get("LIFT_CPP", "gcc"),
+                        help="GNU-style C driver used only to preprocess (gcc or clang)")
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    p = Program(args.root.resolve(), [args.cpp])
+    p.lift_all()
+    p.emit(args.out)
+    if args.report:
+        with args.report.open("w", encoding="utf-8") as f:
+            f.write("scope\tstart\tname\tresult\n")
+            for r in p.rows:
+                ident = (r["scope"], r["name"])
+                if ident in p.lifted:
+                    f.write(f"{r['scope']}\t{r['start']}\t{r['name']}\tlifted\n")
+                elif ident in p.rejected:
+                    f.write(f"{r['scope']}\t{r['start']}\t{r['name']}\t{p.rejected[ident]}\n")
+    print(f"lifted {len(p.lifted)}, interpreted {len(p.rejected)}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

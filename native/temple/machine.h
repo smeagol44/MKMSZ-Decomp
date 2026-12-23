@@ -8,9 +8,28 @@
 typedef uint32_t Word;
 typedef int32_t Signed;
 enum { RAM_SIZE = 8 << 20, RETURN_PC = 0x7ff000, FRAME = 0x12f70, SPIN = 0x14280 };
+/* Private stack for the original sound constructors (sound.c). */
+#define SOUND_STACK 0x807b0000u
 typedef struct {
     Word r[32], f[32], hi, lo, condition;
 } Registers;
+/* Lifted recovered C (native/lift). The journal exists only while a call is
+ * compared with the interpreter. */
+typedef struct {
+    Word addr;
+    uint8_t old;
+} LiftWrite;
+typedef struct {
+    uint8_t *live;
+    unsigned long long *calls, *verified;
+    LiftWrite *journal;
+    size_t journal_len, journal_cap;
+    bool journal_on, verify, strict, shadow, mute, interpret;
+    Word min_sp;
+    unsigned long long compared, mismatches;
+    uint32_t sound_hash;
+    char first_mismatch[192];
+} LiftState;
 struct Stage {
     Registers cpu;
     uint8_t hooks[0x300000 / 4];
@@ -26,7 +45,9 @@ struct Stage {
     bool live, armed, temple_loaded;
     jmp_buf trap;
     char error[144];
+    LiftState lift;
 };
+enum { LIFT_HOOK = 255 };
 
 void fail(Stage *s, const char *reason, Word detail);
 Word execute(Stage *s, Word start);
@@ -34,6 +55,10 @@ void bind_projections(Stage *s);
 bool project_call(Stage *s, unsigned id);
 bool sound_service(Stage *s, Word pc, Word *value);
 bool service(Stage *s, Word pc);
+void lift_bind(Stage *s);
+bool lift_service(Stage *s, Word pc);
+void lift_release(Stage *s);
+void lift_journal(Stage *s, Word a, Word n);
 
 static inline uint8_t *span(Stage *s, Word a, Word n)
 {
@@ -60,15 +85,23 @@ static inline Word word_at(Stage *s, Word a)
 {
     return big32(span(s, a, 4));
 }
+static inline void put8(Stage *s, Word a, Word w)
+{
+    uint8_t *p = span(s, a, 1);
+    if (s->lift.journal_on) lift_journal(s, a, 1);
+    p[0] = (uint8_t)w;
+}
 static inline void put16(Stage *s, Word a, Word w)
 {
     uint8_t *p = span(s, a, 2);
+    if (s->lift.journal_on) lift_journal(s, a, 2);
     p[0] = (uint8_t)(w >> 8);
     p[1] = (uint8_t)w;
 }
 static inline void put32(Stage *s, Word a, Word w)
 {
     uint8_t *p = span(s, a, 4);
+    if (s->lift.journal_on) lift_journal(s, a, 4);
     p[0] = (uint8_t)(w >> 24);
     p[1] = (uint8_t)(w >> 16);
     p[2] = (uint8_t)(w >> 8);

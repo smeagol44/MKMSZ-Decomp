@@ -1,0 +1,11 @@
+start	end	unit	name	status	compiler	scope
+80000100	80000140	fixture	leaf_sum	match	gcc	global
+80000140	80000180	fixture	fields	match	gcc	global
+80000180	800001C0	fixture	shifts	match	gcc	global
+800001C0	80000200	fixture	to_unsigned	match	gcc	global
+80000200	80000240	fixture	walk	match	gcc	global
+80000240	80000280	fixture	locals	match	gcc	global
+80000280	800002C0	fixture	choose	match	gcc	global
+800002C0	80000300	fixture	quotient	match	gcc	global
+80000300	80000340	fixture	opaque	match	gcc	global
+80000340	80000380	fixture	uses_global	match	gcc	global
