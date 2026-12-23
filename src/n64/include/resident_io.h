@@ -6,8 +6,8 @@
 extern int func_80096950(void);
 extern int func_80092EB0(void);
 extern unsigned func_8008FAC0(void *);
-extern void func_8008E980(void *, unsigned);
-extern void func_8008EBF0(void *, unsigned);
+extern void osInvalDCache(void *, unsigned);
+extern void osWritebackDCache(void *, unsigned);
 
 /* All transferred addresses are target words. The mapped access must
  * stay volatile, including the second and subsequent status reads. */

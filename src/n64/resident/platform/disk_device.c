@@ -19,11 +19,11 @@ PiDevice *pi_open_disk(void)
     PI_WORD(0xA4600028) = field_802C1A10.pulse;
     PI_WORD(0xA460002C) = field_802C1A10.page;
     PI_WORD(0xA4600030) = field_802C1A10.release;
-    func_8008E4B0(&field_802C1A10.transfer, sizeof(field_802C1A10.transfer));
-    saved = func_8008EAB0();
+    bzero(&field_802C1A10.transfer, sizeof(field_802C1A10.transfer));
+    saved = __osDisableInt();
     field_802C1A10.next = field_800A8F9C;
     field_800A8F9C = &field_802C1A10;
     field_8010BCEC = &field_802C1A10;
-    func_8008EAD0(saved);
+    __osRestoreInt(saved);
     return &field_802C1A10;
 }

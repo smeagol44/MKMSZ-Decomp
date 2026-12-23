@@ -1,7 +1,7 @@
 /* Call signatures reflect the words consumed and returned at these sites. */
 typedef unsigned int u32;
 extern u32 field_800B43C0;
-extern void func_8008EC70(void);
+extern void osWritebackDCacheAll(void);
 extern int func_8008CD10(void *);
 extern void osSpTaskLoad(void *), osSpTaskStartGo(void *);
 extern void display_submit_list(void), display_setup_tasks(void);
@@ -11,7 +11,7 @@ void display_set_frame_callback(u32 value) { field_800B43C0 = value; }
 
 void display_start_sp_task(void *task)
 {
-    func_8008EC70();
+    osWritebackDCacheAll();
     osSpTaskLoad(task);
     osSpTaskStartGo(task);
 }

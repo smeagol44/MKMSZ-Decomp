@@ -1,40 +1,36 @@
 {
   "global": {
     "entries": {
-      "confirmed": 2108,
-      "direct_or_documented": 49,
-      "address": 5,
-      "after_return": 70
+      "confirmed": 2231,
+      "direct_or_documented": 1
     },
     "bytes": {
-      "confirmed_root_flow": 595568,
+      "confirmed_root_flow": 618964,
       "startup_alignment": 20,
       "detached_return": 1788,
-      "zero_candidate": 1220,
-      "weak_flow": 9200,
-      "direct_root_flow": 14000,
+      "zero_candidate": 1216,
       "detached_duplicate": 16,
-      "shared": 380
+      "direct_root_flow": 188
     },
     "edges": {
-      "branch": 8689,
+      "branch": 8688,
       "trampoline": 2,
-      "call": 11192,
+      "call": 11191,
       "return": 2186,
-      "jump": 1823,
+      "jump": 1820,
       "case": 246,
       "jalr": 137,
       "trap": 114,
-      "eret": 2,
-      "saved_return": 1,
-      "tail_candidate": 3,
+      "tail_candidate": 6,
+      "eret": 1,
+      "boundary": 1,
       "cross_branch": 2,
-      "boundary": 1
+      "saved_return": 1
     },
-    "strong": 595948,
-    "direct": 609948,
-    "linked_roots": 2154,
-    "linked_bytes": 607668
+    "strong": 618964,
+    "direct": 619152,
+    "linked_roots": 2232,
+    "linked_bytes": 619152
   },
   "overlay_water": {
     "entries": {
@@ -200,43 +196,39 @@
   },
   "total": {
     "entries": {
-      "confirmed": 2370,
-      "direct_or_documented": 49,
-      "address": 5,
-      "after_return": 70
+      "confirmed": 2493,
+      "direct_or_documented": 1
     },
     "bytes": {
-      "confirmed_root_flow": 782324,
+      "confirmed_root_flow": 805720,
       "startup_alignment": 20,
       "detached_return": 4748,
-      "zero_candidate": 1220,
-      "weak_flow": 9200,
-      "direct_root_flow": 14000,
+      "zero_candidate": 1216,
       "detached_duplicate": 16,
-      "shared": 380
+      "direct_root_flow": 188
     },
     "edges": {
-      "branch": 11338,
+      "branch": 11337,
       "trampoline": 2,
-      "call": 14143,
+      "call": 14142,
       "return": 2372,
-      "jump": 2450,
+      "jump": 2447,
       "case": 395,
       "jalr": 140,
       "trap": 128,
-      "eret": 2,
-      "saved_return": 1,
-      "tail_candidate": 3,
+      "tail_candidate": 6,
+      "eret": 1,
+      "boundary": 1,
       "cross_branch": 2,
-      "boundary": 1
+      "saved_return": 1
     },
-    "strong": 782704,
-    "direct": 796704,
-    "linked_roots": 2416,
-    "linked_bytes": 794424,
-    "reviewed_functions": 2367,
-    "reviewed_bytes": 785544,
-    "matching_outside_flow": 4696,
-    "flow_bytes": 805904
+    "strong": 805720,
+    "direct": 805908,
+    "linked_roots": 2494,
+    "linked_bytes": 805908,
+    "reviewed_functions": 2492,
+    "reviewed_bytes": 810612,
+    "matching_outside_flow": 4732,
+    "flow_bytes": 805908
   }
 }

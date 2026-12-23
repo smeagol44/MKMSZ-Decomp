@@ -40,9 +40,9 @@ enum { PI_DEVICE_DISK = 2 };
 #define DISK_CONTROL 0xA5000510
 
 extern PiDevice *field_800A8F9C;
-extern unsigned func_8008EAB0(void);
-extern void func_8008EAD0(unsigned);
-extern void func_8008E4B0(void *, int);
+extern unsigned __osDisableInt(void);
+extern void __osRestoreInt(unsigned);
+extern void bzero(void *, int);
 
 /* The open disk device and the set of enabled interrupts. */
 extern PiDevice *field_8010BCEC;

@@ -20,10 +20,10 @@ PiDevice *pi_open_cartridge(void)
     field_802ECCD0.page = timing >> 16 & 0xF;
     field_802ECCD0.release = timing >> 20 & 0xF;
     field_802ECCD0.domain = 0;
-    func_8008E4B0(&field_802ECCD0.transfer, sizeof(field_802ECCD0.transfer));
-    saved = func_8008EAB0();
+    bzero(&field_802ECCD0.transfer, sizeof(field_802ECCD0.transfer));
+    saved = __osDisableInt();
     field_802ECCD0.next = field_800A8F9C;
     field_800A8F9C = &field_802ECCD0;
-    func_8008EAD0(saved);
+    __osRestoreInt(saved);
     return &field_802ECCD0;
 }
