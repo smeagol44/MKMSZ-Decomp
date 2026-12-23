@@ -41,12 +41,13 @@ container on immutable systems. Run the installed directory on the host.
 sudo apt-get install build-essential cmake ninja-build python3 libx11-dev libxext-dev \
   libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev \
   libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libudev-dev \
-  libegl-dev libgl-dev libvulkan1
+  libegl-dev libgl-dev libvulkan1 libasound2-dev libpulse-dev libpipewire-0.3-dev
 cd native
 cmake --preset linux-gcc
 cmake --build ../build/aurora-linux-gcc --parallel 4
 ctest --test-dir ../build/aurora-linux-gcc --output-on-failure
 cmake --install ../build/aurora-linux-gcc --prefix ../build/aurora-installed
+../build/aurora-installed/aurora --check-audio
 ../build/aurora-installed/aurora --rom "$ROM"
 ```
 

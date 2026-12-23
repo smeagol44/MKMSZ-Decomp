@@ -53,7 +53,7 @@ jobs:
           CXX: ${{ matrix.cc == 'gcc' && 'g++' || 'clang++' }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
+          sudo apt-get install -y ninja-build libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
           cmake -S native -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DAURORA_LIFT=ON
       - name: Configure Windows
         if: runner.os == 'Windows'
@@ -63,7 +63,9 @@ jobs:
       - run: cmake --install out --config Release --prefix package
       - name: Preserve execute permission
         if: runner.os == 'Linux'
-        run: tar -C package -czf aurora-linux-x64.tar.gz .
+        run: |
+          package/aurora --check-audio
+          tar -C package -czf aurora-linux-x64.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
           name: aurora-${{ runner.os }}-x64-${{ matrix.cc }}
@@ -105,6 +107,7 @@ jobs:
             cmake --build out --parallel 4
             ctest --test-dir out -V
             cmake --install out --prefix package
+            package/aurora --check-audio
             tar -C package -czf aurora-steamrt3-x64.tar.gz .'
       - name: Run the packaged SDK 3 binary with a modern Vulkan provider inside Steam Runtime 4
         run: |

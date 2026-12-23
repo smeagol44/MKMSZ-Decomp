@@ -217,6 +217,18 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
 
 int main(int argc, char **argv)
 {
+    /* Inspect the linked SDL in the installed directory. No display, ROM,
+     * sound server or audio hardware required on the packaging runner. */
+    if (argc == 2 && !strcmp(argv[1], "--check-audio")) {
+        bool playback = false;
+        for (int i = 0; i < SDL_GetNumAudioDrivers(); ++i) {
+            const char *driver = SDL_GetAudioDriver(i);
+            puts(driver);
+            if (strcmp(driver, "dummy") && strcmp(driver, "disk")) playback = true;
+        }
+        if (!playback) fprintf(stderr, "SDL has no playback backend\n");
+        return playback ? 0 : 1;
+    }
     Options o = {0};
     o.prefs = defaults();
     o.difficulty = 2;
