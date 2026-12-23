@@ -12,7 +12,7 @@ extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
-extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
+extern void func_800707CC(int, int, int), func_8000D080(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
@@ -58,7 +58,7 @@ typedef struct {
     byte pad[0x71C];
     int field71C;
 } ControllerTail;
-extern void func_80016D1C(void), func_8000E000(int), func_800798A8(void), func_8000D940(void);
+extern void stage_state_init(void), func_8000E000(int), title_menu_run(void), func_8000D940(void);
 extern void release_transient_image_slots(void), sfx_stop_all(void), func_80017F78(int, int, int);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
@@ -195,7 +195,7 @@ void func_80011070(void)
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
-    func_8002EC78();
+    stage_create_player();
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
     controller_clone_alloc(0x15, scene_update_layer_origins);
@@ -218,20 +218,20 @@ void func_80011070(void)
     controller_exit_current();
 }
 
-void func_80011780(void)
+void stage_start_bridge(void)
 {
     int unused[2]; /* keeps the ROM 0x68-byte frame; purpose unknown */
     byte info[0x28];
     byte *first, *second, *table;
     int size, saved;
     Actor **list;
-    func_80016D1C();
+    stage_state_init();
     if (field_8009AFF6) field_802ECE18 = 0x19;
     if (g_stage_selector == 0 && !field_8009AFF6) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
             func_8000E000(0xA);
-            func_800798A8();
+            title_menu_run();
         }
         field_80291C0C = 0;
     }
@@ -324,7 +324,7 @@ void func_80011780(void)
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     g_player_controller = 0;
     player_actor = 0;
-    func_8002EC78();
+    stage_create_player();
     field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
     field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);

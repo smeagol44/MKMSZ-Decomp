@@ -2,7 +2,7 @@
 extern short *field_800C11D4;
 extern short field_800C1330[];
 
-void func_80015D90(u32 mask, int base)
+void pad_queue_button_edges(u32 mask, int base)
 {
     int i = 0;
     while (mask) {

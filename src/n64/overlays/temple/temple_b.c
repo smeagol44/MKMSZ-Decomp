@@ -124,7 +124,7 @@ extern byte field_800C2458[];
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
+extern void func_80035578(void), player_crushed_action(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern signed char sfx_pan_at_fixed_x(int), sfx_pan_at_world_x(int);
 extern void temple_launch_five_effects(int);
@@ -160,7 +160,7 @@ static inline void push_back(Controller *pc, int x)
  * controllers whose box overlaps it, spawn effects and hit the player when
  * the player is inside the column, then lower it back after the actor-field
  * delay. Behaviour description is a hypothesis from the observed calls. */
-void func_802EFCC4(void)
+void temple_run_crushing_column(void)
 {
     u16 damage = (difficulty + 2) * 4;
     u32 delay;
@@ -273,7 +273,7 @@ void func_802EFCC4(void)
                     hits++;
                     g_player_controller->args[6] = top;
                     g_player_controller->args[7] = id;
-                    install_action(g_player_controller, func_80036824);
+                    install_action(g_player_controller, player_crushed_action);
                     pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
                 } else if (!grabbed) {
                     controller_apply_damage(g_player_controller, &damage);

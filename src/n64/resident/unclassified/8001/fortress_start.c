@@ -5,7 +5,7 @@
 #include "actor_slots.h"
 
 extern int func_800707B4(int), display_wait_for_swap_idle(int);
-extern void func_80016D1C(void), func_800798A8(void), wess_stop_all(void);
+extern void stage_state_init(void), title_menu_run(void), wess_stop_all(void);
 extern void func_8000E000(short), func_8000D940(void);
 extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
@@ -15,7 +15,7 @@ extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void load_image_package(byte *), func_80002DA8(int *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
-extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
+extern void func_800707CC(int, int, int), func_8000D080(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
 extern void enemy_command_interpret(void), mark_nearest_enemy_by_x(void), cull_offscreen_enemies(void), gameplay_hud(void);
@@ -53,7 +53,7 @@ typedef struct { byte pad[0x88]; u16 x, y; } ActorScale;
                    (g_stage_selector == 3 && !(field_802E6E54 & 2)) || \
                    (g_stage_selector == 4 && !(field_802E6E54 & 4)))
 
-void func_8001205C(void)
+void stage_start_fortress(void)
 {
     byte unused[0x30]; /* Frame extent is known, contents are not. */
     byte *first, *second, *table, *extra;
@@ -61,9 +61,9 @@ void func_8001205C(void)
     Actor **list;
     int *message;
 
-    func_80016D1C();
+    stage_state_init();
     if (!g_stage_selector && !field_80291C0C)
-        func_800798A8();
+        title_menu_run();
     field_80291C0C = 0;
     if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (func_800707B4(1) & 4)) {
         field_802E72C8 = 0;
@@ -195,7 +195,7 @@ common:
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
-    func_8002EC78();
+    stage_create_player();
     if (ENCOUNTER)
         player_actor->render ^= 0x10;
     if (g_stage_selector == 9) {

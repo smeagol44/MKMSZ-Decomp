@@ -27,7 +27,7 @@ extern int field_802C1AB8;
 extern byte *field_802E6E50;
 extern short field_802E8298;
 extern void func_8000D8DC(void);
-extern void func_80063BB4(void);
+extern void remove_active_opponents(void);
 extern void func_8006F588(void);
 extern void func_8006F76C(void);
 extern int raw_file_load(int id, void *dst);
@@ -56,7 +56,7 @@ void func_800701D8(void)
         controller_clone_alloc(0x18, func_8006F76C);
     }
     controller_remove_masked(0x70U, 0xFFFFU);
-    func_80063BB4();
+    remove_active_opponents();
     if (field_80111528) {
         arena_rewind((u32)field_80111528);
         field_80111528 = 0;

@@ -13,7 +13,7 @@ extern byte field_802F1A80[], field_802F1AE0[];
  * live across the calls; the ROM rematerializes it, as separate segment
  * symbols would. Hypothesis only. */
 extern byte overlay_end_802F1AE0[];
-extern void func_80016D1C(void), wess_stop_all(void), func_8000E000(int), func_8000D940(void);
+extern void stage_state_init(void), wess_stop_all(void), func_8000E000(int), func_8000D940(void);
 extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
@@ -22,7 +22,7 @@ extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
-extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
+extern void func_800707CC(int, int, int), func_8000D080(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
@@ -47,14 +47,14 @@ extern Actor *field_802C0DA0;
 extern Controller *field_801AE548;
 extern int field_80111E44[3];
 
-void func_8000E0E0(void)
+void stage_start_temple(void)
 {
     /* Only the first word of this frame block is written. */
     volatile struct { int size; byte rest[0x2C]; } info;
     byte *first, *second, *table;
     int size;
     Actor **list;
-    func_80016D1C();
+    stage_state_init();
     wess_stop_all();
     field_80291C0C = 0;
     field_802C1A8C = 0;
@@ -147,7 +147,7 @@ void func_8000E0E0(void)
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
-    func_8002EC78();
+    stage_create_player();
     if (field_802C1A8C) {
         player_actor->flags |= 0x20;
         controller_clone_alloc(0x15, overlay_target_802EDF2C);
@@ -187,7 +187,7 @@ void func_8000E0E0(void)
 
 extern void overlay_target_802EFFA8(void), overlay_target_802EFBE4(void);
 extern byte field_802F5E20[], field_802F5E50[], overlay_end_802F5E50[];
-extern void func_800798A8(void);
+extern void title_menu_run(void);
 extern int field_8009A8D8, field_8009A630;
 extern byte *field_800C271C, *field_801AE470, *field_802E829C, *field_801114F0;
 extern Bounds *field_8010BCA0;
@@ -195,19 +195,19 @@ extern byte field_802C1A00[], field_802E82A0[], field_800B2EB8[];
 extern Actor *field_802C1900;
 extern u16 field_800A1694;
 
-void func_8000E800(void)
+void stage_start_earth(void)
 {
     volatile struct { int size; byte rest[0x2C]; } info;
     byte *first, *second, *table;
     int size, saved;
     Actor **list;
-    func_80016D1C();
+    stage_state_init();
     wess_stop_all();
     if (g_stage_selector == 0) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
             func_8000E000(0x19);
-            func_800798A8();
+            title_menu_run();
         }
         field_80291C0C = 0;
         g_stage_selector = 1;
@@ -304,7 +304,7 @@ void func_8000E800(void)
     }
     g_player_controller = 0;
     player_actor = 0;
-    func_8002EC78();
+    stage_create_player();
     field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
     field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
@@ -357,19 +357,19 @@ typedef struct {
 } StageWord;
 extern StageWord field_800A0284[];
 
-void func_8000F004(void)
+void stage_start_wind(void)
 {
     int unused[2];
     byte *first, *second, *table;
     int size, i;
     Actor **list;
-    func_80016D1C();
+    stage_state_init();
     if (field_8009AFF6) field_802ECE18 = 0x19;
     if (g_stage_selector == 0 && !field_8009AFF6) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
             func_8000E000(6);
-            func_800798A8();
+            title_menu_run();
         }
         field_80291C0C = 0;
     }
@@ -471,7 +471,7 @@ void func_8000F004(void)
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
-    func_8002EC78();
+    stage_create_player();
     field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
     field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
@@ -506,17 +506,17 @@ extern void overlay_target_802ED0F8(void);
 extern byte field_802F2DD0[], field_802F2EB0[], overlay_end_802F2EB0[], field_800B2F9C[];
 extern u32 texture_mode;
 
-void func_8000F7D0(void)
+void stage_start_water(void)
 {
     int unused[2];
     byte *first, *second, *table;
     int size, i;
     Actor **list;
-    func_80016D1C();
+    stage_state_init();
     if (g_stage_selector == 0) {
         if (!field_80291C0C) {
             func_8000E000(4);
-            func_800798A8();
+            title_menu_run();
         }
         field_80291C0C = 0;
         field_800C11F8 = 0;
@@ -616,7 +616,7 @@ void func_8000F7D0(void)
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
-    func_8002EC78();
+    stage_create_player();
     field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
     field_801AE548 = 0;
     field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
@@ -653,7 +653,7 @@ extern short field_800EEB7C, field_801AE45C;
 extern byte *field_800B7570, *field_802C1AB8, *field_802E7DC4, *field_80112008, *field_80111528,
     *field_802C1998, *field_802C0FA0, *field_802C1BFC, *field_802E6E50, *field_80111EFC;
 
-void func_8000FF28(void)
+void stage_start_prison(void)
 {
     int unused[12];
     byte *first, *second, *table;
@@ -661,7 +661,7 @@ void func_8000FF28(void)
     int *message;
     short i;
     Actor **list;
-    func_80016D1C();
+    stage_state_init();
     field_8009F718 = 2;
     field_800EEB7C = 0;
     if (g_stage_selector == 0) {
@@ -672,7 +672,7 @@ void func_8000FF28(void)
                 lives = 0;
                 func_80035578();
             }
-            func_800798A8();
+            title_menu_run();
         }
         field_80291C0C = 0;
         field_800C11F8 = 0;
@@ -761,7 +761,7 @@ void func_8000FF28(void)
     controller_clone_alloc(0x15, scene_update_layer_origins);
     g_player_controller = 0;
     player_actor = 0;
-    func_8002EC78();
+    stage_create_player();
     field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
     field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
@@ -844,12 +844,12 @@ void stage_start_fire(void)
     byte *first, *second, *table;
     int size, i;
     Actor **list;
-    func_80016D1C();
+    stage_state_init();
     if (g_stage_selector == 0) {
         field_800C11F8 = 0;
         if (!field_80291C0C) {
             func_8000E000(0x1A);
-            func_800798A8();
+            title_menu_run();
         }
         field_80291C0C = 0;
     }
@@ -952,7 +952,7 @@ void stage_start_fire(void)
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     g_player_controller = 0;
     player_actor = 0;
-    func_8002EC78();
+    stage_create_player();
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
     controller_clone_alloc(0x15, scene_update_layer_origins);

@@ -46,7 +46,7 @@ typedef struct {
 } SlotView;
 extern SlotView field_801AE720[];
 extern Controller *field_802909E0;
-extern void func_80063BB4(void);
+extern void remove_active_opponents(void);
 
 #define ENTRY(i) field_802F1A5C[i]
 #define REC(i) scene_objects[ENTRY(i).id]
@@ -212,7 +212,7 @@ void temple_monitor_gates(void)
                         /* The original reuses the scan index here. */
                         for (i = 0; i < 8; i++)
                             field_801AE720[i].value = 0;
-                        func_80063BB4();
+                        remove_active_opponents();
                         controller_exit_current();
                     }
                     field_802C1140 |= 1 << i;

@@ -10,13 +10,13 @@ extern int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index
 extern void animation_start_primary(short index);
 extern void func_80032D28(void);
 extern void func_800334F4(void);
-extern void func_8005601C(void);
+extern void player_scripted_uppercut_effects(void);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void wess_stop_tag(int);
 extern int stage_id;
-extern void func_80056780(void);
+extern void boss_scripted_uppercut_defeat(void);
 
 void player_uppercut(void)
 {
@@ -41,11 +41,11 @@ void player_uppercut(void)
         } else {
             field_8009A8A0 = 0;
         }
-        controller_clone_alloc(0x15, func_8005601C);
+        controller_clone_alloc(0x15, player_scripted_uppercut_effects);
         animation_advance((byte *)actor);
         controller_wait(1);
-        controller->saved_entry = func_80056780;
-        install_action(controller, func_80056780);
+        controller->saved_entry = boss_scripted_uppercut_defeat;
+        install_action(controller, boss_scripted_uppercut_defeat);
         controller_wait(1);
         animation_advance((byte *)actor);
         if (field_802C18F4 != 0) {

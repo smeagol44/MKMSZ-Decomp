@@ -11,9 +11,9 @@ extern short field_800C11B2, field_802C1A8C, field_8009FBE8, g_stage_selector;
 extern byte field_800C2458[], field_801AE580[], *pickup_resources;
 extern Trigger *scene_trigger, *scene_blocks;
 extern struct Pickup temple_records[];
-extern void launch_texture_groups(int), func_800366B4(void);
+extern void launch_texture_groups(int), rope_start_all(void);
 extern int palette_acquire(byte *, short, short);
-extern void temple_watch_exit_triggers(void), func_802EFCC4(void), temple_move_map_trigger_regions(void);
+extern void temple_watch_exit_triggers(void), temple_run_crushing_column(void), temple_move_map_trigger_regions(void);
 extern void temple_scan_scene_triggers(void), temple_wait_for_trigger_13_action(void), temple_monitor_gates(void);
 extern void temple_map(void), pickup_manager(void);
 
@@ -24,7 +24,7 @@ extern void temple_map(void), pickup_manager(void);
     g_current_controller->stream = (byte *)(stream_word);   \
     g_current_controller->args[6] = (id);                   \
     g_current_controller->args[7] = 324;                    \
-    controller_clone_alloc(0x15, func_802EFCC4);            \
+    controller_clone_alloc(0x15, temple_run_crushing_column);            \
 }
 
 void temple_setup_stage_processes(void)
@@ -76,7 +76,7 @@ void temple_setup_stage_processes(void)
     START_COLUMN(0x138, 60);
     START_COLUMN(0x139, 60);
     START_COLUMN(0x13A, 60);
-    func_800366B4();
+    rope_start_all();
     controller_clone_alloc(0x15, temple_map);
     controller_clone_alloc(0x15, temple_move_map_trigger_regions);
     controller_clone_alloc(0x15, temple_scan_scene_triggers);

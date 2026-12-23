@@ -63,7 +63,7 @@ extern int field_800BF2B0;
 extern int field_80111E28;
 extern int field_80111E2C;
 
-void func_80016D1C(void)
+void stage_state_init(void)
 {
     field_8009F718 = 4;
     pickup_y_min = 0x2328;

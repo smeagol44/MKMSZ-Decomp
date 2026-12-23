@@ -17,7 +17,7 @@ extern short field_802E6E54;
 extern byte *field_802E7DC4, *field_802E83E4;
 extern void func_8000D8DC(void);
 extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
-extern void func_80063BB4(void);
+extern void remove_active_opponents(void);
 extern void func_80064AA4(int, int);
 extern void func_80064ABC(int);
 extern void sfx_play_panned(int, int, int);
@@ -94,7 +94,7 @@ void fortress_run_three_encounters(void)
                 sfx_play_panned(0x1F2, 0, SOUND_ARG);
                 wess_stop_all();
                 field_802C1B64 = 1;
-                func_80063BB4();
+                remove_active_opponents();
                 field_802C1140 = 0;
                 controller_wait(4);
                 controller_remove_masked(0x70, 0xFFFF);
@@ -173,7 +173,7 @@ void fortress_run_three_encounters(void)
                 controller_wait(2);
 
             wess_stop_all();
-            func_80063BB4();
+            remove_active_opponents();
             field_802C1140 = 0;
             controller_remove_masked(0x70, 0xFFFF);
             controller_clone_alloc(0x15, func_8000D8DC);

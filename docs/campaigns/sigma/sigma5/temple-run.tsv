@@ -1,0 +1,59 @@
+step	event	detail	player_x	player_y	health
+1	retry point	0 to 1	-	-	-
+1	input lock	0 to 1	-	-	-
+246	input lock	1 to 0	-7122	0	166
+299	input lock	0 to 1	-5812	0	166
+314	input lock	1 to 0	-5812	0	166
+314	gates opened, bit mask	0 to 1	-5812	0	166
+321	enemy appears	slot 0, kind 1, 83 health at -4604, 0	-5623	0	166
+526	enemy defeated	slot 0, kind 1, at -4559, 0	-4442	-108	166
+741	column 3 falls	object 139	-2554	0	166
+825	column 4 falls	object 13A	-2037	0	150
+935	input lock	0 to 1	-1232	0	134
+950	input lock	1 to 0	-1232	0	134
+950	gates opened, bit mask	1 to 3	-1232	0	134
+951	enemy appears	slot 0, kind 1, 83 health at -845, 0	-1224	0	134
+1061	enemy defeated	slot 0, kind 1, at -488, 0	-609	0	134
+1087	enemy appears	slot 1, kind 2, 83 health at 856, 0	-356	0	134
+1177	enemy changes kind	slot 1, 2 to 1, 2 health	144	0	134
+1264	enemy defeated	slot 1, kind 1, at 571, 0	650	0	134
+1396	player action	30D	1512	-114	134
+1503	retry point	1 to 2	2151	1923	134
+1537	enemy appears	slot 0, kind 2, 83 health at 16, 1923	1260	1923	134
+1633	enemy changes kind	slot 0, 2 to 1, 17 health	842	1815	134
+1679	enemy defeated	slot 0, kind 1, at 1093, 1923	1006	1923	134
+1795	input lock	0 to 1	-730	1923	134
+1810	input lock	1 to 0	-730	1923	134
+1810	gates opened, bit mask	3 to 7	-730	1923	134
+1811	enemy appears	slot 0, kind 2, 83 health at -1133, 1923	-739	1923	134
+1843	enemy changes kind	slot 0, 2 to 1, 57 health	-1068	1815	134
+1865	column 1 falls	object 137	-1200	1923	134
+1957	column 2 falls	object 138	-1597	1891	134
+2041	enemy appears	slot 0, kind 2, 83 health at -3415, 1923	-2422	1923	102
+2082	enemy changes kind	slot 0, 2 to 1, 36 health	-2869	1923	102
+2134	enemy defeated	slot 0, kind 1, at -3371, 1923	-3207	1923	102
+2203	enemy appears	slot 0, kind 2, 83 health at -5451, 1923	-4251	1923	102
+2259	enemy changes kind	slot 0, 2 to 1, 57 health	-5428	1815	102
+2349	enemy defeated	slot 0, kind 1, at -5535, 1923	-5438	1923	102
+2404	input lock	0 to 1	-5676	1923	102
+2419	input lock	1 to 0	-5676	1923	102
+2419	finish state	0 to 1	-5676	1923	102
+2449	input lock	0 to 1	-6112	1923	102
+2451	gates opened, bit mask	7 to 15	-6112	1923	102
+2453	enemy appears	slot 0, kind 12, 332 health at -7039, 1923	-6112	1923	102
+2641	retry point	2 to 3	-6752	1923	102
+2641	input lock	1 to 0	-6752	1923	102
+3027	enemy defeated	slot 0, kind 12, at -7319, 1923	-7219	1923	102
+3044	retry point	3 to 4	-7327	1923	102
+3054	finish state	1 to 2	-7352	1923	102
+3254	finish state	2 to 1	-7352	1923	102
+3260	finish state	1 to 0	-7352	1923	102
+3340	input lock	0 to 1	-7803	1759	102
+3355	input lock	1 to 0	-7803	1759	102
+3375	player action	30C	-7803	1759	102
+3381	input lock	0 to 1	-7803	1759	102
+3421	retry point	4 to 5	-7803	1759	102
+3421	input lock	1 to 0	-7803	1759	102
+4381	retry point	5 to 0	-	-	-
+4381	input lock	0 to 1	-	-	-
+4381	stage	0 to 1	-	-	-

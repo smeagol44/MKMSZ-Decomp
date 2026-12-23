@@ -13,7 +13,7 @@ extern Stage729C *D_802E729C;
 extern byte D_801AE583[];
 extern unsigned short g_stage_selector;
 
-void func_802ECE5C(void)
+void temple_begin_boss_defeat(void)
 {
     register Stage729C *s __asm__("$3") = D_802E729C;
     Actor *a;

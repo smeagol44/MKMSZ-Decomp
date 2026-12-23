@@ -49,7 +49,7 @@ extern unsigned char field_802C1C00[];
 extern short field_802ECE18;
 extern void pad_request_sample(void);
 extern void func_8001459C(void);
-extern void func_800145D8(void);
+extern void input_setup_buttons(void);
 extern void draw_stage_gradient(void);
 extern void func_80064930(void);
 extern void func_8007077C(int value);
@@ -179,7 +179,7 @@ void game_frame_loop(void)
     func_800707C4(14, 0);
     field_8011200C = 0;
     field_802C0F94 = 1;
-    func_800145D8();
+    input_setup_buttons();
     arena_cursor_reset();
     stage_id = -1;
     func_80064930();

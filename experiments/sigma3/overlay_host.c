@@ -121,6 +121,8 @@ int overlay_host_call(int id, unsigned a, unsigned b, unsigned c, unsigned d, un
     case PAN: printf("\n"); return (int)a >> 4 & 127;
     case TOP: printf("\n"); return WORD(a + 0x30) - 0x6000;
     case BOTTOM: printf("\n"); return WORD(a + 0x30) + 0x100;
+    case LEFT: printf("\n"); return WORD(a + 0x2C) - 0x1400;
+    case RIGHT: printf("\n"); return WORD(a + 0x2C) + 0x1400;
     case CELL: printf("\n"); return WORD(s->argument);
     case ARENA: printf("\n"); arena += 0x4000; return arena - 0x4000;
     case CONSTANT: printf("\n"); return s->argument;

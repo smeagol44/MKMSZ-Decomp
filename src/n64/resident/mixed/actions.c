@@ -11,7 +11,7 @@ extern void func_800062E8(void), func_800068A4(void), func_80007484(int, int, in
 extern void enemy_turn_to_player(void), func_80007FF4(void), func_80043E00(void);
 extern void action_exit(Actor *), player_run_move(int), enemy_launch_rising_strikes(void);
 extern int action_run_strike_window(int, int, int, int, int, int);
-extern void func_80063B74(Controller *);
+extern void controller_remove_with_actor(Controller *);
 extern void reaction_block_standard(int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
@@ -176,14 +176,14 @@ void actor_apply_second_velocity(Actor *a)
 
 void func_80053880(void) { reaction_block_standard(0); }
 
-void func_80063BB4(void)
+void remove_active_opponents(void)
 {
     Controller *c = controller_find_masked(2, 0xFFFF);
-    if (c) func_80063B74(c);
+    if (c) controller_remove_with_actor(c);
     c = controller_find_masked(3, 0xFFFF);
-    if (c) func_80063B74(c);
+    if (c) controller_remove_with_actor(c);
     c = controller_find_masked(4, 0xFFFF);
-    if (c) func_80063B74(c);
+    if (c) controller_remove_with_actor(c);
     c = controller_find_masked(0x207, 0xFFFF);
-    if (c) func_80063B74(c);
+    if (c) controller_remove_with_actor(c);
 }

@@ -10,37 +10,37 @@ extern byte field_802C0CF8[], field_802C0C20[], field_800EEBC0[];
 
 /* Each callback has a separate entry point. Only the first two groups
  * and part of the third explicitly call 80028564 after dispatch. */
-void func_80014860(void)
+void input_release_button_0(void)
 {
     func_800155C0(0, field_802C1018, 0, 0);
     controller_exit_current();
 }
 
-void func_80014898(void)
+void input_release_button_1(void)
 {
     func_800155C0(1, field_802C1018, 0, 0);
     controller_exit_current();
 }
 
-void func_800148D0(void)
+void input_release_button_2(void)
 {
     func_800155C0(2, field_802C1018, 0, 0);
     controller_exit_current();
 }
 
-void func_80014908(void)
+void input_release_button_3(void)
 {
     func_800155C0(3, field_802C1018, 0, 0);
     controller_exit_current();
 }
 
-void func_80014940(void)
+void input_release_button_4(void)
 {
     func_800155C0(4, field_802C1018, 0, 0);
     controller_exit_current();
 }
 
-void func_80014978(void)
+void input_release_button_5(void)
 {
     func_800155C0(5, field_802C1018, 0, 0);
     controller_exit_current();
@@ -82,42 +82,42 @@ void func_80014AC8(void)
     controller_exit_current();
 }
 
-void func_80014B00(void)
+void input_press_button_0(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(0, field_801AF3B0);
     func_800155C0(0, field_801AF3B0, 0, 1);
     controller_exit_current();
 }
 
-void func_80014B58(void)
+void input_press_button_1(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(1, field_801AF3B0);
     func_800155C0(1, field_801AF3B0, 0, 1);
     controller_exit_current();
 }
 
-void func_80014BB0(void)
+void input_press_button_2(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(2, field_801AF3B0);
     func_800155C0(2, field_801AF3B0, 0, 1);
     controller_exit_current();
 }
 
-void func_80014C08(void)
+void input_press_button_3(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(3, field_801AF3B0);
     func_800155C0(3, field_801AF3B0, 0, 1);
     controller_exit_current();
 }
 
-void func_80014C60(void)
+void input_press_button_4(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(4, field_801AF3B0);
     func_800155C0(4, field_801AF3B0, 0, 1);
     controller_exit_current();
 }
 
-void func_80014CB8(void)
+void input_press_button_5(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(5, field_801AF3B0);
     func_800155C0(5, field_801AF3B0, 0, 1);
@@ -138,25 +138,25 @@ void func_80014E88(void)
     controller_exit_current();
 }
 
-void func_80015114(void)
+void input_press_button_6(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(6, field_802C0C20);
     func_800155C0(6, field_802C0C20, 0, 1);
 }
 
-void func_80015164(void)
+void input_press_button_9(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(9, field_802C0C20);
     func_800155C0(9, field_802C0C20, 0, 1);
 }
 
-void func_800151B4(void)
+void input_press_button_7(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(7, field_802C0C20);
     func_800155C0(7, field_802C0C20, 0, 1);
 }
 
-void func_80015204(void)
+void input_press_button_8(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(8, field_802C0C20);
     func_800155C0(8, field_802C0C20, 0, 1);
@@ -188,13 +188,13 @@ void func_800153B8(void)
     func_800155C0(8, field_800EEBC0, 1, 1);
 }
 
-void func_800154B4(void)
+void input_press_button_10(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(10, field_801AF3B0);
     func_800155C0(10, field_801AF3B0, 0, 1);
 }
 
-void func_80015530(void)
+void input_press_button_11(void)
 {
     if ((u16)field_802ECE18 == 1) func_80014840(11, field_801AF3B0);
     field_8009A8EC++;

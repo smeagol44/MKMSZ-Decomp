@@ -1,18 +1,18 @@
 {
   "build": {
-    "revision": "0925ee2c742f6f773da606117b4da01e69a4251c",
-    "pr": 179,
-    "observed": "2026-12-22T21:15:00Z",
-    "method": "make n64-check · Sigma IV · USA Rev. 0 · PREVIOUS against the 129359c report",
+    "revision": "43a2f509a8851eec4d9e96b416c052c94220040d",
+    "pr": 182,
+    "observed": "2026-12-23T00:20:33Z",
+    "method": "make n64-check · Sigma V · USA Rev. 0 · PREVIOUS against the 051e64e report",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes, with all 2,276 earlier matches preserved", "Census, dashboard and label vector passed"]
+    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes, with all 2,277 earlier matches preserved", "Census, dashboard and label vector passed"]
   },
   "suite": {
-    "revision": "0925ee2c742f6f773da606117b4da01e69a4251c",
-    "observed": "2026-12-22T21:18:23Z",
-    "run": 51167568171,
-    "method": "One process per test file · local x64 GCC and Clang, no MinGW · separate media-free CI passed at b4db3df",
-    "passed": 566,
+    "revision": "43a2f509a8851eec4d9e96b416c052c94220040d",
+    "observed": "2026-12-23T00:15:28Z",
+    "run": 51207263863,
+    "method": "One process per test file, test_ci_tests by discovery · local x64 GCC and Clang, no MinGW · separate media-free CI passed at 8f353f6",
+    "passed": 573,
     "failed": 0,
     "skipped": 1,
     "errors": 0
@@ -27,8 +27,8 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "0925ee2c742f6f773da606117b4da01e69a4251c",
-    "report": "docs/campaigns/sigma/sigma4.md",
+    "revision": "43a2f509a8851eec4d9e96b416c052c94220040d",
+    "report": "docs/campaigns/sigma/sigma5.md",
     "method": "make quality · GCC 13.3.0 · Linux x86-64 · pycparser 3.00",
     "units": 1252,
     "findings": {"Coarse signature conflicts": 99, "Unspecified argument lists in conflicts": 13, "Object shape conflicts": 59, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
@@ -79,6 +79,8 @@
     ["Unchecked records", "N64", "138 cases on stock code in filled, writable and protected pools. Every low byte read or written is a field named in C. Forced shortage, not reachability.", "Synthetic pressure · Omega XV", "docs/campaigns/omega/15/omega15.md"],
     ["Fight timing", "N64", "645 of 673 attacks, reactions and guards in eight emulator fights followed bounded stock runs step by step. Two enemy kinds, one stage. Drawing cost not modeled. No console.", "Emulator and bounded MIPS · Sigma IV", "docs/campaigns/sigma/sigma4.md"],
     ["Floor contact", "Host C (32-bit) ↔ N64", "4,131 synthetic cases on seven stock floors and four marked copies agreed with stock MIPS on the result, calls and records. Array bounds and stale stack words were varied. Which cases occur in play is not shown.", "Matching C and bounded MIPS · Sigma IV", "docs/campaigns/sigma/sigma4.md"],
+    ["Temple stage", "N64", "After a fixed lab setup, one pad tape plays stock Temple from new game to its handoff to Wind: 58 events, the last at step 4,381, repeated exactly. 18 more runs place the player or force a state. Drawing, sound and file transfers are replaced. No emulator or console.", "Bounded MIPS · Sigma V", "docs/campaigns/sigma/sigma5.md"],
+    ["Temple stage code", "Host C (32-bit) ↔ N64", "56 modeled scenarios agree on calls, arguments and writes, with zero and nonzero incoming state. Two forms that read half of a word needed a little-endian spelling. Not a port.", "Matching C and bounded MIPS · Sigma V", "docs/campaigns/sigma/sigma5.md"],
     ["Simulation cadence", "N64 ↔ PS1", "Wait, phase and rate rules agreed with one model: 72 dispatches per platform, 24 paired phase and 24 paired rate cases. Live cadence and gameplay equivalence unverified.", "Bounded MIPS · Prism I", "docs/campaigns/prism/prism1.md"],
     ["Gameplay data", "N64 ↔ PS1", "26 of 28 character banks agree as aligned 4-byte groups under a byte swap; 84 of 84 pickup records agree in non-pointer words. Not field-decoded. Bridge differs.", "Static comparison · Prism I", "docs/campaigns/prism/prism1.md"],
     ["Movement and waits", "N64 ↔ PS1", "400 motion cases, 240 fixed or following camera cases, jump arcs and wait distances agree. Curved camera sections differ by up to 82 px while turning. Full gameplay equivalence unverified.", "Bounded MIPS · Prism II", "docs/campaigns/prism/prism2.md"],

@@ -15,7 +15,7 @@ extern void palette_release(short);
     a->channels[0][i] = a->channels[1][i] = a->channels[2][i] = 64; \
 }
 
-Actor *func_802EF6DC(void)
+Actor *temple_create_exit_actor(void)
 {
     int palette, texture;
     u32 *selector;

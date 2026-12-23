@@ -100,7 +100,7 @@ overlay_prison	802EE2A4	func_802EE2A4	+6F6	+6F4	2	load	1
 overlay_prison	802EE320	prison_run_lift	+52	+50	2	load	1
 overlay_prison	802EF918	func_802EF918	+4C	+4E	2	store	1
 overlay_temple	802ECEFC	temple_run_final_gate	+46	+44	2	load	1
-overlay_temple	802EFCC4	func_802EFCC4	+6E6	+6E4	2	load	1
+overlay_temple	802EFCC4	temple_run_crushing_column	+6E6	+6E4	2	load	1
 overlay_water	802ED7A8	water_scan_scene_triggers	+1A	+18	2	load	1
 overlay_water	802F2348	func_802F2348	+4C	+4E	2	store	1
 overlay_wind	802EDA98	func_802EDA98	+4C	+4E	2	store	3

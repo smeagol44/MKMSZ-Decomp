@@ -1,0 +1,83 @@
+scenario	step	event	x	y	detail
+retry point 0	23	control taken	-8187	-80	facing right, retry point 1, gate mask 0
+retry point 0	246	control given	-7122	0	facing right, retry point 1, gate mask 0
+retry point 0	300	enemy slots	-7122	0	used up: none
+retry point 0	300	collision off	-7122	0	floors 1,9; walls 6,7,12,13,14,15
+retry point 1	23	control taken	-7775	0	facing right, retry point 1, gate mask 0
+retry point 1	40	control given	-7775	0	facing right, retry point 1, gate mask 0
+retry point 1	60	enemy slots	-7775	0	used up: none
+retry point 1	60	collision off	-7775	0	floors 1,9; walls 6,7,12,13,14,15
+retry point 2	23	control taken	2130	1923	facing left, retry point 2, gate mask 0
+retry point 2	40	control given	2130	1923	facing left, retry point 2, gate mask 0
+retry point 2	60	enemy slots	2130	1923	used up: 1
+retry point 2	60	collision off	2130	1923	floors none; walls 6,7,12,13,14,15
+retry point 3	23	control taken	-6754	1923	facing left, retry point 3, gate mask 8
+retry point 3	40	control given	-6754	1923	facing left, retry point 3, gate mask 8
+retry point 3	60	enemy slots	-6754	1923	used up: 0,1,2,3,4,5,6,7,8
+retry point 3	60	collision off	-6754	1923	floors 3; walls 6,7,12,13,14,15,19
+retry point 4	23	control taken	-5377	1923	facing right, retry point 4, gate mask 0
+retry point 4	40	control given	-5377	1923	facing right, retry point 4, gate mask 0
+retry point 4	60	enemy slots	-5377	1923	used up: 0,1,2,3,4,5,6,7
+retry point 4	60	collision off	-5377	1923	floors none; walls 6,7,12,13,14,15,19,20
+retry point 5	23	control taken	-5377	1923	facing right, retry point 5, gate mask 0
+retry point 5	40	control given	-5377	1923	facing right, retry point 5, gate mask 0
+retry point 5	60	enemy slots	-5377	1923	used up: 0,1,2,3,4,5,6,7
+retry point 5	60	collision off	-5377	1923	floors none; walls 6,7,12,13,14,15,19,20
+crushed and retried	1	retry point	-	-	0 to 1, health -
+crushed and retried	314	gates opened, bit mask	-5812	0	0 to 1, health 166
+crushed and retried	321	enemy appears	-5623	0	slot 0, kind 1, 83 health at -4604, 0, health 166
+crushed and retried	443	column 3 falls	-2449	0	object 139, health 166
+crushed and retried	446	player action	-2395	0	502, health 0
+crushed and retried	519	lives	-2395	0	2 to 1, health 0
+crushed and retried	568	gates opened, bit mask	-7775	0	1 to 0, health 166
+crushed and retried	567	scene files loaded again	-	-	61 62 65
+placed at column 3, difficulty 2	0	edge damage	-2570	0	16 health
+placed at column 3, difficulty 2	0	pickup records	-	-	4
+placed at column 3, difficulty 2	1	column 3 height	-	-324	+0 each step
+placed at column 3, difficulty 2	4	column 3 height	-	-324	+16 each step
+placed at column 3, difficulty 2	5	column 3 height	-	-308	+32 each step
+placed at column 3, difficulty 2	6	column 3 height	-	-276	+48 each step
+placed at column 3, difficulty 2	7	column 3 height	-	-228	+64 each step
+placed at column 3, difficulty 2	8	column 3 height	-	-164	+80 each step
+placed at column 3, difficulty 2	9	column 3 height	-	-84	+84 each step
+placed at column 3, difficulty 2	10	column 3 height	-	0	+0 each step
+placed at column 3, difficulty 2	31	column 3 height	-	0	-8 each step
+placed at column 3, difficulty 2	72	column 3 height	-	-328	+4 each step
+placed at column 3, difficulty 2	73	column 3 height	-	-324	+0 each step
+placed at column 3, difficulty 0	0	edge damage	-2570	0	8 health
+placed at column 3, difficulty 0	0	pickup records	-	-	7
+placed at column 3, difficulty 1	0	edge damage	-2570	0	12 health
+placed at column 3, difficulty 1	0	pickup records	-	-	4
+placed at column 3, difficulty 3	0	edge damage	-2570	0	20 health
+placed at column 3, difficulty 3	0	pickup records	-	-	4
+placed at column 3, difficulty 4	0	edge damage	-2570	0	24 health
+placed at column 3, difficulty 4	0	pickup records	-	-	4
+placed at slot 1, forced removals	3	enemy appears	-4604	0	command slot 1
+placed at slot 1, forced removals	33	enemy removed	-	-	-
+placed at slot 1, forced removals	403	enemy appears	-4604	0	command slot 1
+placed at slot 1, forced removals	433	enemy removed	-	-	-
+placed at slot 1, forced removals	803	enemy appears	-4604	0	command slot 1
+placed at slot 1, forced removals	833	enemy removed	-	-	-
+placed at the difficulty 0 items	46	item taken	-2822	0	item 36
+placed at the difficulty 0 items	92	item taken	1340	0	item 37
+placed at the difficulty 0 items	138	item taken	-7589	1806	item 38
+leaves the bar	1	bar state	1512	-114	action 30D, bar trigger off, retry point 1
+leaves the bar	2	bar state	1501	-146	action 308, bar trigger off, retry point 1
+leaves the bar	30	bar state	1129	0	action 304, bar trigger on, retry point 1
+leaves the bar	31	bar state	1129	0	action 303, bar trigger on, retry point 1
+placed in the shaft	1	exit actor	-5377	1923	absent
+placed in the shaft	23	exit actor	-3456	-417	shown
+placed in the shaft	25	exit actor	-3456	-419	absent
+forced boss defeat	1	boss state	-6754	1923	finish 1, retry point 3, wall 5 on at [-5155, 3071, 128, 128], wall 21 height 1024, boss at -7039
+forced boss defeat	28	boss state	-6982	1923	finish 1, retry point 4, wall 5 on at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat	38	boss state	-6982	1923	finish 2, retry point 4, wall 5 on at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat	238	boss state	-6982	1923	finish 1, retry point 4, wall 5 off at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat	244	boss state	-6982	1923	finish 0, retry point 4, wall 5 off at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat, scripted uppercut	1	boss state	-6754	1923	finish 1, retry point 3, wall 5 on at [-5155, 3071, 128, 128], wall 21 height 1024, boss at -7039
+forced boss defeat, scripted uppercut	28	boss state	-6982	1923	finish 1, retry point 4, wall 5 on at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat, scripted uppercut	38	boss state	-6982	1923	finish 2, retry point 4, wall 5 on at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat, scripted uppercut	68	boss state	-6961	1923	finish 2, retry point 4, wall 5 on at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111, scripted uppercut
+forced boss defeat, scripted uppercut	70	boss state	-6961	1923	finish 1, retry point 4, wall 5 on at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111, scripted uppercut
+forced boss defeat, scripted uppercut	132	boss state	-6961	1923	finish 1, retry point 4, wall 5 on at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat, scripted uppercut	171	boss state	-6961	1923	finish 1, retry point 4, wall 5 off at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111
+forced boss defeat, scripted uppercut	179	boss state	-6961	1923	finish 0, retry point 4, wall 5 off at [-7053, 1923, 128, 64], wall 21 height 124, boss at -7111

@@ -18,7 +18,7 @@ extern void func_80015950(void);
     ((u16 *)field_801114C8)[slot] = (mask); \
     field_800BF338[slot] = (mask)
 
-void func_800145D8(void)
+void input_setup_buttons(void)
 {
     int first;
 

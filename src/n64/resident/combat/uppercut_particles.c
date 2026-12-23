@@ -68,7 +68,7 @@ void func_80056420(void)
     controller_exit_current();
 }
 
-void func_80056780(void)
+void boss_scripted_uppercut_defeat(void)
 {
     Actor *actor = g_current_controller->actor;
     int x;

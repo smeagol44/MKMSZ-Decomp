@@ -23,10 +23,15 @@ does here. GCC for i386 goes right to left and draws random numbers in
 another order (see tools/argument_order.py), so it reports differences in
 every scenario that reaches such a call.
 
-    python3 tools/overlay_host.py ROM [--scenario NAME] [--opt=-O2] [--cc clang]
-    python3 tools/overlay_host.py ROM --mutants
+    python3 tools/overlay_host.py ROM [--stage temple] [--scenario NAME] [--opt=-O2] [--cc clang]
+    python3 tools/overlay_host.py ROM [--stage temple] --mutants
+
+This file holds the method and the Fire stage. Each other stage has its own
+module with a STAGE record, such as overlay_host_temple.py.
 """
 import argparse
+from collections import namedtuple
+from importlib import import_module
 import json
 from multiprocessing import Pool
 from pathlib import Path
@@ -79,10 +84,10 @@ SERVICES = {
 # Reviewed target captures of incoming machine state (docs/register-constraints.md).
 # A host has no such register or stack word, so the build replaces exactly these
 # forms with an explicit input. Everything else in the sources stays as it is.
-REGISTER = re.compile(r'\bregister (\w+) (\w+) __asm__\("\$(\d+)"\)')
+REGISTER = re.compile(r'\bregister (\w+) (\*?\w+) __asm__\("\$(\d+)"\)')
 TAKE = re.compile(r'__asm__\("" : "=r"\((\w+)\)\);')
 TAKE_STACK = re.compile(r'__asm__ __volatile__\("" : "=m"\((\w+)\)\);')
-KEEP = re.compile(r'__asm__\("" : : "r"\(\w+\)\);')
+KEEP = re.compile(r'__asm__\("" : : (?:"[rm]"\(\w+\)(?:, )?)+\);')
 # (s0 to s7, every byte of the unused stack)
 ZERO = (0,) * 8, 0
 SEEDED = tuple(0x01230005 + i for i in range(8)), 0x5A
@@ -99,7 +104,11 @@ MUTANTS = [
     ("fire_player_walls", "nearest = 28000", "nearest = 100", "rods against the player"),
     ("geometry_height", "d >>= 6", "d >>= 5", "motion"),
 ]
-KINDS = "LOG WAIT EXIT RANDOM SPREAD PAN TOP BOTTOM CELL ARENA CONSTANT PLAY UPDATE DAMAGE CLONE".split()
+KINDS = "LOG WAIT EXIT RANDOM SPREAD PAN TOP BOTTOM LEFT RIGHT CELL ARENA CONSTANT PLAY UPDATE DAMAGE CLONE".split()
+# image(rom, names) builds the memory that every scenario starts from and
+# scenarios(guest, names) the inputs. halves lists source forms that read one
+# half of a word: (unit, original, form for a little-endian host).
+Stage = namedtuple("Stage", "scope units services mutants sensitive image scenarios halves", defaults=((),))
 
 
 def phys(address):
@@ -123,10 +132,16 @@ def symbols(scope):
 class Guest:
     """The ROM side. Address space, stock tables and service models."""
 
-    def __init__(self, rom):
+    def __init__(self, rom=None, image=None):
         self.cpu = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 | UC_MODE_BIG_ENDIAN)
         self.cpu.mem_map(0, SIZE)
-        self.cpu.mem_write(0x400, rom[0x1000:0xB4FC0])
+        if image is None:
+            self.cpu.mem_write(0x400, rom[0x1000:0xB4FC0])
+        else:
+            self.cpu.mem_write(0, image)
+
+    def image(self):
+        return bytes(self.cpu.mem_read(0, SIZE))
 
     def get(self, address, size=4):
         return int.from_bytes(self.cpu.mem_read(phys(address), size), "big")
@@ -140,8 +155,9 @@ class Guest:
         return self.cpu.reg_read(register) & 0xFFFFFFFF
 
 
-def fire_tables(g, rom, names):
+def fire_image(rom, names):
     """Link stock files 36 and 3A the way the resident parser does, without rendering data."""
+    g = Guest(rom)
     g.cpu.mem_write(phys(0x802ECE30), payload(rom, "9D"))
     scene, data = 0x80420000, payload(rom, "3A")
     g.cpu.mem_write(phys(scene), data)
@@ -171,15 +187,15 @@ def fire_tables(g, rom, names):
     g.put(names["g_player_controller"], PLAYER)
     g.put(names["player_actor"], FIGHTER)
     g.put(PLAYER + 0x654, 120, 2)
-    return g
+    return g.image()
 
 
 def script(*events):
-    """Expand (tick, address, size, value) and generator inputs in tick order."""
-    result = []
-    for event in events:
-        result.extend(event if isinstance(event, list) else [event])
-    return sorted(result, key=lambda p: p[0])
+    """Flatten nested lists of (tick, address, size, value) and put them in tick order."""
+    def flat(event):
+        return [part for item in event for part in flat(item)] if isinstance(event, list) else [event]
+
+    return sorted(flat(list(events)), key=lambda p: p[0])
 
 
 def walk(path, ticks):
@@ -193,7 +209,7 @@ def walk(path, ticks):
     return out
 
 
-def scenarios(g, names):
+def fire_scenarios(g, names):
     n = names
     arg = lambda i: SELF + 0x6F4 + 4 * i  # noqa: E731
     out = {}
@@ -300,7 +316,7 @@ def lists(g, n, table, count):
     return [(0, CLONE_BASE + 0x800 * i + 0x704, 4, g.get(n[table] + 12 * i + 4)) for i in range(count)]
 
 
-def accesses(g):
+def accesses(g, stage):
     """Locate each load and store of the compared units.
 
     Memory hooks are not usable here. In Unicorn 2.1 one that fires in a
@@ -310,7 +326,7 @@ def accesses(g):
     sizes = {0x20: 1, 0x21: 2, 0x23: 4, 0x24: 1, 0x25: 2, 0x28: 1, 0x29: 2, 0x2B: 4, 0x31: 4, 0x39: 4}
     other = {0x1A, 0x1B, 0x22, 0x26, 0x2A, 0x2C, 0x2D, 0x2E, 0x35, 0x37, 0x3D, 0x3F}
     for r in rows("config/functions.tsv"):
-        if r["unit"] not in UNITS:
+        if r["unit"] not in stage.units or r["scope"] not in ("global", stage.scope):
             continue
         for pc in range(int(r["start"], 16), int(r["end"], 16), 4):
             word = g.get(pc)
@@ -331,7 +347,7 @@ def clusters(sites, gap=0x1000):
     return parts
 
 
-def rom_run(g, entry, limit, pokes, service_by_address, incoming):
+def rom_run(g, stage, entry, limit, pokes, service_by_address, incoming):
     """Execute one entry. Return events, watched writes and access widths."""
     events, widths, writes, mixed = [], {}, {}, set()
     state = {"tick": 0, "poke": 0, "rng": 1, "clones": 0, "arena": ARENA_BASE, "last": {}, "done": False}
@@ -419,6 +435,8 @@ def rom_run(g, entry, limit, pokes, service_by_address, incoming):
             result = signed >> 4 & 127
         elif kind in ("TOP", "BOTTOM"):
             result = model_read(a[0] + 0x30) + (0x100 if kind == "BOTTOM" else -0x6000)
+        elif kind in ("LEFT", "RIGHT"):
+            result = model_read(a[0] + 0x2C) + (0x1400 if kind == "RIGHT" else -0x1400)
         elif kind == "CELL":
             result = model_read(constant)
         elif kind == "ARENA":
@@ -458,7 +476,7 @@ def rom_run(g, entry, limit, pokes, service_by_address, incoming):
     for address in service_by_address:
         g.put(address, 0x03E00008)
         g.put(address + 4, 0)
-    sites = dict(accesses(g))
+    sites = dict(accesses(g, stage))
     hooks = [g.cpu.hook_add(UC_HOOK_CODE, access, begin=min(part), end=max(part)) for part in clusters(sites)]
     hooks += [g.cpu.hook_add(UC_HOOK_CODE, service, begin=a, end=a) for a in service_by_address]
     hooks.append(g.cpu.hook_add(UC_HOOK_CODE, lambda *_: stop("return"), begin=RETURN, end=RETURN))
@@ -498,15 +516,19 @@ def explicit_inputs(text):
             if "overlay_host_" in text else text)
 
 
-def host_build(names, code, folder, cc, opt, mutant=None):
+def host_build(stage, names, code, folder, cc, opt, mutant=None):
     """Compile production units and link their data references at N64 addresses."""
     objects, wanted, defined = [], set(), set()
-    for unit in UNITS:
+    for unit in stage.units:
         path, text = folder / f"{unit}.o", source(unit)
         original = changed = text.read_text()
-        if mutant and mutant[0] == unit:
+        if mutant and mutant[0] == unit and mutant[2]:
             require(changed.count(mutant[1]) == 1, ("mutant site", mutant))
             changed = changed.replace(mutant[1], mutant[2])
+        for where, old, new in stage.halves:
+            if where == unit and mutant != (unit, old, None):
+                require(changed.count(old) == 1, ("half-word site", old))
+                changed = changed.replace(old, new)
         changed = explicit_inputs(changed)
         if changed != original:
             text = folder / f"{unit}.c"
@@ -516,11 +538,14 @@ def host_build(names, code, folder, cc, opt, mutant=None):
             (wanted if line.split()[-2] == "U" else defined).add(line.split()[-1])
         objects.append(str(path))
     missing = sorted(wanted - defined - {"overlay_host_register", "overlay_host_stack", "memset"})
-    data = [name for name in missing if names[name] not in code]
-    alias = {name: code[names[name]] for name in data if names[name] in code}
-    data = [name for name in data if name not in alias]
-    stubs = [name for name in missing if name not in data and name not in alias]
-    model = {name: SERVICES.get(name, ("LOG", "")) for name in stubs}
+    # A unit shared by several stages refers to names of banks that are not loaded here.
+    other = [name for name in missing if name not in names]
+    missing = [name for name in missing if name in names]
+    # Two names of one routine: link the extra name to the listed one.
+    alias = {name: code[names[name]] for name in missing if names[name] in code and code[names[name]] != name}
+    data = [name for name in missing if names[name] not in code and name not in stage.services]
+    stubs = sorted({alias.get(name, name) for name in missing} - defined - set(data))
+    model = {name: stage.services.get(name, ("LOG", "")) for name in stubs}
     lines = ["#ifndef OVERLAY_HOST_H", "#define OVERLAY_HOST_H",
              "enum { " + ", ".join(KINDS) + " };",
              "typedef struct { unsigned address; int kind; const char *shape; unsigned argument; } Service;",
@@ -545,7 +570,8 @@ def host_build(names, code, folder, cc, opt, mutant=None):
     subprocess.run([cc, "-m32", "-O1", "-w", "-no-pie", "-fno-pic", "-fwrapv", "-fno-strict-aliasing",
                     f"-I{folder}", str(FIXTURE / "overlay_host.c"), *objects, "-o", str(program),
                     *[f"-Wl,--defsym={name}={names[name]:#x}" for name in data],
-                    *[f"-Wl,--defsym={name}={target}" for name, target in alias.items()]], check=True)
+                    *[f"-Wl,--defsym={name}={target}" for name, target in alias.items()],
+                    *[f"-Wl,--defsym={name}=0" for name in other]], check=True)
     services = {names[name]: (*spec, 0)[:3] for name, spec in model.items()}
     return program, services, len(data)
 
@@ -567,14 +593,15 @@ def host_run(program, folder, image, entry, limit, pokes, writes, widths, incomi
 
 
 def run_scenario(job):
-    rom, name, folder, services, incoming, host_incoming = job
+    label, name, folder, services, incoming, host_incoming = job
+    stage = stage_record(label)
+    image = (Path(folder) / "stock").read_bytes()
     folder = Path(tempfile.mkdtemp(dir=folder))
     program = folder.parent / "overlay_host"
-    names, _ = symbols("overlay_fire")
-    g = fire_tables(Guest(rom), rom, names)
-    entry, limit, pokes = scenarios(g, names)[name]
-    image = bytes(g.cpu.mem_read(0, SIZE))
-    events, writes, widths, mixed = rom_run(g, entry, limit, pokes, services, incoming)
+    names, _ = symbols(stage.scope)
+    g = Guest(image=image)
+    entry, limit, pokes = stage.scenarios(g, names)[name]
+    events, writes, widths, mixed = rom_run(g, stage, entry, limit, pokes, services, incoming)
     status, got = host_run(program, folder, image, entry, limit, pokes, writes, widths, host_incoming)
     a, b = normalized(events), normalized(got)
     at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
@@ -585,13 +612,20 @@ def run_scenario(job):
                 difference=None if a == b else [a[max(0, at - 3):at + 3], b[max(0, at - 3):at + 3]])
 
 
-def compare(rom_path, only=None, cc="clang", opt="-O1", mutant=None, incoming=ZERO, host_incoming=None):
+def stage_record(label):
+    return FIRE if label == "fire" else import_module(f"overlay_host_{label}").STAGE
+
+
+def compare(rom_path, only=None, cc="clang", opt="-O1", mutant=None, incoming=ZERO, host_incoming=None, label="fire"):
     rom = read_rom(rom_path)
-    names, code = symbols("overlay_fire")
+    stage = stage_record(label)
+    names, code = symbols(stage.scope)
     with tempfile.TemporaryDirectory() as tmp, Pool() as pool:
-        _, services, data = host_build(names, code, Path(tmp), cc, opt, mutant)
-        cases = [name for name in scenarios(fire_tables(Guest(rom), rom, names), names) if not only or only in name]
-        return pool.map(run_scenario, [(rom, name, tmp, services, incoming, host_incoming or incoming)
+        image = stage.image(rom, names)
+        (Path(tmp) / "stock").write_bytes(image)
+        _, services, data = host_build(stage, names, code, Path(tmp), cc, opt, mutant)
+        cases = [name for name in stage.scenarios(Guest(image=image), names) if not only or only in name]
+        return pool.map(run_scenario, [(label, name, tmp, services, incoming, host_incoming or incoming)
                                        for name in cases], chunksize=1), data
 
 
@@ -607,29 +641,35 @@ def normalized(lines):
     return result + sorted(group)
 
 
+FIRE = Stage("overlay_fire", UNITS, SERVICES, MUTANTS, SENSITIVE, fire_image, fire_scenarios)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("rom")
+    parser.add_argument("--stage", default="fire", choices=["fire", "temple"])
     parser.add_argument("--scenario")
     parser.add_argument("--cc", default="clang")
     parser.add_argument("--opt", default="-O1")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--mutants", action="store_true")
     args = parser.parse_args()
+    current = stage_record(args.stage)
     if args.mutants:
-        for unit, old, new, where in MUTANTS:
-            found, _ = compare(args.rom, where, args.cc, args.opt, (unit, old, new))
+        for unit, old, new, where in current.mutants:
+            found, _ = compare(args.rom, where, args.cc, args.opt, (unit, old, new), label=args.stage)
             require(any(not r["equal"] for r in found), ("mutant not noticed", unit, new))
-            print(f"noticed {unit}: {new}")
-        found, _ = compare(args.rom, None, args.cc, args.opt, incoming=SEEDED, host_incoming=ZERO)
+            print(f"noticed {unit}: {new or old}")
+        found, _ = compare(args.rom, None, args.cc, args.opt, incoming=SEEDED, host_incoming=ZERO,
+                           label=args.stage)
         lost = {r["scenario"] for r in found if not r["equal"]}
-        wanted = {r["scenario"] for r in found if any(part in r["scenario"] for part in SENSITIVE)}
+        wanted = {r["scenario"] for r in found if any(part in r["scenario"] for part in current.sensitive)}
         require(lost == wanted, ("incoming state", lost ^ wanted))
         print(f"noticed zero instead of the incoming state in {len(lost)} scenarios")
         raise SystemExit
     report = []
     for label, incoming in (("zero", ZERO), ("seeded", SEEDED)):
-        part, linked = compare(args.rom, args.scenario, args.cc, args.opt, incoming=incoming)
+        part, linked = compare(args.rom, args.scenario, args.cc, args.opt, incoming=incoming, label=args.stage)
         report += [dict(r, incoming=label) for r in part]
     for r in report:
         print(f"{'same' if r['equal'] else 'DIFF'}  {r['scenario']:38} {r['incoming']:6} waits {r['waits']:5} calls {r['calls']:6} "
@@ -642,4 +682,5 @@ if __name__ == "__main__":
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n")
     require(all(r["equal"] for r in report), "host and ROM differ")
-    print(f"{len(report) // 2} scenarios agree with zero and with seeded incoming state. {len(UNITS)} production units, {linked} data symbols at N64 addresses.")
+    print(f"{len(report) // 2} scenarios agree with zero and with seeded incoming state. "
+          f"{len(current.units)} production units, {linked} data symbols at N64 addresses.")

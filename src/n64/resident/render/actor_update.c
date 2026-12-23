@@ -26,7 +26,7 @@ extern void draw_emit_buckets(void);
 extern void transform_rotate_words(byte *, int *, int *);
 extern void transform_install_translation(void *), transform_install_rotation(void *), transform_copy_current(Transform *);
 extern void actor_draw_vertical_strip(Actor *), scene_draw_camera_leaf(Actor *), scene_draw_layer_sprites(Actor *);
-extern void actor_draw_flat_black_quad(Actor *, int), actor_draw_inverted_quad(Actor *, int), func_80024F74(Actor *);
+extern void actor_draw_flat_black_quad(Actor *, int), actor_draw_inverted_quad(Actor *, int), actor_apply_stage_lighting(Actor *);
 
 #define WORD(off) (*(u32 *)((byte *)a + (off)))
 #define HALF(off) (*(short *)((byte *)a + (off)))
@@ -256,7 +256,7 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                     transform_multiply_rotation(field_802C1908.m, field_802C17C8.m, &field_802C0C88);
                     transform_install_rotation(&field_802C0C88);
                 }
-                if (a->render & 0x1000) func_80024F74(a);
+                if (a->render & 0x1000) actor_apply_stage_lighting(a);
                 POS(0, LEFT, work.offset - (u32)dy);
                 POS(1, RIGHT, work.offset - (u32)dy);
                 POS(2, RIGHT, work.offset + h - (u32)dy);

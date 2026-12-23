@@ -12,7 +12,7 @@ extern StageLight *field_802E7DA4;
 #define SPREAD(c) a->channels[c][0] = a->channels[c][1] = a->channels[c][2] = a->channels[c][3]
 #define BLEND(c) ((weight * l->c >> 8) + (distance * r->c >> 8))
 
-void func_80024F74(Actor *a)
+void actor_apply_stage_lighting(Actor *a)
 {
     int left = -1, right = -1;
     int row = -0x40000000;
