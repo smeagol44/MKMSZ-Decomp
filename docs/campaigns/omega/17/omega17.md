@@ -51,17 +51,24 @@ denominator is unchanged.
 | [Other assembly](omega17-library.md#assembly-kept-in-this-repository) | 10 | 1,024 | Commented source |
 | [Zeros](omega17-entries.md#zeros) | 0 | 1,216 | Classified |
 
-## For Mark to decide or check
+## Decisions and open points
+
+Mark's [review](https://github.com/smeagol44/MKMSZ-Decomp/pull/192#issuecomment-7997157259)
+records the owner's decision on the first two on 2026-12-23. It accepts their
+scope. It does not settle how the code behaves in play.
 
 1. **`TARGET_SHIFT_COUNT`.** Four functions shift by a count with no proven
    bound. The matching build passes the count through and every other compiler
    masks it. [Reasoning](omega17-audio.md#the-shift-count). One of the four,
    `wess_initialize_track`, was already in production with the bare shift.
+   **Accepted for these four sites, only in the pinned N64 matching toolchain.**
 2. **Two old holds were lifted without the evidence they asked for.** Omega VIII
    and Delta V wanted a caller of the [edit space](omega17-audio.md#the-edit-space)
    and a producer for the [marker callback](omega17-audio.md#the-marker-callback).
    Neither exists in the image. The C keeps both missing limits, says so in
-   the source, and the callback is recorded as partial.
+   the source, and the callback is recorded as partial. **Accepted for matching C
+   only.** Both stay on the interpreter in a native build until their runtime
+   contracts, or equal evidence of native safety, are established.
 3. **Inferred forms.** The test of the second item ID in the
    [inventory menu](omega17-game.md#inventory-menu), the signed divisor type of
    `s64_remainder`, and the shape of the inline queue setup.
@@ -73,12 +80,14 @@ denominator is unchanged.
 An exact match makes a function eligible for the native lifter by default, so
 the first version of this work bound `wess_create_edit_sequence` although its
 limits and caller are open. [lift_holds.tsv](../../../../config/lift_holds.tsv)
-now keeps it on the interpreter, with the original instructions and memory layout.
+now keeps it and `wess_notify_marker` on the interpreter, with the original
+instructions and memory layout. The marker routine was refused before only because
+of a static local, which was no lasting protection.
 The review also led to a second case. Five of the
 [64-bit operators](omega17-library.md#behavior-worth-knowing) would have
 divided with the host's operator, which gives another result than stock for some
 divisors above 32 bits. The lifter now refuses a 64-bit divisor.
-`wess_notify_marker` was refused already. The lift binds 1,035 functions and
+The lift binds 1,035 functions and
 interprets 1,339, against 972 and 1,312 on main. No binding from main was held, but
 eight small callers went back to the interpreter: note_draw_list and seven sound
 entry points around 80080D8C and 80081A60. Their callees are C now, so the
@@ -111,9 +120,9 @@ may switch stacks. On main it could not look inside the assembly.
 
 ## Verification
 
-The ROM check and the quality counts ran on 3835105, whose N64 source and build
-inputs are unchanged since. The native rows, the empty returns and the unit
-tests ran again after Mark's first review.
+Run on ce5e366, after Mark's first review, unless a row says otherwise. Later commits change
+the hold list, its test, records and documents, not N64 source. The lifter output is
+unchanged by them.
 
 | Check | Result |
 | --- | --- |
@@ -124,10 +133,11 @@ tests ran again after Mark's first review.
 | New probes on stock code | 38 record cases, 5,120 shift pairs, 508 text, 1,670 integer and 18 scale cases pass. The three library quirks are the stock results |
 | `make quality` parts | 1,296 units. 96 signature groups (99 before), 59 object groups, none new. 124 functions and 142,240 bytes use fixed registers |
 | Host compile | 17 of 1,296 units rejected at 32 bits, 965 at 64 bits. Main had 17 and 962 of 1,258 |
-| Native build with lifting required, no window | 12 of 12 CTests, with the two holds above |
+| Native build with lifting required, no window | 12 of 12 CTests, with the holds above |
 | Native runs | The five-stage route and Temple with retries match their pinned traces. 17 stage paths finish |
 | Strict lift comparison | Temple 814,720 and campaign 24,119,628 compared calls, 0 mismatches |
-| Unit tests, both CI shards run here | 587 run, 581 pass, 6 skipped |
+| Unit tests | On GitHub: 596 run in two shards, 589 pass and 7 are skipped. Here: the same 596, 6 skipped |
+| Full-tree links on other hosts | Pass for 11 host ABIs. The first version failed here, because Clang lacks a GCC builtin that the text formatter used |
 
 **Not run.** No outside emulator or console. The native window was not opened,
 because this machine has no display. The disk drive routines were never

@@ -201,7 +201,7 @@ address truncation. Neither host mode builds the game.
 
 | Priority | Component and failure | Dependency | Resolution and acceptance |
 |---|---|---|---|
-| P0 before reuse | Setup selector at 8007E90C and shifts held in #80 | Producer masks and all reachable counts | [Omega XVII](campaigns/omega/17/omega17-audio.md#the-shift-count) gives them one exact form that is defined on a host, pending Mark's decision. No bound is proven. Trace both forwarded records before relying on one. |
+| P0 before reuse | Setup selector at 8007E90C and shifts held in #80 | Producer masks and all reachable counts | [Omega XVII](campaigns/omega/17/omega17-audio.md#the-shift-count) gives them one exact form that is defined on a host, accepted for four sites in the pinned N64 toolchain only. No bound is proven. Trace both forwarded records before relying on one. |
 | P0 before reuse | Pool exhaustion and partly initialized sound sends | [Task 13](campaigns/tasks/task13.md), [clone probes](campaigns/omega/02/omega2-clone-stores.md) and review of actual exception paths | Keep the #89 pilot outside coverage. Require site-specific evidence, success/failure checks and exact linked code. No guard inserted into matching code. |
 | P1 | Cross-unit call contracts and implicit declarations | Complete caller and callback evidence | Pilot 80001BA0, then 8000322C. Resolve one family per review. Require unchanged prior reports, no new signature differences and all builds. |
 | P1 | Scheduler states and incoming registers | [Inventory](register-constraints.md) and context save/restore | Document initial state on each path before considering a host implementation. Exercise yield and resume with synthetic sentinel values. |

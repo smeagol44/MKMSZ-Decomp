@@ -59,10 +59,10 @@ class LiftHoldTests(unittest.TestCase):
             self.assertEqual(lift(self.root, self.out).returncode, 0)
             self.assertIn(result, report(self.out)["quotient"])
 
-    def test_the_edit_sequence_creator_is_held(self):
+    def test_the_two_unsettled_sound_routines_are_held(self):
         with (ROOT / "config/lift_holds.tsv").open(encoding="utf-8") as f:
             held = {(r["scope"], r["start"]) for r in csv.DictReader(f, delimiter="\t")}
-        self.assertIn(("global", "80083694"), held)
+        self.assertLessEqual({("global", "80083694"), ("global", "80084C44")}, held)
 
 
 if __name__ == "__main__":

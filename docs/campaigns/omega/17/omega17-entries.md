@@ -55,6 +55,10 @@ holds it, and every jump, stored word and nearby address pair in the image. None
 leads to an uncalled entry or to its delay slot. An address computed in
 another way would not be seen.
 
+Mark's [review](https://github.com/smeagol44/MKMSZ-Decomp/pull/192#issuecomment-7997130547)
+reached the same result another way, with a census made from 2da8c95 alone: the 16
+have their own eight bytes after a return, share none and have no incoming flow.
+
 This settles the extent, not the purpose. The 16 rows stay partial.
 
 ## A double helper

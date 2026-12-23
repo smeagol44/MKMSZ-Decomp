@@ -1,18 +1,18 @@
 {
   "build": {
-    "revision": "3835105f53dfeb89da771de9cb5aedab9cc735ea",
+    "revision": "ce5e366081d389af75fde3378a0eac922f59d108",
     "pr": 192,
-    "observed": "2026-12-23T14:49:30Z",
+    "observed": "2026-12-23T15:23:15Z",
     "method": "make n64-check · Omega XVII · USA Rev. 0 · growth checked against the 2da8c95 report",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
     "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,374 matches and 784,972 bytes, with all 2,284 earlier matches preserved", "Census, dashboard and label vector passed"]
   },
   "suite": {
-    "revision": "879706df2e6027920055b1a3cb6c04c9ac0eeb0e",
-    "observed": "2026-12-23T12:34:47Z",
-    "run": 51332939385,
-    "method": "Omega XVI · GitHub Actions media-free tests in two disjoint shards · 502 other (7 skipped) and 85 toolchain",
-    "passed": 580,
+    "revision": "ce5e366081d389af75fde3378a0eac922f59d108",
+    "observed": "2026-12-23T15:19:07Z",
+    "run": 51366352627,
+    "method": "Omega XVII · GitHub Actions media-free tests in two disjoint shards · 511 other (7 skipped) and 85 toolchain",
+    "passed": 589,
     "failed": 0,
     "skipped": 7,
     "errors": 0
@@ -27,7 +27,7 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "3835105f53dfeb89da771de9cb5aedab9cc735ea",
+    "revision": "ce5e366081d389af75fde3378a0eac922f59d108",
     "report": "docs/campaigns/omega/17/omega17.md",
     "method": "make quality · GCC 13.3.0 · Linux x86-64 · pycparser 3.00",
     "units": 1296,

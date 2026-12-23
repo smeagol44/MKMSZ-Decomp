@@ -21,7 +21,9 @@ In C a shift by 32 or more is undefined, and masking the count adds an
 of the bound or an exact, reviewed representation of the stock shift.
 
 `TARGET_SHIFT_COUNT` in [target_access.h](../../../../src/n64/include/target_access.h)
-is that representation, and **it needs Mark's decision**.
+is that representation. The owner [accepted it](https://github.com/smeagol44/MKMSZ-Decomp/pull/192#issuecomment-7997157259)
+**for the four verified sites, only in the pinned N64 matching toolchain**. A
+new site needs its own review.
 
 * The two pinned compiler commands in `tools/native.py` define
   `TARGET_BARE_SHIFTS`. There the macro passes the count through. The
@@ -34,6 +36,11 @@ is that representation, and **it needs Mark's decision**.
 comment that asked for a valid count. It now uses the macro too.
 
 ## The edit space
+
+Exact C for this routine and for the marker callback is accepted **for matching
+only**. A native build must run both on the interpreter
+([list](../../../../config/lift_holds.tsv)) until their runtime contracts, or
+equal evidence of native safety, are established.
 
 The creator was 32 edits away in Omega VIII. Two source facts settled it:
 the search limit is the low byte of the track count held in a byte

@@ -81,13 +81,15 @@ on Water 802EEB34, whose `frame_gap` may be unnecessary.
 
 **A match is lifted by default.** When exact C has an open runtime
 question, add it to [lift_holds.tsv](../config/lift_holds.tsv). The native build
-then keeps the original instructions. 80083694 is held there.
+then keeps the original instructions. 80083694 and 80084C44 are held there by the
+owner's decision, which accepts them for matching C only.
 
 **Library units** need the swap profile, one function per unit
 (`config/gcc_swap_units.tsv`). An address loaded again before each call in a
 setup path points to an inline helper, not to a register binding. A variable
 shift whose count has no proven bound is written with
-[TARGET_SHIFT_COUNT](campaigns/omega/17/omega17-audio.md#the-shift-count).
+[TARGET_SHIFT_COUNT](campaigns/omega/17/omega17-audio.md#the-shift-count). The
+owner accepted four sites. A new one needs its own review.
 
 ### Sigma VII · full review coverage
 
