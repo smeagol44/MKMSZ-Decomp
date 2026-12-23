@@ -27,6 +27,9 @@ UNITS = [
 # GCC 2.7.2 emits external bodies for the two __inline__ helpers (gnu89 rules).
 FLAGS = ["-m32", "-O1", "-std=gnu89", "-fgnu89-inline", "-fno-strict-aliasing", "-fno-pie",
          "-fno-stack-protector", "-w"]
+# Callees of functions that share a file with a display emitter. The generator
+# never calls them, so they only need an address for the link.
+UNREACHED = {"audio_next_task", "display_start_sp_task"}
 ADDRESS = re.compile(r"^(?:field|D)_([0-9A-F]{8})$")
 
 
@@ -88,6 +91,8 @@ def build(out, cc="gcc"):
             script.append(f"{sym} = 0x{m[1]};")
         elif sym in named:
             script.append(f"{sym} = 0x{named[sym]:08X};")
+        elif sym in UNREACHED:
+            script.append(f"{sym} = 0;")
         elif not sym.startswith("_"):
             missing.append(sym)
     if missing:

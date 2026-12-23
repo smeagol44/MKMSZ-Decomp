@@ -15,11 +15,14 @@ and config/semantic-corrections.tsv.
 
     python3 tools/rename_identifiers.py --globals [--apply]
     python3 tools/rename_identifiers.py --port PATH... [--apply]
+    python3 tools/rename_identifiers.py --uses TABLE.tsv
 
 --globals rewrites src/ and the linker scripts of this tree. One name per
 address and file: a second spelling that a file declares with its own type
 keeps its number, because the compiled code can depend on that view. --port
 rewrites any other file, such as the tools or C files of an unmerged branch.
+--uses writes the functions that assign and the functions that only use each
+named global, as the C text shows it. A write through a pointer is a use.
 """
 import argparse
 import csv
@@ -207,10 +210,38 @@ def port(paths, rows, write):
             path.write_text(new, errors="surrogateescape")
 
 
+def write_uses(rows, output):
+    with open("config/functions.tsv", encoding="utf-8") as f:
+        functions = {r["name"] for r in csv.DictReader(f, delimiter="\t")}
+    found = {r["name"]: (set(), set()) for r in rows if r["kind"] == "global"}
+    word = re.compile(r"\b\w+\b")
+    # An assignment follows the name directly or after its members and indexes.
+    target = re.compile(r"(?:\s*(?:\.|->)\s*\w+|\s*\[[^][]*(?:\[[^][]*\][^][]*)*\])*"
+                        r"\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)|\+\+|--)")
+    for path in sorted(Path("src").rglob("*.c")):
+        text = re.sub(r'"(?:\\.|[^"\\])*"', '""', COMMENT.sub(" ", path.read_text()))
+        starts = [(m.start(), m[1]) for m in re.finditer(r"(?m)^[A-Za-z_][^;{}#=]*?\b(\w+)\s*\([^;{}]*\)[^;{}()]*\{", text)
+                  if m[1] in functions]
+        for i, (start, function) in enumerate(starts):
+            body = text[start:starts[i + 1][0] if i + 1 < len(starts) else len(text)]
+            for m in word.finditer(body):
+                if m[0] in found:
+                    before = body[:m.start()].rstrip()
+                    found[m[0]][0 if target.match(body, m.end()) or before.endswith(("++", "--")) else 1].add(function)
+    with open(output, "w", encoding="utf-8") as f:
+        f.write("scope\taddress\tname\tassigned_in\tused_in\n")
+        for r in rows:
+            if r["kind"] == "global":
+                writes, uses = found[r["name"]]
+                f.write("\t".join((r["scope"], r["previous"], r["name"], " ".join(sorted(writes)) or "-",
+                                   " ".join(sorted(uses - writes)) or "-")) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--globals", action="store_true")
     parser.add_argument("--port", nargs="+", metavar="PATH")
+    parser.add_argument("--uses", metavar="TABLE")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     rows = table()
@@ -218,7 +249,9 @@ def main():
         apply_globals(global_names(rows), args.apply)
     if args.port:
         port(args.port, rows, args.apply)
-    if not args.globals and not args.port:
+    if args.uses:
+        write_uses(rows, args.uses)
+    if not (args.globals or args.port or args.uses):
         kinds = defaultdict(int)
         for r in rows:
             kinds[r["kind"]] += 1

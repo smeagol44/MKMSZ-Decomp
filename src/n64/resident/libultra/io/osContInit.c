@@ -41,14 +41,14 @@ int osContInit(Queue *queue, PadByte *present, PadQuery *ports)
         osRecvMesg(&delay, &message, 1);
     }
 
-    pad_channel_count = 4;
+    __osMaxControllers = 4;
     __osPackRequestData(0);
-    __osSiRawStartDma(1, &pad_pif);
+    __osSiRawStartDma(1, &__osContPifRam);
     osRecvMesg(queue, &message, 1);
-    result = __osSiRawStartDma(0, &pad_pif);
+    result = __osSiRawStartDma(0, &__osContPifRam);
     osRecvMesg(queue, &message, 1);
     __osContGetInitData(present, ports);
-    pad_command = 0;
+    __osContLastCmd = 0;
     __osSiCreateAccessQueue();
     osCreateMesgQueue(&__osEepromTimerQ, &__osEepromTimerMsg, 1);
     return result;

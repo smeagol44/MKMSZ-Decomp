@@ -7,9 +7,9 @@ void __osPackRequestData(PadByte command)
     PadStatus query;
 
     for (i = 15; i >= 0; i--)
-        pad_pif.words[i] = 0;
-    pad_pif.words[15] = 1;
-    cursor = pad_pif.queries;
+        __osContPifRam.words[i] = 0;
+    __osContPifRam.words[15] = 1;
+    cursor = __osContPifRam.queries;
     query.dummy = 0xFF;
     query.outgoing = 1;
     query.incoming = 3;
@@ -18,7 +18,7 @@ void __osPackRequestData(PadByte command)
     query.high = 255;
     query.status = 255;
     query.pad = 255;
-    for (i = 0; i < pad_channel_count; i++) {
+    for (i = 0; i < __osMaxControllers; i++) {
         *cursor = query;
         cursor++;
     }

@@ -6,18 +6,18 @@ int osContStartReadData(Queue *queue)
     unsigned empty;
 
     __osSiGetAccess();
-    if (pad_command != 1) {
+    if (__osContLastCmd != 1) {
         __osPackReadData();
-        __osSiRawStartDma(1, &pad_pif);
+        __osSiRawStartDma(1, &__osContPifRam);
         osRecvMesg(queue, 0, 1);
     }
     /* The read buffer is filled word by word, not byte by byte. */
     empty = 255;
     for (i = 15; i >= 0; i--)
-        pad_pif.words[i] = empty;
-    pad_pif.words[15] = 0;
-    result = __osSiRawStartDma(0, &pad_pif);
-    pad_command = 1;
+        __osContPifRam.words[i] = empty;
+    __osContPifRam.words[15] = 0;
+    result = __osSiRawStartDma(0, &__osContPifRam);
+    __osContLastCmd = 1;
     __osSiRelAccess();
     return result;
 }

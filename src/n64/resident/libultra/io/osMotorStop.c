@@ -2,15 +2,15 @@
 
 int osMotorStop(PadDevice *device)
 {
-    PadByte *cursor = pad_response.bytes;
+    PadByte *cursor = __osPfsPifRam.bytes;
     PulsePacket packet;
     int i, error;
 
     __osSiGetAccess();
-    pad_command = 3;
-    __osSiRawStartDma(1, &pad_stop_commands[device->channel]);
+    __osContLastCmd = 3;
+    __osSiRawStartDma(1, &_MotorStopData[device->channel]);
     osRecvMesg(device->queue, 0, 1);
-    __osSiRawStartDma(0, pad_response.bytes);
+    __osSiRawStartDma(0, __osPfsPifRam.bytes);
     osRecvMesg(device->queue, 0, 1);
 
     if (device->channel)

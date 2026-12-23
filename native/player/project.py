@@ -83,7 +83,6 @@ enemy_turn_then_end enemy_run_random_action enemy_end_action
 enemy_act_roundhouse enemy_act_two_records_3 enemy_act_two_hits_stream_4 enemy_act_high_kick enemy_strike_twice enemy_strike_two_records_in_front
 """.split()
 files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
-files['special'] = SRC / 'multi_scope/special.c'
 files['stubs'] = SRC / 'multi_scope/stubs.c'
 SCENE = """
 libc_memcpy file_read_chunk add_package_phrase init_package_dictionary
@@ -270,7 +269,7 @@ motion = before('actor_run_airborne_motion', '#define SET_MOTION', 'extern u32 f
 motion = changed(motion, 'g_current_controller->field68C = (Controller *)g_current_controller->args[4];', '')
 helpers = before('fighter_show_in_front', 'static inline void show(', 'void fighter_show_in_front(')
 helpers += before('actor_prioritize_current_draw', 'static inline void reset_draw_order', 'void actor_prioritize_current_draw(')
-helpers += before('player_vertical_jump_attack', '#define CHOOSE', 'void player_vertical_jump_attack(')
+helpers += re.search(r'#define CHOOSE(?:.*\\\n)+.*\n', units[paths['player_vertical_jump_attack']])[0]
 bodies = {n: project(n) for n in NAMES}
 declarations = ['static ' + b.partition('{')[0].rstrip() + ';' for b in bodies.values()]
 out = ['\n'.join(declarations), macros, motion, helpers]

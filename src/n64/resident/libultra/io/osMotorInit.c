@@ -60,10 +60,10 @@ int osMotorInit(Queue *queue, PadDevice *device, int channel)
     if (block[31] != 0x80)
         return 11;
     for (i = 0; i < 32; ++i) {
-        pad_start_bytes[i] = 1;
-        pad_stop_bytes[i] = 0;
+        _motorstartbuf[i] = 1;
+        _motorstopbuf[i] = 0;
     }
-    pack_command(channel, &pad_start_commands[channel], pad_start_bytes);
-    pack_command(channel, &pad_stop_commands[channel], pad_stop_bytes);
+    pack_command(channel, &_MotorStartData[channel], _motorstartbuf);
+    pack_command(channel, &_MotorStopData[channel], _motorstopbuf);
     return 0;
 }

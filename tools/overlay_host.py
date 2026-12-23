@@ -73,7 +73,7 @@ SERVICES = {
     "arena_bump_alloc": ("ARENA", "w"), "file_unpacked_size": ("CONSTANT", "w", 0x2000),
     "embedded_image_decode_dispatch": ("CONSTANT", "w", 5), "palette_acquire": ("CONSTANT", "whh", 0x140),
     "raw_file_load": ("LOG", "ww"),
-    "func_8005EF5C": ("LOG", "wwwwww"), "sfx_play_panned": ("LOG", "www"), "gameplay_sfx_wrapper": ("LOG", "www"),
+    "effect_create_actor": ("LOG", "wwwwww"), "sfx_play_panned": ("LOG", "www"), "gameplay_sfx_wrapper": ("LOG", "www"),
     "wess_play_tagged_event_with_params": ("LOG", "www"), "install_action": ("LOG", "ww"),
     "actor_install_reaction": ("LOG", "ww"), "actor_set_input_map": ("LOG", "ww"),
     "animation_play_phase": ("LOG", "h"), "init_texture_8bpp": ("LOG", "wwww"),

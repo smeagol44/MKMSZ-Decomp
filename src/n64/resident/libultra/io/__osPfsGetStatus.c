@@ -1,6 +1,6 @@
 #include "pad_device.h"
 
-extern PadPif pad_response;
+extern PadPif __osPfsPifRam;
 extern void __osPfsRequestData(PadByte command);
 extern void __osPfsGetInitData(PadByte *mask, PadQuery *ports);
 
@@ -12,9 +12,9 @@ int __osPfsGetStatus(Queue *queue, int channel)
     int result;
 
     __osPfsRequestData(0);
-    __osSiRawStartDma(1, pad_response.bytes);
+    __osSiRawStartDma(1, __osPfsPifRam.bytes);
     osRecvMesg(queue, &message, 1);
-    result = __osSiRawStartDma(0, pad_response.bytes);
+    result = __osSiRawStartDma(0, __osPfsPifRam.bytes);
     osRecvMesg(queue, &message, 1);
     /* The parser writes the error byte on failure but leaves status
      * untouched. The status pair is tested before that error. */

@@ -7,11 +7,11 @@ void __osPackRamReadData(int channel, unsigned short block)
     PulsePacket packet;
     int i;
     int empty_byte;
-    PadByte *cursor = pad_response.bytes;
+    PadByte *cursor = __osPfsPifRam.bytes;
 
     for (i = 15; i >= 0; --i)
-        pad_response.words[i] = 0;
-    pad_response.words[15] = 1;
+        __osPfsPifRam.words[i] = 0;
+    __osPfsPifRam.words[15] = 1;
     packet.lead = 0xFF;
     packet.outgoing = 3;
     packet.incoming = 33;

@@ -6,11 +6,11 @@ void __osPackRamWriteData(int channel, unsigned short block, PadByte *source)
 {
     PulsePacket packet;
     int i;
-    PadByte *cursor = pad_response.bytes;
+    PadByte *cursor = __osPfsPifRam.bytes;
 
     for (i = 15; i >= 0; --i)
-        pad_response.words[i] = 0;
-    pad_response.words[15] = 1;
+        __osPfsPifRam.words[i] = 0;
+    __osPfsPifRam.words[15] = 1;
     packet.lead = 0xFF;
     packet.outgoing = 35;
     packet.incoming = 1;

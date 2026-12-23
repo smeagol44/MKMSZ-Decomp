@@ -10,9 +10,9 @@ typedef struct {
 
 typedef char check_pulse_packet_size[sizeof(PulsePacket) == 40 ? 1 : -1];
 
-extern PadPif pad_response;
-extern PadPif pad_stop_commands[4], pad_start_commands[4];
-extern PadByte pad_start_bytes[32], pad_stop_bytes[32];
+extern PadPif __osPfsPifRam;
+extern PadPif _MotorStopData[4], _MotorStartData[4];
+extern PadByte _motorstartbuf[32], _motorstopbuf[32];
 extern PadDevice field_802C1888;
 
 extern int osMotorStop(PadDevice *device);

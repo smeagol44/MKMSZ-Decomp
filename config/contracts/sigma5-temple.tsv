@@ -1,5 +1,5 @@
 kind	identifier	source	evidence	contract
-signature	temple_run_crushing_column	src/n64/overlays/temple/temple_b.c	docs/campaigns/sigma/sigma5.md	Process. args[6] is the scene object 0x137 to 0x13A and args[7] the rest height. The actor word is the rest time in ticks and the low half of the stream word the start delay, both written as whole integers by the setup.
+signature	temple_run_crushing_column	src/n64/overlays/temple/temple_crushing_column.c	docs/campaigns/sigma/sigma5.md	Process. args[6] is the scene object 0x137 to 0x13A and args[7] the rest height. The actor word is the rest time in ticks and the low half of the stream word the start delay, both written as whole integers by the setup.
 signature	temple_scan_scene_triggers	src/n64/overlays/temple/temple_zones.c	docs/campaigns/sigma/sigma5.md	Process without arguments, one pass every two ticks. Owns the view limits while 8009FBE8 is clear.
 signature	temple_check_fall_trigger	src/n64/overlays/temple/temple_falls.c	docs/campaigns/sigma/sigma5.md	Trigger index, -1 or -2. The first value counts passes before the fall, the last installs it at once and passes -1 on.
 signature	temple_run_final_gate	src/n64/overlays/temple/temple_gates.c	docs/campaigns/sigma/sigma5.md	Process or direct call. Never returns: every path exits the current controller.

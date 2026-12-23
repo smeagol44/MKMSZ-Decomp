@@ -17,7 +17,7 @@ from overlay_host import SERVICES as SHARED
 from traces.stages.temple_lab import Temple
 
 SCOPE, SETUP = "overlay_temple", 0x802EE650
-UNITS = ("temple_action temple_b temple_encounter temple_falls temple_gates temple_intro temple_late temple_map "
+UNITS = ("temple_action temple_crushing_column temple_encounter temple_falls temple_gates temple_intro temple_late temple_map "
          "temple_mechanisms temple_opening temple_pickups temple_setup temple_slot6_actor temple_trigger_move "
          "temple_triggers temple_zones stage_reset stage_waits scene_frames trigger_window").split()
 CURSOR, ANIMATION, DIRECTION, INPUT = CELLS + 8, CELLS + 12, CELLS + 16, CELLS + 24
@@ -35,8 +35,8 @@ SERVICES = {**{name: spec for name, spec in SHARED.items() if not name.startswit
             "inventory_insert": ("LOG", "w"), "pad_schedule_pulses": ("LOG", "hhhhhh"), "action_exit": ("LOG", "w"),
             "func_8007CB84": ("EXIT", "w"), "launch_texture_groups": ("LOG", "w")}
 MUTANTS = [
-    ("temple_b", "step += 0x10;", "step += 0x0C;", "against the player"),
-    ("temple_b", "u16 damage = (difficulty + 2) * 4", "u16 damage = (difficulty + 1) * 4", "beside the player"),
+    ("temple_crushing_column", "step += 0x10;", "step += 0x0C;", "against the player"),
+    ("temple_crushing_column", "u16 damage = (difficulty + 2) * 4", "u16 damage = (difficulty + 1) * 4", "beside the player"),
     ("temple_gates", "enemy_command_signals |= 1 << i;", "enemy_command_signals |= 1;", "gate monitor"),
     ("temple_gates", "while (step >= 2)", "while (step >= 3)", "final gate"),
     ("temple_zones", "if (i == 22) {", "if (i == 21) {", "trigger scan"),
@@ -189,6 +189,6 @@ def temple_scenarios(g, names):
 # original forms take the second halfword, which is the high half on a
 # little-endian host. No other line of the Temple units needs a change.
 HALVES = (("temple_gates", "MOVING.step.pair.lo", "MOVING.step.index"),
-          ("temple_b", "((u16 *)&g_current_controller->stream)[1]", "(u16)(u32)g_current_controller->stream"))
+          ("temple_crushing_column", "((u16 *)&g_current_controller->stream)[1]", "(u16)(u32)g_current_controller->stream"))
 STAGE = Stage(SCOPE, UNITS, SERVICES, MUTANTS + [(*HALVES[0][:2], None, "final gate"), (*HALVES[1][:2], None, "column 2")],
               set(), temple_image, temple_scenarios, HALVES)
