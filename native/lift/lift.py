@@ -8,7 +8,9 @@ that are not lifted, or not live at run time, enter the interpreter with the
 O32 convention. Anything outside the supported subset is rejected with a
 reason; the interpreter keeps executing those functions.
 
-Usage: lift.py ROOT OUTDIR [--report FILE]
+native/lift/*.tsv in ROOT hold the rules that the source cannot give.
+
+Usage: lift.py ROOT OUTDIR [--report FILE] [--cache DIR]
 """
 import argparse
 import csv

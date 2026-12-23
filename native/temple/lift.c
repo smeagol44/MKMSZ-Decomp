@@ -2,11 +2,12 @@
  *
  * AURORA_LIFT=off keeps every lifted function on the interpreter.
  * AURORA_LIFT_EXCLUDE=name,name keeps the named functions interpreted.
- * AURORA_LIFT_VERIFY=1 runs each call that enters from the interpreter twice:
- * natively, then (after undoing every write) with all lifted code disabled.
- * The interpreter's result is kept. Memory written by either run, outside the
- * dead stack below the entry SP, return registers and the stage's own state
- * must agree. AURORA_LIFT_VERIFY=strict stops the run at the first difference. */
+ * AURORA_LIFT_VERIFY=1 runs each outermost lifted call twice: natively, then
+ * (after undoing every write) with all lifted code disabled. A call that
+ * reaches a thread switch runs once. The interpreter's result is kept. Memory
+ * written by either run, outside the dead stack below the entry SP and saved
+ * thread records, return registers and the stage's own state must agree.
+ * AURORA_LIFT_VERIFY=strict stops the run at the first difference. */
 #include "lift_runtime.h"
 #include "context.h"
 #include <stdio.h>
