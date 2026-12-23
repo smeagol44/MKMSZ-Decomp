@@ -24,6 +24,7 @@ global	80041CA4	differs on generated state
 global	800492DC	differs in a paired run
 global	80049540	differs on generated state
 global	8004CC50	differs in a paired run
+global	8004DBF0	differs on generated state
 global	8004F6A0	differs on generated state
 global	8005601C	differs on generated state
 global	800598BC	differs on generated state
@@ -45,6 +46,7 @@ global	8007739C	differs on generated state
 global	8007816C	differs on generated state
 global	80078C40	differs on generated state
 global	8007C998	differs on generated state
+global	8007CCEC	differs on generated state
 global	8007D658	differs on generated state
 global	8007E31C	differs on generated state
 global	8007F5E4	differs on generated state
@@ -70,6 +72,7 @@ global	800915F0	differs on generated state
 global	8009207C	differs on generated state
 global	80095380	differs on generated state
 global	80097734	differs on generated state
+overlay_wind	802ECE30	differs on generated state
 overlay_bridge	802ECE78	differs on generated state
 overlay_temple	802ECEFC	differs on generated state
 overlay_water	802ED0F8	differs on generated state
@@ -83,6 +86,7 @@ overlay_wind	802EE9FC	differs on generated state
 overlay_bridge	802EEAE0	differs on generated state
 overlay_temple	802EEC54	differs on generated state
 overlay_prison	802EEF04	differs on generated state
+overlay_fire	802EEF98	differs on generated state
 overlay_temple	802EF084	differs on generated state
 overlay_bridge	802EF1AC	differs in a paired run
 overlay_fortress	802EF304	differs on generated state
