@@ -137,7 +137,7 @@ unchanged by them.
 | Native runs | The five-stage route and Temple with retries match their pinned traces. 17 stage paths finish |
 | Strict lift comparison | Temple 814,720 and campaign 24,119,628 compared calls, 0 mismatches |
 | Unit tests | On GitHub: 596 run in two shards, 589 pass and 7 are skipped. Here: the same 596, 6 skipped |
-| Full-tree links on other hosts | Pass for 11 host ABIs. The first version failed here, because Clang lacks a GCC builtin that the text formatter used |
+| Full-tree links on other hosts | `platform-foundations` passes on GitHub. The seven 32-bit ABIs link all 1,296 units, the 64-bit ones do not link, as before. The first version failed here, because Clang lacks a GCC builtin that the text formatter used |
 
 **Not run.** No outside emulator or console. The native window was not opened,
 because this machine has no display. The disk drive routines were never
