@@ -2283,3 +2283,7 @@ start	end	unit	name	status	compiler	scope
 802F0754	802F0D54	prison_attackers	prison_run_capture_attackers	match	gcc	overlay_prison
 802ECF7C	802ED39C	fortress_exit_gate	fortress_run_exit_gate	match	gcc	overlay_fortress
 802F0DD8	802F112C	fortress_mirror_attacker	fortress_run_mirror_attacker	match	gcc	overlay_fortress
+80080ADC	80080D40	audio_80080ADC	wess_update_track_params	match	ido	global
+80082B7C	80082DE8	audio_80082B7C	wess_write_track_params	match	ido	global
+80083694	80083B6C	audio_80083694	wess_create_edit_sequence	match	ido	global
+80084C44	80084D68	audio_80084C44	wess_notify_marker	match	ido	global

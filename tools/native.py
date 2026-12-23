@@ -19,6 +19,8 @@ OUT = Path("build/c")
 CROSS = os.getenv("CROSS", "mips-linux-gnu-")
 GCC = Path(os.getenv("MK_GCC", ".toolchain")).resolve()
 FLAGS = ["-G", "0", "-mgp32", "-mfp32", "-mips3"]
+# Selects the stock form of TARGET_SHIFT_COUNT in target_access.h.
+BARE_SHIFTS = "-DTARGET_BARE_SHIFTS"
 UNIT_FLAGS = {
     "facing": ["-fno-expensive-optimizations"],
     "special": ["-fno-cse-skip-blocks"],
@@ -170,7 +172,7 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
             raise ValueError(f"{unit}: swap profile requires non-debug text with at most one switch")
         for t in tables:
             t.location()
-    run("cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", src, "-o", pp)
+    run("cpp", "-P", "-undef", "-nostdinc", BARE_SHIFTS, "-Isrc/n64/include", "-Isrc", src, "-o", pp)
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
         run(*args)
@@ -237,7 +239,7 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=(), peer=None):
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         asm_flags = ["-Wab,-r4300_mul"] if mul else []
-        run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, *asm_flags, "-nostdinc", "-Isrc/n64/include", body, "-o", obj)
+        run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, *asm_flags, "-nostdinc", BARE_SHIFTS, "-Isrc/n64/include", body, "-o", obj)
     else:
         text = body.text if swap else body
         asm.write_text(body.text if debug else ".text\n" + text)

@@ -25,7 +25,7 @@ void wess_apply_tag_update(int tag, TrackParams *params)
                         while (remaining--) {
                             if (*index != WESS_NO_TRACK) {
                                 track = sequence_state->tracks + *index;
-                                if (params) func_80080ADC(track, params);
+                                if (params) wess_update_track_params(track, params);
                                 if (!--tracks) break;
                             }
                             index++;
