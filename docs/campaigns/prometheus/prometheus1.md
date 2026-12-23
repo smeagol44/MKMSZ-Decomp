@@ -8,7 +8,7 @@ fetches 86.2% fewer MIPS instructions than without recovered C, and every
 one of 814,720 compared calls matched the original instructions.
 
 Measured with `tools/temple_execution.py` (method `temple-v2`, a superset of
-PR #185's `temple-v1`) at f0e71e1. The `temple-v1` receipt at 438c5f8 was
+PR #185's `temple-v1`) at 3236712. The `temple-v1` receipt at 438c5f8 was
 reproduced exactly at 5659436 before any change.
 
 ## Result
@@ -71,7 +71,7 @@ evaluation order cannot be fixed this way are not lifted.
 | `temple_live` at four presentation rates | exit 4,381, digest `2c02fb00` |
 | `aurora --temple --verify` | digest `b1087c80`, identical to `AURORA_LIFT=off` |
 | `aurora --solo --verify`, `--duel --verify` | identical to `AURORA_LIFT=off` (player engine, unaffected) |
-| `tools/temple_execution.py` (three runs, identical samples) | receipt at f0e71e1 |
+| `tools/temple_execution.py` (three runs, identical samples) | receipt at 3236712 |
 | CTest, GCC and Clang Release builds, `-DAURORA_LIFT=ON` | 12/12 including `lift_fixture` with its negative controls |
 | Clang build, trace and comparison | identical to GCC |
 
