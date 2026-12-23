@@ -739,7 +739,7 @@ start	end	unit	name	status	compiler	scope
 80015088	80015114	pause_input	pause_stage_event_dispatch	match	gcc	global
 80015428	8001547C	pause_input	pause_start_release	match	gcc	global
 8001547C	800154B4	button_events	input_second_release_start	match	gcc	global
-80017F68	80017F70	debug_stubs	debug_discard_text	match	gcc	global
+80017F68	80017F70	debug_discard_text	debug_discard_text	match	gcc	global
 80025230	80025370	player_state	fighter_fall_process	match	gcc	global
 80027FB8	80028000	actor_list_sort	actor_list_sort_all	match	gcc	global
 800289FC	80028A24	animation_playback	animation_spawn_variant_effect	match	gcc	global

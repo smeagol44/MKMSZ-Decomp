@@ -12,11 +12,13 @@ typedef struct SortNode {
     short z;
 } SortNode;
 
+void actor_list_sort_pass(SortNode *cur);
+
 void actor_list_sort_all(void)
 {
-    actor_list_sort_pass(&scene_actors);
-    actor_list_sort_pass(&field_800C1334);
-    actor_list_sort_pass(&field_802C16C4);
+    actor_list_sort_pass((SortNode *)&scene_actors);
+    actor_list_sort_pass((SortNode *)&field_800C1334);
+    actor_list_sort_pass((SortNode *)&field_802C16C4);
 }
 
 void actor_list_sort_pass(SortNode *cur)

@@ -54,6 +54,8 @@ int decision_test_player_falling(void)
     return 0x4000;
 }
 
+int decision_test_player_height(short limit);
+
 int decision_test_player_height_75(void)
 {
     return decision_test_player_height(0x4B) & 0xFFFF;

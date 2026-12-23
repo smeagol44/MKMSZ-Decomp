@@ -9,6 +9,7 @@ extern byte D_00947C80[];
 extern byte D_00976D40[];
 extern byte D_009B0650[];
 extern void audio_diagnostic_callback(byte *, int, int);
+extern void audio_set_diagnostic(void (*callback)(byte *, int, int));
 extern void alHeapInit(void *arena, u32 address, u32 length);
 extern void audio_read_settings(int *dest);
 extern void audio_apply_settings(int *config);

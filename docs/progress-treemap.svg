@@ -2171,7 +2171,7 @@
 <rect class="tile" x="1037.17004" y="714.97706" width="3.38599" height="2.51147" fill="#36b89a"><title>enemy_movement_hook_stub · global · 0x8000B898–0x8000B8A0 · 8 bytes · Matching C · stubs</title></rect>
 <rect class="tile" x="1037.17004" y="717.48853" width="3.38599" height="2.51147" fill="#39495d"><title>Unresolved range · global · 0x8000D078–0x8000D080 · 8 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="1040.55603" y="700.68100" width="3.96161" height="2.14656" fill="#36b89a"><title>func_800158D4 · global · 0x800158D4–0x800158DC · 8 bytes · Matching C · stubs</title></rect>
-<rect class="tile" x="1040.55603" y="702.82755" width="3.96161" height="2.14656" fill="#36b89a"><title>debug_discard_text · global · 0x80017F68–0x80017F70 · 8 bytes · Matching C · debug_stubs</title></rect>
+<rect class="tile" x="1040.55603" y="702.82755" width="3.96161" height="2.14656" fill="#36b89a"><title>debug_discard_text · global · 0x80017F68–0x80017F70 · 8 bytes · Matching C · debug_discard_text</title></rect>
 <rect class="tile" x="1044.51765" y="700.68100" width="3.96161" height="2.14656" fill="#36b89a"><title>credits_end_stub · global · 0x80017F70–0x80017F78 · 8 bytes · Matching C · stubs</title></rect>
 <rect class="tile" x="1044.51765" y="702.82755" width="3.96161" height="2.14656" fill="#36b89a"><title>stage_color_stub · global · 0x80017F78–0x80017F80 · 8 bytes · Matching C · stubs</title></rect>
 <rect class="tile" x="1040.55603" y="704.97411" width="3.16929" height="2.68319" fill="#36b89a"><title>return_zero · global · 0x8001CA60–0x8001CA68 · 8 bytes · Matching C · stubs</title></rect>

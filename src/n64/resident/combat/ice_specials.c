@@ -451,6 +451,9 @@ void projectile_remove_and_exit(void)
     projectile_remove_actor_and_exit(g_current_controller->actor);
 }
 
+/* The only caller below passes one of the four arguments. */
+Actor *projectile_stage_actor();
+
 void player_stage_second_actor(int arg0)
 {
     byte *temp_s1;

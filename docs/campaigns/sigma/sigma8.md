@@ -14,8 +14,8 @@ evidence stops, the number stays. No matched byte changed.
 | Partial reviews | 317 | 84 (1,432 bytes) |
 | Shared globals named by this campaign | – | 261 |
 | Record fields named by this campaign | – | 217 |
-| Source files | 1,296 | 877 |
-| Files with a single function | 1,098 | 610 |
+| Source files | 1,296 | 878 |
+| Files with a single function | 1,098 | 611 |
 
 In all, 806 functions changed their name: 661 had only an address and 145 had
 a name that was wrong, vague or not the library's own.
@@ -163,6 +163,8 @@ the new names. The lifter itself was not changed.
   used by one or two functions, or are constant tables read by address.
 * The two columns of globals.tsv come from the C text. A write through a
   pointer is listed as a use.
+* The named fields are not counted as reviewed contracts. The 103 types, 480
+  fields and 305 signatures in `config/contracts` are the same facts as before.
 * The private Midway archives were not available. Only comparisons already
   recorded in this repository were used, and no name was copied from another game.
 * No emulator was run. These are readings of matching code and earlier lab

@@ -7,14 +7,11 @@ void critical_enter_stub(void) {}
 
 void critical_leave_stub(void) {}
 
+extern int debug_discard_text(unsigned char *text);
+
 int debug_print_stub(unsigned char *message)
 {
     return debug_discard_text(message);
-}
-
-void debug_discard_text(byte *arg0)
-{
-
 }
 
 void debug_message_stub(char *fmt, ...) {}
