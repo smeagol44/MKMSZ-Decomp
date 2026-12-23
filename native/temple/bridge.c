@@ -62,6 +62,8 @@ static const Word entries[] = {
 #undef BIND
 
 typedef char check_projection_hooks[id_count + 2 < LIFT_HOOK ? 1 : -1];
+/* state.entries records each binding as 1u << id. */
+typedef char check_projection_mask[id_count <= 32 ? 1 : -1];
 
 void bind_projections(Stage *s)
 {

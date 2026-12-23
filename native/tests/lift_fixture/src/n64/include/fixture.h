@@ -18,3 +18,4 @@ extern Record table_80001000[4];
 extern int counter_80000F00;
 extern int named_global;
 int leaf_sum(short *values, int count);
+void play(int event, int level);

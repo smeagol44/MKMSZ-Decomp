@@ -72,15 +72,18 @@ evaluation order cannot be fixed this way are not lifted.
 | `aurora --temple --verify` | digest `b1087c80`, identical to `AURORA_LIFT=off` |
 | `aurora --solo --verify`, `--duel --verify` | identical to `AURORA_LIFT=off` (player engine, unaffected) |
 | `tools/temple_execution.py` (three runs, identical samples) | receipt at ed005a7 |
-| CTest, GCC and Clang Release builds, `-DAURORA_LIFT=ON` | 12/12 including the new `lift_fixture` |
+| CTest, GCC and Clang Release builds, `-DAURORA_LIFT=ON` | 12/12 including `lift_fixture` with its negative controls |
 | Clang build, trace and comparison | identical to GCC |
 
 The comparison mode is the main evidence. For each lifted call entered from
 the interpreter it runs the native code with a byte journal, undoes it, runs
 the original instructions with all lifted code disabled and compares every
 written byte outside the dead stack, the return and callee-saved registers,
-the stage state, file loads, the sound random state and the sound event
-sequence. Native callees are covered inside their caller's comparison.
+the stage state and host flags, file loads, the sound random state and every
+field of every sound event. Native callees are covered inside their caller's
+comparison. Media-free negative controls show that an extra non-stack write,
+a changed sound parameter and a write next to the sound constructors' stack
+are each reported (review of the first revision).
 
 Not run here: the windowed `--replay` (no display or GPU in this
 environment), the Sigma V lab comparison `native/tests/temple_run.py` (its

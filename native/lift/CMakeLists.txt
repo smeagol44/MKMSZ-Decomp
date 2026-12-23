@@ -76,8 +76,9 @@ if(BUILD_TESTING)
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/lift.py" "${fixture}"
               "${CMAKE_CURRENT_BINARY_DIR}/fixture" --cpp "${lift_cpp}"
       DEPENDS lift.py "${fixture}/config/functions.tsv" "${fixture}/config/symbols.ld"
-              "${fixture}/src/n64/include/fixture.h" "${fixture}/src/n64/resident/fixture.c" VERBATIM)
-    add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" fixture/lifted.c)
+              "${fixture}/src/n64/include/fixture.h" "${fixture}/src/n64/resident/fixture.c"
+              "${fixture}/src/n64/overlays/temple/fixture_temple.c" VERBATIM)
+    add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c" fixture/lifted.c)
     set_source_files_properties(fixture/lifted.c PROPERTIES HEADER_FILE_ONLY ON)
     target_include_directories(lift_fixture PRIVATE "${temple}" ../player ../audio "${CMAKE_CURRENT_BINARY_DIR}/fixture")
     set_source_files_properties(../tests/lift_fixture.c PROPERTIES COMPILE_OPTIONS "${lift_flags}")

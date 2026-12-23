@@ -95,12 +95,14 @@ original instructions with all lifted code disabled, and that result is kept.
 The two runs must agree on:
 
 - every byte either run wrote, except the dead stack between the lowest
-  stack pointer seen and the entry stack pointer, and the sound
-  constructors' private stack;
+  stack pointer seen on the caller's stack and the entry stack pointer, and
+  the part of the sound constructors' private stack that they used (tracked
+  separately, so it never widens the first exclusion);
 - the return registers for the function's return type, `$s0`–`$s7`,
   `$f20`–`$f31`, `$sp` and `$fp`;
-- the stage state, file loads, sound random state and the sequence of sound
-  events.
+- the stage state, file loads, sound random state, the host flags `live`,
+  `armed`, `pad` and `in_sound`, and the number and every field of the sound
+  events sent to the audio sink, including all track parameters.
 
 Native callees inside a compared call are covered by the same comparison.
 `native/tests/lift_compare.c` runs the Temple tape this way and prints the
@@ -110,7 +112,14 @@ counts per function. It needs the owner's image and prints no game data.
 
 - `lift_fixture` (CTest, no media) lifts the synthetic sources in
   `native/tests/lift_fixture` and checks layout, bit fields, conversions,
-  shifts, frames, helpers, copies, traps and rejection.
+  shifts, frames, helpers, copies, traps, rejection, a binding beyond index
+  32 and overlay gating. It runs the real interpreter on hand-written
+  original instructions as negative controls: an extra non-stack write, a
+  changed sound parameter and a write between the sound stack and the
+  caller's stack are each reported; a write below the stack pointer is not.
+- `machine` (CTest, no media) checks the real table: every Temple-overlay
+  entry declines while the overlay is unloaded and a resident binding beyond
+  index 32 runs on synthetic memory.
 - The private Temple checks in [native/README.md](../README.md#temple-private-regression).
 
 ## Extending

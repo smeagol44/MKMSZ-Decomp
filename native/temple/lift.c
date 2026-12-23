@@ -137,11 +137,33 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
     return r;
 }
 
+/* Every event the stage sends to the audio sink, field by field. While a
+ * call is compared, its native run is muted and both runs are summarised. */
+void lift_sound(Stage *s, const Sound *e)
+{
+    LiftState *l = &s->lift;
+    if (l->verify) {
+        const WessTrackParams *p = &e->params;
+        const uint32_t fields[] = {(uint32_t)e->kind, e->step, (uint32_t)e->event, (uint32_t)e->tag, p->flags,
+                                   p->level, p->pan, (uint16_t)p->patch, (uint16_t)p->pitch_bend, p->selector,
+                                   p->control15, p->tempo, p->offset};
+        for (unsigned i = 0; i < sizeof(fields) / sizeof(fields[0]); i++)
+            l->sound_hash = (l->sound_hash ^ fields[i]) * 16777619u;
+        ++l->sound_events;
+    }
+    if (!l->mute && s->sink) s->sink(s->context, e);
+}
+
 void lift_journal(Stage *s, Word a, Word n)
 {
     LiftState *l = &s->lift;
     Word sp = s->cpu.r[29];
-    if (sp < l->min_sp) l->min_sp = sp;
+    /* The sound constructors run on their own stack (sound.c), which is
+     * excluded on its own; it must not widen the caller's dead stack. */
+    if (s->in_sound) {
+        if (sp < l->sound_sp) l->sound_sp = sp;
+    } else if (sp < l->min_sp)
+        l->min_sp = sp;
     if (l->journal_len + n > l->journal_cap) {
         size_t cap = l->journal_cap ? l->journal_cap : 4096;
         while (cap < l->journal_len + n)
@@ -222,12 +244,14 @@ static void compare(Stage *s, unsigned k, Word pc)
     Word entry_sp = s->cpu.r[29], ra = s->cpu.r[31];
     l->journal_len = 0;
     l->min_sp = entry_sp;
+    l->sound_sp = SOUND_STACK;
     l->journal_on = l->shadow = l->mute = true;
     l->sound_hash = 2166136261u;
+    l->sound_events = 0;
     lift_table[k].entry(s);
     l->mute = false;
     Scalars native = scalars(s);
-    uint32_t native_sound = l->sound_hash;
+    uint32_t native_sound = l->sound_hash, native_events = l->sound_events;
     size_t native_len = l->journal_len;
     Touched *native_writes = malloc((native_len ? native_len : 1) * sizeof(*native_writes));
     if (!native_writes) fail(s, "lift compare", pc);
@@ -240,6 +264,7 @@ static void compare(Stage *s, unsigned k, Word pc)
     restore(s, &before);
     l->journal_len = 0;
     l->sound_hash = 2166136261u;
+    l->sound_events = 0;
     l->interpret = true;
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
     if (execute(s, pc) != RETURN_PC) fail(s, "compared call did not return", pc);
@@ -262,8 +287,9 @@ static void compare(Stage *s, unsigned k, Word pc)
         Word a = all[i].addr;
         if (i && all[i - 1].addr == a) continue;
         /* Below the entry SP everything is dead after the return, and so is
-         * the sound constructors' private stack with its copied arguments. */
-        if ((a >= low && a < entry_sp) || (a >= SOUND_STACK - 0x10000u && a < SOUND_STACK + 32)) continue;
+         * the part of the sound constructors' private stack they used,
+         * with its copied arguments. */
+        if ((a >= low && a < entry_sp) || (a >= l->sound_sp && a < SOUND_STACK + 32)) continue;
         while (n < native_len && native_writes[n].addr < a)
             n++;
         Word native_value = all[i].old;
@@ -302,8 +328,11 @@ static void compare(Stage *s, unsigned k, Word pc)
     if (memcmp(&native.state, &now.state, sizeof(now.state)) ||
         memcmp(native.file_address, now.file_address, sizeof(now.file_address)) ||
         memcmp(native.sound_seed, now.sound_seed, sizeof(now.sound_seed)) ||
-        native.temple_loaded != now.temple_loaded || native_sound != l->sound_hash)
+        native.temple_loaded != now.temple_loaded || native.live != now.live || native.armed != now.armed ||
+        native.pad != now.pad || native.in_sound != now.in_sound)
         mismatch(s, k, "stage state", 0, 0, 0);
+    if (native_events != l->sound_events || native_sound != l->sound_hash)
+        mismatch(s, k, "sound events", native_events, native_sound, l->sound_hash);
 }
 
 bool lift_service(Stage *s, Word pc)

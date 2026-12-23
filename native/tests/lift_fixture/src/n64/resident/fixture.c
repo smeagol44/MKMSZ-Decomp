@@ -85,3 +85,14 @@ int uses_global(void)
 {
     return named_global;
 }
+
+void cue(void)
+{
+    play(6, 90);
+}
+
+/* Enough bindings for live indices beyond 32. */
+#define CONSTANT(n) int constant_##n(void) { return n; }
+CONSTANT(0) CONSTANT(1) CONSTANT(2) CONSTANT(3) CONSTANT(4) CONSTANT(5) CONSTANT(6) CONSTANT(7)
+CONSTANT(8) CONSTANT(9) CONSTANT(10) CONSTANT(11) CONSTANT(12) CONSTANT(13) CONSTANT(14) CONSTANT(15)
+CONSTANT(16) CONSTANT(17) CONSTANT(18) CONSTANT(19) CONSTANT(20) CONSTANT(21) CONSTANT(22) CONSTANT(23)

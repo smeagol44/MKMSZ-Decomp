@@ -25,9 +25,9 @@ typedef struct {
     LiftWrite *journal;
     size_t journal_len, journal_cap;
     bool journal_on, verify, strict, shadow, mute, interpret;
-    Word min_sp;
+    Word min_sp, sound_sp;
     unsigned long long compared, mismatches;
-    uint32_t sound_hash;
+    uint32_t sound_hash, sound_events;
     char first_mismatch[192];
 } LiftState;
 struct Stage {
@@ -59,6 +59,7 @@ void lift_bind(Stage *s);
 bool lift_service(Stage *s, Word pc);
 void lift_release(Stage *s);
 void lift_journal(Stage *s, Word a, Word n);
+void lift_sound(Stage *s, const Sound *e);
 
 static inline uint8_t *span(Stage *s, Word a, Word n)
 {

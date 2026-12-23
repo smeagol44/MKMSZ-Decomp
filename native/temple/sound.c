@@ -114,11 +114,6 @@ bool sound_service(Stage *s, Word pc, Word *value)
     default:
         return true;
     }
-    if (s->lift.verify) {
-        const uint32_t fields[] = {(uint32_t)e.kind, (uint32_t)e.event, (uint32_t)e.tag, e.step};
-        for (unsigned i = 0; i < 4; i++)
-            s->lift.sound_hash = (s->lift.sound_hash ^ fields[i]) * 16777619u;
-    }
-    if (!s->lift.mute) s->sink(s->context, &e);
+    lift_sound(s, &e);
     return true;
 }
