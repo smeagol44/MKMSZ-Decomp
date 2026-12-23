@@ -6,7 +6,7 @@
  * readers check different bytes of its first result. */
 extern byte field_802C1970[];
 extern int osContStartQuery(void *), osRecvMesg(void *, void *, int);
-extern int osSendMesg(void *, int, int);
+extern int osSendMesg(void *, void *, int);
 extern void osContGetQuery(void *);
 extern void controller_remove_masked(u16, u16), pad_run_pulses(void);
 extern Controller *controller_clone_alloc(int, Process);
@@ -15,7 +15,7 @@ extern short field_8009AFF6;
 
 void display_request_schedule(void)
 {
-    osSendMesg(field_802C1970, 4, 1);
+    osSendMesg(field_802C1970, (void *)4, 1);
 }
 
 int pad_query_first_port_ok(void)

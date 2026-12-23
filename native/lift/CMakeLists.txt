@@ -53,6 +53,7 @@ if(lift_enabled)
             "${CMAKE_CURRENT_BINARY_DIR}" --report "${CMAKE_CURRENT_BINARY_DIR}/lift-report.tsv"
             --cpp "${lift_cpp}" --cache "${CMAKE_CURRENT_BINARY_DIR}/parsed"
     DEPENDS lift.py assembly.tsv leftovers.tsv pauses.tsv ${lift_assembly} ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
+            "${root}/config/lift_holds.tsv"
             ${overlay_symbols}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
   # A custom command drives only targets in its own directory.

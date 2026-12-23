@@ -7,6 +7,7 @@ from pathlib import Path
 from frontier import write
 from layout import OUT, digest, require, rows
 from sdk import probe
+from sdk_asm import VARIANT, compile_asm
 from sdk_exact import check, pfs_object
 
 
@@ -51,6 +52,10 @@ def compile_sdk(rom, root, maintained):
         if item[1] == "io/pfsisplug":
             require(pc not in exact, pc)
             exact[pc] = item
+    assembled, addresses = compile_asm(rom, root)
+    require(not exact.keys() & assembled.keys(), "SDK compiler and assembler overlap")
+    write(OUT / "sdk_asm.tsv", "symbol address", sorted((k, f"{v:08X}") for k, v in addresses.items()))
+    exact.update(assembled)
     observed = []
     replacements = {}
     end = 0
@@ -61,6 +66,8 @@ def compile_sdk(rom, root, maintained):
         )
         end = start + len(code)
         profile = "I+clear" if unit == "io/pfsisplug" else "I"
+        if pc in assembled:
+            profile = "I+asm+signal" if unit == VARIANT else "I+asm"
         observed.append(
             dict(
                 start=pc,

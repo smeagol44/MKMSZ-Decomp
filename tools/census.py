@@ -18,6 +18,9 @@ HANDLERS = {0x80095DD0: "exception_preamble", 0x80095DE0: "exception_handler"}
 FIXED = {0x80000400: "startup", 0x80000450: "resident_entry", **HANDLERS}
 
 
+# The one reviewed extent that contains another entry, 80096344.
+EXCEPTION_HANDLER = "global", 0x80095DE0
+
 def signed(w):
     return (w & 65535) - ((w & 32768) << 1)
 
@@ -528,8 +531,11 @@ def census(rom, ghidra=None):
             key = scope, pc
             if key in reviewed:
                 extent = set(range(pc, reviewed[key], 4))
+                # The assembly exception handler wraps its own helper.
+                nested = {a for a in extent - body if key == EXCEPTION_HANDLER and owners[a]
+                          and all(pc < o < reviewed[key] for o in owners[a])}
                 require(
-                    body <= extent and extent - body <= detached | duplicates,
+                    body <= extent and extent - body <= detached | duplicates | nested,
                     ("reviewed extent", key),
                 )
             unresolved = sum(

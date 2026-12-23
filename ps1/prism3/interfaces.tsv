@@ -134,21 +134,21 @@ global	80086344	wess_start_voice	836	Audio	replaced	800A5F00	1712	1	1	1
 global	8008789C	wess_release_voice	200	Audio	unpaired	800A7C88	172	1	1	1
 global	80087AD8	wess_select_voice	572	Audio	replaced	800A7D34	560	1	1	1
 global	80087FA0	wess_report_event_error	56	Audio	unpaired	-	-	1	1	0
-global	80088CC0	-	32	Unclassified	unpaired	-	-	1	1	0
-global	80088CE0	-	32	Unclassified	unpaired	-	-	1	1	1
+global	80088CC0	interrupts_disable	32	Nintendo 64 SDK	unpaired	-	-	1	1	0
+global	80088CE0	interrupts_restore	32	Nintendo 64 SDK	unpaired	-	-	1	1	1
 global	80088D2C	synth_detach	48	Audio	unpaired	-	-	1	1	0
 global	8008B220	pad_begin_read	176	Controller input	replaced	800960FC	640	1	1	1
 global	8008CB60	pad_open_pak	432	Controller input	unpaired	-	-	1	1	0
 global	8008CD10	osPfsRepairId	436	Nintendo 64 SDK	replaced	80096EFC	364	1	1	1
 global	8008D2F0	pad_prepare_pulses	1044	Controller input	unpaired	-	-	1	1	0
-global	8008E880	-	88	Unclassified	replaced	8009F35C	2140	3	4	2
-global	8008E910	-	12	Unclassified	replaced	8009FE30	56	1	2	1
-global	8008E920	-	96	Unclassified	replaced	80098090	32	1	1	1
-global	8008E980	-	176	Unclassified	unpaired	-	-	8	8	0
-global	8008EA30	-	116	Unclassified	unpaired	-	-	8	8	0
-global	8008EB50	-	160	Unclassified	unpaired	-	-	1	2	0
+global	8008E880	string_format	88	Text formatting	replaced	8009F35C	2140	3	4	2
+global	8008E910	osGetCount	12	Nintendo 64 SDK	replaced	8009FE30	56	1	2	1
+global	8008E920	osGetIntMask	96	Nintendo 64 SDK	replaced	80098090	32	1	1	1
+global	8008E980	osInvalDCache	176	Nintendo 64 SDK	unpaired	-	-	8	8	0
+global	8008EA30	osInvalICache	116	Nintendo 64 SDK	unpaired	-	-	8	8	0
+global	8008EB50	osSetIntMask	160	Nintendo 64 SDK	unpaired	-	-	1	2	0
 global	8008F320	osSendMesg	304	Nintendo 64 SDK	unpaired	-	-	1	1	0
-global	800980A0	-	168	Unclassified	replaced	80093F3C	152	2	2	2
+global	800980A0	__divdi3	168	Nintendo 64 SDK	replaced	80093F3C	152	2	2	2
 overlay_bridge	802ED530	bridge_reset_pickups	36	Stage pickups	unpaired	-	-	1	1	0
 overlay_bridge	802F1538	bridge_boss_choose_attack	300	Stage encounters	replaced	80135A30	764	1	2	2
 overlay_wind	802F5290	wind_boss_push_answer	676	Stage encounters	replaced	8013AC98	1880	1	1	1

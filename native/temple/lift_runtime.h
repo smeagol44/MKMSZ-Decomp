@@ -146,28 +146,71 @@ static inline double lift_f64(Stage *s, Word a, double v)
 
 /* GCC's MIPS division traps on a zero divisor and on the one overflowing
  * quotient. The interpreter stops on the same trap. */
-#define LIFT_DIVIDE(bits, stype, utype)                                                                      \
-    static inline stype lift_sdiv##bits(Stage *s, stype a, stype b)                                          \
-    {                                                                                                        \
-        if (!b || (b == -1 && a == (stype)((utype)1 << (bits - 1)))) lift_divide_fault(s);                  \
-        return a / b;                                                                                        \
-    }                                                                                                        \
-    static inline stype lift_smod##bits(Stage *s, stype a, stype b)                                          \
-    {                                                                                                        \
-        if (!b || (b == -1 && a == (stype)((utype)1 << (bits - 1)))) lift_divide_fault(s);                  \
-        return a % b;                                                                                        \
-    }                                                                                                        \
-    static inline utype lift_udiv##bits(Stage *s, utype a, utype b)                                          \
-    {                                                                                                        \
-        if (!b) lift_divide_fault(s);                                                                        \
-        return a / b;                                                                                        \
-    }                                                                                                        \
-    static inline utype lift_umod##bits(Stage *s, utype a, utype b)                                          \
-    {                                                                                                        \
-        if (!b) lift_divide_fault(s);                                                                        \
-        return a % b;                                                                                        \
+static inline int32_t lift_sdiv32(Stage *s, int32_t a, int32_t b)
+{
+    if (!b || (b == -1 && a == INT32_MIN)) lift_divide_fault(s);
+    return a / b;
+}
+static inline int32_t lift_smod32(Stage *s, int32_t a, int32_t b)
+{
+    if (!b || (b == -1 && a == INT32_MIN)) lift_divide_fault(s);
+    return a % b;
+}
+static inline uint32_t lift_udiv32(Stage *s, uint32_t a, uint32_t b)
+{
+    if (!b) lift_divide_fault(s);
+    return a / b;
+}
+static inline uint32_t lift_umod32(Stage *s, uint32_t a, uint32_t b)
+{
+    if (!b) lift_divide_fault(s);
+    return a % b;
+}
+
+/* 64-bit division is a hand-written routine in the original. One trait is
+ * kept because callers could see it. A divisor of 2^32 or more goes through a
+ * shift-and-subtract loop that stops one doubling early when the scaled
+ * divisor equals the dividend, so an exact power-of-two multiple comes out
+ * short by one and leaves the divisor as its remainder. Signed forms divide
+ * the magnitudes and trap only on zero. */
+static inline uint64_t lift_shift_divide(uint64_t a, uint64_t b, bool remainder)
+{
+    uint64_t quotient = 0, bit = 1;
+    if (a < b) return remainder ? a : 0;
+    if (a == b) return remainder ? 0 : 1;
+    while (!(b >> 63)) {
+        b <<= 1;
+        if (b >= a) {
+            b >>= 1;
+            break;
+        }
+        bit <<= 1;
     }
-LIFT_DIVIDE(32, int32_t, uint32_t)
-LIFT_DIVIDE(64, int64_t, uint64_t)
-#undef LIFT_DIVIDE
+    for (; bit; bit >>= 1, b >>= 1)
+        if (a >= b) {
+            a -= b;
+            quotient |= bit;
+        }
+    return remainder ? a : quotient;
+}
+static inline uint64_t lift_udiv64(Stage *s, uint64_t a, uint64_t b)
+{
+    if (!b) lift_divide_fault(s);
+    return b >> 32 ? lift_shift_divide(a, b, false) : a / b;
+}
+static inline uint64_t lift_umod64(Stage *s, uint64_t a, uint64_t b)
+{
+    if (!b) lift_divide_fault(s);
+    return b >> 32 ? lift_shift_divide(a, b, true) : a % b;
+}
+static inline int64_t lift_sdiv64(Stage *s, int64_t a, int64_t b)
+{
+    uint64_t q = lift_udiv64(s, a < 0 ? 0 - (uint64_t)a : (uint64_t)a, b < 0 ? 0 - (uint64_t)b : (uint64_t)b);
+    return (int64_t)((a < 0) != (b < 0) ? 0 - q : q);
+}
+static inline int64_t lift_smod64(Stage *s, int64_t a, int64_t b)
+{
+    uint64_t r = lift_umod64(s, a < 0 ? 0 - (uint64_t)a : (uint64_t)a, b < 0 ? 0 - (uint64_t)b : (uint64_t)b);
+    return (int64_t)(a < 0 ? 0 - r : r);
+}
 #endif

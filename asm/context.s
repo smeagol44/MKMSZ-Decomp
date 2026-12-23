@@ -62,3 +62,11 @@ context_restart:
     nop
     jr $ra
     nop
+
+# Returns the caller's stack pointer. No call or address reference found.
+.globl context_stack_pointer
+context_stack_pointer:
+    addu $v0, $sp, $zero
+    nop
+    jr $ra
+    nop

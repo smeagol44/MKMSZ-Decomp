@@ -1,14 +1,17 @@
-"""Build the resident scheduler primitives separately and verify exact extents."""
+"""Build the maintained assembly separately and verify exact extents."""
 
 from io import BytesIO
+from itertools import groupby
 from elftools.elf.elffile import ELFFile
 from layout import OUT, digest, require, rows
 from native import CROSS, run
 
+# Calls from asm/context.s into the resident interrupt helpers.
+EXTERNAL = "func_800008D4 = 0x800008D4; func_800008DC = 0x800008DC;\n"
 
-def build_contexts():
-    OUT.mkdir(exist_ok=True)
-    obj, link, elf = [OUT / ("context." + ext) for ext in ("o", "ld", "elf")]
+
+def build_source(source, group):
+    obj, link, elf = [OUT / (source + "." + ext) for ext in ("o", "ld", "elf")]
     run(
         CROSS + "as",
         "-EB",
@@ -18,33 +21,44 @@ def build_contexts():
         "--fatal-warnings",
         "-o",
         obj,
-        "asm/context.s",
+        f"asm/{source}.s",
     )
+    base = int(group[0]["start"], 16)
     link.write_text(
-        "func_800008D4 = 0x800008D4; func_800008DC = 0x800008DC;\n"
-        "SECTIONS { .text 0x8007CA64 : SUBALIGN(4) { *(.text) } }\n"
+        EXTERNAL + f"SECTIONS {{ .text 0x{base:X} : SUBALIGN(4) {{ *(.text) }} }}\n"
     )
     run(CROSS + "ld", "-m", "elf32btsmip", "-T", link, "-o", elf, obj)
     e = ELFFile(BytesIO(elf.read_bytes()))
     text = e.get_section_by_name(".text")
-    base = text["sh_addr"]
+    symbols = e.get_section_by_name(".symtab")
+    require(text["sh_addr"] == base, f"{source}: misplaced")
     pos = base
-    parts = {}
-    for row in rows("config/context.tsv"):
+    for row in group:
         pc = int(row["start"], 16)
         size = int(row["size"])
         name = row["name"]
-        (sym,) = e.get_section_by_name(".symtab").get_symbol_by_name(name)
+        (sym,) = symbols.get_symbol_by_name(name)
         data = text.data()[pc - base : pc - base + size]
+        # Only alignment may separate two entries.
         require(
-            pos == pc == sym["st_value"]
+            pos <= pc == sym["st_value"]
+            and pc - pos < 16
+            and not any(text.data()[pos - base : pc - base])
             and len(data) == size
             and digest(data) == row["sha256"],
             name,
         )
         path = OUT / (name + ".bin")
         path.write_bytes(data)
-        parts["global", pc] = (size, path)
-        pos += size
-    require(pos == 0x8007CBBC and not any(text.data()[pos - base :]), "context tail")
-    return parts
+        yield pc, size, path
+        pos = pc + size
+    require(not any(text.data()[pos - base :]), f"{source}: tail")
+
+
+def build_contexts():
+    OUT.mkdir(exist_ok=True)
+    return {
+        ("global", pc): (size, path)
+        for source, group in groupby(rows("config/context.tsv"), lambda r: r["source"])
+        for pc, size, path in build_source(source, list(group))
+    }

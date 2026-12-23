@@ -402,6 +402,7 @@ global	80015530	input_press_button_11	100	Controller input	same	80032320	92	orde
 global	80015594	input_release_button_11	44	Controller input	same	8003237C	44	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800155C0	input_handle_button_event	728	Controller input	partial	800323A8	776	shape	0.99	agree	agree	0.49	0.49	yes	0	-
 global	80015898	input_append_history	60	Controller input	same	800326B0	60	call	1.00	agree	agree	0.93	1.00	yes	0	-
+global	800158D4	func_800158D4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800158DC	input_require_active_side	116	Controller input	same	800326F4	108	call	0.77	agree	agree	1.00	1.00	yes	0	-
 global	80015950	pad_sample_retrace	1088	Frame scheduling	partial	80032760	856	call	0.80	agree	agree	0.62	0.62	no	0	-
 global	80015D90	pad_queue_button_edges	100	Controller input	same	80032AB8	108	call	1.00	agree	agree	0.60	0.72	yes	0	-
@@ -602,8 +603,10 @@ global	8002BA04	func_8002BA04	216	Strike contact	same	8003D6BC	240	shape	0.83	ag
 global	8002BADC	strike_test_volumes	9520	Strike contact	partial	8003D7AC	9600	shape	0.84	agree	agree	0.02	0.02	yes	0	-
 global	8002E00C	func_8002E00C	108	Actor lifecycle	same	8003FD2C	116	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8002E078	actor_install_reaction	132	Actor lifecycle	same	8003FDA0	140	call	0.78	agree	agree	0.76	0.76	yes	0	-
+global	8002E0FC	func_8002E0FC	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8002E104	award_scaled_experience	248	Experience	same	8003FE34	252	shape	0.92	agree	numbers	1.00	1.00	yes	0	-
 global	8002E1FC	controller_apply_damage	188	Combat	same	8003FF30	180	call	0.73	agree	agree	0.79	0.87	yes	0	-
+global	8002E2B8	func_8002E2B8	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8002E2C0	contact_inset_horizontal	64	Strike contact	open	8003FFEC	68	call	0.87	unknown	unknown	0.31	0.31	yes	0	-
 global	8002E300	player_opponent_in_close_range	284	Combat	same	80040030	288	call	0.75	agree	agree	0.96	0.99	yes	0	-
 global	8002E41C	func_8002E41C	284	Combat	same	80040150	288	call	0.75	agree	agree	0.96	0.99	yes	0	-
@@ -618,6 +621,7 @@ global	8002EC78	stage_create_player	72	Stage setup	same	80040AE8	72	call	1.00	ag
 global	8002ECC0	actor_link_fighter_pair	52	Actor lifecycle	same	80040B30	52	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8002ECF4	player_create_controller	364	Actor lifecycle	constants	80040B64	352	shape	0.87	numbers	numbers	0.00	0.00	yes	1	-
 global	8002EE60	func_8002EE60	212	Actor lifecycle	open	80040CC4	216	shape	1.00	unknown	unknown	0.00	0.00	yes	0	-
+global	8002EF34	func_8002EF34	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8002EF3C	player_create_actor	208	Actor lifecycle	same	80040DA4	212	shape	1.00	agree	agree	0.90	0.90	yes	0	-
 global	8002F00C	func_8002F00C	600	Actor lifecycle	constants	80040E78	624	shape	0.98	numbers	numbers	0.00	0.00	yes	0	-
 global	8002F264	func_8002F264	872	Actor lifecycle	same	800410E8	924	shape	0.95	agree	numbers	0.63	0.71	yes	0	-
@@ -628,6 +632,7 @@ global	8002FBD4	func_8002FBD4	80	Player moves	same	80041AE4	80	order	1.00	agree	
 global	8002FC24	func_8002FC24	184	Actor lifecycle	same	80041B34	188	shape	1.00	agree	numbers	0.89	0.89	yes	0	-
 global	8002FCDC	fighter_create_from_selector	324	Actor lifecycle	same	80041BF0	340	shape	0.97	agree	numbers	0.85	0.85	yes	0	-
 global	8002FE20	fighter_set_start_x	44	Actor lifecycle	same	80041D44	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	8002FE4C	func_8002FE4C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8002FE54	animation_select_stream	60	Animation	same	80041D78	68	call	0.79	agree	agree	1.00	1.00	yes	0	-
 global	8002FE90	animation_find_cursor_word	136	Animation	same	80041DBC	140	shape	0.91	agree	agree	0.53	0.94	yes	0	-
 global	8002FF18	fighter_place_on_floor	56	Actor motion	same	80041E48	68	call	1.00	agree	numbers	1.00	1.00	yes	0	-
@@ -829,6 +834,8 @@ global	8003BAF0	view_blend_process	932	Transform math	partial	80057A1C	816	call	
 global	8003BE94	boss_wait_for_defeat	184	Stage encounters	partial	80057D80	164	shape	0.87	agree	agree	0.87	0.87	no	0	-
 global	8003BF4C	fighter_set_checkpoint_position	292	Stage setup	same	80057E3C	324	shape	1.00	agree	numbers	1.00	1.00	yes	0	-
 global	8003C070	track_actor_x_window	332	Combat effects	same	80057F80	324	shape	0.99	agree	agree	0.99	1.00	yes	0	-
+global	8003C1C0	func_8003C1C0	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8003C1C8	func_8003C1C8	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8003C1D0	func_8003C1D0	208	Save storage	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8003C2A0	pad_check_card_flag_clear	72	Controller input	replaced	8009057C	276	call	0.22	control	control	0.00	0.00	no	0	-
 global	8003C2E8	save_read_buffer	324	Save storage	replaced	80090690	504	call	0.39	control	control	0.00	0.00	no	0	-
@@ -879,10 +886,12 @@ global	8003D840	func_8003D840	44	Animation	same	800655D4	44	order	1.00	agree	agr
 global	8003D86C	func_8003D86C	112	Enemy specials	same	80065600	112	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8003D8DC	func_8003D8DC	44	Animation	same	80065670	44	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8003D908	func_8003D908	372	Enemy specials	same	8006569C	392	shape	0.93	agree	agree	0.94	0.94	yes	0	-
+global	8003DA7C	func_8003DA7C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8003DA84	enemy_launch_rising_strikes	240	Enemy specials	same	8006582C	256	shape	0.91	agree	agree	0.73	0.73	yes	0	-
 global	8003DB74	enemy_rising_strike_process	740	Enemy specials	open	8006592C	780	shape	0.83	unknown	unknown	0.00	0.92	yes	0	-
 global	8003DE58	func_8003DE58	156	Actor lifecycle	same	80065C38	164	shape	0.94	agree	agree	1.00	1.00	yes	0	-
 global	8003DEF4	func_8003DEF4	480	Combat effects	same	80065CDC	512	shape	0.87	agree	agree	1.00	1.00	yes	0	-
+global	8003E0D4	func_8003E0D4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8003E0DC	enemy_launch_ground_strike	148	Enemy specials	same	80065EE4	144	shape	0.94	agree	agree	1.00	1.00	yes	0	-
 global	8003E170	enemy_ground_strike_process	324	Enemy specials	same	80065F74	344	shape	0.87	agree	agree	1.00	1.00	yes	0	-
 global	8003E2B4	enemy_play_vanish	72	Enemy specials	same	800660CC	68	order	0.88	agree	agree	1.00	1.00	yes	0	-
@@ -940,9 +949,16 @@ global	80043514	func_80043514	456	Enemy specials	partial	8006B928	444	order	0.77
 global	800436DC	func_800436DC	252	Enemy specials	same	8006BAE4	252	order	0.88	agree	agree	0.97	1.00	yes	0	-
 global	800437D8	func_800437D8	252	Enemy specials	same	8006BBE0	252	order	0.88	agree	agree	0.97	1.00	yes	0	-
 global	800438D4	func_800438D4	252	Enemy specials	same	8006BCDC	252	order	0.88	agree	agree	0.97	1.00	yes	0	-
+global	800439D0	func_800439D0	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800439D8	func_800439D8	8	Enemy specials	same	8006BDE0	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800439E0	func_800439E0	8	Enemy specials	same	8006BDE8	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	800439E8	func_800439E8	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	800439F0	func_800439F0	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	800439F8	func_800439F8	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80043A00	func_80043A00	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80043A08	func_80043A08	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80043A10	func_80043A10	8	Enemy specials	same	8006BE18	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80043A18	func_80043A18	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80043A20	enemy_ground_pound	248	Enemy specials	same	8006BE28	244	shape	0.84	agree	agree	0.63	0.63	yes	0	-
 global	80043B18	grunt_fire_shot	700	Enemy decisions	same	8006BF1C	764	shape	0.93	agree	agree	0.66	0.66	yes	0	-
 global	80043DD4	func_80043DD4	44	Enemy specials	same	8006C218	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -1016,6 +1032,9 @@ global	80049C34	func_80049C34	80	Player moves	same	80072654	80	order	1.00	agree	
 global	80049C84	special_ice_up_entry	44	Special moves	same	800726A4	40	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80049CB0	special_ice_down_entry	44	Special moves	same	800726CC	40	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80049CDC	func_80049CDC	32	Special moves	same	800726F4	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80049CFC	func_80049CFC	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80049D04	func_80049D04	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80049D0C	func_80049D0C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80049D14	func_80049D14	252	Controller input	same	8007272C	288	shape	0.92	agree	agree	0.54	0.54	yes	0	-
 global	80049E10	func_80049E10	80	Special moves	same	8007284C	84	order	1.00	agree	agree	0.95	1.00	yes	0	-
 global	80049E60	func_80049E60	304	Controller input	same	800728A0	328	shape	0.86	agree	agree	0.80	0.88	yes	0	-
@@ -1049,7 +1068,7 @@ global	8004B71C	find_floor_by_span	272	Stage geometry	same	800742A0	300	shape	0.
 global	8004B82C	func_8004B82C	544	Player moves	constants	800743CC	608	shape	0.93	numbers	numbers	0.43	0.43	yes	0	-
 global	8004BA4C	func_8004BA4C	280	Combat effects	constants	8007462C	280	shape	0.94	numbers	numbers	0.00	0.00	yes	0	-
 global	8004BB64	special_ice_impact_process	452	Special moves	constants	80074744	468	shape	0.89	numbers	numbers	0.00	0.00	yes	0	-
-global	8004BD28	-	3064	Unclassified	constants	80074918	3320	shape	0.93	numbers	numbers	0.85	0.86	yes	0	-
+global	8004BD28	special_polar_blast	3064	Special moves	constants	80074918	3320	shape	0.93	numbers	numbers	0.85	0.86	yes	0	-
 global	8004C920	func_8004C920	84	Special moves	same	80075610	84	order	1.00	agree	agree	0.81	0.81	yes	0	-
 global	8004C974	func_8004C974	84	Special moves	same	80075664	84	order	1.00	agree	agree	0.81	0.81	yes	0	-
 global	8004C9C8	func_8004C9C8	40	Special moves	same	800756B8	40	order	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -1072,6 +1091,7 @@ global	8004D05C	projectile_stage_actor	148	Special moves	same	80075DA4	152	shape
 global	8004D0F0	func_8004D0F0	68	Actor motion	same	80075E3C	68	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8004D134	actor_flip_and_offset	88	Actor motion	same	80075E80	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8004D18C	func_8004D18C	40	Combat	same	80075ED8	52	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	8004D1B4	func_8004D1B4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8004D1BC	action_begin_by_mode	188	Player state	same	80075F14	192	shape	0.95	agree	agree	0.79	0.79	yes	0	-
 global	8004D280	player_kick_combo	240	Combos	same	80038B10	252	shape	1.00	agree	control	0.82	0.82	yes	0	-
 global	8004D370	func_8004D370	56	Player state	same	80038C0C	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -1260,6 +1280,14 @@ global	80057A7C	func_80057A7C	84	Audio	same	800628A0	80	call	0.89	agree	agree	0.
 global	80057AD0	func_80057AD0	52	Audio	same	800628F0	48	call	0.82	agree	agree	1.00	1.00	yes	0	-
 global	80057B04	func_80057B04	272	Combat reactions	same	80062920	272	order	0.88	agree	agree	1.00	1.00	yes	0	-
 global	80057C14	func_80057C14	272	Combat reactions	same	80062A30	272	order	0.88	agree	agree	1.00	1.00	yes	0	-
+global	80057D24	func_80057D24	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80057D2C	func_80057D2C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80057D34	func_80057D34	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80057D3C	func_80057D3C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80057D44	func_80057D44	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80057D4C	func_80057D4C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80057D54	func_80057D54	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80057D5C	func_80057D5C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80057D64	func_80057D64	152	Combat reactions	same	80062B80	152	shape	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80057DFC	func_80057DFC	224	Combat reactions	same	80062C18	220	shape	0.88	agree	agree	1.00	1.00	yes	0	-
 global	80057EDC	func_80057EDC	268	Combat reactions	same	80062CF4	268	order	0.77	agree	agree	1.00	1.00	yes	0	-
@@ -1397,6 +1425,9 @@ global	80063FC4	func_80063FC4	76	Process scheduling	same	800823E8	72	call	1.00	a
 global	80064010	wind_flash_layer_pieces	1912	Scene geometry	changed	80082430	1688	call	0.72	control	control	0.00	0.00	no	0	-
 global	80064788	scene_update_layer_origins	420	Scene geometry	open	80082AFC	364	shape	0.80	stopped	stopped	0.00	0.00	no	0	-
 global	80064930	func_80064930	8	Resident loops	replaced	80082D78	2728	call	0.00	control	control	0.00	0.00	no	0	-
+global	80064938	func_80064938	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80064940	func_80064940	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80064948	func_80064948	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80064950	audio_play_event	32	Audio	same	800838A8	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80064970	audio_play_with_pan	48	Audio	same	800838C8	48	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800649A0	audio_play_with_pan_control	56	Audio	same	800838F8	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -1406,10 +1437,17 @@ global	80064A18	audio_pause_event	32	Audio	same	80083970	32	order	1.00	agree	con
 global	80064A38	audio_resume_event	32	Audio	same	80083990	32	order	1.00	agree	unknown	1.00	1.00	yes	6	-
 global	80064A58	audio_pause_all	36	Audio	same	800839B0	36	order	1.00	agree	agree	1.00	1.00	yes	4	-
 global	80064A7C	audio_resume_all	32	Audio	same	800839D4	32	order	1.00	agree	agree	1.00	1.00	yes	4	-
+global	80064A9C	func_80064A9C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80064AA4	func_80064AA4	8	Resident loops	replaced	80083B8C	96	call	0.05	control	control	0.00	0.00	no	0	-
+global	80064AAC	func_80064AAC	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80064AB4	func_80064AB4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80064ABC	func_80064ABC	8	Resident loops	same	80083CD0	212	call	0.02	agree	control	1.00	1.00	yes	0	-
 global	80064AC4	func_80064AC4	8	Resident loops	same	80083DA4	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
+global	80064ACC	func_80064ACC	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80064AD4	func_80064AD4	8	Audio	replaced	80083F60	96	call	0.05	control	control	0.00	0.00	no	0	-
+global	80064ADC	func_80064ADC	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80064AE4	func_80064AE4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80064AEC	func_80064AEC	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80064AF4	func_80064AF4	8	Resident loops	same	80084180	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
 global	80064B00	sfx_play_kind_sound	152	Audio	same	800845D4	160	order	1.00	agree	numbers	0.53	0.53	yes	0	-
 global	80064B98	sfx_play_random_kind_sound	128	Audio	same	80084674	112	call	0.74	agree	agree	1.00	1.00	yes	0	-
@@ -1480,7 +1518,7 @@ global	8006B2BC	earth_check_throw_window	416	Combat	open	8008AD80	344	call	0.72	
 global	8006B45C	earth_boss_heavy_hit	968	Stage encounters	partial	8008AED8	876	call	0.79	agree	agree	0.27	0.27	yes	0	little-endian data
 global	8006B824	finish_earth_encounter	1196	Stage encounters	open	8008B244	1156	shape	0.82	control	control	0.00	0.00	no	0	little-endian data
 global	8006BCD0	earth_boss_step_dust	364	Stage effects	partial	8008B6C8	392	shape	0.80	agree	agree	0.93	0.93	no	0	-
-global	8006BE3C	-	648	Unclassified	constants	8008B850	688	shape	0.98	numbers	numbers	0.00	0.00	no	0	-
+global	8006BE3C	boss_spawn_dust_line	648	Stage encounters	constants	8008B850	688	shape	0.98	numbers	numbers	0.00	0.00	no	0	-
 global	8006C0D0	prison_bridge_boss_animate_texture	428	Stage effects	partial	8008C120	448	shape	0.98	agree	agree	0.18	0.18	no	0	-
 global	8006C27C	prison_bridge_boss_apply_damage	244	Stage encounters	same	8008C2E0	248	shape	0.96	agree	agree	0.57	0.57	yes	0	-
 global	8006C370	encounter_process_pose_strike	1508	Stage encounters	open	8008C3D8	1480	shape	0.85	unknown	unknown	0.00	0.00	yes	0	-
@@ -1514,14 +1552,28 @@ global	8006FFC8	bridge_swap_encounter_parts	528	Stage encounters	open	8008FCD0	4
 global	800701D8	bridge_boss_start_of_kind	688	Stage encounters	changed	8008FEB0	624	shape	0.83	control	control	0.00	0.00	no	0	-
 global	80070488	prison_show_capturing_boss	636	Stage encounters	open	80090120	516	order	0.73	unknown	unknown	0.00	0.00	no	0	little-endian data
 global	80070710	fill_bytes_signed_count	36	Actor lifecycle	replaced	8009F32C	12	call	0.11	stopped	stopped	0.00	0.00	no	0	-
+global	80070734	func_80070734	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8007073C	func_8007073C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80070744	func_80070744	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8007074C	func_8007074C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80070754	func_80070754	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8007075C	func_8007075C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80070764	func_80070764	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8007076C	func_8007076C	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80070774	func_80070774	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8007077C	func_8007077C	8	Resident loops	replaced	800945E4	328	call	0.02	stopped	stopped	0.00	0.00	no	0	-
 global	80070784	func_80070784	8	Frame scheduling	same	8009B44C	792	call	0.01	agree	agree	1.00	1.00	yes	0	-
 global	8007078C	func_8007078C	24	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	800707A4	func_800707A4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	800707AC	func_800707AC	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707B4	pad_read_sample_word	16	Controller input	same	80033E98	104	call	0.06	agree	agree	1.00	1.00	yes	0	-
 global	800707C4	func_800707C4	8	Frame scheduling	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707CC	func_800707CC	8	Resident loops	same	800998C0	268	call	0.02	agree	control	1.00	1.00	yes	0	-
+global	800707D4	func_800707D4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707DC	func_800707DC	8	Frame scheduling	replaced	8009BDEC	20	call	0.20	unknown	unknown	0.00	0.00	yes	0	-
+global	800707E4	func_800707E4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707EC	func_800707EC	8	Resident loops	replaced	8009BDD8	20	call	0.20	unknown	unknown	0.00	0.00	yes	0	-
+global	800707F4	func_800707F4	8	Uncalled entries	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707FC	func_800707FC	8	Resident loops	replaced	8009BD24	40	call	0.12	unknown	unknown	0.00	0.00	yes	0	-
 global	80070804	view_set_focal_length	36	Transform math	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80070828	vector_normalize_q12_short	268	Transform math	replaced	80099F44	20	call	0.04	stopped	stopped	0.00	0.00	no	0	-
@@ -1578,7 +1630,7 @@ global	80072770	use_shield	68	Inventory	same	80049410	48	order	0.92	agree	agree	
 global	800727B4	expire_shield	76	Inventory	same	80049440	68	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80072800	draw_item_status_loop	176	Inventory display	partial	80049484	136	call	0.75	agree	agree	0.59	0.59	no	0	-
 global	800728B0	draw_inventory_panel	3288	Inventory display	changed	80049530	3260	shape	0.93	control	control	0.00	0.00	no	0	-
-global	80073588	-	1892	Unclassified	changed	8004A1EC	1844	shape	0.92	control	control	0.00	0.00	no	0	-
+global	80073588	inventory_menu_process	1892	Inventory display	changed	8004A1EC	1844	shape	0.92	control	control	0.00	0.00	no	0	-
 global	80073CEC	draw_ui_texture	244	Inventory display	replaced	8004A920	552	call	0.36	agree	agree	0.93	1.00	no	0	-
 global	80073DE0	draw_ui_texture_with_handle	148	Inventory display	replaced	8004AB48	396	call	0.25	stopped	stopped	0.00	0.00	no	0	-
 global	80073E74	draw_ui_text	528	Inventory display	constants	8004ACD4	536	shape	0.97	numbers	numbers	0.00	0.00	yes	0	-
@@ -1650,7 +1702,7 @@ global	8007CA64	context_save	56	Nintendo 64 SDK	constants	80038190	56	order	1.00
 global	8007CA9C	context_resume	92	Nintendo 64 SDK	partial	800381C8	92	call	1.00	agree	agree	1.00	1.00	no	0	-
 global	8007CAF8	context_switch	140	Nintendo 64 SDK	constants	80038224	140	call	1.00	numbers	numbers	0.00	0.00	no	0	-
 global	8007CB84	context_restart	56	Nintendo 64 SDK	partial	800382B0	56	call	1.00	agree	agree	1.00	1.00	no	0	-
-global	8007CBBC	-	16	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8007CBBC	context_stack_pointer	16	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8007CBD0	fill_bytes	52	Byte operations	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8007CC04	audio_read_rom_blocking	156	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8007CCA0	audio_delay_samples	76	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -1730,7 +1782,7 @@ global	8008087C	wess_receive_global_resume	48	Audio	unpaired	-	-	-	-	-	-	-	-	-	-
 global	800808AC	wess_apply_global_resume	396	Audio	same	800A3354	368	order	0.62	agree	control	0.58	0.58	yes	2	-
 global	80080A40	wess_play_tagged_event	72	Audio	constants	800A34C4	72	call	0.69	numbers	numbers	0.00	0.00	yes	0	-
 global	80080A88	wess_play_tagged_event_with_params	84	Audio	replaced	800A350C	76	call	0.58	numbers	numbers	0.00	0.00	yes	0	-
-global	80080ADC	-	612	Unclassified	partial	800A3558	584	order	0.62	agree	control	0.25	0.25	yes	0	-
+global	80080ADC	wess_update_track_params	612	Audio	partial	800A3558	584	order	0.62	agree	control	0.25	0.25	yes	0	-
 global	80080D40	wess_queue_tag_update	76	Audio	replaced	800A37A0	388	call	0.15	control	control	0.00	0.00	no	0	-
 global	80080D8C	wess_receive_tag_update	60	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80080DC8	wess_apply_tag_update	388	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -1770,7 +1822,7 @@ global	80082A24	wess_apply_bend_command	100	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80082A88	wess_apply_level_command	88	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80082AE0	wess_apply_pan_command	88	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80082B38	wess_with_track_command	68	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80082B7C	-	620	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80082B7C	wess_write_track_params	620	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80082DE8	wess_read_track_params	348	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80082F50	wess_queue_patch	44	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80082F7C	wess_queue_note_on	108	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -1798,7 +1850,7 @@ global	80083600	wess_release_edit_space	80	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80083650	wess_edit_buffer	16	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80083660	wess_edit_size	16	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80083670	wess_set_edit_limits	36	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80083694	-	1240	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80083694	wess_create_edit_sequence	1240	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80083B70	audio_set_diagnostic	12	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80083B7C	audio_report_diagnostic	44	Audio	same	800A3C60	44	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80083BA8	wess_set_decoder	12	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -1861,7 +1913,7 @@ global	80084C24	func_80084C24	8	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80084C2C	func_80084C2C	8	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80084C34	wess_idle_note_on_stub	8	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80084C3C	wess_idle_note_off_stub	8	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80084C44	-	292	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80084C44	wess_notify_marker	292	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80084D68	wess_gate_jump	224	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80084E48	wess_counter_jump	236	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80084F34	wess_reset_gates	204	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -1933,8 +1985,8 @@ global	80088A94	wess_forget_event_list	116	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80088B10	wess_measure_event_range	124	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80088B8C	wess_load_event_range	176	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80088C3C	wess_forget_event_range	124	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80088CC0	-	32	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80088CE0	-	32	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80088CC0	interrupts_disable	32	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80088CE0	interrupts_restore	32	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80088D00	synth_install	44	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80088D2C	synth_detach	48	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80088D5C	audio_insert_after	32	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -1962,7 +2014,7 @@ global	800899C0	synth_ramp_voice_level	184	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80089A80	synth_send_control_byte	144	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80089B10	synth_set_voice_priority	8	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80089B20	synth_attach_effect	148	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80089BC0	-	8	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80089BC0	sqrtf	8	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80089BD0	cosine_f32	336	Transform math	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80089D20	matrix_frustum_f32	304	Transform math	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80089E50	matrix_frustum_fixed	332	Transform math	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -2000,7 +2052,7 @@ global	8008B7D0	osPfsAllocateFile	912	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-
 global	8008BB60	__osPfsDeclearPage	460	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008BD2C	__osClearPage	148	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008BDC0	osPfsDeleteFile	556	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008BFEC	-	408	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008BFEC	pak_release_chain	408	Save storage	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008C184	__osBlockSum	208	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008C260	pad_transfer_file	1048	Save storage	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008C680	osPfsFileState	572	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -2014,39 +2066,39 @@ global	8008D160	pad_start_pulse	400	Controller input	unpaired	-	-	-	-	-	-	-	-	-	
 global	8008D2F0	pad_prepare_pulses	1044	Controller input	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008D710	osCreatePiManager	400	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008D8A0	osEPiRawStartDma	460	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008DA70	-	204	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008DB40	-	236	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008DC30	-	916	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008DFF0	-	84	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E044	-	108	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E0B0	-	40	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008DA70	pi_open_cartridge	204	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008DB40	pi_open_disk	236	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008DC30	pi_manage_devices	952	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008DFF0	pi_init_access_queue	84	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E044	pi_acquire_access	108	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E0B0	pi_release_access	40	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008E0E0	osPiStartDma	168	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E190	-	796	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E4B0	-	160	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E550	-	56	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E588	-	28	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E5A4	-	28	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E5C0	-	56	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E5F8	-	28	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E614	-	28	Unclassified	changed	80097C5C	32	order	0.67	control	control	0.00	0.00	no	0	-
-global	8008E630	-	64	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E670	-	152	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E708	-	168	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E7B0	-	56	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E7F0	-	64	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E190	bcopy	796	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E4B0	bzero	160	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E550	u64_shift_right	56	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E588	u64_remainder	28	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E5A4	u64_divide	28	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E5C0	u64_shift_left	56	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E5F8	s64_remainder	28	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E614	s64_divide	28	Wide arithmetic	changed	80097C5C	32	order	0.67	control	control	0.00	0.00	no	0	-
+global	8008E630	u64_multiply	64	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E670	u64_divide_by_short	152	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E708	s64_modulo	168	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E7B0	s64_shift_right	56	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E7F0	string_find_char	64	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008E830	string_byte_length	36	Byte operations	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008E854	copy_bytes_forward	40	Byte operations	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E880	-	88	Unclassified	replaced	8009F35C	2140	call	0.04	control	control	0.00	0.00	no	0	-
-global	8008E8D8	-	52	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008E910	-	12	Unclassified	replaced	8009FE30	56	call	0.10	stopped	stopped	0.00	0.00	no	0	-
-global	8008E920	-	96	Unclassified	replaced	80098090	32	call	0.05	stopped	stopped	0.00	0.00	no	0	-
-global	8008E980	-	176	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008EA30	-	116	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008EAB0	-	32	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008EAD0	-	28	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008EB50	-	160	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008EBF0	-	116	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8008EC70	-	40	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E880	string_format	88	Text formatting	replaced	8009F35C	2140	call	0.04	control	control	0.00	0.00	no	0	-
+global	8008E8D8	string_sink	52	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008E910	osGetCount	12	Nintendo 64 SDK	replaced	8009FE30	56	call	0.10	stopped	stopped	0.00	0.00	no	0	-
+global	8008E920	osGetIntMask	96	Nintendo 64 SDK	replaced	80098090	32	call	0.05	stopped	stopped	0.00	0.00	no	0	-
+global	8008E980	osInvalDCache	176	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008EA30	osInvalICache	116	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008EAB0	__osDisableInt	32	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008EAD0	__osRestoreInt	28	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008EB50	osSetIntMask	160	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008EBF0	osWritebackDCache	116	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8008EC70	osWritebackDCacheAll	40	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008ECA0	osCreateMesgQueue	36	Nintendo 64 SDK	open	80091F30	52	order	0.75	unknown	unknown	0.00	0.00	yes	0	-
 global	8008ECD0	osCreateThread	208	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8008EDA0	osGetThreadPri	24	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -2087,7 +2139,7 @@ global	80090FD0	synth_pull_voice	1356	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8009151C	synth_voice_parameter	212	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800915F0	synth_mix_voice	768	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800918F0	synth_split_exponent	224	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	800919D0	-	36	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	800919D0	synth_scale_by_power	36	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800919F4	synth_build_ramp	640	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80091C74	synth_advance_level	132	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80091D00	synth_init_filter	28	Audio	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -2145,40 +2197,40 @@ global	800951A0	osPiRawStartDma	208	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-
 global	80095270	osPiGetCmdQueue	32	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80095290	pi_read_device_word	156	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80095330	pi_write_device_word	72	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80095380	-	1408	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80095900	-	1232	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80095DD0	-	16	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80095DE0	-	1380	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80095380	text_format	1408	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80095900	text_convert	1232	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80095DD0	__osExceptionPreamble	16	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80095DE0	__osException	1620	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80096344	-	188	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096434	-	264	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8009653C	-	72	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096584	-	16	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096594	-	380	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096710	-	16	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096720	-	12	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096730	-	184	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	800967F0	-	12	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096800	-	16	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096810	-	16	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096820	-	88	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096434	__osEnqueueAndYield	264	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8009653C	__osEnqueueThread	72	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096584	__osPopThread	16	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096594	__osDispatchThread	380	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096710	__osCleanupThread	16	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096720	__osGetSR	12	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096730	__osProbeTLB	184	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	800967F0	__osSetCompare	12	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096800	__osSetFpcCsr	16	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096810	__osSetSR	16	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096820	osMapTLBRdb	88	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80096880	osDestroyThread	204	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80096950	__osSiDeviceBusy	24	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096970	-	1292	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80096E7C	-	208	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096970	disk_handle_interrupt	1292	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80096E7C	disk_stop_transfer	208	Device transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80096F4C	__osLeoResume	180	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097000	-	592	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097250	-	1100	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	8009769C	-	152	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097734	-	1448	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097CE0	-	132	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097D64	-	308	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097EA4	-	52	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097ED8	-	252	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80097FD4	-	200	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	800980A0	-	168	Unclassified	replaced	80093F3C	152	call	0.11	stopped	numbers	0.00	0.00	no	0	-
-global	80098150	-	180	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80098210	-	24	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80098230	-	64	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097000	text_from_integer	592	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097250	text_from_real	1100	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8009769C	real_unpack	152	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097734	text_place_digits	1448	Text formatting	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097CE0	long_divide	132	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097D64	wide_divide	308	Wide arithmetic	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097EA0	wide_multiply_low_first	56	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097ED8	divide_by_wide	252	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80097FD4	divide_by_word	200	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	800980A0	__divdi3	168	Nintendo 64 SDK	replaced	80093F3C	152	call	0.11	stopped	numbers	0.00	0.00	no	0	-
+global	80098150	__moddi3	180	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80098210	__udivdi3	24	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	80098230	__umoddi3	64	Nintendo 64 SDK	unpaired	-	-	-	-	-	-	-	-	-	-	-
 overlay_bridge	802ECE30	bridge_start_delayed_track	72	Stage mechanisms	constants	80131078	72	call	0.94	numbers	numbers	0.00	0.00	yes	0	-
 overlay_bridge	802ECE78	bridge_setup_stage_processes	1720	Stage setup	changed	801310C0	1744	shape	0.88	control	control	0.00	0.00	no	0	-
 overlay_bridge	802ED530	bridge_reset_pickups	36	Stage pickups	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -2286,7 +2338,7 @@ overlay_fire	802F0F34	fire_reset_pickups	36	Stage pickups	open	801357AC	36	call	
 overlay_fire	802F0F58	fire_hold_camera_window	368	Stage camera	same	801357D0	384	shape	0.93	agree	agree	1.00	1.00	yes	0	-
 overlay_fortress	802ECE30	fortress_init_rising_particle	116	Particle effects	same	80130FF8	120	order	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_fortress	802ECEA4	fortress_wait_for_guards	216	Stage encounters	same	80131070	220	shape	1.00	agree	agree	0.93	0.93	yes	0	-
-overlay_fortress	802ECF7C	-	1056	Unclassified, stage overlay	partial	8013114C	1132	shape	0.92	agree	agree	0.19	0.19	no	0	-
+overlay_fortress	802ECF7C	fortress_run_exit_gate	1056	Stage encounters	partial	8013114C	1132	shape	0.92	agree	agree	0.19	0.19	no	0	-
 overlay_fortress	802ED39C	fortress_push_player_from_boss	220	Stage encounters	partial	801315B8	232	shape	0.91	agree	agree	0.31	0.31	yes	0	-
 overlay_fortress	802ED478	fortress_test_boss_hit	216	Stage encounters	same	801316A0	220	shape	0.87	agree	agree	0.98	0.98	yes	0	-
 overlay_fortress	802ED550	fortress_back_player_to_limit	428	Stage encounters	partial	8013177C	448	shape	0.93	agree	agree	0.17	0.17	no	0	-
@@ -2304,7 +2356,7 @@ overlay_fortress	802EFDA8	fortress_run_three_encounters	3024	Stage encounters	pa
 overlay_fortress	802F0978	fortress_scan_scene_triggers	684	Stage triggers	partial	80134F14	672	shape	0.88	agree	agree	0.72	0.78	no	0	-
 overlay_fortress	802F0C24	fortress_check_fall_trigger	284	Stage falls	partial	801351D4	312	shape	0.96	agree	agree	0.32	0.32	yes	0	-
 overlay_fortress	802F0D40	fortress_stand_reaction	152	Combat reactions	same	8013530C	168	shape	0.94	agree	agree	1.00	1.00	yes	0	-
-overlay_fortress	802F0DD8	-	852	Unclassified, stage overlay	partial	801353B4	888	shape	0.92	agree	agree	0.65	0.69	no	0	-
+overlay_fortress	802F0DD8	fortress_run_mirror_attacker	852	Stage encounters	partial	801353B4	888	shape	0.92	agree	agree	0.65	0.69	no	0	-
 overlay_fortress	802F112C	fortress_lock_idle_player	200	Player moves	partial	8013572C	208	shape	1.00	agree	agree	0.40	0.40	no	0	-
 overlay_fortress	802F11F4	fortress_watch_kind_1b_health	308	Stage encounters	open	801357FC	296	call	0.69	unstable	unstable	0.00	0.00	no	0	-
 overlay_prison	802ECE30	prison_run_passage_sequence	1688	Stage mechanisms	partial	80130FF8	1708	shape	0.87	agree	agree	0.10	0.10	no	0	-
@@ -2327,7 +2379,7 @@ overlay_prison	802EFA80	prison_urn_burst	724	Stage mechanisms	partial	80133D34	7
 overlay_prison	802EFD54	prison_run_urn_sequence	1388	Stage mechanisms	partial	80133FFC	1372	shape	0.88	agree	agree	0.30	0.63	no	0	-
 overlay_prison	802F02C0	func_802F02C0	228	Stage camera	partial	80134558	236	shape	1.00	agree	agree	0.33	0.44	yes	0	-
 overlay_prison	802F03A4	prison_flicker_panel	944	Stage effects	open	80134644	1060	shape	1.00	unknown	unknown	0.97	0.97	no	0	-
-overlay_prison	802F0754	-	1484	Unclassified, stage overlay	partial	80134A68	1568	shape	0.90	agree	agree	0.49	0.49	no	0	-
+overlay_prison	802F0754	prison_run_capture_attackers	1536	Stage encounters	partial	80134A68	1568	shape	0.87	agree	agree	0.47	0.47	no	0	-
 overlay_prison	802F0D54	prison_player_hold_capture	48	Player moves	partial	801350BC	32	order	0.67	agree	agree	0.67	0.67	no	0	-
 overlay_prison	802F0D84	prison_stage_capture	920	Stage mechanisms	partial	801350EC	904	order	0.79	agree	unknown	0.13	0.13	no	0	-
 overlay_prison	802F111C	prison_update_gate_panels	2340	Stage mechanisms	open	80135490	2284	order	0.79	unstable	agree	0.00	0.16	no	0	-
@@ -2375,7 +2427,7 @@ overlay_water	802EE624	water_apply_window_trigger	764	Stage triggers	partial	801
 overlay_water	802EE920	water_run_floating_platform	532	Stage mechanisms	partial	80132D84	500	shape	0.90	agree	agree	0.90	0.90	no	0	-
 overlay_water	802EEB34	water_update_level_and_platforms	3152	Stage mechanisms	partial	80132FA4	3288	call	0.70	agree	agree	0.24	0.28	no	0	-
 overlay_water	802EF784	water_draw_spiral	1524	Stage mechanisms	partial	80133CB0	1580	shape	0.93	agree	agree	0.61	0.62	no	0	-
-overlay_water	802EFD78	-	3340	Unclassified, stage overlay	replaced	801342DC	3744	call	0.59	unknown	unknown	0.00	0.00	no	0	-
+overlay_water	802EFD78	water_run_flood	3340	Stage mechanisms	replaced	801342DC	3744	call	0.59	unknown	unknown	0.00	0.00	no	0	-
 overlay_water	802F0A84	water_run_door_groups	1936	Stage mechanisms	partial	8013517C	2088	shape	0.89	agree	agree	0.15	0.20	no	0	-
 overlay_water	802F1214	water_update_state_objects	256	Stage effects	partial	801359C8	244	shape	0.87	agree	agree	0.31	0.31	no	0	-
 overlay_water	802F1314	water_patrol_contact_hazard	1820	Stage mechanisms	partial	80135ADC	1916	shape	0.84	agree	agree	0.96	0.97	no	0	-
@@ -2403,18 +2455,19 @@ overlay_wind	802EE4D4	wind_scan_scene_triggers	1312	Stage triggers	partial	80132
 overlay_wind	802EE9F4	wind_trigger_stub	8	Stage triggers	same	80132EAC	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_wind	802EE9FC	wind_dispatch_trigger_event	3448	Stage triggers	partial	80132EB4	3644	shape	0.92	agree	agree	0.03	0.05	yes	0	-
 overlay_wind	802EF774	wind_apply_window_trigger	1012	Stage triggers	partial	80133CF0	1012	shape	0.97	agree	agree	0.14	0.20	yes	0	-
-overlay_wind	802EFB68	-	820	Unclassified, stage overlay	open	801340E4	844	shape	0.87	unstable	unstable	0.00	0.00	no	0	-
+overlay_wind	802EFB68	wind_pull_and_tear_actors	864	Stage hazards	open	801340E4	844	shape	0.82	unstable	unstable	0.00	0.00	no	0	-
 overlay_wind	802EFEC8	wind_drop_platform	2104	Stage mechanisms	partial	80134454	2176	shape	0.94	agree	agree	0.42	0.53	no	0	-
 overlay_wind	802F0700	func_802F0700	492	Stage triggers	constants	80134CD4	500	shape	0.89	numbers	numbers	0.00	0.00	no	0	-
 overlay_wind	802F08EC	wind_run_avalanche	1424	Stage hazards	partial	80134EC8	1440	shape	0.89	agree	agree	0.89	0.89	no	0	-
 overlay_wind	802F0E7C	wind_run_gusts	3828	Stage mechanisms	open	8013549C	4080	shape	0.95	stopped	stopped	0.00	0.00	no	0	-
 overlay_wind	802F1D70	wind_place_nearby_trigger_sources	796	Stage triggers	partial	801364C0	796	shape	0.85	agree	agree	0.24	0.26	no	0	-
-overlay_wind	802F208C	-	588	Unclassified, stage overlay	constants	80136800	608	shape	0.93	numbers	numbers	0.00	0.00	no	0	-
+overlay_wind	802F208C	wind_launch_source_debris	588	Stage effects	constants	80136800	608	shape	0.93	numbers	numbers	0.00	0.00	no	0	-
 overlay_wind	802F22D8	wind_player_torn_apart	504	Player moves	same	80136A60	524	shape	0.87	agree	agree	1.00	1.00	yes	0	-
 overlay_wind	802F24D0	wind_run_award_doors	1104	Stage mechanisms	partial	80136C6C	1160	shape	0.86	agree	agree	0.63	0.90	no	0	-
 overlay_wind	802F2920	wind_activate_trigger_37_with_sound	284	Stage triggers	partial	8013711C	244	call	0.80	agree	agree	0.90	0.90	no	0	-
 overlay_wind	802F2A3C	wind_reset_pickups	44	Stage pickups	same	8013722C	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_wind	802F2A68	wind_restore_selector_triggers	580	Stage triggers	same	80137258	648	shape	0.98	agree	agree	0.92	1.00	yes	0	-
+overlay_wind	802F2CAC	wind_802F2CAC	8	Stage setup	unpaired	-	-	-	-	-	-	-	-	-	-	-
 overlay_wind	802F2CB4	wind_mixed_icon_award	184	Stage pickups	same	801374E8	192	shape	0.95	agree	agree	0.93	0.93	yes	0	-
 overlay_wind	802F2D6C	wind_type8_award	60	Stage pickups	same	801375A8	60	order	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_wind	802F2DA8	func_802F2DA8	2148	Stage pickups	partial	801375E4	2068	shape	0.84	agree	agree	0.16	0.16	no	0	-

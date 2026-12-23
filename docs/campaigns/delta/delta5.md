@@ -1,5 +1,8 @@
 # Operation Delta V · Research reconciliation
 
+> Status: the four WESS holds below are exact C since [Omega XVII](../omega/17/omega17-audio.md).
+> The open questions about their callers and producers stand.
+
 Research and documentation only. No production input changes and no metric
 changes. Intake is merged `main` at `d831bec` (#158). Addresses are global
 N64 USA Rev. 0 unless a bank is named. Sizes are exclusive byte extents.

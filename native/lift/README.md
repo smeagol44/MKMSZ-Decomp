@@ -69,33 +69,68 @@ would read an undefined local, so each case needs a rule in
 | Place | Meaning |
 |---|---|
 | `$17` | the variable lives in this register and starts with its value |
-| `sp-52` | it lives in this stack word, below the stack pointer at entry |
-| `>$16` | write every assignment to this register too, because later code reads it there |
+| `sp-52` | it lives in this stack word, below the stack pointer at entry; `sp-32:4` if only four bytes matter |
+| `>$16`, `>sp-40` | later code reads the variable in this register or stack word, so write it there |
 | `asm` | the source's own `asm` output names the register |
 | `dead` | no path uses the value |
 
-A row's `value` replaces what the place holds. It is used where an unrelated
-earlier thread left the word, which native frames cannot reproduce, and is
-what the original held in the reference campaign. The lifter finds
-candidates with a flow analysis of each function. A local that may be read
-unassigned and has no row gets a flag. Such a read is counted, returns zero
-and stops strict comparison. The campaign has none.
+The lifter finds candidates with a flow analysis of each function. A local
+that may be read unassigned and has no row gets a flag. Such a read is
+counted, returns zero and stops strict comparison. Reads of a listed
+register are counted too, at the point where the value is really used.
+
+### Exact by default
+
+Most rows are exact because native code keeps those registers and words as
+the original does. Thread bodies are the hard case. The game reuses thread
+records without clearing them, so a new thread finds the saved registers and
+stack words of the previous one. Native frames would leave other values
+there. By default a function therefore stays on the interpreter, inside a
+guest thread only, if
+
+- it can be on the stack while the thread waits, and its original changes a
+  callee-saved register; or
+- its original can write one of the stack words in the table that new
+  threads read, all within 176 bytes of the end of a thread's stack. Saving
+  registers at its start is fine: its caller is interpreted then, so native
+  code makes the same saves.
+
+`lift.c` decides this from the original instructions in memory, once per
+function and depth, and says no when it is unsure. The main loop, the
+scheduler and nearly everything that threads call stay native.
+
+### The fast mode
+
+`AURORA_LIFT=fast` lifts that restriction. A row's `value` then replaces
+what the place holds, for the words that an unrelated earlier thread left.
+The values are what the original held in the reference campaign. They are not
+proven for any other route, and at least one is wrong elsewhere:
+`lockstep "$ROM" --fast --stage=5 --seed=71 --steps=2500` differs at step
+659 because of `fire_scan_player_jets.hits`. Use this mode to measure or to
+experiment. It is never the default.
 
 ## Hand-written assembly
 
 [assembly.tsv](assembly.tsv) binds C equivalents of routines that were never
 C: `sqrtf` and the four 64-bit division entries. They are lifted, bound and
-compared like recovered functions and earn no matching credit.
+compared like recovered functions and earn no matching credit. The original
+division is short by one for an exact power-of-two multiple of a divisor
+above 2^32. `lift_udiv64` repeats that, and every 64-bit division in recovered
+C goes through it, because the original calls the same routine.
 `lift_compare "$ROM" --assembly` compares them over two million operands.
 
 ## What stays on the interpreter
 
 The report (`lift-report.tsv` in the build tree) gives every function's
-result. At present 34 of 2,284 are not lifted: 30 WESS functions with static
-locals, whose guest addresses the source does not give, one variadic
-function and three controller probes that read words the table has no place
-for. All sit behind host services. Original code without recovered C is also
-interpreted.
+result. At present 41 of 2,374 are not lifted: 30 WESS functions with static
+locals, whose guest addresses the source does not give, four that return a
+structure, one variadic function, three controller probes that read words the
+table has no place for, and three that
+[lift_holds.tsv](../../config/lift_holds.tsv) names. Exact bytes do not settle
+an open runtime question, so a held function keeps its original instructions
+and their memory layout. It has no native body, so neither a dispatch nor
+another native function can reach one. Original code without recovered C is
+also interpreted.
 
 At run time the stage binds a lifted function only if no hook that applies
 to its overlay lies inside its range. A host service at its first
@@ -110,6 +145,7 @@ from other lifted code check the same state and fall back to the interpreter.
 | Variable | Effect |
 |---|---|
 | `AURORA_LIFT=off` | Bind nothing. Every function is interpreted. |
+| `AURORA_LIFT=fast` | Run thread bodies natively too, with recorded leftover words. Not exact on every route (above). |
 | `AURORA_THREADS=off` | Interpret the original context switches. Functions that wait are then interpreted too. |
 | `AURORA_LIFT_EXCLUDE=a,b` | Keep the named functions interpreted (for bisecting). |
 | `AURORA_LIFT_VERIFY=1` | Compare lifted calls with the original instructions (below). |
@@ -146,11 +182,29 @@ Registers saved in a thread record are not compared, because they belong to
 the frame that saved them.
 
 Paired machines cover the rest. `native/tests/lockstep.c` runs the original
-instructions in one machine and native code in another. After every step all
-8 MB must agree, except thread stacks and saved registers. Leftover words are
-passed from the first machine to the second. `--own-leftovers` keeps the
-second machine's own, `--stage=N --retry=N` picks a start and `--seed=N`
-plays generated input.
+instructions in one machine and native code in another, with nothing passed
+between them. After every step it requires:
+
+- equal memory, except the words listed below;
+- equal stage state, loaded files and sound random state;
+- in the default mode, equal `$s0`–`$s7` and `$fp` in all 65 thread records,
+  and equal stack words where new threads read leftovers;
+- a partner for every read of a word that nobody set, with the same value if
+  that value is used.
+
+Not compared, because their contents belong to a compiler:
+
+| Range | Contents |
+|---|---|
+| `807A0000` and up | stacks of the frame loop, host calls and sound constructors |
+| `802E71F8`, 48 bytes | the scheduler's saved context |
+| `800EED80` + n × `720`, bytes `8`–`628`, n < 65 | each thread's saved context and stack, apart from the words above |
+| any pair of words that both point into the same thread's stack, or both into the first range | a local that the two compilers placed differently |
+
+`--stage=N --retry=N` picks a start, `--seed=N` plays generated input and
+`--fast` selects the fast mode. `--oracle` passes the first machine's leftover
+words to the second. That helps to find a cause and proves nothing about
+play, so results with it must say so.
 
 `native/tests/lift_compare.c` runs the Temple tape this way and prints the
 counts per function. Append `--campaign` for the 37,376-step reference
@@ -162,8 +216,9 @@ route. It needs the owner's image and prints no game data.
   `native/tests/lift_fixture` and checks layout, bit fields, conversions,
   shifts, frames, helpers, copies, traps, a binding beyond index 32 and
   overlay gating. It also covers threads on host stacks (switch, restart,
-  reuse, an interpreted partner, an error below another stack), pauses,
-  leftover words, evaluation order and label tables. It runs the real
+  reuse of a record, a switch to itself, an interpreted partner, an error
+  below another stack), what the default mode leaves to the interpreter, a held
+  function, pauses, leftover words, wide division, evaluation order and label tables. It runs the real
   interpreter on hand-written original instructions as negative controls:
   an extra non-stack write, a changed sound parameter and a write between
   the sound stack and the caller's stack are each reported; a write below

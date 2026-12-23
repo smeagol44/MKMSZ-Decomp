@@ -6,8 +6,8 @@
 static int mask = 0x1234;
 static unsigned writes;
 
-int func_8008E920(void) { return mask; }
-int func_8008EB50(int new_mask)
+int osGetIntMask(void) { return mask; }
+int osSetIntMask(int new_mask)
 {
     int previous = mask;
     mask = new_mask;
@@ -25,8 +25,8 @@ int main(void)
     unsigned i, n, step;
     unsigned state = 42;
 
-    assert(func_8008EB50(1) == 0x1234 && mask == 1);
-    assert(func_8008EB50(0x1234) == 1 && mask == 0x1234);
+    assert(osSetIntMask(1) == 0x1234 && mask == 1);
+    assert(osSetIntMask(0x1234) == 1 && mask == 0x1234);
     assert(writes == 2);
     writes = 0;
     for (i = 0; i < 8; ++i) nodes[i].guard = i + 1;

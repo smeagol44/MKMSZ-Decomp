@@ -7,7 +7,7 @@ extern void func_800008DC(void);
 extern void display_set_frame_callback(u32 value);
 extern void random_seed(short a, short b);
 extern void palette_cache_reset(void);
-extern u32 func_8008E910(void);
+extern u32 osGetCount(void);
 extern short field_800C1310[];
 extern short field_802C0F78;
 extern void pad_sample_retrace(void);
@@ -45,7 +45,7 @@ void input_setup_buttons(void)
     func_800008DC();
 
     /* Read CP0 Count twice. The two samples can differ. */
-    first = (short) func_8008E910();
-    random_seed(first, (short) ((int) (func_8008E910() << 0xB) >> 0x10));
+    first = (short) osGetCount();
+    random_seed(first, (short) ((int) (osGetCount() << 0xB) >> 0x10));
     palette_cache_reset();
 }

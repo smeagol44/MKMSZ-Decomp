@@ -132,10 +132,10 @@ class Compare(unittest.TestCase):
 class Sdk(unittest.TestCase):
     def test_game_inventory_and_compat_layer(self):
         names = sdk.game_entries()
-        self.assertEqual(len(names), 44)
+        self.assertEqual(len(names), 52)
         self.assertIn("osSpTaskStartGo", names)
         self.assertTrue(all(n.startswith("os") for n in names))
-        self.assertEqual(len(set(names) & sdk.compat_layer()), 24)
+        self.assertEqual(len(set(names) & sdk.compat_layer()), 31)
 
     def test_definition_scan(self):
         with tempfile.TemporaryDirectory() as tmp:

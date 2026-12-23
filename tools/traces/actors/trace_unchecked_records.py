@@ -34,6 +34,7 @@ def span(*fields):
 
 LOADS = {0x20: 1, 0x21: 2, 0x23: 4, 0x24: 1, 0x25: 2, 0x37: 8}
 STORES = {0x28: 1, 0x29: 2, 0x2B: 4, 0x3F: 8}
+PARTIAL = {0x22, 0x26, 0x2A, 0x2E}      # lwl, lwr, swl and swr, for unaligned copies only
 
 
 class Low:
@@ -49,11 +50,12 @@ class Low:
             ins = p.get(pc)
             op = ins >> 26
             size = LOADS.get(op) or STORES.get(op)
-            require(size or not 0x20 <= op < 0x40, ("unmodeled access", hex(pc)))
-            if size:
+            require(size or op in PARTIAL or not 0x20 <= op < 0x40, ("unmodeled access", hex(pc)))
+            if size or op in PARTIAL:
                 offset = (ins & 0xFFFF) - ((ins & 0x8000) << 1)
                 address = phys(p.reg(UC_MIPS_REG_0 + ((ins >> 21) & 31)) + offset)
                 if address < 0x1000:
+                    require(size, ("unaligned access to a zero record", hex(pc)))
                     self.sites.append(pc)
                     target = self.reads if op in LOADS else self.writes
                     target.update(range(address, address + size))
@@ -83,7 +85,8 @@ def execute(p, mode, extent, reads, writes, fault, kind=UC_ERR_WRITE_PROT, **cal
         reads = writes = set()
     require((low.reads, low.writes) == (reads, writes),
             ("low bytes", mode, sorted(low.reads ^ reads), sorted(low.writes ^ writes)))
-    require(mode == "filled" or fault in low.sites[:1] or fault == INSERTED, "first access")
+    require(mode == "filled" or fault in low.sites[:1] or fault == INSERTED,
+            ("first access", list(map(hex, low.sites[:4]))))
     return result
 
 

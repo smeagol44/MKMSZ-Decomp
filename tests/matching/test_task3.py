@@ -24,8 +24,8 @@ class EngineTests(unittest.TestCase):
 
     def test_context_ranges(self):
         parts = build_contexts()
-        self.assertEqual(len(parts), 4)
-        self.assertEqual(sum(n for n, path in parts.values()), 344)
+        self.assertEqual(len(parts), 14)
+        self.assertEqual(sum(n for n, path in parts.values()), 1368)
 
     def test_delay_slot_copy(self):
         code = {

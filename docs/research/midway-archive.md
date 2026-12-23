@@ -159,7 +159,8 @@ tempo and timing. The layout correspondence is stronger than the names.
 MKMSZ setup reads byte 11 under mask 0x100. Update omits it. The donor
 documents mute modes 0 through 7, but the [Fire first send](../campaigns/omega/02/omega2-parameters.md)
 can transport retained stack bytes. The 80080ADC and 80082B7C shift
-holds remain justified.
+holds were settled in
+[Omega XVII](../campaigns/omega/17/omega17-audio.md#the-shift-count) without a bound.
 
 The registration declaration at WESSAPI.H lines 468–469 suggests a
 byte marker and a halfword value for the callback. The 256-byte registration,
@@ -225,10 +226,9 @@ differs in both size and arithmetic. The [status](../campaigns/omega/08/omega8-s
 [active-slot](../campaigns/omega/08/omega8-active.md) groups are absent from the checked
 Trilogy objects. Keep those evidence classes separate.
 
-All four outstanding strong placements are **holds**, totaling 2,764
-bytes. Repeating a masked search will not settle them. At Delta V
-(`d831bec`) all four are still assembly with the same open questions.
-Each now has a note in the [gap audit](../../tools/gap_audit.py).
+The last four strong placements, 2,764 bytes, are exact C since
+[Omega XVII](../campaigns/omega/17/omega17-audio.md). The table keeps what was
+asked of them. The producers and callers it names are **still unknown**.
 
 | MKMSZ | Bytes | Next evidence needed |
 |---|---:|---|

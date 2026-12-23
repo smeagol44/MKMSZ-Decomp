@@ -1,5 +1,5 @@
-extern unsigned func_8008EAB0(void);
-extern void func_8008EAD0(unsigned);
+extern unsigned __osDisableInt(void);
+extern void __osRestoreInt(unsigned);
 extern void *field_800A9320;
 
 typedef struct {
@@ -10,8 +10,8 @@ typedef struct {
 /* 800A9320 is current. Swaps queue the next address via 800A9324. */
 unsigned vi_current_framebuffer(void)
 {
-    unsigned mask = func_8008EAB0();
+    unsigned mask = __osDisableInt();
     unsigned address = ((ViPrefix *)field_800A9320)->address;
-    func_8008EAD0(mask);
+    __osRestoreInt(mask);
     return address;
 }

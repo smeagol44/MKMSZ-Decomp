@@ -174,7 +174,9 @@ def check_evidence(manifest, scopes, total):
     for field in ("entries", "bytes"):
         require(sum((Counter(census[s["id"]][field]) for s in scopes), Counter()) == c[field],
                 "census totals drift")
-    reviewed = [t for s in scopes for t in s["tiles"] if t["status"] in ("match", "sdk", "context")]
+    # The census counts catalogued routines. Startup has a section of its own instead.
+    reviewed = [t for s in scopes for t in s["tiles"] if t["status"] in ("match", "sdk", "context")
+                and t["name"] != "startup"]
     require(len(reviewed) == c["reviewed_functions"] and sum(t["end"]-t["start"] for t in reviewed)
             == c["reviewed_bytes"] and sum(c["bytes"].values()) == total, "census ownership drift")
     require(0 <= c["strong"] <= c["direct"] <= c["flow_bytes"] <= total, "census flows")

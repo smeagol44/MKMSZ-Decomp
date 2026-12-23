@@ -13,14 +13,14 @@ int inventory_insert(int item);
  * Selected IDs and range boundaries. Wind maps IDs 14, 15, 16 to masks 1, 4, 2. */
 enum {
     ITEM_POTION = 1, ITEM_FORMULA = 2, ITEM_EYE = 3, ITEM_HERBS = 4,
-    ITEM_HEALTH_URN = 5, ITEM_SHIELD = 6, ITEM_STRENGTH_URN = 11,
+    ITEM_HEALTH_URN = 5, ITEM_SHIELD = 6, ITEM_STRENGTH_URN = 11, ITEM_HEALER = 12,
     ITEM_MAP = 13, ITEM_WIND_CIRCLE = 14, ITEM_WIND_THREE_BARS = 15,
     ITEM_WIND_TRIANGLE = 16, ITEM_EARTH_FIRST = 17, ITEM_FIRE_FIRST = 23,
     ITEM_FIRE_LAST = 25, ITEM_PRISON_FIRST = 26, ITEM_BRIDGE_FIRST = 29,
     ITEM_BRIDGE_LAST = 31, ITEM_CRYSTAL_FIRST = 32, ITEM_AMULET = 35
 };
 
-/* After the indirect call at 800739EC the menu removes the selected slot
+/* After the indirect call the menu removes the selected slot
  * only for a nonzero return. Some effects succeed while retaining the item. */
 enum { KEEP_ITEM = 0, CONSUME_ITEM = 1 };
 enum { ITEM_USE_EYE = 1, ITEM_USE_FORMULA = 2, ITEM_USE_SHIELD = 4, ITEM_USE_STRENGTH = 8 };

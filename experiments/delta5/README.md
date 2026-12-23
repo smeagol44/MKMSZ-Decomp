@@ -35,24 +35,7 @@ This counterexample is what lies outside it.
 
 ## WESS marker callback at 80084C44
 
-[wess_notify.c](wess_notify.c) and [check_notify.py](check_notify.py)
-come from #122's `experiments/omega7b`. The only change is that the
-trial reads `markerCount` and `markers`, the current names of the
-`SequenceState` fields it used as `pad8[1]` and `field10`. The private
-`EventRecord` view with a callable target is the trial's hypothesis.
-`main` keeps that word opaque in `AudioMarker`.
-
-```sh
-PYTHONPATH=tools python3 experiments/delta5/check_notify.py "$ROM"
-```
-
-The check links IDO -O2 output into a temporary directory with a
-process-local static layout at 800BC9C8 and compares all 292 bytes. It
-changes no manifest or IDO placement table. A byte read of the record
-key at +1 settles the equality operand order.
-
-**Keep it in assembly.** [Registration](../../docs/campaigns/omega/08/omega8-api.md)
-stores the target word but leaves the record inactive, and no producer
-of an active record with a compatible callable target is known. The
-isolated match proves neither the record view nor the signature. The
-hold is `callback:omega8-api` in the [gap audit](../../tools/gap_audit.py).
+The trial moved to production in Omega XVII as
+[wess_notify_marker](../../src/n64/resident/audio/80084/audio_80084C44.c).
+The open questions about its producer and target are unchanged and are
+recorded with [its evidence](../../docs/campaigns/omega/17/omega17-audio.md).
