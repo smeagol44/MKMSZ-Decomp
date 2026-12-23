@@ -34,16 +34,12 @@ void media_close(FighterMedia *m)
     memset(m, 0, sizeof(*m));
 }
 
-static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *file,
-                      u32 size, u32 offset, int models)
+bool media_images(FighterMedia *m, const byte *file, u32 size, u32 offset)
 {
     m->size = size;
     m->model_offset = offset;
     const byte *raw = file + offset;
-    u32 palette = be32(resident(rom, 0x800b13d0 + 4*kind, 4));
-    const byte *strikes = resident(rom, be32(resident(rom, 0x800af340 + 4*kind, 4)), 64);
-    if (!strikes || palette > size - 132 || be32(file + palette) != 64 ||
-        be16(raw) != 2 || be16(raw + 2) != models) return false;
+    if (be16(raw)!=2 || !be16(raw+2) || 4+sizeof(Model)*be16(raw+2)>size-offset) return false;
     m->words = malloc(size);
     m->models = malloc(size - offset);
     if (!m->words || !m->models) {
@@ -51,6 +47,35 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
         return false;
     }
     for (u32 i = 0; i < size/4; i++) m->words[i] = be32(file + i*4);
+    Table *t = m->models;
+    t->rows = be16(raw);
+    t->count = be16(raw+2);
+    for (int i = 0; i < t->count; i++) {
+        Model *v = &t->models[i];
+        const byte *p = raw + 4 + i*sizeof(Model);
+        v->pattern = (int)be32(p);
+        v->depth = be16(p+4);
+        for (int j = 0; j < 13; j++) {
+            v->pattern_widths[j] = be16(p+6+j*2);
+            v->pattern_base[j] = (int)be32(p+40+j*4);
+        }
+        for (int j = 0; j < 3; j++) {
+            v->run_widths[j] = be16(p+32+j*2);
+            v->run_base[j] = (int)be32(p+92+j*4);
+        }
+    }
+    size_t header = 4 + sizeof(Model)*t->count;
+    memcpy((byte *)t + header, raw + header, size - offset - header);
+    return true;
+}
+
+static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *file,
+                      u32 size, u32 offset, int models)
+{
+    u32 palette = be32(resident(rom, 0x800b13d0 + 4*kind, 4));
+    const byte *strikes = resident(rom, be32(resident(rom, 0x800af340 + 4*kind, 4)), 64);
+    if (!strikes || palette > size - 132 || be32(file + palette) != 64 ||
+        be16(file+offset+2) != models || !media_images(m,file,size,offset)) return false;
     /* File 88 has varying control bits. Use a host color key for that
      * bank only, preserving the player bank's original alpha path. */
     for (int i = 0; i < 64; i++) {
@@ -85,25 +110,6 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
         };
     }
 
-    Table *t = m->models;
-    t->rows = be16(raw);
-    t->count = be16(raw+2);
-    for (int i = 0; i < t->count; i++) {
-        Model *v = &t->models[i];
-        const byte *p = raw + 4 + i*sizeof(Model);
-        v->pattern = (int)be32(p);
-        v->depth = be16(p+4);
-        for (int j = 0; j < 13; j++) {
-            v->pattern_widths[j] = be16(p+6+j*2);
-            v->pattern_base[j] = (int)be32(p+40+j*4);
-        }
-        for (int j = 0; j < 3; j++) {
-            v->run_widths[j] = be16(p+32+j*2);
-            v->run_base[j] = (int)be32(p+92+j*4);
-        }
-    }
-    size_t header = 4 + sizeof(Model)*t->count;
-    memcpy((byte *)t + header, raw + header, size - offset - header);
     m->standing_height = (int)be32(resident(rom, 0x8009f748 + 4*kind, 4));
     return true;
 }
@@ -111,7 +117,7 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
 /* This is deliberately a single revision reader. No image or extracted
  * file is ever written. The decoder is entered only with authenticated
  * streams and dictionary bytes from the same in-memory snapshot. */
-bool media_open(FighterMedia *m, const byte *rom, size_t size)
+bool media_authentic(const byte *rom, size_t size)
 {
     static const byte stock[32] = {
         0x9c,0x18,0x25,0x4a,0xbf,0x67,0x22,0xb9,0x5a,0xa7,0x82,0xfc,0xd3,0x10,0xbd,0x95,
@@ -119,12 +125,17 @@ bool media_open(FighterMedia *m, const byte *rom, size_t size)
     };
     Sha sha;
     byte digest[32];
-    memset(m, 0, sizeof(*m));
     if (!rom || size != ROM_SIZE) return false;
     sha_init(&sha);
     sha_add(&sha, rom, ROM_SIZE);
     sha_end(&sha, digest);
-    if (memcmp(stock, digest, sizeof(stock))) return false;
+    return !memcmp(stock,digest,sizeof(stock));
+}
+
+bool media_open(FighterMedia *m, const byte *rom, size_t size)
+{
+    memset(m, 0, sizeof(*m));
+    if (!media_authentic(rom,size)) return false;
 
     /* File 87 (kind 4) and file 88 (kind 0). Keep independent bases,
      * dictionaries and palettes even when descriptor offsets coincide. */

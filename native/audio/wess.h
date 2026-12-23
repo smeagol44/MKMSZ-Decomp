@@ -186,6 +186,8 @@ int wess_play_with_params(WessSequencer *seq, int event, int tag, const WessTrac
  * own deterministic generator. */
 int wess_play_sfx(WessSequencer *seq, int sfx, int tag, int pan, int level_spread, int bend_spread);
 void wess_stop_all(WessSequencer *seq);
+void wess_stop_selected(WessSequencer *seq, int id, int by_tag);
+void wess_update_tag(WessSequencer *seq, int tag, const WessTrackParams *params);
 /* One call of audio_wess_player_callback (8333 microseconds). */
 void wess_tick(WessSequencer *seq);
 int wess_busy(const WessSequencer *seq);

@@ -1,6 +1,7 @@
 #include "platform.h"
 #include "replay.h"
 #include "training.h"
+#include "play.h"
 #include "sdl_gpu.h"
 #include <SDL3/SDL_main.h>
 #include <inttypes.h>
@@ -9,8 +10,9 @@
 
 typedef struct {
     Settings prefs;
-    const char *log, *capture, *rom;
-    bool replay, compact, verify, duel, solo;
+    unsigned checkpoint, difficulty;
+    const char *log, *capture, *rom, *gpu;
+    bool replay, compact, verify, duel, solo, temple, muted;
 } Options;
 
 static bool options(int argc, char **argv, Options *o)
@@ -18,6 +20,21 @@ static bool options(int argc, char **argv, Options *o)
     for (int i = 1; i < argc; ++i) {
         const char *arg = argv[i];
         if (!strcmp(arg, "--replay")) o->replay = true;
+        else if (!strcmp(arg, "--temple")) o->temple = true;
+        else if ((!strcmp(arg,"--checkpoint") || !strcmp(arg,"--difficulty")) && i+1 < argc) {
+            bool checkpoint = !strcmp(arg,"--checkpoint");
+            const char *v=argv[++i];
+            if (v[0]<'0' || v[0]>(checkpoint?'5':'4') || v[1]) return false;
+            if (checkpoint) o->checkpoint=(unsigned)(v[0]-'0');
+            else o->difficulty=(unsigned)(v[0]-'0');
+            o->temple=true;
+        }
+        else if (!strcmp(arg, "--mute")) o->muted = true;
+        else if (!strcmp(arg, "--gpu") && i+1 < argc) {
+            o->gpu = argv[++i];
+            if (!strcmp(o->gpu,"d3d12")) o->gpu = "direct3d12";
+            if (strcmp(o->gpu,"auto") && strcmp(o->gpu,"vulkan") && strcmp(o->gpu,"direct3d12")) return false;
+        }
         else if (!strcmp(arg, "--duel")) o->duel = true;
         else if (!strcmp(arg, "--solo")) o->solo = true;
         else if (!strcmp(arg, "--rom") && i+1 < argc && !o->rom) o->rom = argv[++i];
@@ -31,9 +48,10 @@ static bool options(int argc, char **argv, Options *o)
         else if (!strcmp(arg, "--fps") && i+1 < argc && parse_cap(argv[i+1], &o->prefs.cap)) ++i;
         else return false;
     }
-    if ((o->verify || o->solo || o->duel) && !o->rom) return false;
-    if (o->duel && o->solo) return false;
-    if (o->rom && !o->solo && !o->verify && !o->replay) o->duel = true;
+    if ((o->verify || o->solo || o->duel || o->temple) && !o->rom) return false;
+    if ((o->verify || o->replay) && (o->checkpoint || o->difficulty!=2)) return false;
+    if (o->solo + o->duel + o->temple > 1) return false;
+    if (o->rom && !o->solo && !o->duel && !o->verify && !o->replay) o->temple = true;
     if (o->rom && (o->log || o->capture)) return false;
     return !o->log || !o->capture || strcmp(o->log, o->capture);
 }
@@ -55,7 +73,7 @@ static void meter(Frame *f, uint64_t interval)
     f->fps = 1000 / f->mean_ms;
 }
 
-static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const Devices *d)
+static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const Devices *d, bool temple)
 {
     int key = 0;
     if (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat) key = e->key.scancode;
@@ -65,7 +83,7 @@ static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const 
         case SDL_GAMEPAD_BUTTON_START: key = SDL_SCANCODE_F1; break;
         case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: if (!d->player) key = SDL_SCANCODE_F2; break;
         case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: if (!d->player) key = SDL_SCANCODE_F3; break;
-        case SDL_GAMEPAD_BUTTON_BACK: key = SDL_SCANCODE_ESCAPE; break;
+        case SDL_GAMEPAD_BUTTON_BACK: if (!temple) key = SDL_SCANCODE_ESCAPE; break;
         }
     }
     switch (key) {
@@ -81,13 +99,14 @@ static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const 
     return true;
 }
 
-static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training **active)
+static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *practice, Play **active)
 {
-    Training *game = *active;
+    Play *level = *active;
+    bool game = level || practice;
     Settings *p = &o->prefs;
     Devices d = {0};
-    d.player = game != NULL;
-    uint64_t end = game ? training_duration() : REPLAY_END;
+    d.player = game;
+    uint64_t end = level ? (TAPE_LENGTH * SECOND_NS + TICK_HZ - 1) / TICK_HZ : game ? training_duration() : REPLAY_END;
     Simulation sim;
     sim_init(&sim);
     Frame f = {0};
@@ -106,17 +125,18 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         while (SDL_PollEvent(&e)) {
             gpu_event(&e);
             if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
-                Training *next = training_open(e.drop.data, false, false, true);
+                Play *next = play_open(e.drop.data, false, o->muted, 0, 2);
                 if (!next) {
                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), window);
                     continue;
                 }
                 *active = next;
+                p->overlay = false;
                 done = true;
                 break;
             }
             if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED ||
-                !shortcut(window, p, &e, &d)) {
+                !shortcut(window, p, &e, &d, level != NULL)) {
                 done = true;
                 break;
             }
@@ -132,8 +152,10 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             done = true;
         }
         uint64_t prior = sim.tick;
-        if (game) {
-            if (!training_advance(game, &sim, now, p->blend, &f)) { ok = false; break; }
+        if (level) {
+            if (!play_advance(level, &sim, now, p->blend, &f)) { ok = false; break; }
+        } else if (practice) {
+            if (!training_advance(practice, &sim, now, p->blend, &f)) { ok = false; break; }
         } else if (!sim_advance(&sim, now)) {
             ok = SDL_SetError("Clock moved backwards");
             break;
@@ -197,49 +219,53 @@ int main(int argc, char **argv)
 {
     Options o = {0};
     o.prefs = defaults();
+    o.difficulty = 2;
     char *dir = SDL_GetPrefPath("AbsoluteZero", "Aurora");
     char *path = NULL;
     if (dir) SDL_asprintf(&path, "%ssettings.dat", dir);
     SDL_free(dir);
     // Scripted and command-line runs never overwrite interactive preferences.
-    if (argc == 1 && path) load_settings(path, &o.prefs);
+    bool saved = argc == 1 && path && load_settings(path, &o.prefs);
     char local[4096];
     const char *base = SDL_GetBasePath();
     if (argc == 1 && base && (size_t)SDL_snprintf(local, sizeof local, "%sMKMSZ.z64", base) < sizeof local &&
         SDL_GetPathInfo(local, NULL)) o.rom = local;
     if (!options(argc, argv, &o)) {
-        puts("aurora --rom MKMSZ.z64 [--solo | --duel] [--replay | --verify] [--fps N] [--no-overlay]");
+        puts("aurora --rom MKMSZ.z64 [--temple | --solo | --duel] [--difficulty 0-4] [--checkpoint 0-5] [--mute] [--gpu vulkan|d3d12|auto] [--replay | --verify] [--fps N] [--no-overlay]");
         puts("aurora [--replay] [--fps 0|30|60|90|120|144|165|240|360] "
              "[--compact] [--no-overlay] [--latest] [--log FILE.csv] [--capture FILE.png]");
         SDL_free(path);
         return argc == 2 && !strcmp(argv[1], "--help") ? 0 : 2;
     }
+    if (o.temple && !saved) o.prefs.overlay = false;
     if (o.verify) {
         SDL_free(path);
-        bool good = training_verify(o.rom, o.duel);
+        bool good = o.temple ? play_verify(o.rom) : training_verify(o.rom, o.duel);
         if (!good) SDL_Log("Verification: %s", SDL_GetError());
         return good ? 0 : 1;
     }
     FILE *log = o.log ? fopen(o.log, "w") : NULL;
     if (o.log && !log) { perror(o.log); SDL_free(path); return 1; }
     bool ok = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
-    Training *game = ok && o.rom ? training_open(o.rom, o.replay, false, o.duel) : NULL;
-    if (o.rom && !game) {
+    Play *level = ok && o.temple ? play_open(o.rom, o.replay, o.muted, o.checkpoint, o.difficulty) : NULL;
+    Training *game = ok && o.rom && !o.temple ? training_open(o.rom, o.replay, false, o.duel) : NULL;
+    if (o.rom && !game && !level) {
         SDL_Log("Player: %s", SDL_GetError());
         if (argc == 1) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), NULL);
         ok = false;
     }
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
-    SDL_Window *window = ok ? SDL_CreateWindow(game ? "Absolute Zero  /  Temple practice" : "Aurora  /  Night Signal", o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
+    SDL_Window *window = ok ? SDL_CreateWindow(level ? "Absolute Zero  /  Temple" : game ? "Absolute Zero  /  Temple practice" : "Aurora  /  Night Signal", o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
     if (window) SDL_SetWindowMinimumSize(window, 640, 360);
-    Renderer *r = window ? gpu_open(window) : NULL;
-    bool started_with_player = game != NULL;
-    ok = r && session(window, r, &o, log, &game);
-    if (ok && !started_with_player && game) {
-        SDL_SetWindowTitle(window, "Absolute Zero  /  Temple practice");
-        ok = session(window, r, &o, NULL, &game);
+    Renderer *r = window ? gpu_open(window, o.gpu) : NULL;
+    bool started_with_player = game || level;
+    ok = r && session(window, r, &o, log, game, &level);
+    if (ok && !started_with_player && level) {
+        SDL_SetWindowTitle(window, "Absolute Zero  /  Temple");
+        ok = session(window, r, &o, NULL, NULL, &level);
     }
+    play_close(level);
     training_close(game);
     if (!ok) SDL_Log("Aurora: %s", SDL_GetError());
     if (log && fclose(log)) { perror(o.log); ok = false; }

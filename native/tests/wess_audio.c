@@ -139,6 +139,21 @@ int main(int argc, char **argv)
     CHECK(log_ops[6].tick == 35);
     CHECK(energy > 1e6 && !synth.voices[0].active && !wess_busy(&seq));
 
+    /* A tag change must not consume stream data or reach another tag. */
+    wess_sequencer_init(&seq, &bank, sink, NULL);
+    CHECK(wess_play(&seq, 0, 3) && wess_play(&seq, 0, 10));
+    const uint8_t *cursor = seq.tracks[0].command;
+    WessTrackParams change = {.flags = WESS_PARAM_LEVEL | WESS_PARAM_PAN | WESS_PARAM_BEND,
+                              .level = 73, .pan = 37, .pitch_bend = -119};
+    wess_update_tag(&seq, 3, &change);
+    CHECK(seq.tracks[0].command == cursor && seq.tracks[0].level == 73);
+    CHECK(seq.tracks[0].pan == 37 && seq.tracks[0].pitchBend == -119);
+    CHECK(seq.tracks[1].pan != 37 && seq.tracks[1].pitchBend != -119);
+    wess_stop_selected(&seq, 3, 1);
+    CHECK(!seq.tracks[0].active && seq.tracks[1].active);
+    wess_stop_selected(&seq, 0, 0);
+    CHECK(!wess_busy(&seq));
+
     /* Output contract: the writer refuses an existing file and leaves it intact. */
     const char *path = argc > 1 ? argv[1] : "wess_audio_test.wav";
     remove(path);

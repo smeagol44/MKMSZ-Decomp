@@ -29,11 +29,14 @@ a submission log. Include no game assets in packages or CI. Keep dependency
 pins and notices with the native build. Owner approval is required before
 introducing a project license or GPL dependency.
 
-For [native encounters](docs/campaigns/aurora/aurora3.md), select matching
-global definitions with `native/player/project.py` and keep its generated
-includes in the build tree. Preserve the owner-tested Aurora II movement
-path. With the owner's image read-only, run `--rom "$ROM"` with both
-`--solo` and `--duel` in headless `--verify` and windowed `--replay`.
+For [Temple](docs/campaigns/aurora/aurora4.md), select matching resident
+and overlay definitions with `native/player/project.py`. Keep generated
+includes in the build tree. Gate overlay calls by loaded bank. Preserve
+guest widths and byte order at the bridge. Keep the independent Sigma V
+reference separate from the runtime. With the owner's image read-only,
+run `--rom "$ROM"` with each of `--temple`, `--solo` and `--duel` in headless
+`--verify` and windowed `--replay`. For Temple changes run the [full trace,
+five retry comparisons and alternate inputs](native/README.md#temple-private-regression).
 For actor, wait, contact or resource changes run the [private comparisons
 and stress tests](native/README.md#optional-comparison-with-the-original-instructions).
 Explain the first divergence before changing expectations. Keep the

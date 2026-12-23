@@ -38,35 +38,24 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Sigma V · Temple, start to finish
+### Aurora IV · Temple
 
-[Sigma V](campaigns/sigma/sigma5.md) plays stock Temple from new game to Wind
-in Unicorn. Aurora IV should replay the same
-[pad tape](campaigns/sigma/sigma5/temple-tape.tsv) and match its
-[events](campaigns/sigma/sigma5/temple-run.tsv) up to step 4,381. The
-function list covers matched functions seen in the lab, not everything that runs.
+[Play and verify](../native/RUN.md) with the clean local image. The
+[hybrid stage](campaigns/aurora/aurora4.md) runs from the entrance to the
+Wind transition. Use `--temple --verify` and `--temple --replay`. Expect
+`b1087c80`, exit 4,381. Keep [Sigma V](campaigns/sigma/sigma5.md)
+independent. Run [all step and retry comparisons](../native/README.md#temple-private-regression)
+before and after replacing a guest call. Check the bank and endianness,
+including half-word aliases. Search the native projection before renaming.
+For a new stage adapt [the lab](../tools/traces/stages/temple_lab.py).
+Keep the loading panel's player pointer reset on retry.
 
-**First checks.** `python3 tools/run_trace.py temple_run "$ROM" --check` (60 s),
-then `python3 tools/overlay_host.py "$ROM" --stage temple`. Fix the three
-[byte-order sites](campaigns/sigma/sigma5.md#running-temples-c-on-a-host)
-before running that C on a PC. For another stage, start from
-[temple_lab.py](../tools/traces/stages/temple_lab.py) and let the loading panel
-run: it clears the player pointers on a retry. Before a rename, search `native/` too, because its
-projection selects functions by name.
-
-### Sigma IV · combat timing
-
-[Sigma IV](campaigns/sigma/sigma4.md) explains the owner's Aurora III
-feedback. Stock charges **three** ticks per step to every wait and Aurora
-charges one. `native/tests/stock.py` shares that rule, so its agreement is
-not evidence for timing. Aurora IV must land the charge together with the
-stock reaction table, because the custom reaction only has the right length
-by accident. Follow the [suggested order](campaigns/sigma/sigma4.md#suggested-order).
-
-**First checks.** `python3 tools/run_trace.py fight_reference "$ROM" --check docs/campaigns/sigma/sigma4`
-reproduces the reference tables, and `native_cadence "$ROM"` scores the
-current native core against them. Each takes about a minute. When a probe
-compares native and stock code, let the stock side keep its own clock.
+[Sigma IV](campaigns/sigma/sigma4.md) established three wait ticks per
+step. Temple runs the stock waits and reactions together. Practice
+still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
+`a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
+Next check physical devices, alternative fights, scene depth and sound.
+Windows prefers Vulkan. The D3D12 failure remains open.
 
 Exact C is now 2,277 functions and 757,136 of 811,908 bytes (93.25%), with
 the floor contact 80025ED4. Next largest gap: 8004BD28 (3,064 bytes).
@@ -96,14 +85,6 @@ For the next overlay follow the [seven steps](campaigns/sigma/sigma3.md#applying
 starting with Bridge, whose text already matches. Fire's 27 host scenarios
 must still agree. Floors flagged 0x77 pass a step at +B4 to the
 [floor contact](../src/n64/resident/combat/floor_contact.c).
-
-### Aurora III · native checkpoint
-
-[Temple encounter](campaigns/aurora/aurora3.md) dispatches two fighters
-with recovered approach, contact helpers, damage and palette lifetimes.
-Keep owner-tested solo f33831c0, duel 6d82f43a and Night Signal a7755c63.
-Run [both instruction comparisons](../native/README.md#optional-comparison-with-the-original-instructions),
-then verify on [devices](../native/RUN.md).
 
 ### Omega XIV · strike contact
 
