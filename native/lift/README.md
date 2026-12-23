@@ -10,6 +10,8 @@ interpreter. It reads the sources and never edits them. The output,
 campaign and measures an independent workload.
 [Prometheus II](../../docs/campaigns/prometheus/prometheus2.md) runs the
 guest's threads on host stacks, which admits every function that waits.
+[Prometheus III](../../docs/campaigns/prometheus/prometheus3.md) keeps the
+original's registers and stack frames, so that process bodies run natively too.
 
 ## How lifted code behaves
 
@@ -82,35 +84,79 @@ counts it and uses zero, and `lockstep` and strict comparison fail. No run so
 far has had one. Reads of a listed register are counted too, at the point
 where the value is really used.
 
-### Exact by default
+### What runs natively inside a guest thread
 
-Most rows are exact because native code keeps those registers and words as
-the original does. Thread bodies are the hard case. The game reuses thread
-records without clearing them, so a new thread finds the saved registers and
-stack words of the previous one. Native frames would leave other values
-there. By default a function therefore stays on the interpreter, inside a
-guest thread only, if
+The game reuses thread records without clearing them, so a new thread finds
+the saved registers and stack words of the previous one. Native code there
+must leave what the original would have left. A function runs natively inside
+a guest thread if
 
-- it can be on the stack while the thread waits, and its original changes a
-  callee-saved register; or
-- its original can write one of the stack words in the table that new
-  threads read, all within 176 bytes of the end of a thread's stack. Saving
-  registers at its start is fine: its caller is interpreted then, so native
-  code makes the same saves.
+- it has an exact layout (next section), and no stack word that the layout
+  gives up is one that the table says a new thread reads; or
+- it cannot be on the stack while the thread waits, or its original changes
+  no callee-saved register, and its original writes none of the stack words
+  in the table, all within 176 bytes of the end of a thread's stack. Saving
+  registers at its start is fine, because native code makes the same saves.
 
 `lift.c` decides this from the original instructions in memory, once per
-function and depth, and says no when it is unsure. The main loop, the
-scheduler and nearly everything that threads call stay native.
+function and depth, and says no when it is unsure. There is one mode. In the
+table, `thread` in the `value` column marks a word that can come from another
+thread. No value is ever taken from a recording.
 
-### The fast mode
+## Exact layouts
 
-`AURORA_LIFT=fast` lifts that restriction. A row's `value` then replaces
-what the place holds, for the words that an unrelated earlier thread left.
-The values are what the original held in the reference campaign. They are not
-proven for any other route, and at least one is wrong elsewhere:
-`lockstep "$ROM" --fast --stage=5 --seed=71 --steps=2500` differs at step
-659 because of `fire_scan_player_jets.hits`. Use this mode to measure or to
-experiment. It is never the default.
+A process can be suspended in any call. Then its saved registers are in its
+thread record and its stack frame stays in memory, and both outlive it.
+[layouts.tsv](layouts.tsv) says, for each function, where the original keeps
+what, so that native code can keep the same words in the same places:
+
+| Column | Meaning |
+|---|---|
+| `scope`, `start` | the function, by address. No row names a function. |
+| `source` | fingerprint of the lowered code without its names |
+| `frame` | the original's frame size, which the native frame then has too |
+| `slots` | the original's offset of each native stack local. `-`: the original keeps it in registers, so native code keeps it [outside the frame](../temple/machine.h) |
+| `saves` | register@offset: what the original saves on entry |
+| `calls` | point=address: where each call returns to |
+| `rules` | point, target, value: at this point of the native code, set this register or stack word |
+| `loose` | stack words that native code does not keep |
+
+A point is a place in the lowered code: `x3` the fourth write of a local, `c1`
+the second call's result, `b1` just before that call, `l`, `a` and `v` a load,
+an address and another value, `s4` the start of a statement, `p0` a parameter,
+`e` the entry, and `b3/x0` the first write in the helper inlined at the fourth
+call. A value names points, locals (`y0`), registers as they are now (`$17`),
+frame addresses (`sp+24`), constants (`#1F`) or an operation on them
+(`add($17,#8)`). `x6?y3=5 $18 #1` applies only if local 3 holds 5.
+
+Renaming anything in the source changes no fingerprint. A real change to the
+function, or to how the lifter lowers it, does. The build then names the
+function and leaves it without a layout, which is slower and still exact.
+
+### Where the rows come from
+
+[derive/derive.py](derive/derive.py) makes the table from the owner's image:
+
+```sh
+python3 native/lift/derive/derive.py "$ROM" /tmp/layouts --build build/aurora-linux-gcc
+python3 native/lift/derive/derive.py "$ROM" /tmp/layouts --build build/aurora-linux-gcc --check 7
+```
+
+It runs the original instructions of every function beside a native build
+that reports each point, on generated state ([generate.c](derive/generate.c))
+and during play ([play.c](derive/play.c)). [infer.py](derive/infer.py) then
+looks for rules under which every register and stack word agrees at every call
+in every log. The rows state relations that hold for all of them. They contain
+no recorded game values.
+
+That is evidence and not a proof. Three things limit what can go wrong:
+
+- A function whose rules miss anything gets no row.
+- A place that no log reached carries the rule `? ?`. When play gets there
+  inside a guest thread, the run prints the place and counts it, and strict
+  comparison and `lockstep` fail.
+- `--check` compares every row on state from another seed, and `lockstep`
+  compares whole routes.
 
 ## Hand-written assembly
 
@@ -148,7 +194,6 @@ from other lifted code check the same state and fall back to the interpreter.
 | Variable | Effect |
 |---|---|
 | `AURORA_LIFT=off` | Bind nothing. Every function is interpreted. |
-| `AURORA_LIFT=fast` | Run thread bodies natively too, with recorded leftover words. Not exact on every route (above). |
 | `AURORA_THREADS=off` | Interpret the original context switches. Functions that wait are then interpreted too. |
 | `AURORA_LIFT_EXCLUDE=a,b` | Keep the named functions interpreted (for bisecting). |
 | `AURORA_LIFT_VERIFY=1` | Compare lifted calls with the original instructions (below). |
@@ -190,7 +235,7 @@ between them. After every step it requires:
 
 - equal memory, except the words listed below;
 - equal stage state, loaded files and sound random state;
-- in the default mode, equal `$s0`–`$s7` and `$fp` in all 65 thread records,
+- equal `$s0`–`$s7` and `$fp` in all 65 thread records,
   and equal stack words where new threads read leftovers;
 - a partner for every read of a word that nobody set, with the same value if
   that value is used.
@@ -204,8 +249,8 @@ Not compared, because their contents belong to a compiler:
 | `800EED80` + n × `720`, bytes `8`–`628`, n < 65 | each thread's saved context and stack, apart from the words above |
 | any pair of words that both point into the same thread's stack, or both into the first range | a local that the two compilers placed differently |
 
-`--stage=N --retry=N` picks a start, `--seed=N` plays generated input and
-`--fast` selects the fast mode. `--oracle` passes the first machine's leftover
+`--stage=N --retry=N` picks a start and `--seed=N` plays generated input.
+`--oracle` passes the first machine's leftover
 words to the second. That helps to find a cause and proves nothing about
 play, so results with it must say so.
 
@@ -220,7 +265,7 @@ route. It needs the owner's image and prints no game data.
   shifts, frames, helpers, copies, traps, a binding beyond index 32 and
   overlay gating. It also covers threads on host stacks (switch, restart,
   reuse of a record, a switch to itself, an interpreted partner, an error
-  below another stack), what the default mode leaves to the interpreter, a held
+  below another stack), an exact layout, what stays interpreted without one, a held
   function, pauses, leftover words, wide division, evaluation order and label tables. It runs the real
   interpreter on hand-written original instructions as negative controls:
   an extra non-stack write, a changed sound parameter and a write between

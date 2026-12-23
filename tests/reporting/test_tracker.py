@@ -21,12 +21,10 @@ class TrackerTests(unittest.TestCase):
     def test_temple_execution(self):
         r = self.data["temple_execution"]
         self.assertEqual(r["steps"], 4461)
-        self.assertEqual(r["fast"]["interpreted"], 0)
-        self.assertGreater(r["interpreted"], 0)
         row = dict(scope="global", start="80000400", name="none", fetches=1)
         for invalid in (dict(baseline=0), dict(matched_fetches=r["interpreted"]+1),
                         dict(steps=1), dict(revision="main"), dict(top=[row]*2),
-                        dict(fast=r["fast"] | dict(lifted_mismatches=1)), dict(fast=r["fast"] | dict(interpreted=r["interpreted"]+1)),
+                        dict(exact_functions=r["lifted_functions"]+1),
                         dict(lifted_mismatches=1), dict(lifted_compared=0), dict(method="temple-v1"),
                         dict(unrecovered=[row])):
             with patch.object(Path, "read_text", return_value=json.dumps(r | invalid)):
@@ -36,12 +34,11 @@ class TrackerTests(unittest.TestCase):
     def test_campaign_execution(self):
         r = self.data["campaign_execution"]
         self.assertEqual(r["steps"], 37376)
-        self.assertEqual(r["method"], "campaign-v2")
-        for invalid in (dict(method="temple-v3"), dict(steps=37090), dict(lifted_mismatches=1),
+        self.assertEqual(r["method"], "campaign-v3")
+        for invalid in (dict(method="temple-v4"), dict(steps=37090), dict(lifted_mismatches=1),
                         dict(interpreted=0), dict(lifted_live=r["lifted_available"]+1),
                         dict(top=[r["top"][0] | {"scope": "overlay_missing"}] + r["top"][1:]),
-                        dict(unrecovered=[dict(scope="global", start="80000400", end="80000500", fetches=1)]),
-                        dict(fast=r["fast"] | dict(interpreted=r["interpreted"]+1))):
+                        dict(unrecovered=[dict(scope="global", start="80000400", end="80000500", fetches=r["interpreted"]+1)])):
             with patch.object(Path, "read_text", return_value=json.dumps(r | invalid)):
                 with self.assertRaises(ValueError):
                     tracker.temple_execution(True)

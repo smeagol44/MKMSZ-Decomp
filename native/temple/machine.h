@@ -26,9 +26,9 @@ typedef struct {
     uint16_t *expected;
     size_t journal_len, journal_cap;
     bool journal_on, verify, strict, shadow, mute, interpret, original;
-    /* Opt-in: recovered C also inside guest threads, with recorded values
-     * where the originals read what an unrelated thread left behind. */
-    bool fast;
+    /* Only for native/lift/derive: also run functions natively whose
+     * registers and frame nothing vouches for. */
+    bool every;
     /* What the original instructions do, found on first use (1 no, 2 yes):
      * per function and depth, write a leftover word of the thread (3: only by
      * saving registers); per function, change a saved register. */
@@ -50,6 +50,22 @@ typedef struct {
 } LiftState;
 /* A process record keeps its saved registers this far below its stack's end. */
 enum { PROCESS_STACK = 0x620 };
+
+/* Memory that the game never touches. Native frames keep locals there that
+ * the original keeps in registers, each frame at its own distance: one part
+ * mirrors the thread records, the other the host's stacks. */
+enum {
+    THREAD_AREA = 0xeed80,
+    THREAD_AREA_END = 0x10bc20,
+    HOST_AREA = 0x7a0000,
+    THREAD_ASIDE = 0x500000,
+    HOST_ASIDE = 0xe0000
+};
+static inline bool aside(unsigned at)
+{
+    return (at >= THREAD_AREA + THREAD_ASIDE && at < THREAD_AREA_END + THREAD_ASIDE) ||
+           (at >= HOST_AREA - HOST_ASIDE && at < RAM_SIZE - HOST_ASIDE);
+}
 typedef struct Contexts Contexts;
 struct Stage {
     Registers cpu;
@@ -87,6 +103,10 @@ enum { OBSERVE_HOOK = 253, BOUNDARY_HOOK = 254, LIFT_HOOK = 255 };
 
 void fail(Stage *s, const char *reason, Word detail);
 Word execute(Stage *s, Word start);
+Word execute_until(Stage *s, Word start, Word stop);
+#ifdef AURORA_WATCH /* native/lift/derive sees every interpreted instruction */
+void aurora_watch(Stage *s, Word pc);
+#endif
 void bind_projections(Stage *s);
 bool project_call(Stage *s, unsigned id);
 bool bridge_claims(unsigned hook, unsigned overlay);

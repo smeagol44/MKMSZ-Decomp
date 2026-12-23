@@ -18,20 +18,20 @@ typedef struct {
     unsigned overlay, ret; /* ret: 0 none, 1 word, 2 two words, 3 float, 4 double */
     unsigned waits;        /* may switch threads, so it needs host stacks */
     unsigned assembly;     /* hand-written in the original, without a stack frame */
+    unsigned exact;        /* keeps the original's frame and saved registers (layouts.tsv) */
+    const short *loose;    /* with it: frame words that it does not keep, then 0 */
     void (*entry)(Stage *s);
     const char *name;
 } LiftEntry;
 
 /* A local that the original reads before writing: `place` is the register it
- * lives in, or minus its distance below the entry stack pointer. Fixed entries
- * hold what the original had in the reference campaign. Only the fast mode
- * uses them. */
+ * lives in, or minus its distance below the entry stack pointer. In a shared
+ * one the word can be what another thread left there. */
 typedef struct {
     Word start;
     unsigned overlay;
     int place;
-    unsigned size, fixed;
-    Word value;
+    unsigned size, shared;
     const char *name;
 } LiftLeftover;
 extern const LiftLeftover lift_leftovers[];
@@ -49,6 +49,8 @@ extern const LiftEntry lift_table[];
 extern const unsigned lift_count_total;
 
 LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, LiftFloat fp);
+/* Where a frame keeps a local that the original's frame has no place for. */
+Word lift_aside(Stage *s, Word fp);
 bool lift_live(Stage *s, unsigned k);
 bool lift_direct(Stage *s, unsigned k);
 Word lift_arg(Stage *s, unsigned slot);
@@ -60,9 +62,15 @@ void lift_divide_fault(Stage *s);
 void lift_wild_jump(Stage *s);
 void lift_pause(Stage *s, Word at);
 Word lift_leftover(Stage *s, const char *what);
+void lift_unseen(Stage *s, const char *where);
 Word lift_incoming(Stage *s, unsigned k);
 Word lift_used(Stage *s, unsigned k, Word value);
 void lift_incoming_slot(Stage *s, unsigned k, Word sp);
+
+/* Only in a traced build (lift.py --trace): point `id` was reached, or
+ * function k entered. */
+Word lift_event(Stage *s, unsigned id, Word value);
+void lift_entered(Stage *s, unsigned k);
 
 static inline void lift_count(Stage *s, unsigned k)
 {

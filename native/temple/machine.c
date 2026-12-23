@@ -147,14 +147,22 @@ static void fp(Stage *s, Word op)
  * A false branch-likely discards it. No host pointer fits in a guest word. */
 Word execute(Stage *s, Word start)
 {
+    return execute_until(s, start, 0x80000000u + RETURN_PC);
+}
+
+/* Like execute, for a call that returns to `stop` in its caller's frame. */
+Word execute_until(Stage *s, Word start, Word stop)
+{
     Registers *c = &s->cpu;
     Word *r = c->r, pc = start, next = pc + 4;
+    const Word frame = r[29];
+    const bool host = stop == 0x80000000u + RETURN_PC;
     for (;;) {
         s->pc = pc;
         if (!s->budget--) fail(s, "step budget", pc);
         r[0] = 0;
         Word off = pc - 0x80000000u;
-        if (off == RETURN_PC) return off;
+        if (pc == stop && (host || r[29] == frame)) return RETURN_PC;
         if ((off & 3) || off >= RAM_SIZE) fail(s, "instruction address", pc);
         if (off < sizeof(s->hooks) * 4 && s->hooks[off / 4]) {
             if ((off == FRAME || off == 0x142cc) && s->armed) return off;
@@ -166,6 +174,9 @@ Word execute(Stage *s, Word start)
                 continue;
             }
         }
+#ifdef AURORA_WATCH
+        aurora_watch(s, pc);
+#endif
         Word op = big32(s->ram + off), kind = op >> 26;
         pc = next;
         next += 4;

@@ -242,12 +242,12 @@ function templeExecution(r) {
   const saved = r.baseline - r.interpreted;
   const campaign = r.method.startsWith("campaign");
   const lifted = campaign || r.method !== "temple-v1";
-  const whole = r.method === "campaign-v2" || r.method === "temple-v3";
+  const whole = r.method === "campaign-v3" || r.method === "temple-v4";
   const native = r.bridge_functions + (lifted ? r.lifted_functions : 0);
   const unique = native + r.interpreted_functions - r.mixed_functions;
   const calls = r.bridge_calls + (lifted ? r.lifted_calls : 0);
   const entries = calls + r.interpreted_entries;
-  return `<p>${whole ? "Prometheus II" : campaign ? "Aurora V" : lifted ? "Prometheus I" : "Aurora IV"} · ${fmt(r.steps)} input steps · measured at ${commit(r.revision)}</p>` +
+  return `<p>${whole ? "Prometheus III" : campaign ? "Aurora V" : lifted ? "Prometheus I" : "Aurora IV"} · ${fmt(r.steps)} input steps · measured at ${commit(r.revision)}</p>` +
     `<div class="stat">${percent(saved,r.baseline)} <small>fewer MIPS instructions interpreted</small></div>` +
     `<p>All runs produced identical sampled stage and fighter traces. Only native execution ${whole ? "of recovered C, threads and small assembly routines" : "of recovered C"} changed.</p>` +
     (lifted ? `<p>${fmt(r.lifted_compared)} lifted calls were rerun on the original instructions and compared: ${fmt(r.lifted_mismatches)} differences.${whole ? ` Another ${fmt(r.lifted_switched)} reached a thread switch and ran once.` : ""}</p>` : "") +
@@ -261,10 +261,8 @@ function templeExecution(r) {
       ["Seen on both paths",fmt(r.mixed_functions)]]) +
     (lifted ? metrics([["Lifted at build",fmt(r.lifted_available)],[campaign ? "Bound across banks" : "Bound in Temple",fmt(r.lifted_live)],
       ["Executed natively",fmt(r.lifted_functions)],["Hand bridge",fmt(r.bridge_functions)]]) : "") +
-    (whole ? metrics([["Assembly routines in C",fmt(r.assembly_functions)],["Calls to them",fmt(r.assembly_calls)]]) : "") +
-    (whole ? `<h4>Fast mode, optional</h4><p>Everything runs natively, and words that an unrelated earlier thread left behind take values recorded on this route. Other routes can differ from the original, so it is not the default. ${fmt(r.fast.lifted_compared)} calls compared: ${fmt(r.fast.lifted_mismatches)} differences.</p>` +
-      metrics([["Instructions interpreted",fmt(r.fast.interpreted)],["Fewer than interpreter only",percent(r.baseline-r.fast.interpreted,r.baseline)],
-        ["Executed natively",fmt(r.fast.lifted_functions)],["Matched functions interpreted",fmt(r.fast.interpreted_functions)]]) : "") +
+    (whole ? metrics([["Assembly routines in C",fmt(r.assembly_functions)],["Calls to them",fmt(r.assembly_calls)],
+      ["Keep the original's registers and stack frame",fmt(r.exact_functions)]]) : "") +
     `<p>Counts cover ${campaign ? "the reference simulation through Prison entry with isolated sound randomness" : "the Temple simulation"}. ${lifted ? "Recovered C calls include calls made from other native C. " : ""}Neither metric measures CPU time or whole-game completion.</p>` +
     (r.top.length ? fold("Top five interpreted functions", tableOf(["Function","Address","Fetches","Share"],
       r.top.map(t=>[esc(t.name),esc(t.scope)+" "+esc(t.start),fmt(t.fetches),percent(t.fetches,r.interpreted)]))) : "") +

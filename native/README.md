@@ -138,8 +138,6 @@ lifted call on the original instructions and must report 0 mismatches.
 `lockstep` runs an original and a native machine side by side, with nothing
 passed between them, and compares [memory outside stacks](lift/README.md#comparison-mode)
 after every step, including code that waits.
-`AURORA_LIFT=fast` runs process bodies natively too. It takes values recorded
-on the reference campaign, so [other routes can differ](lift/README.md#the-fast-mode).
 Repeat any of the commands above with `AURORA_LIFT=off` and
 `AURORA_THREADS=off` to see the interpreter alone; the outputs must be identical.
 

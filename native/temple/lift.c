@@ -1,7 +1,6 @@
 /* Binding, interpreter calls and the comparison mode for lifted recovered C.
  *
  * AURORA_LIFT=off keeps every lifted function on the interpreter.
- * AURORA_LIFT=fast also lifts what runs inside guest threads (see allowed).
  * AURORA_LIFT_EXCLUDE=name,name keeps the named functions interpreted.
  * AURORA_LIFT_VERIFY=1 runs each outermost lifted call twice: natively, then
  * (after undoing every write) with all lifted code disabled. A call that
@@ -81,10 +80,9 @@ void lift_bind(Stage *s)
     }
     l->verify = verify && *verify && strcmp(verify, "0");
     l->strict = verify && !strcmp(verify, "strict");
-    l->fast = mode && !strcmp(mode, "fast");
     if (mode && !strcmp(mode, "off")) return;
     for (unsigned k = 0; k < lift_leftover_total; k++)
-        if (lift_leftovers[k].fixed && lift_leftovers[k].place + RESIDUE < 8) fail(s, "leftover depth", k);
+        if (lift_leftovers[k].shared && lift_leftovers[k].place + RESIDUE < 8) fail(s, "leftover depth", k);
     for (unsigned k = 0; k < lift_count_total; k++) {
         const LiftEntry *e = &lift_table[k];
         Word first = (e->start - 0x80000000u) / 4, last = (e->end - 0x80000000u) / 4;
@@ -135,7 +133,7 @@ static bool residue(Word deep, Word shallow)
 {
     for (unsigned k = 0; k < lift_leftover_total; k++) {
         const LiftLeftover *e = &lift_leftovers[k];
-        if (!e->fixed || e->place > 0) continue;
+        if (!e->shared || e->place > 0) continue;
         /* Some threads start eight bytes further down. */
         Word from = (Word)-e->place + 8, to = (Word)-e->place - e->size;
         if (deep > to && shallow < from) return true;
@@ -216,7 +214,7 @@ static bool saves(const Stage *s, unsigned k)
 static void save_registers(Stage *s, unsigned k)
 {
     Word sp = s->cpu.r[29], depth = s->process_end - sp, frame = 0;
-    if (!s->process || s->lift.fast || depth >= RESIDUE || s->lift.reach[k * (RESIDUE / 8) + depth / 8] != 3) return;
+    if (!s->process || s->lift.every || depth >= RESIDUE || s->lift.reach[k * (RESIDUE / 8) + depth / 8] != 3) return;
     for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
         Word op = big32(s->ram + (at - 0x80000000u));
         if (op >> 16 == 0x27bd) {
@@ -227,11 +225,29 @@ static void save_registers(Stage *s, unsigned k)
     }
 }
 
+Word lift_aside(Stage *s, Word fp)
+{
+    const Word at = fp - 0x80000000u;
+    if (at >= THREAD_AREA && at < THREAD_AREA_END) return fp + THREAD_ASIDE;
+    if (at < HOST_AREA || at >= RAM_SIZE) fail(s, "frame outside the stacks", fp);
+    return fp - HOST_ASIDE;
+}
+
+/* The original's stack frame. */
+static Word frame_of(const Stage *s, unsigned k)
+{
+    for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
+        Word op = big32(s->ram + (at - 0x80000000u));
+        if (op >> 16 == 0x27bd && op & 0x8000) return 0u - (Word)(int16_t)op;
+    }
+    return 0;
+}
+
 /* Whether k may run natively now. */
 static bool allowed(Stage *s, unsigned k)
 {
-    if (!s->process || s->lift.fast) return true;
-    if (lift_table[k].waits) {
+    if (!s->process || s->lift.every) return true;
+    if (lift_table[k].waits && !lift_table[k].exact) {
         uint8_t *known = &s->lift.keeps[k];
         if (!*known) *known = saves(s, k) ? 2 : 1;
         if (*known == 2) return false;
@@ -241,6 +257,13 @@ static bool allowed(Stage *s, unsigned k)
     /* Depths are multiples of eight. Remember each answer. */
     uint8_t *known = &s->lift.reach[k * (RESIDUE / 8) + depth / 8];
     if (depth & 7) return false;
+    if (!*known && lift_table[k].exact) {
+        /* Its callees are judged when it calls them. */
+        const Word frame = frame_of(s, k);
+        *known = 1;
+        for (const short *at = lift_table[k].loose; *at; at++)
+            if (residue(depth + frame - (Word)*at, depth + frame - (Word)*at - 4)) *known = 2;
+    }
     if (!*known) {
         bool saving = false;
         *known = reaches(s, lift_table[k].start, depth, 0, &saving) ? 2 : saving ? 3 : 1;
@@ -299,31 +322,44 @@ void lift_divide_fault(Stage *s)
     fail(s, "lifted division trap", s->pc);
 }
 
-/* A local read before its first assignment, on a path nobody has traced to
- * the register or slot the original used. The original's word is unknown, so
- * the run says once per local that it no longer has a proven result. Zero
- * keeps it deterministic. Strict comparison stops. */
-Word lift_leftover(Stage *s, const char *what)
+/* Two things leave a run without a proven result. It says so once for each
+ * place, counts them, and a strict comparison stops. */
+static void unproven(Stage *s, const char *where, const char *why)
 {
     LiftState *l = &s->lift;
     ++l->leftovers;
     unsigned i = 0;
-    while (i < 8 && *l->leftover[i] && strcmp(l->leftover[i], what))
+    while (i < 8 && *l->leftover[i] && strcmp(l->leftover[i], where))
         ++i;
     if (i < 8 && !*l->leftover[i]) {
-        snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", what);
-        fprintf(stderr, "Aurora: %s was read before anything set it. The original's value is unknown, using 0.\n", what);
+        snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", where);
+        fprintf(stderr, "Aurora: %s %s\n", where, why);
     }
-    if (l->strict) fail(s, what, 0);
+    if (l->strict) fail(s, where, 0);
+}
+
+/* A local read before its first assignment, on a path nobody has traced to
+ * the register or slot the original used. The original's word is unknown.
+ * Zero keeps the run deterministic. */
+Word lift_leftover(Stage *s, const char *what)
+{
+    unproven(s, what, "was read before anything set it. The original's value is unknown, using 0.");
     return 0;
+}
+
+/* Code that no generated input reached when the layout was derived, so what
+ * it leaves in saved registers was never compared. Only a guest thread hands
+ * them on. */
+void lift_unseen(Stage *s, const char *where)
+{
+    if (s->process) unproven(s, where, "was never reached while its layout was derived. Saved registers may differ from the original's.");
 }
 
 /* Otherwise the registers and stack words themselves are still there. Only
  * tests can see the reads, and replace them with what the original machine held. */
 Word lift_incoming(Stage *s, unsigned k)
 {
-    const LiftLeftover *e = &lift_leftovers[k];
-    Word v = e->fixed && s->lift.fast ? e->value : s->cpu.r[e->place];
+    Word v = s->cpu.r[lift_leftovers[k].place];
     if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, &v, 1);
     return v;
 }
@@ -331,13 +367,12 @@ Word lift_incoming(Stage *s, unsigned k)
 void lift_incoming_slot(Stage *s, unsigned k, Word sp)
 {
     const LiftLeftover *e = &lift_leftovers[k];
-    bool fixed = e->fixed && s->lift.fast;
-    if (!s->lift.incoming && !fixed) return;
+    if (!s->lift.incoming) return;
     Word v[8], at = sp + (Word)e->place, n = e->size / 4;
     if (n > 8) fail(s, "leftover size", k);
     for (Word i = 0; i < n; i++)
-        v[i] = fixed ? e->value : word_at(s, at + 4 * i);
-    if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, v, n);
+        v[i] = word_at(s, at + 4 * i);
+    s->lift.incoming(s->lift.incoming_context, k, v, n);
     for (Word i = 0; i < n; i++)
         put32(s, at + 4 * i, v[i]);
 }
@@ -378,7 +413,10 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
     if (fp.f12w == 8) lift_set_fpair(s, 12, fp.f12);
     if (fp.f14w == 4) s->cpu.f[14] = bits32((float)fp.f14);
     if (fp.f14w == 8) lift_set_fpair(s, 14, fp.f14);
-    s->cpu.r[31] = 0x80000000u + RETURN_PC;
+    /* The callee may save its return address where a later thread finds it.
+     * A caller with a layout has set the original's. Any other value also
+     * marks the end of this call, together with the stack pointer. */
+    const Word back = s->cpu.r[31];
     Word off = entry - 0x80000000u;
     bool served = false;
     if (off < sizeof(s->hooks) * 4 && s->hooks[off / 4]) {
@@ -386,7 +424,7 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
         served = service(s, entry);
     }
     if (!served) {
-        Word at = execute(s, entry);
+        Word at = execute_until(s, entry, back);
         if (at == TITLE) context_leave(s, at);
         if (at != RETURN_PC) fail(s, "lifted call did not return", entry);
     }

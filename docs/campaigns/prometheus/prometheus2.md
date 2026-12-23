@@ -116,7 +116,7 @@ other values in other registers. The default mode therefore keeps the original
 instructions for process bodies that change a saved register, and for the
 few functions that would write one of those stack words. Whatever they call
 is native. That rule comes from the [original
-instructions](../../../native/lift/README.md#exact-by-default), not from a
+instructions](../../../native/lift/README.md#exact-layouts), not from a
 list of functions.
 
 In 43 functions the analysis can't rule out a read of a local that nothing

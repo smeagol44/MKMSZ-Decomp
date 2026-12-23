@@ -1,6 +1,7 @@
 """Functions that must stay on the interpreter although their C is exact. No media."""
 import csv
 import importlib.util
+import json
 from pathlib import Path
 import re
 import shutil
@@ -44,7 +45,7 @@ class LiftHoldTests(unittest.TestCase):
     def lifted(self):
         """The generated C, and per function whether it may switch threads."""
         text = (self.out / "lifted.c").read_text(encoding="utf-8")
-        entries = re.findall(r'\{0x[0-9A-F]{8}u, 0x[0-9A-F]{8}u, \w+, \d, (\d), \d, e_\w+, "(\w+)"\}', text)
+        entries = re.findall(r'\{0x[0-9A-F]{8}u, 0x[0-9A-F]{8}u, \w+, \d, (\d), \d, \d, [^,"]+(?:\{[^}]*\})?, e_\w+, "(\w+)"\}', text)
         self.assertGreater(len(entries), 50)
         return text, {name: waits == "1" for waits, name in entries}
 
@@ -118,6 +119,37 @@ class LiftHoldTests(unittest.TestCase):
             body = self.lifted()[0].split("n_global_quotient(Stage *s, Word fp", 2)[2].split("\n}\n")[0]
             self.assertEqual(re.findall(r"lift_[su](?:div|mod)\d+", body), [helper] if helper else [], division)
             self.assertEqual(bool(re.search(r"\) [/%] ", body)), helper is None, division)
+
+    def test_a_layout_holds_for_one_version_of_a_function(self):
+        """Its rules name points of the lowered code. After a change that moves
+        them, the function has no layout until derive.py runs again."""
+        table = self.root / "native/lift/layouts.tsv"
+        with table.open(encoding="utf-8") as f:
+            row = next(csv.DictReader(f, delimiter="\t"))
+        trace = self.out / "points.json"
+        self.out.mkdir()
+
+        def build(source):
+            table.write_text("\t".join(row) + "\n" + "\t".join((row | dict(source=source)).values()) + "\n", encoding="utf-8")
+            result = lift(self.root, self.out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            exact = re.search(r'\{0x\w+u, 0x\w+u, \w+, \d, \d, \d, (\d), [^"\n]*"stepper"', (self.out / "lifted.c").read_text(encoding="utf-8"))
+            return int(exact[1]), "global stepper" in result.stderr
+
+        def version():
+            subprocess.run([sys.executable, ROOT / "native/lift/lift.py", self.root, self.out, "--trace", trace],
+                           check=True, capture_output=True)
+            return next(f["source"] for f in json.loads(trace.read_text()) if f["name"] == "stepper")
+
+        first = version()
+        self.assertEqual(build(first), (1, False))
+        source = self.root / "src/n64/resident/fixture.c"
+        text = source.read_text(encoding="utf-8")
+        source.write_text(re.sub(r"\bodd\b", "parity", text), encoding="utf-8")
+        self.assertEqual((version(), build(first)), (first, (1, False)), "a new name changes nothing")
+        source.write_text(text.replace("odd = step & 1", "odd = step & 3"), encoding="utf-8")
+        self.assertNotEqual(version(), first)
+        self.assertEqual(build(first), (0, True))
 
     def test_the_held_functions_are_never_bound(self):
         """The list decides, before anything the lifter can or cannot parse."""
