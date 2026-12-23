@@ -33,7 +33,7 @@ def measure(rom, detail=None):
                         tmp / "lift.tsv"], check=True)
         # Observe only actual instruction fetches, after return sentinels and service hooks.
         machine = patch("native/temple/machine.c", "Word op = big32(s->ram + off)",
-                        'if (pc >= 0x802ece30 && !s->temple_loaded) fail(s, "unexpected overlay", pc); '
+                        'if (pc >= 0x802ece30 && s->overlay != 0xa0) fail(s, "unexpected overlay", pc); '
                         "hits[off / 4]++; Word op = big32(s->ram + off)")
         (tmp / "machine.c").write_text("unsigned long long hits[0x800000 / 4];\n" + machine)
         stage = patch("native/temple/stage.c", "bind_projections(s);",

@@ -12,8 +12,15 @@ traces, extracted art, audio and builds outside Git.
   37,376 steps. Shared sound RNG prefix agrees with the lab through 1,300.
   Finish the independent oracle and strict comparisons. Wind step 5,046
   needs the rope index in s0 (see lift_call). All banks dispatch by file.
-- Next, finish the stock draw queue experiment, verify the state stream
-  again, wire the presenter and expose live campaign play in the application.
+- ROM launch now enters the live campaign. --campaign --verify and --tour
+  use both Sigma tapes through Prison. All 37,376 state rows, 249 events
+  and file/function tables agree with Unicorn. HUD, menu, lighting and
+  inventory run the original draw producers. The offline mix and atlas
+  check passed (918,971 texture bindings, no missing, digest 7dc16d36).
+- Direct starts use the dispatcher then a stock reload for checkpoints,
+  including boss scenes. Water 4 waits for movement on a rope. Next
+  verify all placements, measure dispatch, test packaged builds and update
+  docs/tracker with results. No claim of a live-input clear.
 - Track visual, sound and input results separately from simulation. Exercise
   the packaged binaries and record outstanding hardware checks before review.
 - Reference points are Sigma VI's campaign tables, Delta XIV's depth tests

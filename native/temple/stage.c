@@ -43,24 +43,24 @@ static void install(Stage *s)
 {
     /* Gate off pad_cancel_pulses and pad_probe_accessory at menu entry.
      * No SI traffic or Controller Pak in the native path. */
-    const Word hooks[] = {FRAME,   0x142cc, SPIN,    0x28610, 0x65d64, 0x65ce0, 0x322c,  0x707b4, 0x8e910,
-                          0x1b928, 0x1ca68, 0x1d1bc, 0x1b57c, 0xa48,   0x1d7f0, 0x1b53c, 0x1d6ec, 0x1dc00,
-                          0x1a8e0, 0x1aae8, 0x64930, 0x7077c, 0x70784, 0x707c4, 0x707dc, 0x8d4,   0x8dc,
-                          0x19c8,  0x19f0,  0x24f74, 0x1eae4, 0x1ebb8, 0x1ec20, 0x1ca88, 0x1d520, 0x1d474,
-                          0x1d3f0, 0x19c24, 0x19114, 0x1a60c, 0xe000,  0x8ea30, 0x8e980, 0x2dc8,  0x2da8,
-                          0x615d8, 0x1f0c,  0x3c5cc, 0x728b0};
+    const Word hooks[] = {FRAME,  0x142cc, SPIN,    0x28610, 0x65d64, 0x65ce0, 0x707b4, 0x8e910, 0x1b928,
+                          0xa48,  0x1b53c, 0x64930, 0x7077c, 0x70784, 0x707c4, 0x707dc, 0x8d4,   0x8dc,
+                          0x19c8, 0x19f0,  0x1ec20, 0xe000,  0x8ea30, 0x8e980, 0x1f0c,  0x3c5cc, 0x728b0};
     for (unsigned i = 0; i < COUNT(hooks); ++i)
         s->hooks[hooks[i] / 4] = 1;
-    if (s->mode != TEMPLE_REGRESSION) {
-        /* Texture groups also launch floor and gate processes. The panel's
-         * cursor quads only append display commands. */
-        s->hooks[0x2da8 / 4] = 0;
-        s->hooks[0x743a8 / 4] = 1;
-        s->hooks[0x74520 / 4] = 1;
-        s->hooks[0x74698 / 4] = 1;
+    /* IV's differential retains its original renderer boundary. Campaign
+     * runs the producers, texture groups, decompression and upload drain.
+     * This includes gameplay processes launched by texture groups. */
+    if (s->mode == TEMPLE_REGRESSION) {
+        const Word legacy[] = {0x1ca68, 0x1b57c, 0x322c,  0x1d1bc, 0x1d7f0, 0x1d6ec, 0x1dc00, 0x1a8e0,
+                               0x1aae8, 0x24f74, 0x1eae4, 0x1ebb8, 0x1ca88, 0x1d520, 0x1d474, 0x1d3f0,
+                               0x19c24, 0x19114, 0x1a60c, 0x2dc8,  0x2da8,  0x615d8};
+        for (unsigned i = 0; i < COUNT(legacy); ++i)
+            s->hooks[legacy[i] / 4] = 1;
     }
-    if (s->mode != CAMPAIGN_LIVE)
-        memset(s->hooks + 0x649f8 / 4, 1, (0x65388 - 0x649f8) / 4);
+    /* The Sigma tapes start panel fades with the lab brightness state. */
+    if (s->mode == CAMPAIGN_REFERENCE) s->hooks[0x615d8 / 4] = 1;
+    if (s->mode != CAMPAIGN_LIVE) memset(s->hooks + 0x649f8 / 4, 1, (0x65388 - 0x649f8) / 4);
     memset(s->hooks + 0x7dce0 / 4, 1, (0x88cb8 - 0x7dce0) / 4);
 }
 
@@ -184,7 +184,8 @@ static void sample(Stage *s)
     if (snp->inventory) inventory(s, snp);
     snp->overlay = s->overlay;
     snp->awards = word_at(s, 0x802c0d54);
-    for (unsigned i = 0; i < 10; ++i) snp->slots[i] = (Signed)word_at(s, 0x800a600c + i * 4);
+    for (unsigned i = 0; i < 10; ++i)
+        snp->slots[i] = (Signed)word_at(s, 0x800a600c + i * 4);
     Word objects = word_at(s, 0x80111ff8);
     for (int i = 0; i < 4; i++)
         snp->columns[i] = !snp->stage && c && a ? (Signed)word_at(s, objects + (0x137 + i) * 0x48 + 0x30) : 0;
@@ -216,6 +217,16 @@ static void start(Stage *s, unsigned number, unsigned retry, unsigned difficulty
     call(s, 0x80024520, false, 0, 0);
     call(s, 0x80015e44, true, 17, 31);
     call(s, 0x8007ad4c, false, 0, 0);
+    if (s->mode != TEMPLE_REGRESSION) {
+        /* Direct entry bypasses title setup. The first loading panel uses
+         * the shared font before the stage loader installs its own copy.
+         * Use temporary host expansion RAM and complete the transfer here. */
+        put32(s, 0x802c16c0, UINT32_MAX);
+        call(s, 0x8001c98c, false, 0, 0);
+        transfer(s, 0x5d, 0x80500000);
+        call(s, 0x80002dc8, true, 0x80500000, 0);
+        call(s, 0x8001d7f0, true, 0, 0);
+    }
     put16(s, 0x802c18f8, retry);
     put16(s, 0x802ece18, 2);
     put16(s, 0x802ece2a, 4);
@@ -225,10 +236,33 @@ static void start(Stage *s, unsigned number, unsigned retry, unsigned difficulty
     put16(s, 0x802e7dc8, difficulty);
     put32(s, 0x802e72c8, 0);
     put32(s, 0x8009a910, number);
-    if (number) put8(s, 0x80291c0c, 1);
+    if (number) {
+        /* Practice starts use experience at the recorded handoff. For
+         * unplayed stages retain the last observed value (Prison). */
+        static const unsigned xp[] = {0, 199, 631, 318, 1589, 1054, 0, 0, 1589, 1589};
+        put32(s, 0x8011200c, xp[number]);
+        put8(s, 0x80291c0c, 1);
+    }
     put32(s, 0x8010bcfc, 2);
     call(s, 0x8002830c, true, 0x15, number ? 0x80016080 : 0x8000e0e0);
     sample(s);
+}
+
+/* A direct checkpoint is a placement like Sigma VI's entry test. First
+ * let the normal loader populate the overlay and its retained storage.
+ * A cold boss load would branch into absent Wind or Fortress code. */
+static void place(Stage *s, unsigned retry)
+{
+    for (unsigned i = 0; i < 400 && (s->state.lock || s->state.player.action != 0x303); ++i)
+        if (!stage_step(s, 0)) return;
+    if (setjmp(s->trap)) return;
+    if (s->state.lock || s->state.player.action != 0x303) fail(s, "checkpoint entry", retry);
+    s->budget = 60000000;
+    put16(s, 0x802c18f8, retry);
+    put32(s, 0x802ece20, 0x80111eac);
+    put32(s, 0x80111eac + 0x6f4, 0);
+    call(s, 0x8002830c, true, 0x15, 0x80035f38);
+    s->state.step = s->state.retraces = 0;
 }
 
 Stage *stage_open(const uint8_t *rom, size_t size, unsigned retry)
@@ -241,12 +275,13 @@ Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned dif
     return campaign_start(rom, size, 0, retry, difficulty, TEMPLE_REGRESSION);
 }
 
-Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned retry,
-                      unsigned difficulty, StageMode mode)
+Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned retry, unsigned difficulty,
+                      StageMode mode)
 {
     static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9};
-    if (number >= COUNT(limits) || !limits[number] || retry > limits[number] ||
-        difficulty > 4 || !media_authentic(rom, size)) return NULL;
+    if (number >= COUNT(limits) || !limits[number] || retry > limits[number] || difficulty > 4 ||
+        !media_authentic(rom, size))
+        return NULL;
     Stage *s = calloc(1, sizeof(*s));
     if (!s) return NULL;
     s->rom = rom;
@@ -256,7 +291,8 @@ Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned
         return NULL;
     }
     s->mode = mode;
-    start(s, number, retry, difficulty);
+    start(s, number, mode == TEMPLE_REGRESSION ? retry : 0, difficulty);
+    if (retry && mode != TEMPLE_REGRESSION && !*s->error) place(s, retry);
     return s;
 }
 
@@ -287,8 +323,10 @@ uint16_t campaign_pad(unsigned step)
     unsigned lo = 0, hi = COUNT(tape);
     while (lo < hi) {
         unsigned mid = lo + (hi - lo) / 2;
-        if (step < tape[mid].end) hi = mid;
-        else lo = mid + 1;
+        if (step < tape[mid].end)
+            hi = mid;
+        else
+            lo = mid + 1;
     }
     return lo < COUNT(tape) ? tape[lo].pad : 0;
 }
@@ -301,6 +339,14 @@ bool stage_step(Stage *s, uint16_t p)
     s->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);
     s->armed = false;
     s->state.inventory = false;
+    if (s->mode != TEMPLE_REGRESSION) {
+        /* draw_begin_frame without its RSP command lists. */
+        for (Word i = 0; i < 1024; ++i) {
+            Word head = 0x802d0e40 + i * 0x58;
+            put32(s, head, 0);
+            put16(s, head + 0x4a, 0xffff);
+        }
+    }
     put32(s, 0x802c1bb8, 0x800c2950);
     put32(s, 0x802e8234, 0);
     put32(s, 0x802c16c0, UINT32_MAX);

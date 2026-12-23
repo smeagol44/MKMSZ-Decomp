@@ -1,7 +1,7 @@
 # Lifted recovered C
 
 `lift.py` turns the matching N64 C under `src/n64` into host C that runs
-inside the Temple stage machine (`native/temple`) in place of the
+inside the campaign stage machine (`native/temple`) in place of the
 interpreter. It reads the sources and never edits them. The output,
 `lifted.c`, exists only in the build tree.
 
@@ -66,8 +66,9 @@ result. A function is not lifted when:
 
 At run time the stage binds a lifted function only if no other hook (a
 service, the hand bridge in `bridge.c`, the sound boundary) lies inside its
-range. Overlay functions run natively only while the Temple overlay is
-loaded. Calls from other lifted code check the same state and fall back to
+range. An immutable table contains all eight overlays. A PC hook requests
+a lookup. The loaded file ID selects the entry on every dispatch, including
+when two overlays have functions at precisely the same address. Calls from other lifted code check the same state and fall back to
 the interpreter.
 
 ## Controls
