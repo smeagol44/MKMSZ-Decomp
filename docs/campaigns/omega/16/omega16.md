@@ -40,7 +40,8 @@ The names describe what the code does. They are not original symbols.
 ## Two entries without a reference
 
 A scan of the whole image for calls, address pairs and address words found no
-use of 802F208C or 802F2CAC. Both stay **partial** in the semantic ledger. What
+use of 802F208C or 802F2CAC. Both stay **partial** in the semantic ledger, and
+their caller and return contracts are unproven. What
 makes each a function of its own is evidence that does not depend on the
 new C. It is the cross-build criterion of [Omega XI](../11/omega11-decisions.md).
 
@@ -62,8 +63,9 @@ new C. It is the cross-build criterion of [Omega XI](../11/omega11-decisions.md)
   - Neither neighbour can own the word. GCC 2.7.2 emits one return for each,
     and no path of the restore reaches it.
 
-A reviewer who holds that a bare return needs a caller can remove this row
-alone. That would leave eight bytes of Wind uncovered and change nothing else.
+The [review](https://github.com/smeagol44/MKMSZ-Decomp/pull/191#issuecomment-7992730806)
+checked both boundaries independently on the N64 and PS1 images: one closed
+return in each, no branch leaving it and no entry from outside.
 
 ## Unchecked results
 
@@ -83,7 +85,10 @@ with the fields named in C, and the first faulting instruction.
 | Wind draft | Stores the burst's actor at 0x6E0. The torn player keeps going |
 | Wind debris | Writes the actor at zero. With a protected page the busy word stays set |
 
-This shows neither that a pool empties in play nor what a console does at address zero.
+This shows neither that a pool empties in play nor what a console does at
+address zero. The approval of the record rule covers pinned N64 matching C
+only. A native build must keep an explicit fallback for these paths and for
+the zero divisor below. Today it interprets all six functions.
 
 ## Behavior the C preserves
 
@@ -119,7 +124,7 @@ the campaign, unless a row says otherwise.
 | --- | --- |
 | `make n64-check` against the e76312e report | Assembly, mixed and external SDK ROMs all have SHA-256 `9c18254a…ffc6`. 2,284 of 2,284 match and all 2,277 earlier rows are kept, 123 of them under Sigma VII's reviewed names |
 | `unchecked_overlay_records` | 30 record cases and both sides of the zero divisor pass on stock code |
-| Target access inventory | 55 units and every site counted. All 75 functions in them are exact. 27 of 29 probes pass, the other two need the PS1 archive |
+| Target access inventory | 55 units and every site counted. All 75 functions in them are exact. 27 of 29 probes pass here. The [review](https://github.com/smeagol44/MKMSZ-Decomp/pull/191#issuecomment-7992768527) ran the full `make target-access`, with the two that need the PS1 archive, and it passed |
 | `make quality` parts | 1,258 units. 99 signature and 59 object groups, as at e76312e, with none new. The portability part was measured just before the merge |
 | Native build with lifting required | 16 of 16 CTests |
 | Native runs | Temple `b1087c80`, solo `f33831c0`, duel `6d82f43a` and the five-stage route `7dc16d36`, as before |
@@ -130,8 +135,12 @@ the campaign, unless a row says otherwise.
 other six wait or capture a register, so the native build keeps interpreting
 them, exactly as before.
 
-**Not run.** `make target-access` in full and the Prism III ledgers need the
-PS1 archive, which was not available. Those ledgers still list the six pairs
-without names. The game was not run in an outside emulator or on a console. The
+**Snapshot, not current.** `ps1/prism3/correspondences.tsv`, `subsystems.tsv`
+and `layers.tsv` are still the Sigma VII snapshot. Regenerating them needs the
+PS1 archive, which was not available here. Their names and counts leave out
+these seven functions and are not Omega XVI figures. Refresh them with
+`tools/prism_report.py` where the archive is available.
+
+**Not run.** The game was not run in an outside emulator or on a console. The
 native window was not opened, because this machine has no display. No
 probe shows how often any of these paths occurs in play.
