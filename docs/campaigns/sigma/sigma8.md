@@ -153,8 +153,22 @@ of the shared [actor header](../../../src/n64/include/actors.h) that had a word
 as their old name. Change these by hand: `phase` is now `velocity_y`, `step` is
 `acceleration_y` and `records` is `arg1`.
 
+This was tried on 160 randomly chosen files from before the campaign. After the
+command alone, 125 compiled and matched again. The other 35 stopped only at
+record members, which the compiler names one by one.
+
 The native build, its lifter tables and its tests in this repository already use
 the new names. The lifter itself was not changed.
+
+### One function fewer runs natively
+
+The lifter now takes 2,337 functions and leaves 42 to the interpreter, against
+2,338 and 41 before. The one that changed is `player_stage_second_actor`
+(8004CEA4). It calls `projectile_stage_actor` with one of its four arguments.
+Both now live in `ice_specials.c`, so the lifter sees the full definition and
+rejects the call. That is the safe answer, because the original reads whatever
+the other three registers hold. Nothing in the stock image refers to the caller.
+A native version would have to establish those three values first.
 
 ## Limits
 
@@ -181,7 +195,7 @@ the new names. The lifter itself was not changed.
 * The twenty-minute lab replay of Temple through Prison was repeated. Every
   count in `campaign-functions.tsv` is the same. It gained three rows for
   functions that matched after Sigma VI.
-* 613 repository tests, the native build and its 16 tests pass. The native
+* 618 repository tests, the native build and its 16 tests pass. The native
   campaign gives the pinned trace over 37,376 steps. The host platform checks
   compile all 878 files for every 32-bit host.
 * The PS1 correspondence tables were rebuilt. Only the names changed.

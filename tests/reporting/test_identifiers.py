@@ -36,9 +36,9 @@ class IdentifierTests(unittest.TestCase):
         for r in table:
             self.assertEqual(manifest[r["scope"], r["start"]], r["name"])
 
-    def port(self, text, stage="resident"):
+    def port(self, text, stage="resident", file="probe.c"):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp, "overlays", stage, "probe.c")
+            path = Path(tmp, "overlays", stage, file)
             path.parent.mkdir(parents=True)
             path.write_text(text)
             rename_identifiers.port([path], rename_identifiers.table(), True)
@@ -50,6 +50,35 @@ class IdentifierTests(unittest.TestCase):
     def test_port_leaves_other_addresses_and_stages_alone(self):
         self.assertEqual(self.port("func_802ECE30(); D_8009FFFF;"), "func_802ECE30(); D_8009FFFF;")
         self.assertEqual(self.port("func_802ECE30();", "bridge"), "bridge_start_delayed_track();")
+
+    def test_port_keeps_a_table_that_starts_on_another_object(self):
+        code = "extern Actor *field_802C1BB8[];"
+        self.assertEqual(self.port(code, file="character_spawn.c"), code)
+        self.assertEqual(self.port(code), "extern Actor *draw_node_cursor[];")
+
+    def test_port_names_bare_labels_unless_the_file_defines_them(self):
+        self.assertEqual(self.port("func_8008B120(1); func_8005EF5C();"), "osViBlack(1); effect_create_actor();")
+        code = "static int func_8005EF5C(void);\nint n(void) { return func_8005EF5C(); }"
+        self.assertEqual(self.port(code), code)
+
+    def test_port_keeps_file_names(self):
+        self.assertEqual(self.port('#include "text_format.h"\nint n = text_format();'),
+                         '#include "text_format.h"\nint n = _Printf();')
+        self.assertEqual(self.port("text_format.h declares text_format.", file="notes.md"),
+                         "text_format.h declares _Printf.")
+
+    def test_port_keeps_a_second_view(self):
+        code = "extern int field_800A1730;\nextern short D_800A1730[];\nint n(void) { return field_800A1730; }"
+        self.assertEqual(self.port(code), code.replace("field_800A1730", "sound_descriptors"))
+        header = next(p.name for p in sorted(Path("src").rglob("*.h")) if "draw_node_cursor" in p.read_text())
+        code = f'#include "{header}"\nextern int D_802C1BB8;'
+        self.assertEqual(self.port(code), code)
+        self.assertEqual(self.port(f'#include "{header}"\nfield_802C1BB8++;'), f'#include "{header}"\ndraw_node_cursor++;')
+
+    def test_port_changes_nothing_in_the_current_tree(self):
+        with contextlib.redirect_stdout(io.StringIO()) as shown:
+            rename_identifiers.port(["src", "native", "tools/traces"], rename_identifiers.table(), False)
+        self.assertNotIn("changed", shown.getvalue())
 
     def test_applying_the_table_again_changes_nothing(self):
         with contextlib.redirect_stdout(io.StringIO()) as shown:

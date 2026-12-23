@@ -28,6 +28,7 @@ import argparse
 import csv
 import re
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 from layout import require
@@ -97,11 +98,33 @@ def choose(text, scope, names):
     return result, kept
 
 
-def substitute(text, mapping):
+def substitute(text, mapping, code=True):
+    """Replace whole words, except in the name of a file."""
     if not mapping:
         return text
-    pattern = re.compile(r"\b(?:" + "|".join(map(re.escape, sorted(mapping, key=len, reverse=True))) + r")\b")
-    return pattern.sub(lambda m: mapping[m[0]], text)
+    words = "|".join(map(re.escape, sorted(mapping, key=len, reverse=True)))
+    # In C a member can be called h, so only an include line names a file there.
+    pattern = re.compile(rf"(?m)^[ \t]*#[ \t]*include\b.*|\b(?:{words})\b" if code else rf"\b(?:{words})\b(?!\.[ch]\b)")
+    return pattern.sub(lambda m: mapping.get(m[0], m[0]), text)
+
+
+def own_view(text, spelling, name, headers):
+    """Does the file declare the spelling itself while an included header has the name?"""
+    return bool(re.search(rf"\bextern\b[^;]*\b{spelling}\b", text)) and included(text, headers, name)
+
+
+def second_views(text, scope, names, headers):
+    """The spellings to rename in a file of another branch, and those to keep.
+
+    As in this tree, one spelling of an address takes the name. A spelling that
+    the file declares itself stays when an included header already has the name.
+    """
+    mapping, kept = choose(text, scope, names)
+    for spelling, name in list(mapping.items()):
+        if own_view(text, spelling, name, headers):
+            del mapping[spelling]
+            kept.append(spelling)
+    return mapping, kept
 
 
 def apply_globals(names, write):
@@ -160,12 +183,23 @@ def included(text, sources, spelling):
             for path, source in sources.items():
                 if path.suffix == ".h" and path.name == Path(name).name and path not in seen:
                     seen.add(path)
-                    if re.search(rf"\b{spelling}\b", source):
+                    if spelling in source and re.search(rf"\b{spelling}\b", source):
                         return True
                     pending.append(source)
     return False
 
 
+@lru_cache
+def bare_labels():
+    """func_ labels by which older C reached a resident or SDK routine that has a name."""
+    with open("config/functions.tsv", encoding="utf-8") as f:
+        named = {r["start"]: r["name"] for r in csv.DictReader(f, delimiter="\t") if r["scope"] == "global"}
+    with open("config/sdk.tsv", encoding="utf-8") as f:
+        named.update({r["start"]: r["name"] for r in csv.DictReader(f, delimiter="\t")})
+    return {"func_" + start: name for start, name in named.items() if not name.endswith(start)}
+
+
+@lru_cache
 def function_names(scope):
     """Every earlier spelling of a function that has another name today.
 
@@ -188,6 +222,7 @@ def function_names(scope):
 
 def port(paths, rows, write):
     names = global_names(rows)
+    headers = {p: p.read_text() for p in Path("src").rglob("*.h")}
     owners = defaultdict(set)
     for r in rows:
         if r["kind"] == "field":
@@ -201,15 +236,25 @@ def port(paths, rows, write):
     for path in files:
         text = path.read_text(errors="surrogateescape")
         scope = scope_of(path)
-        mapping, ambiguous = function_names(scope)
+        functions, ambiguous = function_names(scope)
+        mapping = dict(functions)
         mapping.update(fields)
-        for match in SPELLING.finditer(text):
+        code, kept = path.suffix in (".c", ".h", ".inc"), []
+        if code:
+            own = {k: v for k, v in names.items() if (path.name, k[1]) not in OTHER_OBJECTS}
+            views, kept = second_views(text, scope, own, headers)
+            mapping.update(views)
+            # A file that defines such a label itself, as the native host does, means its own routine.
+            mapping.update({k: v for k, v in bare_labels().items() if k in text and k not in mapping
+                            and not re.search(rf"(?m)^(?:static\b.*|#[ \t]*define[ \t]+){k}\b", text)
+                            and not own_view(text, k, v, headers)})
+        for match in () if code else SPELLING.finditer(text):
             address = match[2]
             name = names.get(("global" if address < WINDOW else scope, address))
             if name and not match[1].endswith("func_") and "target_" not in match[1]:
                 mapping[match[0]] = name
-        new = substitute(text, mapping)
-        left = sorted(set(re.findall(r"\b\w+\b", new)) & (unclear | ambiguous))
+        new = substitute(text, mapping, code)
+        left = sorted(set(re.findall(r"\b\w+\b", new)) & (unclear | ambiguous | set(kept)))
         if new != text or left:
             print(path, "changed" if new != text else "", ("check: " + " ".join(left)) if left else "")
         if write and new != text:

@@ -71,6 +71,11 @@ first:** run `python3 tools/rename_identifiers.py --port PATH` on tools or C fro
 a branch that predates it, read the list, then add `--apply`. Library routines
 now have the library's names.
 
+**For Prometheus III.** The lifter takes 2,337 functions, one fewer than before.
+8004CEA4 passes one of four arguments to a function that is now in the same file,
+so it [falls back to the interpreter](campaigns/sigma/sigma8.md#one-function-fewer-runs-natively).
+Do not force it without evidence for the other three.
+
 **Give every new match a ledger row in the same PR.** A wrong name can be
 replaced with `rename_function.py --correct`. Before calling a function dead or
 looking for its caller, check [unreferenced.tsv](campaigns/sigma/sigma8/unreferenced.tsv).
