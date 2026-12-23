@@ -127,7 +127,16 @@ private media. Console-like slowdown remains deferred.
 
 The owner confirmed Aurora II movement and high-rate presentation on
 Linux. Keep that solo regression alongside [two-fighter practice](campaigns/aurora/aurora3.md).
-The stock strike comparison starts from supplied actor states. Next
-reduce the host role in selecting those states, especially reaction
-entry, floor transitions and the enemy decision loop. The original
+The stock strike comparison starts from supplied actor states.
+
+### Aurora IV · start-to-finish Temple
+
+[Aurora IV](campaigns/aurora/aurora4.md) uses the stock process sequence,
+combat reactions, enemy decisions and level events in the playable stage.
+The remaining guest instructions run in a bounded interpreter. Replace
+groups with projected C only as independent instruction comparisons support
+them. Keep live input, a stable 30 Hz simulation and the presentation and
+sound clocks separate. Preserve [the local tests](../native/README.md#temple-private-regression)
+and extend them to new routes before expanding the stage boundary.
+The original
 N64 build and native readiness work retain separate acceptance tests.

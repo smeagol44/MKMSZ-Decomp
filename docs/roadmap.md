@@ -9,34 +9,30 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on the remaining unchecked allocations. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XV](campaigns/omega/15/omega15.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | [Temple sparring](campaigns/aurora/aurora3.md) runs interacting fighters. Compare reaction continuations, moving ground and camera ownership. [Sigma V](campaigns/sigma/sigma5.md#what-aurora-iv-needs) lists what the full stage needs, in order. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
+| 2 | **Aurora: native engineering** | [Temple](campaigns/aurora/aurora4.md) reaches Wind in live engine code. Compare on devices, extend coverage off the reference route and replace interpreted calls with verified C. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
 
 ### After the first encounter
 
-1. Preserve the owner-tested Aurora II Linux path. Verify the
-   [encounter](campaigns/aurora/aurora3.md) with the [device checklist](../native/RUN.md)
-   on Linux, Windows and Deck, including Steam Input, sleep and latency.
-   Retain Night Signal as a media-free timing comparison.
-2. Keep [solo snapshots](../native/tests/stock.py) and the
-   [strike comparison](../native/tests/contacts.py) independent. Follow
-   one strike through block, airborne reaction and wake-up under stock
-   scheduling. [Sigma IV](campaigns/sigma/sigma4.md) supplies the measured
-   waits, reactions and guards, and the order to apply them. Then compare
-   floor transitions around 80025ED4 and actor separation.
-   Consult the handoff before changing any collision declaration.
-3. Compare the camera and depth order against reference frames privately.
-   RT64 came closest to the original microcode on a synthetic graphics task
-   built by the matching emitters ([Delta XII](campaigns/delta/delta12.md)).
-   Follow its staged plan, including a real-scene check, before committing
-   to a renderer. Consider a GPU driver policy that prefers Vulkan on Windows.
-   Retain stable 30 Hz, independent presentation and the existing licenses.
+1. Run the [device checklist](../native/RUN.md) for Temple. Prioritize
+   camera cuts, the bar, moving columns, inventory, Scorpion, the rope
+   and stereo balance. Check the Windows Vulkan default and investigate
+   the reported D3D12 duel failure separately. Keep the owner-tested solo
+   regression, duel comparisons and Night Signal.
+2. Add original input traces for other difficulty settings, death during
+   a trigger, extra powers and alternate boss outcomes. Keep the
+   [Sigma V](campaigns/sigma/sigma5.md) trace and [Sigma IV](campaigns/sigma/sigma4.md)
+   combat timings independent. Migrate more controller and environment
+   work to typed C one compared boundary at a time. Extend to Wind once
+   its loading, overlay identity and first checkpoint have a reference.
+3. Compare depth, clipping, lighting and effects against private reference
+   frames. Follow [Delta XII](campaigns/delta/delta12.md) for a real-scene
+   RT64 comparison. Measure device latency and compare PCM against
+   [Echo I](campaigns/echo/echo1.md) and [Delta XIII](campaigns/delta/delta13.md).
+   Keep stable 30 Hz, independent presentation and the existing licenses.
    Optional slowdown, RmlUi and PS1 integration remain deferred.
-
-For future audio work, see [Echo I](campaigns/echo/echo1.md) for the offline
-latency sweep, WESS evidence and stereo device checks still needed.
 
 ### Native readiness after Delta VIII
 
@@ -119,8 +115,9 @@ timing from game waits. Report both paths separately. See the
    Windows with contraction disabled. Extend to big-endian hosts when
    available. Preserve the six sensitive binary32 results.
 2. Review [host layout isolation](architecture.md#native-layout-policy)
-   before any production header change. Follow audio clock evidence
-   with queue ownership and lifetime probes before mixing real audio.
+   before any production header change. Keep the Aurora IV stream reset
+   and deadline checks alongside the original audio clock evidence.
+   Measure the remaining latency on physical output devices.
 3. Review stable item IDs, the platform mapper and atomic grant/save
    semantics. Exercise cancellation at each wait in the synthetic fighter
    before admitting an external donor. Never check in donor data.

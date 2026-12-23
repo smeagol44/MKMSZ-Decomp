@@ -31,17 +31,22 @@ All 25 pickup entries match. All maintained C functions match. The full ROM and 
 ## Native application
 
 [Build Absolute Zero](native/README.md) for Linux, Windows or Steam Deck.
-[Aurora III](docs/campaigns/aurora/aurora3.md) runs a sparring match
-on a single stretch of Temple. Supply your own clean USA Rev. 0 image.
+[Aurora IV](docs/campaigns/aurora/aurora4.md) plays Temple from the
+entrance through Scorpion and the ascent to Wind. Supply your own clean
+USA Rev. 0 image. No game media is included.
 
 ```sh
 ./aurora --rom "/path/to/MKMSZ.z64"
+./aurora --rom "/path/to/MKMSZ.z64" --temple --verify
 ```
 
-Use `--solo` for [Aurora II](docs/campaigns/aurora/aurora2.md).
-[Controls and verification](native/RUN.md) include both 31-second
-replays. The sparring policy and flat contact geometry are partial.
-Audio, progression and complete level play remain open.
+The native application combines recovered C and an interpreter for the
+remaining game code. It renders the scene and plays WESS audio locally.
+Wind itself, saves and original pixel and audio fidelity remain open.
+See [controls and verification](native/RUN.md). Use `--duel` for
+[Aurora III](docs/campaigns/aurora/aurora3.md) or `--solo` for
+[Aurora II](docs/campaigns/aurora/aurora2.md).
+
 Night Signal is the separate media-free [Aurora I](docs/campaigns/aurora/aurora1.md)
 timing demo. The CMake build needs no game media or matching toolchain.
 Press F1 for metrics, F2 to change the presentation

@@ -237,11 +237,11 @@ function baseline() {
     `<p>The rebuilt EXE was substituted into the original track. Sector re-encoding preserved its filesystem. New disc authoring remains unverified.</p>
      <p>${source("ps1/README.md","EXE and track method")} · ${source("ps1/ghidra/README.md","Ghidra analysis")}</p>`;
 }
-const pc = `<p class="warn">Aurora III · Temple sparring</p>
-  <p>A local USA Rev. 0 image supplies both fighters. The native dispatcher runs their approach, attacks, blocks, damage and palette lifetimes. A practice policy controls spacing, recovery and round resets.</p>
-  <p>Two routes entered 162 projected functions. Stock instruction checks cover solo poses and individual strike outcomes from supplied actor states. Full encounter equivalence remains open.</p>
-  <p>The owner tested Aurora II on Linux. Aurora III still needs device checks for controls, latency and presentation, especially Windows with local media and physical Steam Deck.</p>
-  <p>${source("docs/campaigns/aurora/aurora3.md","Encounter report")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
+const pc = `<p class="warn">Aurora IV · Temple</p>
+  <p>A local USA Rev. 0 image powers the stage from the opening jump to the Wind transition. Recovered C and interpreted game instructions share the original scheduler. Native rendering and WESS output run separately.</p>
+  <p>The reference input reached the exit at step 4,381. Five retry starts also matched the lab on sampled state. Solo and duel remain separate practice modes.</p>
+  <p>Test controls, sound and latency on devices. Windows now prefers Vulkan. The Direct3D 12 duel crash remains unresolved.</p>
+  <p>${source("docs/campaigns/aurora/aurora4.md","Temple report")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
 const behavior = receipt ? receipt.behavior.map(([name,target,body,method,path])=>
   note(name+" · "+target,body,source(path,method))).join("") : unknown;
 const midway = receipt ? receipt.midway.map(([name,status,body,path])=>

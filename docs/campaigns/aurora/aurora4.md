@@ -112,11 +112,60 @@ adaptation. Other driver calls can be suppressed. Full queue semantics,
 pause, hardware resampling, envelope rounding, auxiliary effects and
 voice stealing remain approximate or absent. Use `--mute` for comparison.
 
+**Review follow-up.** The first version clamped an already late command
+to the producer's idea of the current block. The revised queue retains
+the original deadline and counts late commands once at consumption.
+`worst_blocks` reports the largest overrun. Restart locks the SDL stream,
+clears queued PCM, resets the command queue, clock, sequencer and active
+voices, then reuses the decoded bank. An ordinary in-game WESS stop can
+still fade. Samples already delivered to a device cannot be recalled.
+
+The corrected diagnostic exposed a startup offset. SDL could begin
+rendering silence before the window and pipelines were ready. Start
+the stage audio timeline on its first simulation step, including after
+a restart. Two short 60 FPS probes (about 500 steps) on the same host
+went from 56 late commands with an 18-block maximum to three with a
+one-block maximum. These measurements include host scheduling noise.
+
+The [media-free callback test](../../../native/tests/music.c) compares
+1,104 stereo frames from six linear blocks with a real unbound SDL
+stream read in chunks of 1, 197, 71, 2, 400 and 433 frames, interspersed
+with two zero requests. PCM matched exactly. Empty requests changed
+neither cursor nor backlog. A command posted two blocks late registered
+one delay of two blocks. With an active looping voice, pending command
+and PCM backlog, restart cleared all three and the next block was silent.
+
+**Slow output.** At `5c7e35a`, a diagnostic 144 FPS run ended at audio
+block 17,484 against a nominal 17,817. Two commands were still pending.
+Using only nominal timestamps could therefore add about 2.8 seconds of
+latency under load, even with no ring overflow. Live commands now become
+eligible at the earlier of their nominal deadline and four blocks beyond
+the producer's last observation of the mixer cursor. Both clocks advance
+monotonically between resets. This limits how much future audio a command
+waits behind. It cannot bound a blocked device or the OS playback buffer.
+The nominal deadline remains available to measure lateness. Offline timing
+is unchanged. `retimed`, `max_trim_blocks` and `pending` distinguish
+adjustments and backlog from missed deadlines and drops. The test also
+forces two ordered commands 90 and 91 simulation steps into the future,
+checks four untouched blocks, then verifies the new level and an empty queue.
+
+To repeat the slow-output check on Linux, launch the Temple replay with
+`SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy SDL_AUDIO_DUMMY_TIMESCALE=1.1`
+and `--compact --fps 60`. With the dummy delay scaled up 10%, all four
+music requests, 446 effects and 1,517 updates were consumed. There were
+1,988 retimed commands, a maximum trim of 1,550 blocks, zero drops, zero
+late commands and an empty queue at shutdown. The mix started 2,577 voices.
+The number of voice starts depends on the output clock and how long voices
+can overlap. Keeping control changes close to play does not correct device
+rate or promise an identical mix.
+
 ## Verification
 
-Start with merged `77c5c0a`. Runtime and packages were built at
-`3d818c31693377589272497df7aba69536fea066`. The subsequent private live
-driver is a test-only target. The packaged application sources are unchanged.
+Start with merged `77c5c0a`. The runtime and refreshed owner packages
+use `f005e4b8bed82c7a8b934eb8869e35fc62eadb7d`. The live input driver
+is a separate test-only target. Mark independently checked the initial
+`3d818c3` stage and Linux and Steam Runtime packages. The audio follow-up
+below supersedes that build.
 
 * Reproduced all **58** reference events and compared **4,461** ordered
   samples before and after C substitution against the separate Unicorn
@@ -147,10 +196,10 @@ driver is a test-only target. The packaged application sources are unchanged.
   No captures are distributed.
 * Offline WESS reported 4 music requests, 446 effects, 1,517 updates,
   2,870 voice starts, peak 9,071 and no dropped or delayed messages.
-  The SDL dummy runs below recorded 2,869 starts by shutdown. They do
-  not flush the offline tail. One delayed command occurred at 60 FPS,
-  none at 120 or 144, with zero drops. Listening and device latency are
-  unverified. No PCM equality claim.
+  The local 144 FPS SDL dummy run processed the same request counts
+  and started 2,833 voices. Three commands missed their nominal
+  deadline by one block, 1,981 were retimed, none dropped or pending.
+  Listening, device latency and PCM agreement with the console remain open.
 * The original fight tables reproduced 25 moves, 60 exchanges, 157
   attacks and 346 reactions. A Clang 19 multilib build under qemu-i386
   passed 56 Temple overlay scenarios with both zero and seeded state
@@ -158,9 +207,10 @@ driver is a test-only target. The packaged application sources are unchanged.
   matched 8,214 strike queries and completed four 20,000-tick runs.
   Installed practice replays retained `f33831c0` and `6d82f43a`.
   Night Signal retained `a7755c63`.
-* GCC and Clang sanitizer builds passed 13 CTests. The integrated route
-  and alternate inputs passed ASan and UBSan. Leak detection was disabled
-  in this environment. The [media-free matrix](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51223449967)
+* GCC Release and Clang sanitizer builds passed 14 CTests. The integrated route
+  and alternate inputs passed ASan and UBSan. A 16 MiB zero-filled
+  file was rejected before stage startup. Leak detection was disabled
+  in this environment. The [media-free matrix](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51227862778)
   passed on Linux GCC, Linux Clang, Windows clang-cl and Steam Runtime 3.
 * No matching source, linker layout or historical toolchain change.
   Assembly, mixed and external SDK images all compared byte for byte
@@ -172,26 +222,32 @@ driver is a test-only target. The packaged application sources are unchanged.
 
 ### Owner packages
 
-The archives come from the [native workflow](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51223449967).
+The archives come from the [native workflow](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51227862778).
 Verified the downloaded artifact digests and the contents of each package.
 The two tarballs retain the executable bit. Each package contains only the
 application, SDL library, SDL and ImGui notices and RUN.md.
 
 | Package | SHA-256 |
 |---|---|
-| Aurora-IV-Linux-x64.tar.gz | `cc44ffcac735040ba8b49fbc5128d590fde93295847be1be744dbb0748cc9d60` |
-| Aurora-IV-Windows-x64.zip | `66d6f1fdb6275c741f6d2350999f3424e1d0799b5df85fbc09486a2c24d6066e` |
-| Aurora-IV-Steam-Deck.tar.gz | `8462793a9b5438cba930f3f140b87bfabc469889ed7af4c0bd2a7f9b2ce78962` |
+| Aurora-IV-Linux-x64.tar.gz | `a6c4c6d59db92ac77ff5b4cd5318de15c9df31175bfddbcc6597c3624f8c92ac` |
+| Aurora-IV-Windows-x64.zip | `08e847929533b5f40496d352cc3bb7a9e20e7ffd70f2583b86975ff8390698fb` |
+| Aurora-IV-Steam-Deck.tar.gz | `e0e8e23b480946edcef8ed1b9b9af9207c3ebbaeae126abc44e8c72a507ea200` |
 
 | Downloaded binary | Local execution | Temple submissions/s |
 |---|---|---|
-| Linux GCC | Private verification and SDL window replay, compact offscreen Vulkan | 59.66 at cap 60, 141.99 at 144 |
-| Steam Runtime 3 | Same tests on the Linux host outside Gaming Mode | 117.21 at cap 120 |
+| Linux GCC | Private verification and SDL window replay, compact offscreen Vulkan | 59.83 at cap 60 |
+| Steam Runtime 3 | Same tests on the Linux host outside Gaming Mode | 118.72 at cap 120 |
 | Windows x64 | Media-free CI execution only. A local Wine session could not start. | Unmeasured |
 
+| Audio run | Effects | Updates | Voices started | Retimed | Max trim in blocks | Late | Worst late in blocks | Dropped | Pending |
+| ---|---:|---:|---:|---:|---:|---:|---:|---:|---: |
+| Linux GCC at 60 | 446 | 1517 | 2824 | 1980 | 257 | 3 | 1 | 0 | 0 |
+| Steam Runtime at 120 | 446 | 1517 | 2830 | 1983 | 229 | 0 | 0 | 0 | 0 |
+
 The separate Linux Clang download also passed private verification.
-Window runs used llvmpipe and dummy audio. They measure CPU-side
-submissions. Real display cadence, speaker output, controller latency,
+The local release build at the same runtime revision also completed the
+route at 142.12 submissions/s with a 144 cap.
+Window runs used llvmpipe and dummy audio. They measure frame submissions to SDL. Real display cadence, speaker output, controller latency,
 Steam Input, suspend, Windows game rendering and physical Deck remain
 owner tests. Record OS, driver, backend, input, cap and first differing
 event. Keep game media and captures private.
@@ -202,7 +258,9 @@ Follow the [build prerequisites and presets](../../../native/README.md#build).
 Set `ROM` to your own clean image, `ULTRA` to the project SDK checkout and
 use the project's Python environment for the independent lab. For the
 overlay comparison use a compiler with a working 32-bit environment.
-Run these from the repository root after installing the Linux GCC build.
+Set `PREVIOUS` to an external copy of the merged baseline's
+`build/functions-O2.json` for the last command. Run these from the
+repository root after installing the Linux GCC build.
 
 ```sh
 B=build/aurora-linux-gcc
@@ -219,8 +277,7 @@ python3 tools/overlay_host.py "$ROM" --stage temple
 make n64-check ROM="$ROM" ULTRA="$ULTRA" PREVIOUS="$PREVIOUS"
 ```
 
-Set `PREVIOUS` to an external copy of the merged baseline's
-`build/functions-O2.json` before running the final line. The native build
+The native build
 itself needs neither SDK nor N64 build. Run the [practice comparisons](../../../native/README.md#optional-comparison-with-the-original-instructions)
 separately.
 

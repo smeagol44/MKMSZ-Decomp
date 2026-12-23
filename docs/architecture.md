@@ -36,7 +36,7 @@ cannot establish a signature, a field meaning or an original symbol.
 | [Tools](../tools/) and [probes](../tools/traces/README.md) | Build and audit entry points remain at the tool root. Run domain probes through `python3 tools/run_trace.py NAME`. Keep their imports inert and use package-qualified helper imports. |
 | [Tests](../tests/) and [experiments](../experiments/) | Put discoverable regressions under matching, toolchain, host, research or reporting. Keep BizHawk fixtures separate. Isolate campaign-specific trials and synthetic host fixtures in experiments. |
 | [PS1](../ps1/) | Private media validation, EXE assembly, sector re-encoding, scoped correspondences and [headless analysis](../ps1/ghidra/README.md). Preserve the independent `make ps1-test` suite. |
-| [Native application](../native/README.md) | Project selected resident definitions into the private build tree. Keep native data readers, process waits, SDL and GPU code outside the N64 build. |
+| [Native application](../native/README.md) | Project selected resident and overlay definitions into the private build tree. Keep native data readers, process waits, SDL and GPU code outside the N64 build. |
 | [Documentation](README.md) and [tracker](../tracker/README.md) | Current guidance at the documentation root, reusable engineering and research notes in their own folders, reports under `campaigns/<series>/`. Keep report stems unique for evidence links. Follow the [tracker contract](tracker.md). |
 
 ## Add or move an N64 unit
@@ -80,6 +80,18 @@ workstream ([current direction](current-approach.md#revision-22-december-2026)):
 adds a private-media player route. [Aurora III](campaigns/aurora/aurora3.md)
 retains that route and adds an encounter. Night Signal, solo and duel share
 the 30 Hz clock and input queue. Each session runs one simulation.
+
+[Aurora IV](campaigns/aurora/aurora4.md) adds the full Temple route.
+The stage owns one address space, the original scheduler and an explicit
+list of host services. Resolve guest addresses through bounded big-endian
+accessors. Give each projected function a typed adapter with explicit
+writeback. Check the active overlay before interpreting an address as
+stage-specific code. Any extension must preserve the independent reference
+trace and the same live input path. Keep recording and replay data out of
+live decisions. Start the audio timeline at the first simulation step. Native WESS receives copies of message fields, never guest
+pointers. The renderer interpolates snapshots without advancing a process.
+The stock stage uses three wait ticks per step. Retain the one-tick
+practice sessions separately for regression.
 
 In a duel the engine thread dispatches recovered controllers. An SDL
 semaphore pair per fighter permits exactly one process stack to run at
@@ -285,7 +297,7 @@ not execute console code, exercise MSVC or certify any native target.
    on both candidates. Extract only pure calculations with verified
    equal semantics. Keep different implementations if load timing,
    signedness, aliasing or resource lifetime differs.
-4. **For wider native integration.** Use the [two-fighter path](campaigns/aurora/aurora3.md)
+4. **For wider native integration.** Use the [Temple comparison](campaigns/aurora/aurora4.md)
    and the A–F dependency map to choose the next comparison. A native milestone
    needs OS-specific validation, deterministic state evidence and a
    documented asset requirement. A successful compile alone is insufficient.
