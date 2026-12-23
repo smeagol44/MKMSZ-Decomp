@@ -25,7 +25,14 @@ Started from `5d3e198` (merge of #183). No native source changes.
 | Measure | Before | Sigma VI |
 |---|---:|---:|
 | Exact functions and bytes | 2,277 · 757,136 (93.25%) | unchanged |
-@@ACCOUNT@@
+| Descriptive names | 1,336 | 1,467 (+131) |
+| Established contracts | 1,783 (539,888 B) | 1,913 (615,856 B), +130 (+75,968 B) |
+| Partial | 250 (94,028 B) | 262 (90,400 B) |
+| Unclassified matched functions | 244 (123,220 B) | 102 (50,880 B) |
+| Signatures | 276 | 288 (+12) |
+
+Every matched function of all eight stage overlays (255) now has a review. The
+102 left without one are resident.
 
 Names describe what the code does. They are not original symbol names. The
 bosses keep their kind numbers unless a stage names them.
@@ -80,7 +87,9 @@ use the same state. On the console a sound therefore changes what happens next.
 
 The labs replace these functions, and Aurora IV gives sound its own random
 state so that both agree. Both are reproducible, but neither follows the
-console's sequence. With the original requests the tape changes @@SOUND@@.
+console's sequence. With the original requests the random
+state differs from step 48 of the Temple tape, an opponent from step 369 and
+the player's position from step 445.
 
 * `Stage(..., stock_sound=True)` runs the original requests in the lab and
   replaces only the driver behind them.
@@ -141,3 +150,58 @@ or a splash. A host build should pick zero and say so.
 ## The campaign, stage by stage
 
 @@STAGES@@
+
+## Side findings
+
+* The six stage loaders and 80002DA8 are now established. The Temple loader's
+  sequence holds for every stage.
+* Two rows of the first Sigma campaign named the wrong stage: 8000C408 and
+  8000C450 start the flight and the ground push of the **Wind** boss, not Fire's.
+* The boss areas cannot be started cold. Wind 9 and Fortress 8 and 9 expect the
+  overlay and resources of an earlier load of the same stage.
+* Opponents near Earth's rope shaft are created and dropped again every other
+  step while the player hangs between two spawn windows. That is the original
+  behavior, so a native port should not smooth it away.
+* Prison's gate panels and Earth's floors are the only gameplay found behind the
+  texture groups. 80037CD0 names no other table, and every entry of them was read.
+
+## Limits
+
+* One route per stage was played. Other routes, both choices of a lever and
+  most special moves were not.
+* A stage marked placed was not played. The lab chose the situation, and it
+  shows that the stage starts, retries and hands over, not that it can be
+  finished on an input tape.
+* Drawing, text, load times, sound and console slowdown were not observed.
+  The tapes run with replaced sound requests, see rule 2.
+* The service test covers 1,000 Temple steps from the entrance. The longer run
+  behind the statement on all played steps used the scratch interpreter described
+  below and is not in the repository.
+* `campaign-functions.tsv` counts matched functions whose code was translated.
+  It is not a census of what a stage can execute.
+* The tapes come from a beam search over a private C copy of the interpreter.
+  Only the tapes are kept. `campaign_run` checks them with Unicorn, which is
+  the evidence used here.
+
+## Next for Aurora V
+
+1. Run 80002DA8 and the sound requests as original code and record the Temple
+   tape again. Later tapes depend on this choice.
+2. Take the overlay file from the stage table and drop the translated code and
+   the entry table at every load.
+3. Add Wind. It needs no texture group and exercises the stage change, the
+   between-stage menu, a boss area and the ice shot in a puzzle.
+4. Then Earth, which proves the texture groups, and Water.
+5. Bridge and Prison share the resident boss code. Do them together.
+
+Compare each step with the event tables before looking at the picture. The
+[drawing order](../delta/delta14.md) is a separate study.
+
+## Reproduce
+
+```sh
+python3 tools/run_trace.py campaign_run "$ROM" --check        # @@TIME@@
+python3 tools/run_trace.py campaign_reference "$ROM" --check  # about 3 minutes
+python3 tools/run_trace.py campaign_services "$ROM" --check   # about 3 minutes
+python3 tools/semantics.py
+```

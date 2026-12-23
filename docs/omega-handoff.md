@@ -40,13 +40,12 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 
 ### Sigma VI · the later stages
 
-[Sigma VI](campaigns/sigma/sigma6.md) runs the campaign beyond Temple in the
+[Sigma VI](campaigns/sigma/sigma6.md) continues in the
 [stage lab](../tools/traces/stages/stage_lab.py). Read its
 [shared rules](campaigns/sigma/sigma6.md#what-aurora-v-needs-first) before
-adding a stage. 80002DA8 starts gameplay processes, sound
-requests draw from the enemies' random state, and every overlay loads at
-802ECE30. Compare with `campaign_reference` (3 minutes)
-before `campaign_run` (30 s per 1,000 steps). Extend a tape from its end.
+adding a stage: 80002DA8 starts gameplay, sounds draw from the
+enemies' random state, every overlay loads at 802ECE30. Run
+`campaign_reference` first.
 
 ### Aurora IV · Temple
 
@@ -63,7 +62,6 @@ Keep the loading panel's player pointer reset on retry.
 step. Temple runs the stock waits and reactions together. Practice
 still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
-Next check physical devices, alternative fights and sound.
 The D3D12 failure remains open.
 
 Exact C is now 2,277 functions and 757,136 of 811,908 bytes (93.25%), with
@@ -76,7 +74,7 @@ that held the dependency core, with fourteen more. No core blocker is left in as
 
 **First check.** Run `make target-access ROM="$ROM" PS1="$PS1_ZIP"`, then read
 the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
-The owner approved it on 2026-12-22 **for pinned N64 matching C only**. It is
+The owner approved it **for pinned N64 matching C only**. It is
 neither native memory policy nor proof of occurrence in play. Spell every
 later access with `TARGET_RECORD`, and add a probe that compares **all** low
 bytes in the filled, writable and protected modes. Try Prison 802F0754
