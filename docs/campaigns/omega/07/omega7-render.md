@@ -54,7 +54,7 @@ length. No new fixed-register constraints.
 
 ## Book dispatcher 80023A98 and single-image panel 800228B8
 
-The [mode selector](../../../../src/n64/resident/unclassified/8000/segment_wp_8000e000.c) passes a signed
+The [mode selector](../../../../src/n64/resident/world/stage_processes.c) passes a signed
 halfword at 8000E038 and ignores the return. At 80023A98 the scaled
 index selects a pointer at 8009E94C. The null exit shares the restore
 sequence ending at 800240F0 exclusive. The switch at 80023D10 has

@@ -7,7 +7,7 @@ from layout import OUT, digest, require, rows
 from native import CROSS, run
 
 # Calls from asm/context.s into the resident interrupt helpers.
-EXTERNAL = "func_800008D4 = 0x800008D4; func_800008DC = 0x800008DC;\n"
+EXTERNAL = "critical_enter_stub = 0x800008D4; critical_leave_stub = 0x800008DC;\n"
 
 
 def build_source(source, group):

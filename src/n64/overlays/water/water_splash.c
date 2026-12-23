@@ -11,7 +11,7 @@ extern int trigger_contains_y(int, Trigger *);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
-extern void func_8005FEBC(void);
+extern void effect_water_splash(void);
 
 /* Clones inherit these words. Slots 0 and 1 arrive as actor and controller
  * pointers, then double as fixed-point x and y for the child process. */
@@ -29,7 +29,7 @@ typedef struct {
     ARG(3) = (count),                                \
     ARG(4) = 0x20,                                   \
     ARG(6) = (index),                                \
-    controller_clone_alloc(0x15, func_8005FEBC)      \
+    controller_clone_alloc(0x15, effect_water_splash)      \
 )
 
 /* Retain the last vertical position and remaining parameters. */
@@ -37,7 +37,7 @@ typedef struct {
     ARG(0) = (x),                                    \
     ARG(3) = (count),                                \
     ARG(6) = 0x15,                                   \
-    controller_clone_alloc(0x15, func_8005FEBC)      \
+    controller_clone_alloc(0x15, effect_water_splash)      \
 )
 
 void water_watch_actor_splashes(void)
@@ -64,7 +64,7 @@ void water_watch_actor_splashes(void)
                         && trigger_contains_y((u32)actor_bottom_fixed(actor) - 0x12600, &scene_trigger[i])) {
                     surface = (u32)scene_trigger[i].y - scene_trigger[i].height;
                     actor->render |= 0x800;
-                    actor->fieldEC = 10;
+                    actor->draw_priority = 10;
                     break;
                 }
             }
@@ -72,13 +72,13 @@ void water_watch_actor_splashes(void)
 
         ticks = -1;
         if (actor->render & 0x800) {
-            actor->phase = (int)actor->phase >> 2;
+            actor->velocity_y = (int)actor->velocity_y >> 2;
             while (actor->render & 0x800) {
-                if (ticks >= 11 && actor->field14) {
+                if (ticks >= 11 && actor->velocity_x) {
                     ticks = 0;
                     if ((int)((u32)surface << 8) >= (int)((u32)actor_top_fixed(actor) - 0x10800)) {
                         x = actor->x;
-                        x = (u32)x + (((int)actor->field14 >> 7) + ((int)actor->field14 >> 8));
+                        x = (u32)x + (((int)actor->velocity_x >> 7) + ((int)actor->velocity_x >> 8));
                         if (actor->render & 0x10)
                             x = (u32)x - 0x1200;
                         else
@@ -90,7 +90,7 @@ void water_watch_actor_splashes(void)
                             ARG(1) = (((u32)surface - 20) << 8);
                             ARG(3) = 6;
                             ARG(6) = 0x15;
-                            controller_clone_alloc(0x15, func_8005FEBC);
+                            controller_clone_alloc(0x15, effect_water_splash);
                             sfx_play_panned(0xDE, 0, 0x3F);
                             REPEAT_SPLASH((u32)x - 0x2000, 6);
                         } else {
@@ -101,7 +101,7 @@ void water_watch_actor_splashes(void)
                             ARG(1) = (((u32)surface - 10) << 8);
                             ARG(3) = 9;
                             ARG(6) = 0x15;
-                            controller_clone_alloc(0x15, func_8005FEBC);
+                            controller_clone_alloc(0x15, effect_water_splash);
                             controller_wait(2);
                             REPEAT_SPLASH((u32)x - 0x1800, 9);
                         }
@@ -109,7 +109,7 @@ void water_watch_actor_splashes(void)
                 } else if (ticks == -1
                         && (int)((u32)surface << 8) >= (int)((u32)actor_top_fixed(actor) - 0x10800)) {
                     x = actor->x;
-                    x = (u32)x + (((int)actor->field14 >> 7) + ((int)actor->field14 >> 8));
+                    x = (u32)x + (((int)actor->velocity_x >> 7) + ((int)actor->velocity_x >> 8));
                     sfx_play_panned(0xDD, 0, 0x3F);
                     dx = dy = 0;
                     for (i = 0; i < 4; i++) {

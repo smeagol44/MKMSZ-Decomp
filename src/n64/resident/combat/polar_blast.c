@@ -9,11 +9,11 @@ extern Rotation field_800AD720;
 extern byte field_800B1808[], field_800B1A24[];
 extern PaletteView actor_palette_table[];
 extern u32 field_800B1448[];
-extern byte *field_80291C10;
-extern volatile u16 field_800BF2EE[];
-extern Actor *field_802C1900;
-extern Controller *field_800C11DC;
-extern int field_8009A8DC;
+extern byte *player_package;
+extern volatile u16 player_buttons[];
+extern Actor *encounter_actor;
+extern Controller *prison_bridge_boss;
+extern int prison_bridge_boss_active;
 extern byte field_8009A8E0, field_802F1330;
 /* Entries of the reaction table: uppercut launch and freeze. */
 extern int field_800A11B0, field_800A1240;
@@ -76,11 +76,11 @@ enum {
     BLAST->z = PLAYER->z - 0x100; \
 }
 #define FREEZE(target) { \
-    image = (target)->actor->base + field_800B1448[(target)->actor->field78]; \
+    image = (target)->actor->base + field_800B1448[(target)->actor->kind]; \
     (target)->actor->palette = palette_acquire(image + 4, 0x100, 0) - 0x80; \
-    (target)->actor->field80 = actor_palette_table[(short)(target)->actor->palette].active; \
+    (target)->actor->palette_active = actor_palette_table[(short)(target)->actor->palette].active; \
     (target)->action = ACTION_FROZEN; \
-    (target)->field6B8 = 1; \
+    (target)->freeze_count = 1; \
 }
 
 /* The full-mana special, listed in the game as Polar Blast. A square of
@@ -101,7 +101,7 @@ void special_polar_blast(void)
 
     g_current_controller->action = 0x1F;
     action_begin(OWNER);
-    field_800BF308 = 1;
+    special_lock = 1;
     animation_select_stream(0, 0x24);
     animation_advance((byte *)OWNER);
     controller_wait(4);
@@ -167,7 +167,7 @@ void special_polar_blast(void)
     TARGET_DELAY_SLOT_AT(u16, square, 0x8C) = 0x80;
     if (square) {
         actor_list_insert(square, &active_actors);
-        g_current_controller->field64C = square;
+        g_current_controller->second_attachment = square;
     }
     for (i = 0; i < 13; i++) {
         radius -= 6;
@@ -179,30 +179,30 @@ void special_polar_blast(void)
 
     palette = palette_acquire(field_800B1A24, 0x100, 0);
     saved = OWNER;
-    actor_from_selector((u32 *)(field_80291C10 + 0x130), 0, field_80291C10, 1);
+    actor_from_selector((u32 *)(player_package + 0x130), 0, player_package, 1);
     blast = OWNER;
     OWNER = saved;
     texture = texture_acquire(0x40, 0x40);
     if (texture < 0) action_exit(OWNER);
-    BLAST->texture102 = texture;
-    BLAST->field78 = 4;
+    BLAST->owned_texture = texture;
+    BLAST->kind = 4;
     BLAST->texture_copy = texture;
     PLACE_BLAST()
     TARGET_AT(u32, blast, 0x64) = 2;
     BLAST->render = 0x40;
-    BLAST->fieldD8 = 0x6E;
+    BLAST->body_height = 0x6E;
     BLAST->palette = palette - 0x80;
-    BLAST->fieldDC = 0;
-    BLAST->field14 = 0;
-    BLAST->phase = 0;
-    BLAST->step = 0x7851;
+    BLAST->path_id = 0;
+    BLAST->velocity_x = 0;
+    BLAST->velocity_y = 0;
+    BLAST->acceleration_y = 0x7851;
     BLAST->flags |= 0x2000;
     actor_list_insert(blast, &active_actors);
-    g_current_controller->field648 = blast;
+    g_current_controller->attachment = blast;
     animation_select_stream(1, 11);
 
     i = 0;
-    while (field_800BF2EE[0] & PAD_HOLD) {
+    while (player_buttons[0] & PAD_HOLD) {
         animation_advance((byte *)blast);
         if (i < 5) {
             radius -= 6;
@@ -227,19 +227,19 @@ void special_polar_blast(void)
         SIZE_SQUARE()
         if (i == 5) {
             controller_clone_alloc(0x100, screen_flash_process);
-            if (field_8009A8DC && field_802C1900->z == 0 &&
-                DISTANCE(field_802C1900->x, player_actor->x) < BOSS_REACH)
-                install_action(field_800C11DC, prison_bridge_boss_strong_hit);
-            if (field_8009A8E0 && field_802C1900->z == 0 &&
-                DISTANCE(field_802C1900->x, player_actor->x) < FORTRESS_BOSS_REACH)
+            if (prison_bridge_boss_active && encounter_actor->z == 0 &&
+                DISTANCE(encounter_actor->x, player_actor->x) < BOSS_REACH)
+                install_action(prison_bridge_boss, prison_bridge_boss_strong_hit);
+            if (field_8009A8E0 && encounter_actor->z == 0 &&
+                DISTANCE(encounter_actor->x, player_actor->x) < FORTRESS_BOSS_REACH)
                 field_802F1330 = 1;
             for (j = 0; j < 4; j++) {
                 target = controller_find_masked(j + 2, 0xFFFF);
-                if (target && (target->actor->field78 != 0x1D) & (target->actor->field78 != 0xC) &&
+                if (target && (target->actor->kind != 0x1D) & (target->actor->kind != 0xC) &&
                     !(target->actor->flags & 0x100)) {
                     if (DISTANCE(target->actor->x, PLAYER->x) < BLAST_REACH) {
                         FREEZE(target)
-                        if (!(target->field6BC & TRAIT_ONLY_FREEZE)) {
+                        if (!(target->trait_flags & TRAIT_ONLY_FREEZE)) {
                             actor_install_reaction(field_800A11B0, target);
                             continue;
                         }
@@ -255,8 +255,8 @@ void special_polar_blast(void)
         controller_wait(2);
     }
 
-    g_current_controller->field648 = 0;
-    g_current_controller->field64C = 0;
+    g_current_controller->attachment = 0;
+    g_current_controller->second_attachment = 0;
     texture_release(texture);
     actor_list_remove(square, &active_actors);
     actor_list_remove(blast, &active_actors);

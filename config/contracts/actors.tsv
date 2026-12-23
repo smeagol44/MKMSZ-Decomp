@@ -1,11 +1,11 @@
 kind	identifier	source	evidence	contract
 type	Queue	src/n64/include/message_queue.h	docs/campaigns/tasks/task6.md	Six-word N64 message queue with two sentinel-linked wait lists, three signed counters and a storage pointer.
-field	Queue.readers	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Word zero receives the waiting-thread sentinel when the queue is initialized.
-field	Queue.writers	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Word one receives the same sentinel as the reader list.
-field	Queue.valid	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Initialization resets the queued message count at +8.
-field	Queue.first	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Initialization resets the first message index at +C.
-field	Queue.capacity	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Signed word at +10 receives the capacity passed as argument three.
-field	Queue.messages	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Word +14 receives the caller's storage pointer, distinct from the queue itself.
+field	Queue.readers	src/n64/include/message_queue.h	src/n64/resident/libultra/os/osCreateMesgQueue.c	Word zero receives the waiting-thread sentinel when the queue is initialized.
+field	Queue.writers	src/n64/include/message_queue.h	src/n64/resident/libultra/os/osCreateMesgQueue.c	Word one receives the same sentinel as the reader list.
+field	Queue.valid	src/n64/include/message_queue.h	src/n64/resident/libultra/os/osCreateMesgQueue.c	Initialization resets the queued message count at +8.
+field	Queue.first	src/n64/include/message_queue.h	src/n64/resident/libultra/os/osCreateMesgQueue.c	Initialization resets the first message index at +C.
+field	Queue.capacity	src/n64/include/message_queue.h	src/n64/resident/libultra/os/osCreateMesgQueue.c	Signed word at +10 receives the capacity passed as argument three.
+field	Queue.messages	src/n64/include/message_queue.h	src/n64/resident/libultra/os/osCreateMesgQueue.c	Word +14 receives the caller's storage pointer, distinct from the queue itself.
 type	PadQuery	src/n64/include/pad_query.h	docs/campaigns/omega/09/omega9-actors.md	One four-byte response per controller port with independent status and error bytes.
 field	PadQuery.status	src/n64/include/pad_query.h	tools/traces/actors/trace_actor_contracts.py	The query at 80001BA0 reads only byte two and inverts bit zero.
 field	PadQuery.error	src/n64/include/pad_query.h	tools/traces/actors/trace_actor_contracts.py	The independent success query at 8000196C tests only byte three.
@@ -37,9 +37,9 @@ signature	pad_check_pak	src/n64/resident/mixed/controller_io.c	docs/campaigns/om
 signature	pad_initialize_pulse_device	src/n64/resident/mixed/controller_io.c	docs/campaigns/omega/09/omega9-actors.md	The caller supplies a state pointer and tests the forwarded service result for zero.
 signature	actor_prepare_forward_step	src/n64/resident/actors/actor_steps.c	docs/campaigns/omega/09/omega9-actors.md	No inputs in argument registers. Returns forward selector one to the player dispatcher.
 signature	actor_prepare_backward_step	src/n64/resident/actors/actor_steps.c	docs/campaigns/omega/09/omega9-actors.md	No inputs in argument registers. Returns backward selector two to the player dispatcher.
-signature	animation_step_bounds_stream	src/n64/resident/actors/segment_wp_800317c8.c	docs/campaigns/omega/09/omega9-actors.md	Actor pointer in a0, status word in v0. The timed caller consumes its low half.
-signature	animation_store_frame_anchor	src/n64/resident/actors/segment_wp_8003196c.c	docs/campaigns/omega/09/omega9-actors.md	Frame pointer and render halfword. Returns offsets through controller argument slots four and five.
-signature	animation_bind_bounds_frame	src/n64/resident/actors/segment_wp_80031b00.c	docs/campaigns/omega/09/omega9-actors.md	Mode, bounds pointer and render halfword. Neither observed caller uses a return value.
+signature	animation_step_bounds_stream	src/n64/resident/actors/animation_playback.c	docs/campaigns/omega/09/omega9-actors.md	Actor pointer in a0, status word in v0. The timed caller consumes its low half.
+signature	animation_store_frame_anchor	src/n64/resident/actors/animation_playback.c	docs/campaigns/omega/09/omega9-actors.md	Frame pointer and render halfword. Returns offsets through controller argument slots four and five.
+signature	animation_bind_bounds_frame	src/n64/resident/actors/animation_playback.c	docs/campaigns/omega/09/omega9-actors.md	Mode, bounds pointer and render halfword. Neither observed caller uses a return value.
 signature	controller_clone_alloc	src/n64/resident/mixed/controller.c	docs/campaigns/tasks/task13.md	Accepts class and process entry. Returns a linked child pointer or null on exhaustion.
 signature	actor_list_insert	src/n64/resident/mixed/actors.c	docs/campaigns/omega/08/omega8-actor.md	Actor and address of the list head in a0 and a1. The result is published through the links.
 signature	fighter_create_from_selector	src/n64/resident/actors/actor_spawn.c	docs/campaigns/tasks/task6.md	The fighter selector takes five slots including the unused third and the actor base in a3.

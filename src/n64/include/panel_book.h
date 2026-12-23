@@ -11,7 +11,7 @@ typedef struct { int image, palette, file, x, y, count, time; Line *lines; } Pag
 typedef struct { int music, count; Page *pages; } Book;
 typedef struct { u32 base; short file, pad; int palette; } Entry;
 
-extern volatile u16 field_800BF2EE;
+extern volatile u16 player_buttons;
 extern int texture_acquire(short, short);
 extern int palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);

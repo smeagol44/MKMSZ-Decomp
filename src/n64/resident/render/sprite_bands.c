@@ -74,7 +74,7 @@ void draw_project_sprite_bands(Sprite *p)
     x2 = p->pos[1][0];
     /* Convert width into the starting texture coordinate at the crop. */
     right = (u32)(tex->draw_w - 1) << 5;
-    if (p->field3A & 0x40) width = (u32)(width - p->field40) << 5;
+    if (p->actor_flags & 0x40) width = (u32)(width - p->crop_width) << 5;
     else width = 0;
     switch ((p->flags & 0x30) >> 4) {
     case 0:

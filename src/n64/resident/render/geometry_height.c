@@ -27,21 +27,21 @@ void geometry_offset_increase_decrease(void)
 {
     Controller *c = g_current_controller;
     Controller *target = (Controller *)c->arg0;
-    int lo = (int)c->records;
+    int lo = (int)c->arg1;
     int hi = c->args[0];
     int step = c->args[1];
     int *flag = (int *)c->args[2];
     short slot = c->args[3];
     short *floors = (short *)target->args[2];
 
-    while ((int)target->records < hi) {
+    while ((int)target->arg1 < hi) {
         FIRE_SOUND();
-        target->records = (struct Pickup *)((u32)target->records + step);
+        target->arg1 = (struct Pickup *)((u32)target->arg1 + step);
         controller_wait(2);
     }
-    while ((int)target->records > lo) {
+    while ((int)target->arg1 > lo) {
         FIRE_SOUND();
-        target->records = (struct Pickup *)((u32)target->records - step);
+        target->arg1 = (struct Pickup *)((u32)target->arg1 - step);
         controller_wait(2);
     }
     if (stage_id == 5) {

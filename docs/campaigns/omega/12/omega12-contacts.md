@@ -108,7 +108,7 @@ python3 tools/workbench.py --rom "$ROM" check global 80047E10 8004817C experimen
   35 through 37 inclusive at +44 of the shared 0x48-byte
   [playback record](../../../../src/n64/include/scene_playback.h). In both loops the
   damage halfword (12 or 48 respectively) lives across iterations.
-  [The damage call](../../../../src/n64/resident/combat/segment_wp_8002e1fc.c) can change it.
+  [The damage call](../../../../src/n64/resident/combat/opponent_queries.c) can change it.
   Neither action recalculates it on the next hit.
 
 The global functions have complete call-supported extents. The

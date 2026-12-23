@@ -8,8 +8,8 @@ play nor a particular outcome of a low access is established.
 
 ## Inputs and lifetime
 
-At 80043EB0 and 80044964, the [projectile](../../../../src/n64/resident/combat/armed_projectile.c)
-and [paired launcher](../../../../src/n64/resident/actors/segment_wp_80044964.c) pass the entry
+At 80043EB0 and 80044964, the [projectile](../../../../src/n64/resident/combat/enemy_ground_specials.c)
+and [paired launcher](../../../../src/n64/resident/actors/package_effects.c) pass the entry
 addresses to the class 15 hex clone allocator, with a wait between
 requests. The three consecutive inherited words at controller +6F4,
 +6F8 and +6FC are signed XYZ shifted right by eight. Here +6F8 carries
@@ -20,7 +20,7 @@ signed iteration count (802E8224) before acquiring a palette. It reads
 the starting radius (802909E8) after successful acquisition. Other
 controllers can change these globals before entry.
 
-[Earth 802EDC34](../../../../src/n64/overlays/earth/earth_wp_802edc34.c) also calls 80061220
+[Earth 802EDC34](../../../../src/n64/overlays/earth/earth_flying_monk.c) also calls 80061220
 directly. Its Y value minus 0x8000 is stored in +6F8. The callee consumes
 no incoming argument register. Removing the old extra argument preserves
 all 132 Earth bytes. This route starts at zero radius, adds 15 and

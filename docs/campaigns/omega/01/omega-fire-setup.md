@@ -33,7 +33,7 @@ The two resident definitions and all maintained declarations now
 agree on an int argument for each of these words. Width is masked to
 a byte for the draw width and stored as a halfword for the slot.
 8001C6D0 still converts the count to signed short before its limit
-test. The other callers in `wind_c.c` and `segment_wp_800366b4.c`
+test. The other callers in `wind_stage_events.c` and `segment_wp_800366b4.c`
 narrow the rounded width explicitly. Wind also explicitly narrows
 the palette count. Its original full-word read and sign-extension
 sequence remain intact. Other maintained callers supply constants

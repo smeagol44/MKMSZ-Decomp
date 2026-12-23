@@ -50,7 +50,7 @@ only. The final restart passes the target in a1 as well as writing it to
 the controller, as in the existing RESUME_WITH_TARGET macro.
 
 ```sh
-python3 tools/workbench.py check global 80046318 800465E0 src/n64/resident/combat/combat_pulses.c --dir build/check-463
+python3 tools/workbench.py check global 80046318 800465E0 src/n64/resident/combat/enemy_pulse_attack.c --dir build/check-463
 ```
 
 ## Ice projectile flight
@@ -104,6 +104,6 @@ for epilogue words, external references to the delay slot or tail, and
 occupied extents passed. The next function starts at 8004889C.
 
 ```sh
-python3 tools/workbench.py check global 800451B0 800453C8 src/n64/resident/combat/combat_flight.c --dir build/check-451
-python3 tools/workbench.py check global 80048604 8004889C src/n64/resident/actors/actor_follower.c --dir build/check-486
+python3 tools/workbench.py check global 800451B0 800453C8 src/n64/resident/combat/quan_chi_flying_effect.c --dir build/check-451
+python3 tools/workbench.py check global 80048604 8004889C src/n64/resident/combat/shinnok_proximity.c --dir build/check-486
 ```

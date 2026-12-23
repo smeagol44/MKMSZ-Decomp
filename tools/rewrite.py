@@ -6,7 +6,7 @@ import re
 # Two old void declarations hide actual uses of v0 in the new callers.
 VIEWS = {
     "wess_read_payload": "extern void wess_read_payload(void *, int);",
-    "func_80004800": "extern int func_80004800(short *, int);",
+    "enemy_advance_until_near": "extern int enemy_advance_until_near(short *, int);",
     "animation_step_bounds_stream": "extern int animation_step_bounds_stream(Actor *);",
 }
 
@@ -81,7 +81,7 @@ def fields(body):
                         "g_current_controller->field68C")
     body = body.replace("M2C_FIELD(g_current_controller, void **, 0x650)",
                         "g_current_controller->field650")
-    body = re.sub(r"M2C_FIELD\((field_800AF340\[[^]]+\]), int \*, 0x4C\)", r"\1->field4C", body)
+    body = re.sub(r"M2C_FIELD\((strike_lists_by_kind\[[^]]+\]), int \*, 0x4C\)", r"\1->strike19", body)
     body = body.replace("M2C_FIELD(M2C_FIELD(*(void **)0x800BA54C, void **, 0xC), int *, 0x20)",
                         "sequence_state->table->entries")
     body = body.replace("M2C_FIELD(((arg0 * 0x3C) + scene_trigger), int *, 0x1C)",
@@ -93,13 +93,13 @@ def fields(body):
 
 def variants(body, asm):
     """Try alternate signed comparison and narrow call views only on relevant instructions."""
-    if ("scene_trigger[arg0 * 15 + 7]" in body and body.count(" - field_8009A8E4") == 2
+    if ("scene_trigger[arg0 * 15 + 7]" in body and body.count(" - view_height_above_floor") == 2
             and "player_actor->y" in body):
         saved = body.replace("int temp_v1;", "int temp_v1, origin;\n    byte *player;")
-        saved = saved.replace("player_actor", "player").replace(" - field_8009A8E4", " - origin")
+        saved = saved.replace("player_actor", "player").replace(" - view_height_above_floor", " - origin")
         saved = saved.replace("player->y", "*(int *)(player + 0x30)")
         yield "snapshot", saved.replace("        temp_v1 =",
-            "        origin = field_8009A8E4;\n        player = (byte *)player_actor;\n        temp_v1 =")
+            "        origin = view_height_above_floor;\n        player = (byte *)player_actor;\n        temp_v1 =")
     if "slti " in asm:
         signed = re.sub(r"\((field_\w+ - field_\w+)\) ([<>])", r"(int) (\1) \2", body)
         if signed != body:
@@ -118,10 +118,10 @@ def call_views(body, decls, asm):
     """Use observed register widths, even if a maintained callee ignores high bits."""
     if "animation_step_primary_at_word(arg0 & 0xFFFF, arg1 & 0xFFFF)" in body and asm.count("andi") >= 2:
         decls = ["extern void animation_step_primary_at_word(u16, u16);" if "animation_step_primary_at_word(" in d else d for d in decls]
-    if ("func_80054650(0x30000);" in body and
-            re.search(r"lui\s+\$a0, 0x3\s+lui\s+\$a1, 0x3\s+jal\s+func_80054650\s+addu\s+\$a2, \$zero, \$zero", asm)):
-        body = body.replace("func_80054650(0x30000);", "func_80054650(0x30000, 0x30000, 0);")
-        decls = ["extern void func_80054650(int, int, int);" if "func_80054650(" in d else d for d in decls]
+    if ("actor_push_from_opponent(0x30000);" in body and
+            re.search(r"lui\s+\$a0, 0x3\s+lui\s+\$a1, 0x3\s+jal\s+actor_push_from_opponent\s+addu\s+\$a2, \$zero, \$zero", asm)):
+        body = body.replace("actor_push_from_opponent(0x30000);", "actor_push_from_opponent(0x30000, 0x30000, 0);")
+        decls = ["extern void actor_push_from_opponent(int, int, int);" if "actor_push_from_opponent(" in d else d for d in decls]
     if "sequence_state->table->entries" in body and re.search(r"move\s+\$v0, \$zero", asm):
         body = re.sub(r"^void (func_\w+\()", r"int \1", body)
         body = body.replace("return;", "return 0;").replace("    wess_claim_slot(", "    return wess_claim_slot(")
@@ -135,9 +135,9 @@ def call_views(body, decls, asm):
 def preserved_argument(body, decls, asm):
     # Stock actor_clear_motion and its only callee at 8002B1EC leave a0
     # untouched. No generic assumption about caller-saved registers is valid.
-    old = "func_800328FC(M2C_ERROR(/* Read from unset register $a0 */));"
+    old = "action_exit(M2C_ERROR(/* Read from unset register $a0 */));"
     if (old in body and "actor_clear_motion(g_current_controller->actor);\n    " + old in body
-            and re.search(r"jal\s+func_8002B1C0\s+sh\s+\$zero, 0x6AA\(\$v0\)\s+jal\s+func_800328FC\s+nop", asm)):
+            and re.search(r"jal\s+func_8002B1C0\s+sh\s+\$zero, 0x6AA\(\$v0\)\s+jal\s+action_exit\s+nop", asm)):
         decls.append("extern void call_800328FC_live_a0(void);")
         return body.replace(old, "call_800328FC_live_a0();")
     return body

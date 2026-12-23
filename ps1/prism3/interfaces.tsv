@@ -1,6 +1,6 @@
 scope	n64	name	bytes	subsystem	kind	ps1	ps1_bytes	callers	sites	aligned
-global	800008D4	func_800008D4	8	Resident loops	replaced	8009FD34	16	9	14	14
-global	800008DC	func_800008DC	8	Resident loops	replaced	8009FD44	16	9	14	13
+global	800008D4	critical_enter_stub	8	Resident loops	replaced	8009FD34	16	9	14	14
+global	800008DC	critical_leave_stub	8	Resident loops	replaced	8009FD44	16	9	14	13
 global	80000A48	display_wait_for_swap_idle	40	Display scheduling	replaced	8009C6F8	108	10	10	10
 global	80000F3C	display_set_frame_callback	16	Display scheduling	replaced	80094858	52	1	1	1
 global	800019F0	pad_read_mapped_buttons	380	Controller input	unpaired	-	-	1	1	0
@@ -11,7 +11,7 @@ global	80003428	embedded_image_type4_decode	276	Embedded images	replaced	800212F
 global	8000353C	scene_index_face_vertices	440	Scene geometry	unpaired	-	-	1	1	0
 global	8000E000	story_show_book_or_credits	108	Stage setup	replaced	8002B4E8	172	9	11	10
 global	80017F68	debug_discard_text	8	Resident loops	replaced	80021710	104	2	2	2
-global	80017F70	func_80017F70	8	Book panels	unpaired	-	-	1	1	0
+global	80017F70	credits_end_stub	8	Book panels	unpaired	-	-	1	1	0
 global	80017F80	actor_update_and_draw_list	3388	Actor rendering	replaced	8002178C	6624	1	1	1
 global	80019228	scene_emit_model_quads	2556	Scene geometry	unpaired	-	-	1	1	0
 global	8001B53C	draw_submit_display_list	32	Display scheduling	replaced	80026CB8	60	1	1	1
@@ -32,11 +32,11 @@ global	8001C81C	palette_new	124	Texture and palette	replaced	80029168	432	5	5	5
 global	8001C898	palette_free	56	Texture and palette	replaced	80029318	84	5	6	6
 global	8001C8D0	release_transient_image_slots	188	Texture and palette	replaced	8002936C	356	8	8	8
 global	8001CA38	reset_image_arena	40	Texture and palette	replaced	80029594	460	1	1	1
-global	8001CA60	func_8001CA60	8	Glyph rendering	replaced	80029760	108	2	2	2
+global	8001CA60	return_zero	8	Glyph rendering	replaced	80029760	108	2	2	2
 global	8001CA88	glyph_draw_aligned_text	1844	Glyph rendering	replaced	800297E0	1252	13	83	73
 global	8001D1BC	glyph_draw_fixed_text	564	Glyph rendering	replaced	80029CC4	660	7	60	60
-global	8001D3F0	func_8001D3F0	132	Glyph rendering	replaced	80029F58	604	1	2	2
-global	8001D474	func_8001D474	172	Glyph rendering	replaced	8002A1B4	656	1	1	1
+global	8001D3F0	text_draw_repeated_digit	132	Glyph rendering	replaced	80029F58	604	1	2	2
+global	8001D474	text_draw_repeated_digit_aligned	172	Glyph rendering	replaced	8002A1B4	656	1	1	1
 global	8001D520	glyph_draw_at_cursor	460	Glyph rendering	replaced	8002A444	524	5	7	6
 global	8001D7F0	drain_image_uploads	680	Texture and palette	replaced	80026F94	1748	1	1	1
 global	8001EAE4	draw_submit_by_texture	212	Draw queue	unpaired	-	-	1	1	0
@@ -45,22 +45,22 @@ global	8002018C	draw_peek_node	16	Draw queue	unpaired	-	-	2	2	0
 global	8002019C	draw_brighten_quad_rgb	304	Draw queue	unpaired	-	-	2	2	0
 global	800240F0	draw_clear_palette_first_color	24	Draw queue	unpaired	-	-	1	1	0
 global	80024108	set_texture_render_mode	48	Texture and palette	unpaired	-	-	1	1	0
-global	80024508	func_80024508	20	Scene geometry	unpaired	-	-	1	1	0
+global	80024508	pointer_from_biased_index	20	Scene geometry	unpaired	-	-	1	1	0
 global	80024754	transform_rotate_words	292	Transform math	replaced	8003414C	992	7	7	6
 global	80034A20	fighter_is_low	200	Player state	replaced	80047550	120	10	11	11
-global	80035D34	func_80035D34	516	Stage setup	replaced	80048844	552	5	5	5
+global	80035D34	stage_begin_scene_change	516	Stage setup	replaced	80048844	552	5	5	5
 global	80037A24	camera_shake_process	604	Camera effects	replaced	8005395C	372	2	2	2
 global	8003C2A0	pad_check_card_flag_clear	72	Controller input	replaced	8009057C	276	1	1	1
 global	8003C2E8	save_read_buffer	324	Save storage	replaced	80090690	504	1	1	1
 global	8003C42C	save_write_buffer	416	Save storage	replaced	80090888	624	1	1	1
 global	8003C5CC	pad_probe_accessory	268	Controller input	unpaired	-	-	6	8	0
 global	80064930	func_80064930	8	Resident loops	replaced	80082D78	2728	11	14	13
-global	80064AA4	func_80064AA4	8	Resident loops	replaced	80083B8C	96	4	7	7
-global	80064AD4	func_80064AD4	8	Audio	replaced	80083F60	96	1	3	3
+global	80064AA4	earth_boss_setup_stub_a	8	Resident loops	replaced	80083B8C	96	4	7	7
+global	80064AD4	test_arena_sound_stub	8	Audio	replaced	80083F60	96	1	3	3
 global	80065D64	raw_file_load	148	File packages	replaced	800861D4	336	33	188	145
 global	80066360	arena_cold_init	48	Arena	replaced	80026CF4	672	1	1	1
-global	80067C34	func_80067C34	156	Stage encounters	replaced	80087C18	96	10	11	11
-global	80067CD0	func_80067CD0	72	Stage encounters	replaced	80087C78	32	35	51	51
+global	80067C34	scene_play_poses_forward	156	Stage encounters	replaced	80087C18	96	10	11	11
+global	80067CD0	scene_select_pose_stream	72	Stage encounters	replaced	80087C78	32	35	51	51
 global	80069F5C	earth_boss_low_strike	332	Stage encounters	replaced	80089B6C	260	1	2	2
 global	8006A0A8	earth_boss_quick_strike	332	Stage encounters	replaced	80089C70	260	1	1	1
 global	8006A1F4	earth_boss_long_strike	352	Stage encounters	replaced	80089D74	276	1	1	1
@@ -96,7 +96,7 @@ global	80074698	draw_power_selection	360	Inventory display	replaced	8004B434	276
 global	80074800	draw_inventory_mana_bar	488	Inventory display	replaced	8004B548	516	1	1	1
 global	800749E8	draw_inventory_health_bar	936	Inventory display	replaced	8004B74C	836	1	1	1
 global	800750F0	draw_power_strip	560	Experience	replaced	8004BDAC	448	1	1	1
-global	800762BC	func_800762BC	8	Front end	replaced	8004D1E4	108	2	2	1
+global	800762BC	audio_settings_sent_stub	8	Front end	replaced	8004D1E4	108	2	2	1
 global	80077A28	menu_draw_highlight	400	Front end	replaced	8004EB18	432	2	4	4
 global	80077BB8	menu_draw_level_bar	400	Front end	replaced	8004ECC8	432	1	2	1
 global	8007816C	save_load_menu	1364	Save menus	replaced	8004F278	1632	1	1	1
@@ -117,7 +117,7 @@ global	800804F4	wess_queue_global_pause	184	Audio	unpaired	-	-	1	1	1
 global	800807D4	wess_queue_global_resume	168	Audio	unpaired	-	-	2	2	2
 global	80080A88	wess_play_tagged_event_with_params	84	Audio	replaced	800A350C	76	30	38	38
 global	80080D40	wess_queue_tag_update	76	Audio	replaced	800A37A0	388	22	36	36
-global	80083BFC	func_80083BFC	8	Audio	replaced	800A3CD8	32	1	1	1
+global	80083BFC	audio_system_init_stub	8	Audio	replaced	800A3CD8	32	1	1	1
 global	80083C20	wess_disable_playback	12	Audio	replaced	800A3D10	16	2	2	2
 global	80083CBC	wess_tick_rate	8	Audio	unpaired	-	-	1	1	0
 global	80083CC4	wess_compute_track_step	116	Audio	replaced	800A3E54	164	1	1	1
@@ -136,12 +136,12 @@ global	80087AD8	wess_select_voice	572	Audio	replaced	800A7D34	560	1	1	1
 global	80087FA0	wess_report_event_error	56	Audio	unpaired	-	-	1	1	0
 global	80088CC0	interrupts_disable	32	Nintendo 64 SDK	unpaired	-	-	1	1	0
 global	80088CE0	interrupts_restore	32	Nintendo 64 SDK	unpaired	-	-	1	1	1
-global	80088D2C	synth_detach	48	Audio	unpaired	-	-	1	1	0
-global	8008B220	pad_begin_read	176	Controller input	replaced	800960FC	640	1	1	1
-global	8008CB60	pad_open_pak	432	Controller input	unpaired	-	-	1	1	0
+global	80088D2C	alClose	48	Audio	unpaired	-	-	1	1	0
+global	8008B220	osContStartReadData	176	Controller input	replaced	800960FC	640	1	1	1
+global	8008CB60	osPfsInitPak	432	Controller input	unpaired	-	-	1	1	0
 global	8008CD10	osPfsRepairId	436	Nintendo 64 SDK	replaced	80096EFC	364	1	1	1
-global	8008D2F0	pad_prepare_pulses	1044	Controller input	unpaired	-	-	1	1	0
-global	8008E880	string_format	88	Text formatting	replaced	8009F35C	2140	3	4	2
+global	8008D2F0	osMotorInit	1044	Controller input	unpaired	-	-	1	1	0
+global	8008E880	libc_sprintf	88	Text formatting	replaced	8009F35C	2140	3	4	2
 global	8008E910	osGetCount	12	Nintendo 64 SDK	replaced	8009FE30	56	1	2	1
 global	8008E920	osGetIntMask	96	Nintendo 64 SDK	replaced	80098090	32	1	1	1
 global	8008E980	osInvalDCache	176	Nintendo 64 SDK	unpaired	-	-	8	8	0

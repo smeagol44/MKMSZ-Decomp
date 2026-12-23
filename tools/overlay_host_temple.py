@@ -17,10 +17,9 @@ from overlay_host import SERVICES as SHARED
 from traces.stages.temple_lab import Temple
 
 SCOPE, SETUP = "overlay_temple", 0x802EE650
-UNITS = ("temple_action temple_b temple_gates temple_intro temple_late temple_segment temple_setup "
-         "temple_slot6_actor temple_trigger_move temple_wp_802ece5c temple_wp_802eddac temple_wp_802edfbc "
-         "temple_wp_802ee0a0 temple_wp_802ee9b8 temple_wp_802ef5e4 temple_wp_802ef890 temple_wp_802f0918 "
-         "temple_wp_802f1630 temple_zones special stage_reset stage_waits scene_frames trigger_window").split()
+UNITS = ("temple_action temple_crushing_column temple_encounter temple_falls temple_gates temple_intro temple_late temple_map "
+         "temple_mechanisms temple_opening temple_pickups temple_setup temple_slot6_actor temple_trigger_move "
+         "temple_triggers temple_zones stage_reset stage_waits scene_frames trigger_window").split()
 CURSOR, ANIMATION, DIRECTION, INPUT = CELLS + 8, CELLS + 12, CELLS + 16, CELLS + 24
 SERVICES = {**{name: spec for name, spec in SHARED.items() if not name.startswith("fire_")},
             "actor_left_fixed": ("LEFT", "w"), "actor_right_fixed": ("RIGHT", "w"),
@@ -36,15 +35,15 @@ SERVICES = {**{name: spec for name, spec in SHARED.items() if not name.startswit
             "inventory_insert": ("LOG", "w"), "pad_schedule_pulses": ("LOG", "hhhhhh"), "action_exit": ("LOG", "w"),
             "func_8007CB84": ("EXIT", "w"), "launch_texture_groups": ("LOG", "w")}
 MUTANTS = [
-    ("temple_b", "step += 0x10;", "step += 0x0C;", "against the player"),
-    ("temple_b", "u16 damage = (difficulty + 2) * 4", "u16 damage = (difficulty + 1) * 4", "beside the player"),
-    ("temple_gates", "field_802C1140 |= 1 << i;", "field_802C1140 |= 1;", "gate monitor"),
+    ("temple_crushing_column", "step += 0x10;", "step += 0x0C;", "against the player"),
+    ("temple_crushing_column", "u16 damage = (difficulty + 2) * 4", "u16 damage = (difficulty + 1) * 4", "beside the player"),
+    ("temple_gates", "enemy_command_signals |= 1 << i;", "enemy_command_signals |= 1;", "gate monitor"),
     ("temple_gates", "while (step >= 2)", "while (step >= 3)", "final gate"),
     ("temple_zones", "if (i == 22) {", "if (i == 21) {", "trigger scan"),
     ("temple_trigger_move", "x < 10", "x < 9", "map mechanism"),
     ("temple_setup", "== 5)", "== 4)", "setup"),
     ("temple_late", "0x7000 &&", "0x700000 &&", "shaft"),
-    ("temple_wp_802f1630", "field_802F1A7C++", "field_802F1A7C += 2", "trigger scan"),
+    ("temple_falls", "field_802F1A7C++", "field_802F1A7C += 2", "trigger scan"),
 ]
 
 
@@ -69,7 +68,7 @@ def temple_image(rom, names):
         g.put(actor + 0xD8, 108)
     g.put(CURSOR, 0xFFFFFFFF)
     # The lab does not load the image package. Setup only reads its first word, a count.
-    g.put(names["field_802C1790"], CELLS + 32)
+    g.put(names["stage_texture_package"], CELLS + 32)
     g.put(CELLS + 32, 1)
     return g.image()
 
@@ -98,12 +97,12 @@ def temple_scenarios(g, names):
     add("gate monitor, all four gates", "temple_monitor_gates", 260, gates)
     for value in (3, 4):
         add(f"gate monitor, retry point {value}", "temple_monitor_gates", 260, (0, selector, 2, value), at(0, -6754, 1923),
-            (30, FOUND, 4, OTHER), (30, ENEMY + 0x78, 2, 0x12), (60, n["field_800C11B2"], 2, 0))
+            (30, FOUND, 4, OTHER), (30, ENEMY + 0x78, 2, 0x12), (60, n["scripted_uppercut_state"], 2, 0))
     for facing in (0, 0x10):
         add(f"final gate, player facing {'left' if facing else 'right'}", "temple_run_final_gate", 200,
-            (0, selector, 2, 2), (0, g.get(n["scene_objects"]) + 0x48 * g.get(n["field_802F1A5C"] + 18, 2) + 0x44, 4, 14), at(0, -5900, 1923), (0, FIGHTER + 0x8C, 2, facing), (0, n["field_800C11B2"], 2, 1),
+            (0, selector, 2, 2), (0, g.get(n["scene_objects"]) + 0x48 * g.get(n["field_802F1A5C"] + 18, 2) + 0x44, 4, 14), at(0, -5900, 1923), (0, FIGHTER + 0x8C, 2, facing), (0, n["scripted_uppercut_state"], 2, 1),
             (0, action, 2, 0x200), at(3, -6100, 1923), (6, PLAYER + 0x6B2, 2, 0), (9, action, 2, 0x305),
-            at(60, -6800, 1923), (70, FOUND, 4, OTHER), (74, ENEMY + 0x78, 2, 0x12), (90, n["field_800C11B2"], 2, 0),
+            at(60, -6800, 1923), (70, FOUND, 4, OTHER), (74, ENEMY + 0x78, 2, 0x12), (90, n["scripted_uppercut_state"], 2, 0),
             (90, action, 2, 0x200), (100, action, 2, 0x303))
     for i in range(4):
         index = 0x137 + i
@@ -126,19 +125,19 @@ def temple_scenarios(g, names):
     foe = opponent(walk(list(reversed(route)), 1200))
     add("trigger scan, player route", "temple_scan_scene_triggers", 1200, walk(route, 1200), foe, (0, FOUND, 4, OTHER),
         (0, n["field_802F1A80"], 2, 0xFF62), (300, n["field_802F1A80"], 2, 0),
-        [(t, n["field_802C0CE8"], 4, 2 * t) for t in range(1, 1200)])
+        [(t, n["game_clock"], 4, 2 * t) for t in range(1, 1200)])
     count, visits = g.get(n["scene_trigger_count"]), []
     for i in range(count):
         x, y, height = trigger(i, 0), trigger(i, 1), trigger(i, 4)
         visits += [at(3 * i, x, y - height // 2), opponent(at(3 * i, x, y - height // 2)), (3 * i, active(i), 4, 1)]
-        visits += [(3 * i + k, n["field_802C0CE8"], 4, 2 * (3 * i + k)) for k in range(3)]
+        visits += [(3 * i + k, n["game_clock"], 4, 2 * (3 * i + k)) for k in range(3)]
     for airborne in (0, 1):
         add(f"trigger scan, every trigger, {'on a rope or falling' if airborne else 'standing'}",
             "temple_scan_scene_triggers", 3 * count, visits, (0, FOUND, 4, OTHER),
-            (0, PLAYER + 0x6B0, 2, airborne), (60, CURSOR, 4, 3), (0, n["field_80111DF0"], 4, 40))
+            (0, PLAYER + 0x6B0, 2, airborne), (60, CURSOR, 4, 3), (0, n["stage_camera"], 4, 40))
     # Long stay in the two pits: 21 counted passes, then the fall action.
     pit = lambda i: at(0, trigger(i, 0), trigger(i, 1) - trigger(i, 4) // 2)  # noqa: E731
-    clock = [(t, n["field_802C0CE8"], 4, 2 * t) for t in range(60)]
+    clock = [(t, n["game_clock"], 4, 2 * t) for t in range(60)]
     for i in [i for i in range(count) if trigger(i, 6) & 0x30]:
         add(f"trigger scan, stay in fall trigger {i}", "temple_scan_scene_triggers", 60, pit(i), clock,
             (0, active(i), 4, 1))
@@ -148,7 +147,7 @@ def temple_scenarios(g, names):
         (6, FIGHTER + 0x8C, 2, 0x10), (9, INPUT, 2, 2), (12, action, 2, 0x30C), (0, n["trigger_window"] + 60, 4, 77))
     add("map mechanism, wrong side", "temple_move_map_trigger_regions", 30, inside, (0, FIGHTER + 0x8C, 2, 0),
         (0, INPUT, 2, 2))
-    view = n["field_80111E44"]
+    view = n["view_position"]
     sound = [(0, view, 4, 0), (0, view + 4, 4, 0), (4, view + 4, 4, 400000), (8, view, 4, -0x1B0000), (20, view, 4, -0x1F0000),
              (30, view, 4, 0), (40, view, 4, -0x1C0000), (0, SELF + CONTROLLER_ACTOR, 4, TARGET)]
     add("map object, taken by the mechanism", "temple_map", 90, sound, (0, selector, 2, 2), (60, active(0) + 4, 4, 0))
@@ -190,6 +189,6 @@ def temple_scenarios(g, names):
 # original forms take the second halfword, which is the high half on a
 # little-endian host. No other line of the Temple units needs a change.
 HALVES = (("temple_gates", "MOVING.step.pair.lo", "MOVING.step.index"),
-          ("temple_b", "((u16 *)&g_current_controller->stream)[1]", "(u16)(u32)g_current_controller->stream"))
+          ("temple_crushing_column", "((u16 *)&g_current_controller->stream)[1]", "(u16)(u32)g_current_controller->stream"))
 STAGE = Stage(SCOPE, UNITS, SERVICES, MUTANTS + [(*HALVES[0][:2], None, "final gate"), (*HALVES[1][:2], None, "column 2")],
               set(), temple_image, temple_scenarios, HALVES)

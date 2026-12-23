@@ -1,16 +1,8 @@
-#include "sequence.h"
+extern unsigned char field_800BA3F4[];
+extern void wess_shutdown_system(int), alClose(int *);
 
-extern int field_800A7F88;
-extern void wess_stop_all(void), wess_disable_playback(void), wess_release_owned_bank(void);
-
-void wess_unload_bank(void)
+void audio_shutdown(void)
 {
-    if (field_800A7F88) {
-        wess_stop_all();
-        wess_disable_playback();
-        field_800A7FD0[0]->shutdown(sequence_state);
-        field_800A7FD0[WESS_DRIVER_N64]->shutdown(sequence_state);
-        wess_release_owned_bank();
-        field_800A7F88 = 0;
-    }
+    wess_shutdown_system(1);
+    alClose((int *)field_800BA3F4);
 }

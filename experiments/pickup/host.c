@@ -20,10 +20,10 @@ typedef struct {
 typedef struct Actor {
     struct Actor *next;
     Bounds *bounds;
-    int x, y, z, fieldD8;
+    int x, y, z, body_height;
     short layer;
     u16 texture_copy, texture, palette, render;
-    u32 flags, phase, step;
+    u32 flags, velocity_y, acceleration_y;
 } Actor;
 
 typedef struct {
@@ -39,7 +39,7 @@ typedef struct {
     Process entry;
     Actor *actor;
     byte *stream;
-    Pickup *records;
+    Pickup *arg1;
     u16 *input;
     u16 timer, action, request;
     int arg0;
@@ -50,7 +50,7 @@ static Bounds bounds = { .dx = 25, .size.pair.width = 50 };
 static Actor hero = { .bounds = &bounds }, pool[2];
 static Pickup pair[2];
 static Controller player = { .actor = &hero, .input = &buttons };
-static Controller owner = { .arg0 = 2, .records = pair };
+static Controller owner = { .arg0 = 2, .arg1 = pair };
 Controller *g_current_controller = &owner, *g_player_controller = &player;
 Actor *player_actor = &hero, *active_actors, *free_actors;
 
@@ -86,7 +86,7 @@ static void observe(const char *event, int a, int b, int c)
            event, step, a, b, c, pickup_state, player.action, player.request,
            pair[0].collected, pair[1].collected, members(active_actors),
            members(free_actors), !!(pool[0].flags & 32), !!(pool[1].flags & 32),
-           pool[0].phase, pool[1].phase, script_bits, g_stage_selector);
+           pool[0].velocity_y, pool[1].velocity_y, script_bits, g_stage_selector);
     for (int i = 0; i < 10; i++) printf(" %d", g_live_inventory[i]);
     putchar('\n');
 }
@@ -170,7 +170,7 @@ int actor_outside_padded_view(Actor *a) { observe("scan", lane(a), 0, 0); return
 void animation_rate_init(u16 period) { if (period != 4) abort(); owner.timer = 1; }
 void animation_rate_advance(void) {}
 int animation_advance(byte *p) { (void)p; abort(); }
-int func_80003138(byte *p) { (void)p; abort(); }
+int debug_print_stub(byte *p) { (void)p; abort(); }
 void pickup_action(void) { player.action = INTERACT; }
 
 static void input(void)

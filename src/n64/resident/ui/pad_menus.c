@@ -6,17 +6,17 @@
 
 /* Task 8B W4: pad-driven menu screens in the resident segment around
    80075000-80077400. Each screen loops on controller_wait, reads the pad word
-   field_800BF2EE (rising edges against the previous frame), draws a backdrop
+   player_buttons (rising edges against the previous frame), draws a backdrop
    of four draw_ui_texture tiles and text lines through glyph_draw_aligned_text, and
    reports the cursor to its controller (fields 0x6F4-0x6FC). The stock
    text on each screen names it. trace_frontend_menus.py plays them. */
 
-extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC, field_800A5FAE;
+extern short effects_volume, music_volume, difficulty_setting, start_lives, start_continues, field_800A5FAE;
 extern unsigned int lives;
-extern short field_801AE45C;
+extern short continues_left;
 extern signed char field_800A5FAF;
-extern volatile u16 field_800BF2EE[];
-#define PAD field_800BF2EE[0]
+extern volatile u16 player_buttons[];
+#define PAD player_buttons[0]
 extern byte field_800B15B0[], field_800B1D80[], field_800B20B4[], field_800B22B8[], field_800B273C[];
 extern byte field_800B2724[], field_800AEAA8[], field_800AEB10[], field_800AEB1C[], field_800AEB24[];
 extern char field_800AEB30[];
@@ -27,7 +27,7 @@ extern byte field_800AE9B8[], field_800AEA84[], field_800AEB34[], field_800AEB44
 extern byte field_800AEB54[], field_800AEB60[], field_800AEB68[];
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
-extern void func_800762BC(void);
+extern void audio_settings_sent_stub(void);
 extern void wess_queue_sfx_level(signed char), wess_queue_music_level(signed char), wess_set_pan_mode(signed char);
 extern void menu_draw_level_bar(int, int, int, int);
 extern void button_map_to_rows(short *);
@@ -38,7 +38,7 @@ extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8
 extern void wess_stop_all(void);
 extern int stage_id;
 extern u16 g_stage_selector;
-extern int field_800A0318, field_8011200C, field_802E72C8;
+extern int field_800A0318, player_experience, stage_setup_count;
 extern void stock_default_inventory_loader(void);
 extern void new_run_process(void);
 
@@ -54,7 +54,7 @@ typedef struct {
 } NameTable9;
 
 extern short field_801114C8[8];
-extern short field_802C0F94, field_8009AFF6;
+extern short field_802C0F94, input_tape_mode;
 extern char field_800A632C[5];
 extern byte field_800A6D32;
 extern int field_800C11E0;
@@ -69,15 +69,15 @@ extern byte field_800AF238[], field_800AF24C[];
 extern int pad_repair_accessory(void);
 extern byte field_800AF2D8[], field_800AF2E4[], field_800AF2EC[];
 extern byte *field_800AF298[16];
-extern byte field_801AE688[], field_800A6D34[];
+extern byte controller_pak[], field_800A6D34[];
 extern void pad_delete_note(byte *, byte *);
 extern void pad_read_note_states(byte *, byte *, byte **, int *);
 extern int note_step_selection(int, int, byte **);
 extern void note_draw_list(byte *, byte **, int, short *, short *, short *);
 extern void save_load_slot(int);
-extern int func_8003C1D0(void), pad_check_card_flag_clear(void);
+extern int save_pak_is_usable_or_full(void), pad_check_card_flag_clear(void);
 extern int save_show_status(int, Controller *);
-extern void dispatch_stage_loader(void), func_80064AC4(void), func_80064AF4(void);
+extern void dispatch_stage_loader(void), stage_transition_stub_a(void), stage_transition_stub_b(void);
 extern void options_menu_run(Controller *);
 extern void menu_cursor_process(void);
 extern void controller_remove_masked(u16, u16);
@@ -104,8 +104,8 @@ extern byte field_800AEED8[], field_800AEEE8[], field_800AEF00[], field_800AEF18
 extern byte field_800AF088[], field_800AF0A0[], field_800AF0B8[];
 extern void note_manager_run(void);
 extern int g_live_inventory[10];
-extern short field_8009A8CC, field_800C11B2, field_802C1A04;
-extern int field_800EEC1C, field_8009FBF0;
+extern short undead_scorpion_flag, scripted_uppercut_state, gameplay_started;
+extern int gameplay_hold, backdrop_hidden;
 extern u32 stage_awards;
 extern byte field_80291C0C;
 extern byte field_800AEA08[], field_800AEA1C[], field_800AEA2C[], field_800AEA38[], field_800AEA4C[];
@@ -146,13 +146,13 @@ void password_show_denied(void)
 }
 
 /* Same layout as options_sound_page for three numeric entries: entry 0 steps
-   field_800A5FA8 (0..4; at 2 or more it clamps field_800A5FAA to 6 and
-   field_800A5FAC to 4), entry 1 field_800A5FAA (up to 12, or 6 when
-   field_800A5FA8 >= 2, down to 3), entry 2 field_800A5FAC (up to 8 or 4,
-   down to 1), on 0x2000/0x8000 edges. Each frame copies field_800A5FAA - 1
-   to lives and field_800A5FAC to field_801AE45C. Entry 0 is drawn from a
+   difficulty_setting (0..4; at 2 or more it clamps start_lives to 6 and
+   start_continues to 4), entry 1 start_lives (up to 12, or 6 when
+   difficulty_setting >= 2, down to 3), entry 2 start_continues (up to 8 or 4,
+   down to 1), on 0x2000/0x8000 edges. Each frame copies start_lives - 1
+   to lives and start_continues to continues_left. Entry 0 is drawn from a
    local copy of the five-pointer table field_800AEAFC, the others through
-   string_format with the format at field_800AEB30. */
+   libc_sprintf with the format at field_800AEB30. */
 void options_game_page(Controller *self)
 {
     char buf[8];
@@ -167,8 +167,8 @@ void options_game_page(Controller *self)
     names = *(NameTable *)field_800AEAFC;
     prev = -1;
     while ((PAD & 0x800) != 1) {
-        lives = field_800A5FAA - 1;
-        field_801AE45C = field_800A5FAC;
+        lives = start_lives - 1;
+        continues_left = start_continues;
         draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
         draw_ui_texture(field_800B20B4, 0x3B7, 160, 0, 0);
         draw_ui_texture(field_800B20B4, 0x3B8, 0, 120, 0);
@@ -192,24 +192,24 @@ void options_game_page(Controller *self)
                 gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
                 switch (sel) {
                 case 0:
-                    if (field_800A5FA8 < 4) {
-                        field_800A5FA8++;
+                    if (difficulty_setting < 4) {
+                        difficulty_setting++;
                     }
-                    if (field_800A5FA8 >= 2) {
-                        field_800A5FAA = MIN(field_800A5FAA, 6);
-                        field_800A5FAC = MIN(field_800A5FAC, 4);
+                    if (difficulty_setting >= 2) {
+                        start_lives = MIN(start_lives, 6);
+                        start_continues = MIN(start_continues, 4);
                     }
                     break;
                 case 1:
-                    if ((field_800A5FA8 < 2 && field_800A5FAA < 12) ||
-                        (field_800A5FA8 >= 2 && field_800A5FAA < 6)) {
-                        field_800A5FAA++;
+                    if ((difficulty_setting < 2 && start_lives < 12) ||
+                        (difficulty_setting >= 2 && start_lives < 6)) {
+                        start_lives++;
                     }
                     break;
                 case 2:
-                    if ((field_800A5FA8 < 2 && field_800A5FAC < 8) ||
-                        (field_800A5FA8 >= 2 && field_800A5FAC < 4)) {
-                        field_800A5FAC++;
+                    if ((difficulty_setting < 2 && start_continues < 8) ||
+                        (difficulty_setting >= 2 && start_continues < 4)) {
+                        start_continues++;
                     }
                     break;
                 }
@@ -218,18 +218,18 @@ void options_game_page(Controller *self)
                 gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
                 switch (sel) {
                 case 0:
-                    if (field_800A5FA8 > 0) {
-                        field_800A5FA8--;
+                    if (difficulty_setting > 0) {
+                        difficulty_setting--;
                     }
                     break;
                 case 1:
-                    if (field_800A5FAA > 3) {
-                        field_800A5FAA--;
+                    if (start_lives > 3) {
+                        start_lives--;
                     }
                     break;
                 case 2:
-                    if (field_800A5FAC > 1) {
-                        field_800A5FAC--;
+                    if (start_continues > 1) {
+                        start_continues--;
                     }
                     break;
                 }
@@ -268,14 +268,14 @@ void options_game_page(Controller *self)
             glyph_draw_aligned_text(field_800AEB24, 160, 150, 1, field_800B15B0, 0x3DF, 1);
         }
         glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
-        name = names.e[field_800A5FA8];
+        name = names.e[difficulty_setting];
         glyph_draw_aligned_text(name, 160, 85, 1, field_800B2724, 10, 1);
-        string_format(buf, field_800AEB30, field_800A5FAA);
+        libc_sprintf(buf, field_800AEB30, start_lives);
         glyph_draw_aligned_text((byte *)buf, 160, 125, 1, field_800B2724, 10, 1);
-        string_format(buf, field_800AEB30, field_800A5FAC);
+        libc_sprintf(buf, field_800AEB30, start_continues);
         glyph_draw_aligned_text((byte *)buf, 160, 165, 1, field_800B2724, 10, 1);
         self->arg0 = sel;
-        self->records = (struct Pickup *)2;
+        self->arg1 = (struct Pickup *)2;
         self->args[0] = 1;
         prev = PAD;
         controller_wait(1);
@@ -283,10 +283,10 @@ void options_game_page(Controller *self)
 }
 
 /* Cursor over four entries (0-3, Up/Down 0x4000/0x1000 edges). Button 2
-   on entries 0-2 enters edit mode; edit mode changes field_800A5FA4 or
-   field_800A5FA6 (0..99) while 0x2000/0x8000 is held, or toggles
+   on entries 0-2 enters edit mode; edit mode changes effects_volume or
+   music_volume (0..99) while 0x2000/0x8000 is held, or toggles
    field_800A5FAE on their edges for entry 2. Button 2 on entry 3 or button 1
-   leaves. Each frame forwards field_800A5FA6/field_800A5FA4 scaled by 127/100
+   leaves. Each frame forwards music_volume/effects_volume scaled by 127/100
    and field_800A5FAF to the audio setters 8007FCBC/8007FA70/8007FF14. */
 void options_sound_page(Controller *self)
 {
@@ -303,10 +303,10 @@ void options_sound_page(Controller *self)
     editing = 0;
     prev = -1;
     while ((PAD & 0x800) != 1) {
-        wess_queue_music_level(field_800A5FA6 * 127 / 100);
-        wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
+        wess_queue_music_level(music_volume * 127 / 100);
+        wess_queue_sfx_level(effects_volume * 127 / 100);
         wess_set_pan_mode(field_800A5FAF);
-        func_800762BC();
+        audio_settings_sent_stub();
         if (PRESSED(0x4000)) {
             if (sel < 3) {
                 gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -324,12 +324,12 @@ void options_sound_page(Controller *self)
         if (editing == 1) {
             if (PAD & 0x2000) {
                 if (sel == 0) {
-                    if (field_800A5FA4 < 99) {
-                        field_800A5FA4++;
+                    if (effects_volume < 99) {
+                        effects_volume++;
                     }
                 } else if (sel == 1) {
-                    if (field_800A5FA6 < 99) {
-                        field_800A5FA6++;
+                    if (music_volume < 99) {
+                        music_volume++;
                     }
                 } else if (sel == 2) {
                     if (!(prev & 0x2000)) {
@@ -340,12 +340,12 @@ void options_sound_page(Controller *self)
             }
             if (PAD & 0x8000) {
                 if (sel == 0) {
-                    if (field_800A5FA4 > 0) {
-                        field_800A5FA4--;
+                    if (effects_volume > 0) {
+                        effects_volume--;
                     }
                 } else if (sel == 1) {
-                    if (field_800A5FA6 > 0) {
-                        field_800A5FA6--;
+                    if (music_volume > 0) {
+                        music_volume--;
                     }
                 } else if (sel == 2) {
                     if (!(prev & 0x8000)) {
@@ -399,10 +399,10 @@ void options_sound_page(Controller *self)
         }
         glyph_draw_aligned_text(text, 160, 170, 1, field_800B15B0, 0x3DF, 1);
         glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
-        menu_draw_level_bar(111, 71, field_800A5FA4, 4);
-        menu_draw_level_bar(111, 126, field_800A5FA6, 4);
+        menu_draw_level_bar(111, 71, effects_volume, 4);
+        menu_draw_level_bar(111, 126, music_volume, 4);
         self->arg0 = sel;
-        self->records = (struct Pickup *)1;
+        self->arg1 = (struct Pickup *)1;
         self->args[0] = 1;
         prev = PAD;
         controller_wait(1);
@@ -432,7 +432,7 @@ void options_controller_page(Controller *self)
     sel = 0;
     editing = 0;
     names = *(NameTable9 *)field_800AEBB4;
-    self->records = (struct Pickup *)-1;
+    self->arg1 = (struct Pickup *)-1;
     prev = -1;
     for (;;) {
         draw_ui_texture(field_800B24E0, 0x3BA, 0, 0, 0);
@@ -531,8 +531,8 @@ void menu_cursor_process(void)
     pal = palette_acquire(field_800B26E8, 0x100, 0);
     for (;;) {
         for (frame = 0; frame < 18; frame++) {
-            if (g_current_controller->records != (struct Pickup *)-1) {
-                spots = screens[(int)g_current_controller->records];
+            if (g_current_controller->arg1 != (struct Pickup *)-1) {
+                spots = screens[(int)g_current_controller->arg1];
                                 presentation_setup(spots[g_current_controller->arg0][0] - off.dx[frame / 2],
                                    spots[g_current_controller->arg0][1] - 2, 1);
                 glyph_draw_at_cursor(frame / 2 + 0x3CC, pal);
@@ -569,7 +569,7 @@ void save_load_menu(Controller *self)
 
     sel = 0;
     prev = -1;
-    self->records = (struct Pickup *)-1;
+    self->arg1 = (struct Pickup *)-1;
     status = pad_check_card_flag_clear();
     if (status == 0) {
         status = pad_probe_accessory();
@@ -662,10 +662,10 @@ void save_load_menu(Controller *self)
 }
 
 /* Restores run state from save record `slot` of field_800B9BE0: stage_id
-   (+0x4), field_800A5FAA (+0x8), lives (+0x74), field_8011200C (+0xC),
+   (+0x4), start_lives (+0x8), lives (+0x74), player_experience (+0xC),
    g_live_inventory (+0x10, ten words), field_801114C8 (+0x38), the option
    shorts (+0x58..+0x6C; +0x64 is also passed to wess_set_pan_mode) and
-   field_801AE45C (+0x78); then clears run fields and starts dispatch_stage_loader.
+   continues_left (+0x78); then clears run fields and starts dispatch_stage_loader.
    Called by save_load_menu. */
 void save_load_slot(int slot)
 {
@@ -673,33 +673,33 @@ void save_load_slot(int slot)
     int value;
 
     stage_id = field_800B9BE0.fields.records[slot].stage;
-    field_800A5FAA = field_800B9BE0.fields.records[slot].startLives;
+    start_lives = field_800B9BE0.fields.records[slot].startLives;
     lives = field_800B9BE0.fields.records[slot].lives;
-    field_8011200C = field_800B9BE0.fields.records[slot].experience;
+    player_experience = field_800B9BE0.fields.records[slot].experience;
     for (i = 0; i < 10; i++) {
         g_live_inventory[i] = field_800B9BE0.fields.records[slot].inventory[i];
     }
     for (i = 0; i < 8; i++) {
         field_801114C8[i] = field_800B9BE0.fields.records[slot].buttonMap[i];
     }
-    field_800A5FA8 = difficulty = field_800B9BE0.fields.records[slot].difficulty;
-    field_800A5FA4 = field_800B9BE0.fields.records[slot].effectsVolume;
-    field_800A5FA6 = field_800B9BE0.fields.records[slot].musicVolume;
+    difficulty_setting = difficulty = field_800B9BE0.fields.records[slot].difficulty;
+    effects_volume = field_800B9BE0.fields.records[slot].effectsVolume;
+    music_volume = field_800B9BE0.fields.records[slot].musicVolume;
     field_800A5FAE = value = field_800B9BE0.fields.records[slot].stereo;
     wess_set_pan_mode(value);
-    field_8009A8CC = field_800B9BE0.fields.records[slot].undeadScorpion;
-    field_800A5FAC = field_800B9BE0.fields.records[slot].startContinues;
-    field_801AE45C = field_800B9BE0.fields.records[slot].continues;
+    undead_scorpion_flag = field_800B9BE0.fields.records[slot].undeadScorpion;
+    start_continues = field_800B9BE0.fields.records[slot].startContinues;
+    continues_left = field_800B9BE0.fields.records[slot].continues;
     controller_remove_masked(0, 0);
     wess_stop_all();
-    func_80064AF4();
-    func_80064AC4();
-    field_802E72C8 = 0;
-    field_800C11B2 = 0;
+    stage_transition_stub_b();
+    stage_transition_stub_a();
+    stage_setup_count = 0;
+    scripted_uppercut_state = 0;
     model_grid_gate = 0;
-    field_800EEC1C = 0;
-    field_802C1A04 = 0;
-    field_8009FBF0 = 0;
+    gameplay_hold = 0;
+    gameplay_started = 0;
+    backdrop_hidden = 0;
     g_stage_selector = 0;
     stage_awards = 0;
     field_80291C0C = 1;
@@ -710,8 +710,8 @@ void save_load_slot(int slot)
 /* Creates a menu_cursor_process controller (0x100) and, when field_802C0F94 == 1,
    polls pad_probe_accessory / save_show_status, then (pad_check_card_flag_clear and
    save_read_buffer(&field_800B9BE0) both zero) loads the settings from the
-   occupied record with the largest sequence number: field_800A5FA8/difficulty,
-   field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
+   occupied record with the largest sequence number: difficulty_setting/difficulty,
+   start_lives, start_continues, effects_volume, music_volume,
    field_800A5FAE and eight shorts of field_801114C8. Then a two-entry menu:
    entry 0 resets the run state, shows one or two message pages and starts
    new_run_process via controller_clone_alloc + controller_exit_current; entry 1 opens
@@ -729,7 +729,7 @@ void title_menu_process(void)
     int max;
 
     sel = 0;
-    g_current_controller->records = (struct Pickup *)-1;
+    g_current_controller->arg1 = (struct Pickup *)-1;
     c = controller_clone_alloc(0x100, menu_cursor_process);
     if (field_802C0F94 == 1) {
         do {
@@ -745,11 +745,11 @@ void title_menu_process(void)
                 }
             }
             if (best != -1) {
-                field_800A5FA8 = difficulty = field_800B9BE0.fields.records[best].difficulty;
-                field_800A5FAA = field_800B9BE0.fields.records[best].startLives;
-                field_800A5FAC = field_800B9BE0.fields.records[best].startContinues;
-                field_800A5FA4 = field_800B9BE0.fields.records[best].effectsVolume;
-                field_800A5FA6 = field_800B9BE0.fields.records[best].musicVolume;
+                difficulty_setting = difficulty = field_800B9BE0.fields.records[best].difficulty;
+                start_lives = field_800B9BE0.fields.records[best].startLives;
+                start_continues = field_800B9BE0.fields.records[best].startContinues;
+                effects_volume = field_800B9BE0.fields.records[best].effectsVolume;
+                music_volume = field_800B9BE0.fields.records[best].musicVolume;
                 field_800A5FAE = field_800B9BE0.fields.records[best].stereo;
                 for (i = 0; i < 8; i++) {
                     field_801114C8[i] = field_800B9BE0.fields.records[best].buttonMap[i];
@@ -758,19 +758,19 @@ void title_menu_process(void)
         }
     }
     field_802C0F94 = 0;
-    field_8011200C = 0;
+    player_experience = 0;
     field_800A632C[0] = ' ';
     field_800A632C[1] = ' ';
     field_800A632C[2] = ' ';
     field_800A632C[3] = ' ';
     field_800A632C[4] = '0';
-    difficulty = field_800A5FA8;
-    wess_queue_music_level(field_800A5FA6 * 127 / 100);
+    difficulty = difficulty_setting;
+    wess_queue_music_level(music_volume * 127 / 100);
     timer = 900;
     prev = -1;
-    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
+    wess_queue_sfx_level(effects_volume * 127 / 100);
     wess_set_pan_mode(field_800A5FAF);
-    func_800762BC();
+    audio_settings_sent_stub();
     for (;;) {
         if (PRESSED(0x4000)) {
             if (sel < 1) {
@@ -801,13 +801,13 @@ void title_menu_process(void)
             case 0:
                 controller_remove(c);
                 stock_default_inventory_loader();
-                field_8011200C = 0;
-                field_802E72C8 = 0;
+                player_experience = 0;
+                stage_setup_count = 0;
                 g_stage_selector = 0;
                 stage_id = 0;
                 prev = PAD;
                 pad_probe_accessory();
-                if (func_8003C1D0() != 0) {
+                if (save_pak_is_usable_or_full() != 0) {
                     for (;;) {
                         if (PRESSED(2) || PRESSED(0x800)) {
                             break;
@@ -854,8 +854,8 @@ void title_menu_process(void)
         }
         if (timer-- < 0) {
             wess_stop_all();
-            func_80064AF4();
-            func_80064AC4();
+            stage_transition_stub_b();
+            stage_transition_stub_a();
             controller_remove_masked(0, 0);
             controller_remove(c);
             if (field_800A6D32++ & 1) {
@@ -865,12 +865,12 @@ void title_menu_process(void)
                 stage_id = 1;
                 field_800C11E0 = 1;
             }
-            field_8009AFF6 = -1;
+            input_tape_mode = -1;
             controller_clone_alloc(0x15, dispatch_stage_loader);
             controller_exit_current();
         }
         c->arg0 = sel;
-        c->records = (struct Pickup *)6;
+        c->arg1 = (struct Pickup *)6;
         c->args[0] = 1;
         prev = PAD;
         controller_wait(1);
@@ -880,8 +880,8 @@ void title_menu_process(void)
 /* Two-choice prompt (0x1000/0x4000 edges toggle sel, starting at 1) over a
    seven-line text page; writes sel / 4 / 0 to controller fields
    0x6F4 / 0x6F8 / 0x6FC each frame. Button 2 returns sel. The text
-   asks whether to save the game. title_menu_run is the menu between stages. */
-int title_menu_choose_start(Controller *self)
+   asks whether to save the game. stage_save_menu_run is the menu between stages. */
+int stage_save_menu_ask(Controller *self)
 {
     int sel;
     int prev;
@@ -890,7 +890,7 @@ int title_menu_choose_start(Controller *self)
     prev = -1;
     for (;;) {
         self->arg0 = sel;
-        self->records = (struct Pickup *)4;
+        self->arg1 = (struct Pickup *)4;
         self->args[0] = 0;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -957,7 +957,7 @@ int save_erase_menu(Controller *self)
         controller_wait(1);
     }
     prev = -1;
-    self->records = (struct Pickup *)-1;
+    self->arg1 = (struct Pickup *)-1;
     for (;;) {
         if (PRESSED(0x4000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -1038,7 +1038,7 @@ int save_prompt_pak_full(Controller *self)
     prev = -1;
     for (;;) {
         self->arg0 = sel;
-        self->records = (struct Pickup *)5;
+        self->arg1 = (struct Pickup *)5;
         self->args[0] = 0;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -1051,7 +1051,7 @@ int save_prompt_pak_full(Controller *self)
         if (PRESSED(2)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
             if (sel != 0) {
-                self->records = (struct Pickup *)-1;
+                self->arg1 = (struct Pickup *)-1;
                 note_manager_run();
             }
             return 0;
@@ -1093,7 +1093,7 @@ int save_prompt_new_pak(Controller *self)
         glyph_draw_aligned_text(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
         glyph_draw_aligned_text(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
         self->arg0 = sel;
-        self->records = (struct Pickup *)5;
+        self->arg1 = (struct Pickup *)5;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
             sel ^= 1;
@@ -1147,7 +1147,7 @@ int save_prompt_repair(Controller *self)
         glyph_draw_aligned_text(field_800AF220, 130, 185, 1, field_800B15B0, 0x3DF, 0);
         glyph_draw_aligned_text(field_800AF230, 130, 200, 1, field_800B15B0, 0x3DF, 0);
         self->arg0 = sel;
-        self->records = (struct Pickup *)7;
+        self->arg1 = (struct Pickup *)7;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
             sel ^= 1;
@@ -1195,10 +1195,10 @@ int save_prompt_repair(Controller *self)
 
 /* Returns at once when pad_check_card_flag_clear() is nonzero, or when pad_probe_accessory()
    reports 1 (also after save_show_status for statuses >= 2 returning 0).
-   Otherwise lists entries through pad_read_note_states(field_801AE688,
+   Otherwise lists entries through pad_read_note_states(controller_pak,
    field_800A6D34, names, &count) / note_step_selection (cursor step) /
    note_draw_list (layout and draw); row 16 leaves. Button 2 on an entry asks
-   for confirmation; choice 1 calls pad_delete_note(field_801AE688,
+   for confirmation; choice 1 calls pad_delete_note(controller_pak,
    &field_800A6D34[sel * 32]) and rebuilds the list. The records are the note
    states of osPfsFileState and the title reads GAME NOTES. */
 void note_manager_run(void)
@@ -1227,14 +1227,14 @@ void note_manager_run(void)
         return;
     }
     prev = -1;
-    g_current_controller->records = (struct Pickup *)-1;
+    g_current_controller->arg1 = (struct Pickup *)-1;
     c = controller_clone_alloc(0x100, menu_cursor_process);
     status = pad_probe_accessory();
     if ((status < 2 || save_show_status(status, c) == 0) && status == 1) {
         return;
     }
     controller_remove(c);
-    pad_read_note_states(field_801AE688, field_800A6D34, names.e, &count);
+    pad_read_note_states(controller_pak, field_800A6D34, names.e, &count);
     sel = note_step_selection(-1, 1, names.e);
     for (;;) {
         pad = PAD;
@@ -1271,8 +1271,8 @@ void note_manager_run(void)
             } else {
                 confirm = 0;
                 if (choice == 1) {
-                    pad_delete_note(field_801AE688, &field_800A6D34[sel * 32]);
-                    pad_read_note_states(field_801AE688, field_800A6D34, names.e, &count);
+                    pad_delete_note(controller_pak, &field_800A6D34[sel * 32]);
+                    pad_read_note_states(controller_pak, field_800A6D34, names.e, &count);
                     sel = note_step_selection(sel - 1, 1, names.e);
                 }
             }

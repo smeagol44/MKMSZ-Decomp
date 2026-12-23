@@ -2,9 +2,9 @@
 
 extern int D_802C0D58;
 extern Trigger *scene_blocks;
-extern signed char field_800C2458[];
+extern signed char scene_block_active[];
 
-int func_80034BD0(Actor *actor, Trigger *box)
+int trigger_test_actor_y(Actor *actor, Trigger *box)
 {
     int y = actor->y >> 8;
     if (box->y >= y)
@@ -13,7 +13,7 @@ int func_80034BD0(Actor *actor, Trigger *box)
 }
 
 /* Physically distinct from the identical test at 80034C00. */
-int func_80034C60(int y, Trigger *box)
+int trigger_test_y_unsigned(int y, Trigger *box)
 {
     y >>= 8;
     if (box->y >= y)
@@ -21,7 +21,7 @@ int func_80034C60(int y, Trigger *box)
     return 0;
 }
 
-int func_80034D80(Actor *actor, int margin)
+int trigger_test_wall_boxes(Actor *actor, int margin)
 {
     int x = actor->x >> 8;
     int y = actor->y >> 8;
@@ -30,7 +30,7 @@ int func_80034D80(Actor *actor, int margin)
     for (i = 0; i < D_802C0D58; i++) {
         Trigger *box = &scene_blocks[i];
         int half;
-        if (!field_800C2458[i])
+        if (!scene_block_active[i])
             continue;
         if (box->y < y)
             continue;
@@ -46,7 +46,7 @@ int func_80034D80(Actor *actor, int margin)
     return 0;
 }
 
-int func_80034E40(int x, int step, int limit)
+int clamp_add(int x, int step, int limit)
 {
     x = (u32)x + step;
     if (limit < x)
@@ -54,7 +54,7 @@ int func_80034E40(int x, int step, int limit)
     return x;
 }
 
-int func_80034E58(int x, int step, int limit)
+int clamp_subtract(int x, int step, int limit)
 {
     x = (u32)x - step;
     if (x < limit)

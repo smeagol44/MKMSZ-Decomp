@@ -4,7 +4,7 @@ These three processes extend [the earlier Prison investigation](../10/omega10-pr
 All addresses below belong to the Prison overlay unless identified as global.
 
 * 802F032C launches [802EFD54](../../../../src/n64/overlays/prison/prison_urn.c) after the facing,
-  position and action tests in [802F02C0](../../../../src/n64/overlays/prison/prison_wp_802f02c0.c).
+  position and action tests in [802F02C0](../../../../src/n64/overlays/prison/prison_camera.c).
   The process initializes six playback records, waits ten ticks and
   tests the [Strength Urn count](../../../../src/n64/resident/inventory/status_callbacks.c) at 801AE47C.
   Zero animates four records for 20 iterations and releases the camera

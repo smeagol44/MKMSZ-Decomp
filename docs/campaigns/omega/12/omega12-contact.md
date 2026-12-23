@@ -62,7 +62,7 @@ checking the first failed access.
 
 [The player move](omega12-combat-stores.md) publishes class 0x204.
 [800598BC](../../../../src/n64/resident/actors/effect_processes.c) waits ten times, then checks for
-contact after each of 42 waits. The [later oscillation](../../../../src/n64/resident/unclassified/8005/segment_wp_80059c80.c)
+contact after each of 42 waits. The [later oscillation](../../../../src/n64/resident/combat/ice_specials.c)
 also checks after every wait. Both use 80059D6C, independently of
 8002BADC. The tests query classes 2 through 5, skip action 0x502 and
 zero +654, and compare inclusive fixed bounds. Holding left and top

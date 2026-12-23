@@ -17,19 +17,19 @@ extern void fire_scan_player_jets(void), fire_scan_opponent_jets(void), fire_cyc
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 
-extern int field_802E72C8, D_801AE43C, D_800BF2E0, field_800C11FC, field_8009FC00;
-extern int fire_boss_route, *field_802C1790, D_8009FBEC;
+extern int stage_setup_count, stage_max_x, stage_min_x, stage_min_y, view_divisor_default;
+extern int fire_boss_route, *stage_texture_package, D_8009FBEC;
 extern int field_802F18D4, field_802F18EC; /* cleared here, no other user in Fire */
 extern short field_802F18F8, D_800A5F50;
 extern u16 g_stage_selector;
 extern u32 stage_awards;
 extern byte *pickup_resources, *field_801AE578, *field_800C2560;
-extern byte field_800C2458[], field_801AE580[];
+extern byte scene_block_active[], scene_floor_active[];
 extern Pickup fire_records[];
 
 #define START(id, n, state, data, step, type, slot) \
     g_current_controller->arg0 = (n); \
-    g_current_controller->records = (struct Pickup *)&(state); \
+    g_current_controller->arg1 = (struct Pickup *)&(state); \
     g_current_controller->args[0] = (u32)(data); \
     g_current_controller->args[1] = (step); \
     g_current_controller->args[2] = (type); \
@@ -41,18 +41,18 @@ void fire_setup_stage_processes(void)
     int i, j;
     short palette;
 
-    field_800C11FC = 0x80100000;
+    stage_min_y = 0x80100000;
     stage_lower_bound = 0x7FF00000;
-    D_801AE43C = 0x7FF00000;
-    field_8009FBF4 = 0x100;
-    field_8009FC00 = 0x100;
-    D_800BF2E0 = 0x80100000;
-    field_8009FC04 = 0x200;
-    field_8009FC10 = 0x200;
-    field_8009FBF8 = 0;
-    field_8009FBFC = 0;
-    field_8009FC08 = 0;
-    field_8009FC0C = 0;
+    stage_max_x = 0x7FF00000;
+    view_divisor_target = 0x100;
+    view_divisor_default = 0x100;
+    stage_min_x = 0x80100000;
+    view_scale_target = 0x200;
+    view_scale_default = 0x200;
+    view_divisor_override = 0;
+    view_divisor_duration = 0;
+    view_scale_override = 0;
+    view_scale_duration = 0;
     field_802F18F8 = 0;
     fire_boss_route = 0;
     fire_bob_offset_0 = -0x4FE;
@@ -62,42 +62,42 @@ void fire_setup_stage_processes(void)
     fire_switch_request_1 = 0;
     fire_switch_request_2 = 0;
     fire_gate_request = 0;
-    if (!field_802E72C8) {
+    if (!stage_setup_count) {
         g_stage_selector++;
         fire_reset_pickups();
     }
     stage_awards = 0;
-    field_802E72C8++;
+    stage_setup_count++;
     pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x3C));
     raw_file_load(0x3C, pickup_resources);
-    if (*field_802C1790 > 0)
+    if (*stage_texture_package > 0)
         launch_texture_groups(0);
     for (i = 0; i < 256; i++)
-        field_800C2458[i] = 1;
+        scene_block_active[i] = 1;
     for (i = 0; i < 256; i++)
-        field_801AE580[i] = 1;
-    if (D_80291C04 > 0) {
-        byte *base = field_80291C10;
+        scene_floor_active[i] = 1;
+    if (moving_record_count > 0) {
+        byte *base = player_package;
         int *p = (int *)(base + *(int *)(base + 0xF88));
         int v = embedded_image_decode_dispatch(base + *p++);
         byte *q;
 
         init_texture_8bpp(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
-        q = field_80291C10 + p[2];
+        q = player_package + p[2];
         /* Keep the full-word resource read through i, as in Wind. */
         i = *(volatile int *)q;
         palette_upload(q + 4, i, 0x8F, 0);
     }
-    for (i = 0; i < D_80291C04; i++) {
+    for (i = 0; i < moving_record_count; i++) {
         for (j = 0; j < 8; j++)
-            D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
-        D_80111530[i].f14 = field_80111FF0[i].f14;
-        D_80111530[i].w = field_80111FF0[i].w;
-        D_80111530[i].h = field_80111FF0[i].h;
-        if (field_80111FF0[i].h)
-            D_80111530[i].h = 1;
+            moving_record_starts[i].parts[j] = moving_records[i].parts[j];
+        moving_record_starts[i].flags = moving_records[i].flags;
+        moving_record_starts[i].w = moving_records[i].w;
+        moving_record_starts[i].active = moving_records[i].active;
+        if (moving_records[i].active)
+            moving_record_starts[i].active = 1;
         g_current_controller->args[6] = i;
-        g_current_controller->args[7] = (u32)&D_80111530[i];
+        g_current_controller->args[7] = (u32)&moving_record_starts[i];
         controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
     }
     field_802F18EC = 0;
@@ -115,7 +115,7 @@ void fire_setup_stage_processes(void)
     g_current_controller->arg0 = (int)&fire_emitter_third;
     controller_clone_alloc(0x18, run_particle_emitter);
     g_current_controller->arg0 = 19;
-    g_current_controller->records = fire_records;
+    g_current_controller->arg1 = fire_records;
     controller_clone_alloc(0x19, pickup_manager);
     START(0x1A, 15, fire_bob_offset_0, fire_bobbing_objects_0, -4, 0x24, 0);
     START(0x1B, 31, fire_bob_offset_1, fire_bobbing_objects_1,  4, 0x25, 1);

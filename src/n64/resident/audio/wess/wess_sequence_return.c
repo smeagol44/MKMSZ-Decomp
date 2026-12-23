@@ -1,0 +1,25 @@
+#include "audio_events.h"
+
+void wess_sequence_return(SequenceTrack *track)
+{
+    static short count;
+    static unsigned char left, *index;
+    static SequenceTrack *current;
+    static SequenceSlot *slot;
+
+    slot = track->slotIndex + wess_slots;
+    count = wess_driver_state->table->entries[slot->sequence].count;
+    left = slot->trackCount;
+    index = slot->indices;
+    while (count--) {
+        if (*index != WESS_NO_TRACK) {
+            current = *index + wess_tracks;
+            current->stackTop--;
+            current->command = (unsigned char *)*current->stackTop;
+            current->delta = 0;
+            current->skipAdvance = 1;
+            if (!--left) break;
+        }
+        index++;
+    }
+}

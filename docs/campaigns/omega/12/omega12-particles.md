@@ -46,7 +46,7 @@ Normal termination removes the actor before controller exit. The actor
 word in the controller is left intact. No arena rewind is performed.
 This establishes neither safe external removal of a suspended controller
 nor exclusive access to the descriptor. The two seven-emitter groups in
-[Wind setup](../../../../src/n64/overlays/wind/wind_c.c) and its [encounter](../../../../src/n64/overlays/wind/wind_encounter.c)
+[Wind setup](../../../../src/n64/overlays/wind/wind_stage_events.c) and its [encounter](../../../../src/n64/overlays/wind/wind_encounter.c)
 belong to different selector branches. Their existence alone does not
 demonstrate concurrent reuse.
 

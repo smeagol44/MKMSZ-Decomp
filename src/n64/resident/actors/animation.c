@@ -6,7 +6,7 @@ void player_set_horizontal_velocity(byte *data, u32 velocity)
 {
     Actor *actor = (Actor *)data;
     actor->saved_velocity_x = velocity;
-    actor->field14 = velocity;
+    actor->velocity_x = velocity;
 }
 
 /* Most periods advance on the first tick. The long period waits in full. */
@@ -53,8 +53,8 @@ void projectile_velocity_rate_setup(byte *data, u32 velocity, u16 period)
 {
     Actor *actor = (Actor *)data;
     if (actor->render & ACTOR_FLIP_X)
-        actor->field14 = -velocity;
+        actor->velocity_x = -velocity;
     else
-        actor->field14 = velocity;
+        actor->velocity_x = velocity;
     animation_rate_init(period);
 }

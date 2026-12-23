@@ -6,10 +6,10 @@ verification of the prior tree.
 
 ```sh
 # Check all peers of the two assembly fallbacks. Show a linked diff for one.
-python3 tools/trial.py "$ROM" actors scene_pushes --diff func_8006A594 --against "$SAVED"
+python3 tools/trial.py "$ROM" actors scene_pushes --diff earth_boss_run --against "$SAVED"
 
 # Try a complete local replacement unit with the manifest's compiler profile.
-python3 tools/trial.py "$ROM" audio_state --src src/n64/resident/audio/audio_state.c --against "$SAVED"
+python3 tools/trial.py "$ROM" audio_state --src src/n64/resident/audio/wess/wess_system_state.c --against "$SAVED"
 
 # Diagnostic only, with no regression assertion.
 python3 tools/trial.py "$ROM" bridge_event stage_save --diff all
@@ -47,7 +47,7 @@ A register name alone cannot establish an indirect destination or a prototype.
 ## Intake checks at c4710c7
 
 Both fallbacks and their peers reproduced all 23 output rows. The 516-byte
-`func_8006A594` differed at two words. The action constant and a call argument
+`earth_boss_run` differed at two words. The action constant and a call argument
 traded positions, one in a conditional branch delay slot. The 132-byte
 `actor_list_insert` emitted 88 bytes with 31 differing word positions, including
 the missing tail. These remain distinct scheduling and shape problems.

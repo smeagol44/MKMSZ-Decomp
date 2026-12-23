@@ -2,33 +2,33 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern short field_80111F98;
-extern byte *field_80291C10;
+extern short ice_direction;
+extern byte *player_package;
 extern void special_ice_impact_process(void);
 extern int projectile_run_flight(Actor *actor, u16 arg);
 extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
-extern void func_8005F6D0(void);
+extern void special_ice_floor_hold(void);
 
-void func_8004B82C(void)
+void special_ice_shot_flight(void)
 {
     int x, target;
     short floor;
     u32 vx;
 
-    g_current_controller->stream = field_80291C10 + *(u32 *)(field_80291C10 + 0xFD0);
+    g_current_controller->stream = player_package + *(u32 *)(player_package + 0xFD0);
     g_current_controller->field69C = 0x100;
-    if (field_80111F98 == 0) {
+    if (ice_direction == 0) {
         projectile_velocity_rate_setup((byte *)g_current_controller->actor, 0x90000, 4);
         g_current_controller->args[4] = 0;
         projectile_run_flight(g_current_controller->actor, 0x13);
     } else {
         projectile_velocity_rate_setup((byte *)g_current_controller->actor, 0x65D2C, 4);
-        if (field_80111F98 == 1) {
-            vx = g_current_controller->actor->field14;
+        if (ice_direction == 1) {
+            vx = g_current_controller->actor->velocity_x;
             if ((int)vx >= 0)
                 vx = -vx;
-            g_current_controller->actor->phase = vx;
+            g_current_controller->actor->velocity_y = vx;
             g_current_controller->args[4] = 0;
             projectile_run_flight(g_current_controller->actor, 0x15);
         } else {
@@ -40,17 +40,17 @@ void func_8004B82C(void)
             floor = find_floor_by_span(48, target, g_current_controller->actor->y >> 8);
             if (floor != -1) {
                 g_current_controller->arg0 = floor;
-                controller_clone_alloc(0x15, func_8005F6D0);
+                controller_clone_alloc(0x15, special_ice_floor_hold);
                 animation_advance((byte *)g_current_controller->actor);
                 controller_wait(2);
                 animation_advance((byte *)g_current_controller->actor);
                 controller_wait(2);
                 projectile_remove_actor_and_exit(g_current_controller->actor);
             }
-            vx = g_current_controller->actor->field14;
+            vx = g_current_controller->actor->velocity_x;
             if ((int)vx < 0)
                 vx = -vx;
-            g_current_controller->actor->phase = vx;
+            g_current_controller->actor->velocity_y = vx;
             g_current_controller->args[4] = 0;
             projectile_run_flight(g_current_controller->actor, 0x16);
         }

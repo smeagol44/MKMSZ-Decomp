@@ -17,13 +17,13 @@
 .macro enter_context fp_offset
     addu $s0, $a0, $zero
     nop
-    jal func_800008D4
+    jal critical_enter_stub
     nop
     lw $gp, 12($s0)
     lw $fp, \fp_offset($s0)
     lw $sp, 4($s0)
     nop
-    jal func_800008DC
+    jal critical_leave_stub
     nop
 .endm
 

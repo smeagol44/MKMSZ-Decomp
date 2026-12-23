@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern short field_8009FBE8, g_stage_selector;
+extern short view_limits_locked, g_stage_selector;
 #include "stage_storage.h"
 extern int stage_id, view_scale;
 extern int camera_ease_shift, camera_radius_shift;
@@ -32,8 +32,8 @@ void camera_track_opponent(void)
         other = controller_find_masked(slot + 2, 0xFFFF);
         if (other) break;
     }
-    field_80111E10[2] = 1;
-    field_8009FBE8 = 1;
+    trigger_window_min_x[2] = 1;
+    view_limits_locked = 1;
 
     center = HALF_SPAN(g_player_controller->actor->x, other->actor->x);
     if (g_player_controller->actor->x < other->actor->x)
@@ -96,15 +96,15 @@ void camera_track_opponent(void)
         scale = target;
         center = midpoint;
         /* Preserve the base across the last wait for the +8 clear. */
-        limits = field_80111E10;
+        limits = trigger_window_min_x;
         __asm__("" : "=r"(limits) : "0"(limits));
         view_scale = scale;
         limits[0] = center;
-        field_80111E14 = center;
+        trigger_window_max_x = center;
         controller_wait(1);
-    } while (other->field654);
+    } while (other->health);
     view_scale = low;
-    field_8009FBE8 = 0;
+    view_limits_locked = 0;
     limits[2] = 0;
     controller_exit_current();
 }

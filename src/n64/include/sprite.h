@@ -7,8 +7,8 @@ typedef struct {
     short pos[4][4];
     byte color[4][4];
     int texture, palette;
-    u16 flags, field3A;
-    short field3C, key, field40;
+    u16 flags, actor_flags;
+    short field3C, key, crop_width;
     byte alpha, field43;
     int mode, combine, field4C;
 } Sprite;

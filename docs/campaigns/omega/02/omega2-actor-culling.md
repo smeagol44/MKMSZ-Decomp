@@ -3,7 +3,7 @@
 At 98372be the direct-call census covers the entire resident interval
 80063748–80063A5C (788 bytes, zero shared). The preceding function
 ends at the entry and the following match starts after the return and
-delay slot. [80063C3C](../../../../src/n64/resident/actors/segment_wp_80063c3c.c) calls at 80063C6C,
+delay slot. [80063C3C](../../../../src/n64/resident/actors/enemy_lifecycle.c) calls at 80063C6C,
 80063C88 and 80063CA4 for controller types 2, 3 and 4 respectively. The
 caller checks both the player controller and each search result.
 The function expects live character actors. [Character setup](../../../../src/n64/resident/actors/character_spawn.c)

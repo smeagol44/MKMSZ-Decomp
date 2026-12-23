@@ -10,9 +10,9 @@ typedef struct {
 typedef char check_pad_query_size[sizeof(PadQuery) == 4 ? 1 : -1];
 
 enum { PAD_CARD_ON = 1 };
-extern Queue field_802E72A8;
-extern int pad_begin_read(Queue *queue);
+extern Queue pad_queue;
+extern int osContStartReadData(Queue *queue);
 extern PadQuery field_800C1150[];
 extern int pad_query_card_flag_clear(void *unused);
-extern int pad_probe_once(Queue *queue, unsigned char *present, PadQuery *ports);
+extern int osContInit(Queue *queue, unsigned char *present, PadQuery *ports);
 #endif

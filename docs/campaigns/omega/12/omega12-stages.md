@@ -2,11 +2,11 @@
 
 ## The player burst is a single unchecked store
 
-The matched [platform process](../../../../src/n64/overlays/earth/earth_b.c) selects the crush
+The matched [platform process](../../../../src/n64/overlays/earth/earth_pillar.c) selects the crush
 action on frame 31 after the inner horizontal and vertical tests.
 At 802F2EA8 it calls [install_action](../../../../src/n64/resident/mixed/actors.c) with the
 Earth entry 802F1BF4. The delay slot passes the current floor height
-in player-controller +700. The [texture cycle](../../../../src/n64/overlays/earth/earth_omega_802f4aa4.c)
+in player-controller +700. The [texture cycle](../../../../src/n64/overlays/earth/earth_mechanisms.c)
 selects 802F4478 through 802F4FB8 after excluding the five named
 floor IDs. Both installation sites load the **player** controller
 at 802C1AC0. This resolves the address-only census entries within
@@ -31,7 +31,7 @@ exhaustion is assumed. This contract is specific to the N64 toolchain.
   by 5000 hex on each side and two heights relative to +700. Its
   store precedes action 502 hex, health zero and the DEADBEEF word.
   The floor search uses zero width. A miss selects the player's floor.
-  Five more [debris processes](../../../../src/n64/resident/unclassified/8005/debris_processes.c) are attempted
+  Five more [debris processes](../../../../src/n64/resident/combat/debris_processes.c) are attempted
   before the 60-tick wait. These later results are ignored. Keeping
   locals for the player and current controller after the burst call
   retains both loads before the store.
@@ -62,7 +62,7 @@ about the later burst children.
 ```sh
 python3 tools/run_trace.py low_access "$ROM"
 python3 tools/run_trace.py earth_actions "$ROM"
-python3 tools/trial.py "$ROM" earth_crush earth_floor_drop earth_b earth_omega_802f4aa4
+python3 tools/trial.py "$ROM" earth_crush earth_floor_drop earth_pillar earth_omega_802f4aa4
 ```
 
 ## The launch record controls both steering and collision
@@ -71,12 +71,12 @@ python3 tools/trial.py "$ROM" earth_crush earth_floor_drop earth_b earth_omega_8
 address-only root has a specific installer in 802F2038. At 802F2A54
 the platform record goes to player controller +714. The 802F2A58
 call passes the entry in a1 and stores it in +6F0 in the delay slot.
-The closed interval ends at the [first award gate](../../../../src/n64/overlays/earth/earth_omega_802f36c0.c).
+The closed interval ends at the [first award gate](../../../../src/n64/overlays/earth/earth_mechanisms.c).
 It has no shared bytes, open edges, interior root or incoming interior
 transfer.
 
-In file 9C, eight [setup](../../../../src/n64/overlays/earth/earth_omega_802efbe4.c) records and
-two [later](../../../../src/n64/overlays/earth/earth_wp_802f42a0.c) [launches](../../../../src/n64/overlays/earth/earth_omega_802f4010.c)
+In file 9C, eight [setup](../../../../src/n64/overlays/earth/earth_setup.c) records and
+two [later](../../../../src/n64/overlays/earth/earth_falls.c) [launches](../../../../src/n64/overlays/earth/earth_mechanisms.c)
 can reach the platform process. Four records have word zero clear, the
 frame-31 condition for installing this action. Their word 13 supplies
 the initial vertical velocity. For the two regular records an input
@@ -88,7 +88,7 @@ and 802F5BF4, bypass steering and can redirect a high launch through
 writes selector eight and requests the pickup presentation.
 
 Only record **802F5A4C** has word 11 set among these four. This
-removes class 53 hex and requests the [single monk encounter](../../../../src/n64/overlays/earth/earth_omega_802f029c.c)
+removes class 53 hex and requests the [single monk encounter](../../../../src/n64/overlays/earth/earth_flying_monk.c)
 at entry. Above numerical Y −80000, either horizontal separation
 greater than 50 pixels or a nonzero 802F5E40 triggers the lethal
 branch. It disables floor four, clears health and tries the burst at
@@ -114,15 +114,15 @@ second label for 802F5BF4 keeps GCC from carrying the address in an
 extra saved register. Neither choice recovers an original source name.
 
 ```sh
-python3 tools/trial.py "$ROM" earth_platform earth_b earth_wait
+python3 tools/trial.py "$ROM" earth_platform earth_pillar earth_wait
 python3 tools/run_trace.py earth_actions "$ROM"
 python3 tools/register_constraints.py
 ```
 
 ## Wall spikes at 802F071C
 
-The [first lift](../../../../src/n64/overlays/earth/earth_first_lift.c), [later lift](../../../../src/n64/overlays/earth/earth_omega_802f1368.c)
-and [restart](../../../../src/n64/overlays/earth/earth_omega_802f4010.c) all request class 53
+The [first lift](../../../../src/n64/overlays/earth/earth_first_lift.c), [later lift](../../../../src/n64/overlays/earth/earth_later_lift.c)
+and [restart](../../../../src/n64/overlays/earth/earth_mechanisms.c) all request class 53
 hex with the same two region lists. At 802F5C2C and 802F5C58 these
 have 20 and 11 entries respectively before a zero halfword. The
 second request passes a 60-tick initial delay. The 1,068-byte cycle
@@ -214,7 +214,7 @@ changes list links only. Neither [resource release](../../../../src/n64/resident
 yields or allocates an actor before the experience routine reads
 the same actor's type at +78.
 
-**Separate lifetime caveat.** The [fade child](../../../../src/n64/overlays/earth/earth_wp_802edb14.c)
+**Separate lifetime caveat.** The [fade child](../../../../src/n64/overlays/earth/earth_effects.c)
 inherits the actor address and performs 52 channel updates with
 two-tick waits. In the one-free case the probe deliberately takes
 the released actor from the free list before running the child's
@@ -234,9 +234,9 @@ python3 tools/run_trace.py earth_successor "$ROM"
 The [XP path](../09/omega9-pickups.md#menu-and-experience) at resident
 8002E104 requests class 100 hex at 8002E1D4 only when the new
 tier exceeds the old. At 8002E1DC it immediately stores the new
-tier word at result +680. The [popup](../../../../src/n64/resident/inventory/segment_wp_80062ff0.c)
+tier word at result +680. The [popup](../../../../src/n64/resident/inventory/experience.c)
 uses this as a one-based index. There is no later use of the clone
-result by the [award routine](../../../../src/n64/resident/inventory/segment_wp_8002e104.c). Its
+result by the [award routine](../../../../src/n64/resident/inventory/experience.c). Its
 existing exact match now expresses this as a target store even if
 the result is zero. This contributes **zero new matching bytes**.
 
@@ -272,9 +272,9 @@ interface for this target without attributing an original prototype.
 
 [Controller.xp_tally](../../../../src/n64/include/actors.h) at +6C6 is loaded unsigned,
 incremented with the scaled amount and stored as a halfword. The
-[award caller](../../../../src/n64/resident/inventory/segment_wp_80032d28.c) forwards it to the
-second [counter row](../../../../src/n64/resident/inventory/counter_rows.c) and clears it. The
-[restart path](../../../../src/n64/resident/unclassified/8005/segment_wp_80053a98.c) also clears it. The
+[award caller](../../../../src/n64/resident/inventory/experience.c) forwards it to the
+second [counter row](../../../../src/n64/resident/inventory/experience.c) and clears it. The
+[restart path](../../../../src/n64/resident/combat/block_reactions.c) also clears it. The
 probe additionally supplies raw a1 words directly to 8002E104 with
 type 19 hex, multiplier 256, stage ID 3, zero global XP and local
 tally FFFD hex.
@@ -307,20 +307,20 @@ when checking this set.
 | Bridge | 802F0ADC | 100 |
 | Earth | 802EDEC0 | 25 |
 
-[80032D28](../../../../src/n64/resident/inventory/segment_wp_80032d28.c) runs after the
+[80032D28](../../../../src/n64/resident/inventory/experience.c) runs after the
 [uppercut recovery animation](../../../../src/n64/resident/combat/uppercut.c) and after
-[clearing motion](../../../../src/n64/resident/combat/segment_wp_800328fc.c). With health zero
+[clearing motion](../../../../src/n64/resident/combat/action_state.c). With health zero
 it skips the reset. Otherwise a player clears pickup state. A
 nonplayer with at least two hits removes the prior class 4E hex
 display and adds the scaled award. If still below the stage XP cap
-the routine requests the [counter process](../../../../src/n64/resident/inventory/counter_rows.c)
+the routine requests the [counter process](../../../../src/n64/resident/inventory/experience.c)
 at 80032DC8. It writes hits to child +718 at 80032DDC then the
 updated XP tally to +714 at 80032DE4. Neither store checks allocation.
 The hit and XP sources are cleared after the stores. The reset
 also clears adjacent counters, preserves actions 700, 701 and 30F
 hex, zeroes other actions and adjusts actor and controller flags.
 
-[80062908](../../../../src/n64/resident/inventory/counter_rows.c) exposes the meaning of +6CC
+[80062908](../../../../src/n64/resident/inventory/experience.c) exposes the meaning of +6CC
 in this path. It formats the two arguments as up to four decimal
 digits each, suppressing leading zeroes. The words at 800A1608
 and 800A160C point to the stock combo-hit and experience labels

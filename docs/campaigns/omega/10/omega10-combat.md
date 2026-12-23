@@ -42,17 +42,17 @@ with the new C. No other owner overlapped these ranges in
 * The [timed dispatcher](../../../../src/n64/resident/combat/timed_action.c) follows a mode-zero action
   call and precedes a comparison selecting argument two or three by actor
   identity. Both builds pass the current controller's actor as the unused
-  second argument to the [elapsed-time leaf](../../../../src/n64/resident/combat/segment_wp_8004aa28.c).
+  second argument to the [elapsed-time leaf](../../../../src/n64/resident/combat/action_state.c).
   N64 8003CC28 is its only static call. The leaf reads the timestamp
   through a0, takes the low 16 bits of frame minus timestamp, or returns
   0x780 if the timestamp is zero. The dispatcher requires a live current
   controller and timestamp. Above the unsigned limit it maps kind 8 and
-  up to zero. Only 0 and 1 reach the [installer](../../../../src/n64/resident/platform/segment_wp_80049d14.c),
+  up to zero. Only 0 and 1 reach the [installer](../../../../src/n64/resident/combat/input_tests.c),
   which requires a linked target and valid action entry.
 * The [record scanner](../../../../src/n64/resident/combat/check_input_records.c) follows the four-type
   action search and precedes the two-input history test. Both versions
   stride by 44 and end at a zero first mask. The [shared layout](../../../../src/n64/include/action_trigger.h)
-  also occurs in [8004A0E0](../../../../src/n64/resident/platform/segment_wp_8004a0e0.c). This scanner
+  also occurs in [8004A0E0](../../../../src/n64/resident/combat/combo_scan_records.c). This scanner
   ignores kind and directly calls +C on the first accepted sequence,
   unless a nonnull +8 test returns 0x4000 and ends the controller. Require
   a terminated table with valid callbacks and bounded sequence data.
@@ -77,13 +77,13 @@ checks establish neither scheduler behavior nor use by a live stage.
 Global 80044598–800447BC adds 548 bytes with direct installation evidence.
 The [canonical enemy analysis](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
 identifies Fortress selector 0x1B and the normalization of process types
-0x71–0x74 to 2–5. The [slot launcher](../../../../src/n64/resident/unclassified/8007/segment_wp_800719f0.c)
+0x71–0x74 to 2–5. The [slot launcher](../../../../src/n64/resident/actors/enemy_lifecycle.c)
 and [spawn process](../../../../src/n64/resident/actors/character_spawn.c) show those writes.
-[Fortress 802F11F4](../../../../src/n64/overlays/fortress/fortress_wp_802f11f4.c) independently scans
+[Fortress 802F11F4](../../../../src/n64/overlays/fortress/fortress_quan_chi.c) independently scans
 types 2–5 for an actor of kind 0x1B.
 
-* Resident [80056D50](../../../../src/n64/resident/combat/action_dispatch.c) restarts kind 0x1B at
-  [80044874](../../../../src/n64/resident/unclassified/8004/segment_wp_80044874.c). That controller clones
+* Resident [80056D50](../../../../src/n64/resident/combat/defeat_reactions.c) restarts kind 0x1B at
+  [80044874](../../../../src/n64/resident/combat/quan_chi.c). That controller clones
   800447BC at 800448B4, sets action 0x303 after its optional animation,
   then keeps yielding. It can request the same child again at 80044940.
   On the installation path the child already exists. It waits for player
@@ -99,7 +99,7 @@ types 2–5 for an actor of kind 0x1B.
   facing update, apply signed velocity ±0x50000 until wrapped signed
   horizontal magnitude is at most 0x6E00. The reaction stops the actor,
   plays phases 3 and 3 separated by 20 ticks, faces the other actor
-  toward the player and installs [800443B0](../../../../src/n64/resident/unclassified/8004/segment_wp_800443b0.c)
+  toward the player and installs [800443B0](../../../../src/n64/resident/combat/held_reactions.c)
   on it. Equal X sets the other actor's bit 4. PS1 8006CA38 independently
   has the type search, waits, 0x6E01 strict comparison and target update.
 
@@ -119,7 +119,7 @@ python3 tools/trial.py "$ROM" player_status approach_reaction action_dispatch \
 
 ## Nonblocking controller read
 
-[80001D3C–80001ED8](../../../../src/n64/resident/platform/segment_wp_800019f0.c) adds 412 bytes in the
+[80001D3C–80001ED8](../../../../src/n64/resident/platform/pad_input.c) adds 412 bytes in the
 same unit as the blocking reader. This N64-specific post-return entry
 has no known live caller. Its boundary rests on independent local anchors.
 
@@ -169,7 +169,7 @@ retains it in s0. This explains a seemingly uninitialized point index.
   active. [Earth's replacement](../../../../src/n64/overlays/earth/earth_first_lift.c) shortens
   point 1 and [Temple](../../../../src/n64/overlays/temple/temple_late.c) activates a dormant rope.
   Neither changes the slot count.
-* [800366B4](../../../../src/n64/resident/combat/segment_wp_800366b4.c) and the parallel loops in
+* [800366B4](../../../../src/n64/resident/combat/actor_extents.c) and the parallel loops in
   e.g. [Water](../../../../src/n64/overlays/water/water_setup.c) copy +10 through +37, normalize
   the working active field and launch 80036964 as type 0x180 + index.
   Its first pass copies the origin and both endpoints, sets the working
@@ -187,7 +187,7 @@ retains it in s0. This explains a seemingly uninitialized point index.
   direction tests use raw motion even after normalization. Attachment
   clears a former partner link, sets both links, initializes rope
   state at +65C through +674, clears actor motion and installs
-  [80025E48](../../../../src/n64/resident/unclassified/8002/segment_8002_b.c) to request state 1.
+  [80025E48](../../../../src/n64/resident/combat/player_state.c) to request state 1.
 
 The [stock probe](../../../../tools/traces/stages/trace_rope_contact.py) checks the caller on
 a disabled table, executes the generic spawn loop after texture setup,

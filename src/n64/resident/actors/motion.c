@@ -17,9 +17,9 @@ void actor_set_input_map(Actor *a, int input_map)
 
 void actor_clear_motion(Actor *a)
 {
-    a->phase = 0;
-    a->field14 = 0;
-    a->step = 0;
+    a->velocity_y = 0;
+    a->velocity_x = 0;
+    a->acceleration_y = 0;
     player_set_horizontal_velocity(a, 0);
 }
 
@@ -40,14 +40,14 @@ void animation_play_phase_reverse(Actor *a, u16 delay)
 
 void fighter_play_landing_sound(void)
 {
-    u16 id = g_current_controller->actor->field78;
+    u16 id = g_current_controller->actor->kind;
     if ((id != 11) & (id != 29)) {
         gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
-        sfx_play_kind_sound(10, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+        sfx_play_kind_sound(10, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     }
 }
 
-void func_8005480C(u16 delay, u16 repeats)
+void animation_repeat_get_up_phase(u16 delay, u16 repeats)
 {
     animation_select_second_phase(30);
     g_current_controller->args[7] = (u32)g_current_controller->stream;

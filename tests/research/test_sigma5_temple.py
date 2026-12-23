@@ -18,7 +18,7 @@ class HostStageTests(unittest.TestCase):
         stage = stage_record("temple")
         names, _ = symbols(stage.scope)
         units = {r["unit"] for r in rows("config/functions.tsv") if r["scope"] == stage.scope}
-        self.assertLessEqual(units - {"awards", "temple_wp_802f174c"}, set(stage.units))
+        self.assertLessEqual(units - {"awards", "temple_effects"}, set(stage.units))
         self.assertLessEqual({n for n in stage.services}, names.keys())
         for unit, old, new, _ in stage.mutants:
             self.assertIn(unit, stage.units)
@@ -53,7 +53,7 @@ class ReferenceTableTests(unittest.TestCase):
                          ["0 to 1", "1 to 3", "3 to 7", "7 to 15"])
 
     def test_edge_damage_follows_the_source_rule(self):
-        self.assertIn("(difficulty + 2) * 4", source("temple_b").read_text())
+        self.assertIn("(difficulty + 2) * 4", source("temple_crushing_column").read_text())
         damage = {int(re.search(r"difficulty (\d)", r["scenario"])[1]): int(r["detail"].split()[0])
                   for r in rows(DATA / "temple-reference.tsv") if r["event"] == "edge damage"}
         self.assertEqual(damage, {d: (d + 2) * 4 for d in range(5)})

@@ -151,16 +151,25 @@ def build(rom, mode, metadata, ultra=None):
     def claim(region, offset, size, what):
         claim_data(claims, region, offset, size, what)
 
-    for table_spec, data in vectors:
-        name, offset = table_spec.location()
-        claim(name, offset, len(data), f"{getattr(table_spec, 'kind', 'gcc data')} {table_spec.site:08X}")
-        replacements.setdefault(name, []).append((offset, data))
-    sdk = {}
+    sdk, sdk_data = {}, []
     if mode == "external":
         from external_sdk import compile_sdk
-        sdk = compile_sdk(rom, ultra, matched)
+        sdk, sdk_data = compile_sdk(rom, ultra)
         for key in sdk:
             matched.pop(key, None)
+        for address, data in sdk_data:
+            region = next(r for r in regions if r.role == "binary" and
+                          r.vma <= address and address + len(data) <= r.vma + r.end - r.start)
+            claim(region.name, address - region.vma, len(data), "SDK data")
+            replacements.setdefault(region.name, []).append((address - region.vma, data))
+
+    for table_spec, data in vectors:
+        name, offset = table_spec.location()
+        if any(lo <= offset and offset + len(data) <= hi and what == "SDK data"
+               for lo, hi, what in claims.get(name, ())):
+            continue  # The library brings the constants of its own routines.
+        claim(name, offset, len(data), f"{getattr(table_spec, 'kind', 'gcc data')} {table_spec.site:08X}")
+        replacements.setdefault(name, []).append((offset, data))
     maintained = build_contexts()
     for row in records():
         if row["scope"] == "global":
@@ -209,6 +218,8 @@ def build(rom, mode, metadata, ultra=None):
     counts["matching_c"] = sum(n for n, _ in matched.values())
     if sdk:
         counts["external_sdk"] = sum(n for n, _ in sdk.values())
+        counts["external_sdk_data"] = sum(len(d) for _, d in sdk_data)
+        counts["relocated_data"] -= counts["external_sdk_data"]
     context_size = sum(n for n, _ in maintained.values())
     counts["asm"] += context_size
     counts["cpu"] -= counts["matching_c"] + context_size + counts["external_sdk"]

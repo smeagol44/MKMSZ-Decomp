@@ -13,7 +13,10 @@ import delta7
 
 # Unmodified production units exercised by the audio fixture. Read by
 # tools/native_readiness.py for the behavior-verified level.
-AUDIO_UNITS = tuple(f"src/n64/resident/audio/audio_{unit}.c" for unit in ("clock", "enable", "index", "rate"))
+AUDIO_UNITS = ("src/n64/resident/audio/wess/wess_tick_service.c",
+               "src/n64/resident/audio/wess/wess_enable_playback.c",
+               "src/n64/resident/audio/wess/wess_in_event_range.c",
+               "src/n64/resident/audio/audio_delay_samples.c")
 
 
 def audio(bits, mutant=""):

@@ -96,7 +96,7 @@ avoids carrying those constants across calls in saved registers.
 
 ## What the motion query sees
 
-[8002B690](../../../../src/n64/resident/actors/segment_wp_8002b690.c) maps current-controller +6B2
+[8002B690](../../../../src/n64/resident/actors/actor_motion.c) maps current-controller +6B2
 to 0x4000 for clear and 0x8000 for active. Both values are nonzero.
 The [canonical field notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
 and [motion loop](../../../../src/n64/resident/actors/reaction_motion.c) show why the field is a

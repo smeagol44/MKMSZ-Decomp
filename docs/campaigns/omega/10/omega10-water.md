@@ -17,12 +17,12 @@ or a null +6E0 exits the process at 802F13C0 or 802F1404. The
 802F1814 or 802F1928 consumes the result. The corresponding
 [palette cycle](../../../../src/n64/overlays/water/water_palette.c) receives six and the affected actor.
 
-The first [rectangle test](../../../../src/n64/resident/unclassified/8003/segment_wp_80034b6c.c) checks the player.
+The first [rectangle test](../../../../src/n64/resident/world/triggers.c) checks the player.
 If that does not qualify, a class-two lookup and test can set bit 1.
 No other path consumes the secondary controller. Both targets share a
 consecutive contact count, but have separate 60-iteration cooldowns.
 A qualifying hit requires at least four iterations and nonzero +654.
-The [damage helper](../../../../src/n64/resident/combat/segment_wp_8002e1fc.c) can lower the amount in
+The [damage helper](../../../../src/n64/resident/combat/opponent_queries.c) can lower the amount in
 place. The initial 0x20 is written just once, before the loop. On idle
 passes the trigger advances by 16, reversing and undoing the step at either
 bound. The actor follows its X coordinate.
@@ -118,7 +118,7 @@ between dispatch reset and each wait-one test. The original [0x8001
 counterexample](../../../../experiments/delta5/README.md#water-signed-wait) still applies outside this domain.
 
 1. **A lower bound after the last reset.** Stage advance at
-   [80035FC0](../../../../src/n64/resident/world/segment_wp_80035fc0.c), the [front end](../../../../src/n64/resident/world/segment_wp_80014308.c),
+   [80035FC0](../../../../src/n64/resident/world/stage_transition.c), the [front end](../../../../src/n64/resident/world/stage_processes.c),
    [load](../../../../src/n64/resident/ui/pad_menus.c) and [password](../../../../src/n64/resident/ui/password_screen.c)
    paths clear both the selector and 802E72C8. Neither save nor password
    supplies selector six. Water's first [ordinary setup](../../../../src/n64/overlays/water/water_setup.c)
@@ -143,7 +143,7 @@ counterexample](../../../../experiments/delta5/README.md#water-signed-wait) stil
    nodes to the free chain. Swap only permutes them. The direct root
    writes found by the probe below are confined to those scheduler
    routines, initialization and isolation. Two code paths use the
-   isolate/rejoin pair. [Pages](../../../../src/n64/resident/ui/page_sequence.c) run during the
+   isolate/rejoin pair. [Pages](../../../../src/n64/resident/ui/credits.c) run during the
    ending or password route, outside this transition. They wait for
    each fade child. [Inventory](../09/omega9-pickups.md) saves both links,
    sets input mode 0x16 at 800736A4 and rejoins at 80073BC8 before
@@ -152,13 +152,13 @@ counterexample](../../../../experiments/delta5/README.md#water-signed-wait) stil
    events in that mode. Existing successors are in the saved list.
 
    A late Start release deserves separate treatment. In scheduler mode one,
-   [80015428](../../../../src/n64/resident/runtime/segment_8001.c) can write input mode two. Even if such
+   [80015428](../../../../src/n64/resident/runtime/pause_input.c) can write input mode two. Even if such
    a release reached an already isolated menu, the eight [history targets](../07/omega7-resident.md)
    and seven predicates called at 8004A148 have no clone or wait path.
-   [80049D14](../../../../src/n64/resident/platform/segment_wp_80049d14.c) installs actions on the saved
+   [80049D14](../../../../src/n64/resident/combat/input_tests.c) installs actions on the saved
    fighter, then removes the input process. It does not execute the action.
-   The two mode-two clone sites are [inventory](../../../../src/n64/resident/runtime/segment_wp_80014fc0.c)
-   and [pause](../../../../src/n64/resident/runtime/segment_8001.c). A nested inventory overwrites the
+   The two mode-two clone sites are [inventory](../../../../src/n64/resident/runtime/pause_input.c)
+   and [pause](../../../../src/n64/resident/runtime/pause_input.c). A nested inventory overwrites the
    single saved pair. Inner rejoin clears saved_head. Outer rejoin then
    publishes a null head, so exit cannot find its target and cannot reach
    a subsequent load. [Pause](../../../../src/n64/resident/runtime/pause_menu.c) switches to restricted
@@ -174,7 +174,7 @@ counterexample](../../../../experiments/delta5/README.md#water-signed-wait) stil
    sweeps every linked process except itself at 800160AC. It can
    launch [80016768](../../../../src/n64/resident/world/process_panels.c), launches the Water
    loader, then exits. Allow two optional slots for the watcher or its
-   [continue replacement](../../../../src/n64/resident/unclassified/8003/continue_panel.c) and one fade or
+   [continue replacement](../../../../src/n64/resident/ui/continue_panel.c) and one fade or
    redispatch child. The no-lives path removes the loader. Redispatch
    sweeps again. The loader sets scheduler mode zero and input mode six,
    requests the loading panel and waits 64. The panel creates no

@@ -45,7 +45,7 @@ def pair(value):
 
 
 def text(p, template, *values):
-    """string_format's output for one format string."""
+    """libc_sprintf's output for one format string."""
     p.cpu.mem_write(TEXT & 0x1FFFFFFF, template.encode() + b"\0")
     words, at = [OUT, TEXT], STRINGS
     for value in values:

@@ -1,10 +1,10 @@
 #include "input_history.h"
 #include "action_calls.h"
 
-extern Actor *actor_802E83DC;
-extern Controller *field_802ECD90;
-extern int field_800EEC1C, field_80291C08, field_802E7DFC;
-extern volatile u32 field_802C0CE8;
+extern Actor *second_fighter_actor;
+extern Controller *second_fighter;
+extern int gameplay_hold, field_80291C08, field_802E7DFC;
+extern volatile u32 game_clock;
 extern short field_802C100A;
 extern u16 field_801AF410;
 extern u16 *field_8009AF94[], *field_8009AF98[];
@@ -38,19 +38,19 @@ void input_handle_button_event(u16 id, void *history, u16 side, u16 mode)
     if (!side) {
         if (!g_player_controller || !player_actor)
             controller_exit_current();
-        actor = actor_802E83DC;
-        c->field63C = actor;
-        other = field_802ECD90;
-        c->field640 = other;
+        actor = second_fighter_actor;
+        c->opponent_actor = actor;
+        other = second_fighter;
+        c->opponent = other;
         source = g_player_controller;
         actor = player_actor;
     } else {
         actor = player_actor;
-        c->field63C = actor;
+        c->opponent_actor = actor;
         other = g_player_controller;
-        c->field640 = other;
-        source = field_802ECD90;
-        actor = actor_802E83DC;
+        c->opponent = other;
+        source = second_fighter;
+        actor = second_fighter_actor;
     }
     c->field68C = source;
     input = source->input;
@@ -60,14 +60,14 @@ void input_handle_button_event(u16 id, void *history, u16 side, u16 mode)
 
     /* Here c changes from the history process to the selected side. */
     if (mode == 1) {
-        if (field_800EEC1C)
+        if (gameplay_hold)
             goto finish;
         if (!side) {
             requests = (u16 *)field_802E7DFC;
             c = g_player_controller;
         } else {
             requests = (u16 *)field_80291C08;
-            c = field_802ECD90;
+            c = second_fighter;
         }
         request = requests[id];
         if (request && c->action != 0x502 && !(*c->input & 2)) {
@@ -76,20 +76,20 @@ void input_handle_button_event(u16 id, void *history, u16 side, u16 mode)
         }
         if (!side) {
             register u16 *stamp __asm__("$4");
-            field_8009AF94[id * 2][0] = field_802C0CE8;
+            field_8009AF94[id * 2][0] = game_clock;
             stamp = field_8009AF98[id * 2];
-            *stamp = field_802C0CE8;
+            *stamp = game_clock;
         } else {
-            field_8009AF94[id * 2][1] = field_802C0CE8;
-            field_8009AF98[id * 2][1] = field_802C0CE8;
+            field_8009AF94[id * 2][1] = game_clock;
+            field_8009AF98[id * 2][1] = game_clock;
         }
     }
-    if (!field_800EEC1C && !field_800BF308 && c->action != 0x502) {
+    if (!gameplay_hold && !special_lock && c->action != 0x502) {
         if (mode == 1)
             handlers = field_800A09C4[id];
         else
             handlers = field_800A0CC4[id];
-        handler = *(Process *)(handlers + g_current_controller->actor->field78 * 4);
+        handler = *(Process *)(handlers + g_current_controller->actor->kind * 4);
         if (handler)
             handler();
     }

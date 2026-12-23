@@ -31,12 +31,12 @@ void player_react_to_pulse(void)
         right = swap;
         offset = 0x3C00;
     }
-    if (controller_motion_status(player) == MOTION_STATUS_ACTIVE) player->phase = 0x20000;
+    if (controller_motion_status(player) == MOTION_STATUS_ACTIVE) player->velocity_y = 0x20000;
     /* Compare in facing order. The chase samples both positions again
      * after each wait. The final oscillation keeps the same step phase. */
     if (left < right) {
         do {
-            if (controller_motion_status(player) == MOTION_STATUS_CLEAR) player->phase = 0;
+            if (controller_motion_status(player) == MOTION_STATUS_CLEAR) player->velocity_y = 0;
             x = player->x;
             target = (u32)attacker->actor->x + offset;
             distance = target - x;
@@ -53,7 +53,7 @@ void player_react_to_pulse(void)
                 step = -step;
                 if (gap < 0) gap = here - next;
             }
-            if (attacker->action == 0x610 || (attacker->field6BE & 4)) break;
+            if (attacker->action == 0x610 || (attacker->control_flags & 4)) break;
             {
                 register int close __asm__("$2") = gap <= 0xA00;
                 if (close) break;
@@ -68,7 +68,7 @@ void player_react_to_pulse(void)
         controller_wait(1);
         g_current_controller->actor->x += step;
         step = -step;
-    } while (attacker->action != 0x610 && !(attacker->field6BE & 4) && ++ticks < 20);
+    } while (attacker->action != 0x610 && !(attacker->control_flags & 4) && ++ticks < 20);
     /* No actor reload. The last context switch leaves the saved context
      * address in a0. The callee clears four words relative to it. */
     call_800328FC_live_a0();

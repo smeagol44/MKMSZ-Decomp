@@ -4,11 +4,11 @@
 extern void actor_clear_motion(Actor *), actor_setup_0(u16, short);
 extern Controller *controller_find_masked(u16, u16);
 extern void controller_wait(int), controller_exit_current(void), animation_play_phase(u16);
-extern void enemy_retreat_until_far(int, int), enemy_approach(void), func_8000549C(void);
+extern void enemy_retreat_until_far(int, int), enemy_approach(void), enemy_approach_or_kind_special(void);
 extern int enemy_level_at_least_two(void);
-extern void func_80005B50(void), func_80005768(void), func_800057E8(void);
-extern void func_800062E8(void), func_800068A4(void), func_80007484(int, int, int);
-extern void enemy_turn_to_player(void), func_80007FF4(void), func_80043E00(void);
+extern void enemy_set_jump_away(void), enemy_jump_away(void), enemy_jump_toward(void);
+extern void enemy_play_crouch_frames(void), enemy_restart_jump_toward(void), enemy_strike_twice_same_record(int, int, int);
+extern void enemy_turn_to_player(void), enemy_enter_guard_stance(void), grunt_fire_shot_record_1(void);
 extern void action_exit(Actor *), player_run_move(int), enemy_launch_rising_strikes(void);
 extern int action_run_strike_window(int, int, int, int, int, int);
 extern void controller_remove_with_actor(Controller *);
@@ -16,7 +16,7 @@ extern void reaction_block_standard(int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
 
-void func_80005740(void);
+void enemy_restart_jump_away_without_landing(void);
 void enemy_end_action(void);
 void player_move_uppercut(void);
 void action_run_recovery(u16, u16);
@@ -27,67 +27,67 @@ int enemy_stop_motion(void)
     return 2;
 }
 
-void func_80004DF4(void)
+void enemy_act_retreat_short(void)
 {
     enemy_retreat_until_far(0x40, 0x73);
     enemy_end_action();
 }
 
-void func_80005410(void) { enemy_approach(); }
+void enemy_act_approach(void) { enemy_approach(); }
 
-void func_80005430(void)
+void enemy_act_approach_or_kind_move(void)
 {
     if (g_current_controller->actor->render & 0x100) {
         controller_wait(1);
         enemy_end_action();
     }
-    if ((u16)enemy_level_at_least_two() == 0x4000) func_80005410();
-    func_8000549C();
+    if ((u16)enemy_level_at_least_two() == 0x4000) enemy_act_approach();
+    enemy_approach_or_kind_special();
 }
 
-void func_800055CC(void)
+void enemy_jump_away_without_landing(void)
 {
-    func_80005B50();
-    func_80005740();
+    enemy_set_jump_away();
+    enemy_restart_jump_away_without_landing();
 }
 
-void func_80005740(void)
-{
-    g_current_controller->args[4] = 0;
-    func_80005768();
-}
-
-void func_800057C0(void)
+void enemy_restart_jump_away_without_landing(void)
 {
     g_current_controller->args[4] = 0;
-    func_800057E8();
+    enemy_jump_away();
 }
 
-void func_800062C0(void)
+void enemy_restart_jump_toward_without_landing(void)
 {
-    func_800062E8();
+    g_current_controller->args[4] = 0;
+    enemy_jump_toward();
+}
+
+void enemy_act_play_three_frames(void)
+{
+    enemy_play_crouch_frames();
     enemy_end_action();
 }
 
-void func_80006854(void)
+void enemy_act_jump_toward(void)
 {
-    if (g_current_controller->field6BC & 0x10) {
+    if (g_current_controller->trait_flags & 0x10) {
         controller_wait(2);
         enemy_end_action();
     }
-    func_800068A4();
+    enemy_restart_jump_toward();
     enemy_end_action();
 }
 
-void func_80006B54(void)
+void enemy_act_uppercut(void)
 {
     player_move_uppercut();
     enemy_end_action();
 }
 
-void func_80006DC4(void)
+void enemy_act_two_hits_record_2(void)
 {
-    func_80007484(3, 2, 14);
+    enemy_strike_twice_same_record(3, 2, 14);
     enemy_end_action();
 }
 
@@ -102,17 +102,17 @@ void enemy_end_action(void)
     action_exit(g_current_controller->actor);
 }
 
-void func_8000BE30(void)
+void enemy_act_rising_strikes(void)
 {
     if (!controller_find_masked(0x800, 0xFFFF)) enemy_launch_rising_strikes();
     else controller_wait(1);
     enemy_end_action();
 }
 
-void func_8000C628(void)
+void enemy_act_armed_shot_record_1(void)
 {
-    func_80007FF4();
-    func_80043E00();
+    enemy_enter_guard_stance();
+    grunt_fire_shot_record_1();
     enemy_end_action();
 }
 
@@ -131,7 +131,7 @@ void player_rise_from_crouch(void)
     actor_setup_0(2, 4);
 }
 
-void func_8002B640(void)
+void sfx_play_every_eighth_tick(void)
 {
     Controller *c = g_current_controller;
     if (!--c->args[7]) {
@@ -140,7 +140,7 @@ void func_8002B640(void)
     }
 }
 
-void func_80032E9C(void) { player_run_move(11); }
+void enemy_move_low_kick_record_1(void) { player_run_move(11); }
 void player_move_high_kick(void) { player_run_move(16); }
 void player_move_sweep(void) { player_run_move(23); }
 void player_move_uppercut(void) { player_run_move(22); }
@@ -165,16 +165,16 @@ void action_run_recovery(u16 action, u16 ticks)
 void actor_apply_pair_velocity(Actor *a, Actor *b)
 {
     Controller *c = g_current_controller;
-    a->field14 = c->args[4];
-    b->field14 = c->args[5];
+    a->velocity_x = c->args[4];
+    b->velocity_x = c->args[5];
 }
 
 void actor_apply_second_velocity(Actor *a)
 {
-    a->field14 = g_current_controller->args[5];
+    a->velocity_x = g_current_controller->args[5];
 }
 
-void func_80053880(void) { reaction_block_standard(0); }
+void reaction_block_silent(void) { reaction_block_standard(0); }
 
 void remove_active_opponents(void)
 {

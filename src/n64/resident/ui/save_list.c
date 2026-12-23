@@ -47,7 +47,7 @@ int save_draw_list(short *width, short *x, short *y, short *ids)
         case 8: name = field_800AECDC; break;
         case 9: name = field_800AECE4; break;
         }
-        string_format(label, field_800AECEC, name, RECORD.stageSequence % 100);
+        libc_sprintf(label, field_800AECEC, name, RECORD.stageSequence % 100);
         ids[count] = slot;
         if (count < 7) {
             x[count] = 32;

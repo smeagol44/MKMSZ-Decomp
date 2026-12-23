@@ -19,12 +19,12 @@ word at file 40 nor a live caller is used as evidence.
   instruction or open edge was found. PS1 Ghidra reports undefined
   code at both starts. No active dispatch or original name is asserted.
 * N64 forwards a0 as a sequence ID and truncates a1 and a2 to bytes.
-  The matching [IDO launcher](../../../../src/n64/resident/audio/audio_trigger.c) is void and takes
+  The matching [IDO launcher](../../../../src/n64/resident/audio/wess/wess_play_event.c) is void and takes
   the [record](../../../../src/n64/include/track_params.h) address in an integer argument
   word. This is specific to the 32-bit target. A valid sequence table
   and ID are required.
-* [Slot setup](../../../../src/n64/resident/audio/8007e/audio_8007EC4C.c) uses that address synchronously.
-  [Track setup](../../../../src/n64/resident/audio/8007e/audio_8007E90C.c) reads the mask at 8007E9C0
+* [Slot setup](../../../../src/n64/resident/audio/wess/wess_claim_slot.c) uses that address synchronously.
+  [Track setup](../../../../src/n64/resident/audio/wess/wess_initialize_track.c) reads the mask at 8007E9C0
   and selected bytes at 8007E9E4, 8007EA0C and, only for 0x103, 8007EBA4.
   All other fields are unselected, including the shift selector.
   Neither held shift routine is involved.
@@ -45,7 +45,7 @@ Both 204-byte ranges are closed, with two returns apiece. Each second
 delay slot ends exactly at the next command. Each index byte selects one
 byte in the current slot, except FF which resets a run to FF.
 
-[Slot initialization](../../../../src/n64/resident/audio/8007e/audio_8007E31C.c) assigns independent
+[Slot initialization](../../../../src/n64/resident/audio/wess/wess_load_bank.c) assigns independent
 buffers at slot +10 and +14 with lengths from 800A801C and 800A8020.
 Preserve the actual big-endian low-byte loads at 800A801F and 800A8023,
 including truncation for large configured lengths. The direct-index

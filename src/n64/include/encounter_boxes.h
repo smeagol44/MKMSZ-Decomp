@@ -18,8 +18,8 @@ typedef union {
     struct { int y, x; } p;
 } Corner;
 
-extern Box field_80111DD0, field_802E7278;
-extern Point field_802C1758, field_802E71E8;
-extern Actor *field_802C1900;
+extern Box encounter_blow_box, encounter_body_box;
+extern Point encounter_blow_center, encounter_body_center;
+extern Actor *encounter_actor;
 
 #endif

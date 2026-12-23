@@ -56,13 +56,13 @@ The [earlier trial](https://github.com/smeagol44/MKMSZ-Decomp/pull/122)
 lacked evidence for the last lookup. This is the stock contract for
 the active fighter phase, with successful setup and allocation.
 
-* All three addresses are built by [8000B8A0](../../../../src/n64/resident/ai/segment_wp_8000b8a0.c).
+* All three addresses are built by [8000B8A0](../../../../src/n64/resident/ai/enemy_entry.c).
   Kind 12 supplies 600–750, kinds 11, 27 and 29 supply 512–800,
   and 13, 28 and 19 supply 512–600. Player and secondary launches
   via 80028EAC use kinds 4 and FFFF, and 8002F00C uses 8.
   The alternate 8002F264 calls the nonreturning current exit first.
 * For [80071B20](../../../../src/n64/resident/actors/character_spawn.c), the
-  [ordinary spawn](../../../../src/n64/resident/unclassified/8007/segment_wp_800719f0.c) skips occupied
+  [ordinary spawn](../../../../src/n64/resident/actors/enemy_lifecycle.c) skips occupied
   and queued classes. The slot limit at 800A5F50 starts at two.
   Its four observed direct stores use one (Water and Fire) or two
   (Wind and Earth). The queued 0x71/72 therefore maps to 2/3,
@@ -71,7 +71,7 @@ the active fighter phase, with successful setup and allocation.
   The other four references use 0x71 (800658DC, Water 802ECF3C,
   Wind 802ED858) or class 3 with kind 7 (800635F4). Each fighter
   publishes its actor before restart. The player is installed by
-  [8002ECF4](../../../../src/n64/resident/actors/segment_wp_8002ecf4.c) in stage setup.
+  [8002ECF4](../../../../src/n64/resident/actors/fighter_lifecycle.c) in stage setup.
 * [Clone](../../../../src/n64/resident/mixed/controller.c) inserts the camera directly after
   the fighter with a one-tick wait. Normal dispatch advances to this
   child on the fighter's yield. The class scan excludes the camera
@@ -83,7 +83,7 @@ the active fighter phase, with successful setup and allocation.
   resident pool. After each wait the halfword test precedes reuse
   of either actor. An active selected slot and live player remain
   required while the health word is nonzero. The explicit removals
-  in 8003E5F8 and the [amulet path](../../../../src/n64/multi_scope/special.c) can end the
+  in 8003E5F8 and the [amulet path](../../../../src/n64/resident/combat/shinnok_amulet.c) can end the
   camera separately. This does not predict timing, behavior after
   exceptional unlinking or reuse, or prove arbitrary pool states safe.
 
@@ -113,10 +113,10 @@ shift six and a null tile table. This is the only known call.
 * The [model](../../../../src/n64/include/scene_model.h) advances by one 36-byte RawFace
   and four RGBA words per iteration. The raw format shares the
   [pre-indexing layout](../../../../src/n64/include/scene_geometry.h). Stage geometry
-  [deduplication](../../../../src/n64/resident/render/segment_wp_8000353c.c) overwrites those triples.
+  [deduplication](../../../../src/n64/resident/render/scene_layer_updates.c) overwrites those triples.
   The +0x18 transform supplies rotation and translation to the caller.
   Byte +0x39 contributes a layer scaled by 32.
-* [800710F0](../../../../src/n64/resident/math/segment_wp_800710f0.c) installs nine Q12 coefficients
+* [800710F0](../../../../src/n64/resident/math/transform_install_rotation.c) installs nine Q12 coefficients
   as floats and two flags per coefficient. Only the first three
   corners use the zero and unit shortcuts. Clamp Z to 1 before
   projection. Reject projected signed area ≤0 using unrounded floats.

@@ -13,7 +13,7 @@ is 802EE2F0.
 
 The table starting at 802F6098 contains one pair (667, 656) and a
 -1 terminator. The 0x48 stride and signed halfword at offset
-0xB8BA follow the same region block as wind_c.c. Its initial flag
+0xB8BA follow the same region block as wind_stage_events.c. Its initial flag
 clear at 802F688A uses a signed byte declaration. This process
 reads the same byte unsigned. The 0x3C record at index 15 accounts
 for offsets 0x384 and 0x388. The forward and reverse loops deliberately

@@ -24,29 +24,29 @@ extern void draw_submit_display_list(void);
 extern short field_8009A604[3];
 extern byte field_8009A8AC[];
 extern short field_8009A8E2;
-extern int field_8009A8E4;
+extern int view_height_above_floor;
 extern int field_8009A900;
-extern int field_8009A914;
+extern int stage_view_mode;
 extern int field_8009A918;
-extern int field_8009A928;
+extern int camera_shake_offset;
 extern int field_8009A92C;
-extern int field_8009A9C8;
-extern int field_8009A9D0;
-extern short field_8009AFF6;
-extern int field_800BF298[];
+extern int frame_hold_count;
+extern int frame_loop_enabled;
+extern short input_tape_mode;
+extern int camera_origin[];
 extern short *field_800C11D4;
 extern short field_800C1310[];
-extern short field_800C255A;
-extern byte *field_800EEB8C;
-extern int field_800EEC1C;
+extern short loading_text_active;
+extern byte *decode_cursor;
+extern int gameplay_hold;
 
 extern short field_80111FB8;
-extern int field_8011200C;
+extern int player_experience;
 extern int field_801AE6F0;
 extern short field_802C0F94;
 
-extern unsigned char field_802C1C00[];
-extern short field_802ECE18;
+extern unsigned char decode_memory[];
+extern short game_mode;
 extern void pad_request_sample(void);
 extern void frontend_launch_boot_screens(void);
 extern void input_setup_buttons(void);
@@ -110,9 +110,9 @@ extern FrameAction frame_actions[64];
 typedef char check_frame_action[sizeof(FrameAction) == 8 ? 1 : -1];
 extern Transform view_matrix;
 
-#define camera field_80111DF0
+#define camera stage_camera
 #define angles field_8009A604
-#define view_mode field_8009A914
+#define view_mode stage_view_mode
 #define axis field_802C0F80
 #define input_top field_800C11D4
 #define input_ids field_800C1310
@@ -136,7 +136,7 @@ extern Transform view_matrix;
     if (camera.fade > 1024) camera.fade = 1024
 #define SELECT_PATH(step) \
     for (i = 0; i < field_801AE6F0; ++i) { \
-        Path *path = &field_802C0FA8[i]; \
+        Path *path = &stage_motion_path[i]; \
         if ((path->flags & 0x4000) && path->order == (int)((u32)path_state.order + (step))) { \
             path_state.path = path; break; \
         } \
@@ -149,7 +149,7 @@ extern Transform view_matrix;
     transform_install_rotation(&view_matrix)
 #define PUBLISH(px,py,pz) \
     transform_rotation_xyz(angles, &view_matrix); \
-    view_matrix.x = DIFF(field_8009A928, px >> 8); \
+    view_matrix.x = DIFF(camera_shake_offset, px >> 8); \
     view_matrix.y = DIFF(field_8009A92C, py >> 8); \
     view_matrix.z = -(pz >> 8); \
     field_802C1968.xy.x = px >> 8; field_802C1968.xy.y = py >> 8
@@ -175,9 +175,9 @@ void game_frame_loop(void)
     /* The spline can leave sp+CC untouched. Retain even its incoming
      * contents on a locked or inactive first frame. */
     __asm__("" : "=m"(path_y));
-    field_80112014 = field_802C1C00;
+    decode_buffer = decode_memory;
     func_800707C4(14, 0);
-    field_8011200C = 0;
+    player_experience = 0;
     field_802C0F94 = 1;
     input_setup_buttons();
     arena_cursor_reset();
@@ -200,8 +200,8 @@ void game_frame_loop(void)
     func_800707DC(info);
     func_800707DC(other);
     controller_pool_init();
-    field_800EEC1C = 0;
-    field_800C255A = 1;
+    gameplay_hold = 0;
+    loading_text_active = 1;
     reset_image_slots();
     controller_clone_alloc(0x15, frontend_launch_boot_screens);
     controller_dispatch();
@@ -230,12 +230,12 @@ void game_frame_loop(void)
         view_set_focal_length(view_divisor);
         (void)scheduler_extra;
         draw_begin_frame();
-        if (field_8009AFF6) {
+        if (input_tape_mode) {
             presentation_setup(24, 210, 1);
             glyph_draw_fixed_text(field_800AA320);
         }
         g_current_controller = &controller_sentinel;
-        field_800EEB8C = field_80112014;
+        decode_cursor = decode_buffer;
         /* 80015D90 stacks IDs from two masks. Pop in reverse order until
          * the pool is empty. Suppressed actions still consume their ID. */
         while (input_top != input_ids) {
@@ -246,7 +246,7 @@ void game_frame_loop(void)
         }
         controller_dispatch();
         pad_request_sample();
-        if ((u16)field_802ECE18 != 22 && (((scheduler_mode < 3) | (scheduler_mode == 5)) || scheduler_mode == 6)) {
+        if ((u16)game_mode != 22 && (((scheduler_mode < 3) | (scheduler_mode == 5)) || scheduler_mode == 6)) {
             if (player_actor) actor_update_stage_contacts(player_actor, -4096, 4096);
             for (i = 0; i < 2; i++) {
                 enemy = controller_find_masked(i + 2, 0xFFFF);
@@ -262,19 +262,19 @@ void game_frame_loop(void)
                 i = g_player_controller->actor->x;
                 g_player_controller->actor->x = field_8009A918;
                 g_player_controller->actor->x = i;
-                *origin = DIFF(field_8009A928, field_800BF298[0] >> 8);
+                *origin = DIFF(camera_shake_offset, camera_origin[0] >> 8);
                 shift = field_8009A92C + 160U;
-                view_matrix.y = shift - (u32)(field_800BF298[1] >> 8);
+                view_matrix.y = shift - (u32)(camera_origin[1] >> 8);
                 view_matrix.z = -(player_actor->z >> 8) + 512;
-                field_802C1968.xy.x = field_800BF298[0] >> 8;
-                field_802C1968.xy.y = field_800BF298[1] >> 8;
+                field_802C1968.xy.x = camera_origin[0] >> 8;
+                field_802C1968.xy.y = camera_origin[1] >> 8;
                 INSTALL_VIEW();
             } else if (view_mode == 2) {
-                if (player_actor->fieldAC >= 4080 || !player_actor->fieldB0) {
+                if (player_actor->heading_x >= 4080 || !player_actor->heading_z) {
                     /* Track outside a dead zone, then interpolate. X and Y
                      * shift the sum, whereas Z shifts each term first. */
                     camera.tx = player_actor->x;
-                    if (!(player_actor->flags & 128)) camera.ty = DIFF(player_actor->y, field_8009A8E4);
+                    if (!(player_actor->flags & 128)) camera.ty = DIFF(player_actor->y, view_height_above_floor);
                     camera.tz = player_actor->z - FIX(view_scale);
                     if (field_80111FB8) camera.tz = camera.z;
                     CAMERA_ANGLE(camera.tx, camera.tz);
@@ -293,13 +293,13 @@ void game_frame_loop(void)
                     else camera.tx = camera.x;
                     if (player_actor->flags & 128) camera.ty = camera.y;
                     else if (py > bottom)
-                        camera.ty = (u32)player_actor->y - camera.bias_y - ((u32)camera.height << 7) - field_8009A8E4;
+                        camera.ty = (u32)player_actor->y - camera.bias_y - ((u32)camera.height << 7) - view_height_above_floor;
                     else if (py < top)
-                        camera.ty = (u32)player_actor->y - camera.bias_y + ((u32)camera.height << 7) - field_8009A8E4;
+                        camera.ty = (u32)player_actor->y - camera.bias_y + ((u32)camera.height << 7) - view_height_above_floor;
                     else camera.ty = camera.y;
                     if (camera.lock_x) {
                         if (field_80111E64 > camera.max_x) field_80111E64 = camera.max_x;
-                        if (field_80111E64 < field_80111E10[0]) field_80111E64 = field_80111E10[0];
+                        if (field_80111E64 < trigger_window_min_x[0]) field_80111E64 = trigger_window_min_x[0];
                     }
                     CLAMP_AND_STEP();
                     weight = camera.fade;
@@ -322,9 +322,9 @@ void game_frame_loop(void)
                     __asm__("" : : "m"(field_802E7DD4));
                     {
                         int t;
-                        t = player_actor->fieldB0;
+                        t = player_actor->heading_z;
                         frame_direction[0] = t;
-                        t = player_actor->fieldAC;
+                        t = player_actor->heading_x;
                         frame_direction[2] = t;
                     }
                     vector_normalize_q12_word(frame_direction, axis);
@@ -340,7 +340,7 @@ void game_frame_loop(void)
                     *field_800C25AC = view_scale;
                     transform_current_point(field_800C25AC, axis, &scratch);
                     camera.tx = FIX(axis[0]) + player_actor->x;
-                    camera.ty = FIX(axis[1]) + player_actor->y - field_8009A8E4;
+                    camera.ty = FIX(axis[1]) + player_actor->y - view_height_above_floor;
                     camera.tz = FIX(axis[2]) + player_actor->z;
                     CAMERA_ANGLE(camera.tx, camera.tz);
                     D_8009A908 = (yaw - 4096) >> 4;
@@ -374,9 +374,9 @@ void game_frame_loop(void)
                 field_802E7DD4 = 0;
                 {
                     register int t __asm__("$3");
-                    t = player_actor->fieldB0;
+                    t = player_actor->heading_z;
                     frame_direction[0] = t;
-                    t = player_actor->fieldAC;
+                    t = player_actor->heading_x;
                     frame_direction[2] = t;
                 }
                 vector_normalize_q12_word(frame_direction, axis);
@@ -466,7 +466,7 @@ void game_frame_loop(void)
         } else {
             INSTALL_VIEW();
         }
-        if (field_8009A9D0) {
+        if (frame_loop_enabled) {
             draw_stage_gradient();
             actor_update_and_draw_list(&field_802C1968, &active_actors);
             display_wait_for_swap_idle(0);
@@ -474,8 +474,8 @@ void game_frame_loop(void)
             func_8007077C(0);
             while (scheduler_extra < 2) {}
             drain_image_uploads(0);
-            if (!field_8009A9C8) draw_submit_display_list();
-            else field_8009A9C8 -= 1U;
+            if (!frame_hold_count) draw_submit_display_list();
+            else frame_hold_count -= 1U;
         }
         pad_read_mapped_buttons();
     }

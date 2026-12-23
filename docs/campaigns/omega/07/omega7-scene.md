@@ -12,7 +12,7 @@ The census gives one caller, no open edges and 880 exclusive bytes.
   rewinds the arena. Its other path uses 8001ACF4. There is no
   incoming register dependency beyond the arguments.
 * [80002588](../../../../src/n64/resident/render/scene_parser.c) installs the face table and count.
-  [8000353C](../../../../src/n64/resident/render/segment_wp_8000353c.c) replaces each corner's
+  [8000353C](../../../../src/n64/resident/render/scene_layer_updates.c) replaces each corner's
   first halfword with an index and the next two with texture coordinates.
   The emitter steps by 36 bytes per face. It reads the ten-byte projected
   records at +6/+8 for orientation, then +0/+2/+4 for the draw vertices.
@@ -23,7 +23,7 @@ The census gives one caller, no open edges and 880 exclusive bytes.
   and clears the heads at 802D0E40. The routine writes four header
   fields even on a culled face. It fills a visible quad before testing
   the 999-node limit. The masked bucket insertion follows
-  [80017E80](../../../../src/n64/resident/render/segment_wp_80017e80.c), including the texture
+  [80017E80](../../../../src/n64/resident/render/draw_queue.c), including the texture
   reload. [8001EC20](../../../../src/n64/resident/render/draw_buckets.c) consumes these lists.
 * GCC 2.7.2 -O2 -g reproduces the two pre-multiply gaps. Emitting
   the X edges in face order and loading the preceding depth with the

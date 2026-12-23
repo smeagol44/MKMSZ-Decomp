@@ -1,6 +1,6 @@
 # Omega II · Wind particle sources
 
-Wind's class 0x4C clone at 802ED280 in wind_c.c launches 802F1D70
+Wind's class 0x4C clone at 802ED280 in wind_stage_events.c launches 802F1D70
 for selectors below 9. The same address in Bridge is a different
 entry. The bank-qualified definition keeps its register accounting
 separate and the existing Wind caller alias is unchanged.
@@ -21,7 +21,7 @@ The four-slot list gets a -1 only when there is room. Two scalar
 linker aliases reproduce the absolute reads of its first two words.
 The count starts at zero, so neither read is used before a scan.
 
-The timer and gate in wind_b.c control the six particle records also
+The timer and gate in wind_gusts.c control the six particle records also
 used by [the event dispatcher](../../../../src/n64/overlays/wind/wind_event.c). When open,
 each of the first two qualifying indices refreshes three records.
 Missing indices leave the corresponding records alone. A closed
@@ -39,5 +39,5 @@ constraint keeps a0 ready for this call. No initial phase is assumed.
 ```sh
 make census
 python3 tools/trial.py baserom.z64 wind_sources
-python3 tools/trial.py baserom.z64 wind_c
+python3 tools/trial.py baserom.z64 wind_stage_events
 ```

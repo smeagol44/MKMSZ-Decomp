@@ -107,12 +107,12 @@ void effect_create_actor(int index, byte *palette, int x, int y, int layer, int 
     ACTOR->x = x;
     ACTOR->y = (u32)y + 0xD800;
     ACTOR->layer = layer;
-    ACTOR->fieldD8 = 108;
+    ACTOR->body_height = 108;
     ACTOR->flags = 0x2002;
     actor_list_insert(ACTOR, &active_actors);
     if (!source) {
         effect_owner_controller = controller_clone_alloc(0x100, effect_run_owner);
-        ACTOR->field4 = effect_owner_controller;
+        ACTOR->owner = effect_owner_controller;
         if (!effect_owner_controller) {
             actor_list_remove(ACTOR, &active_actors);
             ACTOR = 0;

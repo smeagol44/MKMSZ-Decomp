@@ -1,9 +1,9 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern int func_800349C0(void);
-extern void func_8000C600(void), func_8000C628(void);
-extern void func_8000C688(void), func_8000C6B0(void);
+extern int player_is_low(void);
+extern void enemy_act_armed_shot_record_4(void), enemy_act_armed_shot_record_1(void);
+extern void enemy_act_armed_shot_record_5(void), enemy_act_armed_shot_record_3(void);
 
 void grunt_select_ranged_aim(void)
 {
@@ -21,16 +21,16 @@ void grunt_select_ranged_aim(void)
         rise /= run;
         if (rise < -511 || rise > 511) goto done;
         if (rise < -128) {
-            RESUME_WITH_TARGET(func_8000C688);
+            RESUME_WITH_TARGET(enemy_act_armed_shot_record_5);
         } else if (rise > 128) {
-            RESUME_WITH_TARGET(func_8000C6B0);
-        } else if ((u16)func_800349C0() == 0x8000) {
-            RESUME_WITH_TARGET(func_8000C628);
+            RESUME_WITH_TARGET(enemy_act_armed_shot_record_3);
+        } else if ((u16)player_is_low() == 0x8000) {
+            RESUME_WITH_TARGET(enemy_act_armed_shot_record_1);
         } else {
-            RESUME_WITH_TARGET(func_8000C600);
+            RESUME_WITH_TARGET(enemy_act_armed_shot_record_4);
         }
     } else {
-        RESUME_WITH_TARGET(func_8000C600);
+        RESUME_WITH_TARGET(enemy_act_armed_shot_record_4);
     }
 done:
     enemy_end_action();

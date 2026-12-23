@@ -6,7 +6,7 @@
 
 extern int actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
-extern byte field_8009F988[], field_800C2458[];
+extern byte input_map_empty[], scene_block_active[];
 extern short field_802F5C2C[], field_802F5C58[];
 extern void continue_panel_run(void), rope_run_motion(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int);
@@ -27,10 +27,10 @@ typedef struct {
     u16 field42;
     byte pad44[0x74];
 } ViewB8;
-extern ViewB8 *field_80111FF0, D_80111530[];
+extern ViewB8 *moving_records, moving_record_starts[];
 
 #define PLATFORM scene_objects[0x54]
-#define PLAYER_TOP ((actor_top_fixed(player_actor) >> 8) - player_actor->fieldD8 * 2)
+#define PLAYER_TOP ((actor_top_fixed(player_actor) >> 8) - player_actor->body_height * 2)
 #define OVERLAP (actor_left_fixed(player_actor) < (PLATFORM.x + 0xAE) * 256 && \
                  actor_right_fixed(player_actor) > (PLATFORM.x - 0xAE) * 256)
 #define MOVE_PAIR(amount) \
@@ -40,9 +40,9 @@ extern ViewB8 *field_80111FF0, D_80111530[];
     scene_blocks[34].y += amount
 #define NEXT_PHASE() \
     controller_remove_masked(0x180, 0xFFFF); \
-    field_80111FF0->field42 -= 0x1356; \
+    moving_records->field42 -= 0x1356; \
     g_current_controller->args[6] = 0; \
-    g_current_controller->args[7] = (u32)D_80111530; \
+    g_current_controller->args[7] = (u32)moving_record_starts; \
     controller_clone_alloc(0x180, rope_run_motion); \
     controller_clone_alloc(0x15, earth_run_later_lift_sequence); \
     controller_exit_current()
@@ -55,7 +55,7 @@ void earth_run_first_lift(void)
     if ((short)g_stage_selector >= 3) {
         scene_trigger[1].active = 1;
         scene_blocks[14].x = 0x370;
-        PLATFORM.field38 = scene_objects[0x391].field38 + 1;
+        PLATFORM.flags = scene_objects[0x391].flags + 1;
         scene_trigger[16].active = 1;
         MOVE_PAIR(0x14FF);
         scene_objects[0xBC].y = 0x73;
@@ -63,16 +63,16 @@ void earth_run_first_lift(void)
         controller_wait(4);
         NEXT_PHASE();
     }
-    field_800C2458[0x22] = 0;
-    while (!g_player_controller->field6B0 || PLAYER_TOP < 0) {
-        if (!g_player_controller->field6B0 && OVERLAP) {
+    scene_block_active[0x22] = 0;
+    while (!g_player_controller->rope_attached || PLAYER_TOP < 0) {
+        if (!g_player_controller->rope_attached && OVERLAP) {
             top = PLAYER_TOP;
-            if (top < PLATFORM.y + 0x67 && g_player_controller->field6B2) {
+            if (top < PLATFORM.y + 0x67 && g_player_controller->airborne_ticks) {
                 int adjustment = top - 0x67;
-                player_actor->field3C = player_actor->y;
+                player_actor->previous_y = player_actor->y;
                 player_actor->y += PLATFORM.y - adjustment;
-                if ((int)player_actor->phase < 0)
-                    player_actor->phase = 0;
+                if ((int)player_actor->velocity_y < 0)
+                    player_actor->velocity_y = 0;
             }
         }
         controller_wait(1);
@@ -91,31 +91,31 @@ void earth_run_first_lift(void)
         MOVE_PAIR(5);
         field_80111EB8.trigger.pan = sfx_pan_at_world_x(PLATFORM.x);
         wess_queue_tag_update(10, &field_80111EB8);
-        if (!g_player_controller->field6B0 && OVERLAP) {
+        if (!g_player_controller->rope_attached && OVERLAP) {
             top = PLAYER_TOP;
             if (top < PLATFORM.y + 0x67 &&
-                (g_player_controller->field6B2 || (int)player_actor->fieldE8 < 0)) {
-                if ((int)player_actor->fieldE8 < 0) {
-                    SceneFloor *p = &scene_floors[~(int)player_actor->fieldE8];
+                (g_player_controller->airborne_ticks || (int)player_actor->held_floor < 0)) {
+                if ((int)player_actor->held_floor < 0) {
+                    SceneFloor *p = &scene_floors[~(int)player_actor->held_floor];
                     p->flags &= ~0x800;
-                    earth_player_reload->fieldE8 = 0;
+                    earth_player_reload->held_floor = 0;
                 }
                 delta = top - 0x67;
-                player_actor->field3C = player_actor->y;
+                player_actor->previous_y = player_actor->y;
                 player_actor->y += PLATFORM.y - delta;
-                if ((int)player_actor->phase < 0)
-                    player_actor->phase = 0;
+                if ((int)player_actor->velocity_y < 0)
+                    player_actor->velocity_y = 0;
                 floor = scene_floors[13].y * 256;
                 if (player_actor->y > floor) {
                     g_player_controller->floor_y = floor;
                     player_actor->y = floor;
-                    g_player_controller->field6B2 = 0;
+                    g_player_controller->airborne_ticks = 0;
                     actor_clear_motion(player_actor);
                 }
                 top = PLAYER_TOP;
             }
             if (i == 0x3F0)
-                field_800C2458[0x14] = 0;
+                scene_block_active[0x14] = 0;
             if (player_actor->y == scene_floors[13].y * 256 && top < PLATFORM.y + 0x67) {
                 int y = scene_floors[13].y - 0x67;
                 gap = (y - PLATFORM.y) >> 1;
@@ -134,11 +134,11 @@ void earth_run_first_lift(void)
                     sfx_play_panned(0xB7, 0, 0x3F);
                 if (i == 0x432) {
                     sfx_play_panned(0x1A, 0, 0x3F);
-                    g_player_controller->field654 = 0;
+                    g_player_controller->health = 0;
                     g_player_controller->action = 0x502;
                     player_actor->flags |= 0x20;
-                    actor_set_input_map(player_actor, (int)field_8009F988);
-                    field_800BF308 = 1;
+                    actor_set_input_map(player_actor, (int)input_map_empty);
+                    special_lock = 1;
                 }
             }
         }

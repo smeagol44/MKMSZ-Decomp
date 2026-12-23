@@ -12,7 +12,7 @@ typedef struct {
     int f10;
 } DrawBuffer;
 typedef char check_draw_buffer[sizeof(void *) != 4 || sizeof(DrawBuffer) == 0x14 ? 1 : -1];
-extern DrawBuffer field_802C1B38[];
+extern DrawBuffer display_lists[];
 extern Gfx *D_802C18F0;
 
 typedef struct {
@@ -60,9 +60,9 @@ typedef struct DrawNode {
 } DrawNode;
 
 typedef char check_draw_node[sizeof(DrawNode) == 0x58 ? 1 : -1];
-extern DrawNode field_802D0E40[];
-extern DrawNode *field_802C1BB8;
-extern int field_802E8234;
+extern DrawNode draw_buckets[];
+extern DrawNode *draw_node_cursor;
+extern int draw_node_count;
 
 void draw_scale_node_rgb(DrawNode *node);
 extern void (*field_8009F708[])(DrawNode *);

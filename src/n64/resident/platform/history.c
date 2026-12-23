@@ -2,12 +2,12 @@
  * storage locations selected by the current controller's actor. */
 #include "player_input.h"
 
-extern u32 field_802C0CF8[], field_801AF3B0[], field_800EEBC0[], field_802C0C20[];
+extern u32 second_press_ring[], player_press_ring[], second_direction_ring[], player_direction_ring[];
 extern u16 field_802C198A[], field_80111C60[];
 u32 input_history_press_ring(u32 **);
 u32 input_history_step_back(u32 *, u32 *);
 
-int func_8002B9D4(void)
+int input_history_peek_previous(void)
 {
     u32 *table;
     u32 index = input_history_press_ring(&table);
@@ -22,16 +22,16 @@ u32 input_history_step_back(u32 *index, u32 *table)
 
 u32 input_history_press_ring(u32 **out)
 {
-    u32 *table = field_802C0CF8;
-    if (g_current_controller->actor == player_actor) table = field_801AF3B0;
+    u32 *table = second_press_ring;
+    if (g_current_controller->actor == player_actor) table = player_press_ring;
     *out = table;
     return *table;
 }
 
 u32 input_history_release_ring(u32 **out)
 {
-    u32 *table = field_800EEBC0;
-    if (g_current_controller->actor == player_actor) table = field_802C0C20;
+    u32 *table = second_direction_ring;
+    if (g_current_controller->actor == player_actor) table = player_direction_ring;
     *out = table;
     return *table;
 }
@@ -46,5 +46,5 @@ void history_push_attack(void)
     values[3] = values[2];
     values[2] = values[1];
     values[1] = values[0];
-    values[0] = c->field6C4;
+    values[0] = c->incoming_action;
 }

@@ -8,6 +8,7 @@ from unittest.mock import patch
 from coverage_map import external, subsystem
 from frontier import classify, identity, shape, slice_at
 from semantics import historical_digests
+from source_tree import unit_migrations
 from layout import Region, digest, rows
 from native import records
 from rtl import unpin
@@ -118,9 +119,11 @@ class EvidenceTests(unittest.TestCase):
         matches = {
             (r["scope"], r["start"]): r for r in records() if r["status"] == "match"
         }
+        moves = unit_migrations()
         for r in pending:
             body = matches[identity(r)]
-            self.assertEqual(body["unit"], r["unit"])
+            moved = moves.get(identity(r), {}).get("previous")
+            self.assertIn(r["unit"], {body["unit"], moved})
             self.assertEqual(
                 int(body["end"], 16) - int(body["start"], 16), int(r["bytes"])
             )
@@ -139,7 +142,7 @@ class EvidenceTests(unittest.TestCase):
             clear_variant("unsupported source revision")
         queue = next(r for r in entries if r["start"] == "8008ECA0")
         self.assertIn(
-            queue["sha256"] + " global/func_8008ECA0",
+            queue["sha256"] + " global/osCreateMesgQueue",
             Path("config/matches.sha256").read_text(),
         )
 
@@ -165,7 +168,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertFalse(list(external(code, Region(0, 16, "binary", "test"))))
 
     def test_register_experiment(self):
-        source = Path("src/n64/multi_scope/special.c").read_text()
+        source = Path("src/n64/resident/combat/shinnok_amulet.c").read_text()
         self.assertEqual(unpin(source, 15), source)
         self.assertNotIn("__asm__", unpin(source, 0))
         self.assertEqual(unpin(source, 3).count("__asm__"), 2)

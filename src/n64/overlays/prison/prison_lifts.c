@@ -5,8 +5,8 @@
 #include "frame_camera.h"
 #include "palette_slots.h"
 
-extern int field_8009A8E4, field_802C0FF0;
-extern short field_8009FBE8;
+extern int view_height_above_floor, front_layer;
+extern short view_limits_locked;
 extern signed char sfx_pan_at_world_x(int x);
 extern int palette_acquire(byte *source, short count, short mode);
 extern byte *pickup_resources;
@@ -87,8 +87,8 @@ void prison_run_lift(void)
             ACTOR->y = (u32)(SIGN.y + coordinate) << 8;
         }
         ACTOR->z = 0;
-        ACTOR->layer = field_802C0FF0 + 1;
-        ACTOR->fieldD8 = 108;
+        ACTOR->layer = front_layer + 1;
+        ACTOR->body_height = 108;
         ACTOR->render = 0x40;
         ACTOR->flags = 2;
         ACTOR->palette = base - 0x80;
@@ -108,8 +108,8 @@ void prison_run_lift(void)
             /* A negative texture reuses a sign. Copy exactly the
              * 64-byte presentation slice, including embedded pointers.
              * See docs/campaigns/omega/11/omega11-lifts.md for the retained owner case. */
-            g_current_controller->records = (struct Pickup *)OWNER;
-            COPY(ACTOR) = COPY(g_current_controller->records);
+            g_current_controller->arg1 = (struct Pickup *)OWNER;
+            COPY(ACTOR) = COPY(g_current_controller->arg1);
         }
     }
     current = lift->start;
@@ -131,7 +131,7 @@ void prison_run_lift(void)
                     else continue;
                     {
                         register Actor *a __asm__("$3") = actors[i];
-                        a->field80 = field_80290A00[(short)a->palette].active;
+                        a->palette_active = field_80290A00[(short)a->palette].active;
                     }
                 }
             }
@@ -159,7 +159,7 @@ void prison_run_lift(void)
         gameplay_sfx_wrapper(0x12C, 0, sfx_pan_at_world_x(MESH.x));
         sound.trigger.flags = 0;
         /* Address the camera through max_y, also reading bias_y and height. */
-        camera = (byte *)&field_80111DF0 + 0x30;
+        camera = (byte *)&stage_camera + 0x30;
         sfx_play_tagged(0x12D, 20, sfx_pan_at_world_x(MESH.x), &sound.trigger);
         while ((step < 0 && FLOOR.y > TARGET) || (step > 0 && FLOOR.y < TARGET)) {
             if ((step < 0 && FLOOR.y + step < TARGET) ||
@@ -174,8 +174,8 @@ void prison_run_lift(void)
             scene_objects[lift->other].y += step;
             FLOOR.y += step;
             WALL.y += step;
-            if (!field_8009FBE8)
-                *(int *)camera = ((u32)FLOOR.y << 8) - field_8009A8E4
+            if (!view_limits_locked)
+                *(int *)camera = ((u32)FLOOR.y << 8) - view_height_above_floor
                                - *(int *)(camera - 0x24) - ((u32)*(int *)(camera - 0x2C) << 7);
             for (i = 0; i < 3; i++)
                 if (actors[i]) actors[i]->y += (u32)step << 8;

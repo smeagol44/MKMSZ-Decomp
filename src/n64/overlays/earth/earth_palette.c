@@ -11,7 +11,7 @@ extern byte *pickup_resources;
 #define PALETTE_HANDLES ((PaletteHandle *)0x80290600u)
 #define APPLY(selector) { \
     actor->palette = (selector); \
-    actor->field80 = PALETTE_HANDLES[(short)(selector) + PALETTE_BIAS].active; \
+    actor->palette_active = PALETTE_HANDLES[(short)(selector) + PALETTE_BIAS].active; \
 }
 
 void earth_cycle_actor_palettes(void)
@@ -22,7 +22,7 @@ void earth_cycle_actor_palettes(void)
     int saved;
 
     cycles = g_current_controller->arg0;
-    actor = (Actor *)g_current_controller->records;
+    actor = (Actor *)g_current_controller->arg1;
     first = palette_acquire(pickup_resources + 0x4488, 256, 0);
     second = palette_acquire(pickup_resources + 0x450C, 256, 0);
     saved = *(short *)&actor->palette;

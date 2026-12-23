@@ -3,9 +3,9 @@
 
 #include "library_diagnostic.h"
 
-extern int func_80096950(void);
-extern int func_80092EB0(void);
-extern unsigned func_8008FAC0(void *);
+extern int __osSiDeviceBusy(void);
+extern int __osSpDeviceBusy(void);
+extern unsigned osVirtualToPhysical(void *);
 extern void osInvalDCache(void *, int);
 extern void osWritebackDCache(void *, unsigned);
 

@@ -51,7 +51,7 @@ Controller *controller_clone_alloc(int type, Process entry)
         child->actor = parent->actor;
         child->stream = parent->stream;
         child->arg0 = parent->arg0;
-        child->records = parent->records;
+        child->arg1 = parent->arg1;
         child->args[0] = parent->args[0];
         child->args[1] = parent->args[1];
         child->args[2] = parent->args[2];
@@ -151,7 +151,7 @@ void controller_exit_current(void)
 
 extern short scheduler_mode;
 extern u16 scheduler_extra;
-extern void func_80028834(void);
+extern void scheduler_count_extra_ticks(void);
 extern u32 saved_entry_count;
 extern Process saved_entries[];
 
@@ -170,7 +170,7 @@ void controller_dispatch(void)
     short i;
 
     g_current_controller = &controller_sentinel;
-    func_80028834();
+    scheduler_count_extra_ticks();
     if (scheduler_mode < SCHEDULER_RESTRICTED_MODE) {
         while (g_current_controller->next) {
             g_current_controller = g_current_controller->next;
@@ -222,7 +222,7 @@ void controller_swap(Controller *a, Controller *b)
 }
 
 extern u16 counter_80111EA2;
-void func_80028834(void)
+void scheduler_count_extra_ticks(void)
 {
     counter_80111EA2 += scheduler_extra;
     if (counter_80111EA2 >= 56) counter_80111EA2 = 0;
@@ -248,10 +248,10 @@ void controller_rejoin(void)
     g_current_controller->next = saved_next;
 }
 
-void actor_set_2000(void)   { g_current_controller->actor->flags |= 0x2000; }
-void actor_clear_2000(void) { g_current_controller->actor->flags &= ~0x2000; }
-void actor_set_20(void)     { g_current_controller->actor->flags |= 0x20; }
-void actor_clear_20(void)   { g_current_controller->actor->flags &= ~0x20; }
+void actor_enable_blending(void)   { g_current_controller->actor->flags |= 0x2000; }
+void actor_disable_blending(void) { g_current_controller->actor->flags &= ~0x2000; }
+void actor_hide(void)     { g_current_controller->actor->flags |= 0x20; }
+void actor_show(void)   { g_current_controller->actor->flags &= ~0x20; }
 
 /* Round odd delays above one down. Phase end takes precedence even when
  * the same result also carries the normal yield bits (e.g. 0x4002). */

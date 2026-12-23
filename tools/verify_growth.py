@@ -9,7 +9,7 @@ import stat
 from layout import OUT, digest, layout, read_rom, require
 from native import records
 from progress import report
-from semantics import identity, migrations
+from semantics import corrected, identity, migrations
 from source_tree import regrouped, unit_migrations
 
 
@@ -83,7 +83,7 @@ PROMOTIONS = {
         "actors", "80024650", "800246D4", 88, 0,
         "a26f673aecc232f0ede26ba2deb5cd145c6c173a575592a7d82d4a3af6e97912",
         "2b2ec791fd1e6b6a3209e547b438ace7b9e9f8bef96cab872367320add143ab8"),
-    "func_8006A594": (
+    "earth_boss_run": (
         "scene_pushes", "8006A594", "8006A798", 516, 36,
         "2acba9b7e996fe56a57b40f6d3ab3a766ba6e009c145e29d72f84f166b4cbe0d",
         "e8d3f1d36291e6b6313f3a082ad9ba8eadcf5620e81c126b94c2f7415ce62628"),
@@ -105,20 +105,26 @@ def promoted(row):
                 first_difference=None, sha256=new)
 
 
-def renamed(row, target, changes):
-    """Allow only a reviewed, digest-pinned one-way change to the name field."""
+def renamed(row, target, changes, corrections=None):
+    """Allow only a reviewed, digest-pinned one-way change to the name field.
+
+    A recorded correction also replaces an earlier descriptive name. The caller
+    still compares the digest with the current report or digest manifest.
+    """
     if row["name"] == target:
         return row
     change = changes.get(identity(row))
-    require(change and row["exact"] and row["name"] == change["previous"]
-            and change["name"] == target and row.get("sha256") == change["sha256"],
+    earlier = (corrections or {}).get(identity(row), ())
+    require(row["exact"] and target not in earlier
+            and (row["name"] in earlier or change and row["name"] == change["previous"])
+            and (not change or change["name"] == target and row.get("sha256") == change["sha256"]),
             f"earlier report changed at {identity(row)}")
     return dict(row, name=target)
 
 
 def growth(previous, current):
     """Preserve every previous output, distinguishing renames from promotions."""
-    changes = migrations()
+    changes, corrections = migrations(), corrected()
     units = unit_migrations()
     require(previous and len(current) >= len(previous), "earlier report changed")
     validate_rows(previous)
@@ -129,7 +135,7 @@ def growth(previous, current):
             require(before is not None, "earlier report changed")
             additions.append(after)
         before = regrouped(before, after, before["sha256"], units)
-        require(renamed(before, after["name"], changes) == after, "earlier report changed")
+        require(renamed(before, after["name"], changes, corrections) == after, "earlier report changed")
     validate_rows(current)
     counts, sizes = Counter(), Counter()
     for row in additions:
@@ -157,14 +163,14 @@ def check_intake(previous, manifest, digests):
     """Reject incompatible input cheaply. Full compiled report comparison still follows."""
     validate_rows(previous)
     require(len(previous) <= len(manifest), "previous report longer than manifest")
-    changes = migrations()
+    changes, corrections = migrations(), corrected()
     units = unit_migrations()
     expected = []
     for row, spec in zip(previous, manifest):
         if row["status"] == "nonmatch" and spec.get("status") == "match":
             row = promoted(row)
             require(row is not None, "unrecognized fallback promotion")
-        row = renamed(row, spec["name"], changes)
+        row = renamed(row, spec["name"], changes, corrections)
         row = regrouped(row, spec, row["sha256"], units)
         expected.append(row)
         require(all(row.get(k) == value for k, value in spec.items()),

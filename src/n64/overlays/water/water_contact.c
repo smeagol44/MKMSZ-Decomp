@@ -8,7 +8,7 @@ extern Controller *controller_find_masked(u16, u16);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
 
-void water_update_type_two_contact(void)
+void water_update_enemy_in_water(void)
 {
     Actor *actor;
     Controller *controller;
@@ -27,7 +27,7 @@ void water_update_type_two_contact(void)
                     && trigger_contains_actor(actor, (int *)&scene_trigger[i])
                     && scene_trigger[i].active
                     && trigger_contains_y((u32)actor_bottom_fixed(actor) - 0x10800, &scene_trigger[i])) {
-                actor->fieldEC = 10;
+                actor->draw_priority = 10;
                 actor->render |= 0x800;
                 break;
             }

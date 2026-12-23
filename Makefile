@@ -125,7 +125,17 @@ coverage: census
 sdk-exact: sdk
 	$(PYTHON) tools/sdk_exact.py "$(ROM)"
 
-.PHONY: verify-sdk
+.PHONY: verify-sdk sdk-library sdk-source
+# Fetch the external sources at the pinned commit. They stay outside this repository.
+sdk-source:
+	git clone --no-checkout https://github.com/decompals/ultralib "$(ULTRA)"
+	git -C "$(ULTRA)" checkout --detach "$$(PYTHONPATH=tools $(PYTHON) -c 'import sdk_library; print(sdk_library.COMMIT)')"
+
+# Show that every revision edit is needed, then link and compare the library alone.
+sdk-library:
+	$(PYTHON) tools/sdk_library.py "$(ROM)" --ultra "$(ULTRA)" --ablate
+	$(PYTHON) tools/sdk_library.py "$(ROM)" --ultra "$(ULTRA)"
+
 verify-sdk:
 	$(PYTHON) tools/build.py external "$(ROM)" --ultra "$(ULTRA)" $(GHIDRA_ARG)
 	cmp "$(ROM)" build/external.z64

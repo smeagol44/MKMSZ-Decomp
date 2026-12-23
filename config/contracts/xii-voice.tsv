@@ -1,6 +1,6 @@
 kind	identifier	source	evidence	contract
-signature	ai_pcm_enqueue	src/n64/resident/platform/io_8008A500.c	docs/campaigns/omega/12/omega12-voice.md	The frame builder passes the previous sample pointer and byte count. A full FIFO returns −1, otherwise the routine returns zero.
-signature	synth_allocate_voice	src/n64/resident/audio/80089/audio_800895D0.c	docs/campaigns/omega/12/omega12-voice.md	800865A0 passes the synth, indexed slot and configuration. The result records whether a unit was selected, independently of the replacement flag.
+signature	osAiSetNextBuffer	src/n64/resident/libultra/io/osAiSetNextBuffer.c	docs/campaigns/omega/12/omega12-voice.md	The frame builder passes the previous sample pointer and byte count. A full FIFO returns −1, otherwise the routine returns zero.
+signature	alSynAllocVoice	src/n64/resident/libultra/audio/alSynAllocVoice.c	docs/campaigns/omega/12/omega12-voice.md	800865A0 passes the synth, indexed slot and configuration. The result records whether a unit was selected, independently of the replacement flag.
 type	VoiceConfig	src/n64/include/audio_frame.h	docs/campaigns/omega/12/omega12-voice.md	The start path supplies two halfwords and a byte at offsets 0, 2 and 4. The allocator copies these and passes the signed first halfword to selection.
 field	VoiceConfig.priority	src/n64/include/audio_frame.h	docs/campaigns/omega/12/omega12-voice.md	The WESS caller clamps the subpatch priority to 127 and the allocator copies this halfword to slot +0x16.
 type	SynthVoice	src/n64/include/audio_frame.h	docs/campaigns/omega/12/omega12-voice.md	The 28-byte logical slot array has the same boot count as the WESS voices and the physical units.

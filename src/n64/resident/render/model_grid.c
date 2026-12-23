@@ -48,8 +48,8 @@ void model_run_fragment_grid(void)
     register int startY __asm__("$3");
     int origin, x, y, dx, dy, base, u, du;
 
-    if (owner->actor->field78 != 11)
-        owner->field654 = 0;
+    if (owner->actor->kind != 11)
+        owner->health = 0;
     if (model_grid_gate)
         controller_exit_current();
     gameplay_sfx_wrapper(0x34, 0, sfx_pan_at_fixed_x(owner->actor->x));
@@ -171,7 +171,7 @@ void model_run_fragment_grid(void)
     }
     /* Sample the actor in this slot now. The clone's inherited actor
      * need no longer be the same after a scheduler interruption. */
-    if (owner->actor->field78 == 11) {
+    if (owner->actor->kind == 11) {
         model_grid_gate = 0;
         controller_exit_current();
     }

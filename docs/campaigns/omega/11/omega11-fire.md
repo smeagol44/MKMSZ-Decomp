@@ -30,8 +30,8 @@ leaves two ways to consume the node before class 0x1E runs. Both require
 a first-pass contact. Check these against stock file 3A, even when event
 state survives a retry.
 
-* [Reset](../../../../src/n64/resident/world/stage_view_init.c) selects fighter 4. [Player creation](../../../../src/n64/resident/actors/segment_wp_8002ecf4.c)
-  finishes [spawn placement](../../../../src/n64/resident/unclassified/8003/segment_wp_8003bf4c.c) before the Fire
+* [Reset](../../../../src/n64/resident/world/stage_view_init.c) selects fighter 4. [Player creation](../../../../src/n64/resident/actors/fighter_lifecycle.c)
+  finishes [spawn placement](../../../../src/n64/resident/world/stage_processes.c) before the Fire
   overlay can increment the selector. The [Fire catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Fire.md)
   distinguishes the three icon checkpoints from selector 5, which skips
   this parent. Initial whole X coordinates for selectors 0 through 4
@@ -45,7 +45,7 @@ state survives a retry.
   only [jet](../../../../src/n64/overlays/fire/fire_contact.c) within 24 + 40 X units is index 36
   from event 39, at checkpoint 4. Its Y interval ends at −612.
   The [descriptor](../../../../src/n64/resident/render/descriptor.c) gives dy −6, and [the player
-  offset](../../../../src/n64/resident/unclassified/8002/segment_wp_8002ef3c.c) is 108. The top is
+  offset](../../../../src/n64/resident/actors/fighter_lifecycle.c) is 108. The top is
   −120 − 2 × (−6 + 108) = −324. There is no overlap. A center hit
   would wait before any burst.
 
@@ -63,7 +63,7 @@ well. Isolation suspends both.
 award bits equal seven. The parent polls every two ticks. It sets the
 word to 2 before attempting the later motion clone, then exits even
 on failure. That can leave the busy value in place. On success
-[8003ABF8](../../../../src/n64/resident/unclassified/8003/segment_wp_8003abf8.c) subtracts six from Y starting
+[8003ABF8](../../../../src/n64/resident/world/geometry_offsets.c) subtracts six from Y starting
 at zero until reaching −642. It then adds six once, leaving **−636**
 and clearing the word. Both comparisons use −640. Do not clamp the
 last step.

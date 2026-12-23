@@ -212,14 +212,14 @@ stranded the same menu has two active and 16 free. The count includes
 the missing 47. The old links remain behind 802C0F98.
 
 The second isolate/rejoin pair belongs to the
-[page sequence](../../../../src/n64/resident/ui/page_sequence.c). Like inventory, it calls
+[page sequence](../../../../src/n64/resident/ui/credits.c). Like inventory, it calls
 [isolate](../../../../src/n64/resident/mixed/controller.c) before rejoining and writes both roots.
 It cannot recover an older saved list by replaying its own normal pair.
 
 The [pause sweep](../../../../src/n64/resident/runtime/pause_menu.c) removes only reachable jobs.
 8000D080 resets actors via 80024520, separately from controller storage.
 [800144E8](../../../../src/n64/resident/world/process_panels.c) waits twice, resets image slots,
-calls [80014308](../../../../src/n64/resident/world/segment_wp_80014308.c) and requests 80078C40.
+calls [80014308](../../../../src/n64/resident/world/stage_processes.c) and requests 80078C40.
 The latter setup clears selector, reload state and both player pointers.
 Neither stage startup nor title initialization repopulated the controller
 pool in these tests.
@@ -230,7 +230,7 @@ player. The old actor word is stale. Only 17 controllers run and one
 is free. Player, HUD, two texture loops, eight moving jobs, four early
 overlay jobs and one platform loop survived. The end of the [stage
 loader](../../../../src/n64/resident/world/stage_start.c) requests additional work without checking
-the clone returns, including [class 75](../../../../src/n64/resident/world/segment_wp_80017024.c).
+the clone returns, including [class 75](../../../../src/n64/resident/world/stage_processes.c).
 That process normally sets mode 7 and eventually 2. This replay remained
 in mode 6. Right for 120 frames left the player's X at FFE83BC2 and
 Start failed to pause. The ordinary control reached FFEA382A and paused.
@@ -279,9 +279,9 @@ supplies pause_stage_event_dispatch and enemy_command_interpret. The
 also distinguishes ordinary enemy commands from scripted encounters.
 
 * Input table 8009A9D4 gives 80014FC0, 80015088 and 80015428 for
-  indices 40, 43 and 11. The [inventory gate](../../../../src/n64/resident/runtime/segment_wp_80014fc0.c)
+  indices 40, 43 and 11. The [inventory gate](../../../../src/n64/resident/runtime/pause_input.c)
   reads the current Start bit even when the event is older. The [Start
-  jobs](../../../../src/n64/resident/runtime/segment_8001.c) can request class 400 at 80016300 from
+  jobs](../../../../src/n64/resident/runtime/pause_input.c) can request class 400 at 80016300 from
   mode 2 or class 15 at 80016080 from mode 18 hex. Release checks
   scheduler mode 1 alone before restoring input. These and the title
   and stage launchers described above run as zero-argument process
@@ -296,7 +296,7 @@ also distinguishes ordinary enemy commands from scripted encounters.
   nested view bounds and updates spawn quotas and delays on a successful
   800719F0 call. Command 6 consumes an index even when masked out.
   Skipping command 9 does not. Neither necessarily spawns a fighter.
-* 8006363C [selects](../../../../src/n64/resident/actors/segment_wp_8006363c.c) among the first
+* 8006363C [selects](../../../../src/n64/resident/actors/enemy_lifecycle.c) among the first
   controllers of classes 2, 3 and 4 in that order, ignoring class 5.
   It sets +6AC before exclusion tests, then clears it for the first
   eligible minimum absolute X distance. A nonzero value selects the

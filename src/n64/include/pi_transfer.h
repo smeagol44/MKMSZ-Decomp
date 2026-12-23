@@ -33,7 +33,7 @@ typedef struct {
 
 typedef char check_pi_transfer[sizeof(void *) != 4 || sizeof(PiTransfer) == 0x1C ? 1 : -1];
 
-extern PiTransfer *D_8009A590;
+extern PiTransfer *pi_active_transfer;
 extern Deque D_800B755C, D_800B7564;
 void pi_transfer_wait(unsigned int device, void *dram, int bytes, int flags);
 PiTransfer *pi_submit_transfer(PiTransfer *transfer);

@@ -18,9 +18,9 @@ from layout import read_rom, require, rows
 SLLV, SRAV, ANDI = 4, 7, 12
 # Unit, shift instruction and the C operator it stands for.
 SITES = {
-    "audio_8007E90C": (0x8007EA8C, SLLV),
-    "audio_80080ADC": (0x80080C78, SLLV),
-    "audio_80082B7C": (0x80082CBC, SLLV),
+    "wess_initialize_track": (0x8007EA8C, SLLV),
+    "wess_update_track_params": (0x80080C78, SLLV),
+    "wess_write_track_params": (0x80082CBC, SLLV),
     "inventory_menu": (0x800738E4, SRAV),
 }
 VALUES = 1, 0x80000000, 0x7FFFFFFF, 0xA5C30F96, 0xFFFFFFFF

@@ -549,6 +549,17 @@ def github(sha):
                       for r in runs if r["head_sha"] == sha])
 
 
+def sdk_measurement():
+    """Game code and SDK library side by side. Neither changes the matching total."""
+    from external_sdk import measure
+    result = measure()
+    game, sdk = result["game"], result["sdk"]
+    require(game["matching_c"] + game["assembly"] + game["zeros"] == game["bytes"] and
+            sdk["routines"] + sdk["padding"] == sdk["bytes"] and
+            sdk["reproduced"] <= sdk["identified"], "SDK partition")
+    return result
+
+
 def snapshot(published=False, enrich=False):
     current = dashboard.current()
     regions, _ = layout()
@@ -578,6 +589,7 @@ def snapshot(published=False, enrich=False):
                 constraints=optional("constraints", lambda: constraints(index)),
                 pickup=optional("pickup", lambda: pickup(manifest)), switches=optional("switches", switches),
                 holds=optional("holds", lambda: holds(remaining)), pairs=optional("pairs", lambda: pairs(remaining)),
+                sdk=optional("SDK reproduction", sdk_measurement),
                 receipts=optional("receipts", receipts), portability=optional("portability", portability),
                 native_readiness=optional("native readiness", native_readiness),
                 dependency_core=optional("dependency core", dependency_core),

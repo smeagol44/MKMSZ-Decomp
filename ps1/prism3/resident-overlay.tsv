@@ -1,6 +1,6 @@
 n64	name	overlay	target	target_name	candidates
-8000C408	func_8000C408	overlay_wind	802F5A98	func_802F5A98	1
-8000C450	func_8000C450	overlay_wind	802F4BF8	wind_boss_push_attack	1
+8000C408	enemy_act_wind_god_take_off	overlay_wind	802F5A98	wind_boss_take_off	1
+8000C450	enemy_act_wind_god_push	overlay_wind	802F4BF8	wind_boss_push_attack	1
 8000E0E0	stage_start_temple	overlay_temple	802EDF2C	temple_place_opening_player	1
 8000E0E0	stage_start_temple	overlay_temple	802EE650	temple_setup_stage_processes	1
 8000E0E0	stage_start_temple	overlay_temple	802EEF28	temple_open_shaft	1
@@ -20,11 +20,11 @@ n64	name	overlay	target	target_name	candidates
 800386C4	fire_script_dispatch	overlay_fire	802EED24	fire_script_0	1
 800386C4	fire_script_dispatch	overlay_fire	802EEDD8	fire_script_1	1
 800386C4	fire_script_dispatch	overlay_fire	802EEEB8	fire_script_2	1
-8003B004	trigger_dispatch_stage_progress	overlay_prison	802F02C0	func_802F02C0	1
+8003B004	trigger_dispatch_stage_progress	overlay_prison	802F02C0	prison_start_urn_scene	1
 8004903C	continue_amulet_take	overlay_fortress	802ED6FC	fortress_run_amulet_boss	1
-8004E12C	func_8004E12C	overlay_earth	802F535C	earth_cycle_actor_palettes	1
-80056A8C	func_80056A8C	overlay_temple	802ECE5C	temple_begin_boss_defeat	1
-80056D50	func_80056D50	overlay_wind	802F2DA8	func_802F2DA8	1
+8004E12C	reaction_overlay_effect	overlay_earth	802F535C	earth_cycle_actor_palettes	1
+80056A8C	boss_scripted_defeat	overlay_temple	802ECE5C	temple_begin_boss_defeat	1
+80056D50	fighter_run_defeat	overlay_wind	802F2DA8	wind_boss_defeat_sequence	1
 80065428	fire_boss_setup	overlay_fire	802EDCE0	fire_run_switch_platforms	1
 80065428	fire_boss_setup	overlay_fire	802EE34C	fire_scan_scene_triggers	1
 80065668	test_arena_create_opponent	overlay_fire	802EDCE0	fire_run_switch_platforms	1

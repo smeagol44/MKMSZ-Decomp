@@ -2,8 +2,8 @@
 #include "matrix_ops.h"
 #include "view_vector.h"
 
-extern int field_800B7590, field_800B7598[3];
-extern int field_802C0F6C, field_802C0F70, field_802C0F74;
+extern int field_800B7590, view_relative_position[3];
+extern int view_translation_x, view_translation_y, view_translation_z;
 extern Transform field_802C17C8, view_matrix;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern void draw_brighten_quad_rgb(byte (*)[4]), draw_submit_by_texture(int);
@@ -43,10 +43,10 @@ void actor_draw_vertical_strip(Actor *a)
     Strip *p = (Strip *)a->base;
 
     transform_install_rotation(&view_matrix);
-    field_800B7598[0] = p->x + field_802C0F6C;
-    field_800B7598[1] = p->y + p->points[0][1] + field_802C0F70;
-    field_800B7598[2] = p->z + field_802C0F74;
-    transform_rotate_words((byte *)&view_matrix, field_800B7598, &field_802C17C8.x);
+    view_relative_position[0] = p->x + view_translation_x;
+    view_relative_position[1] = p->y + p->points[0][1] + view_translation_y;
+    view_relative_position[2] = p->z + view_translation_z;
+    transform_rotate_words((byte *)&view_matrix, view_relative_position, &field_802C17C8.x);
     transform_install_translation(&field_802C17C8);
     delta[0] = p->points[p->count - 1][0] - p->points[0][0];
     delta[1] = p->points[p->count - 1][1] - p->points[0][1];

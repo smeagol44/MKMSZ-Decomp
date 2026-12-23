@@ -1,6 +1,6 @@
 #include "animation_frames.h"
 
-void func_800289E0(void) { g_current_controller->actor->flags |= 0x100; }
+void actor_disable_separation(void) { g_current_controller->actor->flags |= 0x100; }
 
 void animation_load_period(void)
 {
@@ -21,23 +21,23 @@ void actor_set_vertex_rgb(Actor *actor, signed char red, signed char green, sign
     }
 }
 
-int func_8004DB3C(void)
+int combat_halve_damage_after_three_hits(void)
 {
     Controller *c = g_current_controller;
-    if (c->field640->field6CC >= 3) c->field63C->flags |= 0x800;
+    if (c->opponent->combo_hits >= 3) c->opponent_actor->flags |= 0x800;
     return 0x8000;
 }
 
-int func_8004DB70(void)
+int combat_halve_damage(void)
 {
-    g_current_controller->field63C->flags |= 0x800;
+    g_current_controller->opponent_actor->flags |= 0x800;
     return 0x8000;
 }
 
 void actor_advance_vertical_phase(void)
 {
     Actor *actor = g_current_controller->actor;
-    actor->phase += actor->step;
+    actor->velocity_y += actor->acceleration_y;
 }
 
 void actor_scale_vertex_rgb(Actor *actor)
@@ -47,8 +47,8 @@ void actor_scale_vertex_rgb(Actor *actor)
     actor->channels[row][1] = actor->channels[row][1] * actor->factor / 128; \
     actor->channels[row][2] = actor->channels[row][2] * actor->factor / 128; \
     actor->channels[row][3] = actor->channels[row][3] * actor->factor / 128
-    SCALE_ROW(0, fieldFC);
-    SCALE_ROW(1, fieldFE);
-    SCALE_ROW(2, field100);
+    SCALE_ROW(0, red_scale);
+    SCALE_ROW(1, green_scale);
+    SCALE_ROW(2, blue_scale);
 #undef SCALE_ROW
 }

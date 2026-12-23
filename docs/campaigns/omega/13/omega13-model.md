@@ -37,9 +37,9 @@ also clear the word. This gives no guarantee that the owner survives.
 
 | Scope | Lookup JAL | Gate load | Effect of equality |
 |---|---|---|---|
-| Prison | 802EEFD8 | 802EEFF0 | Skip [crush and removal](../../../../src/n64/overlays/prison/prison_b.c) |
+| Prison | 802EEFD8 | 802EEFF0 | Skip [crush and removal](../../../../src/n64/overlays/prison/prison_crusher.c) |
 | Prison | 802F165C | 802F1674 | Skip [panel damage and reaction](../../../../src/n64/overlays/prison/prison_gates.c) |
-| Temple | 802EFFBC | 802EFFD4 | Skip [removal or pushback](../../../../src/n64/overlays/temple/temple_b.c) |
+| Temple | 802EFFBC | 802EFFD4 | Skip [removal or pushback](../../../../src/n64/overlays/temple/temple_crushing_column.c) |
 
 ## Stock replay
 

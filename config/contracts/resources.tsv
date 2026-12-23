@@ -19,4 +19,4 @@ signature	pi_transfer_wait	src/n64/resident/platform/pi_transfer.c	tools/traces/
 signature	pi_submit_transfer	src/n64/resident/platform/pi_transfer.c	tools/traces/platform/trace_pi_transfer.py	Accepts the producer node pointer and returns it after insertion or start.
 signature	deque_pop_front	src/n64/resident/runtime/deque.c	tools/traces/platform/trace_pi_transfer.py	One deque pointer, returns a detached head or null.
 signature	decode_package_codes	src/n64/resident/resources/package_decoder.c	docs/campaigns/omega/09/omega9-resources.md	Device start, size, byte output. Returns a word count which the loader discards.
-signature	file_unpacked_size	src/n64/resident/resources/segment_wp_80065ce0.c	docs/campaigns/omega/09/omega9-resources.md	One file ID. Returns a full word from the header or difference of table offsets.
+signature	file_unpacked_size	src/n64/resident/resources/file_packages.c	docs/campaigns/omega/09/omega9-resources.md	One file ID. Returns a full word from the header or difference of table offsets.

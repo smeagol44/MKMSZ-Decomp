@@ -57,7 +57,7 @@ command is no longer 1. The pulse request returns the port error first
 (bits 7–6 shifted right four), then 4 for CRC disagreement or zero.
 Neither the transfer nor the wait result selects that status.
 
-The [worker](../../../../src/n64/resident/platform/segment_wp_8000209c.c) sets active even on an
+The [worker](../../../../src/n64/resident/platform/pad_input.c) sets active even on an
 unsuccessful start and still waits through the off phase if the first
 wait exhausts the duration. The final worker stop reissues setup and
 submits stop even if setup fails. [Cancellation](../../../../src/n64/resident/mixed/controller_io.c)
@@ -183,7 +183,7 @@ level in a3. At 80064EC8 a3 is instead a writable record address.
 The constructor stores the descriptor level plus variation at +4, pan
 from a2 at +5 and the low half of base bend plus variation at +8.
 The resolved sequence, caller tag and record go through 80080A88 to
-[slot claim](../../../../src/n64/resident/audio/8007e/audio_8007EC4C.c). [Track setup](../../../../src/n64/resident/audio/8007e/audio_8007E90C.c)
+[slot claim](../../../../src/n64/resident/audio/wess/wess_claim_slot.c). [Track setup](../../../../src/n64/resident/audio/wess/wess_initialize_track.c)
 reads those three overrides and takes unselected values from its header.
 In particular, callers including the [Fortress boss](../../../../src/n64/overlays/fortress/fortress_boss.c)
 set mask 0x100 and control 15 before the call. The control byte survives
@@ -193,11 +193,11 @@ Its definition keeps the existing numeric spelling.
 
 All 564 stock rows have zero at +2, a level no higher than 127 at +3
 and a zero variation limit at +4. The zero limit bypasses the random
-product. For a positive limit N the [one-based helper](../../../../src/n64/resident/math/segment_wp_80015f80.c)
+product. For a positive limit N the [one-based helper](../../../../src/n64/resident/math/random_numbers.c)
 returns 1 through 2N before subtraction of N. This bounds the variation
 at 1−N through N without assuming a uniform distribution. Bend limits
 do vary. The Fire descriptor has level 110 and bend limit 300. The
-[attenuator](../../../../src/n64/resident/audio/segment_wp_80065318.c) loads the whole halfword
+[attenuator](../../../../src/n64/resident/audio/sound_effects.c) loads the whole halfword
 at +2, applies a capped reduction and returns the signed low byte.
 80036C50 calls it with actor X. The delay slot at 80036C6C passes that signed
 result as the explicit level. The signed level reader at 80065388
@@ -275,15 +275,15 @@ checksum, bank selector and borrowed-stack transitions run stock code.
 
 ## Save transfers can refresh the mirror during a read
 
-The [read](../../../../src/n64/resident/save/segment_wp_80001d08.c) and
-[write](../../../../src/n64/resident/save/segment_wp_80001ed8.c) wrappers call 8008C260 at
+The [read](../../../../src/n64/resident/save/save_storage.c) and
+[write](../../../../src/n64/resident/save/save_storage.c) wrappers call 8008C260 at
 80001D24 and 80001EF4. Each supplies an offset of zero and 0x800
 bytes. This independently reconstructed 1,048-byte library candidate
 has no SDK catalogue overlap. The compiler reproduces both divisions
 by 32 with separate signed block variables. Overwriting the byte
 arguments in place disrupted scheduling across the two loops.
 
-The [transfer](../../../../src/n64/resident/platform/io_8008C260.c) requires a valid slot, positive
+The [transfer](../../../../src/n64/resident/libultra/io/osPfsReadWriteFile.c) requires a valid slot, positive
 size, nonnegative offset, 32-byte alignment of both quantities and
 state bit zero set. Only ID result 2 immediately returns here. The
 initial directory read comes from bank zero. Bit one at +8 permits

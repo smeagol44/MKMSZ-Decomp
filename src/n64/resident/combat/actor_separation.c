@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern short field_802E83E0;
+extern short separation_pause;
 extern short field_802ECCC8;
 extern void actor_apply_pair_velocity(Actor *a, Actor *b);
 extern void actor_apply_second_velocity(Actor *a);
@@ -40,9 +40,9 @@ void actor_separation_process(void)
         if (!g_player_controller || (player_actor->flags & 0x100))
             continue;
         handled = 0;
-        if (field_802E83E0)
-            field_802E83E0--;
-        separation_delay = field_802E83E0;
+        if (separation_pause)
+            separation_pause--;
+        separation_delay = separation_pause;
         for (class_index = 0; class_index < 2; class_index++) {
             /* Save vertical extents before the helper reuses args[4:5]. */
             actor_store_vertical_extents(player_actor);
@@ -104,8 +104,8 @@ void actor_separation_process(void)
                     if (speed >= 0) {
                         if (player_actor->x < actor->x) {
                             if (MOTION(actor) < 0) {
-                                actor->field14 = 0;
-                                player_actor->field14 = 0;
+                                actor->velocity_x = 0;
+                                player_actor->velocity_x = 0;
                                 handled++;
                                 continue;
                             }
@@ -116,8 +116,8 @@ void actor_separation_process(void)
                     } else {
                         if (actor->x < player_actor->x) {
                             if (MOTION(actor) > 0) {
-                                actor->field14 = 0;
-                                player_actor->field14 = 0;
+                                actor->velocity_x = 0;
+                                player_actor->velocity_x = 0;
                                 handled++;
                                 continue;
                             }

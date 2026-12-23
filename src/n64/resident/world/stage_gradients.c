@@ -2,17 +2,17 @@
 typedef struct { short x, y, z, pad; short s, t; byte r, g, b, a; } Vertex;
 typedef struct {
     void *next;
-    int field4;
+    int tiles;
     Vertex v[4];
-    short field48, field4A, field4C, field4E;
-    int field50;
+    short kind, texture, palette, combine;
+    int mode;
 } Prim;
 
 extern int D_8009A904;
-extern int field_8009FBF0;
-extern int field_800BF304;
-extern short field_800C255A;
-extern u16 field_802ECE18;
+extern int backdrop_hidden;
+extern int view_focal_length;
+extern short loading_text_active;
+extern u16 game_mode;
 extern void draw_submit_by_texture(int key);
 extern Prim *draw_peek_node(void);
 extern int stage_id;
@@ -21,7 +21,7 @@ extern int field_8009F6C0;
 #define VERTEX(n, vx, vy)                   \
     p->v[n].x = (vx);                       \
     p->v[n].y = (vy);                       \
-    p->v[n].z = field_800BF304;             \
+    p->v[n].z = view_focal_length;             \
     p->v[n].s = 0;                          \
     p->v[n].t = 0;                          \
     p->v[n].r = color[n][0];                \
@@ -37,19 +37,19 @@ void draw_stage_gradient(void)
     int bottom, offset;
 
     /* Retain the early stage checks before the final stage-1 test. */
-    if (field_8009FBF0 > 0 && ((stage_id == 5) | (stage_id == 2)))
+    if (backdrop_hidden > 0 && ((stage_id == 5) | (stage_id == 2)))
         return;
-    if (field_800C255A || field_8009F6C0)
+    if (loading_text_active || field_8009F6C0)
         return;
-    if (((field_802ECE18 != 2) & (field_802ECE18 != 25)) &&
-        (field_802ECE18 < 26 || field_802ECE18 > 27) && field_802ECE18 != 7)
+    if (((game_mode != 2) & (game_mode != 25)) &&
+        (game_mode < 26 || game_mode > 27) && game_mode != 7)
         return;
     if (stage_id == 1) {
         p = draw_peek_node();
-        p->field48 = 1;
-        p->field50 = 0x0C084000;
+        p->kind = 1;
+        p->mode = 0x0C084000;
         top = -120;
-        p->field4E = 2;
+        p->combine = 2;
         color[0][0] = color[0][1] = color[0][2] =
             color[1][0] = color[1][1] = color[1][2] = 0;
         color[2][0] = color[3][0] = 0x10;
@@ -64,9 +64,9 @@ void draw_stage_gradient(void)
         draw_submit_by_texture(0x3FF);
 
         p = draw_peek_node();
-        p->field48 = 1;
-        p->field50 = 0x0C084000;
-        p->field4E = 2;
+        p->kind = 1;
+        p->mode = 0x0C084000;
+        p->combine = 2;
         color[0][0] = color[1][0] = 0x3D;
         color[0][1] = color[1][1] = 0x48;
         color[0][2] = color[1][2] = 0x54;

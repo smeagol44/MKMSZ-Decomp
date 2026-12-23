@@ -23,7 +23,7 @@ and [pickup table](../../../../src/n64/multi_scope/stage_reset.c). The manifest 
 nor callees still in assembly.
 
 [The setup](../../../../src/n64/overlays/water/water_setup.c) retains both descending fills, the signed
-narrowing of the rounded width as in [800366B4](../../../../src/n64/resident/combat/segment_wp_800366b4.c),
+narrowing of the rounded width as in [800366B4](../../../../src/n64/resident/combat/actor_extents.c),
 the 0xB8 stride and all eight word copies. [The shared layout](../../../../src/n64/include/moving_record.h)
 also covers the two halfwords set by Temple. Water subtracts 1000 from
 the Y words of regions 833 and 834. The nine pickup records begin at
@@ -102,8 +102,8 @@ The two remembered side flags start clear. Their stack copies are made
 only on an unlocked pass, guarded by the halfword at 8009FBE8. Their
 reads have the same guard. No scheduling occurs between the tests.
 On a locked pass only [controller lookup](../../../../src/n64/resident/mixed/controller.c),
-[stream comparison](../../../../src/n64/resident/actors/segment_wp_8002fe90.c) and
-[802F1630](../../../../src/n64/overlays/temple/temple_wp_802f1630.c) can be called during that scan.
+[stream comparison](../../../../src/n64/resident/actors/animation_playback.c) and
+[802F1630](../../../../src/n64/overlays/temple/temple_falls.c) can be called during that scan.
 The last may call [install_action](../../../../src/n64/resident/mixed/actors.c), which sets the
 controller for later execution. None writes the lock. In particular
 there is no need for fabricated initial stack values. The +0x58 store

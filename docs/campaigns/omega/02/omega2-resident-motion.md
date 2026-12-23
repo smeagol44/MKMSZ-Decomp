@@ -19,7 +19,7 @@ render bit preserves the register order.
 
 The threshold test at 800385A0 uses signed phase. Stage 1 adds a veto
 from Wind's 802F60AC, written by wind_segment.c and cleared by
-wind_c.c. The symbol in the resident link map is bank-qualified.
+wind_stage_events.c. The symbol in the resident link map is bank-qualified.
 Both paths set the same player resume address 800361E4 and clear
 the adjacent halfwords after 8002E078. Keeping both blocks in
 the source lets GCC reuse the player pointer when combining them.

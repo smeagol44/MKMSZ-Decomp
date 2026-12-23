@@ -1,8 +1,8 @@
 #include "path_spline.h"
 
 #define X (actor->x >> 8)
-#define P (actor->field38 >> 8)
-#define NEXT ((actor->x + ((int)actor->field14 >> 6)) >> 8)
+#define P (actor->previous_x >> 8)
+#define NEXT ((actor->x + ((int)actor->velocity_x >> 6)) >> 8)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 int path_try_attach_actor(Path *arg, Actor *actor, Controller *c, int id)
@@ -20,18 +20,18 @@ int path_try_attach_actor(Path *arg, Actor *actor, Controller *c, int id)
         return 0;
     }
     field_8009F738 = 0;
-    if ((int)actor->fieldDC - 1 == id)
+    if ((int)actor->path_id - 1 == id)
         return 1;
 
-    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(path_basis.flat);
     FILL(powers, 0, 0, 0, 0x2000);
-    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, path_basis.matrix, weights);
     HALVE(weights);
     POSITION(-1, start);
 
-    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(path_basis.flat);
     FILL(powers, 0x2000, 0x2000, 0x2000, 0x2000);
-    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, path_basis.matrix, weights);
     HALVE(weights);
     POSITION(path->count - 2, end);
 
@@ -47,12 +47,12 @@ int path_try_attach_actor(Path *arg, Actor *actor, Controller *c, int id)
             path_refine_actor_parameter(arg, actor, c, id);
         else
             path_refine_actor_parameter(arg, actor, c, id);
-        if ((int)actor->fieldE0 < path->minimum)
+        if ((int)actor->path_position < path->minimum)
             return 0;
         if ((actor->y >> 8) > endY + 64)
             return 0;
         /* This actor slot holds the one-based index during attachment. */
-        actor->fieldDC = (struct Pickup *)(id + 1);
+        actor->path_id = (struct Pickup *)(id + 1);
         return 1;
     }
     return 0;
@@ -73,13 +73,13 @@ int path_evaluate_motion(int id, int pos, int speed, u32 *out,
     int x, dx, y, dy, z, dz;
     int result = 1;
     int index, t, square;
-    Path *path = &field_802C0FA8[id];
+    Path *path = &stage_motion_path[id];
 
     speed >>= 2;
     if (!path->active)
         return 0;
     if (pos < path->minimum) {
-        actor->fieldDC = 0;
+        actor->path_id = 0;
         return 0;
     }
 
@@ -90,7 +90,7 @@ int path_evaluate_motion(int id, int pos, int speed, u32 *out,
         if (++index >= path->count) {
             /* Keep the overshoot when leaving at the upper end. */
             index--;
-            actor->fieldDC = 0;
+            actor->path_id = 0;
             result = 0;
         } else {
             t = 0;
@@ -101,24 +101,24 @@ int path_evaluate_motion(int id, int pos, int speed, u32 *out,
             t = 0;
             result = 0;
             field_8009F738 = 2;
-            actor->fieldDC = 0;
+            actor->path_id = 0;
         } else {
             t += 0x10000;
         }
     }
 
     t >>= 3;
-    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(path_basis.flat);
     square = (int)((u32)t * t) >> 13;
     FILL(powers, (int)((u32)square * t) >> 13, square, t, 0x2000);
-    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, path_basis.matrix, weights);
     HALVE(weights);
 
     deriv[0] = 3u * square;
     deriv[1] = 2 * t;
     deriv[2] = 0x2000;
     deriv[3] = 0;
-    path_weight_columns_q13(deriv, field_800B8C80.matrix, slopes);
+    path_weight_columns_q13(deriv, path_basis.matrix, slopes);
     slopes[0] /= 2;
     slopes[1] /= 2;
     slopes[2] /= 2;
@@ -132,9 +132,9 @@ int path_evaluate_motion(int id, int pos, int speed, u32 *out,
         tangent->y = dy;
         tangent->z = dz;
     }
-    actor->fieldAC = dx;
-    actor->fieldAE = angle_from_inverted_y(dz, dx) + 0x400;
-    actor->fieldB0 = dz;
+    actor->heading_x = dx;
+    actor->yaw = angle_from_inverted_y(dz, dx) + 0x400;
+    actor->heading_z = dz;
 
     x += path->x;
     y += path->y;

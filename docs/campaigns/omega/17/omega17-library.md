@@ -52,7 +52,7 @@ The disk routines were read and matched, never run.
 
 ## Assembly by Nintendo
 
-[sdk_asm.py](../../../../tools/sdk_asm.py) assembles the external sources with the
+[sdk_asm.py](https://github.com/smeagol44/MKMSZ-Decomp/blob/be68e8c/tools/sdk_asm.py) assembles the external sources with the
 pinned assembler and compares every bit that no relocation covers. The
 relocated symbols must then agree across all routines. The sources
 stay outside this repository, and the routines count as SDK, not as C.

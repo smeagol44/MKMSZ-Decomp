@@ -14,13 +14,13 @@ extern int D_8010BD08;
 extern int D_80111F00;
 extern int D_80111FC4;
 extern volatile int D_802E7298;
-extern volatile int D_802E7DAC;
-extern int field_8009A9D0;
+extern volatile int pending_framebuffer;
+extern int frame_loop_enabled;
 extern int field_800C1140;
 extern void display_request_schedule(void);
-extern void func_8008B120(int);
-extern void func_8008AC70(u32);
-extern void func_8008ADE0(void *);
+extern void osViBlack(int);
+extern void osViSetSpecialFeatures(u32);
+extern void osViSwapBuffer(void *);
 extern int field_8009A540;
 extern int field_8009F6F0;
 extern int field_802909CC;
@@ -36,12 +36,12 @@ void display_swap_framebuffer(void)
     int slot;
     FramebufferSlot *buffer;
 
-    slot = D_802E7DAC;
-    D_802E7DAC = -1;
+    slot = pending_framebuffer;
+    pending_framebuffer = -1;
     D_802E7298 = slot;
     if (field_8009A540 != 0) {
         field_802909CC = 1;
-        func_8008AC70(field_8009F6F0);
+        osViSetSpecialFeatures(field_8009F6F0);
         field_8009A540 = 0;
         if (D_80000300 == 1) {
             int *x_scale = &D_800A8270;
@@ -73,11 +73,11 @@ void display_swap_framebuffer(void)
             field_800C1140 = saved_v_start;
             D_800A86CC = changed;
         }
-        field_8009A9D0 = 1;
-        func_8008B120(0);
+        frame_loop_enabled = 1;
+        osViBlack(0);
     }
     /* Preserve the unchecked O32 slot arithmetic on the incoming index. */
     buffer = (FramebufferSlot *)((u32)field_80111FE0 + (u32)slot * sizeof(FramebufferSlot));
-    func_8008ADE0((void *)buffer->address);
+    osViSwapBuffer((void *)buffer->address);
     display_request_schedule();
 }

@@ -26,11 +26,11 @@ int throw_find_target(Actor *actor, int input)
     if (fighter_wall_behind(g_current_controller, 200, 1) == 0x8000)
         return 0x4000;
     if (g_current_controller != g_player_controller) {
-        if (g_player_controller->field6D2 != g_current_controller->field6D2)
+        if (g_player_controller->floor_index != g_current_controller->floor_index)
             return 0x4000;
         distance = ABS(X(g_current_controller->actor) - X(g_player_controller->actor));
         if (distance < (limit & 0xFFFF)) {
-            field_802C194C = g_player_controller;
+            throw_victim = g_player_controller;
             return 0x8000;
         }
     }
@@ -41,7 +41,7 @@ int throw_find_target(Actor *actor, int input)
         c = controller_find_masked(i + 2, 0xFFFF);
         if (!c)
             continue;
-        if (g_player_controller->field6D2 != c->field6D2)
+        if (g_player_controller->floor_index != c->floor_index)
             continue;
         other = c->actor;
         if (other->flags & 8)
@@ -57,12 +57,12 @@ int throw_find_target(Actor *actor, int input)
         distance = ABS(Y(g_current_controller->actor) - Y(other));
         if (distance > 0x80)
             continue;
-        if (actor->fieldDC && other->fieldDC) {
+        if (actor->path_id && other->path_id) {
             /* Use the supplied actor's segment scale even when the two
              * one-based record indices differ. */
-            distance = ABS((int)(g_current_controller->actor->fieldE0 - other->fieldE0));
+            distance = ABS((int)(g_current_controller->actor->path_position - other->path_position));
             distance = ((int)((u32)distance << 8) /
-                field_802C0FA8[(int)actor->fieldDC - 1].scale[PATH_SEGMENT(actor)]) >> 4;
+                stage_motion_path[(int)actor->path_id - 1].scale[PATH_SEGMENT(actor)]) >> 4;
         } else {
             distance = ABS(X(g_current_controller->actor) - X(other));
         }
@@ -76,12 +76,12 @@ int throw_find_target(Actor *actor, int input)
             return 0x4000;
         if (g_current_controller == g_player_controller)
             enemy_try_throw_counter(c);
-        if (c->field6C4 == 0x504)
+        if (c->incoming_action == 0x504)
             continue;
-        if ((c->actor->field78 == 0xB) | (c->actor->field78 == 0x1D))
+        if ((c->actor->kind == 0xB) | (c->actor->kind == 0x1D))
             continue;
-        field_802C194C = c;
-        c->field6C4 = 0x504;
+        throw_victim = c;
+        c->incoming_action = 0x504;
         return 0x8000;
     }
     return 0x4000;

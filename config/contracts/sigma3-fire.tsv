@@ -5,4 +5,4 @@ field	SceneFloor.step	src/n64/include/scene_floor.h	docs/campaigns/sigma/sigma3.
 signature	fire_run_switch_platforms	src/n64/overlays/fire/fire_platforms.c	tools/traces/stages/trace_fire_geometry.py	No-argument process. Setup and the boss arena pass a GeometryLists table in controller +6F4.
 signature	fire_run_bobbing_platform	src/n64/overlays/fire/fire_bobbing.c	tools/overlay_host.py	No-argument process. Reads floor index, offset address, object list, step, block index and sound slot from +6F4 onward.
 signature	geometry_group_follow_offset	src/n64/resident/render/geometry_motion.c	tools/traces/stages/trace_fire_geometry.py	No-argument process. Offsets at +6F4, +6F8 and args[0] change while it runs. args[1] to args[3] are the object, floor and block lists.
-signature	sfx_pan_at_world_x	src/n64/resident/unclassified/8006/segment_wp_800650ec.c	docs/campaigns/sigma/sigma3.md	Takes a world X in whole units and returns a signed byte from 0 to 127.
+signature	sfx_pan_at_world_x	src/n64/resident/audio/sound_effects.c	docs/campaigns/sigma/sigma3.md	Takes a world X in whole units and returns a signed byte from 0 to 127.

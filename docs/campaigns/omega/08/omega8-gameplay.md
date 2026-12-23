@@ -74,7 +74,7 @@ return. The probe checks both flanking returns in each build.
   nonzero flag bytes, signed on N64 and unsigned on PS1. Box edges
   are inclusive. Require backing records and flags for the scan count.
   The clamps use signed comparisons after wrapping word arithmetic.
-* The two [approach loops](../../../../src/n64/resident/unclassified/8002/approach_loops.c) begin after a
+* The two [approach loops](../../../../src/n64/resident/ai/approach_loops.c) begin after a
   0x30-byte frame that installs a restart target and precede a frame
   selecting animation 14. They have distinct 0x28 and 0x20 frames in
   both builds. Their final unconditional jumps at 8002F89C and 8002FAE4

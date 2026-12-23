@@ -14,11 +14,11 @@ describe the scene tree. The N64 code establishes the data flow.
   72-byte objects and paired arrays of vertex pointers and counts.
   The normal and two auxiliary actor paths use different pairs.
   The actor stores the object array at +0x7C and tree at +0x98. See
-  [Bridge](../../../../src/n64/resident/world/stage_start_w1.c) for all three paths.
+  [Bridge](../../../../src/n64/resident/world/stage_start_boss_rooms.c) for all three paths.
 * All 15 direct parser calls use constant file IDs, including alternative
   loads in [stage_start](../../../../src/n64/resident/world/stage_start.c),
-  [fortress_start](../../../../src/n64/resident/unclassified/8001/fortress_start.c) and the extra scene in
-  [8006F870](../../../../src/n64/resident/render/segment_wp_8006f870.c). The 17 distinct stock inputs
+  [fortress_start](../../../../src/n64/resident/world/stage_processes.c) and the extra scene in
+  [8006F870](../../../../src/n64/resident/render/scene_layer_updates.c). The 17 distinct stock inputs
   have depths 2, 4, 7, 8, 10 or 12. Both depth and depth minus one are
   valid 32-bit shift counts. Both axis spans fit in a signed word and
   every split narrows or retains each interval.

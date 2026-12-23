@@ -4,14 +4,14 @@
 
 extern void controller_wait(int), animation_play_phase(u16), animation_select_second_phase(int);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
-extern void fighter_play_landing_sound(void), fighter_get_up(int), func_80053520(void);
-extern void actor_face_opponent(Actor *), func_80053028(int, int, int, int);
+extern void fighter_play_landing_sound(void), fighter_get_up(int), reaction_reset_victim(void);
+extern void actor_face_opponent(Actor *), reaction_preamble(int, int, int, int);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int), reaction_block_stun(int, int);
-extern void func_80054038(void), func_8005480C(u16, u16);
+extern void fighter_check_defeat(void), animation_repeat_get_up_phase(u16, u16);
 extern void animation_step_secondary_at_word(u16, short), action_exit(Actor *);
 extern void fighter_land_vertical_jump(void);
 extern int controller_is_player(void);
-extern u32 field_802E7230, field_802C0CE8;
+extern u32 field_802E7230, game_clock;
 
 void reaction_run_launch(void)
 {
@@ -33,17 +33,17 @@ void reaction_run_launch(void)
     fighter_get_up(33);
 }
 
-void func_80053674(void)
+void reaction_begin_facing_opponent(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_80053520();
+    reaction_reset_victim();
     actor_face_opponent(actor);
 }
 
 void reaction_block_standard(int value)
 {
     Controller *c;
-    func_80053028(1, 0, 0, value);
+    reaction_preamble(1, 0, 0, value);
     c = g_current_controller;
     actor_set_velocity_from_opponent(c, c->actor, 0x2B333);
     reaction_block_stun(3, 2);
@@ -52,13 +52,13 @@ void reaction_block_standard(int value)
 void fighter_land_knockdown(void)
 {
     fighter_play_landing_sound();
-    func_8005480C(3, 1);
+    animation_repeat_get_up_phase(3, 1);
     controller_wait(4);
-    func_80054038();
+    fighter_check_defeat();
     fighter_get_up(33);
 }
 
-void func_80054650(int value)
+void actor_push_from_opponent(int value)
 {
     Controller *c = g_current_controller;
     actor_set_velocity_from_opponent(c, c->actor, value);
@@ -70,11 +70,11 @@ void special_slide_recover(Actor *actor)
     controller_wait(4);
     animation_step_secondary_at_word(0, 2);
     controller_wait(4);
-    field_802E7230 = field_802C0CE8;
+    field_802E7230 = game_clock;
     action_exit(actor);
 }
 
-void func_8005AAE4(void)
+void fighter_drop_from_air_action(void)
 {
     Controller *c = g_current_controller;
     c->args[4] = 0;
@@ -89,12 +89,12 @@ void throw_release_partner(Process release)
     Controller *c;
     actor_restart_linked_action(0, release);
     c = g_current_controller;
-    c->field640->field6B2 = 1;
+    c->opponent->airborne_ticks = 1;
     c->actor->flags &= ~0x100;
-    c->field640->stream = (byte *)c->args[7];
+    c->opponent->stream = (byte *)c->args[7];
 }
 
-void func_80067BF4(void)
+void scene_play_poses_backward(void)
 {
     int value;
     do {

@@ -5,7 +5,7 @@
 typedef struct {
     byte pad0[0x34];
     int z;
-    short field38, count;
+    short flags, count;
     byte pad3C[0xC];
 } Region;
 
@@ -15,9 +15,9 @@ typedef struct {
 } ControllerArgs;
 
 extern Region *scene_objects;
-extern int *field_802C1790, field_8009A630;
-extern short field_802C1140, field_800EEB7C, g_stage_selector, field_8009A8CC;
-extern byte field_800C2458[], field_801AE580[];
+extern int *stage_texture_package, scene_object_count;
+extern short enemy_command_signals, field_800EEB7C, g_stage_selector, undead_scorpion_flag;
+extern byte scene_block_active[], scene_floor_active[];
 extern Trigger *scene_trigger, *scene_blocks;
 extern Pickup prison_records[];
 extern u16 field_802F26D0[];
@@ -44,24 +44,24 @@ void prison_setup_stage_processes(void)
     int i, value;
     byte *p;
 
-    field_802C1140 = 0;
-    if (*field_802C1790 > 0)
+    enemy_command_signals = 0;
+    if (*stage_texture_package > 0)
         launch_texture_groups(0);
     value = 1;
-    p = field_800C2458;
+    p = scene_block_active;
     for (i = 255; i >= 0; --i)
         p[i] = value;
     value = 1;
-    p = field_801AE580;
+    p = scene_floor_active;
     for (i = 255; i >= 0; --i)
         p[i] = value;
     /* Keep the last positive-count region in argument 6. */
-    for (i = 0; i < field_8009A630; i++)
+    for (i = 0; i < scene_object_count; i++)
         if (scene_objects[i].count > 0)
             g_current_controller->args[6] = i;
 
-    field_800C2458[31] = 0;
-    field_800C2458[30] = 0;
+    scene_block_active[31] = 0;
+    scene_block_active[30] = 0;
     if (field_800EEB7C) {
         player_actor->flags |= 0x20;
         controller_clone_alloc(0x15, prison_play_intro);
@@ -70,37 +70,37 @@ void prison_setup_stage_processes(void)
     }
     if (g_stage_selector == 1) {
         START_PASSAGE(0xE, 10, 2);
-        field_802C1140 = 0;
+        enemy_command_signals = 0;
     }
     if (g_stage_selector == 2) {
         START_PASSAGE(0xE1, 17, 4);
-        field_800C2458[10] = 0;
+        scene_block_active[10] = 0;
         scene_trigger[2].active = 0;
         scene_objects[14].z += 218U;
         /* The selector is read again after the clone. */
         if (g_stage_selector == 2)
-            field_802C1140 = 2;
+            enemy_command_signals = 2;
     }
     if (g_stage_selector == 3) {
         START_PASSAGE(0x4C, 18, 6);
-        field_802C1140 = 4;
+        enemy_command_signals = 4;
         scene_blocks[17].x -= 101U;
         scene_trigger[5].active = 1;
     }
     if (g_stage_selector == 4) {
         scene_blocks[17].x -= 101U;
         scene_trigger[5].active = 1;
-        field_800C2458[18] = 0;
+        scene_block_active[18] = 0;
         scene_trigger[6].active = 0;
         scene_objects[76].z += 218U;
-        field_802C1140 = 8;
+        enemy_command_signals = 8;
     }
     if (g_stage_selector == 5) {
         START_PASSAGE(0x87, 20, 9);
-        if (field_8009A8CC)
-            field_802C1140 = 0x20;
+        if (undead_scorpion_flag)
+            enemy_command_signals = 0x20;
         else
-            field_802C1140 = 0;
+            enemy_command_signals = 0;
     }
     controller_clone_alloc(0x15, prison_scan_scene_triggers);
     controller_clone_alloc(0x15, prison_animate_following_objects);
@@ -116,7 +116,7 @@ void prison_setup_stage_processes(void)
     START_RECORD(field_802F2568);
     START_RECORD(field_802F25C0);
     g_current_controller->arg0 = 10;
-    g_current_controller->records = prison_records;
+    g_current_controller->arg1 = prison_records;
     controller_clone_alloc(0x15, pickup_manager);
     if (g_stage_selector >= 5 && g_stage_selector <= 9)
         controller_clone_alloc(0x15, prison_wait_for_late_scene);

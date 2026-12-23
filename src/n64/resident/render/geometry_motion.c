@@ -58,7 +58,7 @@ void geometry_group_follow_offset(void)
     __asm__("" : "=r"(previous));
     for (;;) {
         x = g_current_controller->arg0;
-        y = (u32)g_current_controller->records;
+        y = (u32)g_current_controller->arg1;
         z = g_current_controller->args[0];
         delta = y - previous;
         previous = y;

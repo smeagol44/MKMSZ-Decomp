@@ -1,18 +1,18 @@
 {
   "build": {
-    "revision": "ce5e366081d389af75fde3378a0eac922f59d108",
-    "pr": 192,
-    "observed": "2026-12-23T15:23:15Z",
-    "method": "make n64-check · Omega XVII · USA Rev. 0 · growth checked against the 2da8c95 report",
+    "revision": "e6d87f84ce330b308ee4020ea4f3fa7cc98f9ebc",
+    "pr": 194,
+    "observed": "2026-12-23T17:49:19Z",
+    "method": "make n64-check steps, the three builds in parallel · Omega XVIII · USA Rev. 0 · growth checked against the 71fdaef report",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,374 matches and 784,972 bytes, with all 2,284 earlier matches preserved", "Census, dashboard and label vector passed"]
+    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,374 matches and 784,972 bytes, all kept from main", "External ROM takes the whole SDK library from external sources", "Census, dashboard and label vector passed"]
   },
   "suite": {
-    "revision": "ce5e366081d389af75fde3378a0eac922f59d108",
-    "observed": "2026-12-23T15:19:07Z",
-    "run": 51366352627,
-    "method": "Omega XVII · GitHub Actions media-free tests in two disjoint shards · 511 other (7 skipped) and 85 toolchain",
-    "passed": 589,
+    "revision": "ab3a552a4307ee01a3bfb2b69b6c200bf7571c48",
+    "observed": "2026-12-23T17:56:16Z",
+    "run": 51399758311,
+    "method": "Omega XVIII · GitHub Actions media-free tests in two disjoint shards · 520 other (7 skipped) and 85 toolchain",
+    "passed": 598,
     "failed": 0,
     "skipped": 7,
     "errors": 0

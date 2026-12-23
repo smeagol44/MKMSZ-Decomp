@@ -3,9 +3,9 @@
 #include "inventory.h"
 #include "target_access.h"
 
-extern volatile u16 field_800BF2EE[];
-extern u16 field_802ECCC6;
-extern short field_800A5FA2, field_800BF2E6, field_800BF30A, field_800EEC22, field_802ECE18;
+extern volatile u16 player_buttons[];
+extern u16 items_to_consume;
+extern short field_800A5FA2, inventory_scroll_target, field_800BF30A, inventory_scroll, game_mode;
 extern short g_stage_selector;
 extern int stage_id, field_800C1248;
 extern short field_800A6CC4[], field_800A6CDC[], pickup_full_sounds[];
@@ -20,7 +20,7 @@ extern void draw_inventory_panel(int, int, int);
 extern void expire_eye(void), expire_formula_on_zero_health(void), expire_shield(void);
 extern void expire_strength_urn(void);
 
-#define PAD field_800BF2EE[0]
+#define PAD player_buttons[0]
 #define SWAP(a, b) { int old = (a); (a) = (b); (b) = old; }
 
 enum {
@@ -73,10 +73,10 @@ void inventory_menu_process(void)
     controller_isolate();
     list = &active_actors;
     saved = *list;
-    field_802ECE18 = 0x16;
+    game_mode = 0x16;
     field_800BF30A = 0;
-    field_800EEC22 = 0;
-    field_800BF2E6 = 0;
+    inventory_scroll = 0;
+    inventory_scroll_target = 0;
     *list = 0;
     field_800A5FA2 = 1;
     if (inventory_item_count() > 0) inventory_find_first(&slot);
@@ -90,9 +90,9 @@ void inventory_menu_process(void)
         } else {
             draw_power_selection(power_row);
         }
-        if (field_800EEC22 != field_800BF2E6) {
-            if (field_800EEC22 > field_800BF2E6) field_800EEC22 -= 4;
-            else field_800EEC22 += 4;
+        if (inventory_scroll != inventory_scroll_target) {
+            if (inventory_scroll > inventory_scroll_target) inventory_scroll -= 4;
+            else inventory_scroll += 4;
         }
         if (previous != PAD) {
             if (inventory_item_count() > 0 && !show_powers) {
@@ -167,14 +167,14 @@ void inventory_menu_process(void)
             }
             if (show_powers == 1) {
                 picked = INVENTORY_EMPTY;
-                if (field_800EEC22 == field_800BF2E6) {
+                if (inventory_scroll == inventory_scroll_target) {
                     if (PAD & PAD_RIGHT) {
                         if (power < field_800C1248 - 1) {
                             power++;
                             power_row++;
                             if (power_row >= POWER_ROWS) {
                                 power_row = POWER_ROWS - 1;
-                                field_800BF2E6 += POWER_ROW_STEP;
+                                inventory_scroll_target += POWER_ROW_STEP;
                             }
                             wess_play_event(field_801AE438);
                         }
@@ -185,7 +185,7 @@ void inventory_menu_process(void)
                             power_row--;
                             if (power_row < 0) {
                                 power_row = 0;
-                                field_800BF2E6 -= POWER_ROW_STEP;
+                                inventory_scroll_target -= POWER_ROW_STEP;
                             }
                             wess_play_event(field_801AE438);
                         }
@@ -200,24 +200,24 @@ void inventory_menu_process(void)
         controller_wait(1);
     } while (!(PAD & PAD_CLOSE) || previous & PAD_CLOSE);
     pad_probe_accessory();
-    field_802ECE18 = 2;
+    game_mode = 2;
     active_actors = saved;
     controller_rejoin();
-    if (field_802ECCC6 & ITEM_USE_EYE) {
+    if (items_to_consume & ITEM_USE_EYE) {
         controller_clone_alloc(0x100, expire_eye);
-        field_802ECCC6 &= ~ITEM_USE_EYE;
+        items_to_consume &= ~ITEM_USE_EYE;
     }
-    if (field_802ECCC6 & ITEM_USE_FORMULA) {
+    if (items_to_consume & ITEM_USE_FORMULA) {
         controller_clone_alloc(0x100, expire_formula_on_zero_health);
-        field_802ECCC6 &= ~ITEM_USE_FORMULA;
+        items_to_consume &= ~ITEM_USE_FORMULA;
     }
-    if (field_802ECCC6 & ITEM_USE_SHIELD) {
+    if (items_to_consume & ITEM_USE_SHIELD) {
         controller_clone_alloc(0x100, expire_shield);
-        field_802ECCC6 &= ~ITEM_USE_SHIELD;
+        items_to_consume &= ~ITEM_USE_SHIELD;
     }
-    if (field_802ECCC6 & ITEM_USE_STRENGTH) {
+    if (items_to_consume & ITEM_USE_STRENGTH) {
         controller_clone_alloc(0x100, expire_strength_urn);
-        field_802ECCC6 &= ~ITEM_USE_STRENGTH;
+        items_to_consume &= ~ITEM_USE_STRENGTH;
     }
     controller_exit_current();
 }

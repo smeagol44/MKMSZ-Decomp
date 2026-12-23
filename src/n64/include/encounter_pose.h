@@ -11,7 +11,7 @@ typedef struct {
     short matrix[9];
     byte pad2A[2];
     int x, y, z;
-    short field38;
+    short flags;
     byte pad3A[0xA];
     int frame;
 } EncounterPose;
@@ -19,7 +19,7 @@ typedef char check_encounter_pose[sizeof(EncounterPose) == 0x48 ? 1 : -1];
 
 /* Earth, the shared encounter path and the Bridge-specific path.
  * Each has its own active table even where the step logic is shared. */
-extern EncounterPose *field_8010BCA0, *field_802ECD70, *field_801AE460;
+extern EncounterPose *earth_boss_pose, *prison_bridge_boss_pose, *bridge_boss_pose;
 
 /* Snap a scaled part offset down to a multiple of 256 before applying
  * it to an actor position. Negative inputs use the target signed shift. */

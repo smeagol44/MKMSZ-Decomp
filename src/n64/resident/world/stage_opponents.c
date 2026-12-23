@@ -5,30 +5,30 @@
 
 typedef struct { u16 high, low; } Scale;
 
-extern u16 field_800A5F54[];
-extern int D_800BF280;
+extern u16 health_by_kind[];
+extern int __osEepromTimer;
 extern u32 arena_bump_alloc(u32 size);
 extern void arena_rewind(u32 payload);
 extern void controller_remove_masked(u16, u16);
-extern int field_8009A8DC;
+extern int prison_bridge_boss_active;
 extern int field_8009F714;
 extern signed char field_800A0320;
-extern int field_800BF358;
+extern int boss_min_x;
 extern short field_800C11BE;
-extern Controller *field_800C11DC;
-extern short field_800C255A;
-extern void *field_80111528;
-extern Controller *field_801AE548;
-extern int field_802C0CE8;
-extern Actor *field_802C1900;
-extern int field_802C1928;
+extern Controller *prison_bridge_boss;
+extern short loading_text_active;
+extern void *grunt_shot_file;
+extern Controller *boss_controller;
+extern int game_clock;
+extern Actor *encounter_actor;
+extern int boss_max_x;
 extern short field_802C1AB0;
-extern int field_802C1AB8;
+extern int prison_bridge_boss_file;
 extern byte *field_802E6E50;
 extern short field_802E8298;
 extern void draw_load_wait_text(void);
 extern void remove_active_opponents(void);
-extern void func_8006F588(void);
+extern void prison_bridge_boss_run(void);
 extern void prison_bridge_boss_push_player_out(void);
 extern int raw_file_load(int id, void *dst);
 extern int field_800EEB84;
@@ -39,60 +39,60 @@ void bridge_boss_start_of_kind(void)
     u32 file;
 
     field_800A0320 = 1;
-    field_800C11DC = g_current_controller;
-    field_802C1900->field78 = (u16)g_current_controller->arg0;
+    prison_bridge_boss = g_current_controller;
+    encounter_actor->kind = (u16)g_current_controller->arg0;
     g_current_controller->action = 0;
     controller_wait(2);
-    field_802C1900->flags &= ~0x20;
+    encounter_actor->flags &= ~0x20;
     field_802C1AB0 = 0;
-    D_800BF280 = field_802C0CE8;
-    field_800EEB84 = field_802C0CE8;
-    field_8009A8DC = 1;
+    __osEepromTimer = game_clock;
+    field_800EEB84 = game_clock;
+    prison_bridge_boss_active = 1;
     field_8009F714 = 4;
-    field_802ECD70[31].y += 0x4E20U;
-    field_800BF358 = field_802C1900->x - 0x10000U;
-    field_802C1928 = field_802C1900->x + 0x10000U;
+    prison_bridge_boss_pose[31].y += 0x4E20U;
+    boss_min_x = encounter_actor->x - 0x10000U;
+    boss_max_x = encounter_actor->x + 0x10000U;
     if (controller_find_masked(0x18U, 0xFFFFU) == 0) {
         controller_clone_alloc(0x18, prison_bridge_boss_push_player_out);
     }
     controller_remove_masked(0x70U, 0xFFFFU);
     remove_active_opponents();
-    if (field_80111528) {
-        arena_rewind((u32)field_80111528);
-        field_80111528 = 0;
+    if (grunt_shot_file) {
+        arena_rewind((u32)grunt_shot_file);
+        grunt_shot_file = 0;
     } else {
         controller_remove_masked(0x50U, 0xFFFFU);
     }
     controller_clone_alloc(0x15, draw_load_wait_text);
     controller_wait(4);
     file = arena_bump_alloc(file_unpacked_size(0x54));
-    field_802C1AB8 = file;
+    prison_bridge_boss_file = file;
     raw_file_load(0x54, (void *)file);
     file = arena_bump_alloc(file_unpacked_size(0x55));
     field_802E6E50 = (byte *)file;
     raw_file_load(0x55, (void *)file);
-    g_current_controller->actor = field_802C1900;
-    field_800C11DC->field654 = field_800A5F54[field_802C1900->field78];
-    ((Scale *)&field_802C1900->scale)->high = ((Scale *)&field_802C1900->scale)->low = 0x70;
-    field_802C1900->z = 0;
-    field_802C1900->render |= 0x10;
-    player_actor->fieldEC = 0x3C;
-    field_800C11DC->arg0 = -0x805;
-    field_800C11DC->args[0] = 0;
-    field_800C11DC->args[1] = -6U;
+    g_current_controller->actor = encounter_actor;
+    prison_bridge_boss->health = health_by_kind[encounter_actor->kind];
+    ((Scale *)&encounter_actor->scale)->high = ((Scale *)&encounter_actor->scale)->low = 0x70;
+    encounter_actor->z = 0;
+    encounter_actor->render |= 0x10;
+    player_actor->draw_priority = 0x3C;
+    prison_bridge_boss->arg0 = -0x805;
+    prison_bridge_boss->args[0] = 0;
+    prison_bridge_boss->args[1] = -6U;
     /* Keep the second Z clear after writing controller arguments. */
-    field_802C1900->fieldAE = 0;
-    field_802C1900->z = 0;
-    field_800C255A = 0;
+    encounter_actor->yaw = 0;
+    encounter_actor->z = 0;
+    loading_text_active = 0;
     field_80111EF8 = 0;
     field_800C11BE = 0;
     field_802E8298 = 0;
-    field_801AE548 = field_800C11DC;
-    RESUME_WITH_TARGET(func_8006F588);
+    boss_controller = prison_bridge_boss;
+    RESUME_WITH_TARGET(prison_bridge_boss_run);
 }
 
-extern void func_80067CD0(byte *, int);
-extern int field_802C0FF0;
+extern void scene_select_pose_stream(byte *, int);
+extern int front_layer;
 
 static __inline__ int frame_count(u32 *stream)
 {
@@ -108,27 +108,27 @@ void prison_show_capturing_boss(void)
     short i;
     int frame;
 
-    field_802C1900->fieldAE = 0;
-    field_802C1900->flags &= ~0x20;
-    g_current_controller->actor = field_802C1900;
-    field_800C255A = 0;
+    encounter_actor->yaw = 0;
+    encounter_actor->flags &= ~0x20;
+    g_current_controller->actor = encounter_actor;
+    loading_text_active = 0;
     field_80111EF8 = 0;
-    field_800C11DC = g_current_controller;
+    prison_bridge_boss = g_current_controller;
     field_8009F714 = 4;
-    field_802C1900->y = 0xC000;
-    field_802C1900->z = 0x3200;
-    ((Scale *)&field_802C1900->scale)->high = ((Scale *)&field_802C1900->scale)->low = 0x70;
-    field_802C1900->x = 0x430100;
-    field_802C1900->render |= 0x10;
+    encounter_actor->y = 0xC000;
+    encounter_actor->z = 0x3200;
+    ((Scale *)&encounter_actor->scale)->high = ((Scale *)&encounter_actor->scale)->low = 0x70;
+    encounter_actor->x = 0x430100;
+    encounter_actor->render |= 0x10;
     g_current_controller->arg0 = -0x805;
-    g_current_controller->field654 = 0x64;
+    g_current_controller->health = 0x64;
     g_current_controller->args[1] = -6U;
     g_current_controller->args[0] = 0;
-    field_802C1900->fieldAE = 0x400;
+    encounter_actor->yaw = 0x400;
     for (i = 0; i < 15; ++i)
-        field_802ECD70[i].field38 = field_802C0FF0 + 1U;
-    field_802ECD70->frame = 0;
-    func_80067CD0((byte *)field_802C1AB8, 1);
+        prison_bridge_boss_pose[i].flags = front_layer + 1U;
+    prison_bridge_boss_pose->frame = 0;
+    scene_select_pose_stream((byte *)prison_bridge_boss_file, 1);
     stream = (u32 *)g_current_controller->stream;
     encounter_pose_step_forward();
     while (player_actor->x < 0x419CE0)
@@ -142,9 +142,9 @@ void prison_show_capturing_boss(void)
             parent->arg0 = 0;
         controller_wait(2);
     } while (frame < frame_count(stream) - 1);
-    field_802ECD70->frame = 0;
+    prison_bridge_boss_pose->frame = 0;
     g_current_controller->action = 0x303;
-    func_80067CD0((byte *)field_802C1AB8, 0);
+    scene_select_pose_stream((byte *)prison_bridge_boss_file, 0);
     for (;;) {
         encounter_pose_step_forward();
         controller_wait(4);

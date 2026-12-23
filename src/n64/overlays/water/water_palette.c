@@ -9,14 +9,14 @@ extern PaletteView actor_palette_table[];
 
 #define APPLY(id) {                                           \
     actor->palette = (id);                                    \
-    actor->field80 = actor_palette_table[(short)(id)].active; \
+    actor->palette_active = actor_palette_table[(short)(id)].active; \
 }
 
 void water_cycle_actor_palettes(void)
 {
     int i;
     int count = g_current_controller->arg0;
-    Actor *actor = (Actor *)g_current_controller->records;
+    Actor *actor = (Actor *)g_current_controller->arg1;
     int first = palette_acquire(pickup_resources + 0x4294, 256, 0);
     int second = palette_acquire(pickup_resources + 0x4318, 256, 0);
     int saved;

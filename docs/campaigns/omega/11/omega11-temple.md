@@ -14,18 +14,18 @@ real selector advanced from zero to one.
 * [Stage start](../../../../src/n64/resident/world/stage_start.c) 8000E0E0 takes this path only
   from selector zero. It changes to one, sets 802C1A8C and the input
   lock 800EEC1C, and calls 8000D080 after the panel. The [pool
-  reset](../../../../src/n64/resident/actors/segment_wp_80024520.c) links the first 79 records
+  reset](../../../../src/n64/resident/actors/fighter_lifecycle.c) links the first 79 records
   through the 80th. No assumption about the old final link is needed.
   The loader takes two background actors and one player, then requests
-  [802EDF2C](../../../../src/n64/overlays/temple/temple_segment.c) before the layer and stage
-  children. One more actor goes to [the layer](../../../../src/n64/resident/render/segment_wp_80063e90.c).
+  [802EDF2C](../../../../src/n64/overlays/temple/temple_opening.c) before the layer and stage
+  children. One more actor goes to [the layer](../../../../src/n64/resident/render/scene_layer_origins.c).
 * [Setup](../../../../src/n64/overlays/temple/temple_setup.c) permits four or seven pickups with one
   actor per record, one map actor and one moving record (800369A0).
   File 63 produces just one ten-frame texture cycle. The frame count
-  occupies the actor slot as an integer. The [jump action](../../../../src/n64/overlays/temple/temple_wp_802eddac.c)
+  occupies the actor slot as an integer. The [jump action](../../../../src/n64/overlays/temple/temple_opening.c)
   requests 80039564 with 802F19DC. Its allocation at 8003985C is
   outside the particle loop. The three callbacks at +74..7C are
-  8003A2F0, 8003A4B8 and [802F174C](../../../../src/n64/overlays/temple/temple_wp_802f174c.c).
+  8003A2F0, 8003A4B8 and [802F174C](../../../../src/n64/overlays/temple/temple_effects.c).
   Charge one actor even if this child has already finished.
 * 802EDF2C sets X = −8187, Y = −80 and flag 8000 before waiting 60
   and installing the jump. [Stage contact](../../../../src/n64/resident/combat/stage_collision.c)
@@ -45,7 +45,7 @@ real selector advanced from zero to one.
   within the opening view plus its 1000-unit margin. The gate monitor
   request precedes the enemy request with no intervening yield or
   controller release. An exhausted list cannot drop just the former.
-* [80017024](../../../../src/n64/resident/world/segment_wp_80017024.c) retains 800EEC1C even
+* [80017024](../../../../src/n64/resident/world/stage_processes.c) retains 800EEC1C even
   when mode becomes two. This suppresses [action requests](../../../../src/n64/resident/platform/input_history.c)
   through the allocation and [holds the player](../../../../src/n64/resident/actors/actor_transitions.c).
   Inventory can still open on action 303. At 80073588 it detaches

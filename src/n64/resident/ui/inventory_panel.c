@@ -9,7 +9,7 @@ int text_width(signed char *text, int spacing);
 extern byte D_800B1E44[];
 extern byte **field_800A6A74[];
 extern byte **field_800A6CA0[];
-extern byte *field_80291C10;
+extern byte *player_package;
 
 void draw_inventory_names(void)
 {
@@ -57,7 +57,7 @@ void draw_inventory_row_blue(int visible_row)
     int z;
     int y0, y1, x;
 
-    z = field_800BF304;
+    z = view_focal_length;
     p = (DrawNode *)draw_peek_node();
     p->kind = DRAW_UNTEXTURED_QUAD;
     p->combine = 2;
@@ -82,7 +82,7 @@ void draw_inventory_row_green(int visible_row)
     int z;
     int y0, y1, x;
 
-    z = field_800BF304;
+    z = view_focal_length;
     p = (DrawNode *)draw_peek_node();
     p->kind = DRAW_UNTEXTURED_QUAD;
     p->combine = 2;
@@ -107,7 +107,7 @@ void draw_power_selection(int power_index)
     int z;
     int x0, x1;
 
-    z = field_800BF304;
+    z = view_focal_length;
     p = (DrawNode *)draw_peek_node();
     p->kind = DRAW_UNTEXTURED_QUAD;
     p->tiles = 0;
@@ -133,10 +133,10 @@ void draw_inventory_mana_bar(int mana, int x, int y)
     byte *base;
     int x0, y0, x1, y1;
 
-    base = field_80291C10;
+    base = player_package;
     w = ((*(short *)(base + *(int *)(base + *(int *)(base + *(int *)(base + 0xFD8))) + 4) - 4) * ((mana << 8) / METER_FULL)) >> 8;
     if (w == 0) return;
-    z = field_800BF304;
+    z = view_focal_length;
     p = (DrawNode *)draw_peek_node();
     p->kind = DRAW_UNTEXTURED_QUAD;
     p->combine = 2;

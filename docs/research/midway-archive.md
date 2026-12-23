@@ -127,14 +127,14 @@ additional credit.
 
 * 8007DF64 and 8007DF74 each have eleven isolated placements. In order
   they load 800A7F94 and 800A7F98. The first is also used by 8007DF84.
-  [The MKMSZ loader](../../src/n64/resident/audio/8007e/audio_8007E31C.c) assigns the base and final
+  [The MKMSZ loader](../../src/n64/resident/audio/wess/wess_load_bank.c) assigns the base and final
   cursor independently. In the other getter pair, 80083694 alone maps
   archive slots 800F6F54/58 to 800A7FC4/C8, separating 80083650/60.
 * 8007F1C0 and 8008116C have the same masked signature. In each 700-byte
   run the first two entries call the adjacent preceding 272-byte function.
   The scanner checks this relation separately in both builds. MKMSZ
-  [8007F08C](../../src/n64/resident/audio/8007f/audio_8007F08C.c) compares the sequence and uses
-  opcodes 1 and 13. [80081038](../../src/n64/resident/audio/80081/audio_80081038.c) compares the
+  [8007F08C](../../src/n64/resident/audio/wess/wess_queue_event_stop.c) compares the sequence and uses
+  opcodes 1 and 13. [80081038](../../src/n64/resident/audio/wess/wess_queue_tag_stop.c) compares the
   handle and uses 10 and 14. The preceding callees themselves differ
   from Trilogy under the strict test.
 * The two 240-byte loops at 80081C44 and 80081D34 differ in which

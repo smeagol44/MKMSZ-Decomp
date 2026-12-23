@@ -7,9 +7,9 @@
  * A zero dimension skips the output and keeps texture 0x23. Otherwise
  * supply a writable texture output. Actor and texture failure exit the
  * current controller. A zero palette handle still becomes 0xFF80. */
-extern void spawn_effect_from_args(int kind, int index, int fieldD8, int width, int height,
+extern void spawn_effect_from_args(int kind, int index, int body_height, int width, int height,
                                    int *texture, int palette_offset);
-extern void spawn_effect_from_actor(int kind, int index, int fieldD8, int width, int height,
+extern void spawn_effect_from_actor(int kind, int index, int body_height, int width, int height,
                                     int *texture, int palette_offset);
 
 #endif

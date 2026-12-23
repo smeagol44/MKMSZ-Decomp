@@ -36,13 +36,13 @@ typedef struct {
     short field14, priority, field18;
     unsigned short field1A;
 } SynthVoice;
-extern SynthVoice *field_800BA460;
+extern SynthVoice *wess_synth_voices;
 
 typedef struct {
     short priority, field2;
     unsigned char field4;
 } VoiceConfig;
-extern int synth_allocate_voice(void *, SynthVoice *, VoiceConfig *);
+extern int alSynAllocVoice(void *, SynthVoice *, VoiceConfig *);
 
 typedef struct {
     void *next;

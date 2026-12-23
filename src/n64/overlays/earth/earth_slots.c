@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_8002F264(void);
+extern void fire_god_spawn(void);
 
 void earth_try_first_free_controller_class(void)
 {
@@ -12,8 +12,8 @@ void earth_try_first_free_controller_class(void)
             g_current_controller->stream = 0;
             g_current_controller->args[6] = 0xFFDCC000;
             g_current_controller->args[7] = 0;
-            g_current_controller->records = 0;
-            controller_clone_alloc(type, func_8002F264);
+            g_current_controller->arg1 = 0;
+            controller_clone_alloc(type, fire_god_spawn);
             controller_exit_current();
         }
     }

@@ -22,7 +22,7 @@ in a0 at 800184F0. It consumes no result. Both neighbors, 80017F80 and
   The 32-unit iteration and the 8-unit sampling offset keep both 12-bit
   fixed-point products within signed range. Even the rejected projection
   advances the sample point.
-* The four independent RGB triples pass through [8002019C](../../../../src/n64/resident/render/color_scale.c),
+* The four independent RGB triples pass through [8002019C](../../../../src/n64/resident/render/draw_queue.c),
   which never consumes their unused fourth bytes. The quad uses the
   existing draw cursor and 8001EAE4 submission path with depth capped
   at 31. This is static N64 evidence. It establishes no host layout.

@@ -5,11 +5,11 @@ extern u32 arena_bump_alloc(u32 size);
 extern void arena_cursor_reset(void);
 extern void arena_rewind(u32 payload);
 extern void controller_remove_masked(u16, u16);
-extern int field_8009A9C8;
-extern int field_8009A9D0;
+extern int frame_hold_count;
+extern int frame_loop_enabled;
 extern int field_8009F6C0;
-extern byte *field_80291C10;
-extern byte field_802C1870[];
+extern byte *player_package;
+extern byte music_track_params[];
 extern void load_image_package(byte *);
 extern void actor_reset_world_state(void);
 extern void draw_begin_frame(void);
@@ -42,21 +42,21 @@ void story_play_book(short id)
 
     book = field_8009E94C[id];
     prev = -1;
-    saved = field_8009A9C8;
+    saved = frame_hold_count;
     if (book) {
-        field_8009A9C8 = 0;
+        frame_hold_count = 0;
         field_8009F6C0 = 1;
         arena_cursor_reset();
         reset_image_slots();
         controller_remove_masked(0, 0);
         actor_reset_world_state();
-        field_8009A9D0 = 1;
+        frame_loop_enabled = 1;
         data = arena_bump_alloc(file_unpacked_size(0x5E));
         raw_file_load(0x5E, (void *)data);
         load_image_package((byte *)data);
         arena_rewind(data);
-        field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
-        raw_file_load(0x87, field_80291C10);
+        player_package = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
+        raw_file_load(0x87, player_package);
         draw_begin_frame();
         draw_begin_frame();
         draw_set_brightness(0x80);
@@ -83,7 +83,7 @@ void story_play_book(short id)
             entries[index].palette = palette_acquire(
                 (byte *)(entries[index].base + book->pages[index].palette + 4), 0x100, 0);
 
-        wess_play_tagged_event_with_params(book->music, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(book->music, 1, (int)music_track_params);
         for (index = 0; index < book->count; index++) {
             time = book->pages[index].time;
             /* Negative durations select panel routines. Normal pages
@@ -109,17 +109,17 @@ void story_play_book(short id)
                 queue_image_upload(1, PANEL_IMAGE(entries[index].base + book->pages[index].image),
                               tex, 0xB8, 0x78);
                 for (time *= 30; time != 0; time--) {
-                    if ((field_800BF2EE & 1) && !(prev & 1)) {
+                    if ((player_buttons & 1) && !(prev & 1)) {
                         index -= 2;
-                        prev = field_800BF2EE;
+                        prev = player_buttons;
                         if (index < 0) index = -1;
                         break;
                     }
-                    if ((field_800BF2EE & 2) && !(prev & 2)) {
-                        prev = field_800BF2EE;
+                    if ((player_buttons & 2) && !(prev & 2)) {
+                        prev = player_buttons;
                         break;
                     }
-                    prev = field_800BF2EE;
+                    prev = player_buttons;
                     DRAW_LINES();
                     story_draw_picture(tex, entries[index].palette - 0x80, book->pages[index].x,
                                   book->pages[index].y, 2, -1, 0x0C084000);
@@ -143,6 +143,6 @@ void story_play_book(short id)
         load_image_package((byte *)data);
         arena_rewind(data);
         field_8009F6C0 = 0;
-        field_8009A9C8 = saved;
+        frame_hold_count = saved;
     }
 }

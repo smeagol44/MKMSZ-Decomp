@@ -46,7 +46,7 @@ Wind or Bridge in turn.
 There are 12 passwords. Eight start a stage, and four of those are refused below
 the medium difficulty. The other four set 1,000 starting lives, show the
 credits, set a damage switch or fill the starting inventory with one item.
-[8007AA44](../../../src/n64/resident/world/stage_panel.c) had been described as the
+[8007AA44](../../../src/n64/resident/save/save_show_password.c) had been described as the
 label of the next stage. It shows that stage's password.
 
 When the count on the continue panel runs out, the marked answer counts, and
@@ -56,7 +56,8 @@ difficulty, or at the last Fortress retry point with less than 5,100 experience.
 
 `title_menu_run` and `title_menu_choose_start` are the save menu **between
 stages**, not the title menu. The migration rules allow one rename for each
-function, so the names stay and the records say what they are.
+function, so the names stay and the records say what they are. [Sigma VIII](sigma8.md)
+has since renamed them to `stage_save_menu_run` and `stage_save_menu_ask`.
 
 ### Save image
 

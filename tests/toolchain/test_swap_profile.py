@@ -89,6 +89,6 @@ class SwapProfileTest(unittest.TestCase):
     def test_profile_validation(self):
         with self.assertRaisesRegex(ValueError, "one GCC function"):
             native.records()  # swap_probe has no manifest row
-        for lines in ([], ["name"], ["unit", "a", "a"], ["unit", "facing"], ["unit", "a/b"]):
+        for lines in ([], ["name"], ["unit", "a", "a"], ["unit", "actor_face_opponent"], ["unit", "a/b"]):
             with self.subTest(lines=lines), self.assertRaises(ValueError):
                 native.swap_units(lines)

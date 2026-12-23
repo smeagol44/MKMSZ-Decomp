@@ -322,8 +322,8 @@ def attempt(job):
         body = rewrite.preserved_argument(body, decls, asm)
         if compiler == "ido":
             body = re.sub(r"M2C_UNK (arg[0-3])\b", r"int \1", body)
-        if "field_800AF340[" in body:
-            decls = [d for d in decls if "field_800AF340" not in d]
+        if "strike_lists_by_kind[" in body:
+            decls = [d for d in decls if "strike_lists_by_kind" not in d]
         if "sequence_state->" in body:
             decls = [d for d in decls if "wess_claim_slot" not in d]
         (folder / mode / "review.c").write_text(compose(decls, body))
@@ -333,7 +333,7 @@ def attempt(job):
             continue
         body = readable(body)
         includes = ("action_calls.h", "restart.h") if "RESUME" in body else ("action_calls.h",)
-        if "field_800AF340[" in body:
+        if "strike_lists_by_kind[" in body:
             includes += ("action_view.h",)
         if "sequence_state->" in body:
             includes += ("sequence.h",)

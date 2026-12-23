@@ -6,7 +6,7 @@
 extern Trigger *scene_trigger;
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
-extern byte field_8009F988[];
+extern byte input_map_empty[];
 extern void reaction_delayed_stumble(void);
 
 extern short field_802F20D8[];
@@ -30,8 +30,8 @@ void bridge_scan_contact_zones(void)
         for (i = 0; i < 10; i++) {
             left = player_actor->x - 0x1800;
             right = player_actor->x + 0x1800;
-            top = actor_top_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9);
-            bottom = actor_bottom_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9);
+            top = actor_top_fixed(player_actor) - ((u32)player_actor->body_height << 9);
+            bottom = actor_bottom_fixed(player_actor) - ((u32)player_actor->body_height << 9);
             left >>= 8;
             right >>= 8;
             top >>= 8;
@@ -45,19 +45,19 @@ void bridge_scan_contact_zones(void)
                 miss = 1;
             if (bottom < y0 || top > y1)
                 miss = 1;
-            if (!g_player_controller->field654)
+            if (!g_player_controller->health)
                 miss = 1;
             result = miss;
             __asm__("" : "=r"(result) : "0"(result));
             if (!result) {
                 player_actor->render &= 0xFFEF;
                 controller_apply_damage(g_player_controller, &damage);
-                actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+                actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
                 actor_install_reaction((int)reaction_delayed_stumble, g_player_controller);
                 g_current_controller->args[3] = 8;
                 g_current_controller->args[2] = 0;
                 g_current_controller->arg0 = (u32)x0 << 8;
-                g_current_controller->records = (struct Pickup *)((u32)x1 << 8);
+                g_current_controller->arg1 = (struct Pickup *)((u32)x1 << 8);
                 g_current_controller->args[0] = ((u32)y0 << 8) + 0xD800;
                 g_current_controller->args[1] = ((u32)y1 << 8) + 0xD800;
                 child = (u32)controller_clone_alloc(0x15, spawn_contact_burst);
@@ -72,8 +72,8 @@ void bridge_scan_contact_zones(void)
                     continue;
                 left = target->actor->x - 0x1800;
                 right = target->actor->x + 0x1800;
-                top = actor_top_fixed(target->actor) - ((u32)target->actor->fieldD8 << 9);
-                bottom = actor_bottom_fixed(target->actor) - ((u32)target->actor->fieldD8 << 9);
+                top = actor_top_fixed(target->actor) - ((u32)target->actor->body_height << 9);
+                bottom = actor_bottom_fixed(target->actor) - ((u32)target->actor->body_height << 9);
                 left >>= 8;
                 right >>= 8;
                 top >>= 8;
@@ -83,19 +83,19 @@ void bridge_scan_contact_zones(void)
                     miss = 1;
                 if (bottom < y0 || top > y1)
                     miss = 1;
-                if (!target->field654)
+                if (!target->health)
                     miss = 1;
                 result = miss;
                 __asm__("" : "=r"(result) : "0"(result));
                 if (!result) {
                     target->actor->render &= 0xFFEF;
                     controller_apply_damage(target, &damage);
-                    actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+                    actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
                     actor_install_reaction((int)reaction_grid_launch, target);
                     g_current_controller->args[3] = 8;
                     g_current_controller->args[2] = 0;
                     g_current_controller->arg0 = (u32)x0 << 8;
-                    g_current_controller->records = (struct Pickup *)((u32)x1 << 8);
+                    g_current_controller->arg1 = (struct Pickup *)((u32)x1 << 8);
                     g_current_controller->args[0] = ((u32)y0 << 8) + 0xD800;
                     g_current_controller->args[1] = ((u32)y1 << 8) + 0xD800;
                     child = (u32)controller_clone_alloc(0x15, spawn_contact_burst);

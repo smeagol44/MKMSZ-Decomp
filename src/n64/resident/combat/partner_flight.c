@@ -21,9 +21,9 @@ void enemy_staged_projectile_impact(void)
         else
             g_current_controller->arg0 = g_player_controller->actor->x - 0xF00u;
         if (!g_current_controller->field684)
-            g_current_controller->records = (struct Pickup *)(ACTOR->y - 0x9600u);
+            g_current_controller->arg1 = (struct Pickup *)(ACTOR->y - 0x9600u);
         else
-            g_current_controller->records = (struct Pickup *)(ACTOR->y - 0xDC00u);
+            g_current_controller->arg1 = (struct Pickup *)(ACTOR->y - 0xDC00u);
         ARG(0) = ACTOR->z;
         ARG(1) = 16;
         ARG(2) = 5;
@@ -37,7 +37,7 @@ void enemy_staged_projectile_impact(void)
             g_current_controller->arg0 = g_player_controller->actor->x + 0xF00u;
         else
             g_current_controller->arg0 = g_player_controller->actor->x - 0xF00u;
-        g_current_controller->records = (struct Pickup *)(ACTOR->y - 0x9600u);
+        g_current_controller->arg1 = (struct Pickup *)(ACTOR->y - 0x9600u);
         ARG(0) = ACTOR->z;
         ARG(1) = (random_uniform(0x2000) - 0x1000u) << 8;
         ARG(2) = (random_uniform(0x1000) - 0x800u) << 8;
@@ -46,7 +46,7 @@ void enemy_staged_projectile_impact(void)
     sfx_play_panned(0xFD, 0, sfx_pan_from_view());
     animation_select_second_phase(70);
     animation_play_phase(3);
-    texture_release(ACTOR->texture102);
+    texture_release(ACTOR->owned_texture);
     actor_list_remove(ACTOR, &active_actors);
     controller_exit_current();
 }
@@ -73,10 +73,10 @@ void enemy_staged_projectile_flight(void)
         controller_wait(2);
     }
     if (ARG(1) == 0x10)
-        ACTOR->field14 = -speed;
+        ACTOR->velocity_x = -speed;
     else
-        ACTOR->field14 = speed;
-    ACTOR->phase = phase;
+        ACTOR->velocity_x = speed;
+    ACTOR->velocity_y = phase;
     do {
         if (result == 0x4000)
             result = strike_test_contact_by_index(ACTOR, strike);
@@ -90,7 +90,7 @@ void enemy_staged_projectile_flight(void)
     if (result == 0x8000) {
         RESUME_WITH_TARGET(enemy_staged_projectile_impact);
     }
-    texture_release(ACTOR->texture102);
+    texture_release(ACTOR->owned_texture);
     actor_list_remove(ACTOR, &active_actors);
     controller_exit_current();
 }

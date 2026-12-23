@@ -14,18 +14,18 @@ typedef struct {
     Signed64 quotient, remainder;
 } WideDivision;
 
-extern Unsigned64 u64_shift_right(Unsigned64 value, Unsigned64 count);
-extern Unsigned64 u64_remainder(Unsigned64 left, Unsigned64 right);
-extern Unsigned64 u64_divide(Unsigned64 left, Unsigned64 right);
-extern Unsigned64 u64_shift_left(Unsigned64 value, Unsigned64 count);
-extern Unsigned64 s64_remainder(Unsigned64 left, Signed64 right);
-extern Signed64 s64_divide(Signed64 left, Signed64 right);
-extern Unsigned64 u64_multiply(Unsigned64 left, Unsigned64 right);
-extern void u64_divide_by_short(Unsigned64 *quotient, Unsigned64 *remainder,
+extern Unsigned64 __ull_rshift(Unsigned64 value, Unsigned64 count);
+extern Unsigned64 __ull_rem(Unsigned64 left, Unsigned64 right);
+extern Unsigned64 __ull_div(Unsigned64 left, Unsigned64 right);
+extern Unsigned64 __ll_lshift(Unsigned64 value, Unsigned64 count);
+extern Unsigned64 __ll_rem(Unsigned64 left, Signed64 right);
+extern Signed64 __ll_div(Signed64 left, Signed64 right);
+extern Unsigned64 __ll_mul(Unsigned64 left, Unsigned64 right);
+extern void __ull_divremi(Unsigned64 *quotient, Unsigned64 *remainder,
                                 Unsigned64 value, unsigned short divisor);
-extern Signed64 s64_modulo(Signed64 left, Signed64 right);
-extern Signed64 s64_shift_right(Signed64 value, Signed64 count);
-extern LongDivision long_divide(long left, long right);
-extern WideDivision wide_divide(Signed64 left, Signed64 right);
+extern Signed64 __ll_mod(Signed64 left, Signed64 right);
+extern Signed64 __ll_rshift(Signed64 value, Signed64 count);
+extern LongDivision libc_ldiv(long left, long right);
+extern WideDivision libc_lldiv(Signed64 left, Signed64 right);
 
 #endif

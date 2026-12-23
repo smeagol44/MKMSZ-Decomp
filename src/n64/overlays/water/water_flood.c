@@ -11,10 +11,10 @@
 
 extern void draw_prepend_node(int);
 extern short g_stage_selector;
-extern short field_801AE4C0;
-extern short field_800C11F8;
+extern short saved_player_health;
+extern short stage_reload_pending;
 extern Trigger *scene_trigger;
-extern byte *pickup_resources, field_8009F988[];
+extern byte *pickup_resources, input_map_empty[];
 extern int palette_new(byte *, short, short);
 extern Actor *actor_alloc(void);
 extern void animation_start_primary(short);
@@ -23,7 +23,7 @@ extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern Transform view_matrix;
-extern void camera_shake_single_tick(void), func_8005FEBC(void), func_800513AC(void);
+extern void camera_shake_single_tick(void), effect_water_splash(void), reaction_lie_and_wait(void);
 extern void continue_panel_run(void), water_spawn_splash_burst(void), pickup_presentation_spawn(void);
 extern int field_802F2E90; /* set when the second key is used */
 extern int field_802F2E74; /* 1 once the flood runs, 2 at the way out */
@@ -59,7 +59,7 @@ extern ParticleEmitter field_802F2B3C;
 #define LEFT (GATE.x - (GATE.width >> 1))
 #define BURST(left, right, base, count, stream) { \
     SELF->arg0 = (left) << 8; \
-    SELF->records = (struct Pickup *)((right) << 8); \
+    SELF->arg1 = (struct Pickup *)((right) << 8); \
     SELF->args[0] = ((base) + 48) << 8; \
     SELF->args[1] = ((base) + 60) << 8; \
     SELF->args[2] = 0; \
@@ -165,7 +165,7 @@ void water_run_flood(void)
     for (i = 0; i < 90; i++) {
         SELF->args[2] = 32;
         SELF->arg0 = (scene_objects[840].x - random_uniform(56)) << 8;
-        SELF->records = (struct Pickup *)((scene_objects[840].y - random_spread(150)) << 8);
+        SELF->arg1 = (struct Pickup *)((scene_objects[840].y - random_spread(150)) << 8);
         SELF->args[0] = 0;
         SELF->args[1] = 9;
         if (random_permille(750) == 0x8000) {
@@ -175,7 +175,7 @@ void water_run_flood(void)
             sfx_play_panned(200, 0, sfx_pan_at_fixed_x(SELF->arg0));
             SELF->args[4] = 21;
         }
-        controller_clone_alloc(0x15, func_8005FEBC);
+        controller_clone_alloc(0x15, effect_water_splash);
         if (i == 50)
             field_802F2E7C = 1;
         controller_wait(2);
@@ -191,17 +191,17 @@ void water_run_flood(void)
     do {
         frame++;
         if (frame == 70)
-            actor_install_reaction((int)func_800513AC, g_player_controller);
+            actor_install_reaction((int)reaction_lie_and_wait, g_player_controller);
         if (frame == 80)
             sfx_play_panned(274, 0, 64);
         if (frame > 90) {
-            actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+            actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
             frame = -5000;
-            field_800BF308 = 1;
+            special_lock = 1;
             controller_clone_alloc(0x15, continue_panel_run);
         }
         player_actor->render |= 0x800;
-        depth = field_800BF304;
+        depth = view_focal_length;
         node = (DrawNode *)draw_peek_node();
         node->kind = DRAW_UNTEXTURED_QUAD;
         node->tiles = 0;
@@ -256,8 +256,8 @@ void water_run_flood(void)
             sprite.texture = step + 885;
             sprite.palette = palette - 128;
             sprite.flags = 0;
-            sprite.field3A = 0;
-            sprite.field40 = 0;
+            sprite.actor_flags = 0;
+            sprite.crop_width = 0;
             sprite.combine = 0;
             sprite.alpha = 192;
             ALL_FOUR(sprite.color, 0, 255);
@@ -291,12 +291,12 @@ void water_run_flood(void)
     BURST(scene_blocks[56].x - 128, scene_blocks[56].x - 124, scene_blocks[56].y, 7, 20)
     controller_wait(2);
     BURST(scene_blocks[56].x - 128, scene_blocks[56].x - 124, scene_blocks[56].y, 3, 21)
-    while (!g_player_controller->field6B0)
+    while (!g_player_controller->rope_attached)
         controller_wait(2);
     controller_wait(12);
     g_stage_selector = 4;
-    field_801AE4C0 = g_player_controller->field654;
-    field_800C11F8 = 1;
+    saved_player_health = g_player_controller->health;
+    stage_reload_pending = 1;
     controller_clone_alloc(0x15, pickup_presentation_spawn);
     sfx_stop_descriptor(234);
     sfx_stop_descriptor(236);

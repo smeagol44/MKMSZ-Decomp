@@ -411,7 +411,7 @@ def oracle_mutants():
 
 PRODUCTION = {
     "production_inventory": {
-        "units": ("src/n64/resident/inventory/inventory.c", "src/n64/resident/inventory/segment_wp_80074fbc.c"),
+        "units": ("src/n64/resident/inventory/inventory.c", "src/n64/resident/inventory/evaluate_power_tier.c"),
         "functions": ("inventory_item_count", "inventory_find_first", "inventory_insert", "stock_inventory_sanitizer",
                       "stock_default_inventory_loader", "evaluate_power_tier"),
     },
@@ -420,14 +420,15 @@ PRODUCTION = {
         "functions": ("inventory_select_next", "inventory_select_previous"),
     },
     "production_transform": {
-        "units": tuple(f"src/n64/resident/math/{u}.c" for u in (
-            "transform_scale", "split_vector", "segment_wp_800710f0", "matrix_ops", "math_80089FA0",
-            "math_8008A038", "math_8008A0E0", "math_8008A130", "scale_triples", "byte_fill")),
+        "units": tuple(f"src/n64/resident/{u}.c" for u in (
+            "math/transform_scale", "math/split_vector", "math/transform_install_rotation", "math/matrix_ops",
+            "libultra/gu/guMtxF2L", "libultra/gu/guMtxL2F", "libultra/gu/guMtxIdentF", "libultra/gu/guMtxIdent",
+            "math/scale_triples", "math/fill_bytes")),
         "functions": ("transform_copy_current", "transform_scale_columns", "transform_split_words",
                       "transform_install_rotation", "transform_multiply_rotation", "transform_set_translation",
-                      "transform_rotation_xyz", "transform_rotation_yxz", "matrix_pack_fixed", "matrix_unpack_fixed",
-                      "matrix_identity_f32", "matrix_pack_identity", "scale_single_byte_triple", "func_8005DA5C",
-                      "func_8005DC10", "fill_bytes"),
+                      "transform_rotation_xyz", "transform_rotation_yxz", "guMtxF2L", "guMtxL2F",
+                      "guMtxIdentF", "guMtxIdent", "scale_single_byte_triple", "palette_scale_triples_12",
+                      "palette_scale_triples_8", "fill_bytes"),
         "linked_not_counted": ("transform_premultiply_z", "view_project_packed_point"),
     },
 }

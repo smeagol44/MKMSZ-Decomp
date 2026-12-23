@@ -4,11 +4,11 @@
 #include "water_patrol.h"
 
 extern void animation_start_primary(short);
-extern byte field_8009F988[];
-extern int field_802C0FF0;
+extern byte input_map_empty[];
+extern int front_layer;
 extern int random_uniform(unsigned int);
 extern int trigger_contains_actor(Actor *, int *);
-extern void func_800510D8(void);
+extern void reaction_water_hazard(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern int palette_acquire(byte *, short, short);
@@ -62,8 +62,8 @@ void water_patrol_contact_hazard(void)
     SELF->render = 0x40;
     SELF->flags = 0x2002;
     SELF->palette = palette - 0x80;
-    SELF->fieldD8 = 12;
-    SELF->layer = field_802C0FF0;
+    SELF->body_height = 12;
+    SELF->layer = front_layer;
     COLOR[0][0] = COLOR[0][1] = COLOR[0][2] = COLOR[0][3] = COLOR[1][1] = COLOR[1][2] = 0x20;
     COLOR[1][0] = -0x80;
     COLOR[2][0] = COLOR[2][1] = COLOR[2][2] = COLOR[2][3] = 0x40;
@@ -124,35 +124,35 @@ void water_patrol_contact_hazard(void)
         SELF->x = (u32)scene_trigger[id].x << 8;
 
         if (((contact & 1) & (duration >= 4)) &&
-            ((g_player_controller->field654 != 0) & (player_delay == 0))) {
+            ((g_player_controller->health != 0) & (player_delay == 0))) {
             if (!(contact & 2)) {
                 engaged = 0;
                 duration = 0;
             }
             controller_apply_damage(g_player_controller, &damage);
-            actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
+            actor_set_input_map(g_player_controller->actor, (int)input_map_empty);
             sfx_play_panned(0xE7, 0, 0x3F);
             sound = random_uniform(2) + 0x10D;
             sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(player_actor->x));
-            actor_install_reaction((int)func_800510D8, g_player_controller);
+            actor_install_reaction((int)reaction_water_hazard, g_player_controller);
             g_current_controller->arg0 = 6;
-            g_current_controller->records = (struct Pickup *)player_actor;
+            g_current_controller->arg1 = (struct Pickup *)player_actor;
             controller_clone_alloc(0x15, water_cycle_actor_palettes);
             animation_start_primary(0x16);
             RESTORE_COLOR();
             player_delay = 60;
         }
         if ((((contact >> 1) & 1) & (duration >= 4)) &&
-            ((other->field654 != 0) & (other_delay == 0))) {
+            ((other->health != 0) & (other_delay == 0))) {
             engaged = 0;
             controller_apply_damage(other, &damage);
             sfx_play_panned(0xE7, 0, 0x3F);
             sound = random_uniform(2) + 0x10D;
             sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(other->actor->x));
-            actor_install_reaction((int)func_800510D8, other);
+            actor_install_reaction((int)reaction_water_hazard, other);
             duration = 0;
             g_current_controller->arg0 = 6;
-            g_current_controller->records = (struct Pickup *)other->actor;
+            g_current_controller->arg1 = (struct Pickup *)other->actor;
             controller_clone_alloc(0x15, water_cycle_actor_palettes);
             animation_start_primary(0x16);
             RESTORE_COLOR();

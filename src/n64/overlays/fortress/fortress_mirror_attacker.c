@@ -3,7 +3,7 @@
 #include "trigger_switch.h"
 
 extern byte *field_801AE714;
-extern short field_8009FBE8, fortress_force_mirror;
+extern short view_limits_locked, fortress_force_mirror;
 extern int fortress_mirror_x;
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern int find_floor_by_span(int, int, int);
@@ -11,7 +11,7 @@ extern void actor_sample_floor_y(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void sfx_play_random_kind_sound(int, int, int, int, int), sfx_play_panned(int, int, int);
-extern void fortress_run_mirrored_effects(void), func_800443B0(void), func_800556A4(void);
+extern void fortress_run_mirrored_effects(void), reaction_thrown_into_background(void), camera_shake_one_tick(void);
 
 #define SELF g_current_controller
 #define OWN TARGET_RECORD(Actor, actor)
@@ -33,7 +33,7 @@ void fortress_run_mirror_attacker(void)
     controller_remove_masked(0x51, 0xFFFF);
     trigger_window.max_x = trigger_window.min_x = fortress_mirror_x;
     view_scale = 0x200;
-    field_8009FBE8 = 1;
+    view_limits_locked = 1;
     trigger_window.x_mode = 1;
     fortress_force_mirror = 1;
     controller_wait(30);
@@ -48,13 +48,13 @@ void fortress_run_mirror_attacker(void)
     OWN->palette = palette - 128;
     OWN->render = 0x1040;
     OWN->flags = 0x12;
-    OWN->field78 = 0x1C;
+    OWN->kind = 0x1C;
     OWN->x = fortress_mirror_x;
     OWN->y = 0xFFFF1CA8;
     OWN->y = scene_floors[find_floor_by_span(0x30, OWN->x >> 8, -0xE4)].y << 8;
     SELF->floor_y = OWN->y;
     OWN->layer = 0;
-    OWN->fieldD8 = 108;
+    OWN->body_height = 108;
     actor_sample_floor_y(actor);
     actor_list_insert(actor, &active_actors);
     if (opponent->actor->x < OWN->x) {
@@ -76,7 +76,7 @@ void fortress_run_mirror_attacker(void)
     actor_clear_motion(actor);
     animation_select_stream(0, 4);
     animation_play_phase(3);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), TARGET_RECORD(Actor, SELF->actor)->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), TARGET_RECORD(Actor, SELF->actor)->kind);
     animation_select_stream(0, 11);
     animation_play_phase(4);
     sfx_play_panned(0x185, 0, sfx_pan_from_view());
@@ -84,8 +84,8 @@ void fortress_run_mirror_attacker(void)
         opponent->actor->render &= ~0x10;
     else
         opponent->actor->render |= 0x10;
-    actor_install_reaction((int)func_800443B0, opponent);
-    func_800556A4();
+    actor_install_reaction((int)reaction_thrown_into_background, opponent);
+    camera_shake_one_tick();
     controller_wait(40);
     animation_play_phase(4);
     animation_select_stream(0, 0);

@@ -1,17 +1,17 @@
 /* Delta VII production probe: the resident fixed-point transform helpers.
  *
- * Compiled with host compilers exactly as they are in src/n64/resident/math:
+ * Compiled with host compilers exactly as they are in src/n64/resident:
  *   transform_scale.c       transform_copy_current, transform_scale_columns
  *   split_vector.c          transform_split_words
- *   segment_wp_800710f0.c   transform_install_rotation
+ *   transform_install_rotation.c
  *   matrix_ops.c            transform_multiply_rotation, transform_set_translation,
  *                           transform_rotation_xyz, transform_rotation_yxz
- *   math_80089FA0.c         matrix_pack_fixed
- *   math_8008A038.c         matrix_unpack_fixed
- *   math_8008A0E0.c         matrix_identity_f32
- *   math_8008A130.c         matrix_pack_identity
- *   scale_triples.c         scale_single_byte_triple, func_8005DA5C, func_8005DC10
- *   byte_fill.c             fill_bytes (an IDO unit on the target)
+ *   guMtxF2L.c
+ *   guMtxL2F.c
+ *   guMtxIdentF.c
+ *   guMtxIdent.c
+ *   scale_triples.c         scale_single_byte_triple, palette_scale_triples_12, palette_scale_triples_8
+ *   fill_bytes.c            fill_bytes (an IDO unit on the target)
  * The oracles in tools/delta7_oracles.py follow the stated contracts: Q12
  * coefficients, signed 16.16 packing with integer words first, wrap-around
  * where the source says so, truncating division, IEEE binary32 per
@@ -32,8 +32,8 @@
 
 /* Externals of the units under test. */
 Transform field_802C1768;
-float field_801114F8[3][3];
-float field_8011151C, field_80111520, field_80111524;
+float installed_rotation[3][3];
+float installed_translation_x, installed_translation_y, installed_translation_z;
 float field_802C1A08;
 int field_80111DBC;
 
@@ -57,13 +57,13 @@ Transform *transform_multiply_rotation(short left[][3], short right[][3], Transf
 Transform *transform_set_translation(Transform *out, int *v);
 Transform *transform_rotation_xyz(short *angles, Transform *out);
 Transform *transform_rotation_yxz(short *angles, Transform *out);
-void matrix_pack_fixed(float (*matrix)[4], unsigned *out);
-void matrix_unpack_fixed(float (*matrix)[4], unsigned *words);
-void matrix_identity_f32(float (*matrix)[4]);
-void matrix_pack_identity(unsigned *out);
+void guMtxF2L(float (*matrix)[4], unsigned *out);
+void guMtxL2F(float (*matrix)[4], unsigned *words);
+void guMtxIdentF(float (*matrix)[4]);
+void guMtxIdent(unsigned *out);
 void scale_single_byte_triple(unsigned char *bytes, int factor);
-void func_8005DA5C(unsigned char *bytes, int factor);
-void func_8005DC10(unsigned char *bytes, int factor);
+void palette_scale_triples_12(unsigned char *bytes, int factor);
+void palette_scale_triples_8(unsigned char *bytes, int factor);
 void fill_bytes(unsigned char *dst, unsigned char value, unsigned int length);
 
 static uint32_t xs = 0x2545F491u;
@@ -167,7 +167,7 @@ static int d6_main(void)
         out_s(" m");
         for (int k = 0; k < 9; k++) { out_sp(); out_i64(field_802C1768.m[k / 3][k % 3]); }
         out_s(" f");
-        for (int k = 0; k < 9; k++) { out_sp(); out_hex(fbits(field_801114F8[k / 3][k % 3]), 8); }
+        for (int k = 0; k < 9; k++) { out_sp(); out_hex(fbits(installed_rotation[k / 3][k % 3]), 8); }
         out_s(" flags "); out_hex((uint32_t)field_80111DBC, 8); out_nl();
         Transform copy;
         field_802C1768.x = (int)rnd(); field_802C1768.y = (int)rnd(); field_802C1768.z = (int)rnd();
@@ -209,10 +209,10 @@ static int d6_main(void)
     /* 16.16 matrices: identity, pack, unpack. */
     {
         float m[4][4]; unsigned w[16];
-        matrix_identity_f32(m);
+        guMtxIdentF(m);
         out_s("ident"); for (int k = 0; k < 16; k++) { out_sp(); out_hex(fbits(m[k / 4][k % 4]), 8); } out_nl();
         for (int k = 0; k < 16; k++) w[k] = 0xDEADBEEFu;
-        matrix_pack_identity(w);
+        guMtxIdent(w);
         out_s("pack ident"); for (int k = 0; k < 16; k++) { out_sp(); out_hex(w[k], 8); } out_nl();
     }
     for (unsigned c = 0; c < 40; c++) {
@@ -225,10 +225,10 @@ static int d6_main(void)
             else f = bitsf((r & 0x807FFFFFu) | ((110u + r % 30u) << 23));    /* |f| < 2^15 */
             m[k / 4][k % 4] = f;
         }
-        matrix_pack_fixed(m, w);
+        guMtxF2L(m, w);
         out_s("pack in"); for (int k = 0; k < 16; k++) { out_sp(); out_hex(fbits(m[k / 4][k % 4]), 8); } out_nl();
         out_s("pack out"); for (int k = 0; k < 16; k++) { out_sp(); out_hex(w[k], 8); } out_nl();
-        matrix_unpack_fixed(back, w);
+        guMtxL2F(back, w);
         out_s("unpack"); for (int k = 0; k < 16; k++) { out_sp(); out_hex(fbits(back[k / 4][k % 4]), 8); } out_nl();
     }
 #ifdef DELTA7_OUT_OF_RANGE
@@ -239,7 +239,7 @@ static int d6_main(void)
         float m[4][4] = {{40000.0f, -40000.0f, 1e30f, -1e30f}, {0, 0, 0, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};
         unsigned w[16];
         m[1][0] = bitsf(0x7FC00000u);
-        matrix_pack_fixed(m, w);
+        guMtxF2L(m, w);
         out_s("hazard pack_out_of_range"); for (int k = 0; k < 2; k++) { out_sp(); out_hex(w[k], 8); } out_sp(); out_hex(w[8], 8); out_sp(); out_hex(w[9], 8); out_sp(); out_hex(w[2], 8); out_nl();
     }
 #endif
@@ -252,8 +252,8 @@ static int d6_main(void)
         int f = c < 15 ? factors[c] : (int)rnd();
         int which = (int)(c % 3);
         if (which == 0) scale_single_byte_triple(buf, f);
-        else if (which == 1) func_8005DA5C(buf, f);
-        else func_8005DC10(buf, f);
+        else if (which == 1) palette_scale_triples_12(buf, f);
+        else palette_scale_triples_8(buf, f);
         out_s("triple "); out_i64(which); out_sp(); out_i64(f);
         for (int k = 0; k < 56; k++) { out_sp(); out_hex(buf[k], 2); }
         out_nl();

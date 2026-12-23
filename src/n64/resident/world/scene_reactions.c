@@ -2,20 +2,20 @@
 #include "action_calls.h"
 #include "encounter_pose.h"
 
-extern int field_800BF358, field_802C1928, field_802C1AB8;
-extern Actor *field_802C1900;
+extern int boss_min_x, boss_max_x, prison_bridge_boss_file;
+extern Actor *encounter_actor;
 
 extern int random_uniform(unsigned int n);
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_80067BF4(void);
-extern void func_80067CD0(byte *, int);
+extern void scene_play_poses_backward(void);
+extern void scene_select_pose_stream(byte *, int);
 extern void prison_bridge_boss_low_strike(void), prison_bridge_boss_quick_strike(void), prison_bridge_boss_side_strike(void), prison_bridge_boss_long_strike(void);
 extern void prison_bridge_boss_grab(void), prison_bridge_boss_reach_strike(void), bridge_boss_kind_20_ranged(void), bridge_boss_kind_21_ranged(void);
 
 extern EncounterRegion field_800A4D98[];
-extern void D_8004F468(void), func_8004F7F8(void);
+extern void D_8004F468(void), reaction_animated_trap(void);
 
 /* Phase 2 selects the alternate frame step. The repeated frame check is in stock. */
 void prison_bridge_boss_grab(void)
@@ -25,9 +25,9 @@ void prison_bridge_boss_grab(void)
     short phase = 0;
     u32 *stream, word;
 
-    func_80067CD0((byte *)field_802C1AB8, 11);
+    scene_select_pose_stream((byte *)prison_bridge_boss_file, 11);
     stream = (u32 *)g_current_controller->stream;
-    field_802ECD70->frame = 0;
+    prison_bridge_boss_pose->frame = 0;
     do {
         if (phase == 2) {
             frame = encounter_pose_step_reverse();
@@ -38,10 +38,10 @@ void prison_bridge_boss_grab(void)
         }
         if (((!triggered) & (frame >= 13)) && frame < 19) {
             EncounterRegion *region = field_800A4D98;
-            if (!(field_802C1900->render & 0x10)) region++;
+            if (!(encounter_actor->render & 0x10)) region++;
             if (encounter_test_pose_region(region, 1) == 0x8000) {
-                g_player_controller->args[6] = field_802C1900->x;
-                if (g_player_controller->field6B2) {
+                g_player_controller->args[6] = encounter_actor->x;
+                if (g_player_controller->airborne_ticks) {
                     damage = 16;
                     controller_apply_damage(g_player_controller, &damage);
                     triggered = 1;
@@ -56,8 +56,8 @@ void prison_bridge_boss_grab(void)
                         controller_apply_damage(g_player_controller, &damage);
                     }
                     g_player_controller->args[7] = frame;
-                    g_player_controller->saved_entry = func_8004F7F8;
-                    actor_install_reaction((int)func_8004F7F8, g_player_controller);
+                    g_player_controller->saved_entry = reaction_animated_trap;
+                    actor_install_reaction((int)reaction_animated_trap, g_player_controller);
                 }
             }
         }
@@ -78,24 +78,24 @@ void prison_bridge_boss_decide(void)
     if (g_player_controller->action == 0x502) return;
 
     cue = random_uniform(3) + 0x209;
-    sfx_play_panned(cue, 0, sfx_pan_at_fixed_x(field_802C1900->x));
-    x = field_802C1900->x;
+    sfx_play_panned(cue, 0, sfx_pan_at_fixed_x(encounter_actor->x));
+    x = encounter_actor->x;
     distance = (int)((u32)x - player_actor->x);
     if (distance < 0) distance = (int)((u32)player_actor->x - x);
     if (distance < 0x7DE4) {
         action = g_player_controller->action;
         if (((action == 0x210) | (action == 0x215)) &&
-            field_800BF358 < x && x < field_802C1928) {
+            boss_min_x < x && x < boss_max_x) {
             g_current_controller->action = 0x100;
             prison_bridge_boss_low_strike();
             return;
         }
     }
 
-    if (g_current_controller->action == 0x305 && (u16)func_800343E8() == 0x8000) {
-        func_80067CD0((byte *)field_802C1AB8, 2);
-        field_802ECD70->frame = 6;
-        func_80067BF4();
+    if (g_current_controller->action == 0x305 && (u16)actor_faces_player() == 0x8000) {
+        scene_select_pose_stream((byte *)prison_bridge_boss_file, 2);
+        prison_bridge_boss_pose->frame = 6;
+        scene_play_poses_backward();
     }
     g_current_controller->action = 0x100;
 
@@ -107,20 +107,20 @@ void prison_bridge_boss_decide(void)
     if (distance < 0x7DE4 ||
         ((g_player_controller->action == 0x210) | (g_player_controller->action == 0x215))) {
         int current_x;
-        if (react && (current_x = field_802C1900->x) > field_800BF358 && current_x < field_802C1928)
+        if (react && (current_x = encounter_actor->x) > boss_min_x && current_x < boss_max_x)
             prison_bridge_boss_low_strike();
         else if (random_permille(500) == 0x8000)
             prison_bridge_boss_quick_strike();
         else if (random_permille(250) == 0x8000)
             prison_bridge_boss_side_strike();
-        else if (field_802C1900->field78 != 0x1F)
+        else if (encounter_actor->kind != 0x1F)
             prison_bridge_boss_side_strike();
         else
             prison_bridge_boss_grab();
     } else if (distance > 0xD622) {
-        if (field_802C1900->field78 == 0x20)
+        if (encounter_actor->kind == 0x20)
             bridge_boss_kind_20_ranged();
-        else if (field_802C1900->field78 == 0x21)
+        else if (encounter_actor->kind == 0x21)
             bridge_boss_kind_21_ranged();
         else
             prison_bridge_boss_grab();
@@ -130,9 +130,9 @@ void prison_bridge_boss_decide(void)
             prison_bridge_boss_long_strike();
         else if (roll < 66)
             prison_bridge_boss_side_strike();
-        else if (field_802C1900->field78 == 0x20)
+        else if (encounter_actor->kind == 0x20)
             bridge_boss_kind_20_ranged();
-        else if (field_802C1900->field78 == 0x21)
+        else if (encounter_actor->kind == 0x21)
             bridge_boss_kind_21_ranged();
         else
             prison_bridge_boss_reach_strike();

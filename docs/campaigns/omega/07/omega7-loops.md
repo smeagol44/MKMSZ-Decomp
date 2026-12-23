@@ -45,7 +45,7 @@ and call patterns across adjacent independently compiled functions.
   **80063080 remains excluded** because equal positions can leave s4
   without a local definition before removal.
 * N64 80063388 requires a current controller and an actor when the player
-  exists. It checks [scene triggers](../../../../src/n64/resident/unclassified/8006/segment_wp_80063dc0.c) and
+  exists. It checks [scene triggers](../../../../src/n64/resident/world/trigger_point_is_free.c) and
   passes a numeric value in the actor slot during cloning. The allocator
   copies this word on success. The caller ignores the result, including
   null. This does not prove an actor appears. The [child](../../../../src/n64/resident/actors/actor_spawn.c)

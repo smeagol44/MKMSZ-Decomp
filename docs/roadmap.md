@@ -70,7 +70,7 @@ the 18 (3,228 B) and is matching C since [Sigma IV](campaigns/sigma/sigma4.md). 
 1. Build the platform layer by service; it alone adds 486 functions.
 2. Done in [Omega XV](campaigns/omega/15/omega15.md): `animation_advance`
    (800304C0) and the other six core functions are matching C.
-3. Add the 12 identified platform routines to the SDK manifests in a reviewed change.
+3. Done in [Omega XVIII](campaigns/omega/18/omega18.md): every library routine has an SDK identity in the manifests.
 4. Fix the 76 declaration hazards at -m64 with one canonical declaration per
    symbol, the five narrow returns first.
 5. Keep -m32 as the layout oracle: 866 units read a member that moves at -m64.
@@ -161,9 +161,10 @@ Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/
    on a refused special in a running game before relying on them.
 
 6. **Semantic review.** Since [Sigma VII](campaigns/sigma/sigma7.md) every
-   matching function has a record. A new match needs one in the same PR. Of the
-   partial rows, take those with a live caller and play the stage that calls
-   them. Rows without a known caller stay partial.
+   matching function has a record. A new match needs one in the same PR.
+   [Sigma VIII](campaigns/sigma/sigma8.md) left 84 partial rows, 78 of them
+   without a recognized reference. Next come the numeric globals of the
+   renderer and the shared trigger records of the overlays.
 7. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md) and
    Temple is complete in [Sigma V](campaigns/sigma/sigma5.md). After
    [Sigma VI](campaigns/sigma/sigma6.md) no matched overlay function is
@@ -232,8 +233,7 @@ Read [Task 7](campaigns/tasks/task7.md) and keep all 887 digests. Next steps:
 * Retry the 43 drafts that did not rewrite with promote.py, then the 59 IDO drafts.
 * Confirm boundaries for the 86 weak or open-review rewrites.
 * Fix the last scheduling slot in 8007C620 and 8006A594.
-* Group the segment_* units into subsystems.
-* Extend SDK and ownership coverage.
+* SDK coverage is complete since [Omega XVIII](campaigns/omega/18/omega18.md). Extend ownership coverage.
 
 ## Proposed Task 8B follow-up
 
@@ -243,5 +243,4 @@ This is a proposal for continuing Task 8B. It does not change project-wide sched
 * The remaining wind roots of 1 to 4 KiB (802EE9FC, 802EFEC8) and the 1,012-byte handler 802EF774 use jump tables. They wait for rodata placement.
 * Take the largest untouched roots next: 8002BADC, 80028F3C, 80012E04, 8005BFB0, 80036964 and 8001205C, then the fire, bridge and water overlays.
 * Add rodata placement for jump tables. The 23 large roots that use one become candidates. Rodata placement alone does not guarantee they match.
-* Give the segment_*_wN, stage_start_w1 and *_b units subsystem names once the evidence supports them.
 * 8006A594 and actor_list_insert stay open (see W7). Revisit them only with new evidence.

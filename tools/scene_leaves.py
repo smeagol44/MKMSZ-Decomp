@@ -8,9 +8,9 @@ from packages import decode
 # Constant first-input file IDs at the 15 direct calls to 80002588.
 SCENES = {
     "stage_start": "61 31 52 7B 82 70 76 4A 36 3D",
-    "stage_start_w1": "3D 28 59 2E",
-    "fortress_start": "44 6B 68",
-    "segment_wp_8006f870": "56",
+    "stage_start_boss_rooms": "3D 28 59 2E",
+    "stage_start_fortress": "44 6B 68",
+    "scene_load_auxiliary_model": "56",
 }
 FRAME_SIZE = {0xAABBCCDD: 32, 0xAABBCCDE: 18}
 

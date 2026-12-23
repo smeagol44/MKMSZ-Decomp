@@ -56,8 +56,8 @@ keep loaded values live across calls. No incoming register is inferred.
   Slot 2 cannot have succeeded after slot 1 failed in the uninterrupted
   clone loop. Thus normal execution through that read into scheduling
   requires both. This proves no safety property of the parent itself.
-* The [alternate](../../../../src/n64/resident/unclassified/8006/segment_wp_80065428.c) and
-  [debug](../../../../src/n64/resident/unclassified/8006/debug_opponent.c) routes use the single triple
+* The [alternate](../../../../src/n64/resident/combat/fire_god.c) and
+  [debug](../../../../src/n64/resident/world/test_arena_create_opponent.c) routes use the single triple
   at 800A43EC. Call 802EDDC4 immediately follows geometry setup.
   Failed allocation leaves the head empty through this motion launch.
   The target remains in its indefinite motion loop. Stage setup calls
@@ -68,7 +68,7 @@ keep loaded values live across calls. No incoming register is inferred.
 The stage-5 path reads the first signed halfword in the target's
 floor list. The normal first two lists start with 11 and 24.
 The alternate list starts with **−1**. Both [stage](../../../../src/n64/resident/world/stage_start.c)
-and [debug](../../../../src/n64/resident/world/stage_start_w1.c) setup pass file 41 as geometry.
+and [debug](../../../../src/n64/resident/world/stage_start_boss_rooms.c) setup pass file 41 as geometry.
 The [parser](../../../../src/n64/resident/render/scene_parser.c) publishes the floor base at byte
 192, after three 60-byte walls and three words. Subtracting 184
 therefore reads byte offset 8 inside the same file. Keep the o32 byte

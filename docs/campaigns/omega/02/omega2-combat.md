@@ -13,7 +13,7 @@ function enters its interior. Ends are exclusive. Reproduce with `make census` a
 
 ## Timed pages
 
-Mode 2 in [8000E000](../../../../src/n64/resident/unclassified/8000/segment_wp_8000e000.c) takes this path.
+Mode 2 in [8000E000](../../../../src/n64/resident/world/stage_processes.c) takes this path.
 The three words at 8009F670 are sequence 0x227, count 21 and pointer
 8009F574. The table at that address contains 21 twelve-byte pages,
 each with duration 10, and a total of 125 lines. The row stride is
@@ -82,8 +82,8 @@ entries with no credit here.
 ## Player contact launch
 
 Global 8004F468–8004F6A0 adds 568 bytes in contact_reactions.
-The maintained callers [8006E578](../../../../src/n64/resident/unclassified/8006/segment_wp_8006e578.c) and
-[8006EA34](../../../../src/n64/resident/unclassified/8006/segment_wp_8006ea34.c) install this entry through
+The maintained callers [8006E578](../../../../src/n64/resident/world/prison_bridge_boss.c) and
+[8006EA34](../../../../src/n64/resident/world/prison_bridge_boss.c) install this entry through
 8002E078 at 8006E65C and 8006EB18. They set controller +0x718 to 0
 and 1 respectively. [8006E82C](../../../../src/n64/resident/world/scene_reactions.c) selects
 the same entry in s5 on its airborne path. The existing D_8004F468
@@ -108,15 +108,15 @@ The geometry dispatch passes a record, actor, controller and zero-based
 index. Its stride agrees with the multiplication by 0x270 at 80027880.
 The parser writes the count and pointer at 80002D54–80002D68. The
 [Wind platform](../../../../src/n64/overlays/wind/wind_platform.c) disables the second record at
-0x4B8, or 0x270 + 0x248. The Wind event in [wind_c.c](../../../../src/n64/overlays/wind/wind_c.c)
+0x4B8, or 0x270 + 0x248. The Wind event in [wind_stage_events.c](../../../../src/n64/overlays/wind/wind_stage_events.c)
 moves the third threshold at 0x74C, or 2 × 0x270 + 0x26C. The shape in
 [stage_path.h](../../../../src/n64/include/stage_path.h) describes observed offsets. No claim
 is made about the number of populated points per level.
 
-[80026C28](../../../../src/n64/resident/world/segment_wp_80026c28.c) fills the cubic basis.
-[80026C90](../../../../src/n64/resident/world/segment_wp_80026c90.c) multiplies a row by that
+[80026C28](../../../../src/n64/resident/world/path_spline.c) fills the cubic basis.
+[80026C90](../../../../src/n64/resident/world/path_spline.c) multiplies a row by that
 matrix, shifting each product before adding. Halving each resulting
-weight rounds toward zero. [80026CFC](../../../../src/n64/resident/world/segment_wp_80026cfc.c)
+weight rounds toward zero. [80026CFC](../../../../src/n64/resident/world/path_spline.c)
 then applies the weights to four signed coordinates per axis.
 Together they implement fixed-point Catmull–Rom interpolation.
 The position and derivative outputs occupy alternating words during
@@ -231,19 +231,19 @@ for row in rows('config/files.tsv'):
 print(tail_references(rom, 'global', 0x80049018, 0x8004903C))
 PY
 for dir in build/check-shinnok-1 build/check-shinnok-2; do
-    python3 tools/workbench.py check global 80048D90 8004903C src/n64/resident/unclassified/8004/shinnok_actions.c --dir "$dir"
+    python3 tools/workbench.py check global 80048D90 8004903C src/n64/resident/combat/shinnok_decide.c --dir "$dir"
 done
 ```
 
 ## Stage 7 opponent setup
 
 Global 80065668–80065C38 adds 1,488 bytes in debug_opponent.
-The caller at 80011680 is in [80011070](../../../../src/n64/resident/world/stage_start_w1.c).
+The caller at 80011680 is in [80011070](../../../../src/n64/resident/world/stage_start_boss_rooms.c).
 [Stage flow](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
 identifies the two paths. In particular, 8000D120 sets the selector
 to -1. The negative path clears 802C1A04, loads file 3C and sets up
 the regions and the 0xB8-stride array also used by
-[800366B4](../../../../src/n64/resident/combat/segment_wp_800366b4.c). Here the width is a signed
+[800366B4](../../../../src/n64/resident/combat/actor_extents.c). Here the width is a signed
 halfword rounded up to four and the palette count a full word.
 Both paths play 22E. All clone results are ignored.
 
@@ -371,7 +371,7 @@ PY
 
 Global 80024754–80024878 adds 292 bytes in view_vector. Fourteen
 direct sites include 800191E0 in [scene_model](../../../../src/n64/resident/render/scene_model.c)
-and 800351B0 in [80035088](../../../../src/n64/resident/unclassified/8003/segment_wp_80035088.c).
+and 800351B0 in [80035088](../../../../src/n64/resident/actors/actor_bounds.c).
 The former passes a three-word array and a destination inside the
 model transform. The latter passes two padded locals and adds the
 matrix translation before calling. The shared declaration accepts

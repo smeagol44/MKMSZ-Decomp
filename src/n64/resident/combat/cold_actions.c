@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern void emit_particles_at_owner(void), func_800556A4(void), sfx_stop_descriptor(int);
+extern void emit_particles_at_owner(void), camera_shake_one_tick(void), sfx_stop_descriptor(int);
 extern void reaction_preamble(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, unsigned, int, int, int);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
@@ -10,10 +10,10 @@ void fire_launch_reaction(void)
 {
     Controller *child, *owner;
 
-    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
-    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     reaction_preamble(0, 0, 1, 0);
-    func_800556A4();
+    camera_shake_one_tick();
 
     /* This emitter resamples the owner for each particle. The parent
      * issues both stores even for an empty pool, +684 in a delay slot. */
@@ -27,14 +27,14 @@ void fire_launch_reaction(void)
         pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x1CCCC, -0x10EB85, 0x7851, 5, 30);
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_stop_descriptor(0x143);
     fighter_land_hard();
 }
 
 extern int field_80111FD4;
-extern volatile u32 field_802C0CE8;
-extern byte field_8009F988[];
+extern volatile u32 game_clock;
+extern byte input_map_empty[];
 extern void fighter_show_in_front(void), special_ice_clone_process(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
@@ -48,16 +48,16 @@ void player_ice_clone(void)
     actor_clear_motion(actor);
     actor->flags |= 4;
     fighter_show_in_front();
-    g_current_controller->field6BE |= 0x10;
-    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    g_current_controller->control_flags |= 0x10;
+    actor_set_input_map(g_current_controller->actor, (int)input_map_empty);
     g_current_controller->action = 0x202;
-    field_80111FD4 = field_802C0CE8;
+    field_80111FD4 = game_clock;
 
     /* Forward both target links. The second store is in the stream
      * selector call delay slot, before the stream can advance. */
     child = controller_clone_alloc(0x204, special_ice_clone_process);
-    TARGET_AT(Actor *, child, 0x63C) = g_current_controller->field63C;
-    TARGET_DELAY_SLOT_AT(Controller *, child, 0x640) = g_current_controller->field640;
+    TARGET_AT(Actor *, child, 0x63C) = g_current_controller->opponent_actor;
+    TARGET_DELAY_SLOT_AT(Controller *, child, 0x640) = g_current_controller->opponent;
 
     animation_select_stream(0, 27);
     g_current_controller->stream += 4;
