@@ -132,6 +132,27 @@ void lift_divide_fault(Stage *s)
     fail(s, "lifted division trap", s->pc);
 }
 
+/* A local read before its first assignment, on a path nobody has traced to
+ * the register or slot the original used. Zero keeps the run deterministic,
+ * the count keeps it honest and strict comparison stops. */
+Word lift_leftover(Stage *s, const char *what)
+{
+    LiftState *l = &s->lift;
+    ++l->leftovers;
+    unsigned i = 0;
+    while (i < 8 && *l->leftover[i] && strcmp(l->leftover[i], what))
+        ++i;
+    if (i < 8) snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", what);
+    if (l->strict) fail(s, what, 0);
+    return 0;
+}
+
+/* An index past a label table jumps to whatever follows it. */
+void lift_wild_jump(Stage *s)
+{
+    fail(s, "lifted jump table", s->pc);
+}
+
 LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, LiftFloat fp)
 {
     Registers saved = s->cpu;
@@ -386,7 +407,7 @@ bool lift_service(Stage *s, Word pc)
 
 StageLift stage_lift(const Stage *s)
 {
-    StageLift v = {lift_count_total, 0, 0, 0, 0, ""};
+    StageLift v = {lift_count_total, 0, 0, 0, 0, "", 0, {""}};
     if (!s || !s->lift.live) return v;
     for (unsigned k = 0; k < lift_count_total; k++) {
         v.live += s->lift.live[k] != 0;
@@ -395,6 +416,9 @@ StageLift stage_lift(const Stage *s)
     v.compared = s->lift.compared;
     v.mismatches = s->lift.mismatches;
     v.first_mismatch = s->lift.first_mismatch;
+    v.leftovers = s->lift.leftovers;
+    for (unsigned i = 0; i < 8; i++)
+        v.leftover[i] = s->lift.leftover[i];
     return v;
 }
 

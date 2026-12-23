@@ -57,7 +57,7 @@ static bool same_stack(Word x, Word y)
 }
 
 /* Differing words outside stacks. */
-static unsigned compare(const Stage *a, const Stage *b, bool print)
+static unsigned compare(const Stage *a, Stage *b, bool print, bool copy)
 {
     unsigned count = 0;
     for (unsigned page = 0; page < RAM_SIZE; page += 4096) {
@@ -73,6 +73,7 @@ static unsigned compare(const Stage *a, const Stage *b, bool print)
                 puts("");
             }
             ++count;
+            if (copy) memcpy(b->ram + at, a->ram + at, 4);
         }
     }
     return count;
@@ -86,9 +87,13 @@ int main(int argc, char **argv)
     fclose(f);
     unsigned steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
     StageMode mode = CAMPAIGN_REFERENCE;
+    /* Copy the original's words after each report to find later causes. */
+    bool resync = false;
     for (int i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "--temple"))
             mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
+        else if (!strcmp(argv[i], "--resync"))
+            resync = true, limit = 40;
         else if (!strcmp(argv[i], "--shared"))
             mode = CAMPAIGN_LIVE, steps = 1300;
         else if (sscanf(argv[i], "--steps=%u", &steps) + sscanf(argv[i], "--stage=%u", &number) +
@@ -121,16 +126,20 @@ int main(int argc, char **argv)
         bool state = memcmp(&p, &q, sizeof(p)) || a->overlay != b->overlay ||
                      memcmp(a->file_address, b->file_address, sizeof(a->file_address)) ||
                      memcmp(a->sound_seed, b->sound_seed, sizeof(a->sound_seed));
-        unsigned words = compare(a, b, false);
+        unsigned words = compare(a, b, false, false);
         if (state || words) {
             printf("step %u: %u words%s\n", i + 1, words, state ? ", stage state" : "");
-            compare(a, b, true);
+            compare(a, b, true, resync);
             ++failures;
         }
     }
     ContextStats c = context_stats(b);
     printf("steps %u differing %u native calls %llu, %u stacks, %llu switches, %llu starts, %llu restarts\n", i,
            failures, stage_lift(b).calls, c.stacks, c.switches, c.started, c.restarted);
+    StageLift lifted = stage_lift(b);
+    if (lifted.leftovers) printf("%llu unassigned reads\n", lifted.leftovers);
+    for (unsigned k = 0; lifted.leftovers && k < 8 && *lifted.leftover[k]; k++)
+        printf("  %s\n", lifted.leftover[k]);
     stage_close(a);
     stage_close(b);
     free(rom);

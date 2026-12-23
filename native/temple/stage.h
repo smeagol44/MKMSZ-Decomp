@@ -53,6 +53,9 @@ typedef struct {
     unsigned functions, live;
     unsigned long long calls, compared, mismatches;
     const char *first_mismatch;
+    /* Reads of a local that no path had assigned (lift_leftover). */
+    unsigned long long leftovers;
+    const char *leftover[8];
 } StageLift;
 typedef struct {
     const char *name;

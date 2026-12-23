@@ -25,6 +25,7 @@ from pycparser import c_ast, c_parser
 
 VERSION = 1
 SWITCHES = (0x8007CA64, 0x8007CBD0)
+SAVE_AREA = 40  # $s0-$s7, $fp and $ra at the top of an O32 frame
 
 
 class Unsupported(Exception):
@@ -185,25 +186,74 @@ def common(a, b):
 ASM = re.compile(r'__asm__\s*(?:__volatile__\s*)?\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)')
 
 
-def asm_markers(text, unsafe):
-    """Register bindings disappear. Statements become marker calls; outputs
-    that are not tied to an identical input make the function unsupported."""
+BINDING = re.compile(r'(\w+)(\s*)__asm__\s*\("\$(\w+)"\)')
+LABELS = re.compile(r'(?<=[{,])(\s*)&&(\w+)')
+
+
+def statement_end(text, at):
+    depth = 0
+    for i in range(at, len(text)):
+        if text[i] in "({[":
+            depth += 1
+        elif text[i] in ")}]":
+            depth -= 1
+        elif text[i] == ";" and depth <= 0:
+            return i + 1
+    raise Unsupported("declaration end")
+
+
+def operands(text):
+    """Constraint and expression pairs of one operand list."""
+    out, at = [], 0
+    while True:
+        m = re.compile(r'\s*,?\s*"([^"]*)"\s*\(').match(text, at)
+        if not m:
+            return out
+        depth, i = 1, m.end()
+        while depth:
+            depth += {"(": 1, ")": -1}.get(text[i], 0)
+            i += 1
+        out.append((m.group(1), text[m.end():i - 1].strip()))
+        at = i
+
+
+def asm_markers(text, leftovers):
+    """Turn the asm of the matching sources into plain marker calls.
+
+    A register binding is remembered after its declaration. A statement that
+    only constrains the compiler becomes nothing. An output tied to another
+    input is an assignment. Any other output keeps what the register or stack
+    slot already held, which `leftovers` lists per statement."""
+    at = 0
+    while True:
+        m = BINDING.search(text, at)
+        if not m:
+            break
+        end = statement_end(text, m.end())
+        reg = {"sp": "29", "fp": "30"}.get(m.group(3), m.group(3) if m.group(3).isdigit() else "0")
+        mark = f" __lift_bind({m.group(1)}, {reg});"
+        text = text[:m.end(1)] + text[m.end():end] + mark + text[end:]
+        at = m.end(1)
+
     def repl(m):
-        body = m.group(1).strip()
-        if re.fullmatch(r'"\$\w+"', body):
-            return ""
-        parts = body.split(":")
-        outputs = parts[1].strip() if len(parts) > 1 else ""
-        inputs = parts[2] if len(parts) > 2 else ""
-        ok = True
-        for constraint, expr in re.findall(r'"([^"]*)"\s*\(([^)]*)\)', outputs):
+        parts = m.group(1).strip().split(":")
+        outputs = operands(parts[1]) if len(parts) > 1 else []
+        inputs = operands(parts[2]) if len(parts) > 2 else []
+        kept, assigned = [], ""
+        for k, (constraint, expr) in enumerate(outputs):
             if constraint.startswith("+"):
                 continue
-            ok &= any(c.isdigit() and e.strip() == expr.strip()
-                      for c, e in re.findall(r'"([^"]*)"\s*\(([^)]*)\)', inputs))
-        unsafe.append(not ok)
-        return f"__lift_asm({len(unsafe) - 1})"
-    return ASM.sub(repl, text)
+            tied = [e for c, e in inputs if c.strip("%") == str(k)]
+            if not tied:
+                kept.append(expr)
+            elif tied[0] != expr:
+                assigned += f", {expr} = ({tied[0]})"
+        leftovers.append(kept)
+        return f"__lift_asm({len(leftovers) - 1}{assigned})"
+    text = ASM.sub(repl, text)
+    # GNU label tables and jumps through them.
+    text = LABELS.sub(r"\1__lift_label_\2", text)
+    return re.sub(r"\bgoto\s*\*\s*(\w+)\s*\[([^;\]]*)\]\s*;", r"__lift_goto(\1, \2);", text)
 
 
 class Env:
@@ -420,9 +470,10 @@ def literal(n):
 class V:
     """Lowered expression. lv is None, ('var', name), ('mem', addr) or
     ('bit', addr, shift, width)."""
-    def __init__(self, code, t, lv=None, pre=(), calls=0, impure=False, reads=False):
+    def __init__(self, code, t, lv=None, pre=(), calls=0, impure=False, reads=False, late=False):
         self.code, self.t, self.lv, self.pre = code, t, lv, list(pre)
         self.calls, self.impure, self.reads = calls, impure, reads
+        self.late = late  # evaluating the code itself has side effects
 
 
 def merge(*vs):
@@ -456,6 +507,17 @@ class Lowerer:
         self.ft = env.resolve(node.decl.type)
         self.temps, self.frame, self.calls_out, self.scopes = [], 0, 0, []
         self.taken = set()
+        self.labels = {}
+        self.bound = set()   # locals that start with a leftover register
+        notes = program.notes.get((scope, name), {})
+        self.mirrored = {}   # host variable -> register other code reads
+        self.uncertain, self.known, self.flags = [], {}, []
+        self.places = {v: place for v, place in notes.items() if not place.startswith(("$", ">"))}
+        self.inherit = {v: int(place[1:]) for v, place in notes.items() if place.startswith("$")}
+        self.publish = {v: int(place[2:]) for v, place in notes.items() if place.startswith(">$")}
+        self.kept = {e for v in marker_indices(node.body) for e in program.leftovers[unit][v]}
+        self.arrays = False
+        self.extent = 0      # placed locals reach this far below the entry sp
         self.guest_calls = False
         self.callees = set()
         self.indirect = False
@@ -498,14 +560,26 @@ class Lowerer:
 
     def declare(self, name, t, mem=None):
         if mem is None:
-            mem = name in self.taken or isinstance(t, (Arr, Rec))
+            mem = name in self.taken or name in self.places or isinstance(t, (Arr, Rec))
         if mem:
-            off = self.slot(t)
-            entry = ("mem", off, t)
+            self.arrays |= isinstance(t, Arr)
+            place = self.places.get(name, "dead")
+            if place == "dead":
+                entry = ("mem", f"(fp + {self.slot(t)}u)", t)
+            else:
+                below = int(place.removeprefix("sp-"))
+                need(below >= size(t) and below % align(t) == 0, f"place of {name}")
+                self.extent = max(self.extent, below)
+                entry = ("mem", f"(ep - {below}u)", t)
         else:
             need(scalar(t), f"local {name}")
             entry = ("var", f"v_{name}_{len(self.temps)}", t)
             self.temps.append((entry[1], t))
+            if name in self.uncertain:
+                self.known[entry[1]] = f"k_{name}_{len(self.temps)}"
+                self.flags.append(self.known[entry[1]])
+            if name in self.publish:
+                self.mirrored[entry[1]] = self.publish[name]
         self.scopes[-1][name] = entry
         return entry
 
@@ -520,15 +594,15 @@ class Lowerer:
         """Value of an expression after lvalue conversion and decay."""
         if isinstance(v.t, Arr):
             need(v.lv and v.lv[0] == "mem", "array value")
-            return V(v.lv[1], Ptr(v.t.of), None, v.pre, v.calls, v.impure, v.reads)
+            return V(v.lv[1], Ptr(v.t.of), None, v.pre, v.calls, v.impure, v.reads, v.late)
         if isinstance(v.t, Fn):
             need("@@NOADDR" not in v.code, f"no address for {v.lv[1] if v.lv else 'function'}")
-            return V(v.code, Ptr(v.t), None, v.pre, v.calls, v.impure, v.reads)
+            return V(v.code, Ptr(v.t), None, v.pre, v.calls, v.impure, v.reads, v.late)
         if v.lv is None or v.lv[0] == "var":
-            return V(v.code, v.t, None, v.pre, v.calls, v.impure, v.reads)
+            return V(v.code, v.t, None, v.pre, v.calls, v.impure, v.reads, v.late)
         if v.lv[0] == "mem":
             need(scalar(v.t), f"aggregate value {v.t!r}")
-            return V(LOAD[key(v.t)].format(v.lv[1]), v.t, None, v.pre, v.calls, v.impure, True)
+            return V(LOAD[key(v.t)].format(v.lv[1]), v.t, None, v.pre, v.calls, v.impure, True, v.late)
         if v.lv[0] == "bit":
             _, addr, shift, width = v.lv
             unit = LOAD[key(Int(v.t.size, False))].format(addr)
@@ -540,14 +614,14 @@ class Lowerer:
             need(bits <= 32, "wide bitfield")
             # Narrower than int: the field promotes to int, signed or not.
             t = S32 if width < 32 else v.t
-            return V(f"(({ctype(t)}){code})", t, None, v.pre, v.calls, v.impure, True)
+            return V(f"(({ctype(t)}){code})", t, None, v.pre, v.calls, v.impure, True, v.late)
         raise Unsupported("value")
 
     def convert(self, v, t):
         """Convert an rvalue to t with O32 GCC semantics."""
         f = v.t
         if isinstance(t, Void):
-            return V(f"(void)({v.code})", VOID, None, v.pre, v.calls, v.impure, v.reads)
+            return V(f"(void)({v.code})", VOID, None, v.pre, v.calls, v.impure, v.reads, v.late)
         need(scalar(t), f"conversion to {t!r}")
         need(scalar(f), f"conversion from {f!r}")
         if isinstance(t, Flt):
@@ -567,17 +641,29 @@ class Lowerer:
                 code = f"((Word)({v.code}))"
             else:
                 code = f"(({ctype(t)})({v.code}))"
-        return V(code, t, None, v.pre, v.calls, v.impure, v.reads)
+        return V(code, t, None, v.pre, v.calls, v.impure, v.reads, v.late)
 
     def truth(self, v):
         v = self.rv(v)
         need(scalar(v.t), "condition")
-        return V(f"(({v.code}) != 0)", S32, None, v.pre, v.calls, v.impure, v.reads)
+        return V(f"(({v.code}) != 0)", S32, None, v.pre, v.calls, v.impure, v.reads, v.late)
 
     def combine(self, a, b):
-        # Side effects on both sides of one operator have no fixed order.
-        need(not (a.impure and b.impure), "unsequenced side effects")
+        self.sequence([a, b])
         return merge(a, b), a.calls + b.calls, a.impure or b.impure, a.reads or b.reads
+
+    def sequence(self, values):
+        """Give several operands with side effects GCC's order. Calls run
+        first, left to right (preexpand_calls); their results are already in
+        temporaries. A value that is itself a store, such as an assignment,
+        is evaluated in its turn."""
+        if sum(v.impure for v in values) < 2:
+            return
+        for v in values:
+            if v.late:
+                tmp = self.temp(v.t)
+                v.pre.append(f"{tmp} = {v.code}")
+                v.code, v.late = tmp, False
 
     def ex(self, n):
         meth = getattr(self, "ex_" + type(n).__name__, None)
@@ -601,10 +687,10 @@ class Lowerer:
         if local:
             kind, ref, t = local
             if kind == "var":
-                return V(ref, t, ("var", ref))
+                return V(self.read(ref, t), t, ("var", ref))
             if kind == "global":
                 return V("", t, ("mem", f"0x{self.global_address(ref):08x}u"))
-            return V("", t, ("mem", f"(fp + {ref}u)"))
+            return V("", t, ("mem", ref))
         if n.name in self.env.enums:
             return V(f"((int32_t){self.env.enums[n.name]})", S32)
         if n.name in self.env.functions and n.name not in self.env.globals:
@@ -635,29 +721,29 @@ class Lowerer:
                 need("@@NOADDR" not in v.code, f"no address for {v.lv[1]}")
                 return V(v.code, Ptr(v.t), None, v.pre)
             need(v.lv and v.lv[0] == "mem", "address of non-memory")
-            return V(f"((Word){v.lv[1]})", Ptr(v.t), None, v.pre, v.calls, v.impure, v.reads)
+            return V(f"((Word){v.lv[1]})", Ptr(v.t), None, v.pre, v.calls, v.impure, v.reads, v.late)
         if op == "*":
             v = self.rv(self.ex(n.expr))
             need(isinstance(v.t, Ptr), "dereference of non-pointer")
             if isinstance(v.t.to, Fn):
-                return V(v.code, v.t.to, ("fnptr", v.code), v.pre, v.calls, v.impure, v.reads)
-            return V("", v.t.to, ("mem", f"({v.code})"), v.pre, v.calls, v.impure, v.reads)
+                return V(v.code, v.t.to, ("fnptr", v.code), v.pre, v.calls, v.impure, v.reads, v.late)
+            return V("", v.t.to, ("mem", f"({v.code})"), v.pre, v.calls, v.impure, v.reads, v.late)
         if op in ("++", "--", "p++", "p--"):
             return self.incdec(n.expr, op.strip("p"), op.startswith("p"))
         v = self.rv(self.ex(n.expr))
         if op == "!":
             need(scalar(v.t), "!")
-            return V(f"(!({v.code}))", S32, None, v.pre, v.calls, v.impure, v.reads)
+            return V(f"(!({v.code}))", S32, None, v.pre, v.calls, v.impure, v.reads, v.late)
         need(arith(v.t), f"unary {op}")
         t = promote(v.t)
         if op == "-":
             return V(f"(({ctype(t)})-({ctype(t)})({v.code}))" if isinstance(t, Int) else f"(-({v.code}))",
-                     t, None, v.pre, v.calls, v.impure, v.reads)
+                     t, None, v.pre, v.calls, v.impure, v.reads, v.late)
         if op == "+":
-            return V(f"(({ctype(t)})({v.code}))", t, None, v.pre, v.calls, v.impure, v.reads)
+            return V(f"(({ctype(t)})({v.code}))", t, None, v.pre, v.calls, v.impure, v.reads, v.late)
         if op == "~":
             need(isinstance(t, Int), "~ float")
-            return V(f"(({ctype(t)})~({ctype(t)})({v.code}))", t, None, v.pre, v.calls, v.impure, v.reads)
+            return V(f"(({ctype(t)})~({ctype(t)})({v.code}))", t, None, v.pre, v.calls, v.impure, v.reads, v.late)
         raise Unsupported(f"unary {op}")
 
     def arith_op(self, op, a, b):
@@ -699,10 +785,12 @@ class Lowerer:
         op = n.op
         if op in ("&&", "||"):
             a, b = self.truth(self.ex(n.left)), self.truth(self.ex(n.right))
+            impure = a.impure or b.impure
             return V(f"({wrap(a.pre, a.code)} {op} {wrap(b.pre, b.code)})", S32, None, [],
-                     a.calls + b.calls, a.impure or b.impure, a.reads or b.reads)
+                     a.calls + b.calls, impure, a.reads or b.reads, impure)
         a, b = self.rv(self.ex(n.left)), self.rv(self.ex(n.right))
         pre, calls, impure, reads = self.combine(a, b)
+        late = a.late or b.late
         if op in ("<", ">", "<=", ">=", "==", "!="):
             if isinstance(a.t, Ptr) or isinstance(b.t, Ptr):
                 code = f"((Word)({a.code}) {op} (Word)({b.code}))"
@@ -710,9 +798,9 @@ class Lowerer:
                 need(arith(a.t) and arith(b.t), "comparison")
                 t = common(a.t, b.t)
                 code = f"(({ctype(t)})({a.code}) {op} ({ctype(t)})({b.code}))"
-            return V(f"((int32_t){code})", S32, None, pre, calls, impure, reads)
+            return V(f"((int32_t){code})", S32, None, pre, calls, impure, reads, late)
         code, t = self.arith_op(op, a, b)
-        return V(code, t, None, pre, calls, impure, reads)
+        return V(code, t, None, pre, calls, impure, reads, late)
 
     def ex_TernaryOp(self, n):
         c = self.truth(self.ex(n.cond))
@@ -726,7 +814,8 @@ class Lowerer:
         if not isinstance(t, Void):
             a, b = self.convert(a, t), self.convert(b, t)
         code = f"({c.code} ? {wrap(a.pre, a.code)} : {wrap(b.pre, b.code)})"
-        return V(code, t, None, c.pre, c.calls + a.calls + b.calls, c.impure or a.impure or b.impure, True)
+        return V(code, t, None, c.pre, c.calls + a.calls + b.calls, c.impure or a.impure or b.impure, True,
+                 c.late or a.impure or b.impure)
 
     def ex_ExprList(self, n):
         parts, calls, impure = [], 0, False
@@ -771,9 +860,21 @@ class Lowerer:
         code, t = self.arith_op("+", a, i)
         return V("", t.to, ("mem", code), pre, calls, impure, True)
 
+    def read(self, ref, t):
+        """A local that may be unassigned here says so instead of reading an
+        undefined host value."""
+        if ref not in self.known:
+            return ref
+        text = f'"{self.name}.{ref[2:].rpartition("_")[0]}"'
+        return f"({self.known[ref]} ? {ref} : ({ctype(t)})lift_leftover(s, {text}))"
+
     def store(self, lv, t, value):
         """Return code that stores an already converted value and yields it."""
+        if lv[0] == "var" and lv[1] in self.known:
+            return f"({self.known[lv[1]]} = 1, {lv[1]} = {value})"
         if lv[0] == "var":
+            if lv[1] in self.mirrored:
+                return f"(s->cpu.r[{self.mirrored[lv[1]]}] = (Word)({lv[1]} = {value}), {lv[1]})"
             return f"({lv[1]} = {value})"
         if lv[0] == "mem":
             self.stores = True
@@ -806,7 +907,7 @@ class Lowerer:
         need(v.lv and v.lv[0] in ("var", "mem", "bit"), "increment target")
         need(scalar(v.t), "increment of aggregate")
         lv, pre = self.hoist(v.lv, v.pre)
-        cur = self.rv(V(lv[1] if lv[0] == "var" else "", v.t, lv))
+        cur = self.rv(V(self.read(lv[1], v.t) if lv[0] == "var" else "", v.t, lv))
         one = V("((int32_t)1)", S32)
         sign = "+" if op == "++" else "-"
         if post:
@@ -817,7 +918,7 @@ class Lowerer:
             return V(old, cur.t, None, pre, v.calls, True, True)
         code, t = self.arith_op(sign, cur, one)
         new = self.convert(V(code, t), v.t).code
-        return V(self.store(lv, v.t, new), v.t, None, pre, v.calls, True, True)
+        return V(self.store(lv, v.t, new), v.t, None, pre, v.calls, True, True, True)
 
     def ex_Assignment(self, n):
         lhs_t = self.ex(n.lvalue)
@@ -843,23 +944,48 @@ class Lowerer:
                 value = V(tmp, lhs.t)
             pre += lhs.pre
             code = self.store(lhs.lv, lhs.t, value.code)
-            return V(code, lhs.t, None, pre, lhs.calls + rhs.calls, True, True)
+            return V(code, lhs.t, None, pre, lhs.calls + rhs.calls, True, True, True)
         lv, lpre = self.hoist(lhs.lv, lhs.pre)
         if rhs.calls:
             tmp = self.temp(rhs.t)
             pre.append(f"{tmp} = {rhs.code}")
             rhs = V(tmp, rhs.t)
         pre += lpre
-        cur = self.rv(V(lv[1] if lv[0] == "var" else "", lhs.t, lv))
+        cur = self.rv(V(self.read(lv[1], lhs.t) if lv[0] == "var" else "", lhs.t, lv))
         code, t = self.arith_op(n.op[:-1], cur, rhs)
         value = self.convert(V(code, t), lhs.t)
-        return V(self.store(lv, lhs.t, value.code), lhs.t, None, pre, lhs.calls + rhs.calls, True, True)
+        return V(self.store(lv, lhs.t, value.code), lhs.t, None, pre, lhs.calls + rhs.calls, True, True, True)
 
     def ex_FuncCall(self, n):
         if isinstance(n.name, c_ast.ID) and n.name.name == "__lift_asm":
-            index = int(n.args.exprs[0].value)
-            need(not self.p.unsafe_asm[self.unit][index], "register output in asm")
-            return V("((void)0)", VOID)
+            for name in self.p.leftovers[self.unit][int(n.args.exprs[0].value)]:
+                local = self.find(name)
+                need(local and (local[0] == "mem" and name in self.places or name in self.bound),
+                     f"leftover {name} has no place")
+            pre = []
+            for e in n.args.exprs[1:]:
+                v = self.ex(e)
+                pre += v.pre + [v.code]
+            return V("((void)0)", VOID, None, pre, 0, bool(pre), True)
+        if isinstance(n.name, c_ast.ID) and n.name.name == "__lift_bind":
+            name, reg = n.args.exprs[0].name, int(n.args.exprs[1].value)
+            if name not in self.kept:
+                return V("((void)0)", VOID)
+            # The compiler gave the variable this register, so before its
+            # first assignment it reads what the register held on entry.
+            need(reg and reg not in (28, 29, 31), "leftover system register")
+            local = self.find(name)
+            need(local and local[0] == "var", f"leftover {name}")
+            self.bound.add(name)
+            return V("((void)0)", VOID, None, [f"{local[1]} = ({ctype(local[2])})s->cpu.r[{reg}]"], 0, True, True)
+        if isinstance(n.name, c_ast.ID) and n.name.name == "__lift_goto":
+            labels = self.labels.get(n.args.exprs[0].name)
+            need(labels, "computed goto")
+            v = self.rv(self.ex(n.args.exprs[1]))
+            need(isinstance(v.t, Int), "computed goto")
+            cases = " ".join(f"case {k}: goto L_{label};" for k, label in enumerate(labels))
+            v.pre.append(("goto", v.code, cases))
+            return V("((void)0)", VOID, None, v.pre, v.calls, True, True)
         if isinstance(n.name, c_ast.ID) and n.name.name in ("__builtin_memcpy", "abs", "__builtin_abs") \
                 and not self.find(n.name.name) and n.name.name not in self.env.defs:
             return self.intrinsic(n.name.name, [self.rv(self.ex(a)) for a in n.args.exprs])
@@ -892,8 +1018,7 @@ class Lowerer:
             need(scalar(p), "aggregate argument")
         need(isinstance(ft.ret, Void) or scalar(ft.ret), "aggregate return")
         conv = [self.convert(a, p) for a, p in zip(args, params)]
-        impures = sum(1 for a in conv if a.impure)
-        need(impures <= 1, "unsequenced calls in arguments")
+        self.sequence(conv)
         pre = list(callee.pre)
         codes = []
         for a in conv:
@@ -947,6 +1072,10 @@ class Lowerer:
             self.scopes.pop()
             out.append(ind + "}")
         elif isinstance(n, c_ast.Decl):
+            if "static" in n.storage and isinstance(n.init, c_ast.InitList) and all(
+                    isinstance(e, c_ast.ID) and e.name.startswith("__lift_label_") for e in n.init.exprs):
+                self.labels[n.name] = [e.name[len("__lift_label_"):] for e in n.init.exprs]
+                return
             need("static" not in n.storage, "static local")
             t = self.env.resolve(n.type)
             if "extern" in n.storage or isinstance(t, Fn):
@@ -960,6 +1089,10 @@ class Lowerer:
             if isinstance(t, Arr) and t.n is None and isinstance(n.init, c_ast.InitList):
                 t = Arr(t.of, len(n.init.exprs))
             entry = self.declare(n.name, t)
+            if n.name in self.inherit:
+                need(entry[0] == "var" and n.init is None, f"leftover {n.name}")
+                self.bound.add(n.name)
+                out.append(ind + f"{entry[1]} = ({ctype(t)})s->cpu.r[{self.inherit[n.name]}];")
             if n.init is not None:
                 self.initialize(entry, t, n.init, out, ind)
         elif isinstance(n, c_ast.DeclList):
@@ -1042,6 +1175,11 @@ class Lowerer:
             v = self.ex(n)
             if v.lv and v.lv[0] in ("mem", "bit"):
                 v = self.rv(v)
+            if v.pre and isinstance(v.pre[-1], tuple):
+                _, value, cases = v.pre.pop()
+                out.append(ind + f"switch ({wrap(v.pre, value)}) {{ {cases} }}")
+                out.append(ind + "lift_wild_jump(s);")
+                return
             code = v.code if v.code else "(void)0"
             out.append(ind + wrap(v.pre, f"(void)({code})") + ";")
 
@@ -1059,9 +1197,9 @@ class Lowerer:
         kind, ref, _ = entry
         if kind == "var":
             v = self.convert(self.rv(self.ex(init)), t)
-            out.append(ind + f"{ref} = {wrap(v.pre, v.code)};")
+            out.append(ind + f"{self.store(('var', ref), t, wrap(v.pre, v.code))};")
             return
-        base = f"(fp + {ref}u)"
+        base = ref
         if not isinstance(init, c_ast.InitList) and isinstance(t, Rec):
             v = self.ex(init)
             need(isinstance(v.t, Rec) and size(v.t) == size(t) and v.lv and v.lv[0] == "mem",
@@ -1098,6 +1236,17 @@ class Lowerer:
             v = self.convert(self.rv(self.ex(init)), t)
             out.append(ind + wrap(v.pre, f"(void){STORE[key(t)]}(s, {addr}, {v.code})") + ";")
 
+    def registers(self, body):
+        """Kept outputs that a register binding will supply."""
+        out = set()
+
+        class Visitor(c_ast.NodeVisitor):
+            def visit_FuncCall(self, n):
+                if isinstance(n.name, c_ast.ID) and n.name.name == "__lift_bind":
+                    out.add(n.args.exprs[0].name)
+        Visitor().visit(body)
+        return out & self.kept
+
     def lower(self):
         ft = self.ft
         need(not ft.varargs and ft.params is not None, "variadic or unprototyped definition")
@@ -1113,13 +1262,303 @@ class Lowerer:
             params.append((pname, t))
             if p.name in self.taken:
                 entry = self.declare(p.name, t, mem=True)
-                prologue.append(f"    (void){STORE[key(t)]}(s, (fp + {entry[1]}u), {pname});")
+                prologue.append(f"    (void){STORE[key(t)]}(s, {entry[1]}, {pname});")
             else:
                 self.scopes[-1][p.name] = ("var", pname, t)
+                if p.name in self.publish:
+                    self.mirrored[pname] = self.publish[p.name]
+                    prologue.append(f"    s->cpu.r[{self.publish[p.name]}] = (Word){pname};")
+        noted = set(self.places) | set(self.inherit) | self.registers(self.node.body)
+        self.uncertain = [v for v in Flow(self.node, self.taken).reads if v not in noted]
         body = []
         self.stmt(self.node.body, body, 1)
         self.params = params
         return prologue, body
+
+
+# ---------------------------------------------------------------- leftover reads
+
+class Flow(c_ast.NodeVisitor):
+    """Scalar locals that some path reads before assigning. The original then
+    uses whatever the register or stack slot held, and host C has no defined
+    value at all, so each one needs an entry in leftovers.tsv.
+
+    A small control-flow graph of reads and writes. Every branch counts as
+    possible, which can only report too much."""
+
+    def __init__(self, node, taken):
+        self.taken, self.blocks, self.scopes = taken, [], [{}]
+        self.labels, self.loops, self.count = {}, [], 0
+        self.names = {}
+        self.at = self.block()
+        for p in node.decl.type.args.params if node.decl.type.args else []:
+            if getattr(p, "name", None):
+                self.scopes[0][p.name] = None
+        self.visit(node.body)
+        self.reads = self.solve()
+
+    def block(self, *before):
+        b = dict(events=[], after=[])
+        self.blocks.append(b)
+        for prior in before:
+            prior["after"].append(b)
+        return b
+
+    def jump(self, to):
+        self.at["after"].append(to)
+        self.at = self.block()
+
+    def label(self, name):
+        if name not in self.labels:
+            self.labels[name] = self.block()
+        return self.labels[name]
+
+    def lookup(self, name):
+        for sc in reversed(self.scopes):
+            if name in sc:
+                return sc[name]
+        return None
+
+    def event(self, kind, name):
+        v = self.lookup(name)
+        if v is not None:
+            self.at["events"].append((kind, v))
+
+    def solve(self):
+        """Forward: variables certainly assigned on entry to each block."""
+        full = set(self.names)
+        state = {id(b): None for b in self.blocks}
+        state[id(self.blocks[0])] = set()
+        work = [self.blocks[0]]
+        found = {}
+        while work:
+            b = work.pop()
+            have = set(state[id(b)])
+            for kind, v in b["events"]:
+                if kind == "write":
+                    have.add(v)
+            for n in b["after"]:
+                old = state[id(n)]
+                new = have if old is None else old & have
+                if old is None or new != old:
+                    state[id(n)] = set(new)
+                    work.append(n)
+        for b in self.blocks:
+            if state[id(b)] is None:
+                continue
+            have = set(state[id(b)])
+            for kind, v in b["events"]:
+                if kind == "write":
+                    have.add(v)
+                elif v not in have and v in full:
+                    found[self.names[v]] = True
+        return sorted(found)
+
+    # Declarations and expressions, in evaluation order
+    def visit_Compound(self, n):
+        self.scopes.append({})
+        for item in n.block_items or []:
+            self.visit(item)
+        self.scopes.pop()
+
+    def visit_Decl(self, n):
+        if n.init is not None:
+            self.visit(n.init)
+        kind = n.type
+        plain = isinstance(kind, c_ast.TypeDecl) and not isinstance(kind.type, (c_ast.Struct, c_ast.Union)) or \
+            isinstance(kind, c_ast.PtrDecl)
+        if not plain or "extern" in n.storage or "static" in n.storage or n.name in self.taken:
+            self.scopes[-1][n.name] = None
+            return
+        self.count += 1
+        v = (n.name, self.count)
+        self.names[v] = n.name
+        self.scopes[-1][n.name] = v
+        # A declaration reached again, as in a loop body, starts over.
+        self.at["events"].append(("read", None))
+        if n.init is not None:
+            self.at["events"].append(("write", v))
+
+    def visit_ID(self, n):
+        self.event("read", n.name)
+
+    def visit_StructRef(self, n):
+        self.visit(n.name)
+
+    def visit_NamedInitializer(self, n):
+        self.visit(n.expr)
+
+    def visit_Assignment(self, n):
+        self.visit(n.rvalue)
+        if isinstance(n.lvalue, c_ast.ID):
+            if n.op != "=":
+                self.event("read", n.lvalue.name)
+            self.event("write", n.lvalue.name)
+        else:
+            self.visit(n.lvalue)
+
+    def visit_UnaryOp(self, n):
+        if n.op == "sizeof":
+            return
+        self.visit(n.expr)
+        if n.op in ("++", "--", "p++", "p--") and isinstance(n.expr, c_ast.ID):
+            self.event("write", n.expr.name)
+
+    def visit_FuncCall(self, n):
+        name = n.name.name if isinstance(n.name, c_ast.ID) else None
+        if name == "__lift_bind":
+            return
+        if name == "__lift_asm":
+            for e in n.args.exprs[1:]:
+                self.visit(e)
+            return
+        if name == "__lift_goto":
+            self.visit(n.args.exprs[1])
+            for label in self.tables.get(n.args.exprs[0].name, ()) if hasattr(self, "tables") else ():
+                self.at["after"].append(self.label(label))
+            self.at = self.block()
+            return
+        if name is None or self.lookup(name) is not None:
+            self.visit(n.name)
+        if n.args:
+            self.visit(n.args)
+
+    def visit_BinaryOp(self, n):
+        self.visit(n.left)
+        if n.op in ("&&", "||"):
+            start = self.at
+            self.at = self.block(start)
+            self.visit(n.right)
+            self.at = self.block(start, self.at)
+        else:
+            self.visit(n.right)
+
+    def visit_TernaryOp(self, n):
+        self.visit(n.cond)
+        start = self.at
+        self.at = self.block(start)
+        self.visit(n.iftrue)
+        one = self.at
+        self.at = self.block(start)
+        self.visit(n.iffalse)
+        self.at = self.block(one, self.at)
+
+    # Statements
+    @staticmethod
+    def forever(cond):
+        return cond is None or isinstance(cond, c_ast.Constant) and cond.value not in ("0",)
+
+    @staticmethod
+    def never(cond):
+        return isinstance(cond, c_ast.Constant) and cond.value == "0"
+
+    def visit_If(self, n):
+        self.visit(n.cond)
+        start = self.at
+        self.at = self.block(start)
+        self.visit(n.iftrue)
+        one = self.at
+        self.at = self.block(start)
+        if n.iffalse is not None:
+            self.visit(n.iffalse)
+        self.at = self.block(one, self.at)
+
+    def loop(self, head, body, step, out):
+        self.loops.append((step, out))
+        self.visit(body)
+        self.loops.pop()
+
+    def visit_While(self, n):
+        head = self.block(self.at)
+        out = self.block()
+        self.at = head
+        if not self.forever(n.cond):
+            self.visit(n.cond)
+            self.at["after"].append(out)
+        self.at = self.block(self.at)
+        self.loop(head, n.stmt, head, out)
+        self.at["after"].append(head)
+        self.at = out
+
+    def visit_DoWhile(self, n):
+        head = self.block(self.at)
+        step, out = self.block(), self.block()
+        self.at = head
+        self.loop(head, n.stmt, step, out)
+        self.at["after"].append(step)
+        self.at = step
+        if not self.forever(n.cond):
+            self.visit(n.cond)
+            self.at["after"].append(out)
+        if not self.never(n.cond):
+            self.at["after"].append(head)
+        self.at = out
+
+    def visit_For(self, n):
+        self.scopes.append({})
+        if n.init is not None:
+            self.visit(n.init)
+        head = self.block(self.at)
+        step, out = self.block(), self.block()
+        self.at = head
+        if not self.forever(n.cond):
+            self.visit(n.cond)
+            self.at["after"].append(out)
+        self.at = self.block(self.at)
+        self.loop(head, n.stmt, step, out)
+        self.at["after"].append(step)
+        self.at = step
+        if n.next is not None:
+            self.visit(n.next)
+        self.at["after"].append(head)
+        self.at = out
+        self.scopes.pop()
+
+    def visit_Switch(self, n):
+        self.visit(n.cond)
+        head, out = self.at, self.block()
+        outer = getattr(self, "switch", None)
+        self.switch = dict(head=head, default=False)
+        self.loops.append((self.loops[-1][0] if self.loops else None, out))
+        self.at = self.block()
+        self.visit(n.stmt)
+        self.loops.pop()
+        self.at["after"].append(out)
+        if not self.switch["default"]:
+            head["after"].append(out)
+        self.switch = outer
+        self.at = out
+
+    def visit_Case(self, n):
+        self.at = self.block(self.at, self.switch["head"])
+        for s in n.stmts or []:
+            self.visit(s)
+
+    def visit_Default(self, n):
+        self.switch["default"] = True
+        self.at = self.block(self.at, self.switch["head"])
+        for s in n.stmts or []:
+            self.visit(s)
+
+    def visit_Break(self, n):
+        self.jump(self.loops[-1][1])
+
+    def visit_Continue(self, n):
+        self.jump(self.loops[-1][0])
+
+    def visit_Return(self, n):
+        if n.expr is not None:
+            self.visit(n.expr)
+        self.at = self.block()
+
+    def visit_Goto(self, n):
+        self.jump(self.label(n.name))
+
+    def visit_Label(self, n):
+        here = self.label(n.name)
+        self.at["after"].append(here)
+        self.at = here
+        self.visit(n.stmt)
 
 
 # ---------------------------------------------------------------- program
@@ -1142,7 +1581,11 @@ class Program:
             for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
                 self.symbols.setdefault((ld.stem, name), int(value, 16))
         self.units = {p.stem: p for p in (root / "src").rglob("*.c")}
-        self.unsafe_asm = {}
+        self.leftovers = {}
+        self.notes = {}
+        table = root / "native/lift/leftovers.tsv"
+        for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
+            self.notes.setdefault((r["scope"], r["function"]), {})[r["variable"]] = r["place"]
         self.envs = {}
         self.lifted = {}    # (scope, name) -> info
         self.rejected = {}
@@ -1154,9 +1597,8 @@ class Program:
         if unit in self.envs:
             return self.envs[unit]
         path = self.units[unit]
-        unsafe = []
-        text = asm_markers(path.read_text(encoding="utf-8"), unsafe)
-        self.unsafe_asm[unit] = unsafe
+        self.leftovers[unit] = []
+        text = asm_markers(path.read_text(encoding="utf-8"), self.leftovers[unit])
         pp = subprocess.run([*self.cpp, "-E", "-P", "-x", "c", "-nostdinc", "-undef", "-I", str(path.parent), "-I",
                              str(self.root / "src/n64/include"), "-D__attribute__(x)=", "-D__extension__=",
                              "-D__inline__=inline", "-D__volatile__=volatile", "-D__const__=const", "-"],
@@ -1360,8 +1802,12 @@ class Program:
         names = "".join(f", {p}" for p, _ in low.params)
         ret_kw = "" if ret == "void" else "return "
         out_area = 16 + 4 * max(0, low.calls_out - 4) if low.guest_calls else 0
-        frame = -(-(low.frame + out_area) // 8) * 8
-        temps = "".join(f"    {ctype(t)} {n};\n" for n, t in low.temps)
+        # Some originals write past a local array into their register save area.
+        # Leave the same room, so that it never reaches the caller's frame.
+        spare = SAVE_AREA if low.arrays else 0
+        frame = -(-(low.frame + out_area + low.extent + spare) // 8) * 8
+        temps = "".join(f"    {ctype(t)} {n};\n" for n, t in low.temps) + \
+            "".join(f"    uint8_t {n} = 0;\n" for n in low.flags)
         body = self.resolve_calls("\n".join(info["body"]))
         prologue = info["prologue"]
         if out_area:
@@ -1373,19 +1819,25 @@ class Program:
         if temps:
             text.append(temps.rstrip("\n"))
         text.append("    (void)fp;")
+        if low.extent:
+            text.append(f"    const Word ep = fp + {frame}u;")
         text += prologue
         text.append(body)
         text.append("}")
         text.append(f"static {ret} {tag}(Stage *s{params})\n{{")
         if count is not None:
             text.append(f"    lift_count(s, {count});")
+        kept = sorted(set(low.mirrored.values()))
+        text += [f"    const Word kept_{r} = s->cpu.r[{r}];" for r in kept]
+        back = "".join(f"\n    s->cpu.r[{r}] = kept_{r};" for r in kept)
+        need(not kept or frame, "register mirror without a frame")
         if frame:
             text.append(f"    Word sp = s->cpu.r[29];\n    s->cpu.r[29] = sp - {frame}u;")
             if ret == "void":
-                text.append(f"    b_{tag}(s, sp - {frame}u{names});\n    s->cpu.r[29] = sp;")
+                text.append(f"    b_{tag}(s, sp - {frame}u{names});\n    s->cpu.r[29] = sp;{back}")
             else:
                 text.append(f"    {ret} result = b_{tag}(s, sp - {frame}u{names});\n"
-                            f"    s->cpu.r[29] = sp;\n    return result;")
+                            f"    s->cpu.r[29] = sp;{back}\n    return result;")
         else:
             text.append(f"    {ret_kw}b_{tag}(s, s->cpu.r[29]{names});")
         text.append("}")
@@ -1494,6 +1946,18 @@ class Program:
         return f"static void e_{scope}_{name}(Stage *s)\n{{\n{tail}\n}}"
 
 
+def marker_indices(node):
+    out = []
+
+    class Visitor(c_ast.NodeVisitor):
+        def visit_FuncCall(self, n):
+            if isinstance(n.name, c_ast.ID) and n.name.name == "__lift_asm":
+                out.append(int(n.args.exprs[0].value))
+            self.generic_visit(n)
+    Visitor().visit(node)
+    return out
+
+
 def slot_count(params):
     n = 0
     for p in params:
@@ -1501,7 +1965,7 @@ def slot_count(params):
             n += n % 2 + 2
         else:
             n += 1
-    need(n <= 8, "too many argument words")
+    need(n <= 12, "too many argument words")
     return n
 
 
@@ -1518,7 +1982,7 @@ def call_sites(node, env):
 
         def visit_FuncCall(self, n):
             name = n.name
-            if isinstance(name, c_ast.ID) and name.name == "__lift_asm":
+            if isinstance(name, c_ast.ID) and name.name in ("__lift_asm", "__lift_bind", "__lift_goto"):
                 return
             if isinstance(name, c_ast.ID) and name.name not in self.locals and (
                     name.name in env.functions or name.name not in env.globals):

@@ -32,6 +32,8 @@ uint32_t lift_f2u(Stage *s, double x);
 void lift_zero(Stage *s, Word a, Word n);
 Word lift_copy(Stage *s, Word to, Word from, Word n);
 void lift_divide_fault(Stage *s);
+void lift_wild_jump(Stage *s);
+Word lift_leftover(Stage *s, const char *what);
 
 static inline void lift_count(Stage *s, unsigned k)
 {

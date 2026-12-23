@@ -30,7 +30,8 @@ typedef struct {
     Word min_sp, sound_sp;
     unsigned long long compared, mismatches, switched;
     uint32_t sound_hash, sound_events;
-    char first_mismatch[192];
+    char first_mismatch[192], leftover[8][64];
+    unsigned long long leftovers;
 } LiftState;
 typedef struct Contexts Contexts;
 struct Stage {
