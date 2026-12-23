@@ -69,3 +69,34 @@ Campaign totals group each delta once by numbered Task or Omega series. Original
 [Tracker CI](../.github/workflows/tracker.yml) validates PRs without media. The proposed-tracker artifact contains an offline preview. The tracker-layout artifact contains separate test images. Only a clean main push or manual main dispatch packages the public folder. Only the deployment job has Pages and OIDC write permissions. It checks the current main SHA again before deploying.
 
 In **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. After review and merge, check the publish job's output URL. If Pages was enabled later, run **Absolute Zero tracker** manually on main. A failed build never replaces the previous snapshot. Correct the canonical input or generator in a PR. A missing optional evidence group appears as unavailable. Keep the exact matching and private-media gates independent of tracker CI.
+
+## Temple execution
+
+Generator 1.6 adds the optional `temple_execution` snapshot. The receipt in
+`tracker/records/temple-execution.json` describes one measured revision.
+For a repeat, run the following from a clean checkout of the target revision
+with Python 3.11+, a Linux C compiler and the probe available. Keep the image private.
+
+```sh
+python3 tools/temple_execution.py "$ROM" > build-temple.json &&
+mv build-temple.json tracker/records/temple-execution.json
+```
+
+Refresh after changes to the Temple bridge, simulation, tape or interpreter.
+Review the receipt and run the tracker checks. An older revision may lack the
+probe. Run the script by absolute path from the target checkout in that case.
+
+Method `temple-v1` compiles temporary instrumented copies and checks that
+startup and the full default Sigma V route with audio commands enabled yield
+identical per-step stage and fighter samples with the bridge on and off.
+The comparison covers the fields printed by native/tests/stage.c. It cannot
+establish equivalence of unsampled state. Rendering, mixing, other host services
+and work outside the simulation loop are excluded. No benchmark of speed is implied.
+
+Count each interpreter instruction fetch including delay slots and NOPs. Compare
+the reduction against the bridge-off count. For the hybrid run count successful
+bridge dispatches and interpreter fetches at exact matched starts in the global
+and Temple banks. A loop can revisit a start. Internal C calls are invisible.
+Distinct functions count the union of these two sets. The ranked list sums all
+fetches inside matched half-open ranges and uses all hybrid fetches as denominator.
+Revisit bank attribution before extending this probe beyond the Temple tape.

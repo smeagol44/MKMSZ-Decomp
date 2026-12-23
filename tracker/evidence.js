@@ -237,6 +237,28 @@ function baseline() {
     `<p>The rebuilt EXE was substituted into the original track. Sector re-encoding preserved its filesystem. New disc authoring remains unverified.</p>
      <p>${source("ps1/README.md","EXE and track method")} · ${source("ps1/ghidra/README.md","Ghidra analysis")}</p>`;
 }
+function templeExecution(r) {
+  if (!r) return unknown;
+  const saved = r.baseline - r.interpreted;
+  const unique = r.bridge_functions + r.interpreted_functions - r.mixed_functions;
+  const entries = r.bridge_calls + r.interpreted_entries;
+  return `<p>Aurora IV · ${fmt(r.steps)} input steps · measured at ${commit(r.revision)}</p>` +
+    `<div class="stat">${percent(saved,r.baseline)} <small>fewer MIPS instructions interpreted</small></div>` +
+    `<p>Both runs produced identical sampled stage and fighter traces. Only the recovered C bridge changed.</p>` +
+    metrics([["Without bridge",fmt(r.baseline)],["With bridge",fmt(r.interpreted)],
+      ["Instructions avoided",fmt(saved)],["Inside matching C ranges",percent(r.matched_fetches,r.interpreted)]]) +
+    `<h4>Matched function entries</h4>` +
+    `<div class="stack"><i style="background:#47dbab;width:${percent(r.bridge_calls,entries)}"></i><i style="background:#8499ca;width:${percent(r.interpreted_entries,entries)}"></i></div>` +
+    metrics([[key("#47dbab","Recovered C"),fmt(r.bridge_calls)+" · "+percent(r.bridge_calls,entries)],
+      [key("#8499ca","Interpreted"),fmt(r.interpreted_entries)+" · "+percent(r.interpreted_entries,entries)],
+      ["Distinct functions using C",fmt(r.bridge_functions)+" / "+fmt(unique)],
+      ["Seen on both paths",fmt(r.mixed_functions)]]) +
+    `<p>Counts cover the Temple simulation. Entry hits measure frequency. Neither metric measures CPU time or whole-game completion.</p>` +
+    fold("Top five interpreted functions", tableOf(["Function","Address","Fetches","Share"],
+      r.top.map(t=>[esc(t.name),esc(t.scope)+" "+esc(t.start),fmt(t.fetches),percent(t.fetches,r.interpreted)]))) +
+    `<p>${source("tools/temple_execution.py","Replay tool")} · ${source("tracker/records/temple-execution.json","Measurement")} · ${source("tracker/README.md#temple-execution","Method")}</p>`;
+}
+
 const pc = `<p class="warn">Aurora IV · Temple</p>
   <p>A local USA Rev. 0 image powers the stage from the opening jump to the Wind transition. Recovered C and interpreted game instructions share the original scheduler. Native rendering and WESS output run separately.</p>
   <p>The reference input reached the exit at step 4,381. Five retry starts also matched the lab on sampled state. Solo and duel remain separate practice modes.</p>
@@ -255,6 +277,7 @@ $("platforms").innerHTML =
   panel("Behavioral evidence",behavior,"six") +
   panel("ABI and host portability",auditPanel(),"six") +
   panel("Host portability diagnostics",portabilityPanel(),"six") +
+  panel("Temple execution",templeExecution(data.temple_execution),"twelve","temple-execution") +
   panel("Native readiness",nativePanel(),"twelve") +
   panel("Native dependency core",dependencyPanel(),"twelve") +
   panel("Host platform foundations",foundationsPanel(),"twelve");
@@ -286,7 +309,7 @@ function activity() {
 }
 $("work").innerHTML = panel("Campaign comparison",campaigns(),"six") + panel("Recent milestones",activity(),"six");
 
-const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","platform_foundations","activity"].filter(k=>data[k]===null);
+const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","platform_foundations","temple_execution","activity"].filter(k=>data[k]===null);
 $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <small>Schema ${data.schema_version} · Generator ${esc(data.generator_version)}</small></div>
   <p>${data.published ? "Merged main" : "Proposed snapshot based on"} ${commit(data.sha)} · Commit ${date(data.committed)} · Generated ${date(data.generated)}.

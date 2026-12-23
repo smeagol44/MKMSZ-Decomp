@@ -18,6 +18,15 @@ class TrackerTests(unittest.TestCase):
         cls.data = tracker.snapshot()
         cls.current = tracker.dashboard.current()
 
+    def test_temple_execution(self):
+        r = self.data["temple_execution"]
+        self.assertEqual(r["steps"], 4461)
+        for invalid in (dict(baseline=0), dict(matched_fetches=r["interpreted"]+1),
+                        dict(steps=1), dict(revision="main"), dict(top=r["top"][:1]*5)):
+            with patch.object(Path, "read_text", return_value=json.dumps(r | invalid)):
+                with self.assertRaises(ValueError):
+                    tracker.temple_execution()
+
     def test_snapshot(self):
         s = self.data
         self.assertEqual(s["coverage"]["size"], s["composition"]["match"])
