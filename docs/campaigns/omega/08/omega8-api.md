@@ -1,5 +1,7 @@
 # Resident sequence controls and marker records
 
+> Status: 80084C44 is exact C since [Omega XVII](../17/omega17-audio.md#the-marker-callback). Its producer and target are still unknown.
+
 These 17 resident IDO -O2 matches add 2,396 bytes. They resolve
 [prior weak entries](../02/omega2-parameters.md) including the shutdown
 chain from 8007D9B0. No active MKMSZ caller is inferred for an orphan.

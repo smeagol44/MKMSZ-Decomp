@@ -73,6 +73,9 @@ pointer, maintaining both previous bodies.
 
 ## Selector shifts retained in assembly
 
+> Status: both routines are exact C since [Omega XVII](../17/omega17-audio.md#the-shift-count). No bound was proven. The
+> source spells the target's shift instead.
+
 Both routines remain in the original assembly after
 [review on #80](https://github.com/smeagol44/MKMSZ-Decomp/pull/80#issuecomment-7837210682).
 The linker retains their entry addresses for the C callers.

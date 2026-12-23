@@ -1,18 +1,96 @@
 # Omega XVII · Endgame
 
-Work in progress on `claude/project-thread-mzoplv`, from main at 2da8c95.
+**Every function of the original game is now exact C.** The audit lists no
+candidate any more. What is not C is Nintendo's library, a few routines that
+were written in assembly, and zeros.
 
-## Target ownership
+[Audio](omega17-audio.md) · [Game functions](omega17-game.md) ·
+[Library](omega17-library.md) · [Empty entries and zeros](omega17-entries.md) ·
+[Handoff](../../../omega-handoff.md)
 
-This campaign owns every mapped executable byte that main at 2da8c95 leaves
-outside exact C, identified SDK objects and maintained assembly.
+## Result
 
-| Range | Work |
+| Measure | Main at 2da8c95 | Omega XVII |
+| --- | ---: | ---: |
+| Exact / maintained C functions | 2,284 / 2,284 | 2,374 / 2,374 |
+| Matching bytes of 811,908 | 765,380 | 784,972 |
+| Coverage | 94.27% | 96.68% |
+| Candidates and residual regions in the audit | 125 | 0 |
+| Bytes in them | 26,284 | 0 |
+| Named functions | 1,596 | 1,634 |
+| Reviewed as established / partial | 2,023 / 261 | 2,057 / 317 |
+
+Where all mapped bytes now belong:
+
+| Owner | Bytes | Share |
+| --- | ---: | ---: |
+| Matching C | 784,972 | 96.68% |
+| SDK code, identified and rebuilt from the external library | 24,272 | 2.99% |
+| Maintained assembly: startup, context switch, interrupt switch, 64-bit division | 1,448 | 0.18% |
+| Zeros without an owner | 1,216 | 0.15% |
+| Unresolved | 0 | 0% |
+
+**Coverage will not reach 100%, and should not.** The SDK bytes stay outside the
+C figure although they rebuild exactly, because that source is not ours. The
+denominator is unchanged.
+
+## What the 26,284 bytes were
+
+| Part | Functions | Bytes | Now |
+| --- | ---: | ---: | --- |
+| [Audio functions held since Omega II](omega17-audio.md) | 4 | 2,764 | C |
+| [Game functions](omega17-game.md) | 3 | 5,604 | C |
+| [Library C](omega17-library.md#c-routines) | 30 | 10,772 | C |
+| [Empty returns](omega17-entries.md#empty-returns) | 52 | 416 | C |
+| [Double helper](omega17-entries.md#a-double-helper) | 1 | 36 | C |
+| [SDK assembly](omega17-library.md#assembly-by-nintendo) | 25 | 4,452 | SDK catalog |
+| [Other assembly](omega17-library.md#assembly-kept-in-this-repository) | 10 | 1,024 | Commented source |
+| [Zeros](omega17-entries.md#zeros) | 0 | 1,216 | Classified |
+
+## For Mark to decide or check
+
+1. **`TARGET_SHIFT_COUNT`.** Four functions shift by a count with no proven
+   bound. The matching build passes the count through and every other compiler
+   masks it. [Reasoning](omega17-audio.md#the-shift-count). One of the four,
+   `wess_initialize_track`, was already in production with the bare shift.
+2. **Two old holds were lifted without the evidence they asked for.** Omega VIII
+   and Delta V wanted a caller of the [edit space](omega17-audio.md#the-edit-space)
+   and a producer for the [marker callback](omega17-audio.md#the-marker-callback).
+   Neither exists in the image. The C keeps both missing limits, says so in
+   the source, and the callback is recorded as partial.
+3. **Inferred forms.** The test of the second item ID in the
+   [inventory menu](omega17-game.md#inventory-menu), the signed divisor type of
+   `s64_remainder`, and the shape of the inline queue setup.
+4. **Empty returns.** 16 of the 52 have only their N64 boundaries as evidence.
+
+## New tools
+
+| Tool | Purpose |
 | --- | --- |
-| 80080ADC, 80082B7C, 80083694, 80084C44 | Audio parameters, edit space and marker callback. Exact, see [audio](omega17-audio.md) |
-| 80073588, 8006BE3C, 8004BD28 | Inventory menu, resident effect, full-mana special |
-| 80088CC0–80098270, residual entries | Library routines and exception code |
-| Bare returns and zero words | Boundary evidence and classification |
-| 80091 to 80098 SDK catalog | Identity records only |
+| [sdk_asm.py](../../../../tools/sdk_asm.py) | Rebuilds the SDK's assembly routines from the external sources and checks every bit |
+| [contexts.py](../../../../tools/contexts.py) | Now checks any maintained assembly file listed in `config/context.tsv` |
+| [empty_entries.py](../../../../tools/empty_entries.py) | Boundaries, references and PS1 places of the empty returns |
+| [gap_audit.py](../../../../tools/gap_audit.py) | Separates object alignment from zeros it cannot explain |
+| [trace_unchecked_boss_effects](../../../../tools/traces/actors/trace_unchecked_boss_effects.py) | Polar Blast and the dust line with and without free records |
+| [trace_shift_counts](../../../../tools/traces/platform/trace_shift_counts.py) | Every reviewed variable shift with all 256 byte counts |
+| [trace_c_library](../../../../tools/traces/platform/trace_c_library.py) | Text formatter and 64-bit arithmetic against Python |
 
-Native runtime work stays with Prometheus II.
+## Source forms that settled them
+
+| Symptom | Form |
+| --- | --- |
+| Library code a few words off, with returns and stack restores swapped | The swap assembler profile, one function per unit |
+| A global's address loaded again before each call in a setup path | A static inline helper. It replaced a register binding |
+| Arguments of a copy evaluated in the wrong order | Assign the length inside the last argument |
+| A constant hoisted out of a loop that stock reloads | A `goto` loop. GCC only moves invariants out of loops it recognizes |
+| Two saved registers swapped | Reuse a parameter as the write cursor |
+| Halfword loads that address a union's bytes | A union of the word and its bank and page bytes |
+| IDO keeps other registers in a search loop | A nested `if` instead of an early `continue` |
+
+## Verification
+
+VERIFICATION
+
+**Not run.** No outside emulator or console. The native window was not opened,
+because this machine has no display. The disk drive routines were never
+executed. No probe shows how often an empty pool or a large shift count occurs in play.

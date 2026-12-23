@@ -8,7 +8,7 @@ priorities further down stay open and keep their rules.
 
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
-| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on the remaining resident gaps. All eight stage overlays are exact since [Omega XVI](campaigns/omega/16/omega16.md). Keep all three builds identical. | [Omega XV](campaigns/omega/15/omega15.md), Sigma, Sigma II and III, Prism II |
+| 1 | **N64 research and presentation reference** | No function is left to match since [Omega XVII](campaigns/omega/17/omega17.md). Improve what the [handoff](omega-handoff.md) lists: register constraints, inferred forms and partial records. Keep all three builds identical. | [Omega XVII](campaigns/omega/17/omega17.md), Sigma, Sigma II and III, Prism II |
 | 2 | **Aurora: native engineering** | [Beyond Temple](campaigns/aurora/aurora5.md) reaches Prison on the five-stage tape. Extend live coverage, finish the last three routes and keep reducing interpreted calls with verified C. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
@@ -132,17 +132,17 @@ units intact until each bank can be independently relinked. Follow the
 [Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
 shared implementation. The matching priorities below remain open.
 
-## After Omega XV
+## After Omega XVII
 
-Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/15/omega15.md),
+Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/17/omega17.md),
 [Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the
 [individual target accesses](campaigns/omega/12/omega12-low-access.md).
-Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
-The goal is rounded to an instruction. It changes no review rule.
+`python3 tools/gap_audit.py "$ROM"` confirms that no mapped byte is unassigned.
 
-1. **The rest of the unchecked allocations.** The overlays are done in
-   [Omega XVI](campaigns/omega/16/omega16.md). Apply the [record rule](campaigns/omega/15/omega15.md#the-record-rule)
-   to 8006BE3C, with a probe of every low byte before promotion.
+1. **Source quality.** 124 functions still fix registers or capture incoming
+   ones ([inventory](register-constraints.md)). Remove a binding only when the
+   bytes hold without it, and never a capture of incoming state. Move units out
+   of `unclassified` where the ledger now names their subsystem.
 2. **Live actor demand.** Extend the [delayed Earth fixture](campaigns/omega/14/omega14-actors.md)
    with the actual trigger and concurrent monks and emitters. Account for
    each allocation, release and subsequent link through attachment waits.
@@ -154,8 +154,8 @@ The goal is rounded to an instruction. It changes no review rule.
 4. **Semantic follow-ups.** Pair the PS1 decision engine from the
    [random routines](campaigns/sigma/sigma.md#shared-random-generator-engine-math).
    Sigma II identified move table 8009FB08 and most callees behind Sigma's
-   partial rows. Omega XV recovered the three kind 0x1B attacks. The
-   full-mana special 8004BD28 still needs matching C.
+   partial rows. Omega XV recovered the three kind 0x1B attacks and
+   Omega XVII the full-mana special.
 5. **Character framework.** Build on the [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces).
    Confirm the read-only claims about interrupted projectiles and mana spent
    on a refused special in a running game before relying on them.

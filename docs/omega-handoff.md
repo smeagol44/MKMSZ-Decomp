@@ -63,18 +63,26 @@ still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
 The D3D12 failure remains open.
 
-### Omega XVI · all eight overlays exact
+### Omega XVII · nothing left to match
 
-[Omega XVI](campaigns/omega/16/omega16.md) matched the last seven overlay
-functions. Exact C is 2,284 functions and 765,380 of 811,908 bytes (94.27%).
-**No overlay byte is left**, so every remaining gap is resident: 26,284 bytes
-of game and audio code, 19,820 of SDK and 424 of startup and context assembly.
-Next largest: 8004BD28 (3,064 bytes, no draft).
+[Omega XVII](campaigns/omega/17/omega17.md) matched the last game and audio
+functions and settled the library area. Exact C is 2,374 functions and 784,972
+of 811,908 bytes (96.68%). The rest is not waiting for C: 24,272 bytes of
+identified SDK code, 1,448 of maintained assembly and 1,216 of zeros.
+[Omega XVI](campaigns/omega/16/omega16.md) had finished the overlays.
 
-**First check.** Try the [short-variable form](campaigns/omega/16/omega16.md#source-forms-that-settled-them)
-on Water 802EEB34. If `frame_gap` can go without moving a byte, the same
-form may explain other frames that look eight bytes too large. Two Wind
-entries, 802F208C and 802F2CAC, are partial because nothing refers to them.
+**First check.** Run `python3 tools/gap_audit.py "$ROM"`. It must list no
+candidate. From here an Omega campaign improves source instead of coverage.
+Start with the forms its report lists as inferred, then the 124 functions in the
+[register inventory](register-constraints.md). Try the
+[short-variable form](campaigns/omega/16/omega16.md#source-forms-that-settled-them)
+on Water 802EEB34, whose `frame_gap` may be unnecessary.
+
+**Library units** need the swap profile, one function per unit
+(`config/gcc_swap_units.tsv`). An address loaded again before each call in a
+setup path points to an inline helper, not to a register binding. A variable
+shift whose count has no proven bound is written with
+[TARGET_SHIFT_COUNT](campaigns/omega/17/omega17-audio.md#the-shift-count).
 
 ### Sigma VII · full review coverage
 
@@ -94,8 +102,7 @@ the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
 The owner approved it **for pinned N64 matching C only**. It is
 neither native memory policy nor proof of occurrence in play. Spell every
 later access with `TARGET_RECORD`, and add a probe that compares **all** low
-bytes in the filled, writable and protected modes. 8006BE3C is the next
-candidate and also needs captures of s1, s4 and s6.
+bytes in the filled, writable and protected modes.
 
 **Before binding a register,** try the [five source forms](campaigns/omega/15/omega15-shared.md#source-forms-that-settled-them).
 Reusing the selector pointer for its own offset removed six bindings. A
@@ -207,9 +214,8 @@ hide the original failure.
 
 ## How to test a hypothesis
 
-* **Choose the next missing observation.** Refresh the [gap audit](campaigns/omega/06/omega6.md)
-  with `python3 tools/gap_audit.py "$ROM" --goal 90`. Filter `build/remaining.tsv` by scope and entry. For semantic
-  work start with exact rows lacking a review or with a specific open limit.
+* **Choose the next missing observation.** Start with a partial ledger row
+  that names a specific open limit.
   The old note on global `8001A60C` is a good sanity check. The incoming s3
   question survived in the notes after [stock layer records](campaigns/omega/08/omega8-scene.md)
   explained it and the function matched. An old trial can also be useful
@@ -228,8 +234,6 @@ hide the original failure.
   both donors disagreed with MKMSZ. Try equality, zero and a one-unit change on each
   side before transferring any rule. A failed instruction comparison can
   still lead to a useful [call sequence](campaigns/omega/08/omega8-audio.md#voice-start).
-  For archive selection see the [cross-engine findings](research/midway-contracts.md)
-  and the [Trilogy scanner](research/midway-archive.md).
   The PlayStation archive provides Psy-Q and samples. For actual PS1 game
   code use the [existing analysis setup](../ps1/ghidra/README.md).
 * **Diagnose the first wrong block before tuning.** A different call target,
@@ -285,7 +289,6 @@ Never copy historical source into a trial or production implementation.
 | Question | Evidence that could change the decision |
 |---|---|
 | Can commands 11 and 16 or [Earth slot 6](campaigns/omega/14/omega14-actors.md) meet an empty pool in play? | The code matches either way. Restore the trigger, monks and emitters omitted by the delayed gate fixture. Track every generation across its 298 ticks and check which links survive. The forced recycle and 21-actor detached suffix establish consequences only. |
-| Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](campaigns/omega/02/omega2-parameters.md), [capacity failures](campaigns/omega/08/omega8-edit-space.md) or [marker activation](campaigns/omega/08/omega8-api.md) first. A five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
 
 For a timing or lifetime investigation, log the process identity and
 count how many times the slot has been allocated. A pool address can

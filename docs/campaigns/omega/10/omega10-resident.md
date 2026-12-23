@@ -113,6 +113,8 @@ negative low halves, high bits and wrap. No synthetic address is dereferenced.
 
 ## Hold the inventory menu at 80073588
 
+> Status: exact C since [Omega XVII](../17/omega17-game.md#inventory-menu).
+
 The [use probe](../../../../tools/traces/inventory/trace_inventory_use.py) now starts a second
 slice at 800738C4 after two selections and stops on entry to the sound
 routine. With two occupied slots separated by a hole, each order of

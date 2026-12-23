@@ -121,7 +121,8 @@ before changing a shared declaration.
   need review. Counts at least 32 are undefined in this C expression.
   The [#80 evidence](campaigns/omega/02/omega2-parameters.md#selector-shifts-retained-in-assembly)
   concerns *other* consumers. It proves neither reachability nor a bound
-  for setup. Keep the baseline intact while tracing the two producers.
+  for setup. Since Omega XVII all three write the count with
+  `TARGET_SHIFT_COUNT`, which masks it on a host.
   [The dictionary](../src/n64/resident/resources/dictionary.c) tests the width limit after a
   signed shift. Establish its initial width and update invariant separately.
 * **Target layout.** [Actor and Controller](../src/n64/include/actors.h) explicitly
@@ -189,7 +190,7 @@ address truncation. Neither host mode builds the game.
 * The existing test suite covers synthetic compiler/linker behavior,
   contiguous placement and many research invariants. Private comparisons
   also exercise bounded execution. Neither layer proves a full session.
-  Keep the two startup/context assembly files, experiment sources, PS1
+  Keep the four maintained assembly files, experiment sources, PS1
   research, SDK substitution and primary C population separate. The
   report inventories file types across these directories. The AST and
   dual-width counts cover maintained N64 C only. Compiler tools, scripts
@@ -200,7 +201,7 @@ address truncation. Neither host mode builds the game.
 
 | Priority | Component and failure | Dependency | Resolution and acceptance |
 |---|---|---|---|
-| P0 before reuse | Setup selector at 8007E90C and shifts held in #80 | Producer masks and all reachable counts | Trace both forwarded records and prove bounds or find a defined exact representation. Escalate to Mark if unprovable. Keep 80080ADC and 80082B7C in assembly. |
+| P0 before reuse | Setup selector at 8007E90C and shifts held in #80 | Producer masks and all reachable counts | [Omega XVII](campaigns/omega/17/omega17-audio.md#the-shift-count) gives them one exact form that is defined on a host, pending Mark's decision. No bound is proven. Trace both forwarded records before relying on one. |
 | P0 before reuse | Pool exhaustion and partly initialized sound sends | [Task 13](campaigns/tasks/task13.md), [clone probes](campaigns/omega/02/omega2-clone-stores.md) and review of actual exception paths | Keep the #89 pilot outside coverage. Require site-specific evidence, success/failure checks and exact linked code. No guard inserted into matching code. |
 | P1 | Cross-unit call contracts and implicit declarations | Complete caller and callback evidence | Pilot 80001BA0, then 8000322C. Resolve one family per review. Require unchanged prior reports, no new signature differences and all builds. |
 | P1 | Scheduler states and incoming registers | [Inventory](register-constraints.md) and context save/restore | Document initial state on each path before considering a host implementation. Exercise yield and resume with synthetic sentinel values. |
