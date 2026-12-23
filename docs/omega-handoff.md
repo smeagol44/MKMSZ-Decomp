@@ -77,7 +77,7 @@ word `undeadScorpion` carries the Temple boss finish into Prison.
 ### Omega XV · the seven core blockers
 
 [Omega XV](campaigns/omega/15/omega15.md) matched all seven game functions
-that held the dependency core, with fourteen more. No core blocker is left in assembly.
+that held the dependency core.
 
 **First check.** Run `make target-access ROM="$ROM" PS1="$PS1_ZIP"`, then read
 the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
@@ -169,8 +169,7 @@ vector and compare normalized and raw edits. The GNU label projection
 in the source audit is for parsing only. Check [pending requests](campaigns/omega/12/omega12-selector.md)
 through release, pop and installation. Replacing an entry can leave
 the halfword intact. A gated pass preserves it. A later indexed entry can consume it. The live
-trace is particularly useful for checking aliases and DMA destinations.
-Its eight boots do not cover every writer. A nonzero inherited request
+trace does not cover every writer. A nonzero inherited request
 or a side-1 read before assignment would be a useful new observation.
 
 The [BizHawk control](campaigns/omega/11/omega11-bizhawk.md) still needs a real input
@@ -178,8 +177,7 @@ callback between `80013198` and `80014FE8`. Record the interrupted PC,
 SI publication, queue cursor and scheduler on a replayable movie.
 End-of-frame samples cannot establish that ordering. Follow a loss
 through the next stage before another inventory can overwrite the roots.
-Sixty-four initializer links produce 65 records. In isolation saved
-roots can overlap the live list. Treat saved_next as historical after saved_head
+Treat saved_next as historical after saved_head
 clears. See [XI's rosters](campaigns/omega/11/omega11-lifetime.md) for sleeper attribution.
 
 ## Choose a tractable batch
@@ -298,12 +296,10 @@ for any authorized full-system observations.
   (`make behavior PS1="$PS1_ZIP" ROM="$ROM"`). A noninteractive child
   shell can clear its special `PS1` variable.
 * Run `make quality AUDIT_BASE=...` against intake before freezing a
-  large batch. In X the exact frame loop disagreed with eight storage
-  declarations. In XIII a scalar/array disagreement for 800A4C80 led to
+  large batch. In XIII a scalar/array disagreement for 800A4C80 led to
   [a six-word region](campaigns/omega/13/omega13-collision.md#one-region-four-projection-paths).
   Inspect all aliases by numeric address before changing a declaration.
   Register new units in [the subsystem map](../tools/coverage_map.py).
-  A green treemap alone can still leave an unassigned group.
 * For a large rename, compile body edits under the old names first.
   [Unit trials](engineering/unit-trials.md) compare complete rows literally with
   `--against`. A spelling change alone fails that comparison. Use

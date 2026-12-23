@@ -122,6 +122,16 @@ settle their purpose.
 * The recording mode of the input routine works in the lab. Nothing in stock
   is known to start it.
 
+## Verification
+
+* The assembly, mixed and external SDK images equal the original ROM. All
+  2,277 earlier matches are unchanged apart from 123 pinned renames.
+* The Sigma V and VI reference tables carry the new names. The Temple function,
+  campaign reference and campaign service tables were rebuilt by their probes.
+  In `campaign-functions.tsv` only the names were replaced. Its 20 minute replay
+  was not repeated.
+* The native host build and its 12 tests pass.
+
 ## Next
 
 1. Play the ending of Temple with and without the scripted uppercut and carry
