@@ -61,7 +61,7 @@ static const Word entries[] = {
 };
 #undef BIND
 
-typedef char check_projection_hooks[id_count + BRIDGE_HOOK < CONTEXT_HOOK ? 1 : -1];
+typedef char check_projection_hooks[id_count + BRIDGE_HOOK < EXTENSION_HOOK ? 1 : -1];
 /* state.entries records each binding as 1u << id. */
 typedef char check_projection_mask[id_count <= 32 ? 1 : -1];
 
@@ -69,6 +69,11 @@ void bridge_bind(Machine *s)
 {
     for (unsigned i = 0; i < id_count; i++)
         s->hooks[(entries[i] - 0x80000000u) / 4] = (byte)(BRIDGE_HOOK + i);
+}
+
+Word bridge_entry(unsigned index)
+{
+    return index < id_count ? entries[index] : 0;
 }
 
 /* The trigger and boss projections belong to the Temple overlay, whose

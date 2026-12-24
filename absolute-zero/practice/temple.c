@@ -42,8 +42,10 @@ static void pi_transfer_wait(u32 start, void *dst, u32 size, int operation)
 {
     (void)operation;
     u32 *words = dst;
-    for (u32 j = 0; j < size/4; ++j) words[j] = be32(image + start + j*4);
-    for (u32 j = size/4; j < COUNT(chunk); ++j) words[j] = 0;
+    /* Stock files end on a word. Repacked ones may not. */
+    const u32 count = (size + 3)/4;
+    for (u32 j = 0; j < count; ++j) words[j] = be32(image + start + j*4);
+    for (u32 j = count; j < COUNT(chunk); ++j) words[j] = 0;
 }
 
 #include "temple.inc"

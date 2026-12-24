@@ -16,28 +16,148 @@ typedef struct {
 #include "index.inc"
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 enum { STEP_BUDGET = 60000000 }; /* instructions before a step counts as stuck */
+enum { OVERLAY = 0x802ece30u };   /* where every overlay goes */
+enum { RESIDENT = 0x7ffff400u }; /* resident addresses minus their place in the image */
+/* The overlays that extensions may name: the campaign's stages. */
+static const Word extension_banks[] = {0, 0x9b, 0x9c, 0x9d, 0x9e, 0x9f, TEMPLE_BANK, 0xa1, 0xa2};
+enum { SHARED_HOOK = EXTENSION_HOOK + 15 }; /* several overlays have one there */
+
+const Extension *stage_extension(const Machine *s)
+{
+    return ((const Stage *)(const void *)s)->extension;
+}
+
+void *stage_extra(Machine *s)
+{
+    return stage_of(s)->extra;
+}
+
+static void apply_patches(Machine *s, Word bank)
+{
+    const Extension *e = stage_of(s)->extension;
+    for (unsigned i = 0; i < e->patch_count; ++i) {
+        const ExtensionPatch *p = &e->patches[i];
+        if (p->bank != bank) continue;
+        if (word_at(s, p->address) != p->old) machine_fail(s, "patched code differs", p->address);
+        put32(s, p->address, p->now);
+    }
+}
+
+/* The image's own table of files (config/files.tsv). A fighter's image moves
+ * some of them. */
+static bool placed(const Stage *stage, Word id, Word *start, Word *end)
+{
+    const uint8_t *row = stage->rom + 0xa5010 + 12 * id;
+    Word from = big32(row), to = big32(row + 4);
+    if (from < 0x1000 || to <= from || to > ROM_SIZE) return false;
+    *start = from;
+    *end = to;
+    return true;
+}
+
+/* Hand an overlay or any other file to the extension once it is in memory. */
+static void arrived(Machine *s, Word id, Word address, Word size)
+{
+    const Extension *e = stage_of(s)->extension;
+    if (!e) return;
+    if (address == OVERLAY) apply_patches(s, id);
+    if (e->loaded) e->loaded(s, id, address, size);
+}
+
+static Word deliver(Machine *s, Word id, Word from, Word end, bool packed, Word destination)
+{
+    Stage *stage = stage_of(s);
+    Word length = end - from;
+    Word bytes = packed ? big32(stage->rom + from) : length;
+    if (destination) {
+        uint8_t *target = span_out(s, destination, bytes);
+        stage->host.file_address[id] = destination;
+        if (destination == OVERLAY) s->bank = id;
+        if (packed)
+            temple_unpack(stage->rom, from, length, target);
+        else
+            memcpy(target, stage->rom + from, bytes);
+        arrived(s, id, destination, bytes);
+    }
+    return bytes;
+}
 
 static Word transfer(Machine *s, Word id, Word destination)
 {
-    Stage *stage = stage_of(s);
+    const Stage *stage = stage_of(s);
+    const bool own = stage->rom != stage->clean;
     for (unsigned i = 0; i < COUNT(files); ++i) {
         const File *f = &files[i];
         if (id != f->id) continue;
-        Word length = f->end - f->start;
-        Word bytes = f->packed ? big32(stage->rom + f->start) : length;
-        if (destination) {
-            uint8_t *target = span_out(s, destination, bytes);
-            stage->host.file_address[id] = destination;
-            if (destination == 0x802ece30u) s->bank = id;
-            if (f->packed)
-                temple_unpack(stage->rom, f->start, length, target);
-            else
-                memcpy(target, stage->rom + f->start, bytes);
-        }
-        return bytes;
+        Word from = f->start, end = f->end;
+        if (own) placed(stage, id, &from, &end);
+        return deliver(s, id, from, end, f->packed != 0, destination);
     }
+    /* A file that the clean image doesn't have: a fighter's own code. */
+    Word from, end;
+    if (own && id < COUNT(stage->host.file_address) && placed(stage, id, &from, &end))
+        return deliver(s, id, from, end, false, destination);
     machine_fail(s, "file", id);
     return 0;
+}
+
+/* Whether [start, end) of an overlay, or of resident code for bank 0, differs
+ * from the clean image that recovered C stands for. */
+static bool replaced(Machine *s, Word start, Word end, unsigned bank)
+{
+    const Stage *stage = stage_of(s);
+    const Extension *e = stage->extension;
+    if (!e) return false;
+    for (unsigned i = 0; i < e->patch_count; ++i)
+        if (e->patches[i].bank == bank && e->patches[i].address >= start && e->patches[i].address < end) return true;
+    if (stage->rom == stage->clean) return false;
+    if (!bank) return memcmp(stage->rom + (start - RESIDENT), stage->clean + (start - RESIDENT), end - start) != 0;
+    for (unsigned i = 0; i < COUNT(files); ++i) {
+        const File *f = &files[i];
+        if (f->id != bank) continue;
+        Word from = f->start, to = f->end;
+        placed(stage, bank, &from, &to);
+        return to - from < end - OVERLAY ||
+               memcmp(stage->rom + from + (start - OVERLAY), stage->clean + f->start + (start - OVERLAY), end - start);
+    }
+    return true;
+}
+
+/* After the host's own hooks and before recovered C binds. */
+static void extend(Machine *s)
+{
+    const Extension *e = stage_of(s)->extension;
+    if (!e) return;
+    /* The typed bridge stands for the original bodies, too. */
+    for (unsigned i = 0; bridge_entry(i); ++i) {
+        const Word at = bridge_entry(i);
+        for (unsigned k = 0; k < lift_module.entries; ++k)
+            if (lift_module.entry[k].start == at && replaced(s, at, lift_module.entry[k].end, lift_module.entry[k].bank))
+                s->hooks[(at - 0x80000000u) / 4] = 0;
+    }
+    for (unsigned i = 0; i < e->hook_count; ++i) {
+        uint8_t *hook = &s->hooks[(e->hooks[i].pc - 0x80000000u) / 4];
+        unsigned bank = 0;
+        while (bank < COUNT(extension_banks) && extension_banks[bank] != e->hooks[i].bank) ++bank;
+        if (bank == COUNT(extension_banks) || *hook == SERVICE_HOOK || *hook >= CONTEXT_HOOK)
+            machine_fail(s, "extension hook", e->hooks[i].pc);
+        const unsigned value = EXTENSION_HOOK + bank;
+        *hook = (uint8_t)(*hook >= EXTENSION_HOOK && *hook != value ? (unsigned)SHARED_HOOK : value);
+    }
+}
+
+static bool claims(unsigned hook, unsigned bank)
+{
+    if (hook < EXTENSION_HOOK) return bridge_claims(hook, bank);
+    return hook == SHARED_HOOK || !bank || hook == EXTENSION_HOOK || extension_banks[hook - EXTENSION_HOOK] == bank;
+}
+
+static bool extension_service(Machine *s, Word pc)
+{
+    const Extension *e = stage_of(s)->extension;
+    for (unsigned i = 0; i < e->hook_count; ++i)
+        if (e->hooks[i].pc == pc && (!e->hooks[i].bank || e->hooks[i].bank == s->bank)) return e->service(s, pc);
+    return false;
 }
 
 /* Hooks outside the running scheduler. In particular do not suppress the
@@ -74,6 +194,7 @@ static void install(Machine *s)
     memset(s->hooks + 0x7dce0 / 4, BOUNDARY_HOOK, (0x88cb8 - 0x7dce0) / 4);
     context_install(s);
     bridge_bind(s);
+    extend(s);
     /* Recovered C binds after every other hook, so none overlaps one. */
     lift_bind(s);
 }
@@ -98,7 +219,8 @@ static bool host_service(Machine *s, Word pc)
     Hosted *host = &stage->host;
     Word *r = s->cpu.r, value = 0;
     unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
-    if (hook >= BRIDGE_HOOK && hook < CONTEXT_HOOK) return bridge_call(s, hook - BRIDGE_HOOK);
+    if (hook >= EXTENSION_HOOK && hook < CONTEXT_HOOK) return extension_service(s, pc);
+    if (hook >= BRIDGE_HOOK && hook < EXTENSION_HOOK) return bridge_call(s, hook - BRIDGE_HOOK);
     if (pc >= 0x800649f8 && stage->sink && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
         if (!sound_service(s, pc, &value)) return false;
         r[2] = value;
@@ -195,7 +317,8 @@ const MachineHost mkmsz_host = {
             .side_stack = 0x807b0000},
     .stops = stops,
     .service = host_service,
-    .claims = bridge_claims,
+    .claims = claims,
+    .replaced = replaced,
     .lifted = &lift_module,
 };
 
@@ -212,6 +335,26 @@ static Word call_with(Machine *s, Word entry, Word first, Word second)
     const Word result = call(s, entry);
     s->cpu = saved;
     return result;
+}
+
+Word stage_call(Machine *s, Word entry, Word a0, Word a1, Word a2, Word a3)
+{
+    /* Below the caller's own frame and the home of its arguments. */
+    const Registers saved = s->cpu;
+    const Word back = s->pc;
+    s->cpu.r[4] = a0;
+    s->cpu.r[5] = a1;
+    s->cpu.r[6] = a2;
+    s->cpu.r[7] = a3;
+    const Word result = machine_call(s, entry, (saved.r[29] - 64) & ~7u);
+    s->cpu = saved;
+    s->pc = back;
+    return result;
+}
+
+Word stage_call_idle(Machine *s, Word entry, Word a0, Word a1)
+{
+    return call_with(s, entry, a0, a1);
 }
 
 static FighterState fighter(Machine *s, Word c, Word a)
@@ -339,7 +482,11 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
     s->budget = STEP_BUDGET;
     refuse_old_variables(s);
     memcpy(s->ram + 0x400, stage->rom + 0x1000, 0xb4fc0 - 0x1000);
-    if (!number) transfer(s, TEMPLE_BANK, 0x802ece30);
+    if (stage->extension) {
+        apply_patches(s, 0);
+        if (stage->extension->open) stage->extension->open(s);
+    }
+    if (!number) transfer(s, TEMPLE_BANK, OVERLAY);
     install(s);
     stage->host.armed = true;
     s->cpu.r[29] = 0x807c0000;
@@ -383,6 +530,7 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
         resume_latest(s);
     else
         call_with(s, 0x8002830c, 0x15, number ? 0x80016080 : 0x8000e0e0);
+    if (stage->extension && stage->extension->started) stage->extension->started(s);
     sample(s);
 }
 
@@ -416,18 +564,21 @@ Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned dif
 }
 
 static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsigned retry,
-                         unsigned difficulty, StageMode mode, CampaignSave *save, bool resume)
+                         unsigned difficulty, StageMode mode, CampaignSave *save, bool resume, const Extension *extension)
 {
     static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9};
     if (number >= COUNT(limits) || !limits[number] || retry > limits[number] || difficulty > 4 ||
         !cartridge_authentic(rom, size))
         return NULL;
-    Stage *s = calloc(1, sizeof(*s));
+    const size_t extra = extension ? extension->state_size : 0;
+    Stage *s = calloc(1, sizeof(*s) + extra);
     if (!s) return NULL;
-    s->rom = rom;
+    s->clean = rom;
+    s->rom = extension && extension->image ? extension->image : rom;
+    s->extension = extension;
     s->mode = mode;
     s->save = save;
-    if (!machine_open(&s->machine, &mkmsz_host, &s->host, sizeof(s->host))) {
+    if (!machine_open(&s->machine, &mkmsz_host, &s->host, sizeof(*s) - offsetof(Stage, host) + extra)) {
         free(s);
         return NULL;
     }
@@ -439,13 +590,19 @@ static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsig
 Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned retry, unsigned difficulty,
                       StageMode mode)
 {
-    return open_stage(rom, size, number, retry, difficulty, mode, NULL, false);
+    return open_stage(rom, size, number, retry, difficulty, mode, NULL, false, NULL);
 }
 
 Stage *campaign_play(const uint8_t *rom, size_t size, unsigned number, unsigned retry, unsigned difficulty,
                      CampaignSave *save, bool resume)
 {
-    return open_stage(rom, size, number, retry, difficulty, CAMPAIGN_LIVE, save, resume);
+    return open_stage(rom, size, number, retry, difficulty, CAMPAIGN_LIVE, save, resume, NULL);
+}
+
+Stage *campaign_extend(const uint8_t *rom, size_t size, unsigned number, unsigned retry, unsigned difficulty,
+                       CampaignSave *save, bool resume, const Extension *extension)
+{
+    return open_stage(rom, size, number, retry, difficulty, CAMPAIGN_LIVE, save, resume, extension);
 }
 
 void stage_close(Stage *s)
@@ -505,6 +662,8 @@ bool stage_step(Stage *stage, uint16_t p)
     }
     s->step = host->state.step + 1;
     s->budget = STEP_BUDGET;
+    const Extension *e = stage->extension;
+    if (e && e->pad) p = e->pad(s, p);
     host->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);
     host->armed = false;
     host->state.inventory = false;
@@ -536,6 +695,7 @@ bool stage_step(Stage *stage, uint16_t p)
         return true;
     }
     if (at != FRAME && at != FRAME_SKIPPED) machine_fail(s, "frame return", at);
+    if (e && e->stepped) e->stepped(s);
     sample(s);
     ++host->state.step;
     return true;
