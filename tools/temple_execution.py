@@ -64,9 +64,11 @@ def measure(rom, detail=None, campaign=False):
                         'if (bank > 8) machine_fail(s, "unexpected overlay", pc); '
                         "hits[bank][off / 4]++; Word op = big32(s->ram + off)")
         (tmp / "machine.c").write_text("unsigned long long hits[9][0x800000 / 4];\n" + machine)
-        stage = patch("absolute-zero/game/stage.c", "bridge_bind(s);",
-                      'if (!getenv("PROFILE_NO_BRIDGE")) bridge_bind(s);')
-        (tmp / "stage.c").write_text(stage)
+        stage = Path("absolute-zero/game/stage.c")
+        for bind in ("bridge_bind(s);", "lift_bind(s);"):
+            text = patch(stage, bind, f'if (!getenv("PROFILE_NO_BRIDGE")) {bind}')
+            stage = tmp / "stage.c"
+            stage.write_text(text)
         driver = patch("absolute-zero/tests/campaign.c" if campaign else "absolute-zero/tests/stage.c", "stage_close(s);", """
     fprintf(stderr, "bridge %u %u\\n", stage_state(s)->projected, stage_state(s)->entries);
     LiftStats lifted = lift_stats(stage_machine(s));
