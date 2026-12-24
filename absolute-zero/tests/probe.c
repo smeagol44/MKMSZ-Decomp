@@ -3,6 +3,7 @@
  *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
  *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...]
  *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
+ *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
  *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
  * PAD is a hexadecimal mask as in campaign_pad. */
@@ -101,6 +102,22 @@ static void poke(Machine *s, const char *list, unsigned step)
     }
 }
 
+static void start(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, function;
+    int used;
+    while (list && sscanf(list, "%u:%x%n", &at, &function, &used) == 2) {
+        if (at == step) {
+            /* As the stage does it between frames, with an argument of 0. */
+            put32(s, 0x802ece20, 0x80111eac);
+            put32(s, 0x80111eac + 0x6f4, 0);
+            stage_call_idle(s, 0x8002830c, 0x15, function);
+        }
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
 static void visit(Machine *s, const char *list, unsigned step)
 {
     unsigned at, place;
@@ -144,7 +161,7 @@ static void report(const Stage *s, const Plan *plan)
 
 int main(int argc, char **argv)
 {
-    const char *seed = NULL, *options = NULL, *visits = NULL;
+    const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL;
     unsigned number = 0, retry = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
@@ -156,6 +173,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--out")) out = argv[i + 1];
         else if (!strcmp(argv[i], "--state")) states = argv[i + 1];
         else if (!strcmp(argv[i], "--set")) sets = argv[i + 1];
+        else if (!strcmp(argv[i], "--start")) starts = argv[i + 1];
         else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
         else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
@@ -201,6 +219,7 @@ int main(int argc, char **argv)
             ++step;
             poke(stage_machine(s), sets, step);
             visit(stage_machine(s), visits, step);
+            start(stage_machine(s), starts, step);
             if (!stage_step(s, (uint16_t)pad) || !visual_sample(v, s)) {
                 fprintf(stderr, "step %u: %s\n", step, stage_error(s));
                 result = 1;

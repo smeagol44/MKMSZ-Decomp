@@ -1,6 +1,6 @@
 /* Private driver: play a whole run without a window. In every stage each
  * pickup in turn is put before the player, who takes it, by the same button as a person.
- * Checks what the run holds afterwards, and that a second visit shows none of
+ * Then every key is used at its door. Checks what the run holds afterwards, and that a second visit shows none of
  * the pickups again. Never run with media in CI.
  *   randomizer_sweep ROM [FIRST [COUNT]] */
 #include "cartridge.h"
@@ -11,7 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { ACTOR = 0x2e73dc, ACTIVE_ACTORS = 0x111c98, ENEMIES_HELD = 0xbf2e4, PLAYER = 0x2c1ac0, OVERLAY = 0x2ece30, STANDING = 0x303, USE = 2, EXTRA_LIFE_ITEM = 10 };
+enum { ACTOR = 0x2e73dc, TRIGGERS = 0x1114f4, TRIGGER_COUNT = 0x2e8228, AWARDS = 0x2c0d54, ITEMS = 0xa600c,
+       INVENTORY = 0x100, DOWN = 0x4000, LEFT = 0x8000, ACTIVE_ACTORS = 0x111c98, ENEMIES_HELD = 0xbf2e4, PLAYER = 0x2c1ac0, OVERLAY = 0x2ece30, STANDING = 0x303, USE = 2, EXTRA_LIFE_ITEM = 10 };
 
 static uint8_t rom[ROM_SIZE + 1];
 static unsigned failures;
@@ -91,6 +92,91 @@ static unsigned items(const Progress *run, int item)
     return n;
 }
 
+static void hold(Stage *s, Word x, uint16_t pad)
+{
+    Machine *m = stage_machine(s);
+    if (x && word_at(m, ACTOR)) {
+        put32(m, word_at(m, ACTOR) + 0x2c, x);
+        put32(m, word_at(m, ACTOR) + 0x30, 0u - 0x160000);
+    }
+    step(s, pad);
+}
+
+/* Bring a door to the player, open the inventory and use a key on it. */
+static void use_key(Stage *s, const Plan *plan, int key)
+{
+    static const struct {
+        int8_t stage;
+        uint8_t number, bits; /* event of the stage, and what it then knows */
+    } door[KEYS] = {{1, 19, 1}, {1, 28, 4}, {1, 27, 2}, {3, 7, 1}, {3, 8, 2}, {3, 9, 4}, {2, 4, 2}, {2, 10, 1}, {2, 13, 4},
+                    {5, 1, 7},  {5, 1, 7},  {5, 1, 7},  {4, 0, 0}, {4, 0, 0}, {4, 0, 0}, {8, 9, 7},  {8, 9, 7}, {8, 9, 7},
+                    {9, 0, 8},  {9, 0, 16}, {9, 0, 32}};
+    Machine *m = stage_machine(s);
+    const int stage = door[key].stage, number = door[key].number;
+    char what[96];
+    if (stage == 4) return; /* its lifts look for themselves */
+    for (int i = 0; i < 200; ++i) step(s, 0);
+    const Word hero = word_at(m, ACTOR), list = word_at(m, TRIGGERS), count = word_at(m, TRIGGER_COUNT);
+    Word moved = 0, crystal_at = 0;
+    for (Word i = 0; i < count && stage != 9; ++i) {
+        const Word t = list + 0x3c * i, flags = word_at(m, t + 24);
+        const bool match = stage == 3 ? (flags & 0xfff0) && !(flags >> 4 & ((1u << number) - 1)) && flags >> (4 + number) & 1
+                                      : (flags & 0xc000) == 0x8000 && (int)(flags >> 4 & 0xff) == number;
+        if (!match) continue;
+        moved = t;
+        break;
+    }
+    if (stage == 9) {
+        static const Word x[] = {0xa8000, 0x3c0000, 0x23f800};
+        crystal_at = x[key - 18]; /* and high up, where there may be no floor */
+        put32(m, AWARDS, key == 20 ? 0x18 : 0);
+    } else if (moved) {
+        const Word at[] = {word_at(m, hero + 0x2c), word_at(m, hero + 0x30) + 0x4000, word_at(m, hero + 0x34)};
+        for (unsigned i = 0; i < 3; ++i) put32(m, moved + 4 * i, (Word)((Signed)at[i] >> 8));
+        put32(m, moved + 12, 0x100);
+        put32(m, moved + 16, 0x100);
+        put32(m, moved + 20, 1);
+    }
+    for (int i = 0; i < 6; ++i) hold(s, crystal_at, 0);
+    const bool shown = run_state(s)->run.page == KEY_PAGE;
+    if (crystal_at) { /* back to the floor, where the inventory opens */
+        settle(s, 600);
+        for (int i = 0; i < 40; ++i) step(s, i < 2 ? INVENTORY : 0);
+        for (int i = 0; i < 20; ++i) step(s, i < 3 ? LEFT : 0);
+    } else
+        for (int i = 0; i < 40; ++i) step(s, i < 2 ? INVENTORY : 0);
+    unsigned row = 0;
+    while (row < SLOTS && word_at(m, ITEMS + 4 * row) != (Word)reward_info[FIRST_KEY + key].item) ++row;
+    for (unsigned i = 0; i < 16 * row; ++i) hold(s, crystal_at, i % 16 < 3 ? DOWN : 0);
+    for (int i = 0; i < 30; ++i) hold(s, crystal_at, i < 3 ? USE : 0);
+    const Word awards = word_at(m, AWARDS);
+    for (int i = 0; i < 60; ++i) hold(s, crystal_at, i < 2 ? INVENTORY : 0);
+    snprintf(what, sizeof what, "%s: trigger %d, page %d, row %u, awards %x, inventory %d", reward_info[FIRST_KEY + key].name, moved != 0,
+             shown, row, awards, stage_state(s)->inventory);
+    const bool ok = shown && row < SLOTS && awards & door[key].bits;
+    if (ok) return;
+    fprintf(stderr, "  %s\n", what);
+    ++failures;
+    (void)plan;
+}
+
+static void doors(void)
+{
+    RunOptions o = {.plan = {.powers = true, .required = REQUIRED_STOCK}, .difficulty = 2, .lives = 5, .continues = 3, .all_keys = true};
+    char error[96];
+    seed_from_text("doors", o.plan.seed);
+    Randomizer *r = randomizer_open(rom, &o, error, sizeof error);
+    static Progress run;
+    run_new(&o, &run);
+    for (int key = 0; r && key < KEYS; ++key) {
+        Stage *s = randomizer_play(r, &run, reward_info[FIRST_KEY + key].stage);
+        use_key(s, randomizer_plan(r), key);
+        if (*stage_error(s)) fprintf(stderr, "  %s\n", stage_error(s));
+        stage_close(s);
+    }
+    randomizer_close(r);
+}
+
 static void sweep(unsigned number)
 {
     RunOptions o = {.plan = {.powers = number % 4 != 3, .clears = number & 1, .shuffle_powers = number & 2,
@@ -136,6 +222,14 @@ static void sweep(unsigned number)
             if (reward < FIRST_KEY && item > 0) expect(items(now, item) == items(&before, item) + 1 || now->owed_count > before.owed_count, "item", i);
             if (reward >= FIRST_KEY) expect(run_keys(now, plan) & KEY(reward), "key", i);
         }
+        if (!stage->number) {
+            /* The map at the elevator goes when the elevator's trigger does. */
+            Machine *m = stage_machine(s);
+            const Word trigger = word_at(m, TRIGGERS) + 24;
+            put32(m, trigger, word_at(m, trigger) & ~0x80u);
+            for (int i = 0; i < 20; ++i) step(s, 0);
+            expect(run_has(&run_state(s)->run, TEMPLE_CHECK), "not taken", TEMPLE_CHECK);
+        }
         const LiftStats stats = lift_stats(stage_machine(s));
         run = run_state(s)->run;
         printf("%s %-9s %2u of %2u, native %u of %u, unproven %llu\n", text, stage->name, taken, stage->count, stats.live,
@@ -144,9 +238,12 @@ static void sweep(unsigned number)
         stage_close(s);
         /* Once more: nothing that was taken is there. */
         s = randomizer_play(r, &run, stage->number);
+        const uint32_t told = run_state(s)->news_count;
         if (settle(s, 1500))
             for (unsigned i = stage->first; i < stage->first + stage->count; ++i)
                 expect(!run_has(&run, i) || word_at(stage_machine(s), record_of(i) + 0x2c), "there again", i);
+        for (int i = 0; i < 60; ++i) step(s, 0);
+        expect(run_state(s)->news_count == told, "a second reward", stage->first);
         stage_close(s);
     }
     printf("%s: powers %d, sparks %d, lives %d, owed %d\n", text, run.powers, run.sparks, run.lives, run.owed_count);
@@ -158,6 +255,7 @@ int main(int argc, char **argv)
     FILE *f = argc > 1 ? fopen(argv[1], "rb") : NULL;
     if (!f || fread(rom, 1, sizeof rom, f) != ROM_SIZE) return 2;
     fclose(f);
+    doors();
     const unsigned first = argc > 2 ? (unsigned)atoi(argv[2]) : 0, count = argc > 3 ? (unsigned)atoi(argv[3]) : 1;
     for (unsigned i = first; i < first + count; ++i) sweep(i);
     printf("%u failures\n", failures);

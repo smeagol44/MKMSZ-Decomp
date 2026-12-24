@@ -30,6 +30,7 @@ enum {
     SCROLL = 0xeec22, SCROLL_TARGET = 0xbf2e6,
     CURRENT = 0x2ece20,         /* g_current_controller */
     PLAYER = 0x2c1ac0,          /* g_player_controller */
+    PLAYER_ACTOR = 0x2e73dc,
     CONTROLLER_HEALTH = 0x654, CONTROLLER_MANA = 0x656, CONTROLLER_ARGS = 0x6f4,
     PICKUP_KIND = 0x10, KIND_WITHOUT_ROOM = 2, PICKUP_COLLECTED = 0x2c, PICKUP_AWARD = 0x18, PICKUP_SIZE = 0x30,
 
@@ -475,12 +476,24 @@ static uint16_t pad(Machine *s, uint16_t now)
     return (uint16_t)(now & ~(PAD_LEFT | PAD_RIGHT | (t->chord ? PAD_USE : 0)));
 }
 
+/* Which of the stage's keys fit here. The other stages set a mask near a
+ * door. Fortress instead looks at where the player stands when a crystal is
+ * used. */
+static unsigned doors(Machine *s)
+{
+    if (state(s)->stage != 9) return half_at(s, KEY_MASK);
+    const Word actor = word_at(s, PLAYER_ACTOR);
+    if (!actor || (Signed)word_at(s, actor + 0x30) > -0x151a00) return 0;
+    const Word x = word_at(s, actor + 0x2c);
+    return (x - 0x9b800 <= 0x19000 ? 1 : 0) | (x - 0x3b3800 <= 0x19000 ? 2 : 0) | (x - 0x233400 <= 0x19000 ? 4 : 0);
+}
+
 /* Where a key fits, show the keys, and go back to the items afterwards. */
 static void offer_keys(Machine *s)
 {
     static const uint8_t bit[KEYS] = {1, 4, 2, 1, 2, 4, 2, 1, 4, 7, 7, 7, 0, 0, 0, 7, 7, 7, 1, 2, 4};
     RunState *t = state(s);
-    const unsigned mask = half_at(s, KEY_MASK);
+    const unsigned mask = doors(s);
     const uint32_t keys = mask ? keys_of(s) : 0;
     bool fits = false;
     for (int k = 0; k < KEYS; ++k)
@@ -580,6 +593,11 @@ Stage *randomizer_play(Randomizer *r, const Progress *run, int stage)
     r->run = *run;
     r->run.stage = (int8_t)stage;
     r->run.over = r->run.won = false;
+    /* Left at the question whether to continue: that is a yes. */
+    if (!r->run.lives && r->run.falls && !r->run.health && r->run.continues > 0) {
+        r->run.lives = (int16_t)(r->options.lives - 1);
+        --r->run.continues;
+    }
     if (r->run.page > BOXES || r->run.page == KEY_PAGE) r->run.page = 1;
     return campaign_extend(r->rom, ROM_SIZE, (unsigned)stage, 0, (unsigned)r->options.difficulty, NULL, false, &r->extension);
 }
