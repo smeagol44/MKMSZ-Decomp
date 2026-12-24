@@ -18,8 +18,9 @@ import urllib.request
 from contents import check
 
 ROOT = Path(__file__).resolve().parents[1]
-# The static program in front of the file system image. MIT, with its own
-# notices inside. A tagged release, so the digest stays valid.
+# The static program in front of the file system image. MIT, with libfuse
+# (LGPL 2.1) and permissive libraries inside, which it names itself. A tagged
+# release, so the digest stays valid.
 RUNTIME = "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64"
 RUNTIME_SHA256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
 NAME = "absolute-zero"

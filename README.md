@@ -30,31 +30,36 @@ All 25 pickup entries match. All maintained C functions match. The full ROM and 
 
 ## Native application
 
-[Build Absolute Zero](native/README.md) for Linux, Windows or Steam Deck.
-[Aurora V](docs/campaigns/aurora/aurora5.md) runs continuous play with local
+**Absolute Zero** is the game as a standalone PC application for Linux,
+Steam Deck and Windows. [Play](native/RUN.md) a package from
+[CI](native/README.md#packages) or [build it](native/README.md#build).
+[Atlas II](docs/campaigns/atlas/atlas2.md) gave it its first-launch ROM
+screen, main and pause menus and packages. [Aurora V](docs/campaigns/aurora/aurora5.md) runs continuous play with local
 saves. The verified input route clears Temple, Wind, Earth, Water and Fire
 and reaches Prison. Supply your own clean
 USA Rev. 0 image. No game media is included.
 
 ```sh
-./aurora --rom "/path/to/MKMSZ.z64"
-./aurora --rom "/path/to/MKMSZ.z64" --continue
-./aurora --rom "/path/to/MKMSZ.z64" --campaign --verify
-./aurora --rom "/path/to/MKMSZ.z64" --tour --fps 0
+./absolute-zero
+./absolute-zero --rom "/path/to/MKMSZ.z64" --continue
+./absolute-zero --rom "/path/to/MKMSZ.z64" --campaign --verify
+./absolute-zero --rom "/path/to/MKMSZ.z64" --tour --fps 0
 ```
 
 The native application combines recovered C and an interpreter for the
 remaining game code. It renders the scene and plays WESS audio locally.
-Use `--continue` after saving at a stage transition. Live sound shares
+The menus and `--continue` resume from the save made at a stage transition. Live sound shares
 gameplay randomness, so the recorded route can diverge under live rules.
-Prison through Fortress have entry checks. Full late-stage clears, hardware
-tests and pixel and audio comparisons remain open.
+Prison through Fortress have entry checks here. The owner reports a full
+100% playthrough of Aurora V by Sagat, with every boss and stage. Recorded
+late-stage routes, device measurements and pixel and audio comparisons
+remain open.
 See [controls and verification](native/RUN.md). Use `--duel` for
 [Aurora III](docs/campaigns/aurora/aurora3.md) or `--solo` for
 [Aurora II](docs/campaigns/aurora/aurora2.md).
 
-Night Signal is the separate media-free [Aurora I](docs/campaigns/aurora/aurora1.md)
-timing demo. The CMake build needs no game media or matching toolchain.
+Night Signal (`--night-signal`) is the separate media-free
+[Aurora I](docs/campaigns/aurora/aurora1.md) timing demo. The CMake build needs no game media or matching toolchain.
 Press F1 for metrics, F2 to change the presentation
 cap and F3 to switch interpolation. [Delta VIII](docs/campaigns/delta/delta8.md)
 measures how much of the recovered C compiles, links and is verified on a

@@ -1,32 +1,38 @@
-# Absolute Zero · Aurora V
+# Absolute Zero
 
-## Play the campaign
+## Play
 
-Extract the whole archive into a writable, executable folder. Leave the
-SDL library next to the program. Use a Vulkan driver on Linux or Windows. Windows also needs the x64 Visual C++ runtime.
+You need your own clean image of Mortal Kombat Mythologies: Sub-Zero for
+Nintendo 64, **USA Rev. 0**, as a big-endian `.z64` file of 16 MiB. The
+program checks every byte before use and only ever reads the file. No ROM,
+textures or other game media are included.
 
-Supply your own clean, big-endian **USA Rev. 0** cartridge image (16 MiB).
-The program checks every byte against the revision digest before decoding
-and opens the file read-only. No ROM, textures or game media are included.
+| System | Package | Start |
+|---|---|---|
+| Linux x86-64 | `Absolute-Zero-x86_64.AppImage` | Allow it to run (`chmod +x` or the file's properties), then open it |
+| Steam Deck | `Absolute-Zero-SteamDeck-x86_64.AppImage` | The same in Desktop Mode, then add it to Steam as a non-Steam game. Leave Proton off |
+| Windows x64 | `Absolute-Zero-Windows-x64.zip` | Extract the whole archive, then open `absolute-zero.exe` |
+| Fallback for Linux and Deck | `absolute-zero-*.tar.gz` | Extract to a writable folder and run `absolute-zero` there. Keep the SDL library next to it |
 
-* On Linux run `./aurora --rom "/path/to/MKMSZ.z64"`.
-* In Windows PowerShell run `.\aurora.exe --rom "D:\Games\MKMSZ.z64"`.
-  You can also drag the image onto the executable.
-* On Steam Deck extract the Steam Runtime build in Desktop Mode. Put
-  `MKMSZ.z64` beside `aurora` or specify the file with `--rom` and an
-  absolute path. Add the executable as a non-Steam game, set “Start In”
-  to its directory, choose a gamepad layout and leave Proton off.
-* A plain launch looks for **MKMSZ.z64** beside the executable. If
-  missing, Night Signal opens. Drop your image into that window to switch
-  to Temple. With command-line options always pass the image explicitly.
+A Vulkan driver is required on Linux. The Linux AppImage needs glibc 2.35 or
+newer and the Steam Deck one 2.31, so try the latter on an older system.
+Where FUSE is missing, start an AppImage with `--appimage-extract-and-run`.
+The Windows program is not signed, so SmartScreen may ask first.
 
+The first launch asks for the image. Drop it on the window or choose
+**Browse**. With a gamepad, Browse opens a file list inside the program. An
+image named `MKMSZ.z64` next to the program or AppImage is found without
+asking. The location is remembered and checked at every launch. If the
+image is gone or has changed, the same screen returns. The main menu
+follows, and **Play** offers **Continue** when there is a save.
 
-A live ROM launch starts at the Temple entrance. For a clean view, press
-F1 or pass `--no-overlay`. Sound starts automatically. Use `--mute` for
-silent play. Windows now tries Vulkan first unless a driver was selected.
-If necessary launch with `--gpu vulkan` to prevent Direct3D 12 fallback.
-The reported Windows duel crash on D3D12 is still under investigation.
-`--gpu d3d12` is for deliberate comparison on Windows.
+| Menus | Keyboard | Gamepad (Xbox labels) |
+|---|---|---|
+| Move, change a value | Arrows | D-pad or left stick |
+| Choose | Enter or Space | A |
+| Back | Escape | B |
+
+The mouse works everywhere too.
 
 | Campaign action | Keyboard | Gamepad (Xbox labels) |
 |---|---|---|
@@ -39,10 +45,16 @@ The reported Windows duel crash on D3D12 is still under investigation.
 | High / low kick | S / X | Y / B |
 | Interact / use selected item | D | RT / R2 |
 | Inventory | I | Back / View |
-| Show or hide diagnostics | F1 | Start |
-| Cycle cap, interpolation, fullscreen | F2, F3, F11 | Use keyboard |
-| Restart from launch point | R | Low punch on the end screen |
-| Quit | Escape | System close |
+| Pause | Escape | Start |
+| Fullscreen | F11 | Pause, Options |
+| Diagnostics | F1 | |
+| Cycle frame rate limit, motion smoothing | F2, F3 | Pause, Options |
+
+Pause holds the game and its sound. Options are the same in the main menu
+and in the pause menu: fullscreen, frame rate limit, smooth motion, volume
+and difficulty. Difficulty applies to a new game. The program starts Vulkan
+first on Windows too. The reported D3D12 crash in duel mode is still open,
+and `--gpu d3d12` exists for deliberate comparison.
 
 ### First playthrough
 
@@ -64,22 +76,45 @@ The reported Windows duel crash on D3D12 is still under investigation.
    each prompt. Continue through Wind, Earth, Water and Fire. Play stays
    live beyond Fire. Prison, Bridge and Fortress have much less testing.
    Death uses the current retry point. Returning to the title ends this
-   session. Restart with R or low punch.
+   session and leads back to the main menu.
 
 ### Save and continue
 
-When asked to save, confirm Yes with D or RT. To skip,
-press Down then confirm. Confirm the following panel too. Relaunch with
-`--rom "/path/to/MKMSZ.z64" --continue` to load the latest stage save.
-R restarts at the launch point, including a new read in continue mode.
-Retry points within a level last only for the session.
+When asked to save, confirm Yes with D or RT. To skip, press Down then
+confirm. Confirm the following panel too. **Continue** then starts at the
+latest stage save. Retry points within a level last only for the session.
+After the end of a game the main menu returns.
 
-Keep a backup of `campaign.sav` before experimenting. Practice starts
-share this file if you choose Yes. It is in the SDL preferences directory,
-usually `~/.local/share/AbsoluteZero/Aurora/` on Linux and Deck or
-`%APPDATA%\AbsoluteZero\Aurora\` on Windows. The game stores up to 14
-records in one file. There is no title menu or slot picker. If continue
-fails, keep a copy of the file and start fresh without that option.
+| System | Folder with saves and settings |
+|---|---|
+| Linux and Deck | `~/.local/share/AbsoluteZero/` |
+| Windows | `%APPDATA%\AbsoluteZero\` |
+
+`campaign.sav` holds up to 14 records in the game's own format, and
+`settings.ini` is plain text. Keep a backup of the save before you
+experiment. Practice starts share it if you choose Yes. If the file is
+damaged, the menu says so and leaves it alone.
+
+Development builds up to Aurora V kept both in a folder named `Aurora`
+inside this one. The first launch copies them out of it once and does not
+change the originals. A build from before that change does not see newer saves.
+
+## Command line
+
+Everything below works without the menus. Use your own path. On Windows
+substitute `.\absolute-zero.exe`, on Linux the AppImage or `./absolute-zero`.
+`--help` lists the options.
+
+```sh
+./absolute-zero --rom "/path/to/MKMSZ.z64"
+./absolute-zero --rom "/path/to/MKMSZ.z64" --continue
+```
+
+A start with `--rom`, or with the path alone, enters the campaign at the
+Temple entrance or the latest save. It neither reads nor changes the
+saved options. Here R restarts from the launch point, Start toggles the
+diagnostics and Escape quits, as before. Use `--no-overlay` for a clean view and
+`--mute` for silent play.
 
 ### Jump to a stage
 
@@ -119,7 +154,7 @@ On Deck check both modes, scaling, suspend and resume.
 
 ## Check the recovered engine
 
-Use your own path and substitute `.\aurora.exe` in PowerShell.
+Use your own path and substitute `.\absolute-zero.exe` in PowerShell.
 
 For a quick visual pass use the accelerated, silent tour. The full
 campaign replay lasts about 21 minutes and closes at Prison entry.
@@ -131,16 +166,16 @@ driver list includes ALSA, PulseAudio or PipeWire. Test actual sound
 during play as well.
 
 ```sh
-./aurora --check-audio
-./aurora --rom "/path/to/MKMSZ.z64" --tour --fps 0
-./aurora --rom "/path/to/MKMSZ.z64" --campaign --verify
-./aurora --rom "/path/to/MKMSZ.z64" --campaign --replay --fps 144
-./aurora --rom "/path/to/MKMSZ.z64" --temple --verify
-./aurora --rom "/path/to/MKMSZ.z64" --temple --replay --fps 120
-./aurora --rom "/path/to/MKMSZ.z64" --duel --verify
-./aurora --rom "/path/to/MKMSZ.z64" --duel --replay --fps 60
-./aurora --rom "/path/to/MKMSZ.z64" --duel --replay --fps 144 --no-overlay
-./aurora --rom "/path/to/MKMSZ.z64" --solo --verify
+./absolute-zero --check-audio
+./absolute-zero --rom "/path/to/MKMSZ.z64" --tour --fps 0
+./absolute-zero --rom "/path/to/MKMSZ.z64" --campaign --verify
+./absolute-zero --rom "/path/to/MKMSZ.z64" --campaign --replay --fps 144
+./absolute-zero --rom "/path/to/MKMSZ.z64" --temple --verify
+./absolute-zero --rom "/path/to/MKMSZ.z64" --temple --replay --fps 120
+./absolute-zero --rom "/path/to/MKMSZ.z64" --duel --verify
+./absolute-zero --rom "/path/to/MKMSZ.z64" --duel --replay --fps 60
+./absolute-zero --rom "/path/to/MKMSZ.z64" --duel --replay --fps 144 --no-overlay
+./absolute-zero --rom "/path/to/MKMSZ.z64" --solo --verify
 ```
 
 Verification runs headless. The Temple check also exercises keyboard
@@ -163,9 +198,10 @@ device, build name, command (omit private paths), observed action/tick and
 final console lines. Do not attach game data or screenshots. Capture and
 CSV logging are available only in the separate media-free mode.
 
-## Night Signal · Aurora I device test
+## Night Signal · device test
 
-Launch without an image using `./aurora --fps 120` or `.\aurora.exe --fps 120`.
+The timing demo needs no image. Start it with `./absolute-zero --night-signal`.
+`--replay` and `--log` without an image select it too.
 
 | Action | Keyboard | SDL gamepad |
 |---|---|---|
@@ -176,28 +212,27 @@ Launch without an image using `./aurora --fps 120` or `.\aurora.exe --fps 120`.
 | Cycle presentation cap | F2 | Right shoulder |
 | Toggle interpolation | F3 | Left shoulder |
 | Fullscreen | F11 | Use the system window controls |
-| Save and quit | Escape | Back |
+| Quit | Escape | Back |
 
-Interactive launches without arguments save cap, interpolation, overlay
-and fullscreen in the user's SDL preferences (AbsoluteZero/Aurora).
-Command-line runs use defaults and leave these preferences alone.
+The demo neither reads nor changes the saved options.
 
 From a terminal, run the following in a writable directory. Substitute
-`.\aurora.exe` on Windows. Keep the PNG capture separate from timing runs.
+`.\absolute-zero.exe` on Windows. Keep the PNG capture separate from timing runs.
 
 ```sh
-./aurora --replay --fps 60 --log 60.csv
-./aurora --replay --fps 120 --log 120.csv
-./aurora --replay --fps 144 --log 144.csv
-./aurora --replay --fps 240 --log 240.csv
-./aurora --replay --no-overlay --latest --capture signal.png
+./absolute-zero --replay --fps 60 --log 60.csv
+./absolute-zero --replay --fps 120 --log 120.csv
+./absolute-zero --replay --fps 144 --log 144.csv
+./absolute-zero --replay --fps 240 --log 240.csv
+./absolute-zero --replay --no-overlay --latest --capture signal.png
 ```
 
 Each replay lasts three seconds. Expect 90 ticks, zero late inputs and
 digest `a7755c63`. Check the reported submit rate separately. A target cap
 does not guarantee that many frames reach the display. Try `--compact`
 (640 × 360), or `--fps 0` to remove the cap. The default is 1280 × 720
-with a 120 FPS cap. For live input with logging use `./aurora --log live.csv`.
+with a 120 FPS cap. For live input with logging use `./absolute-zero --log live.csv`.
+`--menu-tour FOLDER` writes a picture of every menu screen, also without an image.
 
 ## Device record
 
