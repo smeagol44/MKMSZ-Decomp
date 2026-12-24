@@ -16,6 +16,8 @@ typedef struct RunPicture {
     const StageMap *map; /* NULL: not shown */
     Mark marks[MARKS];   /* the player is the last one */
     unsigned mark_count;
+    const uint32_t *toasty; /* his picture, while he is there */
+    int toasty_away;     /* pixels of the game's to the right */
     bool run;            /* the rest belongs to a run */
     unsigned page;
     bool filled[BOXES + 1];

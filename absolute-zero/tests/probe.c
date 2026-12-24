@@ -180,7 +180,7 @@ int main(int argc, char **argv)
 {
     const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
     unsigned changes = UINT32_MAX;
-    int outfit = 0, fighter = 0;
+    int outfit = 0, fighter = 0, toasty_seen = 0;
     int doing = -1, facing = -1;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0;
@@ -222,7 +222,7 @@ int main(int argc, char **argv)
         seed_from_text(seed, o.plan.seed);
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
-                          .outfit = {outfit, 60}, .fighter = fighter, .donor = donor ? load(donor, 12 << 20) : NULL};
+                          .outfit = {outfit, 60}, .fighter = fighter, .toasty = donor != NULL, .donor = donor ? load(donor, 12 << 20) : NULL};
         r = randomizer_open(rom, &o, &x, error, sizeof error);
         free((void *)(uintptr_t)x.donor);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
@@ -257,6 +257,8 @@ int main(int argc, char **argv)
                 break;
             }
             const StageState *t = stage_state(s);
+            int away = -1;
+            if (r && randomizer_toasty(s, &away) && away == 0 && !toasty_seen++) printf("%u toasty\n", step);
             if (listed(states, step)) {
                 printf("%u stage %d act %x x %d y %d hp %d mana %d xp %d lives %d lock %d", step, t->stage, t->player.action,
                        t->player.x, t->player.y, t->player.health, t->mana, t->xp, t->lives, t->lock);

@@ -123,6 +123,17 @@ void minimap(Canvas &c, const RunPicture &p)
     c.unclip();
 }
 
+// In the lower right corner of the game's picture, three pixels for each of his.
+void toasty(Canvas &c, const RunPicture &p)
+{
+    constexpr float RIGHT_EDGE = 1120, BOTTOM = 720;
+    const float x = RIGHT_EDGE - 3.f * float(TOASTY_WIDTH - p.toasty_away), y = BOTTOM - 3.f * TOASTY_HEIGHT;
+    c.load(TOASTY, 1, p.toasty, 128, 128, TOASTY_WIDTH, TOASTY_HEIGHT);
+    c.clip({160, 0}, {RIGHT_EDGE, BOTTOM});
+    c.sprite(TOASTY, {x, y}, {x + 3.f * TOASTY_WIDTH, BOTTOM}, {0, 0}, {TOASTY_WIDTH / 128.f, TOASTY_HEIGHT / 128.f});
+    c.unclip();
+}
+
 void messages(Canvas &c, const RunPicture &p)
 {
     for (unsigned i = 0; i < p.message_count; ++i) {
@@ -137,6 +148,7 @@ void messages(Canvas &c, const RunPicture &p)
 void draw_run(Canvas &c, const RunPicture &p)
 {
     if (p.map) minimap(c, p);
+    if (p.toasty) toasty(c, p);
     if (!p.run) return;
     items(c, p);
     float y = p.map ? 196.f : 40.f;

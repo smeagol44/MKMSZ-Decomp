@@ -44,6 +44,8 @@ void hud_take(RunPicture *p, const Stage *stage, const Plan *plan, const uint8_t
         p->map = map;
         marks(p, stage, plan, rom, map);
     }
+    p->toasty = randomizer_toasty(stage, &p->toasty_away);
+    if (p->toasty_away < 0) p->toasty = NULL;
     if (!plan || !w) return;
     const RunState *t = run_state(stage);
     p->run = true;

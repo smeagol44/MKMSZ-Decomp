@@ -17,7 +17,8 @@ struct Randomizer {
     bool told; /* no run */
     Extras extras;
     const Fighter *fighter; /* NULL for Sub-Zero */
-    ExtensionHook hooks[HOOKS + MOVE_HOOKS];
+    ExtensionHook hooks[HOOKS + MOVE_HOOKS + 1];
+    uint32_t toasty[TOASTY_WIDTH * TOASTY_HEIGHT];
 };
 
 /* The game's own variables and functions, by the names in the repository, as
@@ -332,8 +333,11 @@ static void without_room(Machine *s)
     }
 }
 
+static bool struck(Machine *s, Word pc);
+
 static bool service(Machine *s, Word pc)
 {
+    if (struck(s, pc)) return false;
     RunState *t = state(s);
     Progress *run = &t->run;
     Word *r = s->cpu.r;
@@ -439,8 +443,16 @@ static void tale_opened(Machine *s)
     arrives(s, FIGHTER_FILE, 0, 0);
 }
 
+static bool struck(Machine *s, Word pc)
+{
+    if (pc != VA(TOASTY_HOOK)) return false;
+    toasty_struck(&state(s)->toasty, s);
+    return true;
+}
+
 static bool tale_service(Machine *s, Word pc)
 {
+    if (struck(s, pc)) return false;
     return moves_service(s, pc, &of(s)->extras.moves);
 }
 
@@ -547,6 +559,7 @@ static const Clothes *clothes(const Randomizer *r)
 static void dress(Machine *s)
 {
     const Randomizer *r = of(s);
+    if (r->extras.toasty) toasty_step(&state(s)->toasty, s);
     if (r->extras.outfit.mode == OUTFIT_RAINBOW) outfit_step(s, &r->image, clothes(r));
 }
 
@@ -612,6 +625,8 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                     if (!options) image_open_levels(&r->image);
                     image_fighter(&r->image, r->fighter, rom, r->extras.donor);
                 }
+                r->extras.toasty &= r->extras.donor && toasty_picture(r->extras.donor, r->toasty);
+                if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
                 image_outfit(&r->image, &r->extras.outfit, clothes(r));
                 r->extras.donor = NULL;
                 reason = r->image.error;
@@ -620,9 +635,10 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
         if (!*reason) {
             const unsigned first = options ? HOOKS : 0;
             memcpy(r->hooks, hooks, first * sizeof *hooks);
-            const unsigned count = first + moves_hooks(&r->extras.moves, r->hooks + first);
+            unsigned count = first + moves_hooks(&r->extras.moves, r->hooks + first);
+            if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .open = tale_opened, .service = tale_service, .loaded = arrives,
+                                       .hook_count = count, .state_size = sizeof(RunState), .open = tale_opened, .service = tale_service, .loaded = arrives,
                                        .stepped = dress};
             if (!options) return r;
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
@@ -671,6 +687,14 @@ const uint8_t *randomizer_image(const Randomizer *r, size_t *size)
 {
     *size = IMAGE_SIZE;
     return r->image.data;
+}
+
+const uint32_t *randomizer_toasty(const Stage *stage, int *away)
+{
+    Machine *s = (Machine *)(uintptr_t)stage;
+    if (!stage_extension(s) || !of(s)->extras.toasty) return NULL;
+    *away = toasty_away(&state(s)->toasty);
+    return of(s)->toasty;
 }
 
 const RunState *run_state(const Stage *stage)

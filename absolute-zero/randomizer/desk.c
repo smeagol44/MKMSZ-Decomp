@@ -231,17 +231,14 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     d->story = story;
     d->entered = story ? -1 : world_stages[h->stage].number;
     d->map.stage = -1;
-    uint8_t *donor = NULL;
-    if (x.fighter) {
-        const char *problem = "";
-        donor = d->donor ? load_donor(d->donor, &problem) : NULL;
-        if (!donor) {
-            d->hub.have_donor = false;
-            SDL_SetError("%s", problem);
-            return NULL;
-        }
-        x.donor = donor;
+    const char *problem = "no image";
+    uint8_t *donor = d->donor && (x.fighter || x.toasty) ? load_donor(d->donor, &problem) : NULL;
+    if (x.fighter && !donor) {
+        d->hub.have_donor = false;
+        SDL_SetError("%s", problem);
+        return NULL;
     }
+    x.donor = donor;
     d->engine = randomizer_open(d->rom, story ? NULL : &o, &x, error, sizeof error);
     SDL_free(donor);
     if (!d->engine) {

@@ -8,6 +8,7 @@
 #include "moves.h"
 #include "outfit.h"
 #include "stage.h"
+#include "toasty.h"
 
 enum { BOXES = 4, SLOTS = 10, KEY_PAGE = 0, SPARKS = 3, NEWS = 8, NO_ITEM = -1 };
 typedef struct {
@@ -52,6 +53,7 @@ typedef struct {
     bool carry, amulet, chord, keys_shown;
     uint8_t page_before;
     int stage;
+    Toasty toasty; /* the only one in use without a run */
 } RunState;
 
 typedef struct Randomizer Randomizer;
@@ -60,7 +62,8 @@ typedef struct {
     Moves moves;
     Outfit outfit;
     int fighter;          /* 0, or 1 to IMPORTS */
-    const uint8_t *donor; /* the image that he comes from; needed until randomizer_open is done */
+    bool toasty;
+    const uint8_t *donor; /* the image that both come from; needed until randomizer_open is done */
 } Extras;
 /* `rom` is the clean image, which the caller keeps. Without options there is
  * no run, only the extras. NULL and a reason in `error` if the options don't
@@ -75,6 +78,8 @@ Stage *randomizer_play(Randomizer *r, const Progress *run, int stage);
 Stage *randomizer_tell(Randomizer *r, unsigned difficulty, CampaignSave *save, bool resume);
 /* The image that its stages load from. */
 const uint8_t *randomizer_image(const Randomizer *r, size_t *size);
+/* TOASTY_WIDTH by TOASTY_HEIGHT texels, or NULL, and toasty_away. */
+const uint32_t *randomizer_toasty(const Stage *stage, int *away);
 /* NULL without a run. */
 const RunState *run_state(const Stage *stage);
 /* Whether a stage's own pickup still lies there. Also without a run. */
