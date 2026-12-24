@@ -21,8 +21,9 @@ Done
   skipped them at `8000E000`. `--stage ending` starts there.
 
 Checked with the image on `4d67594c`, before the story pages: the four
-digests, WESS counts, 70 campaign paths, 70 sound placements, campaign
-`lockstep`. `lift_compare` had not finished.
+digests, WESS counts, 70 campaign paths, 70 sound placements. The
+campaign `lockstep` had no unpaired or wrong reads, but its count of
+differing steps was not kept. `lift_compare` had not finished.
 With the story pages: `lockstep --shared --stage=0`, `--entered --stage=3`
 and `--entered --stage=4` agree.
 
