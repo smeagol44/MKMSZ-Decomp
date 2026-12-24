@@ -192,7 +192,12 @@ function subsystem() {
 function sdkPanel() {
   if (!data.sdk) return unknown;
   const g = data.sdk.game, s = data.sdk.sdk;
-  return `<p>Two separate measurements of the mapped CPU bytes. The library is linked from
+  const d = decompiled(data);
+  const summary = d ? `<p><strong>Decompiled</strong> · ${fmt(coverage.size)} matching C bytes +
+    ${fmt(d.external)} external SDK bytes = ${fmt(d.size)} / ${fmt(d.total)} eligible bytes.
+    Excludes ${fmt(d.assembly)} bytes of maintained assembly and ${fmt(d.zeros)} zero-filled bytes.
+    ${source("docs/campaigns/omega/18/omega18.md#zeros","Zero-byte audit")}</p>` : "";
+  return summary + `<p>Two separate measurements of the mapped CPU bytes. The library is linked from
     ${source("config/sdk_objects.tsv",fmt(s.objects)+" external objects")} and compared with the game. It never adds matching C.</p>` +
     tableOf(["Part","Bytes","Measured","Rest"],[
       ["Game code",fmt(g.bytes),`${fmt(g.matching_c)} matching C · ${percent(g.matching_c,g.bytes)}`,`${fmt(g.assembly)} maintained assembly · ${fmt(g.zeros)} zeros`],
