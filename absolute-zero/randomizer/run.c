@@ -1,4 +1,5 @@
 #include "run.h"
+#include "fighter.h"
 #include "cartridge.h"
 #include "extension.h"
 #include <stdio.h>
@@ -15,6 +16,7 @@ struct Randomizer {
     Extension extension;
     bool told; /* no run */
     Extras extras;
+    const Fighter *fighter; /* NULL for Sub-Zero */
     ExtensionHook hooks[HOOKS + MOVE_HOOKS];
 };
 
@@ -421,6 +423,22 @@ static bool service(Machine *s, Word pc)
     return moves_service(s, pc, &of(s)->extras.moves);
 }
 
+/* His code is not part of any file of the game's. It keeps notes for a stage
+ * in itself, which the game clears with the file that it once belonged to. */
+static void arrives(Machine *s, Word file, Word address, Word size)
+{
+    const Randomizer *r = of(s);
+    (void)address;
+    (void)size;
+    if (r->fighter && file == FIGHTER_FILE)
+        memcpy(span(s, VA(FIGHTER_CODE), r->fighter->code_size), r->image.data + FIGHTER_CODE_ROM, r->fighter->code_size);
+}
+
+static void tale_opened(Machine *s)
+{
+    arrives(s, FIGHTER_FILE, 0, 0);
+}
+
 static bool tale_service(Machine *s, Word pc)
 {
     return moves_service(s, pc, &of(s)->extras.moves);
@@ -437,6 +455,7 @@ static void opened(Machine *s)
 {
     const Randomizer *r = of(s);
     RunState *t = state(s);
+    tale_opened(s);
     t->run = r->run;
     t->stage = r->run.stage;
     t->carry = true;
@@ -520,10 +539,15 @@ static void offer_keys(Machine *s)
     }
 }
 
+static const Clothes *clothes(const Randomizer *r)
+{
+    return r->fighter ? &r->fighter->clothes : &subzero_clothes;
+}
+
 static void dress(Machine *s)
 {
     const Randomizer *r = of(s);
-    if (r->extras.outfit.mode == OUTFIT_RAINBOW) outfit_step(s, &r->image, &subzero_clothes);
+    if (r->extras.outfit.mode == OUTFIT_RAINBOW) outfit_step(s, &r->image, clothes(r));
 }
 
 static void stepped(Machine *s)
@@ -575,6 +599,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
         r->rom = rom;
         r->told = !options;
         if (extras) r->extras = *extras;
+        if (r->extras.fighter > 0 && r->extras.donor) r->fighter = fighter_import((unsigned)r->extras.fighter - 1);
         if (options) r->options = *options;
         reason = "no such run";
         if (!options || (options->difficulty >= 0 && options->difficulty <= 4 && options->lives >= 1 && options->lives <= 10 &&
@@ -583,7 +608,12 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             reason = "no memory";
             if (r->image.data) {
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
-                image_outfit(&r->image, &r->extras.outfit, &subzero_clothes);
+                if (r->fighter) {
+                    if (!options) image_open_levels(&r->image);
+                    image_fighter(&r->image, r->fighter, rom, r->extras.donor);
+                }
+                image_outfit(&r->image, &r->extras.outfit, clothes(r));
+                r->extras.donor = NULL;
                 reason = r->image.error;
             }
         }
@@ -592,11 +622,13 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             memcpy(r->hooks, hooks, first * sizeof *hooks);
             const unsigned count = first + moves_hooks(&r->extras.moves, r->hooks + first);
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .service = tale_service, .stepped = dress};
+                                       .hook_count = count, .open = tale_opened, .service = tale_service, .loaded = arrives,
+                                       .stepped = dress};
             if (!options) return r;
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
                                        .hook_count = count, .state_size = sizeof(RunState),
-                                       .open = opened, .started = started, .service = service, .pad = pad, .stepped = stepped};
+                                       .open = opened, .started = started, .service = service, .loaded = arrives,
+                                       .pad = pad, .stepped = stepped};
             return r;
         }
     }

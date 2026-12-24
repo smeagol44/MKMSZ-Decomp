@@ -72,7 +72,7 @@ typedef struct {
 } Fighter;
 
 /* His file in the cartridge and the parts of it. */
-enum { FIGHTER_FILE_ROM = 0x748920, FIGHTER_FILE_SIZE = 0x459e0, FIGHTER_POSES = 0x14ac, FIGHTER_POSES_END = 0x41684, FIGHTER_PALETTE = 0x4584c };
+enum { FIGHTER_FILE = 0x87, FIGHTER_FILE_ROM = 0x748920, FIGHTER_FILE_SIZE = 0x459e0, FIGHTER_POSES = 0x14ac, FIGHTER_POSES_END = 0x41684, FIGHTER_PALETTE = 0x4584c };
 /* His code, where it waits in the image and where it runs: past the
  * console's memory, in a part that the engine leaves alone (stage.c). */
 enum { FIGHTER_CODE_ROM = 0xf10000, FIGHTER_CODE = 0x640000 };

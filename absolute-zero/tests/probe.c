@@ -8,6 +8,7 @@
  *         [--changes STEP] tell each new action of the player from there on
  *         [--extras turn,attack,specials,jump,run] other controls, with --seed
  *         [--outfit MODE] a value of the outfit's choice
+ *         [--fighter N] 1 to 4, from --donor FILE, with --seed
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
  * PAD is a hexadecimal mask as in campaign_pad. */
 #include "cartridge.h"
@@ -164,9 +165,9 @@ static void report(const Stage *s, const Plan *plan)
 
 int main(int argc, char **argv)
 {
-    const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL, *extras = NULL;
+    const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
     unsigned changes = UINT32_MAX;
-    int outfit = 0;
+    int outfit = 0, fighter = 0;
     int doing = -1, facing = -1;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL;
     unsigned number = 0, retry = 0;
@@ -183,6 +184,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
         else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
         else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
+        else if (!strcmp(argv[i], "--fighter")) fighter = atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--donor")) donor = argv[i + 1];
         else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
@@ -205,8 +208,9 @@ int main(int argc, char **argv)
         seed_from_text(seed, o.plan.seed);
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
-                          .outfit = {outfit, 60}};
+                          .outfit = {outfit, 60}, .fighter = fighter, .donor = donor ? load(donor, 12 << 20) : NULL};
         r = randomizer_open(rom, &o, &x, error, sizeof error);
+        free((void *)(uintptr_t)x.donor);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
         plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
         if (option(options, "spoil")) puts(text);

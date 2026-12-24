@@ -304,14 +304,18 @@ static void order_powers(Image *image, const uint8_t *order)
     }
 }
 
-static void experience(Image *image, bool pickups)
+void image_open_levels(Image *image)
 {
-    /* No stage has a limit of its own any more. */
     for (unsigned i = 0; i < WORLD_STAGES; ++i) {
         const uint32_t at = 0xa6ffc + 2u * (unsigned)world_stages[i].number;
         image->data[at] = 20000 >> 8;
         image->data[at + 1] = 20000 & 255;
     }
+}
+
+static void experience(Image *image, bool pickups)
+{
+    image_open_levels(image);
     if (!pickups) return;
     /* Fights give none, and the combo display doesn't promise any. */
     image_expect(image, 0x2eda8, 0xac24200c, NOP);

@@ -29,6 +29,8 @@ uint32_t image_word(const Image *image, uint32_t at);
 void image_expect(Image *image, uint32_t at, uint32_t old, uint32_t now);
 void image_put(Image *image, uint32_t at, uint32_t now);
 void image_fail(Image *image, const char *reason, uint32_t at);
+/* No stage has a limit of experience of its own any more. */
+void image_open_levels(Image *image);
 /* A file of the image's table, by number. */
 void image_file(const Image *image, uint32_t file, uint32_t *start, uint32_t *end);
 /* Recode one of the four files of the Lin Kuei-type enemies with 16 colours,

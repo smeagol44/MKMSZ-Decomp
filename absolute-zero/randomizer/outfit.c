@@ -6,7 +6,7 @@
 
 /* The fighter's file and the palette in it; where the game keeps the file,
  * its palettes in use by source, and their colors. */
-enum { FIGHTER_FILE = 0x87, PALETTE = 0x4584c, FIGHTER_RESOURCE = 0x291c10, IN_USE = 0xb7a50, COLORS = 0x2e73e0, PALETTES = 0x240,
+enum { CLOTHED_FILE = 0x87, PALETTE = 0x4584c, FIGHTER_RESOURCE = 0x291c10, IN_USE = 0xb7a50, COLORS = 0x2e73e0, PALETTES = 0x240,
        PHASES = 64 };
 
 const Clothes subzero_clothes = {
@@ -61,7 +61,7 @@ uint16_t outfit_color(const Outfit *outfit, OwnColor own, uint16_t color)
 static uint8_t *palette(const Image *image)
 {
     uint32_t start, end;
-    image_file(image, FIGHTER_FILE, &start, &end);
+    image_file(image, CLOTHED_FILE, &start, &end);
     return image->data + start + PALETTE;
 }
 
