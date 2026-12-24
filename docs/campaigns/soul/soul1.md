@@ -60,7 +60,7 @@ compared. This ran on a private build of the commit before the change.
 | Each of the 18 special moves, at several distances | equal in every step |
 | Ordinary moves, jumps, combos, throws | equal in positions, health, ice and states. Pictures equal except where poses were merged (below) |
 | Random play, all four, six stages, about 200 runs of 1,500 or 2,000 steps | equal, except for what is explained next |
-| All sounds of each fighter, rendered from both banks | the same waveform. The first comparison showed three of Reptile's a hundredth of a semitone too high, which is fixed |
+| All sounds of each fighter, rendered from both banks | identical samples. The first comparison showed three of Reptile's a hundredth of a semitone too high, which is fixed |
 
 The random runs found mistakes of the new version that single moves had not shown, and
 they are fixed: a teleport in the air used the wrong ground and could stop the game, the
