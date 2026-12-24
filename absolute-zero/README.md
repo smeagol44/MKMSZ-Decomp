@@ -11,6 +11,8 @@ exact. [Atlas II](../docs/campaigns/atlas/atlas2.md) describes the application
 and its packages, [Atlas III](../docs/campaigns/atlas/atlas3.md) its separation
 from the engine and [Aurora V](../docs/campaigns/aurora/aurora5.md) the
 five-stage reference run, live play and limitations.
+[randomizer/](randomizer/) is the Randomizer with its imported fighters, a
+module beside the stock game: [Entropy I](../docs/campaigns/entropy/entropy1.md).
 
 Use `--campaign` for the full recording or `--temple` for the old regression with `--verify` or `--replay`. A scripted ROM run
 without a mode retains Aurora II solo behavior. `--duel` runs Aurora III.

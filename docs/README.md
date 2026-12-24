@@ -41,4 +41,5 @@ translates their commands.
 | Prism | [PS1 foundations](campaigns/prism/prism1.md) · [Time and motion](campaigns/prism/prism2.md) · [Runtime procedure](campaigns/prism/prism2-runtime.md) · [Shared engine and platform seams](campaigns/prism/prism3.md) |
 | Echo | [I, native audio research and handoff](campaigns/echo/echo1.md) · [Sagat’s report](campaigns/echo/echo1-original.md) · [Timing tests](../experiments/echo1/README.md) |
 | Prometheus | [I, lifted recovered C in the native runtime](campaigns/prometheus/prometheus1.md) · [II, breaking free](campaigns/prometheus/prometheus2.md) · [III, independence](campaigns/prometheus/prometheus3.md) · [Lifter](../byward/lift/README.md) |
+| Entropy | [I, the Randomizer and imported fighters](campaigns/entropy/entropy1.md) |
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |

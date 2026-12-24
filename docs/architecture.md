@@ -52,6 +52,8 @@ Everything specific to MKMSZ reaches Byward through one of these:
 | 30 Hz, actions and their bindings | [session.h](../absolute-zero/app/session.h), [controls.c](../absolute-zero/app/controls.c) |
 | Draw queues as sprites and quads | [queue.c](../absolute-zero/game/queue.c), [visual.c](../absolute-zero/game/visual.c), [stage_draw.cpp](../absolute-zero/app/stage_draw.cpp) |
 | Options | the table in [settings.c](../absolute-zero/app/settings.c) |
+| Modules beside the stock game | [extension.h](../absolute-zero/game/extension.h): an image, guarded patches, hooks and run state |
+| Randomizer and imported fighters | [randomizer/](../absolute-zero/randomizer/), its choices in [choices.c](../absolute-zero/randomizer/choices.c) |
 
 ### Remaining coupling
 
