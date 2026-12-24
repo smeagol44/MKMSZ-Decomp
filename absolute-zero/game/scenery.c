@@ -88,14 +88,14 @@ static void point(const Placed *p, const View *v, const int in[3], float out[3])
 
 /* Whether a face with these corners can show, on a screen that is a little
  * larger because it also moves between two steps. */
-static bool shows(float at[4][3], const View *v, float half_width, bool strict)
+static bool shows(float at[4][3], const View *v, float half_width, float room, bool strict)
 {
     const float right = (half_width + 24) / v->focal, down = (120 + 24) / v->focal;
     int out[5] = {0};
     for (int j = 0; j < 4; ++j) {
         const float *p = at[j];
-        out[0] += p[0] < -right * p[2];
-        out[1] += p[0] > right * p[2];
+        out[0] += p[0] < -right * p[2] - room;
+        out[1] += p[0] > right * p[2] + room;
         out[2] += p[1] < -down * p[2];
         out[3] += p[1] > down * p[2];
         out[4] += p[2] < 1;
@@ -161,7 +161,7 @@ static void object(Scenery *y, Machine *s, Word actor, Word at, Word id, const S
             for (Word k = 0; k < 3; ++k) in[j][k] = h(s, v + 2 * k);
             point(p, now, in[j], f->at[j]);
         }
-        if (!shows(f->at, now, half_width, from->dust)) continue;
+        if (!shows(f->at, now, half_width, y->room, from->dust)) continue;
         int depth = 0;
         for (Word j = 0; j < 4; ++j) {
             depth += f->at[j][2] > 1 ? (int)f->at[j][2] : 1;
@@ -294,6 +294,34 @@ static void model(Scenery *y, Machine *s, Word actor, const View *now, const Vie
     }
 }
 
+/* The part of the screen that a piece of the sky covers. */
+typedef struct {
+    int left, right, top, bottom;
+} Patch;
+static Patch patch(Machine *s, Word piece, int x, int y)
+{
+    const Word sheet = 0x802e83f0 + 16 * half_at(s, piece + 22);
+    Patch p = {.left = (int16_t)(w(s, piece + 4) - (int)half_at(s, piece + 12) - x),
+               .top = (int16_t)(w(s, piece + 8) - (int)half_at(s, piece + 14) - y)};
+    /* draw_sprite_rect_bands: images can be padded on the right. */
+    const int full = (int)half_at(s, sheet + 8), used = (int)half_at(s, sheet + 4);
+    p.right = p.left + (full == 256 || used == 256 || !(used >> 8 & 255) ? full : used >> 8 & 255);
+    p.bottom = p.top + (int)half_at(s, sheet + 10);
+    return p;
+}
+
+/* From where to where the pieces beside this one reach. */
+static Patch band(Machine *s, Word first, Patch of, int x, int y)
+{
+    for (Word piece = first; !byte_at(s, piece + 3); piece += 24) {
+        const Patch p = patch(s, piece, x, y);
+        if (p.bottom <= of.top || p.top >= of.bottom) continue;
+        if (p.left < of.left) of.left = p.left;
+        if (p.right > of.right) of.right = p.right;
+    }
+    return of;
+}
+
 static void sky(Scenery *y, Machine *s, Word actor, const View *now, const View *before, float half_width, Word *time)
 {
     const Word offsets = word_at(s, actor + 0x98), table = word_at(s, 0x80111ea8);
@@ -308,17 +336,23 @@ static void sky(Scenery *y, Machine *s, Word actor, const View *now, const View 
         const int x = y->sky[mine].x[i] = w(s, layer), top = y->sky[mine].y[i] = w(s, layer + 4);
         const int back_x = known ? x - y->sky[mine ^ 1].x[i] : 0, back_y = known ? top - y->sky[mine ^ 1].y[i] : 0;
         const bool moves = abs(back_x) < 64 && abs(back_y) < 64;
-        for (Word piece = layer + 16; !byte_at(s, piece + 3); piece += 24) {
+        const Word pieces = layer + 16;
+        /* Bands are cut to fill the original screen at every place of the
+         * camera and no more. Beyond an end they go on as in a mirror. */
+        for (int turn = 0; turn < (half_width > 160 ? 3 : 1); ++turn)
+        for (Word piece = pieces; !byte_at(s, piece + 3); piece += 24) {
             const Word texture = half_at(s, piece + 22), flags = word_at(s, piece + 16);
-            const Word sheet = 0x802e83f0 + 16 * texture;
-            const int left = (int16_t)(w(s, piece + 4) - (int)half_at(s, piece + 12) - x),
-                      up = (int16_t)(w(s, piece + 8) - (int)half_at(s, piece + 14) - top);
-            /* draw_sprite_rect_bands: images can be padded on the right. */
-            const int full = (int)half_at(s, sheet + 8), used = (int)half_at(s, sheet + 4);
-            const int across = full == 256 || used == 256 || !(used >> 8 & 255) ? full : used >> 8 & 255;
-            const int right = left + across, down = up + (int)half_at(s, sheet + 10);
-            if ((float)left - 160 > half_width + 24 || (float)right - 160 < -half_width - 24) continue;
-            if (up > 264 || down < -24) continue;
+            Patch p = patch(s, piece, x, top);
+            if (p.top > 264 || p.bottom < -24) continue;
+            if (turn) {
+                const Patch all = band(s, pieces, p, x, top);
+                const int end = turn == 1 ? all.right : all.left, left = 2 * end - p.right;
+                const bool outside = turn == 1 ? end >= 320 : end <= 0;
+                if (all.right - all.left < (outside ? 256 : 320)) continue; /* a cloud or the moon */
+                p.right = 2 * end - p.left;
+                p.left = left;
+            }
+            if ((float)p.left - 160 > half_width + 24 || (float)p.right - 160 < -half_width - 24) continue;
             if (y->faces == FACE_LIMIT) {
                 y->full = true;
                 return;
@@ -326,13 +360,13 @@ static void sky(Scenery *y, Machine *s, Word actor, const View *now, const View 
             Face *f = &y->face[y->faces];
             for (int j = 0; j < 4; ++j) {
                 const bool far = j == 1 || j == 2, low = j >= 2;
-                f->at[j][0] = f->was[j][0] = (float)(far ? right : left) - 160;
-                f->at[j][1] = f->was[j][1] = (float)(low ? down : up) - 120;
+                f->at[j][0] = f->was[j][0] = (float)(far ? p.right : p.left) - 160;
+                f->at[j][1] = f->was[j][1] = (float)(low ? p.bottom : p.top) - 120;
                 f->at[j][2] = now->focal;
                 f->was[j][2] = before ? before->focal : now->focal;
                 if (moves) f->was[j][0] += (float)back_x, f->was[j][1] += (float)back_y;
-                f->s[j] = (int16_t)(far ? right - left : 0);
-                f->t[j] = (int16_t)(low ? down - up : 0);
+                f->s[j] = (int16_t)(far != (turn > 0) ? p.right - p.left : 0);
+                f->t[j] = (int16_t)(low ? p.bottom - p.top : 0);
             }
             /* draw_brighten_quad_rgb */
             int rgb[3], peak = 0;
@@ -373,6 +407,17 @@ void scenery_walk(Scenery *y, Machine *s, const View *now, const View *before, f
     y->faces = 0;
     y->full = false;
     memset(y->first, 0, sizeof(y->first));
+    /* view_scale is the distance at which the fighters stand. */
+    y->room = (half_width - 160) * (float)w(s, 0x802c1bb4) / now->focal;
+    if (y->room < 0 || y->room > 400) y->room = 0;
+    /* stage_gradients.c: plain skies behind everything */
+    memset(y->plain, 0, sizeof(y->plain));
+    for (Word node = word_at(s, QUEUE + (BUCKETS - 1) * NODE), n = 0; node && n < 64; node = word_at(s, node), ++n)
+        if (half_at(s, node + 0x48) == 1 && h(s, node + 8) <= -159 && h(s, node + 40) >= 159)
+            for (int r = 0; r < COVER_ROWS; ++r) {
+                const int at = (2 * r + 1) * 120 / COVER_ROWS - 120;
+                y->plain[r] |= at >= h(s, node + 10) && at < h(s, node + 42);
+            }
     unsigned seen = 0;
     Word time = 0;
     for (Word a = word_at(s, 0x80111c98); a; a = word_at(s, a)) {
@@ -384,4 +429,62 @@ void scenery_walk(Scenery *y, Machine *s, const View *now, const View *before, f
         } else if (render & 0x200 && !word_at(s, 0x8009fbf0))
             sky(y, s, a, now, before, half_width, &time);
     }
+}
+
+/* Which part of the picture's outermost column on one side is covered when
+ * the camera moves. */
+static float covered(const Scenery *y, float focal, float slope, float lean)
+{
+    enum { ROWS = COVER_ROWS };
+    uint8_t row[ROWS];
+    memcpy(row, y->plain, sizeof(row));
+    for (unsigned i = 0; i < y->faces; ++i) {
+        const Face *f = &y->face[i];
+        /* Some stages end in walls that fade to black. */
+        int lit = 0;
+        for (int j = 0; j < 12; ++j) lit |= f->rgb[j / 3][j % 3] > 8;
+        if (!lit) continue;
+        float d[4], low = 1e9f, high = -1e9f;
+        for (int j = 0; j < 4; ++j) d[j] = f->at[j][0] - (f->layer ? 0 : lean) - slope * f->at[j][2];
+        for (int j = 0; j < 4; ++j) {
+            const int k = (j + 1) & 3;
+            if ((d[j] < 0) == (d[k] < 0)) continue;
+            const float t = d[j] / (d[j] - d[k]), z = f->at[j][2] + t * (f->at[k][2] - f->at[j][2]);
+            if (z < 1) continue;
+            const float at = (f->at[j][1] + t * (f->at[k][1] - f->at[j][1])) / z;
+            low = fminf(low, at);
+            high = fmaxf(high, at);
+        }
+        if (high < low) continue;
+        const float unit = ROWS / 240.f * focal;
+        const int from = (int)fmaxf(0, ceilf(low * unit + ROWS / 2 - .5f)),
+                  to = (int)fminf(ROWS - 1, floorf(high * unit + ROWS / 2 - .5f));
+        for (int r = from; r <= to; ++r) row[r] = 1;
+    }
+    unsigned sum = 0;
+    for (int r = 0; r < ROWS; ++r) sum += row[r];
+    return (float)sum / ROWS;
+}
+
+float scenery_lean(const Scenery *y, const View *now, float half_width)
+{
+    const float enough = 0.55f, slope = half_width / now->focal;
+    if (y->room < 1 || !y->faces) return 0;
+    const bool left = covered(y, now->focal, -slope, 0) >= enough, right = covered(y, now->focal, slope, 0) >= enough;
+    if (left == right) return 0;
+    const float side = left ? -1 : 1; /* away from the gap */
+    float bad = 0, good = 0;
+    for (int i = 1; i <= 8 && good == 0; ++i) {
+        const float lean = side * y->room * (float)i / 8;
+        if (covered(y, now->focal, -side * slope, lean) >= enough) good = lean;
+        else bad = lean;
+    }
+    if (good == 0) return 0;
+    for (int i = 0; i < 4; ++i) {
+        const float lean = (bad + good) / 2;
+        if (covered(y, now->focal, -side * slope, lean) >= enough) good = lean;
+        else bad = lean;
+    }
+    /* Not if that opens a gap on the other side. */
+    return covered(y, now->focal, side * slope, good) >= enough ? good : 0;
 }

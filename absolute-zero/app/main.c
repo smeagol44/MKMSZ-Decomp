@@ -59,6 +59,15 @@ static Play *open_campaign(const char *rom, bool replay, bool muted, unsigned st
 
 /* shell is NULL for command-line launches, which keep their own keys. With
  * it the session can pause, and also ends when the game wants its title. */
+/* The original's motor is on or off. A pad stops by itself after a second,
+ * in case nothing tells it to. */
+static void shake(Devices *d, uint64_t *since, bool on, uint64_t now)
+{
+    if (on ? *since && now - *since < SECOND_NS / 2 : !*since) return;
+    shake_pad(d, on ? 0.8f : 0);
+    *since = on ? now : 0;
+}
+
 static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *practice, Play **active,
                     Shell *shell)
 {
@@ -82,7 +91,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     uint64_t last = 0, first = 0;
     Pace pace = {d.origin, 0, p->cap};
     bool ok = true, done = false, paused = false;
-    uint64_t frozen = 0;
+    uint64_t frozen = 0, motor = 0;
     while (!done) {
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
         SDL_Event e;
@@ -178,6 +187,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             ok = SDL_SetError("Clock moved backwards");
             break;
         }
+        shake(&d, &motor, level && p->rumble && !paused && play_shakes(level), SDL_GetTicksNS());
         if (!game) f.view = night_view(&night, &run, p->blend);
         f.digest = run.digest;
         f.late = clock->late;
@@ -208,6 +218,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         }
         if (!done) pace_wait(&pace, p->cap);
     }
+    shake(&d, &motor, false, 0);
     close_pad(&d);
     printf("frames=%" PRIu64 " submit_fps=%.2f ticks=%" PRIu64 " late=%" PRIu64
            " digest=%08" PRIx32 "\n", f.frames,

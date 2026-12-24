@@ -57,7 +57,7 @@ static void install(Machine *s)
      * This includes gameplay processes launched by texture groups. */
     if (mode != TEMPLE_REGRESSION) s->hooks[TITLE / 4] = SERVICE_HOOK;
     if (mode == CAMPAIGN_LIVE) {
-        const Word storage[] = {0x3c2a0, 0x1890, 0x1934, 0x1d08, 0x1ed8, 0x78a18};
+        const Word storage[] = {0x3c2a0, 0x1890, 0x1934, 0x1d08, 0x1ed8, 0x78a18, 0x1f8c};
         for (unsigned i = 0; i < COUNT(storage); ++i)
             s->hooks[storage[i] / 4] = SERVICE_HOOK;
     }
@@ -143,6 +143,18 @@ static bool host_service(Machine *s, Word pc)
         }
         break;
     }
+    case 0x80001f8c: {
+        /* pad_schedule_pulses, which does nothing without a pak. */
+        const Word sp = r[29];
+        const Rhythm rhythm = {(int16_t)r[4], (int16_t)r[5], (int16_t)r[6], (int16_t)r[7],
+                               (uint16_t)word_at(s, sp + 16), (uint16_t)word_at(s, sp + 20),
+                               (int16_t)word_at(s, sp + 24), (int16_t)word_at(s, sp + 28)};
+        if (!s->lift.mute && !half_at(s, 0x8009aff6)) pulse_start(&stage->pulse, &rhythm);
+        return true;
+    }
+    case 0x80001f0c:
+        if (!s->lift.mute) stage->pulse.running = stage->pulse.on = false;
+        break;
     case 0x800728b0:
         /* Observe the arguments to draw_inventory_panel. The selection,
          * item dispatch and consumption still belong to the menu job. */
@@ -464,6 +476,11 @@ const char *stage_error(const Stage *s)
 {
     return s ? s->machine.error : "Cannot load clean USA Rev 0 ROM";
 }
+bool stage_shakes(const Stage *s)
+{
+    return s->pulse.on;
+}
+
 Machine *stage_machine(Stage *s)
 {
     return &s->machine;
@@ -505,6 +522,7 @@ bool stage_step(Stage *stage, uint16_t p)
         ++host->state.step;
         return true;
     }
+    pulse_step(&stage->pulse);
     s->step = host->state.step + 1;
     s->budget = STEP_BUDGET;
     host->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);

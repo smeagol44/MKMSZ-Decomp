@@ -40,6 +40,11 @@ struct Queue {
     unsigned current;
     float moved[QUEUE_LIMIT][4][3]; /* back to where each corner was one step ago */
     float zoomed;                   /* and the focal length */
+    float lean, leaned;             /* of the camera to its right, now and one step ago */
+    float speed, goal;
+    bool edges; /* bars move out, except over the inventory */
+    unsigned held;
+    bool leans[QUEUE_LIMIT];        /* whether a quad is in the world and not on the screen or in the sky */
     QueueLook look;
     Scenery scenery;
 };
@@ -273,17 +278,21 @@ static void bounds(Machine *s, Word node, Word kind, Word tiles, const Image *im
 static float widen(Queue *q, Shape *shape, Word kind, Word texture, float x0, float x1, float y1)
 {
     const float more = q->look.half_width - 160;
-    if (kind == 1) {
-        /* Fades, flashes and plain skies reach from edge to edge. */
+    if (kind == 1 && (x0 <= -159 || x1 >= 159)) {
+        /* Fades and flashes reach from edge to edge. The water of a flood
+         * starts at a place in the world and reaches to an edge. */
         for (int j = 0; j < 4; ++j) {
-            if (shape->at[j][0] <= -159 && x1 > x0 + 200) shape->at[j][0] -= more;
-            if (shape->at[j][0] >= 159 && x1 > x0 + 200) shape->at[j][0] += more;
+            float *x = &shape->at[j][0];
+            if (*x <= -159) *x -= more;
+            else if (*x >= 159) *x += more;
+            else *x -= q->lean * more / fmaxf(q->scenery.room, 1);
         }
+        return 0;
     }
     /* The bars of gameplay_hud.c: frames 0x12 to 0x16, the digit for the
      * lives and the untextured fills between them. */
     const bool frame = kind == 2 && ((texture >= 0x12 && texture <= 0x16) || (texture >= 0x35c && texture <= 0x365));
-    if (!q->look.edges || y1 > -80 || x1 - x0 > 130 || !(frame || kind == 1)) return 0;
+    if (!q->edges || y1 > -80 || x1 - x0 > 130 || !(frame || kind == 1)) return 0;
     const float move = x0 < 20 ? -more : more;
     for (int j = 0; j < 4; ++j) shape->at[j][0] += move;
     return move;
@@ -318,16 +327,35 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
             for (Word k = 0; k < 3; ++k) at[k] = h(s, p + 2 * k);
             if (at[2] <= 0) return;
         }
-        float x = shape->x[j] = at[0] * b->view.focal / at[2], y = shape->y[j] = at[1] * b->view.focal / at[2];
         screen &= at[2] == b->view.focal;
+    }
+    /* A fighter can stand right at that distance. */
+    screen &= !tiles && !(kind == 0 && slot < SLOTS && b->anchors[slot].actor);
+    q->leans[n] = !screen && !(kind == 2 && bucket >= 900);
+    for (int j = 0; j < 4; ++j) {
+        const float *at = shape->at[j], x = shape->x[j] = at[0] * b->view.focal / at[2],
+                    y = shape->y[j] = at[1] * b->view.focal / at[2];
         x0 = fminf(x, x0);
         y0 = fminf(y, y0);
         x1 = fmaxf(x, x1);
         y1 = fmaxf(y, y1);
     }
-    if (screen && !tiles && q->look.half_width > 160) {
+    if (screen && q->look.half_width > 160) {
         const float move = widen(q, shape, kind, selector, x0, x1, y1);
         x0 += move, x1 += move;
+        /* Panels have pieces that the console's screen cuts. */
+        if (kind == 2 && bucket < 900 && move == 0) {
+            if (x0 >= 160 || x1 <= -160) return;
+            for (int j = 0; j < 4; ++j)
+                shape->x[j] = shape->at[j][0] = fmaxf(-160, fminf(160, shape->at[j][0]));
+        }
+    }
+    if (q->leans[n]) {
+        /* Not further than its nearest corner moves. */
+        float most = 0;
+        for (int j = 0; j < 4; ++j) most = fmaxf(most, fabsf(q->lean) * b->view.focal / shape->at[j][2]);
+        if (q->lean > 0) x0 -= most;
+        else x1 += most;
     }
     if (x0 >= q->look.half_width || x1 <= -q->look.half_width || y0 >= 120 || y1 <= -120) return;
     Image *img = kind == 1 ? NULL : resolve(q, s, slot, palette);
@@ -349,7 +377,7 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
          * filter, and blends around n where it does. */
         float u = h(s, p + 8) / 32.f + (hard ? 0 : 0.5f), t = h(s, p + 10) / 32.f + (hard ? 0 : 0.5f);
         if (kind == 2) {
-            u = h(s, v + 40) + (shape->x[j] - shape->x[0]) * h(s, v + 56);
+            u = h(s, v + 40) + (shape->x[j] - (h(s, v) - 160)) * h(s, v + 56);
             t = h(s, v + 42) + (shape->y[j] - shape->y[0]) * h(s, v + 58);
         } else
             key = key * 16777619u ^ word_at(s, p + 8);
@@ -357,7 +385,7 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
         out->v = img->y + t;
     }
     if (kind == 0 || (kind == 2 && bucket >= 900)) motion(q, b, a, key, kind == 0 && !tiles ? slot : SLOTS, tiles != 0);
-    if (screen && !tiles)
+    if (screen)
         for (int j = 0; j < 4; ++j) q->moved[n][j][2] = q->zoomed;
     /* The console's microcode (F3DLX.Rej, clip ratio 4) doesn't cut triangles.
      * It drops those that reach beyond four screens. Here one of the pair
@@ -411,8 +439,28 @@ static void emit_face(Queue *q, Machine *s, const Face *f, unsigned brightness)
             q->moved[n][j][k] = f->was[j][k] - f->at[j][k];
         }
     }
+    q->leans[n] = !f->layer;
     q->out.interpolated += !q->out.cut;
     ++b->count;
+}
+
+/* Follow like a spring that doesn't swing, and return only after the view
+ * didn't need it for a while. */
+static void lean(Queue *q, float to)
+{
+    enum { HOLD = 45 };
+    const float pull = 0.1f;
+    const bool less = q->goal > 0 ? to >= 0 && to < q->goal : to <= 0 && to > q->goal;
+    q->held = less ? q->held + 1 : 0;
+    if (!less || q->held > HOLD || q->out.cut) q->goal = to;
+    if (q->out.cut) {
+        q->lean = q->leaned = to;
+        q->speed = 0;
+        return;
+    }
+    q->leaned = q->lean;
+    q->speed += pull * (pull * (q->goal - q->lean) - 2 * q->speed);
+    q->lean += q->speed;
 }
 
 void queue_sample(Queue *q, Stage *stage)
@@ -432,8 +480,13 @@ void queue_sample(Queue *q, Stage *stage)
                  fabsf(b->view.move[0] - a->view.move[0]) > 128 || fabsf(b->view.move[1] - a->view.move[1]) > 128;
     q->zoomed = q->out.cut ? 0 : a->view.focal - b->view.focal;
     unsigned brightness = stage->mode == CAMPAIGN_REFERENCE ? 128 : half_at(s, 0x800c1f80);
+    q->edges = q->look.edges && !stage->host.state.inventory;
     unsigned seen = 0;
-    if (q->look.scenery) scenery_walk(&q->scenery, s, &b->view, q->out.cut ? NULL : &a->view, q->look.half_width);
+    if (q->look.scenery) {
+        scenery_walk(&q->scenery, s, &b->view, q->out.cut ? NULL : &a->view, q->look.half_width);
+        lean(q, scenery_lean(&q->scenery, &b->view, q->look.half_width));
+    } else
+        q->lean = q->leaned = q->speed = q->goal = 0;
     for (int k = BUCKETS - 1; k >= 0; --k) {
         unsigned at = q->look.scenery ? q->scenery.first[k] : 0;
         for (Word node = word_at(s, 0x802d0e40 + k * 0x58); node; node = word_at(s, node)) {
@@ -462,13 +515,18 @@ const QueueView *queue_present(Queue *q, double alpha)
     float k = (float)(1 - alpha);
     q->out.focal = b->view.focal + k * q->zoomed;
     q->out.half_width = q->look.half_width;
+    const float lean = q->lean + k * (q->leaned - q->lean);
     for (unsigned i = 0; i < b->count; ++i)
         for (int j = 0; j < 4; ++j) {
             SceneCorner *c = &q->out.quads[i].corner[j];
             const float *at = b->shape[i].at[j], *back = q->moved[i][j];
-            c->x = at[0] + k * back[0];
+            c->x = at[0] + k * back[0] - (q->leans[i] ? lean : 0);
             c->y = at[1] + k * back[1];
             c->z = at[2] + k * back[2];
         }
     return &q->out;
 }
+
+#ifdef AZ_PEEK
+float queue_lean(const Queue *q) { return q->lean; }
+#endif

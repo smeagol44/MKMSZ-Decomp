@@ -129,6 +129,11 @@ void play_levels(Play *p, MixerLevels levels)
     mixer_levels(p->mixer, levels);
 }
 
+bool play_shakes(const Play *p)
+{
+    return stage_shakes(p->stage);
+}
+
 bool play_ended(const Play *p)
 {
     return stage_state(p->stage)->ended;

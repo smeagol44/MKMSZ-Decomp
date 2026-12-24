@@ -2,6 +2,7 @@
 #define AZ_GUEST_H
 /* MKMSZ as a guest of Byward: what the game's side of a machine consists of.
  * Private to this folder and to the checks that look inside a stage. */
+#include "pulse.h"
 #include "sound.h"
 #include <byward/lift.h>
 #include <byward/machine.h>
@@ -33,6 +34,7 @@ struct Stage {
     StageMode mode;
     CampaignSave *save;
     Word restore_slot;
+    Pulse pulse; /* the host's, not part of the machine */
     bool loop; /* the recovered frame loop owns a host stack */
 };
 static inline Stage *stage_of(Machine *s)

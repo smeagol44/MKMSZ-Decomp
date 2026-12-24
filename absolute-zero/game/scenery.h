@@ -16,7 +16,7 @@ typedef struct {
 } View;
 void view_turn(const View *v, const float world[3], float out[3]);
 
-enum { FACE_LIMIT = 6000, SCENERY_OBJECTS = 1024, SCENERY_LAYERS = 17, BUCKETS = 1024 };
+enum { FACE_LIMIT = 6000, SCENERY_OBJECTS = 1024, SCENERY_LAYERS = 17, BUCKETS = 1024, COVER_ROWS = 60 };
 typedef struct {
     float at[4][3], was[4][3]; /* now and one step ago, in view space */
     int16_t s[4], t[4];        /* 32 to a texel */
@@ -40,6 +40,8 @@ typedef struct {
         int32_t x[SCENERY_LAYERS], y[SCENERY_LAYERS];
     } sky[2];
     unsigned now;
+    float room; /* how far the camera may lean to either side */
+    uint8_t plain[COVER_ROWS]; /* rows of the picture with a sky of one color */
     unsigned first[BUCKETS], faces;
     bool full;
     Face face[FACE_LIMIT];
@@ -51,4 +53,8 @@ bool scenery_owns(Machine *s, Word node, unsigned bucket);
 /* half_width: of the picture, at the focal length. before: the view one step
  * ago, NULL after a cut. */
 void scenery_walk(Scenery *scenery, Machine *s, const View *now, const View *before, float half_width);
+/* A stage often ends right outside of the original picture. Returns how far
+ * the camera has to move to its right (negative: left) for a wider picture to
+ * be filled, at most as far as the original picture stays inside of it. */
+float scenery_lean(const Scenery *scenery, const View *now, float half_width);
 #endif
