@@ -2,18 +2,23 @@
  * with separate random state, so enabling sound cannot reroll enemy actions.
  * Capture the actual queue parameters by value. Never give audio a guest
  * pointer or let it read the stage concurrently. */
-#include "machine.h"
+#include "guest.h"
 
-void stage_listen(Stage *s, SoundSink sink, void *context)
+/* The stock tables sit at the end of the resident image and in file space. */
+const WessLayout mkmsz_sounds = {
+    .module = 0x947C80, .samples = 0x9B0650, .pan_gain = 0xA9DA0, .sfx = 0xA2330, .sfx_count = WESS_SFX_COUNT};
+
+void stage_listen(Stage *stage, SoundSink sink, void *context)
 {
-    s->sink = sink;
-    s->context = context;
-    s->sound_seed[0] = half_at(s, 0x802e823a);
-    s->sound_seed[1] = word_at(s, 0x800b7574);
-    s->sound_seed[2] = word_at(s, 0x800c11a4);
+    Machine *s = &stage->machine;
+    stage->sink = sink;
+    stage->context = context;
+    stage->host.sound_seed[0] = half_at(s, 0x802e823a);
+    stage->host.sound_seed[1] = word_at(s, 0x800b7574);
+    stage->host.sound_seed[2] = word_at(s, 0x800c11a4);
 }
 
-static WessTrackParams parameters(Stage *s, Word a)
+static WessTrackParams parameters(Machine *s, Word a)
 {
     if (!a) return (WessTrackParams){0};
     return (WessTrackParams){word_at(s, a),
@@ -27,41 +32,39 @@ static WessTrackParams parameters(Stage *s, Word a)
                              word_at(s, a + 16)};
 }
 
-static void exchange_seed(Stage *s)
+static void exchange_seed(Machine *s)
 {
-    Word before[] = {half_at(s, 0x802e823a), word_at(s, 0x800b7574), word_at(s, 0x800c11a4)};
-    put16(s, 0x802e823a, s->sound_seed[0]);
-    put32(s, 0x800b7574, s->sound_seed[1]);
-    put32(s, 0x800c11a4, s->sound_seed[2]);
-    memcpy(s->sound_seed, before, sizeof(before));
+    Word *seed = stage_of(s)->host.sound_seed;
+    const Word before[] = {half_at(s, 0x802e823a), word_at(s, 0x800b7574), word_at(s, 0x800c11a4)};
+    put16(s, 0x802e823a, seed[0]);
+    put32(s, 0x800b7574, seed[1]);
+    put32(s, 0x800c11a4, seed[2]);
+    memcpy(seed, before, sizeof(before));
 }
 
-static Word construct(Stage *s, Word pc)
+static Word construct(Machine *s, Word pc)
 {
-    Registers saved = s->cpu;
-    /* Fifth argument to 80064B98 is on the incoming O32 stack. */
-    Word stack = SOUND_STACK;
-    if (s->lift.journal_on) lift_journal(s, stack, 32);
-    memcpy(span(s, stack, 32), span(s, saved.r[29], 32), 32);
-    s->cpu.r[29] = stack;
-    s->cpu.r[31] = 0x80000000u + RETURN_PC;
-    s->in_sound = true;
     exchange_seed(s);
-    if (execute(s, pc) != RETURN_PC) fail(s, "audio constructor", pc);
+    const Word result = machine_call_aside(s, pc);
     exchange_seed(s);
-    s->in_sound = false;
-    Word result = s->cpu.r[2];
-    s->cpu = saved;
-    s->pc = pc;
     return result;
 }
 
-bool sound_service(Stage *s, Word pc, Word *value)
+/* The mixer runs beside the machine, so a request leaves it for good. */
+static void post(Machine *s, const Sound *e)
+{
+    const WessTrackParams *p = &e->params;
+    const uint32_t words[] = {(uint32_t)e->kind, e->step, (uint32_t)e->event, (uint32_t)e->tag, p->flags, p->level, p->pan,
+                              (uint16_t)p->patch, (uint16_t)p->pitch_bend, p->selector, p->control15, p->tempo, p->offset};
+    if (machine_effect(s, words, sizeof(words) / sizeof(*words))) stage_of(s)->sink(stage_of(s)->context, e);
+}
+
+bool sound_service(Machine *s, Word pc, Word *value)
 {
     Word *r = s->cpu.r;
     Sound e = {0};
-    e.step = s->state.step;
-    if (s->in_sound && pc >= 0x800649f8 && pc < 0x80065388) return false;
+    e.step = stage_of(s)->host.state.step;
+    if (s->side && pc >= 0x800649f8 && pc < 0x80065388) return false;
     switch (pc) {
     case 0x80064b00:
     case 0x80064b98:
@@ -114,6 +117,6 @@ bool sound_service(Stage *s, Word pc, Word *value)
     default:
         return true;
     }
-    lift_sound(s, &e);
+    post(s, &e);
     return true;
 }

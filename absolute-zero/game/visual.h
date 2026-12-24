@@ -1,5 +1,5 @@
-#ifndef AURORA_VISUAL_H
-#define AURORA_VISUAL_H
+#ifndef AZ_VISUAL_H
+#define AZ_VISUAL_H
 #include "stage.h"
 #include "queue.h"
 #include "temple.h"

@@ -1,9 +1,10 @@
-#ifndef ABSOLUTE_ZERO_SHELL_H
-#define ABSOLUTE_ZERO_SHELL_H
+#ifndef AZ_SHELL_H
+#define AZ_SHELL_H
 #include "frontend.h"
 #include "options.h"
 #include "play.h"
-#include "render.h"
+#include "picture.h"
+#include <byward/devices.h>
 
 /* Runs the front end in the window: input, file dialog, image check,
  * settings on disk and the hand-over to the game and back. */

@@ -1,4 +1,4 @@
-#include "art.h"
+#include <byward/artwork.h>
 #include <SDL3/SDL.h>
 #include <math.h>
 #include <stdio.h>
@@ -24,15 +24,13 @@ typedef struct {
 } Drawing;
 
 /* The parser changes its input, so it gets a copy. */
-static Drawing parse(Art which)
+static Drawing parse(Asset svg)
 {
-    const unsigned char *source = which == ART_APP ? app_mark : engine_mark;
-    size_t size = which == ART_APP ? app_mark_size : engine_mark_size;
     Drawing d = {0};
-    char *text = SDL_malloc(size + 1);
+    char *text = SDL_malloc(svg.size + 1);
     if (!text) return d;
-    memcpy(text, source, size);
-    text[size] = 0;
+    memcpy(text, svg.bytes, svg.size);
+    text[svg.size] = 0;
     d.image = nsvgParse(text, "px", 96);
     SDL_free(text);
     if (!d.image || !d.image->shapes) return d;
@@ -50,20 +48,17 @@ static Drawing parse(Art which)
     return d;
 }
 
-float art_aspect(Art which)
+float artwork_aspect(Asset svg)
 {
-    static float known[ART_COUNT];
-    if (known[which] <= 0) {
-        Drawing d = parse(which);
-        known[which] = d.w > 0 && d.h > 0 ? d.w / d.h : 1;
-        nsvgDelete(d.image);
-    }
-    return known[which];
+    Drawing d = parse(svg);
+    const float aspect = d.w > 0 && d.h > 0 ? d.w / d.h : 1;
+    nsvgDelete(d.image);
+    return aspect;
 }
 
-uint32_t *art_pixels(Art which, int width, int height, int margin)
+uint32_t *artwork_pixels(Asset svg, int width, int height, int margin)
 {
-    Drawing d = parse(which);
+    Drawing d = parse(svg);
     NSVGrasterizer *r = nsvgCreateRasterizer();
     uint32_t *pixels = width > 0 && height > 0 ? SDL_calloc((size_t)width * (size_t)height, 4) : NULL;
     if (r && pixels && d.w > 0 && d.h > 0) {

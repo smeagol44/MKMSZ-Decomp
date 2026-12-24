@@ -18,7 +18,7 @@
  * writes guest memory after STEPS steps to PATH_OVERLAY. Both outputs come
  * from the owner's image and stay outside the repository.
  *
- * machine.c is built with AURORA_WATCH here, so that every interpreted
+ * machine.c is built with BYWARD_WATCH here, so that every interpreted
  * instruction comes by. */
 #include "record.h"
 #include "../../tests/generated_play.h"
@@ -41,13 +41,14 @@ typedef struct {
     size_t result; /* where its last call's v0 and v1 go, 0 if known */
 } Activation;
 
-static Stage *machine[2]; /* the original, native */
+static Stage *game[2];
+static Machine *machine[2]; /* the original, native */
 static Activation active[2][STACKS][NESTING];
 static int depth[2][STACKS];
 static Log *logs[2][FUNCTIONS];
 static unsigned entered[2][FUNCTIONS], activations, call_limit;
 static bool finished[2][FUNCTIONS], recording;
-static short *owner[9]; /* the function at each address, per overlay */
+static short *owner[9]; /* the function at each address, per bank */
 static Word *target[FUNCTIONS];
 static uint8_t *reached[FUNCTIONS]; /* native points, by any activation so far */
 
@@ -105,7 +106,7 @@ static void leave(int side, const Activation *a)
     else cut(1, a->log, a->log->needed ? a->log->needed + 4 : 0);
 }
 
-static Activation *enter(Stage *s, int side, int k)
+static Activation *enter(Machine *s, int side, int k)
 {
     const Word sp = s->cpu.r[29];
     const unsigned stack = stack_of(sp);
@@ -123,7 +124,7 @@ static Activation *enter(Stage *s, int side, int k)
     return a;
 }
 
-static Activation *inside(Stage *s, int side, int k)
+static Activation *inside(Machine *s, int side, int k)
 {
     const Word sp = s->cpu.r[29];
     const unsigned stack = stack_of(sp);
@@ -141,7 +142,7 @@ static Activation *inside(Stage *s, int side, int k)
     return a;
 }
 
-static void put_call(Stage *s, Activation *a, Word callee, unsigned limit)
+static void put_call(Machine *s, Activation *a, Word callee, unsigned limit)
 {
     const Word *r = s->cpu.r, sp = r[29];
     Log *l = a->log;
@@ -173,7 +174,7 @@ static struct {
     int function;
 } last;
 
-void aurora_watch(Stage *s, Word pc)
+void byward_watch(Machine *s, Word pc)
 {
     if (s != machine[0]) return;
     if (last.set) {
@@ -185,7 +186,7 @@ void aurora_watch(Stage *s, Word pc)
             !last.log->full)
             put_call(s, last.of, pc, call_limit);
     }
-    const int bank = pc < 0x802ece30u ? 0 : (int)s->overlay - 0x9a;
+    const int bank = pc < 0x802ece30u ? 0 : (int)s->bank - 0x9a;
     const Word at = (pc & 0xffffff) / 4;
     if (bank < 0 || bank > 8 || at >= RAM_SIZE / 4) return;
     const int k = owner[bank][at];
@@ -211,14 +212,14 @@ void aurora_watch(Stage *s, Word pc)
 }
 
 /* Native code. A traced build counts entries and reports points. */
-void lift_entered(Stage *s, unsigned k)
+void lift_entered(Machine *s, unsigned k)
 {
     if (s != machine[1] || finished[1][k]) return;
     Activation *a = enter(s, 1, (int)k);
     if (a && a->log) put(a->log, START);
 }
 
-Word lift_event(Stage *s, unsigned id, Word value)
+Word lift_event(Machine *s, unsigned id, Word value)
 {
     const unsigned k = id >> 13, point = id & 8191;
     if (s != machine[1] || finished[1][k]) return value;
@@ -242,11 +243,11 @@ static void discard(void *context, const Sound *event)
 /* Memory outside the stacks. If it differs, the logs no longer pair up. */
 static bool same_memory(void)
 {
-    const Stage *a = machine[0], *b = machine[1];
+    const Machine *a = machine[0], *b = machine[1];
     for (unsigned page = 0; page < RAM_SIZE; page += 4096) {
         if (!memcmp(a->ram + page, b->ram + page, 4096)) continue;
         for (unsigned at = page; at < page + 4096; at += 4) {
-            if (!memcmp(a->ram + at, b->ram + at, 4) || at >= HOST_AREA || aside(at) || at - 0x2e71f8 < 48 ||
+            if (!memcmp(a->ram + at, b->ram + at, 4) || at >= HOST_AREA || machine_aside(&mkmsz_host.map, at) || at - 0x2e71f8 < 48 ||
                 (at >= THREAD_AREA && at < THREAD_AREA_END))
                 continue;
             const Word in = 0x80000000u + THREAD_AREA, size = THREAD_AREA_END - THREAD_AREA;
@@ -261,7 +262,7 @@ static void finish_side(int side, unsigned k)
 {
     finished[side][k] = true;
     if (side) return;
-    short *map = owner[function[k].overlay ? function[k].overlay - 0x9a : 0];
+    short *map = owner[function[k].bank ? function[k].bank - 0x9a : 0];
     for (Word a = function[k].start; a < function[k].end; a += 4) map[(a & 0xffffff) / 4] = -1;
 }
 
@@ -312,15 +313,15 @@ static Stage *start(uint8_t *rom, int stage, int retry)
 static int write_snapshot(char **argv)
 {
     uint8_t *rom = read_image(argv[2]);
-    putenv("AURORA_LIFT=off");
+    putenv("BYWARD_LIFT=off");
     Stage *s = rom ? start(rom, atoi(argv[3]), atoi(argv[4])) : NULL;
     for (int i = 0; s && i < atoi(argv[5]); i++)
         if (!stage_step(s, campaign_pad((unsigned)i))) return 1;
     if (!s) return 2;
     char path[1024];
-    snprintf(path, sizeof path, "%s_%x", argv[1] + 11, s->overlay);
+    snprintf(path, sizeof path, "%s_%x", argv[1] + 11, stage_machine(s)->bank);
     FILE *out = fopen(path, "wb");
-    const bool written = out && fwrite(s->ram, 1, RAM_SIZE, out) == RAM_SIZE;
+    const bool written = out && fwrite(stage_machine(s)->ram, 1, RAM_SIZE, out) == RAM_SIZE;
     return out && !fclose(out) && written ? 0 : 1;
 }
 
@@ -378,7 +379,7 @@ int main(int argc, char **argv)
         reached[k] = calloc(POINTS, 1);
         for (unsigned i = 0; i < f->calls; i++) target[k][f->call_point[i]] = f->call_target[i] ? f->call_target[i] : 1;
         for (Word a = f->start; a < f->end; a += 4)
-            owner[f->overlay ? f->overlay - 0x9a : 0][(a & 0xffffff) / 4] = (short)k;
+            owner[f->bank ? f->bank - 0x9a : 0][(a & 0xffffff) / 4] = (short)k;
     }
     if (getenv("ONLY")) { /* a file with the functions to log */
         FILE *in = fopen(getenv("ONLY"), "r");
@@ -390,13 +391,15 @@ int main(int argc, char **argv)
         if (in) fclose(in);
         free(chosen);
     }
-    putenv("AURORA_LIFT=off");
-    putenv("AURORA_THREADS=off");
-    machine[0] = start(rom, stage, retry);
-    putenv("AURORA_LIFT=on");
-    putenv("AURORA_THREADS=on");
-    machine[1] = start(rom, stage, retry);
-    if (!machine[0] || !machine[1]) return 1;
+    putenv("BYWARD_LIFT=off");
+    putenv("BYWARD_THREADS=off");
+    game[0] = start(rom, stage, retry);
+    putenv("BYWARD_LIFT=on");
+    putenv("BYWARD_THREADS=on");
+    game[1] = start(rom, stage, retry);
+    if (!game[0] || !game[1]) return 1;
+    machine[0] = stage_machine(game[0]);
+    machine[1] = stage_machine(game[1]);
     machine[1]->lift.every = true; /* also what has no layout yet */
     unsigned i = 0;
     for (; i < steps; i++) {
@@ -407,8 +410,8 @@ int main(int argc, char **argv)
             memset(entered, 0, sizeof entered);
         }
         if (i % 20 == 0) retire(0), retire(1);
-        if (!stage_step(machine[0], pad) || !stage_step(machine[1], pad) || (i % 5 == 0 && !same_memory())) {
-            fprintf(stderr, "stopped at step %u: %s | %s\n", i + 1, stage_error(machine[0]), stage_error(machine[1]));
+        if (!stage_step(game[0], pad) || !stage_step(game[1], pad) || (i % 5 == 0 && !same_memory())) {
+            fprintf(stderr, "stopped at step %u: %s | %s\n", i + 1, stage_error(game[0]), stage_error(game[1]));
             break;
         }
     }

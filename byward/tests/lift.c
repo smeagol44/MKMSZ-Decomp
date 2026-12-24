@@ -1,4 +1,4 @@
-/* Media-free check of native/lift/lift.py on synthetic recovered C
+/* The lifter (byward/lift/lift.py) and its runtime on synthetic recovered C
  * (tests/lift_fixture): O32 layout, bit fields, conversions, shifts, guest
  * frames, inlined helpers, structure copies, traps, indices beyond 32,
  * overlay gating and the comparison mode, including negative controls
@@ -7,7 +7,7 @@
  * order, jumps through label tables, reads of words nobody set, held
  * functions and what the default mode leaves to the interpreter. */
 #include "lifted.c"
-#include "context.h"
+#include <byward/context.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,62 +21,50 @@
 
 enum { PLAY = 0x80000400u };
 
-bool bridge_claims(unsigned hook, unsigned overlay)
-{
-    (void)hook;
-    (void)overlay;
-    return true;
-}
-
-/* The stage's service boundary, reduced to lifted entries and one sound
- * service at PLAY that reports (event a0, level a1) like sound.c. */
-bool service(Stage *s, Word pc)
-{
-    if (s->hooks[(pc - 0x80000000u) / 4] == LIFT_HOOK) return lift_service(s, pc);
-    switch (pc - 0x80000000u) {
-    case CONTEXT_SAVE:
-        context_save(s, s->cpu.r[4]);
-        return true;
-    case CONTEXT_SWITCH:
-        if (s->lift.shadow) lift_abandon(s);
-        context_switch(s, s->cpu.r[4], s->cpu.r[5]);
-        return true;
-    case CONTEXT_RESTART:
-        if (s->lift.shadow) lift_abandon(s);
-        context_restart(s, s->cpu.r[4]);
-        break;
-    }
-    if (pc != PLAY) return false;
-    Sound e = {0};
-    e.kind = SOUND_PLAY;
-    e.event = (int)s->cpu.r[4];
-    e.params.level = (uint8_t)s->cpu.r[5];
-    /* Like sound.c's constructors: run on the private stack. */
-    Registers saved = s->cpu;
-    s->in_sound = true;
-    s->cpu.r[29] = SOUND_STACK - 16;
-    put32(s, SOUND_STACK - 8, s->cpu.r[5]);
-    s->in_sound = false;
-    s->cpu = saved;
-    lift_sound(s, &e);
-    return true;
-}
-
+/* The host's side, reduced to one effect at PLAY that reports a0 and a1 after
+ * some work on the private stack. */
+enum { SAVE = 0x7ca64, RESUME = 0x7ca9c, CHANGE = 0x7caf8, RESTART = 0x7cb84 };
 static unsigned events;
-static void listen(void *context, const Sound *e)
+static bool service(Machine *s, Word pc)
 {
-    (void)context;
-    events += e->kind == SOUND_PLAY && e->event == 6;
+    if (pc != PLAY) return false;
+    const uint32_t effect[] = {s->cpu.r[4], s->cpu.r[5]};
+    const Registers saved = s->cpu;
+    const Word stack = s->host->map.side_stack;
+    s->side = true;
+    s->cpu.r[29] = stack - 16;
+    put32(s, stack - 8, effect[1]);
+    s->side = false;
+    s->cpu = saved;
+    if (machine_effect(s, effect, 2)) events += effect[0] == 6;
+    return true;
 }
 
-static void code(Stage *s, Word at, const Word *words, unsigned n)
+static const MachineHost host = {
+    .map = {.save = SAVE,
+            .resume = RESUME,
+            .change = CHANGE,
+            .restart = RESTART,
+            .threads = 0xeed80,
+            .threads_end = 0x10bc20,
+            .stack_size = 0x620,
+            .host_stacks = 0x7a0000,
+            .threads_aside = 0x500000,
+            .host_aside = 0xe0000,
+            .side_stack = 0x807b0000u},
+    .service = service,
+    .lifted = &lift_module,
+};
+static const unsigned total = sizeof(lift_table) / sizeof(*lift_table);
+
+static void code(Machine *s, Word at, const Word *words, unsigned n)
 {
     for (unsigned i = 0; i < n; i++)
         put32(s, at + 4 * i, words[i]);
 }
 
 /* One compared call from the interpreter; returns its mismatch count. */
-static unsigned long long compared(Stage *s, Word pc)
+static unsigned long long compared(Machine *s, Word pc)
 {
     s->lift.mismatches = 0;
     s->lift.first_mismatch[0] = 0;
@@ -87,20 +75,20 @@ static unsigned long long compared(Stage *s, Word pc)
     return s->lift.mismatches;
 }
 
-static bool traps(Stage *s, void (*entry)(Stage *))
+static bool traps(Machine *s, void (*entry)(Machine *))
 {
     if (setjmp(s->trap)) return true;
     entry(s);
     return false;
 }
 
-static Word call(Stage *s, Word pc)
+static Word call(Machine *s, Word pc)
 {
     if (setjmp(s->trap)) return 0xdeadbeefu;
     return lift_service(s, pc) ? s->cpu.r[2] : 0xbadu;
 }
 
-static unsigned long long used(const Stage *s, const char *name)
+static unsigned long long used(const Machine *s, const char *name)
 {
     unsigned k = 0;
     while (strcmp(lift_leftovers[k].name, name))
@@ -121,7 +109,7 @@ static void feed(void *context, unsigned k, Word *words, unsigned n)
 
 enum { DRIVER = 0x80001200u, WORKER = 0x80001300u, COUNTER = 0x80000f00u };
 
-static void worker(Stage *s, Word entry)
+static void worker(Machine *s, Word entry)
 {
     put32(s, WORKER, entry);
     put32(s, WORKER + 4, 0x80110000u);
@@ -130,7 +118,7 @@ static void worker(Stage *s, Word entry)
 
 /* What may run natively in a guest thread. The words come from old_word's row:
  * four bytes, 32 below the end of a thread's stack. */
-static int leftovers(Stage *s)
+static int leftovers(Machine *s)
 {
     const Word at = 0x80000340u, sp = 0x80100000u;
     unsigned k = 0;
@@ -154,7 +142,7 @@ static int leftovers(Stage *s)
         {{0x27bdfff0u, 0x0c0002d0u, 0, 0x03e00008u, 0x27bd0010u}, true, "a call of self_switch"},
         {{0x27bdfff0u, 0x0c000e00u, 0, 0x03e00008u, 0x27bd0010u}, false, "a call of unknown code"},
     };
-    unsigned cache = lift_count_total * (176 / 8);
+    unsigned cache = total * (176 / 8);
     for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         code(s, at, cases[i].code, 5);
         memset(s->lift.reach, 0, cache);
@@ -212,7 +200,7 @@ static int leftovers(Stage *s)
     return 0;
 }
 
-static int threads(Stage *s)
+static int threads(Machine *s)
 {
     /* Locals of both sides survive each other's turns. */
     worker(s, 0x800006c0u);
@@ -269,7 +257,7 @@ static int threads(Stage *s)
     /* A thread's own functions stay on the original instructions if those use
      * a saved register and no layout says when. The source adds 5, 6, 7. */
     code(s, 0x800006c0u, code_worker, 8);
-    memset(s->lift.keeps, 0, lift_count_total);
+    memset(s->lift.keeps, 0, total);
     worker(s, 0x800006c0u);
     s->cpu.r[4] = 3;
     CHECK(call(s, 0x80000680u) == 8 && word_at(s, COUNTER) == 9 && word_at(s, WORKER + 20) == 9);
@@ -279,7 +267,7 @@ static int threads(Stage *s)
     CHECK(call(s, 0x80000680u) == 8 && word_at(s, COUNTER) == 5 + 6 + 7);
     s->lift.every = false;
     memset(s->ram + 0x6c0, 0, 64);
-    memset(s->lift.keeps, 0, lift_count_total);
+    memset(s->lift.keeps, 0, total);
     /* Compared calls that reach a switch are undone and run once, natively. */
     s->lift.verify = true;
     worker(s, 0x800006c0u);
@@ -296,13 +284,13 @@ static int threads(Stage *s)
 }
 
 /* layouts.tsv: native code leaves what the original would have. */
-static int laid_out(Stage *s)
+static int laid_out(Machine *s)
 {
     enum { STACK = 0x80100000u, FRAME = STACK - 40 };
     const Word original[] = {0x27bdffd8u}; /* its frame has 40 bytes */
     code(s, 0x80000bc0u, original, 1);
     /* Offset 0 is a word like any other, so the list of given-up words ends in -1. */
-    for (unsigned k = 0; k < lift_count_total; k++)
+    for (unsigned k = 0; k < total; k++)
         if (lift_table[k].exact) CHECK(lift_table[k].loose[0] == 12 && lift_table[k].loose[1] == -1);
     s->process = true;
     s->process_end = STACK;
@@ -347,7 +335,7 @@ static int laid_out(Stage *s)
     return 0;
 }
 
-static int paused(Stage *s)
+static int paused(Machine *s)
 {
     if (setjmp(s->trap)) return 0;
     put32(s, 0x80000e00u, 2);
@@ -362,22 +350,21 @@ static int paused(Stage *s)
 
 int main(void)
 {
-    Stage *s = calloc(1, sizeof(*s));
-    CHECK(s && (s->ram = calloc(1, RAM_SIZE)) != NULL);
-    for (unsigned k = 1; k < lift_count_total; k++)
+    Machine *s = calloc(1, sizeof(*s));
+    int state = 0;
+    CHECK(s && machine_open(s, &host, &state, sizeof(state)));
+    for (unsigned k = 1; k < total; k++)
         CHECK(lift_table[k - 1].start <= lift_table[k].start);
-    CHECK(lift_count_total == 61);
+    CHECK(total == 61);
     s->hooks[(PLAY - 0x80000000u) / 4] = 1;
-    s->hooks[CONTEXT_SAVE / 4] = s->hooks[CONTEXT_SWITCH / 4] = s->hooks[CONTEXT_RESTART / 4] = 1;
     s->hooks[0x9c8 / 4] = s->hooks[0x9d0 / 4] = 1; /* pause points do not block a function */
-    s->threads = context_available();
+    context_install(s);
     s->budget = 1000000;
-    s->sink = listen;
     lift_bind(s);
-    StageLift summary = stage_lift(s);
+    LiftStats summary = lift_stats(s);
     /* Without host stacks, functions that can wait stay interpreted. */
     unsigned waiting = 0;
-    for (unsigned k = 0; k < lift_count_total; k++)
+    for (unsigned k = 0; k < total; k++)
         waiting += lift_table[k].waits;
     CHECK(waiting == 6);
     CHECK(summary.live == (s->threads ? 61 : 55) && s->hooks[0x100 / 4] == LIFT_HOOK);
@@ -438,24 +425,24 @@ int main(void)
     put32(s, 0x80000e00u, 1234);
     CHECK(call(s, 0x80000340u) == 1234);
     CHECK(!traps(s, e_global_uses_global));
-    CHECK(stage_lift(s).calls >= 13);
+    CHECK(lift_stats(s).calls >= 13);
 
-    /* A resident binding beyond index 32 dispatches; the Temple-overlay
-     * entry declines while the overlay is not loaded. */
-    StageLiftFunction fn;
-    CHECK(stage_lift_function(s, 34, &fn) && fn.live && fn.start == 0x80000670u);
+    /* A resident binding beyond index 32 dispatches; the Temple-bank
+     * entry declines while the bank is not loaded. */
+    LiftFunction fn;
+    CHECK(lift_function(s, 34, &fn) && fn.live && fn.start == 0x80000670u);
     CHECK(call(s, 0x80000670u) == 23);
-    CHECK(stage_lift_function(s, 59, &fn) && fn.live && fn.start == 0x802f0000u);
-    s->overlay = 0;
+    CHECK(lift_function(s, 59, &fn) && fn.live && fn.start == 0x802f0000u);
+    s->bank = 0;
     CHECK(!lift_live(s, 59) && call(s, 0x802f0000u) == 0xbadu);
-    s->overlay = 0xa0;
+    s->bank = 0xa0;
     CHECK(lift_live(s, 59) && call(s, 0x802f0000u) == 77);
 
-    s->overlay = 0xa2;
+    s->bank = 0xa2;
     CHECK(!lift_live(s, 59) && lift_live(s, 60) && call(s, 0x802f0000u) == 88);
-    s->overlay = 0x9c;
+    s->bank = 0x9c;
     CHECK(call(s, 0x802f0000u) == 0xbadu);
-    s->overlay = 0xa0;
+    s->bank = 0xa0;
     CHECK(call(s, 0x802f0000u) == 77);
 
     /* Words that nothing assigned: the register or stack word itself, or a
@@ -551,7 +538,7 @@ int main(void)
     memcpy(louder, cue_as_written, sizeof(louder));
     louder[4] = 0x2405005bu; /* level 91: only the sound parameters differ */
     code(s, 0x80000380u, louder, 8);
-    CHECK(compared(s, 0x80000380u) == 1 && strstr(s->lift.first_mismatch, "sound events"));
+    CHECK(compared(s, 0x80000380u) == 1 && strstr(s->lift.first_mismatch, "effects"));
     /* After the sound stack was used, a write between it and the caller's
      * stack (807b8000) is still compared. */
     const Word far[] = {0x27bdffe8u, 0xafbf0014u, 0x24040006u, 0x0c000100u, 0x2405005au,
@@ -564,9 +551,7 @@ int main(void)
                           0x8fbf0010u, 0x03e00008u, 0x27bd0020u};
     code(s, 0x80000740u, saves, 8);
     CHECK(compared(s, 0x80000740u) == 0 && word_at(s, 0x80001204u) == 0x807bffe0u);
-    context_release(s);
-    lift_release(s);
-    free(s->ram);
+    machine_close(s);
     free(s);
     return 0;
 }

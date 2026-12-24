@@ -4,7 +4,7 @@
     {
       "name": "base",
       "hidden": true,
-      "binaryDir": "${sourceDir}/../build/aurora-${presetName}",
+      "binaryDir": "${sourceDir}/../build/absolute-zero/${presetName}",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "name": "core", "inherits": "base", "generator": "Ninja",
-      "cacheVariables": { "AURORA_APP": "OFF" }
+      "cacheVariables": { "AZ_APP": "OFF" }
     }
   ]
 }

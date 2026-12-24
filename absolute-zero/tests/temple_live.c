@@ -1,12 +1,12 @@
 /* Private test. Feed real input transitions through the live play path,
  * stopping at the first handoff, without the replay player's extra steps.
  * Presentation time is synthetic, with no real display or audio device. */
+#include "controls.h"
 #include "play.h"
-#include "platform.h"
 #include <inttypes.h>
 #include <stdio.h>
 
-static bool inject(Devices *d, Simulation *clock, unsigned before, unsigned after, bool pad)
+static bool inject(Devices *d, Clock *clock, unsigned before, unsigned after, bool pad)
 {
     /* Indexed by bit in the Sigma V pad format. */
     static const SDL_Scancode keys[] = {SDL_SCANCODE_C,
@@ -59,7 +59,7 @@ static bool inject(Devices *d, Simulation *clock, unsigned before, unsigned afte
             e.key.down = down;
             e.key.scancode = keys[i];
         }
-        e.common.timestamp = (clock->tick * SECOND_NS + TICK_HZ - 1) / TICK_HZ;
+        e.common.timestamp = clock_ns(clock, clock->tick);
         if (!route_input(d, &e, clock)) return false;
     }
     return true;
@@ -67,30 +67,30 @@ static bool inject(Devices *d, Simulation *clock, unsigned before, unsigned afte
 
 static bool run(Play *game, bool pad, unsigned hz)
 {
-    Devices devices = {0};
-    devices.player = true;
-    Simulation clock;
-    sim_init(&clock);
+    Devices devices = {.map = &game_controls};
+    Session session;
+    session_open(&session);
+    const Clock *clock = &session.clock;
     Frame frame = {0};
     unsigned last = 0;
     uint64_t count = 0;
     for (unsigned i = 0; i <= STAGE_EXIT; i++) {
         /* Low punch on the end screen must start a fresh game. */
         unsigned held = i == STAGE_EXIT ? 128 : stage_pad(i);
-        if (!inject(&devices, &clock, last, held, pad)) return false;
+        if (!inject(&devices, &session.clock, last, held, pad)) return false;
         last = held;
         do {
             uint64_t now = ++count * SECOND_NS / hz;
-            if (!play_advance(game, &clock, now, true, &frame)) return false;
-        } while (clock.tick == i);
-        if (clock.tick != i + 1 || clock.late || frame.stage->misses) return false;
+            if (!play_advance(game, &session, now, true, &frame)) return false;
+        } while (clock->tick == i);
+        if (clock->tick != i + 1 || clock->late || frame.stage->misses) return false;
         const StageState *v = frame.stage->state;
         if (i == STAGE_EXIT) return v->step == 1 && v->stage == 0;
         if (v->stage != (i + 1 == STAGE_EXIT)) return false;
         if (v->stage) {
             printf("%s %u Hz, exit %u digest %08" PRIx32 "\n", pad ? "pad" : "keyboard", hz, v->step,
-                   clock.digest);
-            if (clock.digest != 0x2c02fb00u) return false;
+                   session.digest);
+            if (session.digest != 0x2c02fb00u) return false;
         }
     }
     return false;

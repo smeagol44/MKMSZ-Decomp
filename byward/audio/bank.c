@@ -4,18 +4,11 @@
  * from 80088500 to 80088C3C. Records are big-endian in the image and are
  * converted to native structures here, because the resident structures
  * hold 32-bit addresses and N64 byte order. */
-#include "wess.h"
+#include <byward/wess.h>
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-const char wess_stock_sha256[65] = "9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6";
-
-#define SN64_OFFSET 0x947C80u /* passed by the boot caller at 80001430 */
-#define PAN_GAIN_OFFSET 0xA9DA0u /* synth_pan_gain, 800A91A0 */
-#define SAMPLE_OFFSET 0x9B0650u  /* config.samples at boot */
-#define SFX_OFFSET 0xA2330u      /* sound_descriptors */
 
 static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static int16_t be16(const uint8_t *p) { return (int16_t)(uint16_t)(p[0] << 8 | p[1]); }
@@ -27,23 +20,26 @@ static int fail(char *error, size_t length, const char *message, unsigned long v
     return 0;
 }
 
-int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, char *error, size_t length)
+int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, const WessLayout *layout, char *error,
+                   size_t length)
 {
     memset(bank, 0, sizeof *bank);
-    if (size < SAMPLE_OFFSET) return fail(error, length, "image too small", (unsigned long)size);
-    const uint8_t *module = image + SN64_OFFSET;
+    if (size < layout->samples || size < layout->module + 0x38 || size < layout->pan_gain + 256 ||
+        size < layout->sfx + 10ull * layout->sfx_count)
+        return fail(error, length, "image too small", (unsigned long)size);
+    const uint8_t *module = image + layout->module;
     if (memcmp(module, "SN64", 4) || be32(module + 4) != 2)
-        return fail(error, length, "no SN64 version 2 module", SN64_OFFSET);
+        return fail(error, length, "no SN64 version 2 module", layout->module);
     if (module[0x10]) return fail(error, length, "compressed control body", module[0x10]);
     uint32_t body = be32(module + 0x18);
-    size_t pos = SN64_OFFSET + 0x38, end = pos + body;
+    size_t pos = layout->module + 0x38, end = pos + body;
     if (end > size) return fail(error, length, "control body past image", (unsigned long)end);
     const uint8_t *counts = module + 0x24;
     bank->patch_count = be16(counts);
     bank->subpatch_count = be16(counts + 4);
     bank->wave_count = be16(counts + 8);
     if (be16(counts + 2) != 4 || be16(counts + 6) != 20 || be16(counts + 10) != 24)
-        return fail(error, length, "unexpected record strides", SN64_OFFSET + 0x24);
+        return fail(error, length, "unexpected record strides", layout->module + 0x24);
 
     bank->patches = calloc((size_t)bank->patch_count, sizeof *bank->patches);
     bank->subpatches = calloc((size_t)bank->subpatch_count, sizeof *bank->subpatches);
@@ -160,13 +156,16 @@ int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, char *erro
     for (int i = 0; i < bank->wave_count; i++)
         if (bank->waves[i].offset + bank->waves[i].length > sample_end)
             sample_end = bank->waves[i].offset + bank->waves[i].length;
-    if (SAMPLE_OFFSET + sample_end > size)
+    if (layout->samples + sample_end > size)
         return wess_bank_free(bank), fail(error, length, "sample block past image", sample_end);
-    bank->samples = image + SAMPLE_OFFSET;
+    bank->samples = image + layout->samples;
     bank->sample_size = sample_end;
-    for (int i = 0; i < 128; i++) bank->pan_gain[i] = be16(image + PAN_GAIN_OFFSET + 2 * i);
-    for (int i = 0; i < WESS_SFX_COUNT; i++) {
-        const uint8_t *p = image + SFX_OFFSET + 10 * i;
+    for (int i = 0; i < 128; i++) bank->pan_gain[i] = be16(image + layout->pan_gain + 2 * i);
+    bank->sfx = calloc(layout->sfx_count + 1u, sizeof *bank->sfx);
+    if (!bank->sfx) goto memory;
+    bank->sfx_count = layout->sfx_count;
+    for (unsigned i = 0; i < bank->sfx_count; i++) {
+        const uint8_t *p = image + layout->sfx + 10 * i;
         WessSfx *s = &bank->sfx[i];
         s->sequence = (uint16_t)be16(p); s->level = p[3];
         s->level_range = (uint16_t)be16(p + 4); s->base_bend = (uint16_t)be16(p + 6); s->bend_range = (uint16_t)be16(p + 8);
@@ -184,6 +183,6 @@ void wess_bank_free(WessBank *bank)
     free(bank->patches); free(bank->subpatches); free(bank->waves);
     free(bank->loops); free(bank->books);
     if (bank->events) free(bank->events[0].tracks);
-    free(bank->events); free(bank->label_store);
+    free(bank->events); free(bank->label_store); free(bank->sfx);
     memset(bank, 0, sizeof *bank);
 }

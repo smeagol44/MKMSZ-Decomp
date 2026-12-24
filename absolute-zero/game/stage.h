@@ -1,9 +1,12 @@
-#ifndef AURORA_STAGE_H
-#define AURORA_STAGE_H
-#include "media.h"
+#ifndef AZ_STAGE_H
+#define AZ_STAGE_H
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 enum { TAPE_LENGTH = 4461, CAMPAIGN_LENGTH = 37376, STAGE_EXIT = 4381, MAX_ENEMIES = 4 };
 typedef struct Stage Stage;
+struct Machine;
 typedef struct {
     int slot, kind, x, y, health, action;
 } FighterState;
@@ -48,23 +51,6 @@ const StageState *stage_state(const Stage *s);
 bool stage_step(Stage *s, uint16_t actions);
 uint16_t stage_pad(unsigned step);
 
-/* Lifted recovered C. See native/lift/README.md. */
-typedef struct {
-    unsigned functions, live;
-    unsigned long long calls, compared, mismatches;
-    const char *first_mismatch;
-    /* Reads of a local that no path had assigned (lift_leftover). */
-    unsigned long long leftovers;
-    const char *leftover[8];
-    /* Compared calls that reached a thread switch and ran once instead. */
-    unsigned long long switched;
-} StageLift;
-typedef struct {
-    const char *name;
-    uint32_t start;
-    bool live;
-    unsigned long long calls, compared;
-} StageLiftFunction;
-StageLift stage_lift(const Stage *s);
-bool stage_lift_function(const Stage *s, unsigned index, StageLiftFunction *out);
+/* The guest machine inside, for byward/lift.h's statistics and for checks. */
+struct Machine *stage_machine(Stage *s);
 #endif

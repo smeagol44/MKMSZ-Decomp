@@ -1,11 +1,11 @@
-#ifndef AURORA_ROUTE_H
-#define AURORA_ROUTE_H
-#include "engine.h"
+#ifndef AZ_ROUTE_H
+#define AZ_ROUTE_H
+#include "player.h"
 
 /* Ticks are zero based. Each interval is half open. Values are host controls,
  * not a recorded game trace. Movement, poses and timing come from the engine. */
 enum { ROUTE_TICKS = 930 };
-static uint16_t route_at(unsigned tick)
+static inline uint16_t route_at(unsigned tick)
 {
     static const struct { uint16_t start, end, buttons; } route[] = {
         {10,48,KEY_RIGHT}, {55,80,KEY_LEFT}, {85,86,KEY_TURN},
@@ -25,7 +25,7 @@ static uint16_t route_at(unsigned tick)
     return word;
 }
 
-static uint16_t duel_at(unsigned tick)
+static inline uint16_t duel_at(unsigned tick)
 {
     if (tick < 55) return KEY_BLOCK;
     if (tick >= 60 && tick < 430) {

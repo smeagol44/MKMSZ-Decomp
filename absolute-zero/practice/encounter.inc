@@ -1,10 +1,11 @@
-/* Included once by engine.c, alongside the private projected functions.
+/* Included once by player.c, alongside the private projected functions.
  * Two suspended C stacks, one owner at a time. No controller, stack local
  * or pointer into a bank escapes into a presentation snapshot. */
 typedef struct {
     Controller *controller;
     Bounds bounds;
-    void *stack;
+    Coroutine *stack;
+    jmp_buf landing;
     bool reacting, blocked;
 } Fighter;
 static struct {
@@ -190,19 +191,27 @@ static void spar(void)
     }
 }
 
+static OpenStack open_stack;
+static Coroutine *own_stack(void (*entry)(void *), void *argument)
+{
+    return coroutine_open(512 << 10, entry, argument);
+}
+
 static void transfer(Controller *c, bool yielding)
 {
     Fighter *f = &arena.side[side_of(c)];
     if (c != f->controller) unsupported("unknown controller");
     if (yielding) {
-        stacks->yield(f->stack);
-        if (arena.stopping) longjmp(dispatch, STOP);
-        if (c->fresh) longjmp(dispatch, RESTART);
+        coroutine_yield(f->stack);
+        if (arena.stopping) longjmp(*landing, STOP);
+        if (c->fresh) longjmp(*landing, RESTART);
     } else {
         ++pose.switches;
         budget = 2048;
-        stacks->resume(f->stack);
-        if (failure) longjmp(dispatch, FAILED);
+        landing = &f->landing;
+        coroutine_resume(f->stack);
+        landing = &host_landing;
+        if (failure) longjmp(*landing, FAILED);
     }
 }
 
@@ -210,7 +219,7 @@ static void run_stack(void *opaque)
 {
     Fighter *f = opaque;
     if (arena.stopping) return;
-    switch (setjmp(dispatch)) {
+    switch (setjmp(f->landing)) {
     case STOP:
     case FAILED:
         return;
@@ -233,9 +242,11 @@ static void retire(void)
     arena.stopping = true;
     for (int i = 1; i >= 0; --i) {
         Fighter *f = &arena.side[i];
-        if (f->stack) stacks->destroy(f->stack);
+        landing = &f->landing;
+        coroutine_close(f->stack);
         f->stack = NULL;
     }
+    landing = &host_landing;
     g_current_controller = &controller_sentinel;
     for (int i = 1; i >= 0; --i) {
         Controller *c = arena.side[i].controller;
@@ -288,7 +299,7 @@ static void spawn(void)
         c->floor_y = 0;
         actor_list_insert(c->actor, &arena.draw);
         g_current_controller = c;
-        f->stack = stacks->start(run_stack, f);
+        f->stack = open_stack(run_stack, f);
         if (!f->stack) unsupported("stack allocation");
         pose.impact[i] = 0;
     }
@@ -341,10 +352,10 @@ static void observe(void)
     accumulate(c->action); accumulate(c->wait_ticks); accumulate(pose.opponent.image);
 }
 
-const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exchange,
+const char *observe_encounter(FighterMedia *m, OpenStack open, Exchange exchange,
                               Visit report, void *context, StrikeProbe check)
 {
-    if (!ops || !m || !m->opponent || !m->opponent->words) return "missing opponent or stacks";
+    if (!m || !m->opponent || !m->opponent->words) return "missing opponent";
     const char *error = prepare(m, exchange, context);
     if (error) return error;
     near_actions.count = 4;
@@ -352,7 +363,8 @@ const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exc
         if (!(near_actions.entry[i+1] = near_action(m->opponent->near_actions[i])))
             return "unresolved opponent action";
     probe = check;
-    stacks = ops;
+    duel = true;
+    open_stack = open ? open : own_stack;
     map_bank(m->opponent, 0);
     player_experience = 0;
     field_800A63FC[0] = m->xp_cap;
@@ -361,7 +373,8 @@ const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exc
     process_init(transfer);
     /* Two session references keep the banks resident across rounds. Each
      * actor borrows another reference for exactly its own lifetime. */
-    if (!setjmp(dispatch)) {
+    landing = &host_landing;
+    if (!setjmp(host_landing)) {
         arena.palettes[0] = retain_palette(m);
         arena.palettes[1] = retain_palette(m->opponent);
         if (arena.palettes[0] < 0 || arena.palettes[1] < 0) unsupported("session palettes");
@@ -403,11 +416,11 @@ const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exc
     report_calls(report, context);
     if (report) process_report(report, context);
     probe = NULL;
-    stacks = NULL;
+    duel = false;
     return failure;
 }
 
-const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchange, Visit report, void *context)
+const char *encounter_run(FighterMedia *m, Exchange exchange, Visit report, void *context)
 {
-    return observe_encounter(m, ops, exchange, report, context, NULL);
+    return observe_encounter(m, NULL, exchange, report, context, NULL);
 }

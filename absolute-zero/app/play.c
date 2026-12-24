@@ -1,7 +1,9 @@
 #include "play.h"
+#include "cartridge.h"
+#include "controls.h"
 #include "save_file.h"
-#include "music.h"
-#include "platform.h"
+#include "sound.h"
+#include <byward/lift.h>
 #include <SDL3/SDL.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -10,10 +12,10 @@ struct Play {
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
-    Music *music;
+    Mixer *mixer;
     CampaignSave save;
     char *save_path;
-    bool replay, campaign, resume;
+    bool replay, campaign, resume, offline;
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
 };
@@ -31,6 +33,41 @@ static bool begin(Play *p)
     p->exit_step = 0;
     p->visual = visual_open(p->stage);
     return p->visual || SDL_SetError("Stage image preparation failed");
+}
+
+static Mixer *open_mixer(const Play *p, bool offline)
+{
+    return mixer_open(&(MixerConfig){.image = p->rom,
+                                     .size = ROM_SIZE,
+                                     .layout = &mkmsz_sounds,
+                                     .hz = TICK_HZ,
+                                     .music_tag = MUSIC_TAG,
+                                     .offline = offline});
+}
+
+/* Requests of one run of the campaign and of the Temple tape. */
+static bool check_sound(Mixer *m, unsigned step, unsigned length)
+{
+    mixer_drain(m, step, step == length);
+    if (step != length) return true;
+    const MixerStats s = mixer_stats(m);
+    const bool campaign = length == CAMPAIGN_LENGTH;
+    if (s.music != (campaign ? 20u : 4u) || s.effects != (campaign ? 12456u : 446u) ||
+        s.controls != (campaign ? 27413u : 1517u) || !s.starts || !s.peak || s.dropped ||
+        s.delayed)
+        return SDL_SetError("%s", campaign ? "WESS campaign trace mismatch" : "WESS trace mismatch");
+    return true;
+}
+
+static void close_mixer(Play *p)
+{
+    if (!p->mixer) return;
+    const MixerStats s = mixer_stats(p->mixer);
+    printf("WESS music=%u effects=%u updates=%u starts=%u peak=%u dropped=%u delayed=%u worst_blocks=%u "
+           "retimed=%u max_trim_blocks=%u pending=%u failed=%d\n",
+           s.music, s.effects, s.controls, s.starts, s.peak, s.dropped, s.delayed, s.worst, s.retimed, s.trim,
+           s.pending, s.failed);
+    mixer_close(p->mixer);
 }
 
 Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty)
@@ -63,8 +100,8 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
         return NULL;
     }
     if (!muted) {
-        p->music = music_open(p->rom, false);
-        if (!p->music) SDL_Log("Audio disabled: %s", SDL_GetError());
+        p->mixer = open_mixer(p, false);
+        if (!p->mixer) SDL_Log("Audio disabled: %s", SDL_GetError());
     }
     return p;
 }
@@ -72,7 +109,7 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
 void play_close(Play *p)
 {
     if (!p) return;
-    music_close(p->music);
+    close_mixer(p);
     visual_close(p->visual);
     stage_close(p->stage);
     SDL_free(p->save_path);
@@ -82,12 +119,12 @@ void play_close(Play *p)
 
 void play_pause(Play *p, bool pause)
 {
-    music_pause(p->music, pause);
+    mixer_pause(p->mixer, pause);
 }
 
 void play_volume(Play *p, unsigned percent)
 {
-    music_volume(p->music, percent);
+    mixer_volume(p->mixer, percent);
 }
 
 bool play_ended(const Play *p)
@@ -123,54 +160,58 @@ static uint32_t digest(uint32_t h, const StageState *v)
     return h;
 }
 
-bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f)
+bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
 {
-    clock->now = now;
-    uint64_t target = complete_ticks(now);
+    uint64_t target;
+    if (!session_reach(session, now, &target)) return SDL_SetError("Clock moved backwards");
+    Clock *clock = &session->clock;
     while (clock->tick < target) {
         unsigned pressed = 0;
-        unsigned held = p->replay ? 0 : latch_inputs(clock, &pressed);
+        unsigned held = p->replay ? 0 : session_input(session, &pressed);
         uint16_t buttons = p->replay ? campaign_pad((unsigned)clock->tick) : play_buttons(held | pressed);
         ++clock->tick;
         if ((pressed & RESTART_BUTTON) || (p->exit_step && (pressed & LOW_PUNCH))) {
             if (!begin(p)) return false;
-            clock->digest = 2166136261u;
+            session->digest = 2166136261u;
         }
         if (p->exit_step && !p->replay) continue;
         /* The audio device can already be pulling silence during window
          * and pipeline creation. Anchor deadlines to the first simulation
          * step, including the first step after an explicit restart. */
-        if (!stage_state(p->stage)->step && !music_start(p->music, p->stage)) return false;
+        if (!stage_state(p->stage)->step && p->mixer) {
+            if (!mixer_reset(p->mixer)) return false;
+            stage_listen(p->stage, mixer_post, p->mixer);
+        }
         if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
             return SDL_SetError("%s", stage_error(p->stage));
         const StageState *v = stage_state(p->stage);
-        if (!music_check(p->music, v->step, p->length)) return false;
+        if (p->offline && !check_sound(p->mixer, v->step, p->length)) return false;
         if ((v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
         if (v->player.action) ++p->active_steps;
-        clock->digest = digest(clock->digest, v);
+        session->digest = digest(session->digest, v);
     }
-    f->view = sim_view(clock, blend);
+    f->view = session_view(session);
     f->stage = visual_present(p->visual, blend ? f->view.alpha : 1);
     f->view.cut = f->stage->cut;
     f->temple = f->stage->scene;
     if (p->campaign && p->replay && target == CAMPAIGN_LENGTH) {
         const StageState *v = f->stage->state;
-        StageLift stats = stage_lift(p->stage);
+        LiftStats stats = lift_stats(stage_machine(p->stage));
         printf("campaign ticks=%u stage=%d selector=%d xp=%d lives=%d textures=%u missing=%u "
                "calls=%llu mismatches=%llu unproven=%llu digest=%08" PRIx32 "\n",
                v->step, v->stage, v->selector, v->xp, v->lives, f->stage->decoded, f->stage->misses,
-               stats.calls, stats.mismatches, stats.leftovers, clock->digest);
+               stats.calls, stats.mismatches, stats.leftovers, session->digest);
         if (v->stage != 4 || v->selector != 2 || v->xp != 1589 || v->lives != 2 || stats.mismatches || stats.leftovers ||
-            clock->digest != 0x7dc16d36u || f->stage->misses)
+            session->digest != 0x7dc16d36u || f->stage->misses)
             return SDL_SetError("Campaign replay diverged");
     }
     if (!p->campaign && p->replay && target == TAPE_LENGTH) {
         printf("C entries=%06x calls=%u\n", f->stage->state->entries, f->stage->state->projected);
         printf("temple ticks=%u exit=%u active=%u decoded=%u missed=%u digest=%08" PRIx32 "\n",
                f->stage->state->step, p->exit_step, p->active_steps, f->stage->decoded, f->stage->misses,
-               clock->digest);
-        if (p->exit_step != STAGE_EXIT || clock->digest != 0xb1087c80u || f->stage->misses ||
-            stage_lift(p->stage).leftovers)
+               session->digest);
+        if (p->exit_step != STAGE_EXIT || session->digest != 0xb1087c80u || f->stage->misses ||
+            lift_stats(stage_machine(p->stage)).leftovers)
             return SDL_SetError("Temple replay diverged");
     }
     return true;
@@ -197,10 +238,10 @@ static bool check_bindings(bool controller, unsigned length)
                  {4, SDL_SCANCODE_LSHIFT, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},
                  {8, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
                  {256, SDL_SCANCODE_I, SDL_GAMEPAD_BUTTON_BACK}};
-    Devices device = {0};
-    device.player = true;
-    Simulation sim;
-    sim_init(&sim);
+    Devices device = {.map = &game_controls};
+    Session session;
+    session_open(&session);
+    Clock *clock = &session.clock;
     uint16_t previous = 0;
     for (unsigned i = 0; i < length + 2; i++) {
         uint16_t pad = i == length ? 0x100 : i < length ? campaign_pad(i) : 0;
@@ -221,14 +262,14 @@ static bool check_bindings(bool controller, unsigned length)
                 e.key.down = down;
                 e.key.scancode = pairs[j].key;
             }
-            e.common.timestamp = (i * SECOND_NS + TICK_HZ - 1) / TICK_HZ;
-            if (!route_input(&device, &e, &sim)) return false;
+            e.common.timestamp = clock_ns(clock, i);
+            if (!route_input(&device, &e, clock)) return false;
         }
         unsigned pressed;
-        unsigned held = latch_inputs(&sim, &pressed);
-        if (play_buttons(held | pressed) != pad || sim.late) return false;
+        unsigned held = session_input(&session, &pressed);
+        if (play_buttons(held | pressed) != pad || clock->late) return false;
         previous = pad;
-        ++sim.tick;
+        ++clock->tick;
     }
     return true;
 }
@@ -240,17 +281,18 @@ static bool verify(const char *path, bool campaign)
         return SDL_SetError("Input mapping mismatch");
     Play *p = campaign_open(path, NULL, true, true, campaign ? 0 : UINT32_MAX, 0, 2, false);
     if (!p) return false;
-    p->music = music_open(p->rom, true);
-    if (!p->music) {
+    p->mixer = open_mixer(p, true);
+    if (!p->mixer) {
         play_close(p);
         return false;
     }
-    Simulation clock;
-    sim_init(&clock);
+    p->offline = true;
+    Session session;
+    session_open(&session);
     Frame frame = {0};
     bool ok = true;
     for (uint64_t tick = 1; ok && tick <= p->length; tick++) {
-        ok = play_advance(p, &clock, (tick * SECOND_NS + TICK_HZ - 1) / TICK_HZ, true, &frame);
+        ok = play_advance(p, &session, clock_ns(&session.clock, tick), true, &frame);
         if (ok && !campaign && frame.stage->state->player.action && !frame.temple)
             ok = SDL_SetError("No Temple geometry at step %u", (unsigned)tick);
     }

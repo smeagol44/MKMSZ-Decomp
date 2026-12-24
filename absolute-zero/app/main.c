@@ -1,10 +1,10 @@
+#include "controls.h"
 #include "options.h"
-#include "replay.h"
-#include "training.h"
 #include "play.h"
-#include "sdl_gpu.h"
+#include "replay.h"
 #include "shell.h"
-#include "art.h"
+#include "training.h"
+#include <byward/artwork.h>
 #include <SDL3/SDL_main.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -14,24 +14,7 @@
 #include <windows.h>
 #endif
 
-static void meter(Frame *f, uint64_t interval)
-{
-    if (!interval) return;
-    f->intervals[f->cursor] = (float)interval / 1e6f;
-    f->cursor = (f->cursor + 1) % SDL_arraysize(f->intervals);
-    if (f->samples < SDL_arraysize(f->intervals)) ++f->samples;
-    float sum = 0;
-    f->peak_ms = 0;
-    for (unsigned i = 0; i < f->samples; ++i) {
-        float ms = f->intervals[i];
-        sum += ms;
-        if (ms > f->peak_ms) f->peak_ms = ms;
-    }
-    f->mean_ms = sum / f->samples;
-    f->fps = 1000 / f->mean_ms;
-}
-
-static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const Devices *d, bool temple)
+static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const Devices *d, bool game, bool temple)
 {
     int key = 0;
     if (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat) key = e->key.scancode;
@@ -39,8 +22,8 @@ static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const 
         e->gbutton.which == SDL_GetGamepadID(d->pad)) {
         switch (e->gbutton.button) {
         case SDL_GAMEPAD_BUTTON_START: key = SDL_SCANCODE_F1; break;
-        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: if (!d->player) key = SDL_SCANCODE_F2; break;
-        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: if (!d->player) key = SDL_SCANCODE_F3; break;
+        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: if (!game) key = SDL_SCANCODE_F2; break;
+        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: if (!game) key = SDL_SCANCODE_F3; break;
         case SDL_GAMEPAD_BUTTON_BACK: if (!temple) key = SDL_SCANCODE_ESCAPE; break;
         }
     }
@@ -82,28 +65,29 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     Play *level = *active;
     bool game = level || practice;
     Settings *p = &o->prefs;
-    Devices d = {0};
-    d.player = game;
+    Devices d = {.map = game ? &game_controls : &night_controls};
     uint64_t duration = o->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
-    uint64_t end = level ? (duration * SECOND_NS + TICK_HZ - 1) / TICK_HZ : game ? training_duration() : REPLAY_END;
-    Simulation sim;
-    sim_init(&sim);
+    Session run;
+    session_open(&run);
+    Clock *clock = &run.clock;
+    NightSignal night = {0};
+    uint64_t end = level ? clock_ns(clock, duration) : game ? training_duration() : REPLAY_END;
     Frame f = {0};
     f.can_drop = !game && !o->replay && !o->capture && !log;
     if (!o->replay) open_pad(&d);
     if (log) fputs("frame,sample_ns,submit_ns,interval_ns,tick,steps,alpha,cut,late,cap,digest\n", log);
     d.origin = SDL_GetTicksNS();
-    if (!game && o->replay && !inject_replay(&sim, d.origin))
+    if (!game && o->replay && !inject_replay(clock, d.origin))
         return SDL_SetError("SDL replay input mismatch");
-    uint64_t last = 0, first = 0, pace_start = d.origin, slot = 0;
+    uint64_t last = 0, first = 0;
+    Pace pace = {d.origin, 0, p->cap};
     bool ok = true, done = false, paused = false;
     uint64_t frozen = 0;
     while (!done) {
-        unsigned cap = p->cap;
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
-            gpu_event(&e);
+            renderer_event(&e);
             if (shell) {
                 if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
                     shell->quit = done = true;
@@ -137,12 +121,12 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
             Settings before = *p;
             if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED ||
-                !shortcut(window, p, &e, &d, level != NULL)) {
+                !shortcut(window, p, &e, &d, game, level != NULL)) {
                 done = true;
                 break;
             }
             if (shell) shell_keep(shell, &before);
-            if (!o->replay && !route_input(&d, &e, &sim)) {
+            if (!o->replay && !route_input(&d, &e, clock)) {
                 ok = SDL_SetError("Input queue capacity exceeded");
                 done = true;
                 break;
@@ -163,14 +147,14 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
             f.front = &shell->front;
         }
-        if (o->tour) now = ((sim.tick + 15) * SECOND_NS + TICK_HZ - 1) / TICK_HZ;
+        if (o->tour) now = clock_ns(clock, clock->tick + 15);
         if (o->replay && now >= end) {
             now = end;
             done = true;
         }
-        uint64_t prior = sim.tick;
+        uint64_t prior = clock->tick;
         if (level && !paused) {
-            if (!play_advance(level, &sim, now, p->blend, &f)) {
+            if (!play_advance(level, &run, now, p->blend, &f)) {
                 ok = false;
                 if (shell) shell->stopped = true;
                 break;
@@ -179,20 +163,20 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         } else if (level) {
             /* The last picture stays under the menu. */
         } else if (practice) {
-            if (!training_advance(practice, &sim, now, p->blend, &f)) { ok = false; break; }
-        } else if (!sim_advance(&sim, now)) {
+            if (!training_advance(practice, &run, now, p->blend, &f)) { ok = false; break; }
+        } else if (!night_advance(&night, &run, now)) {
             ok = SDL_SetError("Clock moved backwards");
             break;
         }
-        if (!game) f.view = sim_view(&sim, p->blend);
-        f.digest = sim.digest;
-        f.late = sim.late;
+        if (!game) f.view = night_view(&night, &run, p->blend);
+        f.digest = run.digest;
+        f.late = clock->late;
         f.blend = p->blend;
         f.overlay = p->overlay && !paused;
         f.cap = p->cap;
         f.pad = d.pad != NULL;
         const char *shot = now >= 800000000 ? o->capture : NULL;
-        Present result = present(renderer, &f, shot);
+        Present result = present(renderer, draw_frame, &f, shot);
         if (result == PRESENT_FAILED) { ok = false; break; }
         if (result == PRESENT_SKIPPED) {
             SDL_Delay(10);
@@ -201,40 +185,28 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         if (shot) o->capture = NULL;
         uint64_t submitted = SDL_GetTicksNS() - d.origin;
         uint64_t interval = f.frames ? submitted - last : 0;
-        meter(&f, interval);
+        meter_add(&f.meter, interval);
         if (!f.frames) first = submitted;
         last = submitted;
         ++f.frames;
         if (log && fprintf(log, "%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64
                            ",%" PRIu64 ",%" PRIu64 ",%.9f,%d,%" PRIu64 ",%u,%08" PRIx32 "\n",
-                           f.frames, now, submitted, interval, sim.tick, sim.tick - prior,
-                           f.view.alpha, f.view.cut, sim.late, p->cap, sim.digest) < 0) {
+                           f.frames, now, submitted, interval, clock->tick, clock->tick - prior,
+                           f.view.alpha, f.view.cut, clock->late, p->cap, run.digest) < 0) {
             ok = SDL_SetError("Pacing log write failed");
             break;
         }
-        // Deadlines refer to a shared epoch. Skip missed presentation slots,
-        // never completed simulation ticks. Unlimited still obeys the swapchain.
-        if (p->cap && !done) {
-            uint64_t wall = SDL_GetTicksNS();
-            if (p->cap != cap || wall - pace_start > 3600 * SECOND_NS) {
-                pace_start = wall;
-                slot = 0;
-            }
-            ++slot;
-            uint64_t deadline = pace_start + slot * SECOND_NS / p->cap;
-            if (deadline > wall) SDL_DelayPrecise(deadline - wall);
-            else slot = (wall - pace_start) * p->cap / SECOND_NS;
-        }
+        if (!done) pace_wait(&pace, p->cap);
     }
     close_pad(&d);
     printf("frames=%" PRIu64 " submit_fps=%.2f ticks=%" PRIu64 " late=%" PRIu64
            " digest=%08" PRIx32 "\n", f.frames,
            last > first ? (double)(f.frames-1)*SECOND_NS/(last-first) : 0.0,
-           sim.tick, sim.late, sim.digest);
-    if (game && o->replay && ok && (sim.tick != complete_ticks(end) || f.frames < 2))
+           clock->tick, clock->late, run.digest);
+    if (game && o->replay && ok && (clock->tick != clock_ticks(clock, end) || f.frames < 2))
         return SDL_SetError("Incomplete player replay");
-    if (!game && ok && o->replay && (sim.tick != 90 || sim.consumed != REPLAY_COUNT ||
-        sim.digest != REPLAY_DIGEST || sim.late || f.frames < 2 || o->capture))
+    if (!game && ok && o->replay && (clock->tick != 90 || clock->consumed != REPLAY_COUNT ||
+        run.digest != REPLAY_DIGEST || clock->late || f.frames < 2 || o->capture))
         return SDL_SetError("Incomplete replay or trace mismatch");
     return ok;
 }
@@ -257,7 +229,7 @@ static const char usage[] =
 static void window_icon(SDL_Window *window)
 {
     enum { SIDE = 256 };
-    uint32_t *pixels = art_pixels(ART_APP, SIDE, SIDE, 2);
+    uint32_t *pixels = artwork_pixels(app_mark, SIDE, SIDE, 2);
     SDL_Surface *icon = pixels ? SDL_CreateSurfaceFrom(SIDE, SIDE, SDL_PIXELFORMAT_RGBA32, pixels, SIDE * 4) : NULL;
     /* Some desktops only take it from the desktop entry. */
     if (icon) SDL_SetWindowIcon(window, icon);
@@ -354,7 +326,7 @@ int main(int argc, char **argv)
         SDL_SetWindowMinimumSize(window, 640, 360);
         window_icon(window);
     }
-    Renderer *r = window ? gpu_open(window, o.gpu) : NULL;
+    Renderer *r = window ? renderer_open(window, o.gpu, &renderer_config) : NULL;
     /* Without a terminal this is the only place to say it. */
     if (o.app && !r)
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero",
@@ -375,7 +347,7 @@ int main(int argc, char **argv)
     if (!ok) SDL_Log("Absolute Zero: %s", SDL_GetError());
     if (log && fclose(log)) { perror(o.log); ok = false; }
     profile_close(&profile);
-    gpu_close(r);
+    renderer_close(r);
     if (window) SDL_DestroyWindow(window);
     SDL_Quit();
     return ok ? 0 : 1;

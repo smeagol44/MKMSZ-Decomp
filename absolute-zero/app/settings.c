@@ -1,4 +1,5 @@
 #include "settings.h"
+#include <byward/files.h>
 #include <string.h>
 
 static const unsigned caps[] = {30, 60, 90, 120, 144, 165, 240, 360, 0};
@@ -108,32 +109,9 @@ void setting_copy(Settings *to, const Settings *from, Setting which)
     put(to, which, get(from, which));
 }
 
-static char *join(const char *folder, const char *name)
-{
-    char *path = NULL;
-    return SDL_asprintf(&path, "%s%s", folder, name) < 0 ? NULL : path;
-}
-
-/* Replace the file in one step. A failed write leaves the old one alone. */
-static bool replace_file(const char *path, const void *data, size_t size)
-{
-    char *pending = join(path, ".tmp");
-    if (!pending) return false;
-    bool ok = SDL_SaveFile(pending, data, size) && SDL_RenamePath(pending, path);
-    if (!ok) {
-        /* Keep the reason, not what the clean-up says. */
-        char why[256];
-        SDL_strlcpy(why, SDL_GetError(), sizeof why);
-        SDL_RemovePath(pending);
-        SDL_SetError("%s", why);
-    }
-    SDL_free(pending);
-    return ok;
-}
-
 static bool have(const char *folder, const char *name)
 {
-    char *path = join(folder, name);
+    char *path = join_path(folder, name);
     bool found = path && SDL_GetPathInfo(path, NULL);
     SDL_free(path);
     return found;
@@ -149,7 +127,7 @@ char *data_folder(void)
 bool adopt_save(const char *folder)
 {
     if (!folder || have(folder, "settings.ini") || have(folder, "campaign.sav") || !have(folder, "Aurora")) return true;
-    char *old = join(folder, "Aurora"), *from = join(folder, "Aurora/campaign.sav"), *to = join(folder, "campaign.sav");
+    char *old = join_path(folder, "Aurora"), *from = join_path(folder, "Aurora/campaign.sav"), *to = join_path(folder, "campaign.sav");
     int count = 0;
     size_t size;
     /* A folder that can't be listed is a failure, not an empty one. */
@@ -177,7 +155,7 @@ bool profile_adopt(Profile *p)
 /* The 8-byte preferences of the development builds. */
 static void read_legacy(Profile *p)
 {
-    char *path = join(p->folder, "Aurora/settings.dat");
+    char *path = join_path(p->folder, "Aurora/settings.dat");
     size_t size = 0;
     unsigned char *b = path ? SDL_LoadFile(path, &size) : NULL;
     if (b && size == 8 && !memcmp(b, "AUR1", 4) && b[4] < SDL_arraysize(caps) && b[5] < 2 && b[6] < 2 && b[7] < 2) {
@@ -221,7 +199,7 @@ void profile_open(Profile *p, char *folder)
     p->prefs.overlay = false;
     p->folder = folder;
     profile_adopt(p);
-    char *path = folder ? join(folder, "settings.ini") : NULL;
+    char *path = folder ? join_path(folder, "settings.ini") : NULL;
     char *text = path ? SDL_LoadFile(path, NULL) : NULL;
     SDL_free(path);
     if (!text) {
@@ -244,7 +222,7 @@ bool profile_save(const Profile *p)
     if (!p->folder) return SDL_SetError("No folder for settings");
     /* This file also marks the copy as finished. */
     if (p->pending) return SDL_SetError("The earlier saves have to be copied first");
-    char *path = join(p->folder, "settings.ini"), *text = NULL;
+    char *path = join_path(p->folder, "settings.ini"), *text = NULL;
     const Settings *s = &p->prefs;
     int size = SDL_asprintf(&text,
                             "# Absolute Zero settings\n%s=%u\n%s=%u\n%s=%u\n%s=%u\n%s=%u\nrom=%s\n%s",

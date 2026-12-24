@@ -2,7 +2,6 @@
  * renderer and the game are stand-ins, so no display or image is needed. */
 #include "rom.h"
 #include "save_file.h"
-#include "sdl_gpu.h"
 #include "shell.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -54,7 +53,8 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
 void play_close(Play *p) { closed += p != NULL; }
 void play_pause(Play *p, bool pause) { (void)p; (void)pause; }
 void play_volume(Play *p, unsigned percent) { (void)p; volume = percent; }
-void gpu_event(const SDL_Event *e) { (void)e; }
+void draw_frame(Canvas *canvas, const void *frame) { (void)canvas; (void)frame; }
+void renderer_event(const SDL_Event *e) { (void)e; }
 char *rom_nearby(void) { return NULL; }
 const char *rom_problem(const char *path) { return strstr(path, "good") ? NULL : "Not this one."; }
 
@@ -68,8 +68,10 @@ static void push_key(SDL_Scancode code)
 }
 
 /* Called once per frame in place of the GPU. */
-Present present(Renderer *r, const Frame *f, const char *capture)
+Present present(Renderer *r, Picture draw, const void *frame, const char *capture)
 {
+    const Frame *f = frame;
+    if (draw != draw_frame) fault = true;
     static bool pressed;
     static uint64_t still;
     (void)r;

@@ -1,5 +1,5 @@
-#ifndef AURORA_HOST_H
-#define AURORA_HOST_H
+#ifndef AZ_HOST_H
+#define AZ_HOST_H
 /* Private value projections. Never map a ROM, guest pointer or o32 offset
  * onto one of these types. Only named members are shared with the bodies. */
 #include <stdint.h>

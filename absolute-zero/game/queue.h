@@ -1,5 +1,5 @@
-#ifndef AURORA_QUEUE_H
-#define AURORA_QUEUE_H
+#ifndef AZ_QUEUE_H
+#define AZ_QUEUE_H
 #include "stage.h"
 
 /* No guest pointers cross the presentation boundary. The atlas belongs to

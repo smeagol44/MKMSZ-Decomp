@@ -12,8 +12,8 @@
  * over an existing file. Output files are for the owner's machine only.
  * --trace prints the synthesizer calls in the format of the stock oracle
  * (tools/traces/audio/trace_native_audio.py). */
-#include "wess.h"
-#include "../rules/sha256.h"
+#include "cartridge.h"
+#include "sound.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,16 +24,6 @@
 #endif
 
 typedef struct { WessSynth *synth; int trace; } Sink;
-
-static void sha256_hex(const uint8_t *data, size_t size, char hex[65])
-{
-    Sha sha;
-    uint8_t out[32];
-    sha_init(&sha);
-    sha_add(&sha, data, (uint32_t)size);
-    sha_end(&sha, out);
-    for (int i = 0; i < 32; i++) snprintf(hex + 2 * i, 3, "%02x", out[i]);
-}
 
 static void sink(void *context, unsigned tick, const WessOp *op)
 {
@@ -129,15 +119,13 @@ int main(int argc, char **argv)
     size_t size;
     uint8_t *image = read_file(rom, &size);
     if (!image) { fprintf(stderr, "cannot read %s\n", rom); return 1; }
-    char digest[65];
-    sha256_hex(image, size, digest);
-    if (strcmp(digest, wess_stock_sha256)) {
-        fprintf(stderr, "image SHA-256 %s is not the clean USA Rev. 0 big-endian image\n", digest);
+    if (!cartridge_authentic(image, size)) {
+        fprintf(stderr, "%s is not the clean USA Rev. 0 big-endian image\n", rom);
         return 1;
     }
     WessBank bank;
     char error[128];
-    if (!wess_bank_load(&bank, image, size, error, sizeof error)) { fprintf(stderr, "bank: %s\n", error); return 1; }
+    if (!wess_bank_load(&bank, image, size, &mkmsz_sounds, error, sizeof error)) { fprintf(stderr, "bank: %s\n", error); return 1; }
     int status = 0;
     if (list) {
         for (int e = 0; e < bank.event_count; e++) {

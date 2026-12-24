@@ -1,4 +1,4 @@
-#include "scene.h"
+#include "draw.h"
 #include <cmath>
 #include <initializer_list>
 
@@ -46,7 +46,7 @@ void beacon(Canvas &c, const View &v)
 }
 }
 
-void night_signal(Canvas &c, const View &v)
+void draw_night_signal(Canvas &c, const View &v)
 {
     c.wash({-700,-450},{1980,460},0x060c21ff,0x234b77ff);
     c.wash({-700,220},{1980,460},0x71538600,0xd77f8bff);

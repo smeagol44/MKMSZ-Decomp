@@ -1,5 +1,5 @@
-#ifndef ABSOLUTE_ZERO_SETTINGS_H
-#define ABSOLUTE_ZERO_SETTINGS_H
+#ifndef AZ_SETTINGS_H
+#define AZ_SETTINGS_H
 #include <SDL3/SDL.h>
 
 typedef struct {
@@ -24,6 +24,9 @@ Settings defaults(void);
 bool parse_cap(const char *text, unsigned *value);
 unsigned next_cap(unsigned cap);
 const char *setting_label(Setting which);
+#ifdef __cplusplus
+extern "C"
+#endif
 const char *setting_note(Setting which);
 void setting_text(const Settings *s, Setting which, char *text, size_t size);
 /* direction is -1 or 1, or 0 for the next choice and back to the first. */

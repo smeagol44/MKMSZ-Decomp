@@ -1,8 +1,5 @@
 // The menus, drawn from a const Front. No SDL video, GPU or ImGui here.
-#include "scene.h"
-extern "C" {
-#include "frontend.h"
-}
+#include "draw.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -134,7 +131,7 @@ void heading(Canvas &c, float a, float y, const char *title)
 
 void rom(Canvas &c, const Front &f, float a)
 {
-    c.mark(ART_APP, {MIDDLE, 116}, 128, a);
+    c.mark(app_mark, {MIDDLE, 116}, 128, a);
     Point p{300, 212}, q{980, 500};
     float glow = f.hover ? 1.f : 0.f;
     c.box(p, q, 14, fade(f.hover ? 0x00dff62e : 0x0f294a70, a));
@@ -255,7 +252,7 @@ void game_menu(Canvas &c, const Front &f, float a)
 }
 }
 
-void front_end(Canvas &c, const Front &f)
+void draw_front_end(Canvas &c, const Front &f)
 {
     if (f.screen == SCREEN_GAME) {
         if (f.curtain > 0) c.cover(fade(0x000000ff, f.curtain), fade(0x000000ff, f.curtain));
@@ -270,7 +267,7 @@ void front_end(Canvas &c, const Front &f)
         backdrop(c, f);
     }
     if (f.brand > 0) {
-        c.mark(ART_APP, {MIDDLE, 196}, 236, f.brand);
+        c.mark(app_mark, {MIDDLE, 196}, 236, f.brand);
         c.text({MIDDLE, 344}, 38, fade(0xffffffff, f.brand), "ABSOLUTE ZERO", .5f, 16, true);
     }
     switch (f.screen) {
@@ -286,7 +283,7 @@ void front_end(Canvas &c, const Front &f)
     case SCREEN_CONTROLS: controls(c, f, a); break;
     case SCREEN_PAUSE:
     case SCREEN_LEAVE: game_menu(c, f, a); break;
-    case SCREEN_SPLASH: c.mark(ART_ENGINE, {MIDDLE, 360}, 232, f.splash); break;
+    case SCREEN_SPLASH: c.mark(byward_mark, {MIDDLE, 360}, 232, f.splash); break;
     default: break;
     }
 }

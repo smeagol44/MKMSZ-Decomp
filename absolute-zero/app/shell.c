@@ -1,7 +1,6 @@
 #include "shell.h"
 #include "rom.h"
 #include "save_file.h"
-#include "sdl_gpu.h"
 #include <string.h>
 
 enum { FIRST_REPEAT = 380, NEXT_REPEAT = 90 };
@@ -324,7 +323,7 @@ Play *shell_menu(Shell *s)
     for (;;) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
-            gpu_event(&e);
+            renderer_event(&e);
             if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
                 s->quit = true;
                 play_close(game);
@@ -338,7 +337,7 @@ Play *shell_menu(Shell *s)
         /* The requests below can take a moment, so show the frame first. */
         Frame f = {0};
         f.front = &s->front;
-        Present shown = present(s->renderer, &f, NULL);
+        Present shown = present(s->renderer, draw_frame, &f, NULL);
         if (shown == PRESENT_FAILED) {
             s->failed = true;
             play_close(game);
@@ -410,7 +409,7 @@ static bool settle(Renderer *renderer, Front *front, float seconds, const char *
     for (float t = 0; t < seconds; t += 1.f / 60) front_tick(front, 1.f / 60);
     front_take(front);
     for (int tries = 0; tries < 200; ++tries) {
-        Present shown = present(renderer, &f, file);
+        Present shown = present(renderer, draw_frame, &f, file);
         if (shown != PRESENT_SKIPPED) return shown == PRESENT_OK;
         SDL_PumpEvents();
         SDL_Delay(10);

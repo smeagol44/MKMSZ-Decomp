@@ -1,5 +1,5 @@
 #include "catalog.h"
-#include "sha256.h"
+#include <byward/sha256.h>
 #include <string.h>
 
 static bool valid_size(const Catalog *c)

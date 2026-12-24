@@ -1,3 +1,4 @@
+#include "cartridge.h"
 #include "media.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,3 +1,4 @@
+#include "cartridge.h"
 #include "stage.h"
 #include <stdio.h>
 #include <stdlib.h>

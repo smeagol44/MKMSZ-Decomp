@@ -1,5 +1,5 @@
-#ifndef AURORA_IMAGE_H
-#define AURORA_IMAGE_H
+#ifndef AZ_IMAGE_H
+#define AZ_IMAGE_H
 #include "media.h"
 
 static inline uint16_t be16(const uint8_t *p) { return (uint16_t)(p[0] * 256u + p[1]); }

@@ -1,6 +1,5 @@
-/* No cartridge input. Hand-written instruction cases for the compatibility
- * boundary and synthetic big-endian actor/controller/trigger records. */
-#include "lift_runtime.h"
+/* The interpreter and its boundary with a host, on hand-written code. */
+#include <byward/lift.h>
 #include <stdio.h>
 #include <stdlib.h>
 #define CHECK(test)                                                                                          \
@@ -11,21 +10,36 @@
         }                                                                                                    \
     } while (0)
 
-static bool trapped(Stage *s, Word entry)
+static bool trapped(Machine *s, Word entry)
 {
     if (setjmp(s->trap)) return true;
     execute(s, entry);
     return false;
 }
 
+/* A stop at 0x3000 and a service at 0x3010 that doubles its argument. */
+static MachineStop stops(Machine *s, Word pc)
+{
+    (void)s;
+    return pc == 0x80003000u ? MACHINE_STOP : MACHINE_RUN;
+}
+
+static bool service(Machine *s, Word pc)
+{
+    if (pc != 0x80003010u || s->hooks[0x3010 / 4] != 7) return false;
+    ++*(int *)s->state;
+    s->cpu.r[2] = 2 * s->cpu.r[4];
+    return true;
+}
+
 int main(void)
 {
-    Stage *s = calloc(1, sizeof(*s));
-    CHECK(s);
-    s->ram = calloc(1, RAM_SIZE);
-    CHECK(s->ram);
+    static const MachineHost host = {.map = {.side_stack = 0x80700000u}, .stops = stops, .service = service};
+    int served = 0;
+    Machine *s = calloc(1, sizeof(*s));
+    CHECK(s && machine_open(s, &host, &served, sizeof(served)));
     if (setjmp(s->trap)) {
-        fprintf(stderr, "%s\n", stage_error(s));
+        fprintf(stderr, "%s\n", s->error);
         return 1;
     }
     s->budget = 100;
@@ -48,56 +62,27 @@ int main(void)
     s->budget = 0;
     CHECK(trapped(s, entry + 4));
     s->budget = 100;
-    bind_projections(s);
-    /* Lifted recovered C, when the build lifted: a resident binding beyond
-     * index 32 runs and every Temple-overlay entry declines while the overlay
-     * is not loaded. */
-    unsigned rotation = lift_count_total, overlays = 0;
-    for (unsigned k = 0; k < lift_count_total; k++) {
-        if (!strcmp(lift_table[k].name, "transform_install_rotation")) rotation = k;
-        if (lift_table[k].overlay && s->lift.live[k]) {
-            ++overlays;
-            CHECK(!lift_live(s, k) && !lift_service(s, lift_table[k].start));
-        }
-    }
-    if (lift_count_total) {
-        CHECK(rotation >= 32 && rotation < lift_count_total && lift_live(s, rotation) && overlays);
-        for (Word i = 0; i < 9; i++)
-            put16(s, 0x80004000u + 2 * i, i % 4 ? 0 : 0x1000); /* identity in Q12 */
-        s->cpu.r[4] = 0x80004000u;
-        s->cpu.r[29] = 0x807c0000u;
-        CHECK(lift_service(s, lift_table[rotation].start));
-        CHECK(word_at(s, 0x80111dbc) == 0x1a9a9 && word_at(s, 0x801114f8) == 0x3f800000u);
-        CHECK(half_at(s, 0x802c1768) == 0x1000 && half_at(s, 0x802c176a) == 0);
-    }
-    Word a = 0x80001000, c = 0x80003000, trigger = 0x80005000;
-    put32(s, 0x802c1ac0, c);
-    put32(s, 0x802e73dc, a);
-    put32(s, c + 0x6e0, a);
-    put16(s, c + 0x654, 83);
-    put16(s, c + 0x6bc, 0x2000);
-    put16(s, entry, 21);
-    s->cpu.r[4] = c;
-    s->cpu.r[5] = entry;
-    CHECK(execute(s, 0x8002e1fc) == RETURN_PC && half_at(s, c + 0x654) == 73 && half_at(s, entry) == 10);
-    CHECK(s->cpu.r[2] == 0x4000);
-    put16(s, c + 0x6bc, 0);
-    put16(s, entry, 74);
-    CHECK(execute(s, 0x8002e1fc) == RETURN_PC && half_at(s, c + 0x654) == 0 && s->cpu.r[2] == 0x8000);
-    s->overlay = 0xa0;
-    put32(s, a + 0x7c, a + 0x108);
-    put16(s, a + 0x10e, 108);
-    put32(s, 0x801114f4, trigger);
-    put32(s, trigger + 12, 100);
-    put32(s, trigger + 16, 10);
-    put32(s, trigger + 20, 1);
-    s->cpu.r[4] = 0;
-    put32(s, a + 0x2c, 50 << 8);
-    CHECK(execute(s, 0x802ef5e4) == RETURN_PC && s->cpu.r[2] == 1);
-    put32(s, a + 0x2c, 51 << 8);
-    CHECK(execute(s, 0x802ef5e4) == RETURN_PC && s->cpu.r[2] == 0);
-    CHECK(s->state.projected == 4);
-    CHECK(stage_pad(245) == 0 && stage_pad(246) == 0x2004 && !stage_pad(TAPE_LENGTH));
-    stage_close(s);
+    /* Execution ends at a stop, before any service. A service replaces the
+     * call. Where none answers, the original instructions run. */
+    s->hooks[0x3000 / 4] = 1;
+    s->hooks[0x3010 / 4] = 7;
+    CHECK(execute(s, 0x80003000u) == 0x3000);
+    s->cpu.r[4] = 21;
+    CHECK(machine_call(s, 0x80003010u, 0x80600000u) == 42 && served == 1 && s->cpu.r[4] == 21);
+    const Word loads[] = {0x03e00008, 0x8fa20010}; /* jr ra; v0 = 16(sp), the fifth argument */
+    put32(s, 0x80003010u, loads[0]);
+    put32(s, 0x80003014u, loads[1]);
+    s->hooks[0x3010 / 4] = 6;
+    s->cpu.r[29] = 0x80600000u;
+    put32(s, 0x80600010u, 1234);
+    CHECK(machine_call_aside(s, 0x80003010u) == 1234 && word_at(s, 0x80700010u) == 1234);
+    CHECK(served == 1 && s->cpu.r[29] == 0x80600000u && !s->side);
+    /* A machine without recovered C binds none. */
+    lift_bind(s);
+    CHECK(!lift_stats(s).functions && !lift_service(s, 0x80003010u) && machine_effect(s, loads, 2));
+    CHECK(trapped(s, 0xc0000000u) && strstr(s->error, "instruction address"));
+    machine_close(s);
+    free(s);
+    puts("The interpreter, stops, services and calls passed");
     return 0;
 }

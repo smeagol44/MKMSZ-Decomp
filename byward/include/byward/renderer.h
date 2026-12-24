@@ -1,13 +1,32 @@
-#ifndef AURORA_SDL_GPU_H
-#define AURORA_SDL_GPU_H
+#ifndef BYWARD_RENDERER_H
+#define BYWARD_RENDERER_H
 #include <SDL3/SDL.h>
-#include "render.h"
+#include <byward/asset.h>
+
+/* One window on SDL_GPU: Vulkan, or Direct3D 12 where Vulkan is missing.
+ * The game describes a frame on a Canvas (byward/canvas.h). It never sees a
+ * device, a backend or a texture handle. */
+typedef struct Renderer Renderer;
+typedef struct Canvas Canvas; /* C++, byward/canvas.h */
+typedef void (*Picture)(Canvas *canvas, const void *frame);
+typedef enum { PRESENT_FAILED, PRESENT_SKIPPED, PRESENT_OK } Present;
+
+typedef struct {
+    Asset regular, strong; /* TrueType fonts of Canvas::text */
+    SDL_FColor clear;      /* outside whatever a picture covers */
+} RendererConfig;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-Renderer *gpu_open(SDL_Window *window, const char *driver);
-void gpu_event(const SDL_Event *event);
-void gpu_close(Renderer *renderer);
+/* driver is an SDL_GPU driver name, "auto", or NULL for the best order on
+ * this system. */
+Renderer *renderer_open(SDL_Window *window, const char *driver, const RendererConfig *config);
+void renderer_event(const SDL_Event *event);
+void renderer_close(Renderer *renderer);
+/* Draw and show one frame. capture, if any, names a PNG file that receives
+ * the same pixels. */
+Present present(Renderer *renderer, Picture draw, const void *frame, const char *capture);
 #ifdef __cplusplus
 }
 #endif

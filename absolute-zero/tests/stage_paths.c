@@ -1,4 +1,5 @@
 /* Private non-tape checks for the owner image. No media enters CI. */
+#include "cartridge.h"
 #include "visual.h"
 #include "sound.h"
 #include <stdio.h>

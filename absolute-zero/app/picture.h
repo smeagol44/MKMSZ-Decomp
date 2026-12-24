@@ -1,9 +1,12 @@
-#ifndef AURORA_RENDER_H
-#define AURORA_RENDER_H
-#include "simulation.h"
+#ifndef AZ_PICTURE_H
+#define AZ_PICTURE_H
+#include "session.h"
 #include "visual.h"
+#include <byward/pacing.h>
+#include <byward/renderer.h>
 
-/* Only presentation crosses this boundary. No device, backend or OS types. */
+/* All that a picture of this game is drawn from. No device, backend or guest
+ * pointer crosses this boundary. */
 struct Front;
 typedef struct {
     View view;
@@ -17,18 +20,16 @@ typedef struct {
     uint32_t digest;
     unsigned cap;
     bool overlay, blend, pad, can_drop;
-    float fps, mean_ms, peak_ms;
-    float intervals[120];
-    unsigned cursor, samples;
+    Meter meter;
 } Frame;
-
-typedef enum { PRESENT_FAILED, PRESENT_SKIPPED, PRESENT_OK } Present;
-typedef struct Renderer Renderer;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-Present present(Renderer *renderer, const Frame *frame, const char *capture);
+/* A Picture whose frame is a Frame. */
+void draw_frame(Canvas *canvas, const void *frame);
+extern const RendererConfig renderer_config;
+extern const Asset app_mark, font_medium, font_regular;
 #ifdef __cplusplus
 }
 #endif

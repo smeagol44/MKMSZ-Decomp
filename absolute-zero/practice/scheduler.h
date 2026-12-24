@@ -1,7 +1,7 @@
-#ifndef AURORA_SCHEDULER_H
-#define AURORA_SCHEDULER_H
+#ifndef AZ_SCHEDULER_H
+#define AZ_SCHEDULER_H
 #include "host.h"
-#include "engine.h"
+#include "player.h"
 
 /* One active engine at a time. The switch function must hand off exclusively
  * to the selected process or return control to its dispatcher. */
@@ -27,5 +27,5 @@ short palette_active(unsigned selector);
  * borrowed during the callback and must never be retained. */
 typedef void (*StrikeProbe)(unsigned tick, int attack, const Controller *source,
                             const Controller *target, u16 before, u16 result);
-const char *observe_encounter(FighterMedia *, const StackOps *, Exchange, Visit, void *, StrikeProbe);
+const char *observe_encounter(FighterMedia *, OpenStack, Exchange, Visit, void *, StrikeProbe);
 #endif

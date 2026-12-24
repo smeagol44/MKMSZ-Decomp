@@ -1,5 +1,5 @@
-#ifndef AURORA_SAVE_FILE_H
-#define AURORA_SAVE_FILE_H
+#ifndef AZ_SAVE_FILE_H
+#define AZ_SAVE_FILE_H
 #include "stage.h"
 
 /* directory ends in a separator, as returned by SDL_GetPrefPath.

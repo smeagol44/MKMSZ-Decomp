@@ -1,16 +1,14 @@
-/* One producer in play_advance, one consumer on the SDL output clock.
- * Tag updates carry the bytes that were live at enqueue, never pointers.
- * The private verification driver drains the same queue without an OS device. */
-#include "music.h"
+/* One producer in the simulation, one consumer on the SDL output clock.
+ * Offline checks drain the same queue without an OS device. */
+#include <byward/mixer.h>
 #include <SDL3/SDL.h>
-#include <stdio.h>
 
 enum { CAPACITY = 512, BLOCK = 184, LEAD = 4 };
 typedef struct {
     Sound command;
     unsigned due, deadline;
 } Pending;
-struct Music {
+struct Mixer {
     SDL_AudioStream *stream;
     WessBank bank;
     WessSynth synth;
@@ -18,23 +16,25 @@ struct Music {
     Pending queue[CAPACITY];
     SDL_AtomicInt read, write, cursor;
     unsigned dropped, delayed, worst, retimed, trim, music, effects, controls, peak, starts;
+    unsigned hz;
+    int music_tag;
     bool offline, failed;
 };
 
 static void synth(void *data, unsigned tick, const WessOp *op)
 {
-    Music *m = data;
+    Mixer *m = data;
     (void)tick;
     if (op->kind == WESS_OP_START) ++m->starts;
     wess_synth_apply(&m->synth, op);
 }
 
-static void apply(Music *m, const Sound *c)
+static void apply(Mixer *m, const Sound *c)
 {
     WessSequencer *seq = &m->seq;
     switch (c->kind) {
     case SOUND_PLAY:
-        if (c->tag == 1)
+        if (c->tag == m->music_tag)
             ++m->music;
         else
             ++m->effects;
@@ -62,7 +62,7 @@ static void apply(Music *m, const Sound *c)
     }
 }
 
-static void render_block(Music *m, int16_t *samples)
+static void render_block(Mixer *m, int16_t *samples)
 {
     unsigned cursor = (unsigned)SDL_GetAtomicInt(&m->cursor);
     int pos = SDL_GetAtomicInt(&m->read);
@@ -93,7 +93,7 @@ static void render_block(Music *m, int16_t *samples)
 static void SDLCALL audio(void *data, SDL_AudioStream *stream, int need, int total)
 {
     (void)total;
-    Music *m = data;
+    Mixer *m = data;
     int16_t samples[BLOCK * 2];
     while (need > 0) {
         render_block(m, samples);
@@ -105,14 +105,14 @@ static void SDLCALL audio(void *data, SDL_AudioStream *stream, int need, int tot
     }
 }
 
-static unsigned audio_tick(unsigned step)
+static unsigned audio_tick(const Mixer *m, unsigned step)
 {
-    return (unsigned)((uint64_t)step * WESS_OUTPUT_RATE / (30 * BLOCK));
+    return (unsigned)((uint64_t)step * WESS_OUTPUT_RATE / (m->hz * BLOCK));
 }
 
-static void post(void *data, const Sound *command)
+void mixer_post(void *data, const Sound *command)
 {
-    Music *m = data;
+    Mixer *m = data;
     int pos = SDL_GetAtomicInt(&m->write);
     int next = (pos + 1) % CAPACITY;
     if (next == SDL_GetAtomicInt(&m->read)) {
@@ -123,7 +123,7 @@ static void post(void *data, const Sound *command)
      * Never schedule live input more than LEAD blocks beyond its cursor.
      * Both clocks are monotone. Retain the original deadline to measure
      * missed onsets, including commands already late at publication. */
-    unsigned deadline = audio_tick(command->step) + LEAD;
+    unsigned deadline = audio_tick(m, command->step) + LEAD;
     unsigned due = deadline;
     if (!m->offline) {
         unsigned limit = (unsigned)SDL_GetAtomicInt(&m->cursor) + LEAD;
@@ -139,9 +139,10 @@ static void post(void *data, const Sound *command)
 
 /* A user restart is a hard cut. A normal WESS stop can leave voices
  * fading and cannot retract PCM already queued in SDL. Retain decoded
- * waves and lifetime diagnostics, reset everything on the stage clock. */
-static bool reset_stream(Music *m)
+ * waves and lifetime diagnostics, reset everything on the session clock. */
+bool mixer_reset(Mixer *m)
 {
+    if (!m) return true;
     if (m->stream && !SDL_LockAudioStream(m->stream)) return false;
     bool ok = !m->stream || SDL_ClearAudioStream(m->stream);
     if (ok) {
@@ -155,52 +156,43 @@ static bool reset_stream(Music *m)
     return ok;
 }
 
-bool music_start(Music *m, Stage *stage)
+void mixer_drain(Mixer *m, unsigned step, bool finish)
 {
-    if (!m) return true;
-    if (!reset_stream(m)) return false;
-    stage_listen(stage, post, m);
-    return true;
-}
-
-bool music_check(Music *m, unsigned step, unsigned length)
-{
-    if (!m || !m->offline) return true;
+    if (!m || !m->offline) return;
     int16_t samples[BLOCK * 2];
-    unsigned end = audio_tick(step) + (step == length ? LEAD + 1 : 0);
+    const unsigned end = audio_tick(m, step) + (finish ? LEAD + 1 : 0);
     while ((unsigned)SDL_GetAtomicInt(&m->cursor) < end)
         render_block(m, samples);
-    if (step != length) return true;
-    if (length == CAMPAIGN_LENGTH) {
-        if (!m->starts || !m->peak || m->music != 20 || m->effects != 12456 || m->controls != 27413 || m->dropped || m->delayed)
-            return SDL_SetError("WESS campaign trace mismatch");
-        return true;
-    }
-    if (m->music != 4 || m->effects != 446 || m->controls != 1517 || !m->starts || !m->peak || m->dropped ||
-        m->delayed)
-        return SDL_SetError("WESS trace mismatch");
-    return true;
 }
 
-Music *music_open(const uint8_t *rom, bool offline)
+MixerStats mixer_stats(Mixer *m)
 {
-    Music *m = SDL_calloc(1, sizeof(*m));
+    const int pending = CAPACITY + SDL_GetAtomicInt(&m->write) - SDL_GetAtomicInt(&m->read);
+    return (MixerStats){m->music, m->effects,  m->controls, m->starts, m->peak, m->dropped,
+                        m->delayed, m->worst, m->retimed, m->trim,   (unsigned)pending % CAPACITY, m->failed};
+}
+
+Mixer *mixer_open(const MixerConfig *config)
+{
+    Mixer *m = SDL_calloc(1, sizeof(*m));
     if (!m) return NULL;
     char error[160] = {0};
-    m->offline = offline;
-    if (!wess_bank_load(&m->bank, rom, ROM_SIZE, error, sizeof(error)) ||
+    m->offline = config->offline;
+    m->hz = config->hz;
+    m->music_tag = config->music_tag;
+    if (!wess_bank_load(&m->bank, config->image, config->size, config->layout, error, sizeof(error)) ||
         !wess_synth_init(&m->synth, &m->bank, WESS_OUTPUT_RATE) || !wess_synth_prepare(&m->synth)) {
         SDL_SetError("WESS preparation failed %s", error);
-        music_close(m);
+        mixer_close(m);
         return NULL;
     }
     wess_sequencer_init(&m->seq, &m->bank, synth, m);
-    if (!offline) {
+    if (!m->offline) {
         SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
         if (!SDL_InitSubSystem(SDL_INIT_AUDIO) ||
             !(m->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio, m)) ||
             !SDL_ResumeAudioStreamDevice(m->stream)) {
-            music_close(m);
+            mixer_close(m);
             return NULL;
         }
     }
@@ -209,7 +201,7 @@ Music *music_open(const uint8_t *rom, bool offline)
 
 /* The block cursor stops with the device, so queued commands keep their
  * distance to it. */
-void music_pause(Music *m, bool pause)
+void mixer_pause(Mixer *m, bool pause)
 {
     if (!m || !m->stream) return;
     if (!(pause ? SDL_PauseAudioStreamDevice(m->stream) : SDL_ResumeAudioStreamDevice(m->stream)))
@@ -217,21 +209,16 @@ void music_pause(Music *m, bool pause)
 }
 
 /* Squared, so that equal steps sound about equally large. */
-void music_volume(Music *m, unsigned percent)
+void mixer_volume(Mixer *m, unsigned percent)
 {
     float level = (float)percent / 100;
     if (m && m->stream) SDL_SetAudioStreamGain(m->stream, level * level);
 }
 
-void music_close(Music *m)
+void mixer_close(Mixer *m)
 {
     if (!m) return;
     if (m->stream) SDL_DestroyAudioStream(m->stream);
-    int pending = (CAPACITY + SDL_GetAtomicInt(&m->write) - SDL_GetAtomicInt(&m->read)) % CAPACITY;
-    printf("WESS music=%u effects=%u updates=%u starts=%u peak=%u dropped=%u delayed=%u worst_blocks=%u "
-           "retimed=%u max_trim_blocks=%u pending=%d failed=%d\n",
-           m->music, m->effects, m->controls, m->starts, m->peak, m->dropped, m->delayed, m->worst,
-           m->retimed, m->trim, pending, m->failed);
     wess_synth_free(&m->synth);
     wess_bank_free(&m->bank);
     SDL_free(m);

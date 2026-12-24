@@ -1,15 +1,17 @@
 /* Build tool: draw the application mark into icon files.
  *   make_icon FILE.ico        all sizes that Windows asks for
  *   make_icon FILE.png SIZE   one square picture */
-#include "art.h"
 #include <SDL3/SDL.h>
+#include <byward/artwork.h>
 #include <stdio.h>
 #include <string.h>
+
+extern const Asset app_mark;
 
 /* The mark fills small sizes and keeps a little air in large ones. */
 static uint32_t *draw(int side)
 {
-    return art_pixels(ART_APP, side, side, side / 64);
+    return artwork_pixels(app_mark, side, side, side / 64);
 }
 
 static bool png(const char *file, int side)

@@ -1,6 +1,6 @@
-#ifndef AURORA_TEMPLE_H
-#define AURORA_TEMPLE_H
-#include "engine.h"
+#ifndef AZ_TEMPLE_H
+#define AZ_TEMPLE_H
+#include "player.h"
 
 /* A render list, never a target pointer graph. The host presents only
  * the most recent camera sample. */

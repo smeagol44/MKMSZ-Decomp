@@ -15,8 +15,8 @@
  *                  and those words. Callee RETURN stands for the end. */
 #ifndef LIFT_RECORD_H
 #define LIFT_RECORD_H
-#include "context.h"
-#include "lift_runtime.h"
+#include "cartridge.h"
+#include "guest.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,7 +30,10 @@ enum {
     RETURN = 1,
     CALL_WORDS = 20, /* before the frame's words */
     FRAME_WORDS = 400,
-    FUNCTIONS = 4096
+    FUNCTIONS = 4096,
+    THREAD_AREA = 0xeed80, /* as in mkmsz_host */
+    THREAD_AREA_END = 0x10bc20,
+    HOST_AREA = 0x7a0000
 };
 
 /* How a run ended. */
@@ -42,7 +45,7 @@ enum { NOTHING, WORD, POINTER, FLOAT, DOUBLE, WIDE, SIGNED16, UNSIGNED16, SIGNED
 
 typedef struct {
     Word start, end;
-    unsigned overlay;
+    unsigned bank;
     int result;
     unsigned count, kind[12], pointee[12];
     unsigned native_frame, frame;
@@ -56,7 +59,7 @@ typedef struct {
 static Function function[FUNCTIONS];
 static unsigned functions;
 
-/* derive.py lists the functions in the order of lift_table. */
+/* derive.py lists the functions in the order of lift_module. */
 static bool read_functions(const char *path)
 {
     FILE *f = fopen(path, "r");
@@ -67,7 +70,7 @@ static bool read_functions(const char *path)
         e->waits = waits;
         e->quiet = quiet & 1;
         e->idle = quiet & 2;
-        if (fscanf(f, "%x %x %x %d %u %u %u", &e->start, &e->end, &e->overlay, &e->result, &e->frame, &e->native_frame,
+        if (fscanf(f, "%x %x %x %d %u %u %u", &e->start, &e->end, &e->bank, &e->result, &e->frame, &e->native_frame,
                    &e->count) != 7 || e->count > 12)
             return false;
         for (unsigned i = 0; i < e->count; i++)
@@ -79,10 +82,10 @@ static bool read_functions(const char *path)
             if (fscanf(f, "%u %x", &e->call_point[i], &e->call_target[i]) != 2) return false;
     }
     fclose(f);
-    return functions == lift_count_total;
+    return functions == lift_module.entries;
 }
 
-static Word instruction(const Stage *s, Word pc)
+static Word instruction(const Machine *s, Word pc)
 {
     return big32(s->ram + (pc & 0xffffff));
 }
@@ -93,7 +96,7 @@ static bool is_call(Word op)
 }
 
 /* The register that an instruction sets. Loads of $f registers count too. */
-static Word result_of(const Stage *s, Word op)
+static Word result_of(const Machine *s, Word op)
 {
     const unsigned kind = op >> 26, d = kind ? op >> 16 & 31 : op >> 11 & 31;
     return kind == 49 || kind == 57 ? s->cpu.f[d] : s->cpu.r[d];

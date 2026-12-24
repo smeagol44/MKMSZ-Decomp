@@ -1,6 +1,6 @@
 /* Exercise private projection and package helpers without exposing a
  * loader for unauthenticated user files. No commercial data. */
-#include "../player/temple.c"
+#include "../practice/temple.c"
 #include <stdio.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "Temple check at %d\n", __LINE__); return 1; } } while (0)

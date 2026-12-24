@@ -1,10 +1,11 @@
-#include "engine.h"
+#include "player.h"
 #include "globals.h"
 #include <setjmp.h>
 #include <string.h>
 
-/* Single active engine. The dispatcher and process stacks hand off
- * exclusive ownership. Every nonlocal transfer stays on its own thread. */
+/* One session at a time. The dispatcher and the process stacks hand control
+ * to each other. A nonlocal transfer never leaves the stack it starts on, so
+ * each stack has a landing place of its own. */
 static FighterMedia *media;
 static Controller solo, history;
 static Actor solo_actor;
@@ -12,8 +13,8 @@ static Bounds solo_bounds;
 static PlayerPose pose;
 static Exchange exchange_tick;
 static void *client;
-static _Thread_local jmp_buf dispatch;
-static const StackOps *stacks;
+static jmp_buf host_landing, *landing;
+static bool duel;
 static StrikeProbe probe;
 static const char *failure;
 static bool install;
@@ -28,7 +29,7 @@ enum { RESTART = 1, STOP, FAILED };
 static _Noreturn void unsupported(const char *reason)
 {
     failure = reason;
-    longjmp(dispatch, FAILED);
+    longjmp(*landing, FAILED);
 }
 
 static void visit(unsigned i)
@@ -40,12 +41,12 @@ static void visit(unsigned i)
 
 /* Context transfer at action_exit. Unknown targets must never silently
  * re-enter the main process. */
-static void pickup_action(void) { longjmp(dispatch, RESTART); }
+static void pickup_action(void) { longjmp(*landing, RESTART); }
 #define RESUME(entry) do { entry(); } while (0)
 static void install_action(Controller *c, Process target)
 {
     if (c != g_player_controller || target != pickup_action) unsupported("install");
-    if (stacks) process_install(c, target);
+    if (duel) process_install(c, target);
     else install = true;
 }
 
@@ -57,7 +58,7 @@ static u16 checked_strike(int attack, u16 flags);
 static u16 strike_query(int attack, u16 flags)
 {
     ++pose.hits_tested;
-    if (stacks) {
+    if (duel) {
         Controller *c = g_current_controller, *target = c->opponent;
         u16 hp = target->health;
         u16 result = checked_strike(attack, flags);
@@ -242,7 +243,7 @@ static void input(PlayerInput event)
         g_current_controller = player;
         if (install) {
             install = false;
-            longjmp(dispatch, RESTART);
+            longjmp(*landing, RESTART);
         }
     }
 }
@@ -250,14 +251,14 @@ static void input(PlayerInput event)
 static void controller_wait(int ticks)
 {
     if (ticks < 1 || ticks > 240) unsupported("wait duration");
-    if (stacks) {
+    if (duel) {
         process_wait(ticks);
         return;
     }
     for (; ticks; --ticks) {
         PlayerInput event = {0};
         snapshot(ticks);
-        if (!exchange_tick(client, &pose, &event)) longjmp(dispatch, STOP);
+        if (!exchange_tick(client, &pose, &event)) longjmp(*landing, STOP);
         budget = 2048;
         ++pose.tick;
         game_clock += 2;
@@ -331,7 +332,7 @@ const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *c
 {
     const char *error = prepare(m, exchange, context);
     if (error) return error;
-    stacks = NULL;
+    duel = false;
     solo_actor = (Actor){0};
     solo = (Controller){.type = 1};
     bind_fighter(&solo, &solo_actor, &solo_bounds, m, KIND);
@@ -341,7 +342,8 @@ const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *c
 
     /* Setjmp is the process restart boundary. Waits return normally unless
      * a new action is installed. No heap ownership on the suspended stack. */
-    switch (setjmp(dispatch)) {
+    landing = &host_landing;
+    switch (setjmp(host_landing)) {
     case 0:
         budget = 2048;
         random_seed(17, 31);

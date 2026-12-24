@@ -1,5 +1,5 @@
 #include "rom.h"
-#include "media.h"
+#include "cartridge.h"
 #include <SDL3/SDL.h>
 #include <string.h>
 
@@ -29,7 +29,7 @@ const char *rom_problem(const char *path)
         rom = SDL_malloc(ROM_SIZE);
         if (!rom || SDL_SeekIO(io, 0, SDL_IO_SEEK_SET) || SDL_ReadIO(io, rom, ROM_SIZE) != ROM_SIZE)
             problem = "This file can't be read completely.";
-        else if (!media_authentic(rom, ROM_SIZE))
+        else if (!cartridge_authentic(rom, ROM_SIZE))
             problem = memcmp(rom + 0x3b, "NMY", 3)
                           ? "This is a different game."
                           : "This is another version, or a modified image. The clean USA release is needed.";

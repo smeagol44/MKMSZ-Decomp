@@ -4,7 +4,7 @@
  * nibbles, predicted in two groups of eight. The stock loop records store
  * the decoder output of the frame that contains the loop start. Native
  * tests check every such record against this decoder. */
-#include "wess.h"
+#include <byward/wess.h>
 
 #include <stdlib.h>
 

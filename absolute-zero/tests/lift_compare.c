@@ -2,7 +2,10 @@
  * over the Sigma V Temple tape. Requires the owner's image; prints counts.
  * --campaign runs the Sigma VI tape. --assembly compares the C equivalents
  * of hand-written routines over generated operands. */
-#include "lift_runtime.h"
+#include "cartridge.h"
+#include "stage.h"
+#include "sound.h"
+#include <byward/lift.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,13 +35,14 @@ static uint64_t operand(uint64_t *state)
     }
 }
 
-static int assembly(Stage *s)
+static int assembly(Stage *stage)
 {
+    Machine *s = stage_machine(stage);
     static const Word routines[] = {0x80089bc0, 0x800980a0, 0x80098150, 0x80098210, 0x80098230};
     static uint64_t state = 1;
-    unsigned long long before = stage_lift(s).compared;
+    unsigned long long before = lift_stats(s).compared;
     if (setjmp(s->trap)) {
-        fprintf(stderr, "%s %s\n", stage_error(s), stage_lift(s).first_mismatch);
+        fprintf(stderr, "%s %s\n", s->error, lift_stats(s).first_mismatch);
         return 1;
     }
     for (unsigned k = 0; k < sizeof(routines) / sizeof(routines[0]); k++)
@@ -58,7 +62,7 @@ static int assembly(Stage *s)
             if (!k && real32(s->cpu.f[12]) != real32(s->cpu.f[12])) continue;
             if (!lift_service(s, routines[k])) return 1;
         }
-    StageLift v = stage_lift(s);
+    LiftStats v = lift_stats(s);
     printf("assembly compared %llu mismatches %llu\n", v.compared - before, v.mismatches);
     if (v.mismatches) printf("first %s\n", v.first_mismatch);
     return v.mismatches != 0;
@@ -72,31 +76,33 @@ int main(int argc, char **argv)
     fclose(f);
     unsigned retry = argc > 2 ? (unsigned)atoi(argv[2]) : 0;
     bool campaign = argc > 2 && !strcmp(argv[2], "--campaign");
-    Stage *s = campaign ? campaign_start(rom, ROM_SIZE, 0, 0, 2, CAMPAIGN_REFERENCE)
-                        : stage_open(rom, ROM_SIZE, retry);
-    if (*stage_error(s)) {
-        fprintf(stderr, "%s %s\n", stage_error(s), stage_lift(s).first_mismatch);
+    Stage *stage = campaign ? campaign_start(rom, ROM_SIZE, 0, 0, 2, CAMPAIGN_REFERENCE)
+                            : stage_open(rom, ROM_SIZE, retry);
+    if (!stage) return 1;
+    Machine *s = stage_machine(stage);
+    if (*stage_error(stage)) {
+        fprintf(stderr, "%s %s\n", stage_error(stage), lift_stats(s).first_mismatch);
         return 1;
     }
-    if (argc > 2 && !strcmp(argv[2], "--assembly")) return assembly(s);
+    if (argc > 2 && !strcmp(argv[2], "--assembly")) return assembly(stage);
     /* Sound runs the original constructors; their effects are compared too. */
-    stage_listen(s, discard, NULL);
+    stage_listen(stage, discard, NULL);
     unsigned steps = retry ? 420 : campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
     for (unsigned i = 0; i < steps; i++) {
         uint16_t pad = retry ? (i < 180 || i >= 360 ? 0 : i < 300 ? 0x8004 : 0x1010) : campaign_pad(i);
-        if (!stage_step(s, pad)) {
-            fprintf(stderr, "step %u %s %s\n", i + 1, stage_error(s), stage_lift(s).first_mismatch);
+        if (!stage_step(stage, pad)) {
+            fprintf(stderr, "step %u %s %s\n", i + 1, stage_error(stage), lift_stats(s).first_mismatch);
             return 1;
         }
     }
-    StageLift v = stage_lift(s);
+    LiftStats v = lift_stats(s);
     printf("functions %u live %u calls %llu compared %llu mismatches %llu switching %llu\n", v.functions, v.live,
            v.calls, v.compared, v.mismatches, v.switched);
     if (v.mismatches) printf("first %s\n", v.first_mismatch);
-    StageLiftFunction fn;
-    for (unsigned k = 0; stage_lift_function(s, k, &fn); k++)
+    LiftFunction fn;
+    for (unsigned k = 0; lift_function(s, k, &fn); k++)
         if (fn.calls) printf("%08x %s %llu %llu\n", fn.start, fn.name, fn.calls, fn.compared);
-    stage_close(s);
+    stage_close(stage);
     free(rom);
     return v.mismatches ? 1 : 0;
 }

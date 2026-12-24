@@ -40,8 +40,8 @@ number = lambda text: int(gdb.parse_and_eval(text))
 gdb.execute('delete'); gdb.execute('break stage_step'); gdb.execute('continue', to_string=True)
 for who in ('original', 'native'):
     gdb.execute('delete')
-    s, ram, back = number('s'), number('s->ram'), gdb.newest_frame().older().pc()
-    of = '((Stage *)%d)->' % s
+    s, ram, back = number('s'), number('((Machine *)s)->ram'), gdb.newest_frame().older().pc()
+    of = '((Machine *)%d)->' % s
     for a in ADDRESSES:
         gdb.execute('watch *(unsigned *)%d' % (ram + (a & 0xffffff)))
     gdb.execute('break *%d' % back)
@@ -64,7 +64,7 @@ for who in ('original', 'native'):
             w = word(a)
             if 0x80000400 < w < 0x80300000 and not w & 3 and (word(w - 8) >> 26 == 3 or word(w - 8) & 0xfc00003f == 9):
                 chain.append(w)
-        print('@ stack', number(of + 'overlay'), *['%x' % w for w in chain])
+        print('@ stack', number(of + 'bank'), *['%x' % w for w in chain])
         gdb.execute('break stage_step'); gdb.execute('continue', to_string=True)
 """
 
@@ -90,7 +90,7 @@ def culprit(options, name, arguments, text):
     if saved:
         register, addresses = SAVED.get(int(saved)), [record + 8 + 4 * int(saved)]
     else:
-        place = next(r["place"] for r in read("native/lift/leftovers.tsv") if f"{r['function']}.{r['variable']}" == what)
+        place = next(r["place"] for r in read("absolute-zero/lift/leftovers.tsv") if f"{r['function']}.{r['variable']}" == what)
         below = int(re.search(r"-(\d+)", place)[1])
         register, addresses = None, [record + 0x628 - below + 4 * i for i in range(3)] + [record + 0x620 - below]
     with tempfile.NamedTemporaryFile("w", suffix=".gdb") as script:
@@ -102,7 +102,7 @@ def culprit(options, name, arguments, text):
                                timeout=900).stdout.splitlines()
     lines = [line.split() for line in lines if line.startswith("@")]
     functions = [(r["scope"], int(r["start"], 16), int(r["end"], 16), r["name"]) for r in read("config/functions.tsv")]
-    rows = {(r["scope"], int(r["start"], 16)): r for r in read("native/lift/layouts.tsv")}
+    rows = {(r["scope"], int(r["start"], 16)): r for r in read("absolute-zero/lift/layouts.tsv")}
     known = {f"{scope}_{function}": (scope, start) for scope, start, _, function in functions}
     stack = next((line for line in lines if line[1] == "stack"), None)
     chain = [f"{scope}_{function}" for a in (stack or [])[3:] for scope, start, end, function in functions
@@ -141,8 +141,8 @@ def main():
     seeds = range(int(first), int(last or first) + 1) if options.seeds else ()
     with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
         if options.culprits:
-            source = (ROOT / "native/tests/lockstep.c").read_text(encoding="utf-8").splitlines()
-            options.line = 1 + next(i for i, line in enumerate(source) if "stage_step(a, pad)" in line)
+            source = (ROOT / "absolute-zero/tests/lockstep.c").read_text(encoding="utf-8").splitlines()
+            options.line = 1 + next(i for i, line in enumerate(source) if "stage_step(first, pad)" in line)
             every = {**routes(()), **routes(range(1, 100))}
             failed = {p.stem: p.read_text(errors="replace") for p in sorted(options.out.glob("*.txt"))}
             jobs = [pool.submit(culprit, options, name, every[name], text) for name, text in failed.items() if DIFFERS.search(text)]

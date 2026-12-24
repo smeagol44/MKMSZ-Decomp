@@ -13,22 +13,23 @@ static uint64_t frame(unsigned rate, unsigned i)
 
 static void trace(unsigned rate)
 {
-    Simulation s;
-    sim_init(&s);
+    NightSignal n = {0};
+    Session s;
+    session_open(&s);
     unsigned next = 0;
     for (unsigned i = 0; s.now < REPLAY_END; ++i) {
         uint64_t ns = frame(rate, i);
         if (ns > REPLAY_END) ns = REPLAY_END;
         while (next < REPLAY_COUNT && replay[next].ns <= ns)
-            CHECK(sim_input(&s, replay[next++]));
-        CHECK(sim_advance(&s, ns));
-        View v = sim_view(&s, true);
-        CHECK(v.alpha >= 0 && v.alpha < 1 && v.flashes == s.current.flashes);
-        if (v.cut) CHECK(v.x == s.current.x && v.y == s.current.y);
+            CHECK(clock_input(&s.clock, replay[next++]));
+        CHECK(night_advance(&n, &s, ns));
+        View v = night_view(&n, &s, true);
+        CHECK(v.alpha >= 0 && v.alpha < 1 && v.flashes == n.current.flashes);
+        if (v.cut) CHECK(v.x == n.current.x && v.y == n.current.y);
     }
-    printf("%4u Hz (0=jitter) %d ticks, %08" PRIx32 "\n", rate, (int)s.tick, s.digest);
-    CHECK(s.tick == 90 && s.consumed == REPLAY_COUNT && s.late == 0);
-    CHECK(s.current.flashes == 3 && s.digest == REPLAY_DIGEST);
+    printf("%4u Hz (0=jitter) %d ticks, %08" PRIx32 "\n", rate, (int)s.clock.tick, s.digest);
+    CHECK(s.clock.tick == 90 && s.clock.consumed == REPLAY_COUNT && s.clock.late == 0);
+    CHECK(n.current.flashes == 3 && s.digest == REPLAY_DIGEST);
 }
 
 /* Independent integer targets for first pose, motion and full position.
@@ -40,18 +41,19 @@ static void latency(unsigned rate)
     for (unsigned phase = 0; phase < 16; ++phase) {
         uint64_t ns = ((3 + phase) * SECOND_NS + phase * SECOND_NS / 16) / 30;
         uint64_t boundary = (ns * 30 / SECOND_NS + 1) * SECOND_NS;
-        Simulation s;
-        sim_init(&s);
+        NightSignal n = {0};
+        Session s;
+        session_open(&s);
         Input e = {ns, KEYS, RIGHTWARD, true};
-        CHECK(sim_input(&s, e));
+        CHECK(clock_input(&s.clock, e));
         bool seen[2][3] = {{false}};
         for (unsigned i = 0; !seen[1][2]; ++i) {
             CHECK(i < (rate ? 2 * rate : 600));
             uint64_t t = frame(rate, i);
-            CHECK(sim_advance(&s, t));
+            CHECK(night_advance(&n, &s, t));
             for (int mode = 0; mode < 2; ++mode) {
-                View v = sim_view(&s, mode != 0);
-                bool observed[] = {v.held != 0, v.x > 0, v.x >= STEP};
+                View v = night_view(&n, &s, mode != 0);
+                bool observed[] = {v.held != 0, v.x > 0, v.x >= NIGHT_STEP};
                 uint64_t due[] = {boundary, boundary + mode, boundary + mode * SECOND_NS};
                 for (int k = 0; k < 3; ++k) {
                     CHECK(observed[k] == (t * 30 >= due[k]));
@@ -72,22 +74,24 @@ static void latency(unsigned rate)
 
 static void edges(void)
 {
-    Simulation s;
-    sim_init(&s);
-    for (int i = 3; i >= 0; --i) CHECK(sim_input(&s, replay[i]));
-    CHECK(sim_advance(&s, 33333333) && !s.tick);
-    CHECK(sim_advance(&s, 33333334) && s.current.x == STEP && s.consumed == 1);
-    CHECK(sim_advance(&s, 100000000) && s.current.held == PULSE && s.consumed == 3);
-    CHECK(sim_advance(&s, 133333334) && !s.current.held && s.consumed == 4);
-    CHECK(!sim_advance(&s, 0));
-    CHECK(sim_input(&s, replay[8]) && sim_input(&s, replay[0]) && s.late == 1);
-    CHECK(sim_advance(&s, 410000000));
-    CHECK(sim_view(&s, true).cut && sim_view(&s, true).x == s.current.x);
-    CHECK(sim_advance(&s, 444444444) && !s.current.cut);
-    sim_init(&s);
-    for (int i = 0; i < QUEUE_SIZE; ++i) CHECK(sim_input(&s, replay[0]));
-    CHECK(!sim_input(&s, replay[0]));
-    CHECK(sim_advance(&s, 3600 * SECOND_NS + 999999999) && s.tick == 108029);
+    NightSignal n = {0};
+    Session s;
+    session_open(&s);
+    for (int i = 3; i >= 0; --i) CHECK(clock_input(&s.clock, replay[i]));
+    CHECK(night_advance(&n, &s, 33333333) && !s.clock.tick);
+    CHECK(night_advance(&n, &s, 33333334) && n.current.x == NIGHT_STEP && s.clock.consumed == 1);
+    CHECK(night_advance(&n, &s, 100000000) && n.current.held == PULSE && s.clock.consumed == 3);
+    CHECK(night_advance(&n, &s, 133333334) && !n.current.held && s.clock.consumed == 4);
+    CHECK(!night_advance(&n, &s, 0));
+    CHECK(clock_input(&s.clock, replay[8]) && clock_input(&s.clock, replay[0]) && s.clock.late == 1);
+    CHECK(night_advance(&n, &s, 410000000));
+    CHECK(night_view(&n, &s, true).cut && night_view(&n, &s, true).x == n.current.x);
+    CHECK(night_advance(&n, &s, 444444444) && !n.current.cut);
+    session_open(&s);
+    n = (NightSignal){0};
+    for (int i = 0; i < CLOCK_QUEUE; ++i) CHECK(clock_input(&s.clock, replay[0]));
+    CHECK(!clock_input(&s.clock, replay[0]));
+    CHECK(night_advance(&n, &s, 3600 * SECOND_NS + 999999999) && s.clock.tick == 108029);
 }
 
 int main(void)

@@ -1,6 +1,7 @@
-#ifndef AURORA_ENGINE_H
-#define AURORA_ENGINE_H
+#ifndef AZ_PLAYER_H
+#define AZ_PLAYER_H
 #include "media.h"
+#include <byward/coroutine.h>
 
 enum {
     KEY_TURN = 1, KEY_RUN = 4, KEY_BLOCK = 8, KEY_HP = 16, KEY_LP = 32,
@@ -29,19 +30,14 @@ typedef struct {
     bool flipped, vertical;
 } PlayerPose;
 
-/* The caller owns the host thread and input. The engine owns the suspended
- * C stack. Respond once per tick. Returning false terminates the process. */
+/* The caller owns the host stack that this runs on and the input. Respond
+ * once per tick. Returning false ends the process. */
 typedef bool (*Exchange)(void *context, const PlayerPose *pose, PlayerInput *next);
 typedef void (*Visit)(void *context, uint32_t address, const char *name, unsigned count);
 const char *player_run(FighterMedia *media, Exchange exchange, Visit report, void *context);
 
-/* A sleeping stack is resumed by one dispatcher only. destroy() must
- * wake a suspended entry and join it before returning. */
-typedef struct {
-    void *(*start)(void (*entry)(void *), void *arg);
-    void (*resume)(void *stack);
-    void (*yield)(void *stack);
-    void (*destroy)(void *stack);
-} StackOps;
-const char *encounter_run(FighterMedia *, const StackOps *, Exchange, Visit, void *);
+/* Two fighters, each on a coroutine of its own. A check can supply another
+ * way to open one, or NULL here for the engine's. */
+typedef Coroutine *(*OpenStack)(void (*entry)(void *), void *argument);
+const char *encounter_run(FighterMedia *, Exchange, Visit, void *);
 #endif

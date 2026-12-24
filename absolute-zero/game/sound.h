@@ -1,23 +1,13 @@
-#ifndef AURORA_SOUND_H
-#define AURORA_SOUND_H
+#ifndef AZ_SOUND_H
+#define AZ_SOUND_H
 #include "stage.h"
-#include "wess.h"
+#include <byward/mixer.h>
 
-typedef enum {
-    SOUND_PLAY,
-    SOUND_STOP,
-    SOUND_ALL,
-    SOUND_TAG,
-    SOUND_UPDATE,
-    SOUND_MUSIC_GAIN,
-    SOUND_EFFECT_GAIN
-} SoundKind;
-typedef struct {
-    SoundKind kind;
-    unsigned step;
-    int event, tag;
-    WessTrackParams params;
-} Sound;
-typedef void (*SoundSink)(void *context, const Sound *sound);
+/* This image's bank, and the sound descriptors that gameplay uses. */
+enum { WESS_SFX_COUNT = 564 };
+extern const WessLayout mkmsz_sounds;
+enum { MUSIC_TAG = 1 };
+
+/* Receive the game's sound requests by value from the next step on. */
 void stage_listen(Stage *s, SoundSink sink, void *context);
 #endif

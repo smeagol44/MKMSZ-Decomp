@@ -1,6 +1,6 @@
-#ifndef AURORA_REPLAY_H
-#define AURORA_REPLAY_H
-#include "simulation.h"
+#ifndef AZ_REPLAY_H
+#define AZ_REPLAY_H
+#include "night_signal.h"
 
 /* Delta VII phases plus adjacent nanoseconds, simultaneous edges, mixed
    sources and two cuts. Shared by the clock tests and SDL event replay. */

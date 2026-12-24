@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Derive native/lift/layouts.tsv from the owner's image.
+"""Derive absolute-zero/lift/layouts.tsv from the owner's image.
 
     derive.py IMAGE WORK --build BUILD [--jobs N] [--seed N] [--stale | --only NAME...]
     derive.py IMAGE WORK --build BUILD --check SEED
     derive.py IMAGE WORK --build BUILD --results SEED
 
-BUILD is a configured and built CMake tree of native/, for its generated
+BUILD is a configured and built CMake tree of absolute-zero/, for its generated
 headers. WORK collects builds, memory snapshots and logs; all of it comes
 from the image and stays outside the repository.
 
@@ -66,14 +66,14 @@ sys.path[:0] = [str(HERE), str(ROOT / "tools")]
 import infer  # noqa: E402
 from layout import layout as banks  # noqa: E402
 
-TABLE, HELD = ROOT / "native/lift/layouts.tsv", HERE / "held.tsv"
+TABLE, HELD = ROOT / "absolute-zero/lift/layouts.tsv", HERE.parent / "held.tsv"
 COLUMNS = "scope start source frame slots saves calls rules loose".split()
 OVERLAYS = ["bridge", "earth", "fire", "fortress", "prison", "temple", "water", "wind"]
 BANK = {"global": 0, **{f"overlay_{name}": 0x9B + i for i, name in enumerate(OVERLAYS)}}
 STAGES = {0: 6, 1: 10, 2: 7, 3: 9, 4: 11, 5: 6, 8: 11, 9: 10}  # starting points of each
 KIND = {"void": 0, "f32": 3, "f64": 4, "s64": 5, "u64": 5, "s16": 6, "u16": 7, "s8": 8, "u8": 9}
-RUNTIME = ["temple/lift.c", "temple/context.c", "core/fiber.c"]
-STAGE = ["temple/stage.c", "temple/sound.c", "temple/bridge.c", "player/media.c", "player/temple.c"]
+SOURCES = ["byward/execution/machine.c", "byward/execution/lift.c", "byward/execution/context.c", "byward/execution/fiber.c",
+           *(f"absolute-zero/game/{name}.c" for name in ("stage", "sound", "bridge", "cartridge")), "absolute-zero/practice/temple.c"]
 FLAGS = "-O2 -g -w -std=gnu11 -ffp-contract=off -fwrapv".split()
 PART = 50  # functions compiled together
 # Stage, retry point, seed, steps and first step of plays that get to what the others miss. A paired run found each.
@@ -98,10 +98,9 @@ class Derivation:
         self.work.mkdir(parents=True, exist_ok=True)
         folders = {p.parent for p in options.build.resolve().rglob("*.inc")}
         if not folders:
-            sys.exit(f"{options.build} has no generated headers. Build native/ there first.")
-        native = ROOT / "native"
-        self.include = [f"-I{p}" for p in [*sorted(folders), native / "temple", native / "core", native / "player",
-                                           native / "audio", ROOT / "src/n64/include"]]
+            sys.exit(f"{options.build} has no generated headers. Build absolute-zero/ there first.")
+        self.include = [f"-I{ROOT / p}" for p in [*sorted(folders), "byward/include", "absolute-zero/game",
+                                                  "absolute-zero/practice", "absolute-zero/tests", "src/n64/include"]]
         rom = self.image.read_bytes()
         os.chdir(ROOT)  # layout.py reads config/ from there
         self.banks = {r.name: (rom[r.start:r.end], r.vma) for r in banks()[0]}
@@ -140,7 +139,7 @@ class Derivation:
     def lift(self, folder, *options):
         source, target = folder / "lifted.c", folder / "lifted.o"
         before = source.read_bytes() if target.exists() else None
-        run([sys.executable, ROOT / "native/lift/lift.py", ROOT, folder, "--cache", self.work / "parsed", *options])
+        run([sys.executable, ROOT / "byward/lift/lift.py", ROOT, HERE.parent, folder, "--cache", self.work / "parsed", *options])
         if source.read_bytes() != before:
             target.unlink(missing_ok=True)
             self.compile_parts(source.read_text(encoding="utf-8"), target)
@@ -149,7 +148,7 @@ class Derivation:
         """Compile the lifted code in parts at once, and only those that changed."""
         head, _, rest = text.partition("\n\n")
         protos, _, rest = rest.partition("\n\n")
-        code, _, table = rest.partition("\nconst LiftEntry lift_table[]")
+        code, _, table = rest.partition("\nstatic const LiftEntry lift_table[]")
         starts = [m.start() for m in re.finditer(r"^(?:/\* \w+ [0-9A-F]{8} |static .*\)$)", code, re.M)]
         # Parts begin where a function's own comment, wrapper or stub does, not at an inlined helper.
         starts = [at for at in starts if not re.match(r"static [\w ]+ (?:h|b_n|n)_", code[at:at + 200])]
@@ -157,16 +156,16 @@ class Derivation:
         public = "\n".join([head, protos, *(line + ";" for line in re.findall(r"^static void e_.*\)$", code, re.M))])
         public = re.sub(r"^static ", "", public, flags=re.M) + "\n"
         parts = [re.sub(r"^static ", "", code[a:b], flags=re.M) for a, b in zip(cuts, cuts[1:])]
-        parts.append("const LiftEntry lift_table[]" + table)
+        parts.append("static const LiftEntry lift_table[]" + table)
         folder, objects = self.work / "objects", []
         folder.mkdir(exist_ok=True)
         flags = "\0".join([self.cc, *FLAGS, *self.include])
-        runtime = "".join((ROOT / "native/temple" / h).read_text(encoding="utf-8") for h in ("lift_runtime.h", "machine.h"))
+        runtime = "".join((ROOT / "byward/include/byward" / h).read_text(encoding="utf-8") for h in ("lift.h", "machine.h"))
 
         def one(part):
             words = {w: None for w in re.findall(r"\b(?:[cnbeh]|b_n)_\w+", part)}
             used = "\n".join(line for line in public.splitlines() if not line.endswith(";") or
-                             re.search(r"(\w+)\(Stage", line)[1] in words)
+                             re.search(r"(\w+)\(Machine", line)[1] in words)
             name = hashlib.sha256("\0".join([flags, runtime, used, part]).encode()).hexdigest()[:24]
             made = folder / f"{name}.o"
             if not made.exists():
@@ -199,11 +198,10 @@ class Derivation:
 
     def program(self, name, folder, lifted=None):
         """generate or play, around the lifted code in the folder."""
-        sources = [*RUNTIME, "temple/machine.c", *(STAGE if name == "play" else [])]
-        watch = ["-DAURORA_WATCH"] if name == "play" else []
-        objects = [folder / f"{name}-{Path(s).stem}.o" for s in sources]
+        watch = ["-DBYWARD_WATCH"] if name == "play" else []
+        objects = [folder / f"{name}-{Path(s).stem}.o" for s in SOURCES]
         with concurrent.futures.ThreadPoolExecutor(self.jobs) as pool:
-            list(pool.map(lambda pair: self.compile(ROOT / "native" / pair[0], pair[1], *watch), zip(sources, objects)))
+            list(pool.map(lambda pair: self.compile(ROOT / pair[0], pair[1], *watch), zip(SOURCES, objects)))
         target = folder / name
         run([self.cc, *FLAGS, *self.include, *watch, HERE / f"{name}.c", *objects, lifted or folder / "lifted.o", "-lm",
              "-o", target])

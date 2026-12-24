@@ -2,15 +2,16 @@
 
 The recovered source is the input; nothing under src/n64 is edited. Every
 object keeps its O32 layout and guest address. Pointers are guest words,
-loads and stores go through the stage's checked big-endian accessors and
+loads and stores go through the machine's checked big-endian accessors and
 address-taken locals live in a frame on the guest stack. Calls to functions
 that are not lifted, or not live at run time, enter the interpreter with the
 O32 convention. Anything outside the supported subset is rejected with a
 reason; the interpreter keeps executing those functions.
 
-native/lift/*.tsv in ROOT hold the rules that the source cannot give.
+ROOT is the matching tree: src/n64 and config. RULES is the game's folder for
+what the source cannot give. README.md describes its files.
 
-Usage: lift.py ROOT OUTDIR [--report FILE] [--cache DIR]
+Usage: lift.py ROOT RULES OUTDIR [--report FILE] [--cache DIR]
 """
 import argparse
 import contextlib
@@ -28,7 +29,6 @@ import pycparser
 from pycparser import c_ast, c_parser
 
 VERSION = 1
-SWITCHES = (0x8007CA64, 0x8007CBD0)
 SAVE_AREA = 40  # $s0-$s7, $fp and $ra at the top of an O32 frame
 
 
@@ -1761,19 +1761,19 @@ class Flow(c_ast.NodeVisitor):
 
 # ---------------------------------------------------------------- program
 
-# One immutable dispatch table. The owner of an overlay PC is the last
-# executable file loaded at 802ECE30, even during a negative stage ID.
-BANK = {"global": 0, **{f"overlay_{name}": 0x9B + i for i, name in enumerate(
-    ("bridge", "earth", "fire", "fortress", "prison", "temple", "water", "wind"))}}
-
-
 class Program:
-    def __init__(self, root, cpp=("gcc",), cache=None, trace=False):
+    def __init__(self, root, rules, cpp=("gcc",), cache=None, trace=False):
         self.root, self.cpp, self.cache = root, list(cpp), cache
+        # The number that Machine.bank has while a scope's code is loaded, and
+        # the assembly that switches threads.
+        self.bank, bounds = {"global": 0}, {}
+        for r in csv.DictReader((rules / "game.tsv").open(encoding="utf-8"), delimiter="\t"):
+            (self.bank if r["kind"] == "bank" else bounds)[r["name"]] = int(r["value"], 0)
+        self.switches = bounds["start"], bounds["end"]
         self.rows = list(csv.DictReader((root / "config/functions.tsv").open(encoding="utf-8"), delimiter="\t"))
         # C equivalents of hand-written assembly, bound and compared alike.
         self.assembly = []
-        table = root / "native/lift/assembly.tsv"
+        table = rules / "assembly.tsv"
         for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
             self.assembly.append({**r, "status": "match", "unit": "assembly_" + r["unit"]})
         self.rows += self.assembly
@@ -1782,17 +1782,17 @@ class Program:
             self.by_name.setdefault((r["scope"], r["name"]), r)
         self.holds = self.read_holds(root / "config/lift_holds.tsv")
         # A trace lifts these too. That is how their fault is found.
-        self.doubts = {} if trace else self.read_doubts(root / "native/lift/derive/held.tsv")
+        self.doubts = {} if trace else self.read_doubts(rules / "held.tsv")
         self.symbols = {}
         for ld in [root / "config/symbols.ld", *sorted((root / "config").glob("overlay_*.ld"))]:
             for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
                 self.symbols.setdefault((ld.stem, name), int(value, 16))
         self.units = {p.stem: p for p in (root / "src").rglob("*.c")}
-        self.units.update({f"assembly_{p.stem}": p for p in (root / "native/lift/assembly").glob("*.c")})
+        self.units.update({f"assembly_{p.stem}": p for p in (rules / "assembly").glob("*.c")})
         self.leftovers = {}
         self.notes, self.shared, self.constants = {}, set(), {}
         self.unreturned = {}  # what the original returns when no return statement ran
-        table = root / "native/lift/leftovers.tsv"
+        table = rules / "leftovers.tsv"
         for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
             if r["variable"] == "-":
                 self.constants.setdefault((r["scope"], r["function"]), {})[int(r["place"][2:])] = int(r["value"], 0)
@@ -1806,7 +1806,7 @@ class Program:
                 self.shared.add((r["scope"], r["function"], r["variable"]))
         # Where a function hands the step back to the host.
         self.pauses = {}
-        table = root / "native/lift/pauses.tsv"
+        table = rules / "pauses.tsv"
         for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
             self.pauses.setdefault((r["scope"], r["function"]), []).append((r["kind"], f"0x{r['address']}"))
         self.statics = {}   # addresses and sizes of a function's static locals
@@ -1821,7 +1821,7 @@ class Program:
         self.pending = []
         self.trace = trace  # emit every point instead of the layouts
         self.layouts, self.stale, self.twice = {}, [], []
-        table = root / "native/lift/layouts.tsv"
+        table = rules / "layouts.tsv"
         if trace != "plain" and table.exists():
             for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t"):
                 self.layouts[r["scope"], r["start"]] = Layout(r)
@@ -2002,7 +2002,7 @@ class Program:
         return doubts
 
     def lift_all(self):
-        candidates = [r for r in self.rows if r["scope"] in BANK and r["status"] == "match"]
+        candidates = [r for r in self.rows if r["scope"] in self.bank and r["status"] == "match"]
         for r in candidates:
             name, scope, unit = r["name"], r["scope"], r["unit"]
             ident = (scope, name)
@@ -2030,11 +2030,11 @@ class Program:
         indirect call, whose target is unknown. Taint flows to all callers,
         lifted or interpreted."""
         seeds = {name for (bank, name), a in self.symbols.items()
-                 if bank == "symbols" and SWITCHES[0] <= a < SWITCHES[1]}
+                 if bank == "symbols" and self.switches[0] <= a < self.switches[1]}
         need(len(seeds) == 4, "review the context-switch assembly")
         graph, tainted = {}, {}
         for r in self.rows:
-            if r["scope"] not in BANK or r["unit"] not in self.envs:
+            if r["scope"] not in self.bank or r["unit"] not in self.envs:
                 continue
             env = self.envs[r["unit"]]
             defs = env.defs.get(r["name"], [])
@@ -2184,14 +2184,14 @@ class Program:
         beside = "    const Word aside = lift_aside(s, fp);\n    (void)aside;\n" if layout and None in layout.slots else ""
         protos, text = [], []
         for part in self.helpers_of(low):
-            sig = f"static {ctype(part.ft.ret)} h_{part.tag}(Stage *s, Word fp, Word *k" + \
+            sig = f"static {ctype(part.ft.ret)} h_{part.tag}(Machine *s, Word fp, Word *k" + \
                 "".join(f", {ctype(t)} {p}" for p, t in part.params) + ")"
             protos.append(sig + ";")
             enter = beside + self.entry(part, layout)
             body = self.after_declarations(part, text_of(part, part.text), enter)
             text += [f"/* inlined {part.name} */", sig, "{", body, *self.end_of(part, f"{low.name}.{part.name}"), "}"]
-        protos += [f"static {ret} b_{tag}(Stage *s, Word fp{params});", f"static {ret} {tag}(Stage *s{params});"]
-        text += [f"static {ret} b_{tag}(Stage *s, Word fp{params})", "{"]
+        protos += [f"static {ret} b_{tag}(Machine *s, Word fp{params});", f"static {ret} {tag}(Machine *s{params});"]
+        text += [f"static {ret} b_{tag}(Machine *s, Word fp{params})", "{"]
         text.append(f"    Word k[{cells}];\n    (void)fp, (void)k;" if not layout else f"    Word k[{cells}] = {{0}};\n    (void)fp;")
         head = []
         if low.extent:
@@ -2200,7 +2200,7 @@ class Program:
         body = text_of(low, info["prologue"] + info["body"])
         text.append(self.after_declarations(low, body, "\n".join(head + [beside + self.entry(low, layout)])))
         text += [*self.end_of(low, low.name, self.unreturned.get(info["ident"])), "}"]
-        text.append(f"static {ret} {tag}(Stage *s{params})\n{{")
+        text.append(f"static {ret} {tag}(Machine *s{params})\n{{")
         text.append(f"    lift_count(s, {count});" + (f" lift_entered(s, {count});" if self.trace else ""))
         kept = sorted({*low.mirrored.values(), *low.constants} if not layout and not self.trace else
                       layout.registers if layout else ())
@@ -2254,8 +2254,8 @@ class Program:
     def emit(self, out):
         idents = sorted(self.order, key=lambda i: int(self.lifted[i]["row"]["start"], 16))
         index = {ident: k for k, ident in enumerate(idents)}
-        lines = ["/* Generated by native/lift/lift.py from matching N64 C. Do not edit. */",
-                 '#include "lift_runtime.h"', ""]
+        lines = ["/* Generated by byward/lift/lift.py from matching N64 C. Do not edit. */",
+                 '#include <byward/lift.h>', ""]
         protos, wrappers, bodies, stubs = [], [], [], []
         for ident in idents:
             info = self.lifted[ident]
@@ -2264,13 +2264,13 @@ class Program:
             ret = ctype(low.ft.ret)
             params = "".join(f", {ctype(t)} {p}" for p, t in low.params)
             names = "".join(f", {p}" for p, _ in low.params)
-            protos.append(f"static {ret} c_{scope}_{name}(Stage *s{params});")
+            protos.append(f"static {ret} c_{scope}_{name}(Machine *s{params});")
             k = index[ident]
             # Wrapper used by other lifted code: native when live, otherwise interpreted.
             call = self.guest_call(low, f"0x{r['start']}u", low.ft.ret, [t for _, t in low.params],
                                    [p for p, _ in low.params], None)
             ret_kw = "" if ret == "void" else "return "
-            wrappers.append(f"static {ret} c_{scope}_{name}(Stage *s{params})\n{{\n"
+            wrappers.append(f"static {ret} c_{scope}_{name}(Machine *s{params})\n{{\n"
                             f"    if (lift_direct(s, {k})) {{ {ret_kw}n_{scope}_{name}(s{names}); }}\n"
                             f"    else {{ {ret_kw}{call}; }}\n}}")
             layout = self.layouts.get((scope, r["start"]))
@@ -2288,23 +2288,21 @@ class Program:
             bodies.append(f"/* {scope} {r['start']} {name} ({r['unit']}) */\n" + text)
             stubs.append(self.stub(ident, low))
         lines += protos + [""] + wrappers + [""] + bodies + [""] + stubs
-        lines.append("const LiftEntry lift_table[] = {")
+        lines.append("static const LiftEntry lift_table[] = {")
         for ident in idents:
             r = self.lifted[ident]["row"]
             ret = self.lifted[ident]["low"].ft.ret
             kind = 0 if isinstance(ret, Void) else 3 if isinstance(ret, Flt) and ret.size == 4 \
                 else 4 if isinstance(ret, Flt) else 2 if size(ret) == 8 else 1
-            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {BANK[ident[0]]}, {kind}, {int(self.lifted[ident].get('waits', False))}, {int(r['unit'].startswith('assembly_'))}, {int(self.lifted[ident]['exact'])}, {self.loose(ident)}, "
+            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {self.bank[ident[0]]}, {kind}, {int(self.lifted[ident].get('waits', False))}, {int(r['unit'].startswith('assembly_'))}, {int(self.lifted[ident]['exact'])}, {self.loose(ident)}, "
                          f"e_{ident[0]}_{ident[1]}, \"{ident[1]}\"}},")
         if not idents:
             lines.append("    {0, 0, 0, 0, 0, 0, 0, 0, 0, \"\"},")
         lines.append("};")
-        lines.append(f"const unsigned lift_count_total = {len(idents)}u;")
         pauses = [f"    {{0x{self.lifted[i]['row']['start']}u, {a}u}}," for i in idents for _, a in self.pauses.get(i, ())]
-        lines += ["const LiftPause lift_pauses[] = {", *(pauses or ["    {0, 0},"]), "};",
-                  f"const unsigned lift_pause_total = {len(pauses)}u;"]
+        lines += ["static const LiftPause lift_pauses[] = {", *(pauses or ["    {0, 0},"]), "};"]
         # What each function reads before writing, for the paired machines.
-        lines.append("const LiftLeftover lift_leftovers[] = {")
+        lines.append("static const LiftLeftover lift_leftovers[] = {")
         numbers = {}
         for ident in idents:
             r, low = self.lifted[ident]["row"], self.lifted[ident]["low"]
@@ -2312,13 +2310,14 @@ class Program:
                 numbers[f"{ident[1]}.{v}"] = len(numbers)
                 shared = (*ident, v) in self.shared
                 self.shared.discard((*ident, v))
-                lines.append(f"    {{0x{r['start']}u, {BANK[ident[0]]}, {place}, {n}, {int(shared)}, "
+                lines.append(f"    {{0x{r['start']}u, {self.bank[ident[0]]}, {place}, {n}, {int(shared)}, "
                              f"\"{ident[1]}.{v}\"}},")
         need(not self.shared, f"leftovers.tsv rows without a read: {sorted(self.shared)}")
         if not numbers:
             lines.append("    {0, 0, 0, 0, 0, \"\"},")
         lines.append("};")
-        lines.append(f"const unsigned lift_leftover_total = {len(numbers)}u;")
+        lines.append("const LiftModule lift_module = {lift_table, lift_leftovers, lift_pauses, "
+                     f"{len(idents)}u, {len(numbers)}u, {len(pauses)}u}};")
         text = re.sub(r"@@IN([\w.]+)@@", lambda m: f"{numbers[m.group(1)]}u", "\n".join(lines) + "\n")
         (out / "lifted.c").write_text(text, encoding="utf-8")
 
@@ -2386,7 +2385,7 @@ class Program:
             tail = f"    uint64_t v = (uint64_t){call};\n    s->cpu.r[2] = (Word)(v >> 32);\n    s->cpu.r[3] = (Word)v;"
         else:
             tail = f"    s->cpu.r[2] = (Word){call};"
-        return f"static void e_{scope}_{name}(Stage *s)\n{{\n{tail}\n}}"
+        return f"static void e_{scope}_{name}(Machine *s)\n{{\n{tail}\n}}"
 
 
 class Layout:
@@ -2538,6 +2537,7 @@ def call_sites(node, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("root", type=Path)
+    parser.add_argument("rules", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--cpp", default=os.environ.get("LIFT_CPP", "gcc"),
@@ -2547,7 +2547,7 @@ def main():
     parser.add_argument("--cache", type=Path, help="keep parsed units here for later runs")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    p = Program(args.root.resolve(), [args.cpp], args.cache, args.trace and ("layouts" if args.keep else "plain"))
+    p = Program(args.root.resolve(), args.rules.resolve(), [args.cpp], args.cache, args.trace and ("layouts" if args.keep else "plain"))
     p.lift_all()
     p.emit(args.out)
     if args.trace:

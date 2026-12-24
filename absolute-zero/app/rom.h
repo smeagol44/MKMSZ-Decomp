@@ -1,5 +1,5 @@
-#ifndef ABSOLUTE_ZERO_ROM_H
-#define ABSOLUTE_ZERO_ROM_H
+#ifndef AZ_ROM_H
+#define AZ_ROM_H
 #include <stdbool.h>
 
 /* NULL if the file is the supported image, otherwise what to tell the

@@ -1,8 +1,8 @@
 /* Exclusive host stacks for cooperative guest threads. One stack runs at a
  * time, on the thread that switches to it. No scheduling policy and no
  * knowledge of any game. */
-#ifndef AURORA_FIBER_H
-#define AURORA_FIBER_H
+#ifndef BYWARD_FIBER_H
+#define BYWARD_FIBER_H
 #include <stdbool.h>
 #include <stddef.h>
 

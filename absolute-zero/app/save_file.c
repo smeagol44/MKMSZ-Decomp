@@ -1,21 +1,15 @@
 #include "save_file.h"
 #include <SDL3/SDL.h>
+#include <byward/files.h>
 
 /* Only the game's confirmed write command can replace this file. Failed
  * writes leave the prior buffer and file intact. */
 static bool commit_save(void *context, const uint8_t *bytes)
 {
     const char *path = context;
-    char *pending;
-    if (!path || SDL_asprintf(&pending, "%s.tmp", path) < 0) return false;
-    bool staged = SDL_SaveFile(pending, bytes, SAVE_SIZE);
-    bool ok = staged && SDL_RenamePath(pending, path);
-    if (!ok) {
-        SDL_Log("Campaign save failed: %s", SDL_GetError());
-        if (staged) SDL_RemovePath(pending);
-    }
-    SDL_free(pending);
-    return ok;
+    if (path && replace_file(path, bytes, SAVE_SIZE)) return true;
+    if (path) SDL_Log("Campaign save failed: %s", SDL_GetError());
+    return false;
 }
 
 char *open_save_file(CampaignSave *save, const char *directory)
@@ -47,7 +41,7 @@ static uint32_t word(const CampaignSave *save, unsigned at)
 }
 
 /* SaveFields in src/n64/include/save_buffer.h, in the order that
- * resume_latest in temple/stage.c uses. */
+ * resume_latest in game/stage.c uses. */
 const char *saved_stage(const char *folder)
 {
     static const char *const names[] = {NULL,   "Wind", "Water", "Earth",  "Prison",

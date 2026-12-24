@@ -53,7 +53,7 @@ static void put(uint32_t word)
     if (length[native] < LOG_WORDS) logs[native][length[native]++] = word;
 }
 
-static void put_frame(Stage *s, Word sp)
+static void put_frame(Machine *s, Word sp)
 {
     unsigned n = (ENTRY_STACK + 16 - sp) / 4;
     if (n > FRAME_WORDS) n = 0;
@@ -90,7 +90,7 @@ static uint64_t hash_word(Word word, Word value)
     return z ^ z >> 31;
 }
 
-static void hash_restart(const Stage *s)
+static void hash_restart(const Machine *s)
 {
     ++run_id;
     hash_now = 0;
@@ -98,7 +98,7 @@ static void hash_restart(const Stage *s)
 }
 
 /* The generator itself gave the word this value before the run began. */
-static void hash_given(const Stage *s, Word a)
+static void hash_given(const Machine *s, Word a)
 {
     const Word word = (a & 0x7fffff) >> 2;
     word_run[word] = run_id;
@@ -106,7 +106,7 @@ static void hash_given(const Stage *s, Word a)
     word_hash[word] = 0;
 }
 
-static uint64_t hash_memory(const Stage *s)
+static uint64_t hash_memory(const Machine *s)
 {
     static Word words[1 << 20];
     const LiftState *l = &s->lift;
@@ -141,18 +141,18 @@ static uint64_t hash_memory(const Stage *s)
     return hash_now;
 }
 
-static void stop(Stage *s, int why)
+static void stop(Machine *s, int why)
 {
     s->leave = why;
     longjmp(s->trap, 2);
 }
 
-void lift_entered(Stage *s, unsigned k)
+void lift_entered(Machine *s, unsigned k)
 {
     (void)s, (void)k;
 }
 
-Word lift_event(Stage *s, unsigned id, Word value)
+Word lift_event(Machine *s, unsigned id, Word value)
 {
     if (length[1] + 2000 > LOG_WORDS) stop(s, TOO_LONG);
     put(VALUE | (id & 8191));
@@ -185,7 +185,7 @@ static uint32_t choose(void)
 /* Pointers in the snapshot, constants of the function, recent values. */
 typedef struct {
     uint8_t *ram;
-    unsigned overlay, pointers, threads;
+    unsigned bank, pointers, threads;
     Word pointer[4096], thread[256];
 } Snapshot;
 static Snapshot snapshot[SNAPSHOTS], *now;
@@ -300,7 +300,7 @@ static void add_compared(Compared *c, Word v)
     if (c->count < 14) c->value[c->count++] = v;
 }
 
-static const Compared *compared_after(Stage *s, Word at, unsigned reg, unsigned slot)
+static const Compared *compared_after(Machine *s, Word at, unsigned reg, unsigned slot)
 {
     Compared *c = &sites[slot];
     if (c->count) return c->count > 0 ? c : NULL;
@@ -389,7 +389,7 @@ static const Compared *compared_after(Stage *s, Word at, unsigned reg, unsigned 
     return c->count > 0 ? c : NULL;
 }
 
-static Word compared_or(Stage *s, Word at, unsigned reg, unsigned slot, Word v)
+static Word compared_or(Machine *s, Word at, unsigned reg, unsigned slot, Word v)
 {
     const Compared *c = compared_after(s, at, reg, slot);
     return c && (choose() & 3) < 2 ? c->value[(choose() >> 4) % (unsigned)c->count] : v;
@@ -449,7 +449,7 @@ static void mark(Word a)
     if (touches < sizeof(touch) / sizeof(*touch)) touch[touches++] = a & ~3u;
 }
 
-static void apply(Stage *s, Word a, Word v, int width)
+static void apply(Machine *s, Word a, Word v, int width)
 {
     if (!native) mark(a);
     if (width == 1)
@@ -480,7 +480,7 @@ static int load_width(Word kind)
 
 /* Another instruction that reads the same field may be the one that is
  * followed by a comparison. */
-static Word same_field(Stage *s, Word pc)
+static Word same_field(Machine *s, Word pc)
 {
     const Word op = instruction(s, pc);
     const unsigned n = (f->end - f->start) / 4, first = choose() % n;
@@ -493,7 +493,7 @@ static Word same_field(Stage *s, Word pc)
 
 static unsigned share; /* of first loads that get a new value, in percent */
 
-static void before_access(Stage *s, Word pc)
+static void before_access(Machine *s, Word pc)
 {
     static const uint8_t alignment[64] = {[33] = 1, [35] = 3, [37] = 1, [41] = 1, [43] = 3,
                                           [49] = 3, [53] = 7, [57] = 3, [61] = 7};
@@ -540,14 +540,14 @@ static Result result[MOST_CALLS];
 static int most_calls;
 static Word last_pc; /* the original's instruction whose result is not logged yet */
 
-static int callee_at(const Stage *s, Word pc)
+static int callee_at(const Machine *s, Word pc)
 {
     for (unsigned i = 0; i < functions; i++)
-        if (function[i].start == pc && (!function[i].overlay || function[i].overlay == s->overlay)) return (int)i;
+        if (function[i].start == pc && (!function[i].bank || function[i].bank == s->bank)) return (int)i;
     return -1;
 }
 
-static void put_last(Stage *s)
+static void put_last(Machine *s)
 {
     if (!last_pc) return;
     put(VALUE | (last_pc - f->start) / 4);
@@ -556,7 +556,7 @@ static void put_last(Stage *s)
 }
 
 /* An argument of the call that is about to happen, when none is wider than a word. */
-static Word argument_word(Stage *s, int i)
+static Word argument_word(Machine *s, int i)
 {
     return i < 4 ? s->cpu.r[4 + i] : big32(s->ram + ((s->cpu.r[29] + 4 * (Word)i) & 0x7fffff));
 }
@@ -569,7 +569,7 @@ static struct {
     Word v0;
 } last_result[FUNCTIONS];
 
-static void invent(Stage *s, int callee, Result *q)
+static void invent(Machine *s, int callee, Result *q)
 {
     const Word *r = s->cpu.r, back = r[31];
     q->v0 = number();
@@ -622,25 +622,13 @@ static void invent(Stage *s, int callee, Result *q)
     }
 }
 
-bool sound_service(Stage *s, Word pc, Word *value)
-{
-    (void)s, (void)pc, (void)value;
-    return false;
-}
-
-bool bridge_claims(unsigned hook, unsigned overlay)
-{
-    (void)hook, (void)overlay;
-    return false;
-}
-
 /* Every instruction is hooked. */
-bool service(Stage *s, Word pc)
+static bool service(Machine *s, Word pc)
 {
     Registers *c = &s->cpu;
     Word *r = c->r;
     if (pc >= f->start && pc < f->end) {
-        if (native) fail(s, "call of the function itself", pc);
+        if (native) machine_fail(s, "call of the function itself", pc);
         put_last(s);
         last_pc = pc;
         before_access(s, pc);
@@ -693,7 +681,7 @@ bool service(Stage *s, Word pc)
 /* An original run ended at a bad address. Walk back through its log to the
  * load, result or argument that the address came from: later runs give that
  * a pointer, or a small number if it was an index. */
-static void learn(Stage *s)
+static void learn(Machine *s)
 {
     static uint32_t entry[LOG_WORDS / 2];
     const uint32_t *log = logs[0];
@@ -752,7 +740,7 @@ static void learn(Stage *s)
 
 /* The end shows what the frame leaves behind. The native form may have no
  * frame of its own, but its log needs an end as well. */
-static void put_return(Stage *s, unsigned frame)
+static void put_return(Machine *s, unsigned frame)
 {
     if (!f->frame) return;
     put(CALL);
@@ -762,7 +750,7 @@ static void put_return(Stage *s, unsigned frame)
     put_frame(s, ENTRY_STACK - frame);
 }
 
-static unsigned set_arguments(Stage *s, Registers *in, Word words[24])
+static unsigned set_arguments(Machine *s, Registers *in, Word words[24])
 {
     const bool floats = f->count && (f->kind[0] == FLOAT || f->kind[0] == DOUBLE);
     unsigned slot = 0;
@@ -794,7 +782,7 @@ static unsigned set_arguments(Stage *s, Registers *in, Word words[24])
 }
 
 /* Constants of the function itself, for number(). */
-static void read_constants(Stage *s)
+static void read_constants(Machine *s)
 {
     compares = constants = variables = 0;
     Word high[32] = {0};
@@ -850,7 +838,7 @@ static void read_snapshot(const char *path)
         exit(1);
     }
     fclose(in);
-    q->overlay = (unsigned)strtoul(tag + 1, NULL, 16);
+    q->bank = (unsigned)strtoul(tag + 1, NULL, 16);
     for (unsigned i = 0; i < 200000 && q->pointers < 3000; i++) {
         const Word v = big32(q->ram + 0x400 + (i * 2654435761u >> 8) * 4 % 0x6f0000);
         if (v >= 0x80090000u && v < 0x80600000u && !(v & 3)) q->pointer[q->pointers++] = v;
@@ -885,7 +873,7 @@ static void show_function(bool shown)
 }
 
 #ifndef _WIN32
-static Stage *watched;
+static Machine *watched;
 static void too_slow(int signal_number)
 {
     (void)signal_number;
@@ -903,7 +891,7 @@ typedef struct {
     bool vague; /* native code read a local that nothing had set */
 } Outcome;
 
-static Outcome run(Stage *s, const Registers *in, bool c, unsigned frame, bool timed)
+static Outcome run(Machine *s, const Registers *in, bool c, unsigned frame, bool timed)
 {
     static Outcome out; /* longjmp keeps it */
     LiftState *l = &s->lift;
@@ -925,7 +913,7 @@ static Outcome run(Stage *s, const Registers *in, bool c, unsigned frame, bool t
         (void)timed;
 #endif
         if (c) {
-            lift_table[f - function].entry(s);
+            lift_module.entry[f - function].entry(s);
         } else {
             execute(s, f->start);
             put_last(s);
@@ -968,7 +956,7 @@ static bool in_register(const Function *e, unsigned k)
     return true;
 }
 
-static int first_apart(const Stage *s, const Outcome *a, const Outcome *b)
+static int first_apart(const Machine *s, const Outcome *a, const Outcome *b)
 {
     static const char *const argument[] = {"a0", "a1", "a2", "a3"};
     int call = 1;
@@ -1044,11 +1032,11 @@ static bool is_quiet(int callee)
 }
 
 /* What a build with layouts keeps differently. One line for each kind. */
-static bool check(const Stage *s, int number_of_run, unsigned *seen)
+static bool check(const Machine *s, int number_of_run, unsigned *seen)
 {
     static const char *const word[] = {"",   "callee", "sp", "a0", "a1", "a2", "a3", "s0", "s1",
                                        "s2", "s3",     "s4", "s5", "s6", "s7", "fp", "ra"};
-    const LiftEntry *e = &lift_table[f - function];
+    const LiftEntry *e = &lift_module.entry[f - function];
     bool wrong = false;
     int call = 0;
     for (size_t i = 33, j = 0;; call++) {
@@ -1091,7 +1079,7 @@ static uint8_t left[0x800000], wrote[0x800000];
 static Word stored[1 << 20];
 static unsigned stores;
 
-static void remember_memory(Stage *s, size_t before)
+static void remember_memory(Machine *s, size_t before)
 {
     for (unsigned i = 0; i < stores; i++) wrote[stored[i]] = 0;
     stores = 0;
@@ -1105,7 +1093,7 @@ static void remember_memory(Stage *s, size_t before)
 }
 
 /* Two addresses of locals, which each compiler places in its own way? */
-static bool both_locals(Stage *s, Word at)
+static bool both_locals(Machine *s, Word at)
 {
     Word a = 0, b = 0;
     for (Word k = at & ~3u; k < (at & ~3u) + 4; k++) {
@@ -1116,7 +1104,7 @@ static bool both_locals(Stage *s, Word at)
     return a >> 24 == b >> 24 && a - 0x80000000u < 0x800000 && b - 0x80000000u < 0x800000 && on_stack(a) && on_stack(b);
 }
 
-static bool same_memory(Stage *s, size_t before)
+static bool same_memory(Machine *s, size_t before)
 {
     bool same = true;
     for (size_t i = before; i < s->lift.journal_len; i++) {
@@ -1156,7 +1144,7 @@ typedef struct {
     unsigned count, snapshot;
 } Kept;
 
-static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
+static void test(Machine *s, FILE *out, unsigned salt, int runs, int keep)
 {
     const unsigned size = (f->end - f->start) / 4, index = (unsigned)(f - function);
     static Kept kept[4096];
@@ -1177,7 +1165,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
     if (out) write_header(out, header);
     show_function(true);
     for (unsigned i = 0; i < snapshots; i++)
-        if (!f->overlay || snapshot[i].overlay == f->overlay) choices[choice++] = i;
+        if (!f->bank || snapshot[i].bank == f->bank) choices[choice++] = i;
     now = NULL;
     /* Longer where code is left that no run has reached, for as long as runs still find more. */
     int newest = 0, stuck = 0;
@@ -1203,7 +1191,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
         if (now != &snapshot[which]) {
             now = &snapshot[which];
             s->ram = now->ram;
-            s->overlay = now->overlay;
+            s->bank = now->bank;
             read_constants(s);
         }
 
@@ -1265,7 +1253,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
             if (apart) {
                 const bool overlap = first_overlap >= 0 && first_overlap < apart;
                 if (!diverged[overlap]++ && !out)
-                    printf("%x %s: state apart at call %d of run %d: %s %x, native %x%s\n", f->start, lift_table[index].name, apart,
+                    printf("%x %s: state apart at call %d of run %d: %s %x, native %x%s\n", f->start, lift_module.entry[index].name, apart,
                            n, why_apart.what, why_apart.original, why_apart.native, overlap ? ", after an overlap" : "");
                 /* What came before still holds. */
                 for (int k = 0; k < 2; k++) length[k] = apart > 1 ? log_end[k][apart - 1] : k ? 0 : 33;
@@ -1320,7 +1308,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
         fseek(out, end, SEEK_SET);
     } else {
         printf("%x %s %s: %u runs, %u behave differently, %u of %u instructions, %u apart, %u apart after an overlap", f->start,
-               lift_table[index].name, seen ? "DIFFERS" : "ok", header[3] + header[4], header[4], coverage, size, diverged[0],
+               lift_module.entry[index].name, seen ? "DIFFERS" : "ok", header[3] + header[4], header[4], coverage, size, diverged[0],
                diverged[1]);
         for (unsigned i = 0; i < differing; i++) printf("%s%d", i ? " " : ", runs ", differ[i]);
         printf("\n");
@@ -1356,13 +1344,19 @@ int main(int argc, char **argv)
         memcpy(low_memory[i], snapshot[i].ram, LOW_MEMORY);
         memset(snapshot[i].ram, 0, LOW_MEMORY);
     }
-    Stage *s = calloc(1, sizeof *s);
+    /* The game's memory map with this file's service and nothing else. */
+    static MachineHost host;
+    host.map = mkmsz_host.map;
+    host.service = service;
+    Machine *s = calloc(1, sizeof *s);
+    s->host = &host;
+    s->lift.module = &lift_module;
     logs[0] = malloc(4 * (size_t)LOG_WORDS + 64);
     logs[1] = malloc(4 * (size_t)LOG_WORDS + 64);
     touched = calloc(RAM_SIZE / 4, 1);
-    s->lift.live = calloc(lift_count_total, 1);
-    s->lift.calls = calloc(lift_count_total, sizeof(*s->lift.calls));
-    s->lift.used = calloc(lift_leftover_total + 1, sizeof(*s->lift.used));
+    s->lift.live = calloc(lift_module.entries, 1);
+    s->lift.calls = calloc(lift_module.entries, sizeof(*s->lift.calls));
+    s->lift.used = calloc(lift_module.leftovers + 1, sizeof(*s->lift.used));
     memset(s->hooks, 1, sizeof s->hooks);
 #ifndef _WIN32
     watched = s;
@@ -1370,8 +1364,8 @@ int main(int argc, char **argv)
 #endif
     for (unsigned k = part; k < functions; k += parts) {
         f = &function[k];
-        if ((only && !chosen[k]) || f->end - f->start <= 4 || (list && !results && !lift_table[k].exact)) continue;
-        if (lift_table[k].start != f->start) return 3;
+        if ((only && !chosen[k]) || f->end - f->start <= 4 || (list && !results && !lift_module.entry[k].exact)) continue;
+        if (lift_module.entry[k].start != f->start) return 3;
         test(s, out, salt, atoi(argv[3]), atoi(argv[4]));
     }
     if (out) fclose(out);

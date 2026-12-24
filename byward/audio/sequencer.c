@@ -4,7 +4,7 @@
  * of 32-bit integers. The stock image only uses opcodes 7, 9, 12, 13, 17,
  * 18, 32, 34 and 35. The others are reproduced where the recovered code is
  * matched and simple, and otherwise documented in the README. */
-#include "wess.h"
+#include <byward/wess.h>
 
 #include <string.h>
 
@@ -20,23 +20,14 @@ static const uint8_t command_length[OP_COUNT] = {
 
 static void emit(WessSequencer *seq, WessOp op) { if (seq->sink) seq->sink(seq->context, seq->tick, &op); }
 
+/* A stream that ends inside a delta waits forever instead of running on. */
 static const uint8_t *decode_delta(const WessTrack *t, const uint8_t *p, uint32_t *delta)
 {
-    /* Bounded variant of wess_decode_delta (80084860) for untrusted data. */
     const uint8_t *end = t->data->stream + t->data->length;
-    if (p >= end) { *delta = 0xFFFFFFFFu; return end; }
-    uint32_t value = *p++;
-    if (value & 0x80) {
-        uint8_t part;
-        value &= 0x7F;
-        do {
-            if (p >= end) { *delta = 0xFFFFFFFFu; return end; }
-            part = *p++;
-            value = (part & 0x7Fu) + (value << 7);
-        } while (part & 0x80);
-    }
-    *delta = value;
-    return p;
+    const size_t used = p < end ? wess_delta(p, (size_t)(end - p), delta) : 0;
+    if (used) return p + used;
+    *delta = 0xFFFFFFFFu;
+    return end;
 }
 
 static unsigned voice_volume(const WessSequencer *seq, const WessVoice *v, const WessTrack *t)
@@ -319,7 +310,7 @@ static void for_slot(WessSequencer *seq, WessTrack *t, void (*fn)(WessSequencer 
 
 static int16_t operand16(const WessTrack *t, int i) { return (int16_t)(uint16_t)(t->command[i + 1] << 8 | t->command[i]); }
 static void slot_tempo(WessSequencer *s, WessTrack *c, const WessTrack *t)
-{ (void)s; c->tempo = operand16(t, 1); c->step = wess_compute_track_step(120, c->pulsesPerBeat, c->tempo); }
+{ (void)s; c->tempo = operand16(t, 1); c->step = wess_track_step(120, c->pulsesPerBeat, c->tempo); }
 static void slot_call(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)s; jump(c, operand16(t, 1), 1); }
 static void slot_jump(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)s; jump(c, operand16(t, 1), 0); }
 static void slot_return(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)s; (void)t; track_return(c); }
@@ -435,7 +426,7 @@ int wess_play(WessSequencer *seq, int event, int tag) { return wess_play_with_pa
 
 int wess_play_sfx(WessSequencer *seq, int sfx, int tag, int pan, int level_spread, int bend_spread)
 {
-    if (sfx < 0 || sfx >= WESS_SFX_COUNT) return 0;
+    if (sfx < 0 || (unsigned)sfx >= seq->bank->sfx_count) return 0;
     const WessSfx *d = &seq->bank->sfx[sfx];
     WessTrackParams params = {WESS_PARAM_LEVEL | WESS_PARAM_PAN | WESS_PARAM_BEND, 0, 0, 0, 0, 0, 0, 0, 0};
     params.level = (uint8_t)(d->level + (d->level_range ? level_spread : 0));
@@ -480,7 +471,7 @@ int wess_play_with_params(WessSequencer *seq, int event, int tag, const WessTrac
         if (flags & WESS_PARAM_LOOP) t->loop = 1;
         if (flags & WESS_PARAM_CONTROL15) t->control15 = params->control15;
         if (t->patch < 0 || t->patch >= seq->bank->patch_count) t->patch = d->patch;
-        t->step = wess_compute_track_step(120, t->pulsesPerBeat, t->tempo);
+        t->step = wess_track_step(120, t->pulsesPerBeat, t->tempo);
         t->data = d;
         /* wess_bind_stream, 8007EBD8 */
         t->command = decode_delta(t, d->stream, &t->delta);

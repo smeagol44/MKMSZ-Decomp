@@ -1,11 +1,11 @@
-#ifndef AURORA_MEDIA_H
-#define AURORA_MEDIA_H
+#ifndef AZ_MEDIA_H
+#define AZ_MEDIA_H
 
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
-enum { ROM_SIZE = 0x1000000, FIGHTER_SIZE = 0x459e0, KIND = 4, MAX_SIDE = 256 };
+enum { FIGHTER_SIZE = 0x459e0, KIND = 4, MAX_SIDE = 256 };
 typedef struct {
     short period, speed;
 } Locomotion;
@@ -41,7 +41,6 @@ typedef struct FighterMedia {
     uint8_t close_punch;
 } FighterMedia;
 
-bool media_authentic(const uint8_t *rom, size_t size);
 bool media_open(FighterMedia *media, const uint8_t *rom, size_t size);
 void media_close(FighterMedia *media);
 bool media_frame(const FighterMedia *media, uint32_t offset, int w, int h, uint32_t *rgba);

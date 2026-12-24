@@ -1,5 +1,5 @@
-#ifndef AURORA_GLOBALS_H
-#define AURORA_GLOBALS_H
+#ifndef AZ_GLOBALS_H
+#define AZ_GLOBALS_H
 #include "scheduler.h"
 
 typedef struct { u32 offset, dimensions; u16 dx, dy; } Frame;

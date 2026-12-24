@@ -1,7 +1,7 @@
 /* Read-only snapshots. Simulation owns every pointer, link and animation
  * phase. Interpolation moves the camera and surviving actors, never scripts. */
 #include "visual.h"
-#include "machine.h"
+#include "guest.h"
 #include "image.h"
 #include <stdlib.h>
 #include <math.h>
@@ -117,7 +117,7 @@ static int unpack(const uint8_t *p, int size, uint8_t *out, int capacity)
     return 0;
 }
 
-static bool decode(Stage *s, Visual *v, Slot *slot, SpriteView *sprite)
+static bool decode(Machine *s, Visual *v, Slot *slot, SpriteView *sprite)
 {
     int w = sprite->w, h = sprite->h;
     Word pix = sprite->image, pal = sprite->palette;
@@ -142,7 +142,7 @@ static bool decode(Stage *s, Visual *v, Slot *slot, SpriteView *sprite)
         int i = 0;
         const int ids[] = {0x87, 0x89, 0x8a};
         for (; i < 3; i++) {
-            Word base = s->file_address[ids[i]];
+            Word base = stage_of(s)->host.file_address[ids[i]];
             FighterMedia *bank = &v->media[i];
             if (!base || pix - base >= bank->size) continue;
             bank->bound_colors = colors;
@@ -172,7 +172,7 @@ static bool decode(Stage *s, Visual *v, Slot *slot, SpriteView *sprite)
     return true;
 }
 
-static void capture_actor(Stage *s, Visual *v, Word a)
+static void capture_actor(Machine *s, Visual *v, Word a)
 {
     Sample *b = &v->current;
     if (b->count == SPRITE_LIMIT) {
@@ -219,7 +219,7 @@ static void capture_actor(Stage *s, Visual *v, Word a)
             if (index < 0x240) p->palette = word_at(s, 0x800b7a50 + 8 * index);
         }
         p->shadow = p->image && word_at(s, p->image) == 0x05000000 && p->h >= 60;
-        if (base && p->image == base && base == s->file_address[0x60]) p->image = half_at(s, a + 0x68);
+        if (base && p->image == base && base == stage_of(s)->host.file_address[0x60]) p->image = half_at(s, a + 0x68);
         Slot *slot = &v->slots[b->count];
         if (!decode(s, v, slot, p)) {
             ++v->out.misses;
@@ -230,11 +230,12 @@ static void capture_actor(Stage *s, Visual *v, Word a)
     b->list[b->count++] = q;
 }
 
-bool visual_sample(Visual *v, Stage *s)
+bool visual_sample(Visual *v, Stage *stage)
 {
+    Machine *s = &stage->machine;
     if (setjmp(s->trap)) return false;
     if (v->queue) {
-        queue_sample(v->queue, s);
+        queue_sample(v->queue, stage);
         const QueueView *sample = queue_present(v->queue, 1);
         v->out.decoded += sample->textures;
         v->out.misses += sample->missing;
@@ -244,7 +245,7 @@ bool visual_sample(Visual *v, Stage *s)
     Sample *b = &v->current;
     b->count = 0;
     Word objects = word_at(s, 0x80111ff8);
-    b->visible = objects && word_at(s, 0x802e73dc) && !s->state.stage;
+    b->visible = objects && word_at(s, 0x802e73dc) && !stage_of(s)->host.state.stage;
     if (!b->visible) return true;
     b->x = (Signed)word_at(s, 0x80111e44) >> 8;
     b->y = (Signed)word_at(s, 0x80111e48) >> 8;
@@ -268,7 +269,7 @@ bool visual_sample(Visual *v, Stage *s)
     }
     int n = 0;
     for (Word a = word_at(s, 0x80111c98); a; a = word_at(s, a)) {
-        if (++n > 256) fail(s, "actor list", a);
+        if (++n > 256) machine_fail(s, "actor list", a);
         capture_actor(s, v, a);
     }
     return true;

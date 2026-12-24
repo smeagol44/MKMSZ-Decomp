@@ -1,6 +1,6 @@
-#ifndef AURORA_PLAY_H
-#define AURORA_PLAY_H
-#include "render.h"
+#ifndef AZ_PLAY_H
+#define AZ_PLAY_H
+#include "picture.h"
 typedef struct Play Play;
 Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty);
 /* folder holds campaign.sav and ends in a separator. Reference runs never
@@ -14,7 +14,7 @@ void play_pause(Play *game, bool pause);
 void play_volume(Play *game, unsigned percent);
 /* The game asked for its title screen. */
 bool play_ended(const Play *game);
-bool play_advance(Play *game, Simulation *clock, uint64_t now, bool blend, Frame *frame);
+bool play_advance(Play *game, Session *session, uint64_t now, bool blend, Frame *frame);
 bool play_verify(const char *path);
 uint16_t play_buttons(unsigned held);
 #endif

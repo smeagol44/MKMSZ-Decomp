@@ -1,6 +1,6 @@
-#ifndef AURORA_WESS_H
-#define AURORA_WESS_H
-/* Native foundations for the game's WESS audio (Operation Delta XIII).
+#ifndef BYWARD_WESS_H
+#define BYWARD_WESS_H
+/* WESS, the sound driver of Midway's N64 games, on the host.
  *
  * Three layers mirror the original resident driver. The bank reader turns
  * the big-endian SN64 control module and SSEQ event table of a locally
@@ -14,7 +14,7 @@
 
 #define WESS_VOICES 32
 #define WESS_TRACKS 40
-#define WESS_SLOTS 26 /* low byte at 800A8017 */
+#define WESS_SLOTS 26 /* the driver configuration of MKMSZ (800A8017) */
 #define WESS_SLOT_TRACKS 16 /* indexCount, the most tracks in one event */
 #define WESS_TICK_USEC 8333    /* audio_wess_player_callback return value */
 #define WESS_OUTPUT_RATE 22047 /* NTSC osAiSetFrequency(22050) result */
@@ -57,10 +57,18 @@ typedef struct {
 
 typedef struct { uint16_t track_count; WessTrackData *tracks; } WessEvent;
 
-/* Gameplay sound descriptor, sound_descriptors. sfx_play_panned (80064C18)
- * plays sequence with level, pan and bend overrides plus random spread. */
+/* A game's own sound descriptor: a sequence with level, pan and bend
+ * overrides plus random spread (wess_play_sfx). */
 typedef struct { uint16_t sequence; uint8_t level; uint16_t level_range, base_bend, bend_range; } WessSfx;
-#define WESS_SFX_COUNT 564
+
+/* Where a cartridge image keeps its bank. Byte offsets in the image. */
+typedef struct {
+    uint32_t module;   /* SN64 control module, followed by its SSEQ table */
+    uint32_t samples;  /* waveform block */
+    uint32_t pan_gain; /* 128 halfwords, equal power */
+    uint32_t sfx;      /* sound descriptors of 10 bytes, */
+    unsigned sfx_count; /* or none */
+} WessLayout;
 
 typedef struct {
     int patch_count, subpatch_count, wave_count, loop_count, book_count, event_count;
@@ -73,16 +81,16 @@ typedef struct {
     uint32_t *label_store;
     const uint8_t *samples;
     size_t sample_size;
-    int16_t pan_gain[128]; /* resident equal-power table, read from the image */
-    WessSfx sfx[WESS_SFX_COUNT];
+    int16_t pan_gain[128];
+    WessSfx *sfx;
+    unsigned sfx_count;
 } WessBank;
 
-/* The stock image's SHA-256. The reader is not a validated interface for
- * arbitrary input: it is supported only on the clean USA Rev. 0 big-endian
- * image, which callers must verify by this digest before loading. Its
- * layout checks guard against mistakes, not against hostile files. */
-extern const char wess_stock_sha256[65];
-int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, char *error, size_t length);
+/* The reader is not a validated interface for arbitrary input: verify the
+ * image by its digest before loading. The layout checks guard against
+ * mistakes, not against hostile files. */
+int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, const WessLayout *layout, char *error,
+                   size_t length);
 void wess_bank_free(WessBank *bank);
 
 /* ---- VADPCM ------------------------------------------------------------- */
@@ -231,13 +239,17 @@ void wess_synth_render(WessSynth *synth, float *out, int frames);
 int wess_output_available(const char *path);
 int wess_write_wav(const char *path, const int16_t *pcm, size_t frames, int rate);
 
-/* ---- Recovered numerics projected from matched resident C ------------- */
-unsigned char *wess_decode_delta(unsigned char *stream, unsigned *delta);
-int wess_compute_track_step(short ticksPerSecond, short pulsesPerBeat, short beatsPerMinute);
+/* ---- Arithmetic of the original driver ------------------------------- */
+/* Read a variable-length delta of at most `size` bytes. Returns its length,
+ * or zero if it does not end there. */
+size_t wess_delta(const uint8_t *stream, size_t size, uint32_t *delta);
+int wess_track_step(int16_t ticks_per_second, int16_t pulses_per_beat, int16_t beats_per_minute);
 float wess_pitch_ratio(int cents);
-short _getRate(double level, double target, int samples, short *fraction);
-float _getVol(float level, int samples, int whole, int fraction);
 int wess_samples_for_usec(int output_rate, int usec);
 int wess_aligned_samples_for_usec(int output_rate, int usec);
+/* A volume ramp as a 16.16 factor per eight samples, and a level after
+ * `samples` of it. */
+int16_t wess_ramp_rate(double level, double target, int samples, uint16_t *fraction);
+float wess_ramp_level(float level, int samples, int whole, int fraction);
 
 #endif

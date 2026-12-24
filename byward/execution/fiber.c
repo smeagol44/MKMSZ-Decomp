@@ -5,7 +5,7 @@
 #define _DARWIN_C_SOURCE 1
 #define _XOPEN_SOURCE 700
 #endif
-#include "fiber.h"
+#include <byward/fiber.h>
 #include <stdint.h>
 #include <stdlib.h>
 

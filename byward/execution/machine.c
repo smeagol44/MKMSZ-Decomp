@@ -1,17 +1,73 @@
-/* Compatibility execution for code that cannot yet use host C (including
- * switches to stacks inside process records). Only the stage's user-mode
- * subset. No translation to executable memory, firmware or OS services. */
-#include "context.h"
+/* The interpreter: the independent reference for recovered C, and what runs
+ * wherever none is bound. The user-mode subset that game code uses. No
+ * translation to executable memory, firmware or OS services. */
+#include <byward/context.h>
+#include <byward/lift.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-void fail(Stage *s, const char *reason, Word detail)
+void machine_fail(Machine *s, const char *reason, Word detail)
 {
-    snprintf(s->error, sizeof(s->error), "step %u PC %08x RA %08x: %s %08x", s->state.step + 1, s->pc,
+    snprintf(s->error, sizeof(s->error), "step %u PC %08x RA %08x: %s %08x", s->step, s->pc,
              s->cpu.r[31], reason, detail);
     context_leave(s, 0);
     abort();
+}
+
+bool machine_open(Machine *s, const MachineHost *host, void *state, size_t state_size)
+{
+    s->host = host;
+    s->state = state;
+    s->state_size = state_size;
+    s->step = 1;
+    s->ram = calloc(1, RAM_SIZE);
+    return s->ram != NULL;
+}
+
+void machine_close(Machine *s)
+{
+    context_release(s);
+    lift_release(s);
+    free(s->ram);
+    s->ram = NULL;
+}
+
+/* The game's service has the first say. If it declines, recovered C gets the
+ * call, if any is bound. */
+bool machine_service(Machine *s, Word pc)
+{
+    const unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
+    const bool again = s->lift.asked;
+    s->lift.asked = false;
+    if (hook == CONTEXT_HOOK) return context_service(s, pc);
+    if ((hook < OBSERVE_HOOK || hook == BOUNDARY_HOOK) && s->host->service(s, pc)) return true;
+    if (lift_service(s, pc)) return true;
+    if (hook >= OBSERVE_HOOK && s->lift.observe && !again) s->lift.observe(s->lift.incoming_context, s, pc);
+    return false;
+}
+
+Word machine_call(Machine *s, Word entry, Word stack)
+{
+    const Registers saved = s->cpu;
+    s->cpu.r[29] = stack;
+    s->cpu.r[31] = 0x80000000u + RETURN_PC;
+    if (execute(s, entry) != RETURN_PC) machine_fail(s, "call", entry);
+    const Word result = s->cpu.r[2];
+    s->cpu = saved;
+    return result;
+}
+
+Word machine_call_aside(Machine *s, Word entry)
+{
+    const Word stack = s->host->map.side_stack;
+    /* Arguments after the fourth are on the caller's O32 stack. */
+    memcpy(span_out(s, stack, 32), span(s, s->cpu.r[29], 32), 32);
+    s->side = true;
+    const Word result = machine_call(s, entry, stack);
+    s->side = false;
+    s->pc = entry;
+    return result;
 }
 
 static double pair(const Word *f, Word n)
@@ -30,7 +86,7 @@ static void set_pair(Word *f, Word n, double v)
     f[n | 1] = (Word)(bits >> 32);
 }
 
-static void fp(Stage *s, Word op)
+static void fp(Machine *s, Word op)
 {
     Registers *c = &s->cpu;
     Word t = op >> 16 & 31, a = op >> 11 & 31, d = op >> 6 & 31;
@@ -140,18 +196,18 @@ static void fp(Stage *s, Word op)
             return;
         }
     }
-    fail(s, "unsupported float", op);
+    machine_fail(s, "unsupported float", op);
 }
 
 /* Keep one pending PC. Ordinary branches execute the following instruction.
  * A false branch-likely discards it. No host pointer fits in a guest word. */
-Word execute(Stage *s, Word start)
+Word execute(Machine *s, Word start)
 {
     return execute_until(s, start, 0x80000000u + RETURN_PC);
 }
 
 /* Like execute, for a call that returns to `stop` in its caller's frame. */
-Word execute_until(Stage *s, Word start, Word stop)
+Word execute_until(Machine *s, Word start, Word stop)
 {
     Registers *c = &s->cpu;
     Word *r = c->r, pc = start, next = pc + 4;
@@ -159,23 +215,21 @@ Word execute_until(Stage *s, Word start, Word stop)
     const bool host = stop == 0x80000000u + RETURN_PC;
     for (;;) {
         s->pc = pc;
-        if (!s->budget--) fail(s, "step budget", pc);
+        if (!s->budget--) machine_fail(s, "step budget", pc);
         r[0] = 0;
         Word off = pc - 0x80000000u;
         if (pc == stop && (host || r[29] == frame)) return RETURN_PC;
-        if ((off & 3) || off >= RAM_SIZE) fail(s, "instruction address", pc);
-        if (off < sizeof(s->hooks) * 4 && s->hooks[off / 4]) {
-            if ((off == FRAME || off == 0x142cc) && s->armed) return off;
-            if (off == TITLE) return off;
-            if (off == SPIN && half_at(s, 0x802ecd44) < 2) return off;
-            if (service(s, pc)) {
+        if ((off & 3) || off >= RAM_SIZE) machine_fail(s, "instruction address", pc);
+        if (s->hooks[off / 4]) {
+            if (s->host->stops && s->host->stops(s, pc) != MACHINE_RUN) return off;
+            if (machine_service(s, pc)) {
                 pc = r[31];
                 next = pc + 4;
                 continue;
             }
         }
-#ifdef AURORA_WATCH
-        aurora_watch(s, pc);
+#ifdef BYWARD_WATCH
+        byward_watch(s, pc);
 #endif
         Word op = big32(s->ram + off), kind = op >> 26;
         pc = next;
@@ -233,12 +287,12 @@ Word execute_until(Stage *s, Word start, Word stop)
                 break;
             }
             case 26:
-                if (!b || (a == 0x80000000u && b == UINT32_MAX)) fail(s, "division", b);
+                if (!b || (a == 0x80000000u && b == UINT32_MAX)) machine_fail(s, "division", b);
                 c->lo = (Word)((Signed)a / (Signed)b);
                 c->hi = (Word)((Signed)a % (Signed)b);
                 break;
             case 27:
-                if (!b) fail(s, "division", b);
+                if (!b) machine_fail(s, "division", b);
                 c->lo = a / b;
                 c->hi = a % b;
                 break;
@@ -267,11 +321,11 @@ Word execute_until(Stage *s, Word start, Word stop)
                 r[rd] = a < b;
                 break;
             default:
-                fail(s, "unsupported special", op);
+                machine_fail(s, "unsupported special", op);
             }
             break;
         case 1:
-            if (rt & 12) fail(s, "unsupported regimm", op);
+            if (rt & 12) machine_fail(s, "unsupported regimm", op);
             if (rt & 16) r[31] = next;
             likely = !!(rt & 2);
             take = ((Signed)a >= 0) == !!(rt & 1);
@@ -390,7 +444,7 @@ Word execute_until(Stage *s, Word start, Word stop)
             put32(s, address, c->f[rt]);
             break;
         default:
-            fail(s, "unsupported instruction", op);
+            machine_fail(s, "unsupported instruction", op);
         }
     }
 }

@@ -1,7 +1,7 @@
 /* Demonstration output. The writer never replaces an existing file, so it
  * cannot overwrite the supplied image or an earlier render. The early check
  * only gives a clear error; the exclusive open is the guarantee. */
-#include "wess.h"
+#include <byward/wess.h>
 
 #include <stdio.h>
 

@@ -1,7 +1,7 @@
 /* Typed call boundaries for production C. No N64 structs are cast onto
  * host memory. Locals contain precisely the inputs read on these paths.
  * Like the scene decoder this is owned by the single simulation thread. */
-#include "machine.h"
+#include "guest.h"
 #include "scene_trigger.h"
 
 typedef uint8_t byte;
@@ -61,27 +61,25 @@ static const Word entries[] = {
 };
 #undef BIND
 
-typedef char check_projection_hooks[id_count + 2 < OBSERVE_HOOK ? 1 : -1];
+typedef char check_projection_hooks[id_count + BRIDGE_HOOK < CONTEXT_HOOK ? 1 : -1];
 /* state.entries records each binding as 1u << id. */
 typedef char check_projection_mask[id_count <= 32 ? 1 : -1];
 
-void bind_projections(Stage *s)
+void bridge_bind(Machine *s)
 {
     for (unsigned i = 0; i < id_count; i++)
-        s->hooks[(entries[i] - 0x80000000u) / 4] = (byte)(2 + i);
-    /* Lifted functions bind after every other hook, so none overlaps one. */
-    lift_bind(s);
+        s->hooks[(entries[i] - 0x80000000u) / 4] = (byte)(BRIDGE_HOOK + i);
 }
 
 /* The trigger and boss projections belong to the Temple overlay, whose
  * addresses other overlays reuse for unrelated code. */
-bool bridge_claims(unsigned hook, unsigned overlay)
+bool bridge_claims(unsigned hook, unsigned bank)
 {
-    return hook >= 2 && hook - 2 < id_count &&
-           (!overlay || hook - 2 < id_temple_player_overlaps_trigger || overlay == 0xa0);
+    return hook >= BRIDGE_HOOK && hook - BRIDGE_HOOK < id_count &&
+           (!bank || hook - BRIDGE_HOOK < id_temple_player_overlaps_trigger || bank == TEMPLE_BANK);
 }
 
-static void read_bounds(Stage *s, Word a, Actor *actor, Bounds *bounds)
+static void read_bounds(Machine *s, Word a, Actor *actor, Bounds *bounds)
 {
     Word b = word_at(s, a + 0x7c);
     actor->x = (Signed)word_at(s, a + 0x2c);
@@ -93,13 +91,13 @@ static void read_bounds(Stage *s, Word a, Actor *actor, Bounds *bounds)
     bounds->size.pair.height = (int16_t)half_at(s, b + 6);
 }
 
-bool project_call(Stage *s, unsigned id)
+bool bridge_call(Machine *s, unsigned id)
 {
     Word *r = s->cpu.r, a = r[4], b = r[5];
     Actor actor = {0};
     Bounds bounds;
     Controller controller = {0};
-    if (id >= id_temple_player_overlaps_trigger && (s->overlay != 0xa0 || word_at(s, 0x8009a910)))
+    if (id >= id_temple_player_overlaps_trigger && (s->bank != TEMPLE_BANK || word_at(s, 0x8009a910)))
         return false;
     if (id <= id_random_spread) {
         field_802E823A = (short)half_at(s, 0x802e823a);
@@ -207,7 +205,7 @@ bool project_call(Stage *s, unsigned id)
             r[2] = evaluate_power_tier((Signed)a);
             put32(s, 0x8011200c, player_experience);
             put32(s, 0x802c1ba4, field_802C1BA4);
-            s->state.tier = (int)r[2];
+            stage_of(s)->host.state.tier = (int)r[2];
             break;
         case id_temple_player_overlaps_trigger:
         case id_temple_player_overlaps_trigger_13: {
@@ -233,7 +231,7 @@ bool project_call(Stage *s, unsigned id)
         default:
             return false;
         }
-    ++s->state.projected;
-    s->state.entries |= 1u << id;
+    ++stage_of(s)->host.state.projected;
+    stage_of(s)->host.state.entries |= 1u << id;
     return true;
 }

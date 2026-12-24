@@ -1,5 +1,5 @@
-#ifndef AURORA_SHA256_H
-#define AURORA_SHA256_H
+#ifndef BYWARD_SHA256_H
+#define BYWARD_SHA256_H
 #include <stdint.h>
 /* Shared with the original freestanding Delta VI placement fixture. */
 /* ---- SHA-256 (FIPS 180-4), byte oriented ------------------------------- */

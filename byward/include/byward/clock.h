@@ -1,49 +1,43 @@
-#ifndef AURORA_SIMULATION_H
-#define AURORA_SIMULATION_H
-
+#ifndef BYWARD_CLOCK_H
+#define BYWARD_CLOCK_H
+/* A fixed-rate simulation clock and the input that belongs to its ticks.
+ *
+ * Input arrives with the time at which it happened, from any number of
+ * devices, and is applied at a tick boundary in that order. What a tick sees
+ * therefore depends on the times alone and not on how often the host draws.
+ * Actions are single bits whose meaning belongs to the game. */
 #include <stdbool.h>
 #include <stdint.h>
 
 #define SECOND_NS UINT64_C(1000000000)
-enum { TICK_HZ = 30, QUEUE_SIZE = 256, STEP = 5 };
-enum { LEFTWARD = 1, RIGHTWARD = 2, UPWARD = 4, DOWNWARD = 8, PULSE = 16, WARP = 32 };
-enum { RUN_BUTTON = 64, TURN_BUTTON = 128, BLOCK_BUTTON = 256,
-       HIGH_PUNCH = 512, LOW_PUNCH = 1024, HIGH_KICK = 2048, LOW_KICK = 4096,
-       USE_BUTTON = 8192, RESTART_BUTTON = 16384, INVENTORY_BUTTON = 32768 };
+enum { CLOCK_QUEUE = 256 };
 typedef enum { KEYS, PAD, STICK, SOURCES } Source;
 
 typedef struct {
-    uint64_t ns;                 /* relative to this session's origin */
+    uint64_t ns; /* relative to the session's origin */
     Source source;
-    unsigned action;             /* zero clears this source */
+    unsigned action; /* one bit, or zero to clear this source */
     bool down;
 } Input;
 
 typedef struct {
-    int x, y;
-    unsigned held, flashes;
-    bool cut;
-} State;
-
-typedef struct {
-    uint64_t now, tick, late, consumed;
-    uint32_t digest;
-    State previous, current;
+    unsigned hz;
+    uint64_t tick; /* complete ticks. Whoever runs the simulation counts them. */
+    uint64_t late, consumed;
     unsigned held[SOURCES], count;
-    Input queue[QUEUE_SIZE];
-} Simulation;
+    Input queue[CLOCK_QUEUE];
+} Clock;
 
-typedef struct {
-    uint64_t tick;
-    double alpha, x, y, time;
-    unsigned held, flashes;
-    bool cut;
-} View;
-
-void sim_init(Simulation *s);
-bool sim_input(Simulation *s, Input event);
-uint64_t complete_ticks(uint64_t ns);
-unsigned latch_inputs(Simulation *s, unsigned *pressed);
-bool sim_advance(Simulation *s, uint64_t now);
-View sim_view(const Simulation *s, bool interpolate);
+void clock_open(Clock *c, unsigned hz);
+/* Whole ticks in ns, and the first nanosecond at which `ticks` are complete. */
+uint64_t clock_ticks(const Clock *c, uint64_t ns);
+uint64_t clock_ns(const Clock *c, uint64_t ticks);
+/* How far `ns` lies into its tick, from 0 up to but not including 1. */
+double clock_phase(const Clock *c, uint64_t ns);
+/* False: the queue is full or the event is malformed. */
+bool clock_input(Clock *c, Input event);
+/* Apply what belongs to the tick after c->tick. Returns the held actions and
+ * sets those that went down in between, however briefly. `press`, if any,
+ * hears every single press in order. */
+unsigned clock_latch(Clock *c, unsigned *pressed, void (*press)(void *context, unsigned action), void *context);
 #endif

@@ -1,7 +1,7 @@
 #include "image.h"
 #include <stdlib.h>
 #include <string.h>
-#include "../rules/sha256.h"
+#include "cartridge.h"
 
 typedef uint8_t byte;
 typedef uint16_t u16;
@@ -117,25 +117,10 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
 /* This is deliberately a single revision reader. No image or extracted
  * file is ever written. The decoder is entered only with authenticated
  * streams and dictionary bytes from the same in-memory snapshot. */
-bool media_authentic(const byte *rom, size_t size)
-{
-    static const byte stock[32] = {
-        0x9c,0x18,0x25,0x4a,0xbf,0x67,0x22,0xb9,0x5a,0xa7,0x82,0xfc,0xd3,0x10,0xbd,0x95,
-        0xf6,0xbc,0xf1,0x47,0xda,0x66,0xbe,0xb7,0x7c,0xe3,0x2c,0xa9,0x06,0x73,0xff,0xc6
-    };
-    Sha sha;
-    byte digest[32];
-    if (!rom || size != ROM_SIZE) return false;
-    sha_init(&sha);
-    sha_add(&sha, rom, ROM_SIZE);
-    sha_end(&sha, digest);
-    return !memcmp(stock,digest,sizeof(stock));
-}
-
 bool media_open(FighterMedia *m, const byte *rom, size_t size)
 {
     memset(m, 0, sizeof(*m));
-    if (!media_authentic(rom,size)) return false;
+    if (!cartridge_authentic(rom,size)) return false;
 
     /* File 87 (kind 4) and file 88 (kind 0). Keep independent bases,
      * dictionaries and palettes even when descriptor offsets coincide. */

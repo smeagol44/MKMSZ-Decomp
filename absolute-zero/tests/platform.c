@@ -1,5 +1,6 @@
-#include "platform.h"
+#include "controls.h"
 #include "replay.h"
+#include "settings.h"
 #include <stdio.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%d %s: %s\n", __LINE__, #x, SDL_GetError()); return 1; } } while (0)
 
@@ -9,12 +10,14 @@ int main(void)
     Settings s = defaults();
     CHECK(!parse_cap("60fps", &s.cap) && s.cap == 120 && next_cap(s.cap) == 144);
 
-    Simulation sim;
-    sim_init(&sim);
-    CHECK(inject_replay(&sim, UINT64_C(987654321000)));
-    CHECK(sim_advance(&sim, REPLAY_END) && sim.digest == REPLAY_DIGEST);
-    sim_init(&sim);
-    Devices d = {0};
+    NightSignal night = {0};
+    Session sim;
+    session_open(&sim);
+    CHECK(inject_replay(&sim.clock, UINT64_C(987654321000)));
+    CHECK(night_advance(&night, &sim, REPLAY_END) && sim.digest == REPLAY_DIGEST);
+    session_open(&sim);
+    night = (NightSignal){0};
+    Devices d = {.map = &night_controls};
     SDL_VirtualJoystickDesc desc;
     SDL_INIT_INTERFACE(&desc);
     desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
@@ -28,65 +31,65 @@ int main(void)
     CHECK(SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFTX, 22000));
     CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_SOUTH, true));
     SDL_Event e;
-    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
-    CHECK(sim_advance(&sim, SDL_GetTicksNS() + SECOND_NS / 30 + 1));
-    CHECK(sim.current.held == (RIGHTWARD | PULSE) && sim.current.flashes == 1);
-    sim_init(&sim);
-    d.player = true;
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
+    CHECK(night_advance(&night, &sim, SDL_GetTicksNS() + SECOND_NS / 30 + 1));
+    CHECK(night.current.held == (RIGHTWARD | PULSE) && night.current.flashes == 1);
+    session_open(&sim);
+    d.map = &game_controls;
     CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_WEST, true));
     CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, true));
-    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
     e = (SDL_Event){0};
     e.type = SDL_EVENT_KEY_DOWN;
     e.key.scancode = SDL_SCANCODE_C;
     e.key.down = true;
-    CHECK(route_input(&d, &e, &sim));
+    CHECK(route_input(&d, &e, &sim.clock));
     e.type = SDL_EVENT_KEY_UP;
     e.key.down = false;
-    CHECK(route_input(&d, &e, &sim));
-    sim.tick = complete_ticks(SDL_GetTicksNS())+1;
+    CHECK(route_input(&d, &e, &sim.clock));
+    sim.clock.tick = clock_ticks(&sim.clock, SDL_GetTicksNS())+1;
     unsigned pressed;
-    CHECK(latch_inputs(&sim, &pressed) == (HIGH_PUNCH | BLOCK_BUTTON));
+    CHECK(session_input(&sim, &pressed) == (HIGH_PUNCH | BLOCK_BUTTON));
     CHECK(pressed == (HIGH_PUNCH | BLOCK_BUTTON | TURN_BUTTON));
     /* SDL normalizes physical trigger travel to 0..32767. Stick clicks
      * no longer perform either action. Check both triggers independently. */
-    sim_init(&sim);
+    session_open(&sim);
     CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_LEFT_STICK, true));
     CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_RIGHT_STICK, true));
-    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
-    CHECK(!sim.count);
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
+    CHECK(!sim.clock.count);
     CHECK(SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX));
-    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
-    sim.tick = complete_ticks(SDL_GetTicksNS()) + 1;
-    CHECK(latch_inputs(&sim, &pressed) == TURN_BUTTON && pressed == TURN_BUTTON);
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
+    sim.clock.tick = clock_ticks(&sim.clock, SDL_GetTicksNS()) + 1;
+    CHECK(session_input(&sim, &pressed) == TURN_BUTTON && pressed == TURN_BUTTON);
     CHECK(SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MAX));
-    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
-    sim.tick = complete_ticks(SDL_GetTicksNS()) + 1;
-    CHECK(latch_inputs(&sim, &pressed) == (TURN_BUTTON | USE_BUTTON) && pressed == USE_BUTTON);
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
+    sim.clock.tick = clock_ticks(&sim.clock, SDL_GetTicksNS()) + 1;
+    CHECK(session_input(&sim, &pressed) == (TURN_BUTTON | USE_BUTTON) && pressed == USE_BUTTON);
 
     e = (SDL_Event){0};
     e.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
     e.gaxis.which = id;
     e.gaxis.axis = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
     e.gaxis.value = 13000;
-    CHECK(route_input(&d, &e, &sim) && !sim.count);
+    CHECK(route_input(&d, &e, &sim.clock) && !sim.clock.count);
     e.gaxis.value = 0;
-    CHECK(route_input(&d, &e, &sim));
-    CHECK(latch_inputs(&sim, &pressed) == USE_BUTTON && !pressed);
+    CHECK(route_input(&d, &e, &sim.clock));
+    CHECK(session_input(&sim, &pressed) == USE_BUTTON && !pressed);
     e.gaxis.value = 13000;
-    CHECK(route_input(&d, &e, &sim) && !sim.count);
+    CHECK(route_input(&d, &e, &sim.clock) && !sim.clock.count);
     e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
-    CHECK(route_input(&d, &e, &sim));
-    CHECK(latch_inputs(&sim, &pressed) == 0 && !pressed);
+    CHECK(route_input(&d, &e, &sim.clock));
+    CHECK(session_input(&sim, &pressed) == 0 && !pressed);
     e.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
     e.gaxis.which = id;
     e.gaxis.axis = SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
     e.gaxis.value = SDL_JOYSTICK_AXIS_MAX;
-    CHECK(route_input(&d, &e, &sim));
-    CHECK(latch_inputs(&sim, &pressed) == USE_BUTTON && pressed == USE_BUTTON);
+    CHECK(route_input(&d, &e, &sim.clock));
+    CHECK(session_input(&sim, &pressed) == USE_BUTTON && pressed == USE_BUTTON);
     CHECK(SDL_DetachVirtualJoystick(id));
-    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
-    CHECK(sim_advance(&sim, SDL_GetTicksNS() + SECOND_NS) && sim.current.held == 0);
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
+    CHECK(night_advance(&night, &sim, SDL_GetTicksNS() + SECOND_NS) && night.current.held == 0);
     CHECK(!d.axes[SDL_GAMEPAD_AXIS_RIGHT_TRIGGER]);
     close_pad(&d);
     SDL_Quit();

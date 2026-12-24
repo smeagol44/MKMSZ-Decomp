@@ -1,13 +1,13 @@
 /* Media-free stack, scheduler and ownership regression. With a local image
  * argument, additionally run one repeated solo input tape and three seeded
  * mixed-input sequences against both real animation banks. */
+#include "cartridge.h"
 #include "scheduler.h"
 #include "route.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-extern const StackOps sdl_stacks;
 enum { STEPS = 20000 };
 typedef struct {
     FighterMedia *media;
@@ -77,10 +77,15 @@ static bool observe(void *context, const PlayerPose *p, PlayerInput *next)
     return true;
 }
 
+static Coroutine *open_stack(void (*entry)(void *), void *arg)
+{
+    return coroutine_open(512 << 10, entry, arg);
+}
+
 static int run(FighterMedia *m, unsigned seed, unsigned *digest, StrikeProbe probe)
 {
     Run r = {.media = m, .seed = seed, .random = seed, .limit = seed ? STEPS : 750};
-    const char *error = observe_encounter(m, &sdl_stacks, observe, report, &r, probe);
+    const char *error = observe_encounter(m, open_stack, observe, report, &r, probe);
     if (error || r.line) {
         fprintf(stderr,"tick %u line %d %s\n",r.tick,r.line,error ? error : "pose");
         return 1;
@@ -123,9 +128,9 @@ static bool fixture(FighterMedia *m)
 }
 
 static int starts;
-static void *fail_second(void (*entry)(void *), void *arg)
+static Coroutine *fail_second(void (*entry)(void *), void *arg)
 {
-    return ++starts == 2 ? NULL : sdl_stacks.start(entry, arg);
+    return ++starts == 2 ? NULL : open_stack(entry, arg);
 }
 
 /* Numeric records go directly to contacts.py in the private test only.
@@ -164,7 +169,7 @@ int main(int argc, char **argv)
         fclose(file);
         CHECK(media_open(&m, rom, ROM_SIZE));
         free(rom);
-        if (argc == 3) CHECK(!observe_encounter(&m, &sdl_stacks, tape, NULL, NULL, contact));
+        if (argc == 3) CHECK(!observe_encounter(&m, open_stack, tape, NULL, NULL, contact));
         unsigned seeds[] = {1,2,3,1234};
         for (int i = 0; i < 4; ++i) {
             unsigned digest = 0;
@@ -173,10 +178,8 @@ int main(int argc, char **argv)
     } else {
         m.opponent = calloc(1,sizeof(*m.opponent));
         CHECK(m.opponent && fixture(&m) && fixture(m.opponent));
-        StackOps failing = sdl_stacks;
-        failing.start = fail_second;
         Run r = {0};
-        const char *err = encounter_run(&m, &failing, observe, NULL, &r);
+        const char *err = observe_encounter(&m, fail_second, observe, NULL, &r, NULL);
         CHECK(err && !strcmp(err,"stack allocation") && !r.tick && !controller_count && !palette_refs());
         unsigned digest = 0;
         CHECK(!run(&m, 0, &digest, NULL) && !run(&m, 0, &digest, NULL));

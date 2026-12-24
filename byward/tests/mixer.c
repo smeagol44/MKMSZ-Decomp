@@ -1,6 +1,7 @@
 /* Exercise the exact private callback and queue with an unbound SDL stream.
  * Test-only inclusion avoids exposing the runtime's thread-owned state. */
-#include "../app/music.c"
+#include "../audio/mixer.c"
+#include <stdio.h>
 #include <string.h>
 
 #define CHECK(x)                                                                                             \
@@ -11,7 +12,7 @@
         }                                                                                                    \
     } while (0)
 
-static void tone(Music *m)
+static void tone(Mixer *m)
 {
     static const int16_t wave[] = {0, 6000, 9000, 5000, -1000, -8000, -6000};
     WessSynthVoice *v = &m->synth.voices[0];
@@ -25,11 +26,11 @@ static void tone(Music *m)
     v->mixA = 32767;
 }
 
-static bool check(Music *m)
+static bool check(Mixer *m)
 {
     SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
     m->stream = SDL_CreateAudioStream(&spec, &spec);
-    CHECK(m->stream && reset_stream(m));
+    CHECK(m->stream && mixer_reset(m));
     /* Six reference blocks. Use nonzero stereo to detect skipped or
      * duplicated samples across boundaries. */
     int16_t linear[6 * BLOCK * 2], split[6 * BLOCK * 2];
@@ -37,7 +38,7 @@ static bool check(Music *m)
     for (int i = 0; i < 6; ++i)
         render_block(m, linear + i * BLOCK * 2);
     CHECK(m->peak && linear[4] != linear[5]);
-    CHECK(reset_stream(m));
+    CHECK(mixer_reset(m));
     tone(m);
     CHECK(SDL_SetAudioStreamGetCallback(m->stream, audio, m));
     int pos = 0;
@@ -62,17 +63,17 @@ static bool check(Music *m)
     Sound gain = {0};
     gain.kind = SOUND_MUSIC_GAIN;
     gain.params.level = 23;
-    post(m, &gain);
+    mixer_post(m, &gain);
     render_block(m, split);
     CHECK(m->seq.master_music == 23 && m->delayed == 1 && m->worst == 2);
     /* Require a real backlog of PCM plus a pending command and an
      * audible voice. The first pull after restart must produce silence. */
     gain.step = 60;
-    post(m, &gain);
+    mixer_post(m, &gain);
     audio(m, m->stream, 4, 4);
     CHECK(SDL_GetAudioStreamQueued(m->stream) > 0 && m->synth.voices[0].active);
     CHECK(SDL_GetAtomicInt(&m->read) != SDL_GetAtomicInt(&m->write));
-    CHECK(reset_stream(m));
+    CHECK(mixer_reset(m));
     CHECK(!SDL_GetAudioStreamQueued(m->stream) && !SDL_GetAtomicInt(&m->cursor));
     CHECK(SDL_GetAtomicInt(&m->read) == SDL_GetAtomicInt(&m->write));
     CHECK(m->seq.master_music == 127 && !m->synth.voices[0].active);
@@ -81,14 +82,14 @@ static bool check(Music *m)
         CHECK(!split[i]);
     /* The producer now runs seconds ahead of this device. Both
      * transitions must be delivered in order by the lead limit. */
-    CHECK(reset_stream(m));
+    CHECK(mixer_reset(m));
     unsigned prior = m->retimed;
     gain.step = 90;
-    post(m, &gain);
+    mixer_post(m, &gain);
     gain.step++;
     gain.params.level = 42;
-    post(m, &gain);
-    CHECK(m->retimed == prior + 2 && m->trim == audio_tick(gain.step));
+    mixer_post(m, &gain);
+    CHECK(m->retimed == prior + 2 && m->trim == audio_tick(m, gain.step));
     for (int i = 0; i < LEAD; i++)
         render_block(m, split);
     CHECK(m->seq.master_music == 127);
@@ -100,9 +101,10 @@ static bool check(Music *m)
 
 int main(void)
 {
-    Music *m = SDL_calloc(1, sizeof(*m));
+    Mixer *m = SDL_calloc(1, sizeof(*m));
     if (!m) return 1;
+    m->hz = 30;
     bool ok = check(m);
-    music_close(m);
+    mixer_close(m);
     return !ok;
 }

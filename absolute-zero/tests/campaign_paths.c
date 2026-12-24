@@ -1,7 +1,9 @@
 /* Private live-RNG probes. Like Sigma VI's trace_campaign_reference.py,
  * explicitly distinguish a placed reload/transition from playing to an exit. */
-#include "machine.h"
+#include "cartridge.h"
 #include "queue.h"
+#include "stage.h"
+#include <byward/machine.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -11,8 +13,9 @@ typedef struct {
 static const Route route[] = {{0, 0xa0, 5, 1}, {1, 0xa2, 9, 3},  {3, 0x9c, 8, 2},  {2, 0xa1, 6, 5},
                               {5, 0x9d, 5, 4}, {4, 0x9f, 10, 8}, {8, 0x9b, 10, 9}, {9, 0x9e, 9, 11}};
 
-static bool launch(Stage *s, Word entry, Word slot)
+static bool launch(Stage *stage, Word entry, Word slot)
 {
+    Machine *s = stage_machine(stage);
     if (setjmp(s->trap)) return false;
     put32(s, 0x802ece20, 0x80111eac);
     put32(s, 0x80111eac + 0x6f4, 1);
@@ -30,7 +33,7 @@ static bool launch(Stage *s, Word entry, Word slot)
 static bool advance(Stage *s, Queue *q, uint16_t pad)
 {
     if (!stage_step(s, pad)) return false;
-    if (setjmp(s->trap)) return false;
+    if (setjmp(stage_machine(s)->trap)) return false;
     queue_sample(q, s);
     return true;
 }
@@ -59,7 +62,7 @@ static bool play(Stage *s, Queue *q, const Route *r, unsigned retry)
     }
     printf("entry %u %u %d %u %d %d %d %u %u\n", r->number, retry, v->selector, v->step, v->player.x,
            v->player.y, v->player.action, visible, misses);
-    if (misses || !visible || s->overlay != r->bank || v->stage != (int)r->number) return false;
+    if (misses || !visible || stage_machine(s)->bank != r->bank || v->stage != (int)r->number) return false;
     if (shaft) {
         int x = v->player.x;
         for (unsigned i = 0; i < 24; ++i)
@@ -72,8 +75,8 @@ static bool play(Stage *s, Queue *q, const Route *r, unsigned retry)
             if (!advance(s, q, i < 50 ? 0x2004 : i < 70 ? 0x1010 : 0)) return false;
         return true;
     }
-    put32(s, 0x8011200c, 1234);
-    put16(s, 0x802c18f8, 2);
+    put32(stage_machine(s), 0x8011200c, 1234);
+    put16(stage_machine(s), 0x802c18f8, 2);
     if (!launch(s, 0x80035578, 0)) return false;
     bool lost = false;
     for (unsigned i = 0; i < 500; i++) {
@@ -84,12 +87,12 @@ static bool play(Stage *s, Queue *q, const Route *r, unsigned retry)
     if (!lost || !ready(v) || v->lives != 1 || v->xp != 1234 || v->overlay != r->bank ||
         v->player.health != 166)
         return false;
-    put8(s, 0x80291c0c, 0);
-    put32(s, 0x8010bcfc, 3);
-    put32(s, 0x802c0d54, 7);
+    put8(stage_machine(s), 0x80291c0c, 0);
+    put32(stage_machine(s), 0x8010bcfc, 3);
+    put32(stage_machine(s), 0x802c0d54, 7);
     const int items[] = {4, 1, 14, 17, 20, 23, 26, 29, 32, -1};
     for (Word i = 0; i < 10; i++)
-        put32(s, 0x800a600c + 4 * i, (Word)items[i]);
+        put32(stage_machine(s), 0x800a600c + 4 * i, (Word)items[i]);
     if (!launch(s, 0x80035fc0, 0x15)) return false;
     for (unsigned i = 0; i < 200 && v->stage == (int)r->number; i++)
         if (!advance(s, q, 0)) return false;
@@ -135,10 +138,10 @@ static bool saves(const uint8_t *rom, Queue *q)
             stage_close(s);
             return false;
         }
-        put8(s, 0x80291c0c, 0);
-        put32(s, 0x8011200c, 177 + i);
-        put32(s, 0x8010bcfc, 3);
-        put32(s, 0x800a600c, 1);
+        put8(stage_machine(s), 0x80291c0c, 0);
+        put32(stage_machine(s), 0x8011200c, 177 + i);
+        put32(stage_machine(s), 0x8010bcfc, 3);
+        put32(stage_machine(s), 0x800a600c, 1);
         ok = launch(s, 0x80035fc0, 0x15);
         for (int j = 0; j < 800 && ok && writes == i; ++j)
             ok = advance(s, q, j % 27 < 2 ? 2 : 0);
@@ -151,7 +154,7 @@ static bool saves(const uint8_t *rom, Queue *q)
         for (int j = 0; j < 400 && !ready(v); ++j)
             if (!advance(s, q, 0)) break;
         ok = ready(v) && v->stage == (int)route[i].next && v->xp == 177 + (int)i && v->lives == 3 &&
-             v->slots[0] == 1 && half_at(s, 0x802e7dc8) == 3;
+             v->slots[0] == 1 && half_at(stage_machine(s), 0x802e7dc8) == 3;
         stage_close(s);
     }
     save.bytes[0x70] ^= 1;

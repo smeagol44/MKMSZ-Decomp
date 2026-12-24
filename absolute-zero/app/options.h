@@ -1,6 +1,6 @@
-#ifndef AURORA_OPTIONS_H
-#define AURORA_OPTIONS_H
-#include "platform.h"
+#ifndef AZ_OPTIONS_H
+#define AZ_OPTIONS_H
+#include "settings.h"
 
 typedef struct {
     Settings prefs;

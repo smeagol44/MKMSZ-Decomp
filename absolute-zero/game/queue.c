@@ -1,7 +1,7 @@
 /* Host consumer of the engine's draw_emit_buckets input. The scene, layer,
  * sprite, rope, shadow, HUD, menu and glyph producers own the draw order.
  * See src/n64/resident/render/{draw_nodes,upload_drain,draw_buckets}.c. */
-#include "machine.h"
+#include "guest.h"
 #include "queue.h"
 #include <math.h>
 #include <stdlib.h>
@@ -60,11 +60,11 @@ void queue_close(Queue *q)
     }
 }
 
-static int h(Stage *s, Word a)
+static int h(Machine *s, Word a)
 {
     return (int16_t)half_at(s, a);
 }
-static float fixed(Stage *s, Word a)
+static float fixed(Machine *s, Word a)
 {
     return (Signed)word_at(s, a) / 256.f;
 }
@@ -78,7 +78,7 @@ static Word rgba(Word c)
 /* Read the completed transfer, including reused slots, palette aliases and
  * animation updates. Rebuild only at simulation rate, once per slot/palette.
  * One opaque white texel at the origin also serves the untextured nodes. */
-static Image *resolve(Queue *q, Stage *s, Word slot, Word palette)
+static Image *resolve(Queue *q, Machine *s, Word slot, Word palette)
 {
     if (slot >= SLOTS || palette >= 0x240) return NULL;
     Word id = 1 + slot + (palette << 11);
@@ -125,7 +125,7 @@ static unsigned shade(unsigned c, unsigned scale)
     return value > 255 ? 255 : value;
 }
 
-static Word tint(Stage *s, Word a, Word kind, Word mode, unsigned brightness)
+static Word tint(Machine *s, Word a, Word kind, Word mode, unsigned brightness)
 {
     /* The textured polygon combiner doubles vertex RGB. Opaque modes
      * use texture coverage. Approximate the two translucent modes with
@@ -136,16 +136,16 @@ static Word tint(Stage *s, Word a, Word kind, Word mode, unsigned brightness)
            (shade(byte_at(s, a + 2), scale) << 16) | (alpha << 24);
 }
 
-static void anchors(Stage *s, Sample *b)
+static void anchors(Machine *s, Sample *b)
 {
-    b->stage = s->state.stage;
+    b->stage = stage_of(s)->host.state.stage;
     b->visible = word_at(s, 0x802e73dc) != 0;
     b->objects = word_at(s, 0x80111ff8);
     b->camera_x = fixed(s, 0x80111e44);
     b->camera_y = fixed(s, 0x80111e48);
     unsigned count = 0;
     for (Word a = word_at(s, 0x80111c98); a; a = word_at(s, a)) {
-        if (++count > 256) fail(s, "actor chain", a);
+        if (++count > 256) machine_fail(s, "actor chain", a);
         Word slot = half_at(s, a + 0x9c);
         if (slot >= SLOTS || !(word_at(s, a + 0x64) & 2) || !word_at(s, a + 0x7c)) continue;
         b->anchors[slot] = (Anchor){fixed(s, a + 0x38) - b->camera_x, fixed(s, a + 0x3c) - b->camera_y, a,
@@ -204,7 +204,7 @@ static void motion(Queue *q, Sample *b, Sample *a, Word key, Word actor, float s
     ++q->out.interpolated;
 }
 
-static void emit(Queue *q, Stage *s, Word node, unsigned bucket, unsigned brightness)
+static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brightness)
 {
     Sample *b = &q->sample[q->current], *a = &q->sample[q->current ^ 1];
     unsigned n = b->count;
@@ -268,8 +268,9 @@ static void emit(Queue *q, Stage *s, Word node, unsigned bucket, unsigned bright
     ++b->count;
 }
 
-void queue_sample(Queue *q, Stage *s)
+void queue_sample(Queue *q, Stage *stage)
 {
+    Machine *s = &stage->machine;
     q->current ^= 1;
     Sample *b = &q->sample[q->current], *a = &q->sample[q->current ^ 1];
     memset(b, 0, sizeof(*b));
@@ -283,11 +284,11 @@ void queue_sample(Queue *q, Stage *s)
     anchors(s, b);
     q->out.cut = !a->visible || !b->visible || a->stage != b->stage || a->objects != b->objects ||
                  fabsf(b->camera_x - a->camera_x) > 128 || fabsf(b->camera_y - a->camera_y) > 128;
-    unsigned brightness = s->mode == CAMPAIGN_REFERENCE ? 128 : half_at(s, 0x800c1f80);
+    unsigned brightness = stage->mode == CAMPAIGN_REFERENCE ? 128 : half_at(s, 0x800c1f80);
     unsigned seen = 0;
     for (int k = 1023; k >= 0; --k) {
         for (Word node = word_at(s, 0x802d0e40 + k * 0x58); node; node = word_at(s, node)) {
-            if (++seen >= QUEUE_LIMIT) fail(s, "draw queue", node);
+            if (++seen >= QUEUE_LIMIT) machine_fail(s, "draw queue", node);
             emit(q, s, node, k, brightness);
         }
     }

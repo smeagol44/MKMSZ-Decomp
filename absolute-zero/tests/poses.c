@@ -1,4 +1,5 @@
 /* Private pipe to stock.py. No framebuffer, media output or trace files. */
+#include "cartridge.h"
 #include "route.h"
 #include <stdio.h>
 #include <stdlib.h>

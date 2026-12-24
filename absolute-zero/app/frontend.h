@@ -1,5 +1,5 @@
-#ifndef ABSOLUTE_ZERO_FRONTEND_H
-#define ABSOLUTE_ZERO_FRONTEND_H
+#ifndef AZ_FRONTEND_H
+#define AZ_FRONTEND_H
 #include "settings.h"
 
 /* Everything outside the game itself: choosing the image, the menus, the
@@ -109,6 +109,13 @@ void front_menu(Front *f);
 void front_refresh(Front *f);
 Request front_take(Front *f);
 void front_tick(Front *f, float seconds);
+/* What the drawing in C++ asks for. */
+#ifdef __cplusplus
+extern "C" {
+#endif
 Box front_box(const Front *f, int row);
 int front_rows(const Front *f);
+#ifdef __cplusplus
+}
+#endif
 #endif

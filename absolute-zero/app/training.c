@@ -1,19 +1,18 @@
 #include "training.h"
+#include "cartridge.h"
+#include "controls.h"
 #include "route.h"
-#include "platform.h"
+#include <byward/coroutine.h>
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <inttypes.h>
 
-extern const StackOps sdl_stacks;
-
 struct Training {
     FighterMedia media;
-    SDL_Thread *thread;
-    SDL_Semaphore *resume, *ready;
+    Coroutine *process;
     PlayerInput input;
     PlayerPose previous, pose;
-    bool stop, finished, replay, verify, duel;
+    bool stop, replay, verify, duel;
     const char *error;
     unsigned names, decodes;
     uint32_t loaded, foe_loaded;
@@ -21,14 +20,13 @@ struct Training {
     uint32_t rgba[MAX_SIDE * MAX_SIDE];
 };
 
-/* One mailbox handoff per wait tick. The game thread never enters the
- * renderer. The main thread reads snapshots only between ready and resume. */
+/* The game's process waits in here once per tick. What it left in `pose` stays
+ * unchanged until it is resumed. */
 static bool exchange(void *opaque, const PlayerPose *pose, PlayerInput *input)
 {
     Training *t = opaque;
     t->pose = *pose;
-    SDL_SignalSemaphore(t->ready);
-    SDL_WaitSemaphore(t->resume);
+    coroutine_yield(t->process);
     if (t->stop) return false;
     *input = t->input;
     return true;
@@ -41,25 +39,19 @@ static void log_visit(void *opaque, uint32_t addr, const char *name, unsigned co
     if (t->replay || t->verify) printf("%08" PRIX32 "  %-36s %u\n", addr, name, count);
 }
 
-static int SDLCALL worker(void *opaque)
+static void process(void *opaque)
 {
     Training *t = opaque;
-    t->error = t->duel ? encounter_run(&t->media, &sdl_stacks, exchange, log_visit, t)
+    t->error = t->duel ? encounter_run(&t->media, exchange, log_visit, t)
                        : player_run(&t->media, exchange, log_visit, t);
-    t->finished = true;
-    SDL_SignalSemaphore(t->ready);
-    return t->error ? 1 : 0;
 }
 
 void training_close(Training *t)
 {
     if (!t) return;
-    if (t->thread) {
-        if (!t->finished) {
-            t->stop = true;
-            SDL_SignalSemaphore(t->resume);
-        }
-        SDL_WaitThread(t->thread, NULL);
+    if (t->process) {
+        t->stop = true;
+        coroutine_close(t->process);
         temple_report(log_visit, t);
         if (t->decodes) log_visit(t, 0x80065e00, "decode_fighter_image_blocks", t->decodes);
         printf("resident=%u decoded=%u ticks=%u digest=%08" PRIx32 " strike_checks=%u contacts=%u\n",
@@ -71,16 +63,13 @@ void training_close(Training *t)
                    p->wins[0],p->wins[1],p->switches,p->retirements);
         }
     }
-    SDL_DestroySemaphore(t->resume);
-    SDL_DestroySemaphore(t->ready);
     media_close(&t->media);
     SDL_free(t);
 }
 
 static bool receive(Training *t)
 {
-    SDL_WaitSemaphore(t->ready);
-    if (t->finished) return SDL_SetError("Player stopped: %s", t->error ? t->error : "early exit");
+    if (!coroutine_resume(t->process)) return SDL_SetError("Player stopped: %s", t->error ? t->error : "early exit");
     PlayerPose *p = &t->pose;
     if (p->image != t->loaded) {
         if (!media_frame(&t->media, p->image, p->width, p->height, t->rgba))
@@ -116,10 +105,8 @@ Training *training_open(const char *path, bool replay, bool verify, bool duel)
     t->duel = duel;
     t->replay = replay;
     t->verify = verify;
-    t->resume = SDL_CreateSemaphore(0);
-    t->ready = SDL_CreateSemaphore(0);
-    if (t->resume && t->ready) t->thread = SDL_CreateThread(worker, "player_process", t);
-    if (!t->thread || !receive(t)) {
+    t->process = coroutine_open(1 << 20, process, t);
+    if (!t->process || !receive(t)) {
         training_close(t);
         return NULL;
     }
@@ -139,26 +126,24 @@ static uint16_t controls(unsigned keys)
 
 uint64_t training_duration(void) { return ROUTE_TICKS * SECOND_NS / TICK_HZ; }
 
-bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, Frame *f)
+bool training_advance(Training *t, Session *session, uint64_t now, bool blend, Frame *f)
 {
-    if (now < clock->now) return SDL_SetError("Clock moved backwards");
-    clock->now = now;
-    uint64_t target = complete_ticks(now);
-    while (clock->tick < target) {
+    uint64_t target;
+    if (!session_reach(session, now, &target)) return SDL_SetError("Clock moved backwards");
+    while (session->clock.tick < target) {
         t->previous = t->pose;
         if (t->replay) {
-            t->input.buttons = (t->duel ? duel_at : route_at)((unsigned)clock->tick);
+            t->input.buttons = (t->duel ? duel_at : route_at)((unsigned)session->clock.tick);
             t->input.pressed = t->input.buttons & ~t->pose.buttons;
         } else {
             unsigned pressed;
-            t->input.buttons = controls(latch_inputs(clock, &pressed));
+            t->input.buttons = controls(session_input(session, &pressed));
             t->input.pressed = controls(pressed);
         }
-        SDL_SignalSemaphore(t->resume);
         if (!receive(t)) return false;
-        ++clock->tick;
+        ++session->clock.tick;
     }
-    clock->digest = t->pose.digest;
+    session->digest = t->pose.digest;
     /* Private regression receipt for this version of the route, not a
      * claim of agreement with an emulated or physical console. */
     if (!t->duel && (t->replay || t->verify) && target == ROUTE_TICKS &&
@@ -175,7 +160,7 @@ bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, 
             p->references != 4 || p->switches != 1200)
             return SDL_SetError("Encounter replay diverged");
     }
-    f->view = sim_view(clock, blend);
+    f->view = session_view(session);
     if (t->pose.round != t->previous.round) f->view.cut = true;
     double k = blend && t->pose.round == t->previous.round ? f->view.alpha : 1.0;
     f->view.x = (t->previous.x + (t->pose.x - t->previous.x)*k)/256.0;
@@ -199,7 +184,7 @@ bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, 
  * same behavior through the live event path too. Deliberately specify the
  * expected physical bindings independently of the platform routing table.
  * The scripted pad uses the unbound ID, as in the Night Signal test. */
-static bool route_edges(Devices *devices, Simulation *clock, unsigned tick, bool duel)
+static bool route_edges(Devices *devices, Clock *clock, unsigned tick, bool duel)
 {
     static const struct { uint16_t bit; SDL_Scancode key; SDL_GamepadButton pad; } map[] = {
         {KEY_LEFT, SDL_SCANCODE_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
@@ -220,7 +205,7 @@ static bool route_edges(Devices *devices, Simulation *clock, unsigned tick, bool
         if (!((next ^ previous) & map[i].bit)) continue;
         bool down = (next & map[i].bit) != 0;
         SDL_Event event = {0};
-        event.common.timestamp = (tick * SECOND_NS + TICK_HZ-1) / TICK_HZ;
+        event.common.timestamp = clock_ns(clock, tick);
         if (map[i].bit == KEY_TURN) {
             event.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
             event.gaxis.axis = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
@@ -243,17 +228,16 @@ bool training_verify(const char *path, bool duel)
 {
     Training *t = training_open(path, false, true, duel);
     if (!t) return false;
-    Simulation clock;
+    Session session;
+    session_open(&session);
     Frame frame = {0};
-    sim_init(&clock);
-    Devices devices = {0};
-    devices.player = true;
+    Devices devices = {.map = &game_controls};
     bool ok = true;
     unsigned smallest = QUAD_LIMIT, largest = 0;
     for (unsigned tick = 0; ok && tick <= ROUTE_TICKS; ++tick) {
-        uint64_t ns = (tick * SECOND_NS + TICK_HZ-1) / TICK_HZ;
-        if (tick && !route_edges(&devices, &clock, tick-1, duel)) { ok = false; break; }
-        ok = training_advance(t, &clock, ns, false, &frame);
+        uint64_t ns = clock_ns(&session.clock, tick);
+        if (tick && !route_edges(&devices, &session.clock, tick-1, duel)) { ok = false; break; }
+        ok = training_advance(t, &session, ns, false, &frame);
         if (!ok) break;
         unsigned quads = frame.temple->count;
         if (quads < smallest) smallest = quads;

@@ -6,7 +6,7 @@
  * 1.99996, and updates applied at the sample of the player callback. The
  * RSP's own resampling filter and envelope rounding are not reproduced:
  * four-point cubic interpolation and floating point gains stand in. */
-#include "wess.h"
+#include <byward/wess.h>
 
 #include <math.h>
 #include <stdlib.h>
@@ -61,8 +61,8 @@ static void settle_levels(const WessSynth *synth, WessSynthVoice *v)
         v->levelA = (float)v->targetA;
         v->levelB = (float)v->targetB;
     } else {
-        v->levelA = (float)(int16_t)_getVol(v->levelA, v->elapsed, v->wholeA, (uint16_t)v->fractionA);
-        v->levelB = (float)(int16_t)_getVol(v->levelB, v->elapsed, v->wholeB, (uint16_t)v->fractionB);
+        v->levelA = (float)(int16_t)wess_ramp_level(v->levelA, v->elapsed, v->wholeA, (uint16_t)v->fractionA);
+        v->levelB = (float)(int16_t)wess_ramp_level(v->levelB, v->elapsed, v->wholeB, (uint16_t)v->fractionB);
     }
     if (v->levelA == 0) v->levelA = 1;
     if (v->levelB == 0) v->levelB = 1;
@@ -157,13 +157,13 @@ void wess_synth_render(WessSynth *synth, float *out, int frames)
         WessSynthVoice *v = &synth->voices[n];
         if (!v->active || !frames) continue;
         if (v->resetMix) {
-            short fraction;
+            uint16_t fraction;
             v->resetMix = 0;
             v->targetA = targets(synth, v, 0);
-            v->wholeA = _getRate(v->levelA, v->targetA, v->duration, &fraction);
+            v->wholeA = wess_ramp_rate(v->levelA, v->targetA, v->duration, &fraction);
             v->fractionA = fraction;
             v->targetB = targets(synth, v, 1);
-            v->wholeB = _getRate(v->levelB, v->targetB, v->duration, &fraction);
+            v->wholeB = wess_ramp_rate(v->levelB, v->targetB, v->duration, &fraction);
             v->fractionB = fraction;
             v->ramp_samples = 0;
         }
