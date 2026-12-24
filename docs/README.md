@@ -42,4 +42,5 @@ translates their commands.
 | Echo | [I, native audio research and handoff](campaigns/echo/echo1.md) · [Sagat’s report](campaigns/echo/echo1-original.md) · [Timing tests](../experiments/echo1/README.md) |
 | Prometheus | [I, lifted recovered C in the native runtime](campaigns/prometheus/prometheus1.md) · [II, breaking free](campaigns/prometheus/prometheus2.md) · [III, independence](campaigns/prometheus/prometheus3.md) · [Lifter](../byward/lift/README.md) |
 | Entropy | [I, the Randomizer and imported fighters](campaigns/entropy/entropy1.md) |
+| SOUL | [I, characters as data](campaigns/soul/soul1.md) · [The format, and making a character](soul.md) |
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |

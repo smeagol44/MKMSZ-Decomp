@@ -17,13 +17,14 @@ outside the repository.
 |---|---|---|---|
 | `byward_core` | [execution/](execution/) | Guest registers and big-endian memory, the MIPS interpreter, recovered C at run time with its comparison mode, guest threads on host stacks, coroutines for host code | [machine.h](include/byward/machine.h), [lift.h](include/byward/lift.h), [context.h](include/byward/context.h), [coroutine.h](include/byward/coroutine.h), [fiber.h](include/byward/fiber.h) |
 | | [simulation/](simulation/) | A fixed-rate clock and input that belongs to its ticks | [clock.h](include/byward/clock.h) |
+| `byward_soul` | [soul/](soul/) | Character packages: folders and `.soul` archives, JSON, PNG and WAV, and definitions bound to a vocabulary that the game supplies. [The format](../docs/soul.md) | [soul.h](include/byward/soul.h), [json.h](include/byward/json.h) |
 | `byward_audio` | [audio/](audio/README.md) | Midway's WESS sound driver: bank reader, sequencer, VADPCM and synthesizer | [wess.h](include/byward/wess.h) |
 | `byward_desktop` | [render/](render/) | One SDL_GPU window that draws a `Canvas`, textured quads in space with the console's filters or cleaner ones, SVG artwork, the diagnostics panel, captures | [renderer.h](include/byward/renderer.h), [canvas.h](include/byward/canvas.h), [scene.h](include/byward/scene.h), [artwork.h](include/byward/artwork.h) |
 | | [platform/](platform/) | Keyboard and gamepad bindings, vibration, frame caps and meters, files that are replaced in one step | [devices.h](include/byward/devices.h), [pacing.h](include/byward/pacing.h), [files.h](include/byward/files.h) |
 | | [audio/mixer.c](audio/mixer.c) | Sound output in step with the simulation | [mixer.h](include/byward/mixer.h) |
 | made by `byward_lift()` | [lift/](lift/README.md) | The generator that turns matching C into native code | [lift.h](include/byward/lift.h) |
 
-`byward_core` and `byward_audio` are C11 without dependencies.
+`byward_core`, `byward_soul` and `byward_audio` are C11 without dependencies.
 `byward_desktop` adds C++17, SDL3, Dear ImGui and NanoSVG at
 [pinned versions](cmake/Dependencies.cmake). [assets/](assets/) holds the
 official mark, used unmodified.
