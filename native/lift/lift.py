@@ -1820,7 +1820,7 @@ class Program:
         self.order = []
         self.pending = []
         self.trace = trace  # emit every point instead of the layouts
-        self.layouts, self.stale = {}, []
+        self.layouts, self.stale, self.twice = {}, [], []
         table = root / "native/lift/layouts.tsv"
         if trace != "plain" and table.exists():
             for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t"):
@@ -2168,9 +2168,6 @@ class Program:
                 aside += -(-size_ // 8) * 8 if at is None else 0
             need(aside <= frame, "locals beside the frame")
             need(len(layout.slots) == len(low.slots) and low.extent <= frame, "layout of another function")
-            # These locals live in the original's frame already. A rule would write a second time.
-            need(not any(frame - below < at + n and at < frame - below + (length + 3 & ~3)
-                         for at, n in layout.words for below, length in low.homes), "a rule sets a word that native code keeps")
         low.places, low.size = places, frame
         cells = (len(layout.cells) if layout else 0) + 1
 
@@ -2279,6 +2276,11 @@ class Program:
             layout = self.layouts.get((scope, r["start"]))
             if layout and layout.hash not in ("*", self.fingerprint(info)):
                 self.stale.append(ident)
+                layout = None
+            if layout and any(at < layout.frame - below + -(-n // 4) * 4 and layout.frame - below < at + width
+                              for at, width in layout.words for below, n in low.homes):
+                # This local lives in the original's frame already. The rule would write it a second time.
+                self.twice.append(ident)
                 layout = None
             info["exact"] = layout is not None
             p, text = self.frame_text(f"n_{scope}_{name}", info, k, layout)
@@ -2552,6 +2554,8 @@ def main():
         args.trace.write_text(json.dumps(p.describe()))
     for scope, name in p.stale:
         print(f"lift: the layout of {scope} {name} describes another version of its source", file=sys.stderr)
+    for scope, name in p.twice:
+        print(f"lift: the layout of {scope} {name} sets a local that native code keeps in the same place", file=sys.stderr)
     if args.report:
         with args.report.open("w", encoding="utf-8") as f:
             f.write("scope\tstart\tname\tresult\n")

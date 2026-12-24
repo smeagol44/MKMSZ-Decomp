@@ -114,6 +114,20 @@ class LiftHoldTests(unittest.TestCase):
             self.assertEqual("n_global_through(" in text, not held)
         self.assertRegex(text, r"lift_call\(s, 0x80000C00u")
 
+    def test_a_layout_may_not_set_a_word_that_native_code_keeps(self):
+        """`phase` lives in the original's own place, 24 bytes below the caller. A rule
+        for that word would come on top of the native store. Every other word is fine."""
+        with (self.root / "config/functions.tsv").open(encoding="utf-8") as f:
+            start = next(r["start"] for r in csv.DictReader(f, delimiter="\t") if r["name"] == "from_stack")
+        table = self.root / "native/lift/layouts.tsv"
+        text = table.read_text(encoding="utf-8")
+        for place, kept in ((16, False), (18, False), (12, True), (20, True)):
+            table.write_text(text + f"global\t{start}\t*\t40\t\t\t\ts0 sp+{place}{':2' if place == 18 else ''} #1\t\n", encoding="utf-8")
+            result = lift(self.root, self.out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual("from_stack sets a local" in result.stderr, not kept, place)
+            self.assertEqual(f"fp + {place}u, 0x1u" in self.lifted()[0], kept, place)
+
     def test_a_stale_hold_stops_the_build(self):
         for change in (dict(name="renamed"), dict(start="80000000"), dict(reason="")):
             self.hold(**change)

@@ -78,7 +78,9 @@ void lift_bind(Stage *s)
         l->reach = calloc(n, RESIDUE / 8);
         l->keeps = calloc(n, 1);
         l->used = calloc(lift_leftover_total + 1, sizeof(*l->used));
-        if (!l->live || !l->calls || !l->verified || !l->reach || !l->keeps || !l->used) fail(s, "lift allocation", 0);
+        l->declined = calloc(n, sizeof(*l->declined));
+        if (!l->live || !l->calls || !l->verified || !l->reach || !l->keeps || !l->used || !l->declined)
+            fail(s, "lift allocation", 0);
     }
     l->verify = verify && *verify && strcmp(verify, "0");
     l->strict = verify && !strcmp(verify, "strict");
@@ -112,6 +114,7 @@ void lift_release(Stage *s)
     free(s->lift.reach);
     free(s->lift.keeps);
     free(s->lift.used);
+    free(s->lift.declined);
     free(s->lift.calls);
     free(s->lift.verified);
     free(s->lift.expected);
@@ -276,8 +279,10 @@ static bool allowed(Stage *s, unsigned k)
 
 bool lift_live(Stage *s, unsigned k)
 {
-    return s->lift.live[k] && !s->lift.interpret &&
-           (!lift_table[k].overlay || s->overlay == lift_table[k].overlay) && allowed(s, k);
+    if (!s->lift.live[k] || s->lift.interpret || (lift_table[k].overlay && s->overlay != lift_table[k].overlay)) return false;
+    if (allowed(s, k)) return true;
+    s->lift.declined[k]++;
+    return false;
 }
 
 /* Whether recovered C may call k without going through its PC: no service

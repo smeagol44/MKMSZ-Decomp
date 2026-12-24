@@ -34,6 +34,7 @@ typedef struct {
      * saving registers); per function, change a saved register. */
     uint8_t *reach, *keeps;
     unsigned long long *used; /* per leftover: reads that nothing had assigned */
+    unsigned long long *declined; /* per function: times the interpreter had to run it */
     jmp_buf retreat;
     Word min_sp, sound_sp;
     Word saved[4]; /* thread records that the compared call saved */

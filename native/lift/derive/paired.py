@@ -17,6 +17,7 @@ function's rows, or hold it (held.tsv) and run again.
 
 The logs hold words of guest memory. Keep OUT outside the repository."""
 import argparse
+import collections
 import concurrent.futures
 import csv
 import os
@@ -161,6 +162,10 @@ def main():
         steps += sum(int(n) for n in re.findall(r"\bsteps (\d+) differing", text))
         if code:
             print(f"{name}: {(DIFFERS.search(text) or [text.strip().splitlines()[-1] if text.strip() else f'exit {code}'])[0]}")
+    kept = collections.Counter()
+    for name, _ in results:
+        kept.update(re.findall(r"^  interpreted (\w+):", (options.out / f"{name}.txt").read_text(errors="replace"), re.M))
+    print("functions that the interpreter had to run: " + (", ".join(f"{f} ({n} runs)" for f, n in kept.most_common()) or "none"))
     good = sum(not code for _, code in results)
     print(f"{good} of {len(results)} runs match, {steps} steps")
     return int(good != len(results))

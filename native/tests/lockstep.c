@@ -362,6 +362,8 @@ int main(int argc, char **argv)
         if (lift_leftovers[k].place > 0) printf(", %llu used", used);
         puts(wrong ? ", WRONG" : "");
     }
+    for (unsigned k = 0; k < lift_count_total; k++)
+        if (b->lift.declined[k]) printf("  interpreted %s: %llu\n", lift_table[k].name, b->lift.declined[k]);
     printf("%llu words in frames of suspended threads, %llu differ\n", frames.words, frames.differ);
     printf("unpaired reads %llu, unassigned reads %llu, wrong reads %llu\n", left.unpaired, unassigned, left.wrong);
     stage_close(a);
