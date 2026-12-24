@@ -589,7 +589,7 @@ static void invent(Stage *s, int callee, Result *q)
         unsigned size = function[callee].pointee[i];
         if (argument_word(s, i) - ENTRY_STACK + 0x1000 >= 0x1000) continue;
         /* A buffer of bytes comes with its size. */
-        if (size <= 1 && i < 3 && r[5 + i] - 1 < 64) size = r[5 + i];
+        if (function[callee].kind[i] == POINTER && size <= 1 && i < 3 && r[5 + i] - 1 < 64) size = r[5 + i];
         for (unsigned at = 0, width; at < size && at < 64; at += width) {
             width = size - at >= 4 ? 4 : size - at >= 2 ? 2 : 1;
             change[changes++] = (Change){calls, i, at, number(), (int)width};

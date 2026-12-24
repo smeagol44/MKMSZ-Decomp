@@ -2,7 +2,6 @@ scope	start	kind	reason
 global	80037944	layout	no rule for s0 at 8003799C
 global	800665D0	layout	its four boxes do not fit in the frame of the original, which keeps them in registers
 global	8007739C	layout	options page: the logged runs end before the differing call, so no rule could be tested there
-global	80077D48	layout	menu cursor: s3 differs where the cursor table is read past its end, seed 101
 global	8007C180	layout	note list: s0 differs after the held libc_sprintf, seed 101
 global	8007D658	layout	sample cache: sp+64 differs at its third call, seed 101
 global	80082B7C	layout	track parameters: sp+36 differs at its return, seed 101

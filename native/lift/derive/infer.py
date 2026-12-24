@@ -248,7 +248,7 @@ class Code:
             for q in range(at - 1, max(-1, at - 40), -1):
                 if destination(self.words[q]) == reg:
                     return self.constant(q)
-                if reg < 16 and self.words[q] >> 26 == 3:
+                if reg < 16 and self.words[q] >> 26 == 3 and q < at - 1:  # not the call whose delay slot this is
                     return False
             return False
 
@@ -692,6 +692,8 @@ class Solver:
             return None if kind == 57 else value(rt)
         if kind == 15:
             return f"#{(op & 0xFFFF) << 16:X}"
+        if kind == 9 and rs == 29:
+            return f"sp+{signed(op, 16)}"
         if kind == 0 and op & 63 in REGISTER:
             name = REGISTER[op & 63]
             if op & 63 < 4:
@@ -752,6 +754,8 @@ class Solver:
                 return f"${reg}"
         path = set()
         for q in code.before(at, 14) if depth < 5 and at not in code.supplier else ():
+            if q == place - 1 and is_call(words[q]):  # this is its delay slot
+                continue
             path.add(destination(words[q]))
             if destination(words[q]) == reg:
                 text = self.as_computed(point, q, forget(definitions, path), depth + 1)
@@ -1649,10 +1653,11 @@ def derive(function, words, runs, loose=(), known=()):
     return result
 
 
-def _derive(function, words, runs, given_up=(), known=()):
+def _derive(function, words, runs, given_up=(), known=(), ends=None):
     code = Code(words, int(function["start"], 16))
     if not code.frame:
         return None, [], False
+    code.target.update(ends or {})
     trace = Trace(function, code, runs)
     solver = Solver(trace)
     fits, problems = solver.registers()
@@ -1684,6 +1689,17 @@ def _derive(function, words, runs, given_up=(), known=()):
     def in_slot(offset, width):
         return any(p is not None and p <= offset and offset + width <= p + length for p, (_, length) in zip(places, function["slots"]))
 
+    if ends is None:
+        # Of a word that is stored over the end of a slot, a rule sets the rest.
+        ends = {}
+        for at, to in code.target.items():
+            for p, (_, length) in zip(places, function["slots"]):
+                rest = to[0] + 4 - (p + length) if isinstance(to, tuple) and to[1] == 4 and p is not None and p <= to[0] else 0
+                if rest in (1, 2):
+                    ends[at] = p + length, rest
+        if ends:
+            return _derive(function, words, runs, given_up, known, ends)
+
     # Locals that already have the original's place (leftovers.tsv): native
     # code must keep these words by itself.
     homes = {o: function["size"] - code.frame + o for below, n in function.get("homes", ())
@@ -1693,7 +1709,7 @@ def _derive(function, words, runs, given_up=(), known=()):
     for op in code.words[:code.size]:
         kind, base, _ = fields(op)
         offset = signed(op, 16)
-        if kind in (42, 46, 61) and base == 29 and not in_slot(offset, 4):  # swl swr sdc1
+        if kind in (42, 46, 61) and base == 29 and not in_slot(offset & ~3, 8 if kind == 61 else 4):  # swl swr sdc1
             loose |= {offset & ~3} | ({(offset & ~3) + 4} if kind == 61 else set())
     for to in sorted({k for k in code.target.values() if isinstance(k, tuple) and not in_slot(*k)}):
         offset, width = to
