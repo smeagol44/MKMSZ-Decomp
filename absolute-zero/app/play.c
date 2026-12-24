@@ -12,6 +12,7 @@ struct Play {
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
+    QueueLook look;
     Mixer *mixer;
     CampaignSave save;
     char *save_path;
@@ -32,6 +33,7 @@ static bool begin(Play *p)
     if (*stage_error(p->stage)) return SDL_SetError("%s", stage_error(p->stage));
     p->exit_step = 0;
     p->visual = visual_open(p->stage);
+    p->look = (QueueLook){.half_width = 160};
     return p->visual || SDL_SetError("Stage image preparation failed");
 }
 
@@ -160,11 +162,28 @@ static uint32_t digest(uint32_t h, const StageState *v)
     return h;
 }
 
+bool play_look(Play *p, Frame *f)
+{
+    const float reach = f->shape.reach > 160 ? f->shape.reach : 160;
+    /* At the console's own size and resolution show what the game drew. */
+    const bool plain = !f->look || (reach == 160 && f->look->resolution == 1);
+    const QueueLook look = {reach, !plain, f->look && f->look->hud == HUD_EDGES};
+    if (look.half_width == p->look.half_width && look.scenery == p->look.scenery && look.edges == p->look.edges)
+        return true;
+    p->look = look;
+    visual_look(p->visual, look);
+    if (!stage_state(p->stage)->step) return true;
+    if (!visual_sample(p->visual, p->stage)) return SDL_SetError("%s", stage_error(p->stage));
+    f->stage = visual_present(p->visual, 1);
+    return true;
+}
+
 bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
 {
     uint64_t target;
     if (!session_reach(session, now, &target)) return SDL_SetError("Clock moved backwards");
     Clock *clock = &session->clock;
+    if (!play_look(p, f)) return false;
     while (clock->tick < target) {
         unsigned pressed = 0;
         unsigned held = p->replay ? 0 : session_input(session, &pressed);

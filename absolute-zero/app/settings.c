@@ -367,3 +367,16 @@ void profile_close(Profile *p)
     SDL_free(p->folder);
     *p = (Profile){0};
 }
+
+Shape picture_shape(const Settings *s, float window_width, float window_height)
+{
+    enum { WIDEST = 8 }; /* thirds of the height. Beyond that enemies would come out of nowhere */
+    float ratio = s->aspect == ASPECT_ORIGINAL ? 4 / 3.f : 16 / 9.f;
+    if (s->aspect == ASPECT_WINDOW) ratio = SDL_clamp(window_width / window_height, 4 / 3.f, WIDEST / 3.f);
+    Shape p = {.height = SDL_min(window_height, window_width / ratio)};
+    p.width = p.height * ratio;
+    p.left = (window_width - p.width) / 2;
+    p.top = (window_height - p.height) / 2;
+    p.reach = 120 * ratio;
+    return p;
+}

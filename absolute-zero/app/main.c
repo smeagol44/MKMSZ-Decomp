@@ -158,6 +158,10 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             done = true;
         }
         uint64_t prior = clock->tick;
+        int across = 0, down = 0;
+        SDL_GetWindowSize(window, &across, &down);
+        f.look = p;
+        f.shape = picture_shape(p, (float)SDL_max(across, 1), (float)SDL_max(down, 1));
         if (level && !paused) {
             if (!play_advance(level, &run, now, p->blend, &f)) {
                 ok = false;
@@ -167,6 +171,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             if (shell && play_ended(level)) break;
         } else if (level) {
             /* The last picture stays under the menu. */
+            if (!play_look(level, &f)) { ok = false; break; }
         } else if (practice) {
             if (!training_advance(practice, &run, now, p->blend, &f)) { ok = false; break; }
         } else if (!night_advance(&night, &run, now)) {
@@ -180,7 +185,6 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         f.overlay = p->overlay && !paused;
         f.cap = p->cap;
         f.pad = d.pad != NULL;
-        f.look = p;
         const char *shot = now >= 800000000 || o->at ? o->capture : NULL;
         Present result = present(renderer, draw_frame, &f, shot);
         if (result == PRESENT_FAILED) { ok = false; break; }

@@ -3,6 +3,7 @@
  * See src/n64/resident/render/{draw_nodes,upload_drain,draw_buckets}.c. */
 #include "guest.h"
 #include "queue.h"
+#include "scenery.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -11,10 +12,6 @@ typedef struct {
     Word id;
     int x, y, w, h;
 } Image;
-/* From the world to the space of the corners, and its focal length. */
-typedef struct {
-    float turn[3][3], move[3], focal;
-} View;
 typedef struct {
     float at[3];
     Word actor, base;
@@ -43,6 +40,8 @@ struct Queue {
     unsigned current;
     float moved[QUEUE_LIMIT][4][3]; /* back to where each corner was one step ago */
     float zoomed;                   /* and the focal length */
+    QueueLook look;
+    Scenery scenery;
 };
 
 Queue *queue_open(void)
@@ -55,6 +54,7 @@ Queue *queue_open(void)
         return NULL;
     }
     q->out.pixels = q->atlas;
+    q->look.half_width = 160;
     return q;
 }
 
@@ -83,14 +83,6 @@ static View view(Machine *s)
     return v;
 }
 
-static void turn(const View *v, const float world[3], float out[3])
-{
-    for (int i = 0; i < 3; ++i) {
-        out[i] = 0;
-        for (int j = 0; j < 3; ++j) out[i] += v->turn[i][j] * (world[j] + v->move[j]);
-    }
-}
-
 /* Where a still point of the scenery was one step ago. */
 static void still(const View *before, const View *now, const float at[3], float out[3])
 {
@@ -99,7 +91,7 @@ static void still(const View *before, const View *now, const float at[3], float 
         world[j] = -now->move[j];
         for (int i = 0; i < 3; ++i) world[j] += now->turn[i][j] * at[i];
     }
-    turn(before, world, out);
+    view_turn(before, world, out);
 }
 
 static Word rgba(Word c)
@@ -188,7 +180,7 @@ static void anchors(Machine *s, Sample *b)
         /* The saved position is the drawn one. */
         float world[3];
         for (Word i = 0; i < 3; ++i) world[i] = (Signed)word_at(s, a + 0x38 + 4 * i) >> 8;
-        turn(&b->view, world, b->anchors[slot].at);
+        view_turn(&b->view, world, b->anchors[slot].at);
         b->anchors[slot].actor = a;
         b->anchors[slot].base = word_at(s, a + 0x98);
     }
@@ -276,6 +268,27 @@ static void bounds(Machine *s, Word node, Word kind, Word tiles, const Image *im
     quad->bottom = inside(img->y, img->h, bottom);
 }
 
+/* Find a place in a wider picture for what the game puts on its screen of
+ * 320 x 240. Returns how far a bar moved. */
+static float widen(Queue *q, Shape *shape, Word kind, Word texture, float x0, float x1, float y1)
+{
+    const float more = q->look.half_width - 160;
+    if (kind == 1) {
+        /* Fades, flashes and plain skies reach from edge to edge. */
+        for (int j = 0; j < 4; ++j) {
+            if (shape->at[j][0] <= -159 && x1 > x0 + 200) shape->at[j][0] -= more;
+            if (shape->at[j][0] >= 159 && x1 > x0 + 200) shape->at[j][0] += more;
+        }
+    }
+    /* The bars of gameplay_hud.c: frames 0x12 to 0x16, the digit for the
+     * lives and the untextured fills between them. */
+    const bool frame = kind == 2 && ((texture >= 0x12 && texture <= 0x16) || (texture >= 0x35c && texture <= 0x365));
+    if (!q->look.edges || y1 > -80 || x1 - x0 > 130 || !(frame || kind == 1)) return 0;
+    const float move = x0 < 20 ? -more : more;
+    for (int j = 0; j < 4; ++j) shape->at[j][0] += move;
+    return move;
+}
+
 static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brightness)
 {
     Sample *b = &q->sample[q->current], *a = &q->sample[q->current ^ 1];
@@ -288,7 +301,7 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
     Shape *shape = &b->shape[n];
     SceneQuad *quad = &q->out.quads[n];
     Word key = (selector << 16) ^ palette ^ mode;
-    if (kind > 2) {
+    if (kind > 2 || n == QUEUE_LIMIT) {
         ++q->out.missing;
         return;
     }
@@ -312,7 +325,11 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
         x1 = fmaxf(x, x1);
         y1 = fmaxf(y, y1);
     }
-    if (x0 >= 160 || x1 <= -160 || y0 >= 120 || y1 <= -120) return;
+    if (screen && !tiles && q->look.half_width > 160) {
+        const float move = widen(q, shape, kind, selector, x0, x1, y1);
+        x0 += move, x1 += move;
+    }
+    if (x0 >= q->look.half_width || x1 <= -q->look.half_width || y0 >= 120 || y1 <= -120) return;
     Image *img = kind == 1 ? NULL : resolve(q, s, slot, palette);
     if (kind != 1 && !img) {
         ++q->out.missing;
@@ -342,6 +359,59 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
     if (kind == 0 || (kind == 2 && bucket >= 900)) motion(q, b, a, key, kind == 0 && !tiles ? slot : SLOTS, tiles != 0);
     if (screen && !tiles)
         for (int j = 0; j < 4; ++j) q->moved[n][j][2] = q->zoomed;
+    /* The console's microcode (F3DLX.Rej, clip ratio 4) doesn't cut triangles.
+     * It drops those that reach beyond four screens. Here one of the pair
+     * shrinks to a line. */
+    bool beyond[4];
+    for (int j = 0; j < 4; ++j) beyond[j] = kind != 2 && (fabsf(shape->x[j]) > 640 || fabsf(shape->y[j]) > 480);
+    if (beyond[1] || beyond[3] || (beyond[0] && beyond[2])) return;
+    for (int j = 0; j < 4; j += 2)
+        if (beyond[j]) {
+            memcpy(shape->at[j], shape->at[1], sizeof(shape->at[j]));
+            memcpy(q->moved[n][j], q->moved[n][1], sizeof(q->moved[n][j]));
+        }
+    ++b->count;
+}
+
+/* The same for a face that scenery_walk found. */
+static void emit_face(Queue *q, Machine *s, const Face *f, unsigned brightness)
+{
+    Sample *b = &q->sample[q->current];
+    const unsigned n = b->count;
+    SceneQuad *quad = &q->out.quads[n];
+    Word slot = f->texture;
+    int left = 0, top = 0, right = 511, bottom = 511;
+    if (f->tiles) {
+        const Word tile = f->tiles + (Word)(int16_t)slot * 8 - 0x3ffc;
+        slot = half_at(s, tile + 2);
+        top = (int)byte_at(s, tile + 4), left = (int)byte_at(s, tile + 5);
+        bottom = (int)byte_at(s, tile + 6), right = (int)byte_at(s, tile + 7);
+    }
+    const Image *img = resolve(q, s, slot, f->palette);
+    if (!img || n == QUEUE_LIMIT) {
+        ++q->out.missing;
+        return;
+    }
+    const bool blends = f->mode == MODE_BLEND || f->mode == MODE_LIGHT;
+    const float middle = f->mode == MODE_HARD || f->layer ? 0 : 0.5f, unit = f->layer ? 1 : 1 / 32.f;
+    quad->texture = f->mode == MODE_HARD || f->layer ? SCENE_HARD : SCENE_SOFT;
+    quad->light = f->mode == MODE_LIGHT;
+    quad->left = inside(img->x, img->w, left);
+    quad->right = inside(img->x, img->w, right);
+    quad->top = inside(img->y, img->h, top);
+    quad->bottom = inside(img->y, img->h, bottom);
+    for (int j = 0; j < 4; ++j) {
+        SceneCorner *c = &quad->corner[j];
+        c->u = (float)img->x + (float)f->s[j] * unit + middle;
+        c->v = (float)img->y + (float)f->t[j] * unit + middle;
+        c->tint = shade(f->rgb[j][0], brightness) | shade(f->rgb[j][1], brightness) << 8 |
+                  shade(f->rgb[j][2], brightness) << 16 | (blends ? (Word)f->alpha : 255) << 24;
+        for (int k = 0; k < 3; ++k) {
+            b->shape[n].at[j][k] = f->at[j][k];
+            q->moved[n][j][k] = f->was[j][k] - f->at[j][k];
+        }
+    }
+    q->out.interpolated += !q->out.cut;
     ++b->count;
 }
 
@@ -363,14 +433,27 @@ void queue_sample(Queue *q, Stage *stage)
     q->zoomed = q->out.cut ? 0 : a->view.focal - b->view.focal;
     unsigned brightness = stage->mode == CAMPAIGN_REFERENCE ? 128 : half_at(s, 0x800c1f80);
     unsigned seen = 0;
-    for (int k = 1023; k >= 0; --k) {
+    if (q->look.scenery) scenery_walk(&q->scenery, s, &b->view, q->out.cut ? NULL : &a->view, q->look.half_width);
+    for (int k = BUCKETS - 1; k >= 0; --k) {
+        unsigned at = q->look.scenery ? q->scenery.first[k] : 0;
         for (Word node = word_at(s, 0x802d0e40 + k * 0x58); node; node = word_at(s, node)) {
-            if (++seen >= QUEUE_LIMIT) machine_fail(s, "draw queue", node);
+            if (++seen >= NODE_LIMIT) machine_fail(s, "draw queue", node);
+            if (q->look.scenery && scenery_owns(s, node, (unsigned)k)) continue;
+            while (at && q->scenery.face[at - 1].time > node) {
+                emit_face(q, s, &q->scenery.face[at - 1], brightness);
+                at = q->scenery.face[at - 1].next;
+            }
             emit(q, s, node, k, brightness);
         }
+        for (; at; at = q->scenery.face[at - 1].next) emit_face(q, s, &q->scenery.face[at - 1], brightness);
     }
     q->out.count = b->count;
     q->out.rows = (unsigned)(q->top + q->height);
+}
+
+void queue_look(Queue *q, QueueLook look)
+{
+    q->look = look;
 }
 
 const QueueView *queue_present(Queue *q, double alpha)
@@ -378,6 +461,7 @@ const QueueView *queue_present(Queue *q, double alpha)
     const Sample *b = &q->sample[q->current];
     float k = (float)(1 - alpha);
     q->out.focal = b->view.focal + k * q->zoomed;
+    q->out.half_width = q->look.half_width;
     for (unsigned i = 0; i < b->count; ++i)
         for (int j = 0; j < 4; ++j) {
             SceneCorner *c = &q->out.quads[i].corner[j];

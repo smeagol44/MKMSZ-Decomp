@@ -66,6 +66,14 @@ bool setting_equal(const Settings *a, const Settings *b, Setting which);
  * range changes nothing. */
 bool setting_read(Settings *s, const char *line);
 
+/* The part of a window that shows the game, in the window's own units, and
+ * how far it reaches to both sides of the middle where the original reaches
+ * 160 and its height is 240. */
+typedef struct {
+    float left, top, width, height, reach;
+} Shape;
+Shape picture_shape(const Settings *s, float window_width, float window_height);
+
 /* The interactive application's state between launches. */
 typedef struct {
     Settings prefs;

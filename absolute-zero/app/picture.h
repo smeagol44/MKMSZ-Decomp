@@ -13,6 +13,7 @@ typedef struct {
     View view;
     const struct Front *front; /* menus, over the game if there is one */
     const Settings *look;      /* NULL for the standard ones */
+    Shape shape;               /* of the picture with that look, now */
     const PlayerPose *player;
     const TempleView *temple;
     const StageView *stage;

@@ -49,7 +49,7 @@ add_custom_command(OUTPUT index.inc
   DEPENDS game/index.py "${repository}/config/files.tsv"
           "${repository}/docs/campaigns/sigma/sigma5/temple-tape.tsv" ${tapes} VERBATIM)
 byward_lift(recovered TREE "${repository}" RULES "${CMAKE_CURRENT_SOURCE_DIR}/lift")
-add_library(game STATIC game/stage.c game/queue.c game/visual.c game/sound.c game/bridge.c index.inc)
+add_library(game STATIC game/stage.c game/queue.c game/scenery.c game/visual.c game/sound.c game/bridge.c index.inc)
 target_include_directories(game PUBLIC game PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${projected}" "${n64}/include")
 target_link_libraries(game PUBLIC practice recovered byward_core byward_audio)
 byward_warnings(game)

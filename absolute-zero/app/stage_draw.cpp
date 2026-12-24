@@ -11,8 +11,13 @@ void campaign(Canvas &c, const StageView &view, const Settings &look)
     const auto &queue = *view.queue;
     if (!queue.count) return;
     c.load(ATLAS, view.state->step, queue.pixels, QUEUE_SIDE, QUEUE_SIDE, QUEUE_SIDE, int(queue.rows));
-    const SceneLook scene{160, 120, queue.focal, look.resolution*240, look.samples, SceneFilter(look.filter), SceneScaling(look.scaling)};
-    c.scene(ATLAS, {160,0}, {1120,720}, scene, queue.quads, queue.count);
+    // From the window to the canvas, which is centered in it.
+    const Point window = c.window();
+    const Shape p = picture_shape(&look, window.x, window.y);
+    const float unit = std::max(1280/window.x, 720/window.y);
+    const Point half{p.width*unit/2, p.height*unit/2};
+    const SceneLook scene{queue.half_width, 120, queue.focal, look.resolution*240, look.samples, SceneFilter(look.filter), SceneScaling(look.scaling)};
+    c.scene(ATLAS, {640-half.x,360-half.y}, {640+half.x,360+half.y}, scene, queue.quads, queue.count);
 }
 
 void inventory(Canvas &c, const StageState &s)
