@@ -106,7 +106,7 @@ static const SoulField projectile_fields[] = {NAME("art", SHOT_ART, NAME_ART, 1)
     SPEEDS("speeds", SHOT_SPEEDS), SPEEDS("quick_speeds", SHOT_QUICK), NAME("hum", SHOT_HUM, NAME_SOUND, 0),
     COUNT("hum_every", SHOT_HUM_EVERY, 1, 99, 3), NAME("trail", SHOT_TRAIL, NAME_EFFECT, 0), DOTS("trail_x", SHOT_TRAIL_X, 0),
     COUNT("wrap", SHOT_WRAP, 1, 99, 0), PART("impact", SHOT_IMPACT, impact_form, 0), PART("homing", SHOT_HOMING, homing_form, 0),
-    PART("rope", SHOT_ROPE, rope_form, 0), COUNT("arms_after", SHOT_ARMS_AFTER, 0, 99, 0)};
+    PART("rope", SHOT_ROPE, rope_form, 0)};
 const SoulForm projectile_form = {"projectile", projectile_fields, sizeof projectile_fields / sizeof *projectile_fields};
 
 static const SoulField bounce_fields[] = {RATE("x", BOUNCE_X, 0), RATE("y", BOUNCE_Y, 0), FALL("gravity", BOUNCE_GRAVITY, 1)};

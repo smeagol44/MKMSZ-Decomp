@@ -1151,7 +1151,7 @@ static bool hunt(Machine *s, const int32_t *h, Word target, int32_t *vx, int32_t
 
 static void shot_process(Act *x)
 {
-    enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS, FLOWN };
+    enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS };
     enum { WRAP_ARMED = 0x100, WRAP_MARGIN = 40, SCREEN_HALF = 160, OUTSIDE = 200, PULL_LONGEST = 40 };
     static const uint8_t follows[] = {A_PATH_AT, A_X, A_Y, A_Z};
     Machine *s = x->s;
@@ -1186,7 +1186,7 @@ static void shot_process(Act *x)
             PH(actor(s) + A_PRIORITY, v[OWNER_PRIORITY]);
         }
         CALL(F_OFFSET, actor(s), (Word)shot[SHOT_X], (Word)shot[SHOT_Y]);
-        drawn_here(s, actor(s));
+        drawn_here(s, actor(s)); /* a hit also asks if a wall stands between the enemy and here */
         play(x, shot[SHOT_SOUND]);
         v[SPEEDS] = shot[SHOT_QUICK] >= 0 && enemy_reacting(s) ? shot[SHOT_QUICK] : shot[SHOT_SPEEDS];
         set_cursor(s, art->flight);
@@ -1215,8 +1215,7 @@ static void shot_process(Act *x)
                 play(x, shot[SHOT_HUM]);
             }
             if (rope && !rope_clip(s, rope[ROPE_REACH], 0)) goto done;
-            if (v[FLOWN] < shot[SHOT_ARMS_AFTER]) ++v[FLOWN];
-            else if ((!rope || H(actor(s) + A_CLIP)) && shot_hits(x, record)) goto contact;
+            if ((!rope || H(actor(s) + A_CLIP)) && shot_hits(x, record)) goto contact;
             advance(s);
             SLEEP(3, 1);
             if (shot[SHOT_WRAP] && v[WRAPS]) {
