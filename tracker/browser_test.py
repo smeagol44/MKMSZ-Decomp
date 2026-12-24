@@ -91,6 +91,25 @@ def exercise(browser, width):
     assert not errors, errors
     assert requested == {p.name for p in SITE.iterdir()}, requested
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert get("#coverage .caption").inner_text().strip().lower() == "decompiled"
+    assert page.evaluate("""() => {
+        const sample = structuredClone(SNAPSHOT);
+        const label = document.querySelector("#coverage b").textContent;
+        if (!sample.sdk) return label === "—";
+        const {coverage, sdk, census} = sample;
+        const eligible = coverage.total - sdk.game.assembly - census.bytes.zero_candidate;
+        const done = coverage.size + sdk.sdk.reproduced;
+        const details = document.querySelector("#coverage a").textContent;
+        const matching = document.querySelector("#matching-c .value").textContent;
+        if (details !== fmt(done) + " / " + fmt(eligible) + " eligible bytes" ||
+            matching !== percent(coverage.size, coverage.total) ||
+            (label === "100%") !== (done === eligible)) return false;
+        sample.sdk.sdk.reproduced -= 4;
+        const partial = decompiled(sample);
+        sample.sdk = null;
+        return partial.total - partial.size === eligible - done + 4 &&
+            !partial.label.startsWith("100") && decompiled(sample) === null;
+    }""")
     assert get("#leaders .rank-row").count() == 9
     assert get("#hits tr").count() > 1
     assert get("#work article").count() == 2
