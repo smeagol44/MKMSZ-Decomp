@@ -165,6 +165,10 @@ an array. There the derivation compares the frame itself with the native slots.
 A word that differs, or that no slot holds, becomes `loose`, so the function is
 interpreted wherever a later thread reads that word.
 
+A local that [leftovers.tsv](leftovers.tsv) puts in the original's own place needs no
+rule: native code writes that word itself, and a rule would write it twice.
+The build names such a row and leaves the function without a layout.
+
 A call is not compared if nothing can show the difference: a callee that has
 no frame, touches no saved register and calls nothing hides what those
 registers hold meanwhile.
@@ -200,7 +204,8 @@ native code:
 
 [paired.py](derive/paired.py) runs `lockstep` on 97 routes at once, or on more
 generated ones with `--seeds`. With `--culprits` it replays each difference and
-names the function that owns the word.
+names the function that owns the word. The summary also lists every recovered
+function that the interpreter had to run in the native machine.
 
 ### Held functions
 

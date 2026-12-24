@@ -1183,6 +1183,16 @@ class Solver:
                 fits[to] = self.fit(to)
         return fits, [f"${to} reads a register too early" for to, *_ in self.stale(fits)]
 
+    def stack_word(self, to, registers):
+        """fit() for a stack word, whose rules may read registers as the rules in `registers` leave them."""
+        for _ in range(40):
+            result = self.fit(to)
+            bad = {(at, point, text) for of, at, point, text in self.stale({**registers, to: result}) if of == to}
+            if not bad:
+                break
+            self.banned |= bad
+        return result
+
 
 def forget(definitions, registers):
     """Definitions without what these registers held: they have been set since."""
@@ -1717,7 +1727,7 @@ def _derive(function, words, runs, given_up=(), known=(), ends=None):
             continue
         if width == 4 and offset >= 16 and passed_alike(trace, solver, to):
             continue
-        wrong, found, missing = solver.fit(to)
+        wrong, found, missing = solver.stack_word(to, fits)
         if wrong or any(why != "never ran" for _, why in missing):
             loose.add(offset & ~3)
         else:

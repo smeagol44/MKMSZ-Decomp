@@ -559,6 +559,14 @@ static Word argument_word(Stage *s, int i)
     return i < 4 ? s->cpu.r[4 + i] : big32(s->ram + ((s->cpu.r[29] + 4 * (Word)i) & 0x7fffff));
 }
 
+/* In every other run a callee mostly repeats its last result, as in a loop
+ * that goes on while nothing happens. */
+static bool steady;
+static struct {
+    unsigned run;
+    Word v0;
+} last_result[FUNCTIONS];
+
 static void invent(Stage *s, int callee, Result *q)
 {
     const Word *r = s->cpu.r, back = r[31];
@@ -572,6 +580,11 @@ static void invent(Stage *s, int callee, Result *q)
     if (callee >= 0)
         q->v0 = function[callee].result >= SIGNED16 ? narrowed(function[callee].result, q->v0)
                                                     : hinted(result_hint[callee], q->v0);
+    if (callee >= 0 && steady) {
+        if (last_result[callee].run == run_id && (choose() & 31)) q->v0 = last_result[callee].v0;
+        last_result[callee].run = run_id;
+        last_result[callee].v0 = q->v0;
+    }
     q->v1 = number();
     q->f0 = fraction(256);
     q->f1 = 0;
@@ -1213,6 +1226,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
         length[0] = length[1] = 0;
         touches = changes = 0;
         first_overlap = -1;
+        steady = kind >> 8 & 1;
         share = kind & 3 ? (kind & 3) == 1 ? 30 : 60 : 10;
         /* Some code waits for a loop's hundredth turn. */
         most_calls = (40 + (int)size / 6) * (n >= runs && n & 1 ? 10 : 1);
