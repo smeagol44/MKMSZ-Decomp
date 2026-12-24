@@ -59,7 +59,10 @@ void front_refresh(Front *f)
         break;
     case SCREEN_MAIN:
         add(f, ITEM_PLAY, "Play");
-        if (f->hub) add(f, ITEM_RANDOMIZER, "Randomizer");
+        if (f->hub) {
+            add(f, ITEM_RANDOMIZER, "Randomizer");
+            add(f, ITEM_EXTRAS, "Extras");
+        }
         add(f, ITEM_OPTIONS, "Options");
         add(f, ITEM_EXIT, "Exit");
         break;
@@ -67,6 +70,10 @@ void front_refresh(Front *f)
         add(f, ITEM_CONTINUE, "Continue");
         SDL_strlcpy(f->rows[0].value, f->saved ? f->saved : "", sizeof f->rows[0].value);
         add_setting(f, ITEM_NEW, "New game", SETTING_DIFFICULTY);
+        add(f, ITEM_BACK, "Back");
+        break;
+    case SCREEN_EXTRAS:
+        add(f, ITEM_SOUL, "S.O.U.L.");
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_OPTIONS:
@@ -178,9 +185,11 @@ static bool put_entry(Front *f, const char *name, const char *path, bool folder)
     return true;
 }
 
-static bool cartridge(const char *name)
+/* A cartridge's image or a character. */
+static bool wanted(const Front *f, const char *name)
 {
     const char *dot = strrchr(name, '.');
+    if (f->picker == SCREEN_HUB && f->packages) return dot && !SDL_strcasecmp(dot, SOUL_ENDING);
     return dot && (!SDL_strcasecmp(dot, ".z64") || !SDL_strcasecmp(dot, ".n64") || !SDL_strcasecmp(dot, ".v64"));
 }
 
@@ -189,7 +198,7 @@ static SDL_EnumerationResult SDLCALL found(void *data, const char *folder, const
     char *path = NULL;
     SDL_PathInfo info;
     if (*name == '.' || SDL_asprintf(&path, "%s%s", folder, name) < 0) return SDL_ENUM_CONTINUE;
-    if (SDL_GetPathInfo(path, &info) && (info.type == SDL_PATHTYPE_DIRECTORY || cartridge(name)))
+    if (SDL_GetPathInfo(path, &info) && (info.type == SDL_PATHTYPE_DIRECTORY || wanted(data, name)))
         put_entry(data, name, path, info.type == SDL_PATHTYPE_DIRECTORY);
     SDL_free(path);
     return SDL_ENUM_CONTINUE;
@@ -291,7 +300,7 @@ void front_offer(Front *f, const char *path)
     SDL_free(f->path);
     f->path = copy;
     if (f->screen == SCREEN_HUB || (f->screen == SCREEN_BROWSE && f->picker == SCREEN_HUB)) {
-        f->request = REQUEST_DONOR;
+        f->request = REQUEST_IMPORT;
         if (f->screen == SCREEN_BROWSE) go(f, SCREEN_HUB);
         return;
     }
@@ -350,7 +359,7 @@ void front_pause(Front *f)
 void front_menu(Front *f)
 {
     f->behind = SCREEN_MAIN;
-    f->last[SCREEN_MAIN] = f->last[SCREEN_PLAY] = f->last[SCREEN_OPTIONS] = 0;
+    f->last[SCREEN_MAIN] = f->last[SCREEN_PLAY] = f->last[SCREEN_EXTRAS] = f->last[SCREEN_OPTIONS] = 0;
     say(f, NULL, false);
     enter(f, SCREEN_MAIN);
 }
@@ -360,6 +369,12 @@ void front_hub(Front *f)
     f->behind = SCREEN_MAIN;
     say(f, NULL, false);
     enter(f, SCREEN_HUB);
+}
+
+void front_extras(Front *f)
+{
+    say(f, NULL, false);
+    enter(f, SCREEN_EXTRAS);
 }
 
 void front_game(Front *f)
@@ -381,7 +396,8 @@ static void leave(Front *f)
         if (f->folder) open_parent(f);
         else go(f, f->picker);
         break;
-    case SCREEN_PLAY: go(f, SCREEN_MAIN); break;
+    case SCREEN_PLAY:
+    case SCREEN_EXTRAS: go(f, SCREEN_MAIN); break;
     case SCREEN_OPTIONS:
         f->last[SCREEN_OPTIONS] = 0;
         f->selected = 0;
@@ -453,7 +469,12 @@ static void activate(Front *f)
         break;
     case ITEM_CONTINUE: play(f, true); break;
     case ITEM_NEW: play(f, false); break;
+    case ITEM_EXTRAS:
+        say(f, NULL, false);
+        go(f, SCREEN_EXTRAS);
+        break;
     case ITEM_RANDOMIZER:
+    case ITEM_SOUL:
         say(f, NULL, false);
         go(f, SCREEN_HUB);
         break;
@@ -553,14 +574,15 @@ Box front_box(const Front *f, int row)
 {
     float y = (float)row;
     switch (f->screen) {
-    case SCREEN_MAIN: return (Box){440, (f->hub ? 424 : 436) + (f->hub ? 48 : 56) * y, 400, f->hub ? 44 : 48};
+    case SCREEN_MAIN: return (Box){440, (f->hub ? 408 : 436) + (f->hub ? 44 : 56) * y, 400, f->hub ? 40 : 48};
     case SCREEN_ROM: return (Box){520, 418 + 58 * y + (y > 0 ? 100 : 0), 240, 48};
     case SCREEN_BROWSE: return (Box){240, 170 + 44 * (y - (float)f->top), 800, 42};
     case SCREEN_OPTIONS: return (Box){460, 176 + 58 * y, 360, 48};
     case SCREEN_BINDS: return (Box){280, 124 + 35 * y + (row == BIND_COUNT ? 4 : 0), 720, 34};
     case SCREEN_PAUSE:
     case SCREEN_LEAVE: return (Box){460, 306 + 56 * y, 360, 48};
-    case SCREEN_PLAY: return (Box){440, 436 + 56 * y, 400, 48};
+    case SCREEN_PLAY:
+    case SCREEN_EXTRAS: return (Box){440, 436 + 56 * y, 400, 48};
     default: { /* a page of settings, closer together the more it has */
         float pitch = SDL_min(54.f, 484.f / (float)SDL_max(f->count, 1));
         return (Box){300, 128 + pitch * y, 680, pitch - 6};
@@ -640,7 +662,7 @@ void front_tick(Front *f, float seconds)
     } else f->shown = toward(f->shown, 1, dt / .22f);
 
     Screen to = f->leaving ? f->next : f->screen;
-    bool branded = to == SCREEN_MAIN || to == SCREEN_PLAY;
+    bool branded = to == SCREEN_MAIN || to == SCREEN_PLAY || to == SCREEN_EXTRAS;
     f->brand = toward(f->brand, branded, dt / .3f);
     f->backdrop = toward(f->backdrop, to < SCREEN_PAUSE && f->behind != SCREEN_PAUSE, dt / .4f);
     f->marker += ((float)f->selected - f->marker) * (1 - expf(-22 * dt));

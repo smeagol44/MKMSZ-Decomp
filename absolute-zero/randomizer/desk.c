@@ -1,7 +1,10 @@
 #include "desk.h"
 #include "cartridge.h"
+#include "character.h"
 #include "donor.h"
+#include "extract.h"
 #include "save_file.h"
+#include "starter.h"
 #include <SDL3/SDL.h>
 #include <byward/files.h>
 #include <stdlib.h>
@@ -111,25 +114,148 @@ static uint8_t *load_donor(const char *path, const char **problem)
     return NULL;
 }
 
-static const char *donor_problem(const char *path)
-{
-    const char *problem;
-    SDL_free(load_donor(path, &problem));
-    return problem;
-}
+/* ---- Characters ----------------------------------------------------------- */
 
-void desk_donor(Desk *d, const char *path)
+static void look(Desk *d)
 {
-    const char *problem = donor_problem(path);
-    if (problem) {
-        hub_say(&d->hub, problem, false);
+    Roster now = {0};
+    if (d->characters) roster_open(&now, d->characters);
+    /* The choices still point at the old members until the hub has the new ones. */
+    Roster *kept = SDL_malloc(sizeof *kept);
+    if (!kept) {
+        roster_close(&now);
         return;
     }
-    SDL_free(d->donor);
-    d->donor = SDL_strdup(path);
-    d->hub.have_donor = d->donor != NULL;
-    hub_say(&d->hub, "The image is ready. Pick a fighter in the row above.", true);
+    *kept = now;
+    hub_roster(&d->hub, kept);
+    if (d->roster) {
+        roster_close(d->roster);
+        SDL_free(d->roster);
+    }
+    d->roster = kept;
+}
+
+/* What the extras' file says. */
+static void load_extras(Desk *d)
+{
+    char *text = load_text(d, file_extras);
+    if (!text) return;
+    choices_read(&d->hub.draft, 0, CHOICE_COUNT, text);
+    char *seed = line_of(text, "seed"), *donor = line_of(text, "donor");
+    if (seed) SDL_strlcpy(d->hub.draft.seed, seed, sizeof d->hub.draft.seed);
+    if (donor && *donor && !d->donor) {
+        d->donor = donor;
+        donor = NULL;
+    }
+    SDL_free(seed);
+    SDL_free(donor);
+    SDL_free(text);
+}
+
+/* How many new characters came out of the image, or -1 and why not. */
+static int import(Desk *d, const char *path, char error[SOUL_REASON])
+{
+    const char *problem;
+    if (!d->characters) {
+        SDL_strlcpy(error, "There is no folder for characters.", SOUL_REASON);
+        return -1;
+    }
+    uint8_t *donor = load_donor(path, &problem);
+    if (!donor) {
+        SDL_strlcpy(error, problem, SOUL_REASON);
+        return -1;
+    }
+    const int count = roster_import(d->roster, donor, d->characters, error);
+    SDL_free(donor);
+    look(d);
+    return count;
+}
+
+static bool from_donor(const char *id)
+{
+    for (unsigned i = 0; extract_id(i); ++i)
+        if (!strcmp(extract_id(i), id)) return true;
+    return false;
+}
+
+/* Why the chosen character can't be played and what helps. False if he can.
+ * `reason`: of an import that failed, or "". */
+static bool tell_absent(const Desk *d, const char *reason, char *text, size_t size)
+{
+    const Choices *c = &d->hub.draft;
+    const char *name = choices_absent(c);
+    if (!name) return false;
+    for (unsigned i = 0; d->roster && i < d->roster->count; ++i) {
+        const SoulEntry *file = &d->roster->member[i].file;
+        if (*file->error && (!strcmp(file->id, c->absent) || !strcmp(file->name, c->absent))) {
+            SDL_snprintf(text, size, "%s is damaged. Repair the package or choose another fighter. %s", name, file->error);
+            return true;
+        }
+    }
+    SDL_snprintf(text, size, "%s isn't installed. Import the character again (main menu, Extras, S.O.U.L.) or choose another fighter. %s", name, reason);
+    return true;
+}
+
+static bool is_package(const char *path)
+{
+    const char *dot = SDL_strrchr(path, '.');
+    SDL_PathInfo info;
+    return (dot && !SDL_strcasecmp(dot, SOUL_ENDING)) || (SDL_GetPathInfo(path, &info) && info.type == SDL_PATHTYPE_DIRECTORY);
+}
+
+void desk_import(Desk *d, const char *path)
+{
+    char error[SOUL_REASON] = "There is no folder for characters.", id[SOUL_ID], text[192];
+    if (is_package(path)) {
+        const bool good = d->characters && roster_install(path, d->characters, id, error);
+        if (good) {
+            look(d);
+            hub_seek(&d->hub, id);
+            const int at = roster_find(d->roster, id);
+            SDL_snprintf(text, sizeof text, "%s is installed.", at < 0 ? id : d->roster->member[at].file.name);
+        }
+        hub_say(&d->hub, good ? text : error, good);
+        return;
+    }
+    const int count = import(d, path, error);
+    if (count < 0) {
+        hub_say(&d->hub, error, false);
+        return;
+    }
+    char *donor = SDL_strdup(path);
+    if (donor) {
+        SDL_free(d->donor);
+        d->donor = donor; /* for Toasty and the voices */
+    }
+    SDL_snprintf(text, sizeof text, count == 1 ? "%d new character is ready." : "%d new characters are ready.", count);
+    hub_say(&d->hub, count ? text : "All of its fighters are installed already. Remove a folder to import it again.", true);
     save_extras(d);
+}
+
+static void open_characters(Desk *d)
+{
+    char text[192], *url = NULL;
+    if (!d->characters || !soul_folder(d->characters)) {
+        hub_say(&d->hub, "There is no folder for characters.", false);
+        return;
+    }
+    SDL_snprintf(text, sizeof text, "%s", d->characters);
+    if (SDL_asprintf(&url, "file://%s%s", *d->characters == '/' ? "" : "/", d->characters) >= 0) {
+        for (char *c = url; *c; ++c)
+            if (*c == '\\') *c = '/';
+        if (!SDL_OpenURL(url)) SDL_Log("Characters: %s", SDL_GetError());
+    }
+    SDL_free(url);
+    hub_say(&d->hub, text, true);
+}
+
+static void add_example(Desk *d)
+{
+    char error[SOUL_REASON] = "There is no folder for characters.";
+    const bool good = d->characters && starter_write(d->characters, "example", "Example", error);
+    look(d);
+    hub_seek(&d->hub, "example");
+    hub_say(&d->hub, good ? "Example is ready." : error, good);
 }
 
 /* ---- ---------------------------------------------------------------------- */
@@ -137,21 +263,13 @@ void desk_donor(Desk *d, const char *path)
 void desk_open(Desk *d, const char *folder)
 {
     *d = (Desk){0};
-    if (folder) SDL_asprintf(&d->folder, "%srandomizer/", folder);
-    hub_open(&d->hub);
-    char *text = load_text(d, file_extras);
-    if (!text) return;
-    choices_read(&d->hub.draft, 0, CHOICE_COUNT, text);
-    char *seed = line_of(text, "seed"), *donor = line_of(text, "donor");
-    if (seed) SDL_strlcpy(d->hub.draft.seed, seed, sizeof d->hub.draft.seed);
-    if (donor && *donor) {
-        d->donor = donor;
-        donor = NULL;
+    if (folder) {
+        SDL_asprintf(&d->folder, "%srandomizer/", folder);
+        SDL_asprintf(&d->characters, "%scharacters", folder);
     }
-    if (!d->donor) d->hub.draft.value[CHOICE_FIGHTER] = 0;
-    SDL_free(seed);
-    SDL_free(donor);
-    SDL_free(text);
+    hub_open(&d->hub);
+    look(d);
+    load_extras(d);
 }
 
 static void close_engine(Desk *d)
@@ -167,17 +285,40 @@ void desk_close(Desk *d)
     SDL_free(d->rom);
     SDL_free(d->folder);
     SDL_free(d->donor);
+    SDL_free(d->characters);
+    if (d->roster) roster_close(d->roster);
+    SDL_free(d->roster);
     *d = (Desk){0};
+}
+
+/* Read the folder. True if the chosen one can't be played, with the reason. */
+static bool gather(Desk *d, char *text, size_t size)
+{
+    look(d);
+    /* An image from before there were packages: its fighters are taken once,
+     * and again when the chosen one is missing. The others stay as they are. */
+    char error[SOUL_REASON] = "";
+    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || !soul_list(d->characters, false, NULL, NULL)) &&
+        import(d, d->donor, error) < 0)
+        SDL_Log("Characters: %s", error);
+    return tell_absent(d, error, text, size);
+}
+
+void desk_manage(Desk *d)
+{
+    char text[sizeof d->hub.notice];
+    const bool lost = gather(d, text, sizeof text);
+    hub_say(&d->hub, lost ? text : NULL, false);
+    hub_soul(&d->hub);
 }
 
 void desk_enter(Desk *d)
 {
+    char text[sizeof d->hub.notice];
     const bool good = load_run(d);
     if (d->folder) d->hub.saved = saved_stage(d->folder);
-    const char *problem = d->donor ? donor_problem(d->donor) : NULL;
-    d->hub.have_donor = d->donor && !problem;
-    if (problem) d->hub.draft.value[CHOICE_FIGHTER] = 0;
-    hub_say(&d->hub, good ? problem : "The run's file is damaged and was left as it is. A new run keeps a copy of it.", false);
+    const bool lost = gather(d, text, sizeof text);
+    hub_say(&d->hub, !good ? "The run's file is damaged and was left as it is. A new run keeps a copy of it." : lost ? text : NULL, false);
     hub_enter(&d->hub);
 }
 
@@ -238,10 +379,15 @@ static const RunPicture *take_picture(void *context, const Stage *stage, bool bl
 
 static Play *start(Desk *d, const char *rom, bool muted, bool story)
 {
-    char error[160];
+    char error[160], reason[SOUL_REASON];
     Hub *h = &d->hub;
     RunOptions o;
     Extras x;
+    /* Never somebody else in his place without a word. */
+    if (tell_absent(d, "", error, sizeof error)) {
+        SDL_SetError("%s", error);
+        return NULL;
+    }
     if (!load_rom(d, rom)) return NULL;
     close_engine(d);
     choices_run(story ? &h->draft : &h->rules, &o);
@@ -252,15 +398,21 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     d->story = story;
     d->entered = story ? -1 : world_stages[h->stage].number;
     d->map.stage = -1;
-    const char *problem = "no image";
-    uint8_t *donor = d->donor && (x.fighter || x.toasty || x.voice >= 0) ? load_donor(d->donor, &problem) : NULL;
-    if (x.fighter && !donor) {
-        d->hub.have_donor = false;
-        SDL_SetError("%s", problem);
+    /* Toasty and the voices are left out without their image. */
+    const char *problem = "none";
+    uint8_t *donor = d->donor && (x.toasty || x.voice >= 0) ? load_donor(d->donor, &problem) : NULL;
+    if (d->donor && !donor) SDL_Log("Trilogy image: %s", problem);
+    x.donor = donor;
+    const RosterMember *member = choices_character(&own);
+    Character *character = member ? character_open(member->file.path, reason) : NULL;
+    if (member && !character) {
+        SDL_free(donor);
+        SDL_SetError("%s can't be loaded. %s", member->file.name, reason);
         return NULL;
     }
-    x.donor = donor;
+    x.character = character;
     d->engine = randomizer_open(d->rom, story ? NULL : &o, &x, error, sizeof error);
+    character_close(character);
     SDL_free(donor);
     if (!d->engine) {
         SDL_SetError("%s", error);
@@ -331,14 +483,17 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
         return false;
     case HUB_SAVE: save_extras(d); return false;
     case HUB_LIST: write_list(d); return false;
+    case HUB_LOOK: look(d); return false;
+    case HUB_EXAMPLE: add_example(d); return false;
+    case HUB_FOLDER: open_characters(d); return false;
     case HUB_ENTER:
     case HUB_STORY:
         hub_say(h, NULL, false);
         *game = start(d, rom, muted, request == HUB_STORY);
         if (!*game) {
             SDL_Log("Randomizer: %s", SDL_GetError());
-            hub_say(h, h->draft.value[CHOICE_FIGHTER] && !h->have_donor ? "The Mortal Kombat Trilogy image is gone. Choose it again under Fighter and extras."
-                                                                       : "The stage can't be opened.", false);
+            /* The reason helps whoever changes a character. */
+            hub_say(h, choices_character(&h->draft) || *h->draft.absent ? SDL_GetError() : "The stage can't be opened.", false);
         }
         return true;
     default: return false;

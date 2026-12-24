@@ -384,15 +384,16 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
         out->u = img->x + u;
         out->v = img->y + t;
     }
-    if (kind == 0 || (kind == 2 && bucket >= 900)) motion(q, b, a, key, kind == 0 && !tiles ? slot : SLOTS, tiles != 0);
-    if (screen)
-        for (int j = 0; j < 4; ++j) q->moved[n][j][2] = q->zoomed;
     /* The console's microcode (F3DLX.Rej, clip ratio 4) doesn't cut triangles.
      * It drops those that reach beyond four screens. Here one of the pair
      * shrinks to a line. */
     bool beyond[4];
     for (int j = 0; j < 4; ++j) beyond[j] = kind != 2 && (fabsf(shape->x[j]) > 640 || fabsf(shape->y[j]) > 480);
     if (beyond[1] || beyond[3] || (beyond[0] && beyond[2])) return;
+    /* Only for faces that stay: a dropped one's place is used again. */
+    if (kind == 0 || (kind == 2 && bucket >= 900)) motion(q, b, a, key, kind == 0 && !tiles ? slot : SLOTS, tiles != 0);
+    if (screen)
+        for (int j = 0; j < 4; ++j) q->moved[n][j][2] = q->zoomed;
     for (int j = 0; j < 4; j += 2)
         if (beyond[j]) {
             memcpy(shape->at[j], shape->at[1], sizeof(shape->at[j]));

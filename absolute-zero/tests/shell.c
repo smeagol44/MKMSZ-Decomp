@@ -1,8 +1,11 @@
 /* Drives app/shell.c with SDL's own events and a virtual gamepad. The
- * renderer and the game are stand-ins, so no display or image is needed. */
+ * renderer and the game are stand-ins, so no display or image is needed.
+ *   shell_test [MKT]  in an empty folder. With the owner's Trilogy image the
+ *                     choice of an older version is imported from it, privately. */
 #include "rom.h"
 #include "save_file.h"
 #include "shell.h"
+#include "starter.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -229,6 +232,92 @@ static int randomizer(SDL_Window *window)
     shell_randomizer(&shell);
     CHECK(h->screen == HUB_HOME && !h->have_run && strstr(h->notice, "damaged"));
     shell_close(&shell);
+
+    /* The example is written, chosen and there again at the next launch, a
+     * dropped package goes into the folder, and a damaged one says why. */
+    launch(window, &o);
+    shell.quit = false;
+    CHECK(!h->draft.roster->count && shell.front.rows[2].item == ITEM_EXTRAS);
+    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL},
+                  {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_EXTRAS, KEY, SDL_SCANCODE_RETURN, NULL},
+                  PRESS(ESCAPE), {SCREEN_EXTRAS, KEY, SDL_SCANCODE_RETURN, NULL},
+                  PRESS(DOWN), PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), PRESS(RETURN)));
+    CHECK(!fault && h->screen == HUB_ROSTER && h->draft.roster->ready == 1 && h->draft.value[CHOICE_FIGHTER] == 1 && h->good);
+    char error[SOUL_REASON];
+    CHECK(starter_write("made", "zoe", "Zoe", error) && SDL_SaveFile("wrong.soul", "junk", 4));
+    shell.quit = false;
+    CHECK(!FOLLOW({SCREEN_HUB, DROP, 0, "wrong.soul"}));
+    CHECK(!fault && h->draft.roster->count == 1 && !h->good && *h->notice);
+    shell.quit = false;
+    CHECK(!FOLLOW({SCREEN_HUB, DROP, 0, "made/zoe"}));
+    CHECK(!fault && h->draft.roster->ready == 2 && h->good && SDL_GetPathInfo("characters/zoe.soul", NULL));
+    shell_close(&shell);
+    CHECK(SDL_SaveFile("characters/example/animations.json", "{}", 2));
+    launch(window, &o); /* the chosen one can't be read any more */
+    CHECK(h->draft.roster->ready == 1 && h->draft.roster->count == 2 && !h->draft.value[CHOICE_FIGHTER]);
+    CHECK(!strcmp(h->draft.absent, "example"));
+    shell_randomizer(&shell);
+    CHECK(strstr(h->notice, "is damaged") && !h->good);
+    shell_close(&shell);
+    return 0;
+}
+
+static bool copy_file(const char *from, const char *to)
+{
+    size_t size;
+    void *data = SDL_LoadFile(from, &size);
+    const bool good = data && SDL_SaveFile(to, data, size);
+    SDL_free(data);
+    return good;
+}
+
+/* What a version with four built-in fighters left behind, next to a character
+ * that is installed already. `donor` is NULL in CI. */
+static int older_choice(SDL_Window *window, const char *donor)
+{
+    static const char seed[] = "Review First Seed";
+    const Hub *h = &shell.desk.hub;
+    char text[1200], error[SOUL_REASON];
+    Options o;
+    CHECK(SDL_CreateDirectory("older/randomizer") && starter_write("older/characters", "example", "Example", error));
+    SDL_snprintf(text, sizeof text, "fighter=4\nmap=0\nseed=%s\ndonor=%s\n", seed, donor ? donor : "gone.z64");
+    CHECK(SDL_SaveFile("older/randomizer/extras.txt", text, strlen(text)));
+    CHECK(copy_file("randomizer/previous-run.txt", "older/randomizer/run.txt"));
+    char *run = SDL_LoadFile("older/randomizer/run.txt", NULL);
+    launch_in("older/", window, &o);
+    shell.rom = SDL_strdup("good.z64");
+    shell_randomizer(&shell);
+    CHECK(run && h->have_run && !strcmp(h->draft.seed, seed) && h->draft.roster->count == (donor ? 5 : 1));
+    if (donor) {
+        CHECK(!*h->draft.absent && !strcmp(choices_character(&h->draft)->file.id, "cyber-smoke") && !*h->notice);
+        shell_close(&shell);
+        SDL_free(run);
+        return 0;
+    }
+    /* He stays chosen, the reason is on the screen, and nobody plays in his place. */
+    CHECK(!strcmp(h->draft.absent, "cyber-smoke") && strstr(h->notice, "Cyber Smoke isn't installed") && !h->good);
+    opened = 0;
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(RIGHT), PRESS(RETURN)));
+    CHECK(!fault && !opened && h->screen == HUB_MAP && strstr(h->notice, "Cyber Smoke isn't installed"));
+    /* Another extra changes and is written. */
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(DOWN), PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(DOWN), PRESS(RIGHT)));
+    CHECK(!fault && h->screen == HUB_EXTRAS && h->draft.value[CHOICE_OUTFIT] == 1 && !h->draft.value[CHOICE_MAP]);
+    shell_close(&shell);
+    char *extras = SDL_LoadFile("older/randomizer/extras.txt", NULL), *after = SDL_LoadFile("older/randomizer/run.txt", NULL);
+    CHECK(extras && strstr(extras, "fighter=cyber-smoke\n") && strstr(extras, "donor=gone.z64\n") && strstr(extras, seed));
+    CHECK(after && !strcmp(run, after));
+    SDL_free(extras);
+    SDL_free(after);
+    SDL_free(run);
+    /* He is back as soon as his package is. */
+    CHECK(starter_write("older/characters", "cyber-smoke", "Cyber Smoke", error));
+    launch_in("older/", window, &o);
+    shell.rom = SDL_strdup("good.z64");
+    shell_randomizer(&shell);
+    CHECK(!*h->draft.absent && !strcmp(choices_character(&h->draft)->file.id, "cyber-smoke") && !*h->notice);
+    shell_close(&shell);
 #undef PRESS
     return 0;
 }
@@ -272,8 +361,6 @@ static int earlier_saves(SDL_Window *window)
 
 int main(int argc, char **argv)
 {
-    (void)argc;
-    (void)argv;
     SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     CHECK(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD));
@@ -302,6 +389,7 @@ int main(int argc, char **argv)
     launch(window, &o);
     CHECK(FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, STICK_DOWN, 0, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
                  {SCREEN_PAGE + PAGE_AUDIO, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_LEFT, NULL},
@@ -315,6 +403,7 @@ int main(int argc, char **argv)
                  {SCREEN_BINDS, KEY, SDL_SCANCODE_SPACE, NULL}, {SCREEN_BINDS, KEY, SDL_SCANCODE_ESCAPE, NULL},
                  {SCREEN_CONTROLS, KEY, SDL_SCANCODE_ESCAPE, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_START, NULL}) == &stand_in);
@@ -373,7 +462,7 @@ int main(int argc, char **argv)
                   {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}));
     CHECK(!fault && opened == 2 && strstr(shell.front.notice, "can't be started"));
     shell_close(&shell);
-    if (randomizer(window)) return 1;
+    if (randomizer(window) || older_choice(window, argc > 1 ? argv[1] : NULL)) return 1;
     launch(window, &o);
     /* A remembered image that no longer passes leads back to the choice. */
     CHECK(profile_remember(&shell.profile, "gone.z64"));

@@ -1,0 +1,127 @@
+{
+  "run_rate": 3,
+  "moves": ["fast-forceball", "acid-spit", "slow-forceball", "elbow-dash", "invisibility"],
+  "keeps": ["spine-rip", "polar-blast"],
+  "powers": {
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [
+        ["ACID SPIT"],
+        ["FORWARD, FORWARD,", "HIGH PUNCH."],
+        ["SPITS ACID THAT", "STAGGERS ENEMIES."]
+      ]
+    },
+    "slide": {"icon": "icons/slide.png", "help": "stock"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["FAST FORCEBALL"],
+        ["FORWARD, FORWARD,", "HIGH PUNCH AND", "LOW PUNCH."],
+        ["A FAST BALL OF", "ENERGY THAT", "KNOCKS ENEMIES", "BACK."]
+      ]
+    },
+    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [
+        ["SLOW FORCEBALL"],
+        ["BACK, BACK,", "HIGH PUNCH AND", "LOW PUNCH."],
+        ["A SLOW BALL OF", "ENERGY. A FAST AND", "A SLOW ONE CAN", "FLY AT ONCE."]
+      ]
+    },
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [
+        ["REVERSE ELBOW"],
+        ["BACK, FORWARD,", "LOW KICK."],
+        ["DASHES THROUGH AN", "ENEMY AND ELBOWS", "IT FROM BEHIND."]
+      ]
+    },
+    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "freeze-on-contact": {
+      "icon": "icons/freeze-on-contact.png",
+      "help": [
+        ["INVISIBILITY"],
+        ["UP, DOWN,", "HIGH KICK."],
+        ["ENEMIES LOSE", "TRACK OF REPTILE.", "DRAINS ICE WHILE", "ACTIVE."]
+      ]
+    },
+    "polar-blast": {"icon": "stock", "help": "stock"}
+  },
+  "voices": {
+    "attack": ["voice-attack-1", "voice-attack-2"],
+    "hit": ["voice-hit-1", "voice-hit-2"],
+    "launched": "voice-launched-1",
+    "jump": "voice-jump-1",
+    "swept": "voice-swept-1"
+  },
+  "combos": {
+    "high-punch": [
+      {
+        "press": "high-punch",
+        "within": 9,
+        "hit": ["combo", 3],
+        "rate": 2,
+        "recover": ["combo", 2],
+        "strike": "stumble",
+        "then": [
+          {
+            "press": "high-kick",
+            "within": 9,
+            "hit": ["high-kick", 1],
+            "rate": 1,
+            "recover": ["combo", 2],
+            "strike": "stumble",
+            "then": [
+              {
+                "press": "high-kick",
+                "within": 9,
+                "hit": ["roundhouse", 1],
+                "rate": 2,
+                "recover": ["high-kick", 2],
+                "strike": "knockback",
+                "when": "away",
+                "wait": 16
+              }
+            ]
+          },
+          {
+            "press": "low-punch",
+            "within": 9,
+            "hit": ["combo", 4],
+            "rate": 2,
+            "recover": ["combo", 2],
+            "strike": "uppercut",
+            "when": "down",
+            "wait": 16
+          }
+        ]
+      }
+    ],
+    "high-kick": [
+      {
+        "press": "high-kick",
+        "within": 9,
+        "hit": ["high-kick", 1],
+        "rate": 1,
+        "recover": ["knee", 2],
+        "strike": "stumble",
+        "then": [
+          {
+            "press": "high-kick",
+            "within": 9,
+            "hit": ["roundhouse", 1],
+            "rate": 2,
+            "recover": ["high-kick", 2],
+            "strike": "knockback",
+            "when": "away",
+            "wait": 16
+          }
+        ]
+      }
+    ],
+    "knockback_damage": 10
+  },
+  "outfit": {"entries": [10, 11, 12, 13, 14], "own": "green"},
+  "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]}
+}

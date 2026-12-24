@@ -1,0 +1,144 @@
+{
+  "run_rate": 3,
+  "moves": ["spear", "teleport-uppercut", "invisibility", "air-throw"],
+  "keeps": ["polar-blast"],
+  "powers": {
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [
+        ["SPEAR"],
+        ["BACK, BACK,", "LOW PUNCH."],
+        ["PULLS AN ENEMY IN", "AND LEAVES THEM", "DAZED."]
+      ]
+    },
+    "slide": {"icon": "icons/slide.png", "help": "stock"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["TELEPORT UPPERCUT"],
+        ["FORWARD, FORWARD,", "LOW KICK."],
+        ["EMERGES BEHIND", "THE ENEMY WITH", "AN UPPERCUT."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [
+        ["INVISIBILITY"],
+        ["HOLD BLOCK. TAP", "UP, UP, THEN RUN."],
+        ["ENEMIES LOSE", "TRACK OF SMOKE.", "DRAINS ICE WHILE", "ACTIVE."]
+      ]
+    },
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [
+        ["AIR GRAB"],
+        ["BLOCK IN THE AIR,", "NEAR AN AIRBORNE", "ENEMY."],
+        ["GRABS THE ENEMY", "AND SLAMS THEM", "TO THE GROUND."]
+      ]
+    },
+    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "freeze-on-contact": {"icon": "empty", "help": "empty"},
+    "polar-blast": {"icon": "stock", "help": "stock"}
+  },
+  "voices": {
+    "attack": ["voice-attack-1", "voice-attack-2"],
+    "hit": ["voice-hit-1", "voice-hit-2"],
+    "launched": ["voice-launched-1", "voice-launched-2"]
+  },
+  "combos": {
+    "high-punch": [
+      {
+        "press": "high-punch",
+        "within": 9,
+        "hit": ["combo", 3],
+        "rate": 3,
+        "recover": ["combo", 2],
+        "strike": "hit",
+        "then": [
+          {
+            "press": "low-kick",
+            "within": 9,
+            "hit": ["knee", 1],
+            "rate": 3,
+            "recover": ["combo", 2],
+            "strike": "hit",
+            "then": [
+              {
+                "press": "high-kick",
+                "within": 9,
+                "hit": ["high-kick", 1],
+                "rate": 1,
+                "recover": ["combo", 2],
+                "strike": "stumble",
+                "then": [
+                  {
+                    "press": "low-punch",
+                    "within": 9,
+                    "hit": ["combo", 4],
+                    "rate": 3,
+                    "recover": ["knee", 2],
+                    "strike": "knockback",
+                    "wait": 14
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "press": "high-kick",
+            "within": 9,
+            "hit": ["high-kick", 1],
+            "rate": 1,
+            "recover": ["combo", 2],
+            "strike": "knockback",
+            "wait": 14
+          },
+          {
+            "press": "low-punch",
+            "within": 9,
+            "hit": ["combo", 4],
+            "rate": 3,
+            "recover": ["knee", 2],
+            "strike": "knockback",
+            "wait": 14
+          }
+        ]
+      }
+    ],
+    "high-kick": [
+      {
+        "press": "high-kick",
+        "within": 9,
+        "hit": ["high-kick", 1],
+        "rate": 1,
+        "recover": ["combo", 2],
+        "strike": "stumble",
+        "then": [
+          {
+            "press": "low-punch",
+            "within": 9,
+            "hit": ["combo", 4],
+            "rate": 3,
+            "recover": ["knee", 2],
+            "strike": "knockback",
+            "wait": 14
+          }
+        ]
+      }
+    ],
+    "knockback_damage": 10
+  },
+  "outfit": {"entries": [1, 2, 3, 4, 5, 6, 7], "own": "blue"},
+  "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]},
+  "puffs": {
+    "effect": "smoke",
+    "at": [0, 52],
+    "bursts": [
+      {"steps": 4, "first": [-13, -22], "second": [11, 13]},
+      {"steps": 5, "first": [16, -15], "second": [-5, 22]},
+      {"steps": 4, "first": [-18, 4], "second": [6, -28]},
+      {"steps": 5, "first": [14, 19], "second": [-7, -9]}
+    ]
+  }
+}

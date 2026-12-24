@@ -38,7 +38,7 @@ typedef struct {
 
 typedef struct {
     uint32_t offset, length; /* bytes, relative to the sample block */
-    uint8_t kind;            /* 0 VADPCM */
+    uint8_t kind;            /* 0 VADPCM; 1 plain 16-bit samples, which no cartridge has */
     int32_t tuning_cents;
     int32_t loop;            /* loop record or -1 */
 } WessWave;
@@ -102,7 +102,7 @@ void wess_bank_free(WessBank *bank);
 /* ---- VADPCM ------------------------------------------------------------- */
 
 /* Decode a whole waveform to 16-bit PCM. Returns the sample count (16 per
- * nine-byte frame) or -1. The caller frees *out. */
+ * nine-byte frame of VADPCM) or -1. The caller frees *out. */
 int wess_decode_wave(const WessBank *bank, int wave, int16_t **out);
 /* One nine-byte frame. history holds sample[-2] and sample[-1]. */
 void wess_vadpcm_frame(const WessBook *book, const uint8_t frame[9], int16_t history[2], int16_t out[16]);

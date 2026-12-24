@@ -101,7 +101,7 @@ int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, const Wess
     if (pos != end) return wess_bank_free(bank), fail(error, length, "control body size", pos);
     for (int i = 0; i < bank->wave_count; i++) {
         WessWave *w = &bank->waves[i];
-        if (w->loop < -1 || w->loop >= bank->loop_count || w->kind != 0)
+        if (w->loop < -1 || w->loop >= bank->loop_count || w->kind > 1)
             return wess_bank_free(bank), fail(error, length, "waveform record", (unsigned long)i);
     }
 

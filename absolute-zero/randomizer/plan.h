@@ -4,9 +4,10 @@
  * draws are those of the MKMSZ-Randomizer, so that a seed with the same
  * options gives the same run there and here. Nothing in it uses the game's
  * own random numbers. */
+#include "powers.h"
 #include "world.h"
 
-enum { SEED_LENGTH = 16, POWERS = 9, ENEMY_RECORDS = 104, REQUIRED_STOCK = -1, REQUIRED_BY_SEED = 10 };
+enum { SEED_LENGTH = 16, ENEMY_RECORDS = 104, REQUIRED_STOCK = -1, REQUIRED_BY_SEED = 10 };
 typedef struct {
     char seed[SEED_LENGTH + 1]; /* 16 uppercase hexadecimal digits */
     /* Placement */

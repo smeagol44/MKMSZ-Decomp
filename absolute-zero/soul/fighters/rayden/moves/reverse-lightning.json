@@ -1,0 +1,16 @@
+{
+  "title": "Reverse Lightning",
+  "power": "air-ice-blast",
+  "cost": 32,
+  "commands": [{"press": "low-punch", "sequence": ["down", "back"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "turn"},
+    {"do": "sound", "sound": "lightning"},
+    {"do": "animate", "animation": "lightning", "rate": 2},
+    {"do": "throw", "projectile": "reverse-lightning"},
+    {"do": "wait", "steps": 24},
+    {"do": "turn"},
+    {"do": "end"}
+  ]
+}

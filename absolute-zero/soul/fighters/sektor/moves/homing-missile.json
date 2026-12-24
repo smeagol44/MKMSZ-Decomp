@@ -1,0 +1,17 @@
+{
+  "title": "Heat-Seeking Missile",
+  "power": "air-ice-blast",
+  "cost": 64,
+  "enemy_within": 296,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "down", "back"], "window": 22}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "target"},
+    {"do": "sound", "sound": "panel"},
+    {"do": "animate", "animation": "open-chest", "rate": 2, "quick_rate": 1},
+    {"do": "throw", "projectile": "homing-missile"},
+    {"do": "wait", "steps": 16},
+    {"do": "animate", "animation": "close-chest", "rate": 2},
+    {"do": "end"}
+  ]
+}

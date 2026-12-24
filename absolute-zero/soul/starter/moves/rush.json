@@ -1,0 +1,19 @@
+{
+  "title": "Rush",
+  "power": "ice-shatter",
+  "commands": [{"press": "high-kick", "sequence": ["back", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "show", "animation": "jump-kick", "frame": 1},
+    {"do": "move", "speed": 16},
+    {
+      "do": "strike",
+      "strike": {"box": [60, 11, 45, 70], "damage": 15, "blocked_damage": 3, "reaction": "thrown-back"},
+      "steps": 12,
+      "hit": [{"do": "sound", "sound": "burst"}]
+    },
+    {"do": "stop"},
+    {"do": "wait", "steps": 6},
+    {"do": "end"}
+  ]
+}

@@ -3,6 +3,7 @@
 /* What a player can choose for a run and beside it, one row of a table each:
  * the menu, the files and the game all go by it. Values are small numbers;
  * the seed is text. */
+#include "roster.h"
 #include "run.h"
 
 typedef enum {
@@ -17,10 +18,12 @@ typedef enum {
     CHOICE_MAP, CHOICE_NEWS, CHOICE_TOASTY, CHOICE_AFTER, CHOICE_STORY, CHOICE_VOICE,
     CHOICE_COUNT
 } Choice;
-enum { FIGHTERS = 5, SEED_TEXT = 24 };
+enum { SEED_TEXT = 24 };
 typedef struct {
     int value[CHOICE_COUNT];
     char seed[SEED_TEXT + 1]; /* as typed */
+    const Roster *roster; /* who can be chosen beside Sub-Zero, or NULL */
+    char absent[SOUL_ID]; /* the chosen one while he can't be played, or "" */
 } Choices;
 
 typedef struct {
@@ -30,7 +33,14 @@ typedef struct {
 } ChoiceInfo;
 extern const ChoiceInfo choice_info[CHOICE_COUNT];
 
-void choices_default(Choices *c);
+void choices_default(Choices *c); /* without a roster */
+/* The chosen package, or NULL for Sub-Zero and while the chosen one is absent. */
+const RosterMember *choices_character(const Choices *c);
+/* The absent one's name as far as it is known, or NULL. */
+const char *choices_absent(const Choices *c);
+/* For another roster: the same character. While he isn't in it he is absent,
+ * and stays chosen until somebody else is. The old roster is still open. */
+void choices_roster(Choices *c, const Roster *roster);
 /* direction 0 goes on to the next value and around. */
 void choice_step(Choices *c, Choice which, int direction);
 void choice_text(const Choices *c, Choice which, char *text, size_t size);
@@ -40,7 +50,8 @@ void choices_run(const Choices *c, RunOptions *options);
 void choices_extras(const Choices *c, Extras *extras);
 
 /* Text files of key=value lines. A run's file holds its own choices and the
- * progress; unknown keys are skipped and damaged values refuse the file. */
+ * progress. A character stands there by his id. Unknown keys are skipped and
+ * damaged values refuse the file. */
 size_t choices_write(const Choices *c, int from, int to, char *text, size_t size);
 bool choices_read(Choices *c, int from, int to, const char *text);
 size_t run_write(const Choices *c, const Progress *run, char *text, size_t size);

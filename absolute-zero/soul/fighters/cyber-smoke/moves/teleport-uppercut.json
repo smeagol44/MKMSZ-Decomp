@@ -1,0 +1,33 @@
+{
+  "title": "Teleport Uppercut",
+  "power": "directional-ice",
+  "in_air": true,
+  "enemy_within": 296,
+  "commands": [{"press": "low-kick", "sequence": ["forward", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "teleport"},
+    {"do": "sink", "animation": "teleport-sink", "speed": 11.84397, "gravity": 1.93867},
+    {"do": "behind", "distance": 12},
+    {"do": "face"},
+    {
+      "do": "rise",
+      "animation": "teleport-rise",
+      "strike": {"box": [73, -9, 73, 87], "damage": 16, "blocked_damage": 2, "reaction": "uppercut"},
+      "strike_from": 5
+    },
+    {
+      "do": "leap",
+      "y": -25.37968,
+      "gravity": 3.11028,
+      "rate": 3,
+      "strike": {"box": [73, -9, 73, 87], "damage": 16, "blocked_damage": 2, "reaction": "uppercut"},
+      "gravity_when_blocked": 2.28085
+    },
+    {"do": "show", "animation": "jump", "frame": 1},
+    {"do": "wait", "steps": 2},
+    {"do": "show", "animation": "jump"},
+    {"do": "wait", "steps": 1},
+    {"do": "end"}
+  ]
+}

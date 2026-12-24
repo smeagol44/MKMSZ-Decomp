@@ -147,9 +147,20 @@ pages: four boxes, the keys of this stage and the powers.
 
 Sektor, Reptile, Rayden and Cyber Smoke come from your own image of **Mortal
 Kombat Trilogy for Nintendo 64, USA Rev. 2** (12 MiB, `.z64`, `.v64` or `.n64`).
-Choose it once under **Fighter and extras**, **Trilogy image**, then pick the
-fighter in the row above. The image is only read. It also brings "Toasty!" and
-other voices for Temple's opening, both of which can be switched off.
+In the main menu open **Extras**, **S.O.U.L.** and choose **Import from ROM**, or
+drop the image on the window. The four become packages in the folder `characters`, and from then on the image isn't
+needed for them. It is only read. While it stays where it was it also brings
+"Toasty!" and other voices for Temple's opening, both of which can be switched off.
+
+**Manage characters** lists everybody who is installed, with his moves. **Add an
+example** writes a character to change, without any other game. **Import from
+package** takes a `.soul` file from somebody else. [How to make one](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul.md#make-a-character).
+
+Choose who plays in **Randomizer**, under **Characters**. If the chosen one is missing or
+damaged, the menu says so and keeps the choice until you import him or pick another.
+
+Packages made from the image hold pictures and sounds of that game. Keep them to
+yourself.
 
 Tap directions quickly, one after another. Forward is where he looks. The
 powers page of the inventory shows the same list.
@@ -175,7 +186,7 @@ powers page of the inventory shows the same list.
 | | Invisibility | Hold guard: up, up, run |
 
 Files are in the folder below, under `randomizer`: `run.txt`, the run before it,
-`extras.txt` and the spoiler list.
+`extras.txt` and the spoiler list. Characters lie beside it, in `characters`.
 
 ## Command line
 

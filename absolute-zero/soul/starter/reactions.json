@@ -1,0 +1,4 @@
+{
+  "pushed": {"do": "stagger", "push": 6},
+  "thrown-back": {"do": "knockback", "x": -5.5, "y": -10, "gravity": 1.05}
+}

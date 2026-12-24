@@ -1,0 +1,23 @@
+{
+  "forceball": {
+    "palette": "forceball",
+    "flight": [["forceball-1", 3], ["forceball-2", 3], ["forceball-3", 3], ["forceball-2", 3]],
+    "held": ["forceball-held-1", "forceball-held-2", "forceball-held-3", "forceball-held-4"],
+    "impact_palette": "forceball-hit",
+    "impact": [
+      ["forceball-hit-1", 3], ["forceball-hit-2", 6], ["forceball-hit-3", 3],
+      ["forceball-hit-4", 3], ["forceball-hit-5", 3], ["forceball-hit-6", 3]
+    ]
+  },
+  "acid": {
+    "palette": "acid",
+    "flight": [["acid-1", 1], ["acid-2", 1], ["acid-3", 3], ["acid-4", 3], ["acid-5", 3]],
+    "loop": 3,
+    "held": ["acid-1"],
+    "impact_palette": "acid-hit",
+    "impact": [
+      ["acid-hit-1", 3], ["acid-hit-2", 3], ["acid-hit-3", 3], ["acid-hit-4", 3],
+      ["acid-hit-5", 3], ["acid-hit-6", 3], ["acid-hit-7", 3], ["acid-hit-8", 3]
+    ]
+  }
+}

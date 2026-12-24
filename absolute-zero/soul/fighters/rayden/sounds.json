@@ -1,0 +1,28 @@
+{
+  "lightning": {"wave": "sounds/lightning.wav", "level": 127, "length": 1.829},
+  "shock": {
+    "layers": [
+      {
+        "wave": "sounds/shock.wav",
+        "level": 127,
+        "volume": 93,
+        "plays": [[0.005, 0.331], [0.336, 0.336], [0.672, 0.448]]
+      },
+      {"wave": "sounds/shock-2.wav", "level": 127, "volume": 91, "plays": [[0.896, 0.56]]}
+    ]
+  },
+  "appear": {"wave": "sounds/appear.wav", "level": 127, "length": 0.908},
+  "torpedo-hit": {"wave": "sounds/torpedo-hit.wav", "level": 127, "length": 1.1},
+  "shout-1": {"wave": "sounds/shout-1.wav", "level": 127, "length": 1.387},
+  "shout-2": {"wave": "sounds/shout-2.wav", "level": 127, "length": 1.117},
+  "shout-3": {"wave": "sounds/shout-3.wav", "level": 127, "length": 1.954},
+  "slam": {"wave": "sounds/slam.wav", "level": 127, "length": 0.546},
+  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 115, "length": 0.254},
+  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 115, "length": 0.221},
+  "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.35},
+  "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 120, "length": 0.863},
+  "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 120, "length": 0.854},
+  "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283},
+  "torpedo-shout": {"any": ["shout-1", "shout-2", "shout-3"]}
+}

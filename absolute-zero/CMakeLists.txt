@@ -59,14 +59,44 @@ target_include_directories(rules PUBLIC rules)
 target_link_libraries(rules PUBLIC byward_core)
 byward_warnings(rules)
 
+# az_templates(<target> <table> <folder> <name...>)
+# The definitions in soul/<folder>/<name> as bytes in the program. All of them
+# are our own work; those of the fighters also name the places of the rest in
+# the owner's other image.
+function(az_templates target array where)
+  set(text "#include \"extract.h\"\n")
+  set(table "")
+  set(n 0)
+  foreach(fighter IN LISTS ARGN)
+    set(folder "${CMAKE_CURRENT_SOURCE_DIR}/soul/${where}/${fighter}")
+    file(GLOB_RECURSE files CONFIGURE_DEPENDS RELATIVE "${folder}" "${folder}/*.json")
+    foreach(file IN LISTS files)
+      set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${folder}/${file}")
+      file(READ "${folder}/${file}" bytes HEX)
+      string(REGEX REPLACE "(................................)" "\\1\n" bytes "${bytes}")
+      string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${bytes}")
+      string(APPEND text "static const unsigned char file_${n}[] = {\n${bytes}};\n")
+      string(APPEND table "    {\"${fighter}\", \"${file}\", file_${n}, sizeof file_${n}},\n")
+      math(EXPR n "${n} + 1")
+    endforeach()
+  endforeach()
+  string(APPEND text "const TemplateFile ${array}[] = {\n${table}    {0},\n};\n")
+  set(out "${CMAKE_CURRENT_BINARY_DIR}/${array}.c")
+  file(CONFIGURE OUTPUT "${out}" CONTENT "${text}" @ONLY)
+  target_sources(${target} PRIVATE "${out}")
+endfunction()
+
 # The Randomizer: plans from seeds, the owner's image with a plan in it, and
 # what happens during play.
 add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
   randomizer/hud.c randomizer/moves.c randomizer/outfit.c
-  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c randomizer/voice.c)
-target_include_directories(randomizer PUBLIC randomizer)
-target_link_libraries(randomizer PUBLIC rules game)
+  randomizer/donor.c randomizer/toasty.c randomizer/voice.c
+  soul/extract.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/starter.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
+target_include_directories(randomizer PUBLIC randomizer soul)
+az_templates(randomizer starter_files . starter)
+az_templates(randomizer template_files fighters sektor reptile rayden cyber-smoke)
+target_link_libraries(randomizer PUBLIC rules game byward_soul)
 if(UNIX)
   target_link_libraries(randomizer PRIVATE m)
 endif()
@@ -97,10 +127,15 @@ function(az_script name script target)
     $<TARGET_FILE:${target}>)
 endfunction()
 
+# Makes, checks and packs character packages from the command line.
+az_program(soul SOURCES tools/soul.c LIBRARIES randomizer)
+
 if(BUILD_TESTING)
   az_program(placement_test SOURCES tests/placement.c LIBRARIES rules)
   az_script(placements placements.py placement_test)
   az_program(randomizer_test SOURCES tests/randomizer.c LIBRARIES randomizer TEST randomizer)
+  az_program(character_test SOURCES tests/character.c LIBRARIES randomizer)
+  add_test(NAME characters COMMAND character_test "${CMAKE_CURRENT_BINARY_DIR}/characters")
   add_test(NAME fighter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fighter_test.py")
   az_program(night_signal_test SOURCES tests/night_signal.c app/night_signal.c app/session.c LIBRARIES byward_core
     TEST night_signal)
@@ -115,6 +150,8 @@ if(BUILD_TESTING)
   target_include_directories(temple_test PRIVATE practice game "${projected}" "${n64}/include")
   az_program(pulse_test SOURCES tests/pulse.c LIBRARIES game TEST pulse)
   az_program(bridge_test SOURCES tests/bridge.c LIBRARIES game TEST bridge)
+  az_program(queue_test SOURCES tests/queue.c LIBRARIES game TEST queue)
+  set_tests_properties(queue PROPERTIES TIMEOUT 15)
 
   # The engine's sound arithmetic against the matched bodies.
   execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/project_audio.py" "${projected}/audio"
@@ -143,7 +180,7 @@ if(BUILD_TESTING)
   az_program(campaign_paths SOURCES tests/campaign_paths.c LIBRARIES game)
   az_program(probe SOURCES tests/probe.c LIBRARIES randomizer)
   az_program(randomizer_sweep SOURCES tests/randomizer_sweep.c LIBRARIES randomizer)
-  az_program(fighter_compare SOURCES tests/fighter_compare.c LIBRARIES randomizer)
+  az_program(voice_compare SOURCES tests/voice_compare.c LIBRARIES randomizer)
   az_program(live_sounds SOURCES tests/live_sounds.c LIBRARIES game)
   az_program(lift_compare SOURCES tests/lift_compare.c LIBRARIES game)
   az_program(lockstep SOURCES tests/lockstep.c LIBRARIES game)

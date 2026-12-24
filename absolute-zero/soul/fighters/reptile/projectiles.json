@@ -1,0 +1,28 @@
+{
+  "fast-forceball": {
+    "art": "forceball",
+    "speed": 11.19997,
+    "at": [-30, -36],
+    "strike": {"box": [99, 44, 47, 61], "damage": 18, "blocked_damage": 2, "reaction": "forceball"},
+    "hum": "forceball-hum",
+    "hum_every": 3,
+    "impact": {"sound": "forceball-hit"}
+  },
+  "slow-forceball": {
+    "art": "forceball",
+    "speed": 4.79997,
+    "at": [-30, -36],
+    "strike": {"box": [99, 44, 47, 61], "damage": 18, "blocked_damage": 2, "reaction": "forceball"},
+    "hum": "forceball-hum",
+    "hum_every": 3,
+    "impact": {"sound": "forceball-hit"}
+  },
+  "acid": {
+    "art": "acid",
+    "speed": 12.79999,
+    "at": [-30, -36],
+    "checks": [{"box": [75, 84, 41, 10]}, {"box": [120, 84, 41, 10]}],
+    "strike": {"box": [193, 88, 64, 12], "damage": 15, "blocked_damage": 4, "reaction": "acid"},
+    "impact": {"at": "enemy", "x": -153, "sound": "acid-hit"}
+  }
+}

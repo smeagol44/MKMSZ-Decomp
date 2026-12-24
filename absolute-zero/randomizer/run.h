@@ -61,10 +61,11 @@ typedef struct Randomizer Randomizer;
 typedef struct {
     Moves moves;
     Outfit outfit;
-    int fighter;          /* 0, or 1 to IMPORTS */
     bool toasty;
     int voice;            /* of Temple's opening, or -1 */
-    const uint8_t *donor; /* the image that they come from; needed until randomizer_open is done */
+    /* Needed until randomizer_open is done. */
+    const uint8_t *donor; /* the image that the voices come from */
+    const struct Character *character; /* in place of Sub-Zero, or NULL */
 } Extras;
 /* `rom` is the clean image, which the caller keeps. Without options there is
  * no run, only the extras. NULL and a reason in `error` if the options don't

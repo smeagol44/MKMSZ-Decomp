@@ -54,7 +54,8 @@ Everything specific to MKMSZ reaches Byward through one of these:
 | Rhythm of the Rumble Pak | [pulse.c](../absolute-zero/game/pulse.c) |
 | Options | the table in [settings.c](../absolute-zero/app/settings.c) |
 | Modules beside the stock game | [extension.h](../absolute-zero/game/extension.h): an image, guarded patches, hooks and run state |
-| Randomizer and imported fighters | [randomizer/](../absolute-zero/randomizer/), its choices in [choices.c](../absolute-zero/randomizer/choices.c) |
+| Randomizer | [randomizer/](../absolute-zero/randomizer/), its choices in [choices.c](../absolute-zero/randomizer/choices.c) |
+| Characters | [soul/](../absolute-zero/soul/): what a definition may say in this game, how a package becomes its tables, and how moves run. The packages themselves are read by `byward/soul`. See [SOUL](soul.md). |
 
 ### Remaining coupling
 

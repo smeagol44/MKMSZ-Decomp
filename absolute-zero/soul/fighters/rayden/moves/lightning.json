@@ -1,0 +1,14 @@
+{
+  "title": "Lightning",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "lightning"},
+    {"do": "animate", "animation": "lightning", "rate": 2},
+    {"do": "throw", "projectile": "lightning"},
+    {"do": "wait", "steps": 18},
+    {"do": "end"}
+  ]
+}

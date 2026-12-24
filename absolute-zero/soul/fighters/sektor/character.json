@@ -1,0 +1,139 @@
+{
+  "run_rate": 3,
+  "moves": ["straight-missile", "teleport-uppercut", "homing-missile", "double-missile"],
+  "keeps": ["spine-rip", "polar-blast"],
+  "needs": {"super-slide": "freeze-on-contact"},
+  "powers": {
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [
+        ["STRAIGHT MISSILE"],
+        ["FORWARD, FORWARD,", "LOW PUNCH"],
+        ["SEKTOR FIRES A", "MISSILE FROM HIS", "CHEST."]
+      ]
+    },
+    "slide": {"icon": "icons/slide.png", "help": "stock"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["TELEPORT", "UPPERCUT"],
+        ["FORWARD, FORWARD,", "LOW KICK."],
+        ["SEKTOR TELEPORTS", "BEHIND THE NEAREST", "ENEMY AND", "UPPERCUTS IT."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [
+        ["HEAT-SEEKING", "MISSILE"],
+        ["FORWARD, DOWN,", "BACK, HIGH PUNCH."],
+        ["A MISSILE THAT", "HUNTS DOWN THE", "NEAREST ENEMY."]
+      ]
+    },
+    "ice-clone": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [
+        ["DOUBLE MISSILE"],
+        ["BACK, BACK,", "FORWARD,", "LOW PUNCH."],
+        ["FIRES TWO", "MISSILES IN A ROW."]
+      ]
+    },
+    "super-slide": {"icon": "empty", "help": "empty"},
+    "freeze-on-contact": {
+      "icon": "icons/freeze-on-contact.png",
+      "help": [
+        ["SUPER SLIDE"],
+        ["BLOCK, LOW PUNCH,", "HIGH PUNCH, AND", "BACK"],
+        [
+          "SAME AS NORMAL", "SLIDE, EXCEPT IT", "IS LONGER",
+          "REACHING AND CAN", "TAKE OUT MULTIPLE", "ENEMIES."
+        ]
+      ]
+    },
+    "polar-blast": {"icon": "stock", "help": "stock"}
+  },
+  "voices": {
+    "attack": ["voice-attack-1", "voice-attack-2"],
+    "hit": ["voice-hit-1", "voice-hit-2"],
+    "launched": ["voice-launched-1", "voice-launched-2"]
+  },
+  "throw_sounds": {"reach": "arm-out", "throw": "arm-throw", "release": "arm-in"},
+  "combos": {
+    "high-punch": [
+      {
+        "press": "high-punch",
+        "within": 9,
+        "hit": ["combo", 3],
+        "rate": 3,
+        "recover": ["combo", 2],
+        "strike": "hit",
+        "then": [
+          {
+            "press": "high-kick",
+            "within": 9,
+            "hit": ["knee", 1],
+            "rate": 3,
+            "recover": ["combo", 2],
+            "strike": "stumble",
+            "then": [
+              {
+                "press": "high-kick",
+                "within": 9,
+                "hit": ["knee", 3],
+                "rate": 1,
+                "recover": ["combo", 2],
+                "strike": "knockback",
+                "when": "away",
+                "wait": 16
+              },
+              {
+                "press": "high-kick",
+                "within": 9,
+                "hit": ["high-kick", 1],
+                "rate": 1,
+                "recover": ["combo", 2],
+                "strike": "stumble",
+                "then": [
+                  {
+                    "press": "high-kick",
+                    "within": 9,
+                    "hit": ["knee", 3],
+                    "rate": 1,
+                    "recover": ["combo", 2],
+                    "strike": "knockback",
+                    "when": "away",
+                    "wait": 16
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "press": "low-punch",
+            "within": 9,
+            "hit": ["uppercut", 1],
+            "rate": 2,
+            "recover": ["combo", 2],
+            "strike": "uppercut",
+            "when": "down",
+            "wait": 16
+          }
+        ]
+      }
+    ],
+    "high-kick": [
+      {
+        "press": "high-kick",
+        "within": 9,
+        "hit": ["high-kick", 1],
+        "rate": 1,
+        "recover": ["combo", 2],
+        "strike": "knockback",
+        "wait": 14
+      }
+    ],
+    "knockback_damage": 10
+  },
+  "outfit": {"entries": [3, 5, 7, 9, 11, 13, 14], "own": "red"},
+  "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]}
+}

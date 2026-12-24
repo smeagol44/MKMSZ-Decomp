@@ -1,6 +1,7 @@
 #include "shell.h"
 #include "rom.h"
 #include "save_file.h"
+#include "starter.h"
 #include <string.h>
 
 enum { FIRST_REPEAT = 380, NEXT_REPEAT = 90 };
@@ -19,17 +20,19 @@ static void SDLCALL dialog_done(void *data, const char *const *files, int filter
     SDL_PushEvent(&e);
 }
 
-static void open_dialog(Shell *s)
+static void open_dialog(Shell *s, bool packages)
 {
+    s->front.packages = packages;
     /* A system dialog can't be used with a pad. */
     if (s->front.screen == SCREEN_HUB && s->front.input == INPUT_PAD) {
         front_browse(&s->front);
         return;
     }
     static const SDL_DialogFileFilter filters[] = {{"Nintendo 64 image", "z64;Z64;n64;v64"}, {"All files", "*"}};
+    static const SDL_DialogFileFilter characters[] = {{"Character", "soul"}, {"All files", "*"}};
     if (s->dialog) return;
     s->dialog = true;
-    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, filters, SDL_arraysize(filters), NULL, false);
+    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, packages ? characters : filters, SDL_arraysize(filters), NULL, false);
 }
 
 static void save(Shell *s)
@@ -398,8 +401,9 @@ static void follow_typing(Shell *s)
 static bool serve(Shell *s, Play **game)
 {
     const HubRequest wanted = hub_take(&s->desk.hub);
-    if (wanted == HUB_CLOSE) front_menu(&s->front);
-    else if (wanted == HUB_DONOR) open_dialog(s);
+    if (wanted == HUB_CLOSE && s->desk.hub.screen == HUB_SOUL) front_extras(&s->front);
+    else if (wanted == HUB_CLOSE) front_menu(&s->front);
+    else if (wanted == HUB_IMAGE || wanted == HUB_PACKAGE) open_dialog(s, wanted == HUB_PACKAGE);
     else if (desk_serve(&s->desk, wanted, s->rom, s->muted, game)) {
         s->clock = SDL_GetTicksNS();
         if (!*game) return false;
@@ -448,6 +452,7 @@ Play *shell_menu(Shell *s)
         const Screen before = s->front.screen;
         Request r = shell_step(s, NULL);
         if (s->front.screen == SCREEN_HUB && before == SCREEN_MAIN) desk_enter(&s->desk);
+        if (s->front.screen == SCREEN_HUB && before == SCREEN_EXTRAS) desk_manage(&s->desk);
         follow_typing(s);
         if (s->front.screen == SCREEN_SPLASH) SDL_HideCursor();
         /* The requests below can take a moment, so show the frame first. */
@@ -460,7 +465,7 @@ Play *shell_menu(Shell *s)
             return NULL;
         }
         switch (r) {
-        case REQUEST_DIALOG: open_dialog(s); break;
+        case REQUEST_DIALOG: open_dialog(s, false); break;
         case REQUEST_CHECK: {
             const char *problem = rom_problem(s->front.path);
             if (!problem) {
@@ -493,7 +498,7 @@ Play *shell_menu(Shell *s)
             }
             s->clock = SDL_GetTicksNS();
             break;
-        case REQUEST_DONOR: desk_donor(&s->desk, s->front.path); break;
+        case REQUEST_IMPORT: desk_import(&s->desk, s->front.path); break;
         case REQUEST_START:
             close_pad(&s->devices);
             s->held = -1;
@@ -623,6 +628,32 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     for (int i = 0; i < 2; ++i) hub_nav(&hub, HUB_DOWN);
     hub_nav(&hub, HUB_ACCEPT);
     SHOT("randomizer-extras", 1);
+    /* The characters, with the example as the only one. */
+    char problem[SOUL_REASON];
+    Roster roster = {0};
+    SDL_snprintf(file, sizeof file, "%s/characters", folder);
+    ok = ok && (soul_list(file, false, NULL, NULL) || starter_write(file, "example", "Example", problem));
+    roster_open(&roster, file);
+    hub_roster(&hub, &roster);
+    choice_step(&hub.draft, CHOICE_FIGHTER, 1);
+    hub_nav(&hub, HUB_DOWN);
+    hub_nav(&hub, HUB_ACCEPT);
+    ok = ok && roster.ready == 1;
+    SHOT("randomizer-characters", 1);
+    /* Extras of the main menu, and from there the same list to manage. */
+    front_menu(&front);
+    SHOT("main-randomizer", 2);
+    front_extras(&front);
+    SHOT("extras", 1);
+    front_hub(&front);
+    hub_soul(&hub);
+    SHOT("soul", 1);
+    for (int i = 0; i < 2; ++i) hub_nav(&hub, HUB_DOWN);
+    hub_nav(&hub, HUB_ACCEPT);
+    SHOT("soul-characters", 1);
+    hub_nav(&hub, HUB_DOWN);
+    SHOT("soul-example", 1);
+    roster_close(&roster);
     front_close(&front);
 #undef SHOT
     return ok;

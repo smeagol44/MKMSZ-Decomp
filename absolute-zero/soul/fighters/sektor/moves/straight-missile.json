@@ -1,0 +1,15 @@
+{
+  "title": "Straight Missile",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "low-punch", "sequence": ["forward", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "panel"},
+    {"do": "animate", "animation": "open-chest", "rate": 2, "quick_rate": 1},
+    {"do": "throw", "projectile": "missile"},
+    {"do": "wait", "steps": 16},
+    {"do": "animate", "animation": "close-chest", "rate": 2},
+    {"do": "end"}
+  ]
+}

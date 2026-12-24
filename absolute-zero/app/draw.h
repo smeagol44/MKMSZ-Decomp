@@ -16,7 +16,7 @@ void draw_run(Canvas &canvas, const RunPicture &run, const Shape &shape, bool ed
 void draw_diagnostics(Canvas &canvas, const Frame &frame);
 
 // Texture slots. A session shows a stage or a practice mode, never both.
-enum { SCENERY = SPRITE_LIMIT, ATLAS, PLAYER, OPPONENT, TOASTY };
+enum { SCENERY = SPRITE_LIMIT, ATLAS, PLAYER, OPPONENT, TOASTY, PORTRAIT };
 // The bank data's own atlas, which both the Temple renderer and practice use.
 void load_scenery(Canvas &canvas, const TempleView &temple);
 void add_quad(std::vector<Corner> &corners, const TempleView &temple, unsigned quad, float unit);

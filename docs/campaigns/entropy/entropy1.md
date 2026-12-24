@@ -6,6 +6,10 @@ from the owner's Mortal Kombat Trilogy image, with their moves. The functional
 reference is that repository at `6c86468`, its Python patcher and its Wiki. The
 Lua version was not used. The branch began at `85b811e` (Atlas III).
 
+> [SOUL I](../soul/soul1.md) replaced the fighters described here. They are packages
+> now, and their compiled moves are gone. What this report says about recipes,
+> `fighter.c` and generated code is history; the rest still holds.
+
 [How to play it](../../../absolute-zero/RUN.md#randomizer) ·
 [working notes](entropy1-continuation.md)
 
@@ -26,12 +30,12 @@ reads it. Nothing of it reaches a disk or a package.
 and the lifted code runs on. Only a function whose code changes, or that has a
 hook in its middle, goes to the interpreter (`MachineHost.replaced`).
 
-**A fighter is a recipe.** [recipe.py](../../../absolute-zero/randomizer/fighters/recipe.py)
+**A fighter is a recipe.** [recipe.py](https://github.com/smeagol44/MKMSZ-Decomp/blob/156ea5e44fc83b6b96f0be142c0c6742817db225/absolute-zero/randomizer/fighters/recipe.py)
 runs the reference once, on a developer's machine, and writes down where each
 byte of its result comes from. The `.inc` files say what to copy, unpack, convert
 and pack again. They hold offsets, sizes, script words and the reference's own
 move code, compiled. The tool stops at any run of bytes that is in one of the two
-games. [fighter.c](../../../absolute-zero/randomizer/fighter.c) and its helpers
+games. [fighter.c](https://github.com/smeagol44/MKMSZ-Decomp/blob/156ea5e44fc83b6b96f0be142c0c6742817db225/absolute-zero/randomizer/fighter.c) and its helpers
 follow the recipe when a stage opens, in about a tenth of a second.
 
 | Part | File in `absolute-zero/randomizer/` |

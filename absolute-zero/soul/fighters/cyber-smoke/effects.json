@@ -1,0 +1,16 @@
+{
+  "fire": {
+    "palette": "fire",
+    "frames": ["fire-1", "fire-2", "fire-3", "fire-4", "fire-5", "fire-6", "fire-7", "fire-8", "fire-9"],
+    "steps": 2,
+    "reserve": 4
+  },
+  "smoke": {
+    "palette": "smoke",
+    "frames": ["smoke-1", "smoke-2", "smoke-3", "smoke-4", "smoke-5"],
+    "steps": 2,
+    "reserve": 16,
+    "keep": true,
+    "drift": [0.65625, -3]
+  }
+}

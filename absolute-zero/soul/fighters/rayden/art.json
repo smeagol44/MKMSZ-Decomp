@@ -1,0 +1,23 @@
+{
+  "lightning": {
+    "palette": "lightning",
+    "flight": [
+      ["lightning-1", 1], ["lightning-2", 1], ["lightning-3", 2], ["lightning-4", 2],
+      ["lightning-5", 2], ["lightning-6", 2]
+    ],
+    "loop": 2,
+    "impact_palette": "lightning-hit",
+    "impact": [
+      ["lightning-hit-1", 2], ["lightning-hit-2", 2], ["lightning-hit-3", 2],
+      ["lightning-hit-4", 2], ["lightning-hit-5", 2], ["lightning-hit-6", 2],
+      ["lightning-hit-7", 2]
+    ]
+  },
+  "teleport-ghost": {
+    "palette": "teleport-ghost",
+    "flight": [
+      ["teleport-ghost-1", 1], ["teleport-ghost-2", 1], ["teleport-ghost-3", 1],
+      ["teleport-ghost-4", 1], ["teleport-ghost-5", 1], ["teleport-ghost-6", 1]
+    ]
+  }
+}

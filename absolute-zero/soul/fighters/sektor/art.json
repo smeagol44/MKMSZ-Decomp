@@ -1,0 +1,17 @@
+{
+  "missile": {"palette": "missile", "flight": [["missile-1", 2], ["missile-2", 2]]},
+  "homing-missile": {
+    "palette": "homing-missile",
+    "flight": [["missile-1", 2], ["missile-2", 2]],
+    "directions": [
+      [["homing-missile-1", 2], ["homing-missile-2", 2]],
+      [["homing-missile-3", 2], ["homing-missile-4", 2]],
+      [["homing-missile-5", 2], ["homing-missile-6", 2]],
+      [["missile-1", 2], ["missile-2", 2]],
+      [["homing-missile-7", 2], ["homing-missile-8", 2]],
+      [["homing-missile-9", 2], ["homing-missile-10", 2]],
+      [["homing-missile-11", 2], ["homing-missile-12", 2]],
+      [["missile-1", 2], ["missile-2", 2]]
+    ]
+  }
+}

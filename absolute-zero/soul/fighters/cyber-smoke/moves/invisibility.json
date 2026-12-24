@@ -1,0 +1,16 @@
+{
+  "title": "Invisibility",
+  "power": "air-ice-blast",
+  "cost": 64,
+  "again_ends_it": true,
+  "commands": [{"hold": "block", "press": "run", "sequence": ["up", "up"], "window": 40}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "invisibility"},
+    {"do": "sound", "sound": "invisibility"},
+    {"do": "effect", "effect": "fire", "y": 113},
+    {"do": "wait", "steps": 3},
+    {"do": "vanish", "every": 6, "cost": 1},
+    {"do": "end"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Acid Spit",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 18}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "acid"},
+    {"do": "hold", "art": "acid", "animation": "acid-spit", "from": 3, "at": [0, -38]},
+    {"do": "animate", "animation": "acid-spit", "rate": 3},
+    {"do": "throw", "projectile": "acid"},
+    {"do": "wait", "steps": 15},
+    {"do": "finish", "rate": 4},
+    {"do": "end"}
+  ]
+}

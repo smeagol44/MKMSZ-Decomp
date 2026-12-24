@@ -1,0 +1,6 @@
+{
+  "spark": {
+    "palette": "spark",
+    "flight": [["spark-1", 2], ["spark-2", 2], ["spark-3", 2]]
+  }
+}

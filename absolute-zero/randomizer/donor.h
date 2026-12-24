@@ -36,7 +36,4 @@ unsigned donor_colors(const uint8_t *rom, uint32_t palette);
  * event. free() what they return; NULL when something is wrong. */
 uint8_t *donor_sound_bank(const uint8_t *rom, size_t *size);
 uint8_t *donor_event(const uint8_t *rom, unsigned event, size_t *size);
-/* The plain form of a deflate stream, up to `room` bytes. Returns how many,
- * or 0 if it is damaged. */
-size_t unpack(const uint8_t *in, size_t size, uint8_t *out, size_t room);
 #endif

@@ -1,0 +1,146 @@
+{
+  "run_rate": 3,
+  "moves": ["lightning", "reverse-lightning", "teleport", "torpedo", "shocker"],
+  "keeps": ["spine-rip", "polar-blast"],
+  "powers": {
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [
+        ["LIGHTNING"],
+        ["DOWN, FORWARD,", "LOW PUNCH."],
+        ["THROWS A BOLT", "THAT SHOCKS AND", "PUSHES ENEMIES", "BACK."]
+      ]
+    },
+    "slide": {"icon": "icons/slide.png", "help": "stock"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["TELEPORT"],
+        ["DOWN, UP."],
+        ["VANISHES AND", "REAPPEARS BEHIND", "THE NEAREST", "ENEMY."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [
+        ["REVERSE LIGHTNING"],
+        ["DOWN, BACK,", "LOW PUNCH."],
+        ["THROWS A BOLT", "BEHIND HIM THAT", "COMES BACK FROM", "THE OTHER SIDE."]
+      ]
+    },
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [
+        ["TORPEDO"],
+        ["BACK, BACK,", "FORWARD."],
+        ["FLIES AT ENEMIES", "AND CARRIES THEM", "TO THE WALL.", "WORKS IN THE AIR."]
+      ]
+    },
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [
+        ["SHOCKER"],
+        ["HOLD HIGH PUNCH,", "THEN RELEASE IT."],
+        ["GRABS A CLOSE", "ENEMY AND SHOCKS", "IT."]
+      ]
+    },
+    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "freeze-on-contact": {"icon": "empty", "help": "empty"},
+    "polar-blast": {"icon": "stock", "help": "stock"}
+  },
+  "voices": {
+    "attack": ["voice-attack-1", "voice-attack-2"],
+    "hit": "voice-hit-1",
+    "launched": ["voice-launched-1", "voice-launched-2"],
+    "jump": "voice-jump-1",
+    "swept": "voice-swept-1"
+  },
+  "combos": {
+    "high-punch": [
+      {
+        "press": "high-punch",
+        "within": 9,
+        "hit": ["uppercut", 1],
+        "rate": 2,
+        "recover": ["combo", 2],
+        "strike": "hit",
+        "then": [
+          {
+            "press": "low-punch",
+            "within": 9,
+            "hit": ["uppercut", 1],
+            "rate": 2,
+            "recover": ["combo", 2],
+            "strike": "stumble",
+            "then": [
+              {
+                "press": "low-punch",
+                "within": 9,
+                "hit": ["uppercut", 1],
+                "rate": 2,
+                "recover": ["combo", 2],
+                "strike": 9,
+                "wait": 9
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "high-kick": [
+      {
+        "press": "high-kick",
+        "within": 6,
+        "hit": ["knee", 3],
+        "rate": 1,
+        "recover": ["knee", 2],
+        "strike": "hit",
+        "then": [
+          {
+            "press": "low-kick",
+            "within": 9,
+            "hit": ["knee", 3],
+            "rate": 2,
+            "recover": ["high-kick", 2],
+            "strike": "stumble",
+            "then": [
+              {
+                "press": "high-kick",
+                "within": 9,
+                "hit": ["roundhouse", 1],
+                "rate": 1,
+                "recover": ["high-kick", 2],
+                "strike": "knockback",
+                "when": "away",
+                "wait": 14
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "press": "low-kick",
+        "within": 9,
+        "hit": ["knee", 3],
+        "rate": 2,
+        "recover": ["high-kick", 2],
+        "strike": "stumble",
+        "then": [
+          {
+            "press": "high-kick",
+            "within": 9,
+            "hit": ["roundhouse", 1],
+            "rate": 1,
+            "recover": ["high-kick", 2],
+            "strike": "knockback",
+            "when": "away",
+            "wait": 14
+          }
+        ]
+      }
+    ],
+    "knockback_damage": 10
+  },
+  "outfit": {"entries": [2, 3, 4], "own": "blue"},
+  "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]}
+}

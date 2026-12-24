@@ -12,8 +12,9 @@ typedef enum {
     SCREEN_BROWSE,
     SCREEN_MAIN,
     SCREEN_PLAY,
+    SCREEN_EXTRAS,
     SCREEN_OPTIONS,
-    SCREEN_HUB, /* the Randomizer's own menus (randomizer/hub.h) */
+    SCREEN_HUB, /* the menus of the Randomizer and the characters (randomizer/hub.h) */
     SCREEN_PAGE, /* one for each Page of settings.h, in its order */
     SCREEN_CONTROLS = SCREEN_PAGE + PAGE_CONTROLS,
     SCREEN_BINDS = SCREEN_PAGE + PAGE_COUNT,
@@ -27,7 +28,7 @@ typedef enum { NAV_UP, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_ACCEPT, NAV_BACK, NAV_
 typedef enum {
     REQUEST_NONE,
     REQUEST_DIALOG,  /* open the system's file dialog */
-    REQUEST_DONOR,   /* Front.path is offered to the Randomizer */
+    REQUEST_IMPORT,  /* Front.path is offered to the Randomizer */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
     REQUEST_CONTROLS, /* keys or buttons were assigned, or all of a page reset */
@@ -46,6 +47,8 @@ typedef enum {
     ITEM_CONTINUE,
     ITEM_NEW,
     ITEM_RANDOMIZER,
+    ITEM_EXTRAS,
+    ITEM_SOUL,
     ITEM_OPTIONS,
     ITEM_CONTROLS,
     ITEM_PAGE,
@@ -81,6 +84,7 @@ typedef struct Front {
     Screen behind;    /* where Options returns to */
     Screen reader;    /* where Controls returns to */
     Screen picker;    /* where the list of files returns to */
+    bool packages;    /* that list shows characters and no images */
     bool leaving, checking, hover, first, resume, loaded, asked;
     Row rows[ROW_LIMIT];
     int count, selected, top;
@@ -129,6 +133,7 @@ void front_pause(Front *f);
 void front_menu(Front *f);
 /* The Randomizer's menus, and from there straight into a game. */
 void front_hub(Front *f);
+void front_extras(Front *f);
 void front_game(Front *f);
 void front_refresh(Front *f);
 Request front_take(Front *f);

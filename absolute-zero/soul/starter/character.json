@@ -1,0 +1,21 @@
+{
+  "run_rate": 3,
+  "moves": ["spark", "rush"],
+  "keeps": ["spine-rip", "polar-blast"],
+  "powers": {
+    "ice-blast": {
+      "icon": "icons/spark.png",
+      "help": [["SPARK"], ["FORWARD, FORWARD,", "LOW PUNCH."], ["A SPARK THAT", "PUSHES ENEMIES", "BACK."]]
+    },
+    "directional-ice": {"icon": "empty", "help": "empty"},
+    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-clone": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {
+      "icon": "icons/rush.png",
+      "help": [["RUSH"], ["BACK, FORWARD,", "HIGH KICK."], ["FLIES FOOT FIRST", "INTO AN ENEMY."]]
+    },
+    "super-slide": {"icon": "empty", "help": "empty"},
+    "freeze-on-contact": {"icon": "empty", "help": "empty"}
+  },
+  "outfit": {"entries": [4, 5, 6, 7, 8, 9, 10], "own": "blue"}
+}

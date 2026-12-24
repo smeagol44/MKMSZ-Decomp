@@ -1,0 +1,5 @@
+{
+  "forceball": {"do": "knockback", "x": -5.57362, "y": -13.53596, "gravity": 1.05743},
+  "acid": {"do": "stagger", "push": 6.07498},
+  "elbow-hold": {"do": "stand", "steps": 10}
+}
