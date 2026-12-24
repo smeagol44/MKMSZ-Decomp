@@ -95,7 +95,7 @@ Git.
 | Stock comparison of practice: 931 poses, 8,214 strikes | all agree |
 | Host contracts of matching units, with GCC, Clang and ClangCL | pass |
 | `make test` | pass |
-| `make verify` | three identical ROMs. `src/`, `asm/` and `config/` have no change |
+| `make verify`, `make verify-sdk` | three ROMs, each identical to the original. `src/`, `asm/` and `config/` have no change |
 | Packages in CI: Linux AppImage, Steam Deck AppImage, Windows x64 | built, started, window and menu tour checked, contents as listed |
 
 Two faults of the old layout came out on the way. `derive.py --check` could not
