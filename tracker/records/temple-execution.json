@@ -1,56 +1,25 @@
 {
-  "revision": "f5ac6652978624f4cc885ee136215f88d455225a",
+  "revision": "829c0e0e06aec5780b2f9a069a0b93d491b3f727",
   "steps": 4461,
   "bridge_calls": 279035,
   "bridge_functions": 22,
-  "interpreted_entries": 2351,
-  "interpreted_functions": 21,
+  "interpreted_entries": 0,
+  "interpreted_functions": 0,
   "mixed_functions": 0,
   "method": "temple-v4",
-  "top": [
-    {
-      "scope": "overlay_temple",
-      "start": "802EF084",
-      "name": "temple_scan_scene_triggers",
-      "fetches": 5353119
-    },
-    {
-      "scope": "global",
-      "start": "80071500",
-      "name": "enemy_command_interpret",
-      "fetches": 1789365
-    },
-    {
-      "scope": "global",
-      "start": "80038ACC",
-      "name": "pickup_manager",
-      "fetches": 1390376
-    },
-    {
-      "scope": "overlay_temple",
-      "start": "802EFCC4",
-      "name": "temple_run_crushing_column",
-      "fetches": 509565
-    },
-    {
-      "scope": "global",
-      "start": "80073E74",
-      "name": "draw_ui_text",
-      "fetches": 418686
-    }
-  ],
+  "top": [],
   "unrecovered": [],
   "assembly_functions": 1,
   "assembly_calls": 11344,
-  "lifted_switched": 79949,
-  "exact_functions": 328,
+  "lifted_switched": 80246,
+  "exact_functions": 353,
   "lifted_available": 2360,
   "lifted_live": 2360,
-  "lifted_functions": 437,
-  "lifted_calls": 4289781,
-  "lifted_compared": 269354,
+  "lifted_functions": 458,
+  "lifted_calls": 4292132,
+  "lifted_compared": 261259,
   "lifted_mismatches": 0,
-  "matched_fetches": 10409917,
-  "interpreted": 10409917,
+  "matched_fetches": 0,
+  "interpreted": 0,
   "baseline": 432305327
 }

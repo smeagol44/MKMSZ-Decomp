@@ -195,7 +195,8 @@ native code:
 |---|---|
 | Native code divides 64-bit numbers in place and doesn't call the division routine | `__ull_rem`, `__ull_div`, `__ll_rem`, `__ll_div`, `__ull_divremi`, `__ll_mod`, `func_800980A0`, `func_80098150`, `func_80098210`, `wess_compute_track_step` |
 | The host serves the call in play, or pauses there | `return_to_title_menu`, `game_frame_loop` |
-| The function calls itself, where the generator ends the native run | `animation_advance`, `bridge_boss_choose_attack` |
+| The function calls itself, or an invented pointer makes it do so, and the generator ends the native run there | `animation_advance`, `bridge_boss_choose_attack`, `alResampleParam` |
+| An invented pointer is odd. The original reads one byte of the halfword that C reads | `combo_run` |
 | It reads a stack word that nobody set, and here the two frames differ. Rows give such a word the original's place | `options_controller_page`, `menu_cursor_process` |
 | An invented size or index runs past a local buffer | `note_manager_run`, `note_draw_list`, `save_draw_list` |
 | An invented result is not what the callee can return | `test_arena_create_opponent` |

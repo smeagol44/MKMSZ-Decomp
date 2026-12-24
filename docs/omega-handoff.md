@@ -59,15 +59,22 @@ and search projections before renaming. Keep Temple exit 4,381 and
 ### Prometheus III · native execution
 
 [Prometheus III](campaigns/prometheus/prometheus3.md) left one mode, which is
-faithful. It interprets 91,545,256 instructions on the campaign. A function that can
-wait inside a process needs a row in [layouts.tsv](../native/lift/README.md#exact-layouts).
-**Renaming is safe.** A row depends on the function's address and on its lowered
-code without names. If a build says that a layout describes another version of
-its source, the function is interpreted until you run
+faithful. It interprets 0 instructions on the campaign and 0 on Temple.
+[What still needs the interpreter](campaigns/prometheus/prometheus3.md#what-still-needs-the-interpreter)
+elsewhere has a list with reasons. **The interpreter stays** as the reference that
+every comparison runs against.
+
+A function that can wait inside a process needs a row in
+[layouts.tsv](../native/lift/README.md#exact-layouts). **Renaming is safe.** A row
+depends on the function's address and on its lowered code without names. If a
+build says that a layout describes another version of its source, the function
+is interpreted until you run
 [`derive.py --stale`](../native/lift/README.md#where-the-rows-come-from) with
-the image. After that run `lockstep` on the campaign, `--temple` and a few
-`--seed` starts. **Never add a row by hand** and never replace an unset word with
-a recorded value.
+the image. After that run `derive.py --refine` on two seeds that nobody used,
+then `paired.py`, which runs 97 routes on two complete machines. **Only the paired
+runs decide.** **Never add a row by hand**, never replace an unset word with a
+recorded value, and give each row of
+[held.tsv](../native/lift/README.md#held-functions) the kind that its evidence supports.
 
 [Sigma IV](campaigns/sigma/sigma4.md) established three wait ticks per
 step. Temple runs the stock waits and reactions together. Practice

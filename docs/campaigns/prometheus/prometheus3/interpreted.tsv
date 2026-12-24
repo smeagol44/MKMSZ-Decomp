@@ -1,150 +1,90 @@
-scope	start	name	group	reason	first_evidence	campaign_fetches	campaign_percent	temple_fetches	campaign_native_calls
-global	80038ACC	pickup_manager	B	differs in a paired run	seed_3_103 step 454, $16	27438692	29.97	1390376	0
-global	80071500	enemy_command_interpret	B	differs on generated state	seed 101: s5 at call 2 of run 31	15131496	16.53	1789365	0
-overlay_wind	802F0E7C	wind_run_gusts	A	differs on generated state	seed 101: a2 at call 928 of run 273	11935293	13.04	0	0
-overlay_water	802F1314	water_patrol_contact_hazard	C	differs in a paired run	start_2_5 step 527, stack word	7428266	8.11	0	0
-overlay_temple	802EF084	temple_scan_scene_triggers	B	differs on generated state	seed 101: s0 at call 44 of run 687	5353119	5.85	5353119	0
-overlay_earth	802F0018	earth_scan_scene_triggers	A	differs on generated state	seed 201: a1 at call 58 of run 150	5281124	5.77	0	0
-global	8003B340	run_model_contact_hazards	G	no rules fit	$20 is wrong 9130 times in 28368, $20 at 8003B614 has no rule	4255341	4.65	0	0
-overlay_fire	802EEF98	fire_scan_player_walls	C	differs on generated state	seed 301: sp+56 at call 293 of run 423	3365926	3.68	0	0
-global	8004DBF0	actor_separation_process	B	differs on generated state	seed 301: s2 at call 180 of run 299	3227960	3.53	392197	0
-overlay_earth	802F2038	earth_run_pillar	C	differs in a paired run	start_3_7 step 637, $21	1302348	1.42	0	0
-global	8002BADC	strike_test_volumes	E	play reaches places that no log had	s239 in 14 runs	1099052	1.20	257740	0
-global	80073E74	draw_ui_text	B	differs on generated state	seed 101: s5 at call 1 of run 453	1074194	1.17	418686	12531
-global	80028F3C	player_process	A	differs on generated state	seed 101: a2 at call 11 of run 261	627072	0.68	92595	0
-overlay_wind	802F08EC	wind_run_avalanche	C	differs in a paired run	seed_1_201 step 23, stack word, and unreached places	538029	0.59	0	0
-overlay_temple	802EFCC4	temple_run_crushing_column	B	differs in a paired run	seed_0_200 step 704, $17	509565	0.56	509565	0
-overlay_water	802EE920	water_run_floating_platform	G	no rules fit	$19 is wrong 5 times in 18043	470060	0.51	0	0
-global	800728B0	draw_inventory_panel	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	462042	0.50	0	0
-overlay_fire	802EFB68	fire_scan_player_jets	C	differs on generated state	seed 101: sp+32 at call 1 of run 665	303058	0.33	0	0
-overlay_wind	802EE9FC	wind_dispatch_trigger_event	D	differs on generated state	seed 201: ra at call 0 of run 306	240466	0.26	0	0
-overlay_water	802F0A84	water_run_door_groups	C	differs in a paired run	seed_2_102 step 1, stack word	220344	0.24	0	0
-global	80064010	wind_flash_layer_pieces	B	differs on generated state	seed 201: s2 at call 9 of run 1	137703	0.15	0	0
-global	8008A220	__sinf	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	126484	0.14	0	5585473
-overlay_fire	802ED448	fire_run_paired_effect_sequence	A	differs on generated state	seed 101: a2 at call 12 of run 393	124478	0.14	0	0
-overlay_earth	802F4AA4	earth_cycle_floor_transition_frames	E	play reaches places that no log had	s58 to s62 and b27 to b29 in the campaign	120589	0.13	0	0
-overlay_temple	802EEC54	temple_map	B	differs on generated state	seed 101: s0 at call 10 of run 5	107759	0.12	107759	0
-overlay_wind	802EFEC8	wind_drop_platform	G	no rules fit	$16 is wrong 1596 times in 36340	101648	0.11	0	0
-overlay_temple	802ED55C	temple_monitor_gates	G	no rules fit	$16 is wrong 821 times in 27743	81216	0.09	81216	0
-overlay_earth	802F1368	earth_run_later_lift_sequence	A	differs on generated state	seed 101: a2 at call 101 of run 389	80349	0.09	0	0
-overlay_earth	802EDF50	earth_run_flying_monk	C	differs on generated state	seed 101: sp+116 at call 6 of run 0	75047	0.08	0	0
-overlay_earth	802F0B7C	earth_run_first_lift	B	differs on generated state	seed 101: s0 at call 47 of run 314	56445	0.06	0	0
-overlay_fire	802F08CC	fire_cycle_trigger_effects	A	differs on generated state	seed 101: s5 at call 2 of run 517	49903	0.05	0	0
-overlay_water	802EFD78	water_run_flood	C	differs on generated state	seed 101: sp+220 at call 725 of run 271	43697	0.05	0	0
-global	80073588	inventory_menu_process	B	differs in a paired run	fire71 step 1353, $17	26115	0.03	0	0
-global	80077D48	menu_cursor_process	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	23250	0.03	3285	0
-overlay_prison	802EE320	prison_run_lift	A	differs on generated state	seed 101: sp+60 at call 1 of run 325	23202	0.03	0	0
-global	80033FC8	player_poll_air_strike	B	differs on generated state	seed 101: s2 at call 15 of run 215	21257	0.02	6354	0
-overlay_prison	802EE048	prison_animate_following_objects	B	differs in a paired run	seed_4_304 step 349, $18	21077	0.02	0	0
-overlay_wind	802F2DA8	wind_boss_defeat_sequence	A	differs on generated state	seed 101: s0 at call 73 of run 253	8278	0.01	0	0
-overlay_earth	802F2F94	earth_player_platform_launch	G	no rules fit	$16 is wrong 19328 times in 24371, $16 at 802F34EC has no rule, b16 returns to 2 addresses	7339	0.01	0	0
-overlay_wind	802ECE30	wind_setup_stage_processes	B	differs on generated state	seed 301: s0 at call 9 of run 32	6499	0.01	0	0
-overlay_temple	802ECEFC	temple_run_final_gate	B	differs on generated state	seed 101: s1 at call 110 of run 637	6165	0.01	6165	0
-global	8000F004	stage_start_wind	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	5615	0.01	23	0
-overlay_prison	802F111C	prison_update_gate_panels	C	differs in a paired run	start_4_4 step 355, stack word	5357	0.01	0	0
-overlay_water	802ED0F8	water_setup_stage_processes	B	differs on generated state	seed 101: s1 at call 7 of run 20	3214	0.00	0	0
-global	8000F7D0	stage_start_water	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	3090	0.00	0	0
-global	8006881C	earth_boss_decide	B	differs on generated state	seed 201: s0 at call 0 of run 175	3007	0.00	0	0
-global	80066A84	earth_process_pose_strike	B	differs on generated state	seed 101: s1 at call 6 of run 310	2774	0.00	0	0
-overlay_prison	802ECE30	prison_run_passage_sequence	G	no rules fit	$20 is wrong 118 times in 23570, $20 at 802ED3AC has no rule	2656	0.00	0	0
-global	8004CC50	projectile_run_flight	B	differs in a paired run	campaign step 9681, $17	2123	0.00	0	0
-global	80033880	player_run_standing_kick	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	1041	0.00	283	22
-global	8002B948	combo_wait_for_press	B	differs on generated state	seed 101: s1 at call 3 of run 253	682	0.00	114	0
-global	8004D280	player_kick_combo	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	680	0.00	360	0
-global	8000E800	stage_start_earth	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	479	0.00	0	0
-global	80033218	player_roundhouse	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	441	0.00	0	17
-global	8002E538	throw_find_target	B	differs on generated state	seed 101: s2 at call 2 of run 151	405	0.00	237	0
-global	80015594	input_release_button_11	C	differs on generated state	seed 101: sp+16 at call 0 of run 0	392	0.00	308	0
-global	8004D3A8	player_punch_combo	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	364	0.00	156	0
-global	8003354C	player_uppercut	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	346	0.00	0	0
-global	80004BA0	enemy_retreat_until_far	B	differs on generated state	seed 101: s1 at call 10 of run 47	312	0.00	0	0
-global	80015504	input_release_button_10	C	differs on generated state	seed 101: sp+16 at call 0 of run 0	224	0.00	14	0
-global	80033408	player_sweep	H	stack words	has a layout, or needs none, but stands where a new thread reads the stack	107	0.00	0	33
-global	8000D468	debug_select_character	B	differs on generated state	seed 101: s6 at call 20 of run 0	0	0.00	0	0
-global	800144E8	return_to_title_menu	G	no rules fit	calls differ in 360 of 360 runs	0	0.00	0	0
-global	8001780C	transform_view_triangle	C	differs on generated state	seed 101: sp+0 at call 0 of run 0	0	0.00	0	0
-global	8001EC20	draw_emit_buckets	B	differs on generated state	seed 101: s1 at call 0 of run 1	0	0.00	0	0
-global	8001F7A8	draw_emit_texture_rect	G	no rules fit	calls differ in 361 of 361 runs	0	0.00	0	0
-global	80020410	story_panel_pan_up_three	B	differs on generated state	seed 101: s1 at call 14 of run 33	0	0.00	0	0
-global	80021EB4	story_panel_pan_left_c	B	differs on generated state	seed 101: s1 at call 9 of run 27	0	0.00	0	0
-global	80022C58	story_panel_pan_left_three	B	differs on generated state	seed 101: s1 at call 52 of run 53	0	0.00	0	0
-global	80023180	panel_scroll_bidirectional	B	differs on generated state	seed 101: s1 at call 86 of run 76	0	0.00	0	0
-global	8002365C	panel_scroll_forward	B	differs on generated state	seed 101: s1 at call 8 of run 14	0	0.00	0	0
-global	80024234	credits_run	B	differs on generated state	seed 101: s5 at call 22 of run 50	0	0.00	0	0
-global	80025370	actor_pair_spans_block	E	play reaches places that no log had	s0 to s8 in 25 runs	0	0.00	0	142
-global	800258FC	actor_check_rope_contact	B	differs on generated state	seed 101: s0 at call 0 of run 123	0	0.00	0	118607
-global	80035578	continue_panel_run	A	differs on generated state	seed 101: a1 at call 20 of run 499	0	0.00	0	0
-global	80037944	vector_length_estimate	G	no rules fit	$16 is wrong 3669 times in 7526, $16 at 8003799C has no rule, $17 is wrong 6458 times in 7526, $17 at 80037994	0	0.00	0	94735
-global	8003C5CC	pad_probe_accessory	F	not lifted	leftover system register	0	0.00	0	0
-global	80041CA4	assassin_1_returning_projectile	B	differs on generated state	seed 101: s0 at call 7 of run 54	0	0.00	0	0
-global	800492DC	assassin_2_dash	C	differs in a paired run	start_9_4 step 1105, stack word	0	0.00	0	0
-global	80049540	assassin_2_strike	B	differs on generated state	seed 101: s0 at call 14 of run 12	0	0.00	0	0
-global	8004CEA4	player_stage_second_actor	F	not lifted	argument count	0	0.00	0	0
-global	8004F6A0	blood_burst_from_back	B	differs on generated state	seed 101: s1 at call 3 of run 0	0	0.00	0	0
-global	8005601C	player_scripted_uppercut_effects	B	differs on generated state	seed 101: s1 at call 12 of run 157	0	0.00	0	0
-global	800598BC	special_ice_clone_process	B	differs on generated state	seed 101: s0 at call 69 of run 134	0	0.00	0	0
-global	80059C80	special_ice_clone_shake	B	differs on generated state	seed 101: s0 at call 11 of run 70	0	0.00	0	0
-global	8005A198	player_afterimages	B	differs on generated state	seed 101: s1 at call 3 of run 0	0	0.00	0	0
-global	8005F6D0	special_ice_floor_hold	B	differs on generated state	seed 101: s1 at call 20 of run 4	0	0.00	0	0
-global	80064B98	sfx_play_random_kind_sound	B	differs on generated state	seed 101: s0 at call 1 of run 5	0	0.00	0	372
-global	80064D08	sfx_play_random_sound	B	differs on generated state	seed 101: s0 at call 1 of run 2	0	0.00	0	56
-global	80065668	test_arena_create_opponent	G	no rules fit	$16 is wrong 615 times in 8704, $16 at 8006578C has no rule, $16 at 800657D0 has no rule	0	0.00	0	0
-global	80065E00	decode_fighter_image_blocks	C	differs on generated state	seed 101: sp+4 at call 0 of run 32	0	0.00	0	23875
-global	800665D0	strike_overlaps_encounter_region	G	no rules fit	its locals do not fit beside the frame	0	0.00	0	37
-global	8006C370	encounter_process_pose_strike	G	no rules fit	$19 is wrong 247 times in 1086	0	0.00	0	0
-global	8007078C	debug_message_stub	F	not lifted	variadic or unprototyped definition	0	0.00	0	0
-global	800741EC	draw_inventory_names	B	differs on generated state	seed 101: s1 at call 3 of run 0	0	0.00	0	570
-global	8007550C	password_menu_run	C	differs on generated state	seed 101: sp+60 at call 127 of run 26	0	0.00	0	0
-global	8007739C	options_controller_page	B	differs on generated state	seed 101: s0 at call 10 of run 0	0	0.00	0	0
-global	8007816C	save_load_menu	B	differs on generated state	seed 101: s2 at call 93 of run 59	0	0.00	0	0
-global	80078C40	title_menu_process	A	differs on generated state	seed 101: s7 at call 1 of run 257	0	0.00	0	0
-global	8007C998	emit_package_phrase	B	differs on generated state	seed 101: s0 at call 0 of run 42	0	0.00	0	0
-global	8007CCEC	audio_initialize	A	differs on generated state	seed 301: a1 at call 4 of run 208	0	0.00	0	0
-global	8007D658	audio_cache_sample	C	differs on generated state	seed 101: sp+48 at call 0 of run 85	0	0.00	0	0
-global	8007E31C	wess_load_bank	C	differs on generated state	seed 101: sp+40 at call 5 of run 367	0	0.00	0	0
-global	8007F5E4	wess_apply_global_stop	B	differs on generated state	seed 101: fp at call 2 of run 4	0	0.00	0	0
-global	8007FA70	wess_queue_sfx_level	A	differs on generated state	seed 101: a0 at call 2 of run 6	0	0.00	0	0
-global	8007FADC	wess_apply_sfx_level	C	differs on generated state	seed 101: sp+100 at call 2 of run 38	0	0.00	0	0
-global	8007FCBC	wess_queue_music_level	A	differs on generated state	seed 101: a0 at call 2 of run 10	0	0.00	0	0
-global	8007FD28	wess_apply_music_level	C	differs on generated state	seed 101: sp+100 at call 2 of run 104	0	0.00	0	0
-global	800805EC	wess_apply_global_pause	B	differs on generated state	seed 101: s5 at call 2 of run 15	0	0.00	0	0
-global	80080DC8	wess_apply_tag_update	B	differs on generated state	seed 101: fp at call 2 of run 1	0	0.00	0	0
-global	80081204	wess_apply_tag_stop	B	differs on generated state	seed 101: s3 at call 4 of run 68	0	0.00	0	0
-global	80082F7C	wess_queue_note_on	A	differs on generated state	seed 101: a0 at call 4 of run 1	0	0.00	0	0
-global	80083694	wess_create_edit_sequence	F	not lifted	held: slot search and index list have no bound, and no caller is known	0	0.00	0	0
-global	80084C44	wess_notify_marker	F	not lifted	held: no stock code activates a record, and the callback in it is unknown	0	0.00	0	0
-global	80085728	wess_end_sequence	B	differs on generated state	seed 101: s0 at call 0 of run 15	0	0.00	0	0
-global	80085C8C	wess_advance_tracks	B	differs on generated state	seed 101: s1 at call 0 of run 4	0	0.00	0	0
-global	80086344	wess_start_voice	F	not lifted	static local	0	0.00	0	0
-global	80087380	wess_change_sustain	F	not lifted	static local	0	0.00	0	0
-global	800874B8	wess_change_control_15	B	differs on generated state	seed 201: s0 at call 0 of run 60	0	0.00	0	0
-global	80087AD8	wess_select_voice	B	differs on generated state	seed 101: s1 at call 0 of run 34	0	0.00	0	0
-global	800880EC	wess_read_event	C	differs on generated state	seed 101: sp+48 at call 3 of run 20	0	0.00	0	0
-global	800885C4	wess_load_event_table	C	differs on generated state	seed 101: sp+36 at call 0 of run 0	0	0.00	0	0
-global	80089E50	guFrustum	B	differs on generated state	seed 101: s0 at call 1 of run 0	0	0.00	0	0
-global	8008B430	osContInit	G	no rules fit	$18 is wrong 2004 times in 2441, $18 at 8008B49C has no rule, $19 is wrong 2004 times in 2441, $19 at 8008B4A4	0	0.00	0	0
-global	8008BFEC	__osPfsReleasePages	B	differs on generated state	seed 101: s0 at call 1 of run 268	0	0.00	0	0
-global	8008CB60	osPfsInitPak	F	not lifted	leftover original has no place	0	0.00	0	0
-global	8008CED0	__osPfsGetStatus	F	not lifted	leftover ports has no place	0	0.00	0	0
-global	8008DC30	__osDevMgrMain	D	differs on generated state	seed 201: ra at call 71 of run 118	0	0.00	0	0
-global	8008E880	libc_sprintf	F	not lifted	held: the argument cursor is the target layout, and its Clang form is for compile checks only	0	0.00	0	0
-global	800903B0	alAdpcmPull	B	differs on generated state	seed 101: s6 at call 1 of run 35	0	0.00	0	0
-global	800915F0	_pullSubFrame	A	differs on generated state	seed 101: a0 at call 1 of run 63	0	0.00	0	0
-global	8009207C	alResampleParam	D	differs on generated state	seed 101: ra at call 0 of run 287	0	0.00	0	0
-global	80095380	_Printf	C	differs on generated state	seed 101: sp+68 at call 3 of run 100	0	0.00	0	0
-global	80097000	_Litob	F	not lifted	aggregate return	0	0.00	0	0
-global	80097250	_Ldtob	F	not lifted	aggregate return	0	0.00	0	0
-global	80097734	_Genld	B	differs on generated state	seed 101: s0 at call 0 of run 11	0	0.00	0	0
-global	80097CE0	libc_ldiv	F	not lifted	aggregate return	0	0.00	0	0
-global	80097D64	libc_lldiv	F	not lifted	aggregate return	0	0.00	0	0
-overlay_bridge	802ECE78	bridge_setup_stage_processes	B	differs on generated state	seed 101: s2 at call 8 of run 10	0	0.00	0	0
-overlay_fortress	802ED6FC	fortress_run_amulet_boss	A	differs on generated state	seed 101: a2 at call 8 of run 251	0	0.00	0	0
-overlay_bridge	802EE0DC	bridge_scan_contact_zones	A	differs on generated state	seed 201: sp+32 at call 46 of run 241	0	0.00	0	0
-overlay_bridge	802EEAE0	bridge_animate_region_groups	A	differs on generated state	seed 101: s3 at call 216 of run 331	0	0.00	0	0
-overlay_prison	802EEF04	prison_run_crusher	B	differs on generated state	seed 101: s0 at call 59 of run 13	0	0.00	0	0
-overlay_bridge	802EF1AC	bridge_hazard_regions	C	differs in a paired run	seed_8_308 step 89, $22	0	0.00	0	0
-overlay_fortress	802EF304	fortress_process_award_changes	B	differs on generated state	seed 101: s2 at call 3 of run 1	0	0.00	0	0
-overlay_fortress	802EF564	fortress_update_lifts	B	differs on generated state	seed 101: s1 at call 79 of run 334	0	0.00	0	0
-overlay_fortress	802EFDA8	fortress_run_three_encounters	B	differs on generated state	seed 101: s5 at call 0 of run 3	0	0.00	0	0
-overlay_water	802F1ED8	water_cycle_actor_palettes	B	differs on generated state	seed 101: fp at call 3 of run 10	0	0.00	0	0
-overlay_earth	802F4478	earth_player_floor_drop	B	differs on generated state	seed 101: s0 at call 1 of run 20	0	0.00	0	0
+scope	start	name	kind	reason
+global	8004CEA4	player_stage_second_actor	no native form	passes one of four arguments to a function in the same file
+global	8007078C	debug_message_stub	no native form	takes variable arguments
+global	80087380	wess_change_sustain	no native form	has a static local that the lifter can't place
+global	80086344	wess_start_voice	no native form	has a static local that the lifter can't place
+global	8003C5CC	pad_probe_accessory	no native form	reads a system register that nothing set
+global	8008CB60	osPfsInitPak	no native form	leftover original has no place
+global	8008CED0	__osPfsGetStatus	no native form	leftover ports has no place
+global	80083694	wess_create_edit_sequence	no native form	held: slot search and index list have no bound, and no caller is known
+global	80084C44	wess_notify_marker	no native form	held: no stock code activates a record, and the callback in it is unknown
+global	8008E880	libc_sprintf	no native form	held: the argument cursor is the target layout, and its Clang form is for compile checks only
+global	80097CE0	libc_ldiv	no native form	returns a structure
+global	80097D64	libc_lldiv	no native form	returns a structure
+global	80097000	_Litob	no native form	returns a structure
+global	80097250	_Ldtob	no native form	returns a structure
+global	80037944	vector_length_estimate	no layout	no rule for s0 at 8003799C
+global	800665D0	strike_overlaps_encounter_region	no layout	its four boxes do not fit in the frame of the original, which keeps them in registers
+global	8007C180	note_draw_list	no layout	note list: s0 differs after the held libc_sprintf, seed 101
+global	8007D658	audio_cache_sample	no layout	sample cache: sp+64 differs at its third call, seed 101
+global	80082B7C	wess_write_track_params	no layout	track parameters: sp+36 differs at its return, seed 101
+global	8008B430	osContInit	no layout	no rule for s2 at 8008B49C
+global	8008BFEC	__osPfsReleasePages	no layout	s0 differs before the call at 8008C184 on seed 105, and no rule fits all runs
+global	800012EC	audio_start_driver	gives up stack words	frame words 60 64 80 84 92
+global	8001780C	transform_view_triangle	gives up stack words	frame words 0 4 8 12 16 20 24 28 32 36
+global	80019228	scene_emit_model_quads	gives up stack words	frame words 120 124 128 132 136 140 144 148 152 156 160 164
+global	80019C24	scene_draw_camera_leaf	gives up stack words	frame words 76
+global	8001A3B0	scene_project_vertices	gives up stack words	frame words 56 60 64 68 72 76 80 84 88 92 96 100
+global	8001E578	draw_sprite_rect_bands	gives up stack words	frame words 84
+global	80026D40	path_try_attach_actor	gives up stack words	frame words 68 72 76 96
+global	8002732C	path_refine_actor_parameter	gives up stack words	frame words 68 72 76 96
+global	80027878	path_evaluate_motion	gives up stack words	frame words 68 72 76 84 88 92
+global	80070828	vector_normalize_q12_short	gives up stack words	frame words 24 28 32 36 40 44
+global	80070934	vector_normalize_q12_word	gives up stack words	frame words 24 28 32 36 40 44
+global	8007550C	password_menu_run	gives up stack words	frame words 60
+global	800786C0	save_draw_list	gives up stack words	frame words 48 52
+global	8007E31C	wess_load_bank	gives up stack words	frame words 60
+global	8007FAAC	wess_receive_sfx_level	gives up stack words	frame words 28
+global	8007FCF8	wess_receive_music_level	gives up stack words	frame words 28
+global	80082FE8	wess_receive_note_on	gives up stack words	frame words 28
+global	80086D04	wess_change_pitch	gives up stack words	frame words 16 20
+global	80089830	alSynStartVoiceParams	gives up stack words	frame words 48 52
+global	80089930	alSynSetPitch	gives up stack words	frame words 32 36
+global	80089D20	guFrustumF	gives up stack words	frame words 32 36 40 44 48 52 56 60 64 68 72 76
+global	80089E50	guFrustum	gives up stack words	frame words 32 40 44 64 68 96 100 104 108 112 116 120 124 128 132 136 140
+global	8008FC24	alFxNew	gives up stack words	frame words 64 68
+global	80090FD0	alEnvmixerPull	gives up stack words	frame words 24
+global	80091E90	alResamplePull	gives up stack words	frame words 56 60
+global	800926F4	_loadOutputBuffer	gives up stack words	frame words 56 60 64 68
+global	80002588	scene_link_tables	unproven places	6 places that no log reached
+global	80002DC8	load_image_package	unproven places	5 places that no log reached
+global	8000D0B8	debug_select_stage	unproven places	46 places that no log reached
+global	80012E04	game_frame_loop	unproven places	373 places that no log reached
+global	800144E8	return_to_title_menu	unproven places	24 places that no log reached
+global	80023A98	story_play_book	unproven places	12 places that no log reached
+global	800241B4	panel_fade_in	unproven places	2 places that no log reached
+global	80025ED4	actor_resolve_floor_contact	unproven places	32 places that no log reached
+global	8002F264	fire_god_spawn	unproven places	86 places that no log reached
+global	800304C0	animation_advance	unproven places	8 places that no log reached
+global	800321D0	actor_run_airborne_motion	unproven places	1 places that no log reached
+global	80035578	continue_panel_run	unproven places	3 places that no log reached
+global	80036964	rope_run_motion	unproven places	6 places that no log reached
+global	8003E5F8	water_god_defeat_sequence	unproven places	38 places that no log reached
+global	80046318	enemy_pulse_attack	unproven places	6 places that no log reached
+global	8005BFB0	gameplay_hud	unproven places	6 places that no log reached
+global	8005EF5C	effect_create_actor	unproven places	1 places that no log reached
+global	80067DF0	earth_boss_approach	unproven places	9 places that no log reached
+global	80073588	inventory_menu_process	unproven places	4 places that no log reached
+global	8007550C	password_menu_run	unproven places	84 places that no log reached
+global	800786C0	save_draw_list	unproven places	5 places that no log reached
+global	80079F3C	save_erase_menu	unproven places	69 places that no log reached
+global	8007C620	decode_package_codes	unproven places	7 places that no log reached
+global	8007CEE0	audio_allocate_buffers	unproven places	60 places that no log reached
+global	8007FADC	wess_apply_sfx_level	unproven places	8 places that no log reached
+global	8007FD28	wess_apply_music_level	unproven places	8 places that no log reached
+global	80080ADC	wess_update_track_params	unproven places	22 places that no log reached
+global	80083CC4	wess_compute_track_step	unproven places	1 places that no log reached
+global	8008C260	osPfsReadWriteFile	unproven places	74 places that no log reached
+global	8008D2F0	osMotorInit	unproven places	29 places that no log reached
+global	8008DB40	osLeoDiskInit	unproven places	21 places that no log reached
+global	8008E588	__ull_rem	unproven places	1 places that no log reached
+global	8008E5A4	__ull_div	unproven places	1 places that no log reached
+global	8008E5F8	__ll_rem	unproven places	1 places that no log reached
+global	8008E614	__ll_div	unproven places	1 places that no log reached
+global	8008E670	__ull_divremi	unproven places	2 places that no log reached
+global	8008E708	__ll_mod	unproven places	3 places that no log reached
+global	80095380	_Printf	unproven places	6 places that no log reached
+global	80096970	__osLeoInterrupt	unproven places	119 places that no log reached
+overlay_fire	802EE6CC	fire_dispatch_trigger_event	unproven places	1 places that no log reached
+overlay_bridge	802EFCCC	bridge_run_lift_cycle	unproven places	7 places that no log reached
+overlay_earth	802F0B7C	earth_run_first_lift	unproven places	16 places that no log reached

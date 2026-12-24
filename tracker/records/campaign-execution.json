@@ -1,56 +1,25 @@
 {
-  "revision": "f5ac6652978624f4cc885ee136215f88d455225a",
+  "revision": "829c0e0e06aec5780b2f9a069a0b93d491b3f727",
   "steps": 37376,
   "bridge_calls": 5677099,
   "bridge_functions": 22,
-  "interpreted_entries": 16650,
-  "interpreted_functions": 61,
-  "mixed_functions": 5,
+  "interpreted_entries": 0,
+  "interpreted_functions": 0,
+  "mixed_functions": 0,
   "method": "campaign-v3",
-  "top": [
-    {
-      "scope": "global",
-      "start": "80038ACC",
-      "name": "pickup_manager",
-      "fetches": 27438692
-    },
-    {
-      "scope": "global",
-      "start": "80071500",
-      "name": "enemy_command_interpret",
-      "fetches": 15131496
-    },
-    {
-      "scope": "overlay_wind",
-      "start": "802F0E7C",
-      "name": "wind_run_gusts",
-      "fetches": 11935293
-    },
-    {
-      "scope": "overlay_water",
-      "start": "802F1314",
-      "name": "water_patrol_contact_hazard",
-      "fetches": 7428266
-    },
-    {
-      "scope": "overlay_temple",
-      "start": "802EF084",
-      "name": "temple_scan_scene_triggers",
-      "fetches": 5353119
-    }
-  ],
+  "top": [],
   "unrecovered": [],
   "assembly_functions": 1,
   "assembly_calls": 1515760,
-  "lifted_switched": 1150401,
-  "exact_functions": 666,
+  "lifted_switched": 1151902,
+  "exact_functions": 729,
   "lifted_available": 2360,
   "lifted_live": 2360,
-  "lifted_functions": 840,
-  "lifted_calls": 87605726,
-  "lifted_compared": 5660384,
+  "lifted_functions": 896,
+  "lifted_calls": 87622376,
+  "lifted_compared": 5576706,
   "lifted_mismatches": 0,
-  "matched_fetches": 91545256,
-  "interpreted": 91545256,
+  "matched_fetches": 0,
+  "interpreted": 0,
   "baseline": 19315551878
 }

@@ -35,8 +35,17 @@ class TrackerTests(unittest.TestCase):
         r = self.data["campaign_execution"]
         self.assertEqual(r["steps"], 37376)
         self.assertEqual(r["method"], "campaign-v3")
+        # Whatever the current record interprets, one that interprets some code
+        # stays valid, and so do its negative controls.
+        top = [dict(scope="global", start="80000400", name="one", fetches=40),
+               dict(scope="overlay_wind", start="802F0E7C", name="two", fetches=20)]
+        r = r | dict(interpreted=100, matched_fetches=60, interpreted_entries=3, interpreted_functions=2,
+                     mixed_functions=1, top=top,
+                     unrecovered=[dict(scope="global", start="80000500", end="80000600", fetches=40)])
+        with patch.object(Path, "read_text", return_value=json.dumps(r)):
+            self.assertEqual(tracker.temple_execution(True), r)
         for invalid in (dict(method="temple-v4"), dict(steps=37090), dict(lifted_mismatches=1),
-                        dict(interpreted=0), dict(lifted_live=r["lifted_available"]+1),
+                        dict(interpreted=0), dict(top=[]), dict(top=top[::-1]), dict(lifted_live=r["lifted_available"]+1),
                         dict(top=[r["top"][0] | {"scope": "overlay_missing"}] + r["top"][1:]),
                         dict(unrecovered=[dict(scope="global", start="80000400", end="80000500", fetches=r["interpreted"]+1)])):
             with patch.object(Path, "read_text", return_value=json.dumps(r | invalid)):
