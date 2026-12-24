@@ -1360,7 +1360,8 @@ int main(int argc, char **argv)
     s->lift.live = calloc(lift_module.entries, 1);
     s->lift.calls = calloc(lift_module.entries, sizeof(*s->lift.calls));
     s->lift.used = calloc(lift_module.leftovers + 1, sizeof(*s->lift.used));
-    memset(s->hooks, 1, sizeof s->hooks);
+    /* Up to the end of the overlays. A wild jump beyond them runs into empty memory. */
+    memset(s->hooks, 1, 0x300000 / 4);
 #ifndef _WIN32
     watched = s;
     signal(SIGALRM, too_slow);

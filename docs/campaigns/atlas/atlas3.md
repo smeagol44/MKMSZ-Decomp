@@ -90,7 +90,7 @@ Git.
 | Pictures through the GPU path: 12 menu screens, 60 of the campaign, 30 of Temple, 35 of the seven other stages in live play, 39 of practice and Night Signal, most of them between two ticks | identical files |
 | `paired.py`: 97 routes on two complete machines, original instructions against native code | 97 of 97 match, 315,337 steps, no recovered function interpreted |
 | Interpreted instructions on the campaign and on Temple ([record](../../../tracker/records/campaign-execution.json)) | 0 and 0, every other count as before |
-| `derive.py --check 7`, old and new tool on the same state | @DERIVE@ |
+| `derive.py --check 7`, old and new tool on the same state | the same 1,925 lines, and on both the known rare gap in `gameplay_hud` that this state happens to reach |
 | Sound bank, decoder and loop states (`wess_render --verify`) | 0 failures |
 | Stock comparison of practice: 931 poses, 8,214 strikes | all agree |
 | Host contracts of matching units, with GCC, Clang and ClangCL | pass |
