@@ -162,7 +162,7 @@ void rom(Canvas &c, const Front &f, float a)
 
 void browse(Canvas &c, const Front &f, float a)
 {
-    heading(c, a, 62, "CHOOSE YOUR ROM");
+    heading(c, a, 62, f.picker == SCREEN_HUB && f.packages ? "CHOOSE A PACKAGE" : "CHOOSE YOUR ROM");
     std::string where = f.folder ? f.folder : "Places";
     c.text({MIDDLE, 114}, 19, fade(MUTED, a), clip(c, where, 19, 800, true).c_str(), .5f);
     c.box({228, 158}, {1052, 578}, 10, fade(0x0f294a70, a));
@@ -197,7 +197,7 @@ void browse(Canvas &c, const Front &f, float a)
         c.box({1043, y}, {1046, y + size}, 1.5f, fade(0x8aa5ba90, a));
     }
     if (f.folder && f.entry_count == 1 && !f.notice[0])
-        c.text({MIDDLE, 330}, 20, fade(MUTED, a), f.picker == SCREEN_HUB ? "No folders, .z64 or .soul files here" : "No folders or .z64 files here", .5f);
+        c.text({MIDDLE, 330}, 20, fade(MUTED, a), f.picker == SCREEN_HUB && f.packages ? "No folders or .soul files here" : "No folders or .z64 files here", .5f);
     notice(c, f, a, 604);
     footer(c, f, a, "Open", "Back");
 }
@@ -288,9 +288,11 @@ void draw_front_end(Canvas &c, const Front &f)
     case SCREEN_BROWSE: browse(c, f, a); break;
     case SCREEN_MAIN:
     case SCREEN_PLAY:
+    case SCREEN_EXTRAS:
         rows(c, f, a);
         notice(c, f, a, f.hub && f.screen == SCREEN_MAIN ? 630 : 618);
-        footer(c, f, a, "Select", f.screen == SCREEN_PLAY ? "Back" : nullptr);
+        if (f.screen == SCREEN_EXTRAS && f.selected == 0) c.text({MIDDLE, 618}, 19, fade(MUTED, a), "Scriptable Object & Unit Loader: import characters and manage them", .5f);
+        footer(c, f, a, "Select", f.screen == SCREEN_MAIN ? nullptr : "Back");
         break;
     case SCREEN_HUB: draw_hub(c, *f.hub, f, a); break;
     case SCREEN_OPTIONS: options(c, f, a); break;

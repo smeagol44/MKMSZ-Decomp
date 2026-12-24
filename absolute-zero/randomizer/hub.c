@@ -49,9 +49,16 @@ static void fill(Hub *h)
         break;
     case HUB_ROSTER:
         for (int i = -1; i < (h->draft.roster ? (int)h->draft.roster->count : 0); ++i) add(h, ROW_MEMBER, i, NULL);
-        add(h, ROW_IMPORT, 0, NULL);
-        add(h, ROW_EXAMPLE, 0, NULL);
-        add(h, ROW_FOLDER, 0, NULL);
+        if (h->list == HUB_SOUL) {
+            add(h, ROW_EXAMPLE, 0, NULL);
+            add(h, ROW_FOLDER, 0, NULL);
+        }
+        add(h, ROW_BACK, 0, NULL);
+        break;
+    case HUB_SOUL:
+        add(h, ROW_IMAGE, 0, NULL);
+        add(h, ROW_PACKAGE, 0, NULL);
+        add(h, ROW_ROSTER, 0, NULL);
         add(h, ROW_BACK, 0, NULL);
         break;
     }
@@ -92,6 +99,11 @@ void hub_enter(Hub *h)
     show(h, h->have_run ? HUB_MAP : HUB_HOME);
 }
 
+void hub_soul(Hub *h)
+{
+    show(h, HUB_SOUL);
+}
+
 static bool scrolls(const Hub *h)
 {
     return h->screen == HUB_NEW || h->screen == HUB_EXTRAS || h->screen == HUB_ROSTER;
@@ -126,11 +138,12 @@ static void leave(Hub *h)
     const int from = h->from;
     hub_say(h, NULL, false);
     switch (h->screen) {
-    case HUB_HOME: h->request = HUB_CLOSE; break;
+    case HUB_HOME:
+    case HUB_SOUL: h->request = HUB_CLOSE; break;
     case HUB_EXTRAS: show(h, h->back); break;
     case HUB_REPLACE: show(h, HUB_NEW); break;
     case HUB_ROSTER:
-        show(h, HUB_EXTRAS);
+        show(h, h->list);
         choose(h, from);
         break;
     default: show(h, HUB_HOME); break;
@@ -147,7 +160,7 @@ static void change(Hub *h, int direction)
     if (row->item != ROW_CHOICE && row->item != ROW_FRESH) return;
     if (!choice_open(&h->draft, (Choice)row->choice)) return;
     if (row->choice == CHOICE_FIGHTER && !*h->draft.absent && !(h->draft.roster && h->draft.roster->ready)) {
-        hub_say(h, "Nobody else is here yet. Import characters in the next row.", false);
+        hub_say(h, "Nobody else is here yet. Import characters on the main menu: Extras, S.O.U.L.", false);
         return;
     }
     hub_say(h, NULL, false);
@@ -209,12 +222,14 @@ static void activate(Hub *h)
     case ROW_ROSTER:
         hub_say(h, NULL, false);
         h->from = h->selected;
+        h->list = h->screen;
         show(h, HUB_ROSTER);
         choose(h, h->draft.value[CHOICE_FIGHTER]);
         h->request = HUB_LOOK;
         break;
     case ROW_MEMBER: pick(h); break;
-    case ROW_IMPORT: h->request = HUB_IMPORT; break;
+    case ROW_IMAGE: h->request = HUB_IMAGE; break;
+    case ROW_PACKAGE: h->request = HUB_PACKAGE; break;
     case ROW_EXAMPLE: h->request = HUB_EXAMPLE; break;
     case ROW_FOLDER: h->request = HUB_FOLDER; break;
     case ROW_LIST: h->request = HUB_LIST; break;
@@ -395,12 +410,14 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
         [ROW_SEED] = "Seed", [ROW_BEGIN] = "Start this run", [ROW_CONTINUE] = "Continue", [ROW_NEW] = "New run",
         [ROW_EXTRAS] = "Fighter and extras", [ROW_STORY] = "Play the story", [ROW_ROSTER] = "Characters",
         [ROW_LIST] = "Write a spoiler list", [ROW_BACK] = "Back", [ROW_REPLACE] = "Start the new run",
-        [ROW_RESUME] = "Continue", [ROW_FRESH] = "New game", [ROW_MEMBER] = "Sub-Zero", [ROW_IMPORT] = "Import",
+        [ROW_RESUME] = "Continue", [ROW_FRESH] = "New game", [ROW_MEMBER] = "Sub-Zero", [ROW_IMAGE] = "Import from ROM",
+        [ROW_PACKAGE] = "Import from package",
         [ROW_EXAMPLE] = "Add an example",
         [ROW_FOLDER] = "Open their folder"};
     const RosterMember *m = hub_member(h, row);
     const HubRow *r = &h->rows[row];
     const char *text = r->item == ROW_CHOICE ? choice_info[r->choice].label : labels[r->item];
+    if (h->screen == HUB_SOUL && r->item == ROW_ROSTER) text = "Manage characters";
     if (h->screen == HUB_REPLACE && r->item == ROW_BACK) text = "Keep my run";
     if (m) text = m->file.name;
     snprintf(label, label_size, "%s", text);
@@ -408,9 +425,12 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
     if (r->item == ROW_RESUME) snprintf(value, value_size, "%s", h->saved);
     if (r->item == ROW_CHOICE || r->item == ROW_FRESH) choice_text(&h->draft, (Choice)r->choice, value, value_size);
     if (r->item == ROW_SEED) snprintf(value, value_size, "%s%s", h->draft.seed, h->typing ? "_" : "");
-    if (r->item == ROW_ROSTER) snprintf(value, value_size, "Choose or import");
+    if (r->item == ROW_ROSTER && h->screen == HUB_SOUL)
+        snprintf(value, value_size, "%u installed", h->draft.roster ? h->draft.roster->count : 0);
+    else if (r->item == ROW_ROSTER) snprintf(value, value_size, "Choose");
     if (r->item == ROW_MEMBER) snprintf(value, value_size, "%s", m && *m->file.error ? "Damaged" : r->choice + 1 == h->draft.value[CHOICE_FIGHTER] && !*h->draft.absent ? "In play" : "Choose");
-    if (r->item == ROW_IMPORT) snprintf(value, value_size, "Trilogy image or .soul");
+    if (r->item == ROW_IMAGE) snprintf(value, value_size, "Trilogy");
+    if (r->item == ROW_PACKAGE) snprintf(value, value_size, ".soul");
     if (r->item == ROW_CONTINUE) snprintf(value, value_size, "%s", h->run.won ? "Finished" : h->run.over ? "Over" : h->rules.seed);
 }
 
@@ -424,8 +444,10 @@ const char *hub_note(const Hub *h)
     case ROW_NEW: return "Choose a seed and the rules";
     case ROW_STORY: return "The original game with your fighter, controls and display";
     case ROW_EXTRAS: return "Who you play, how it controls and what it shows";
-    case ROW_ROSTER: return "Who is installed, what they can do, and how to add more";
-    case ROW_IMPORT: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2, or a package that somebody made";
+    case ROW_ROSTER: return h->screen == HUB_SOUL ? "Who is installed and what they can do, an example to change, and their folder"
+                                                  : "Who is installed and what they can do. More of them: main menu, Extras, S.O.U.L.";
+    case ROW_IMAGE: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2. Needed once, then its fighters are your own files";
+    case ROW_PACKAGE: return "A character that somebody made. It can also be dropped on this window";
     case ROW_EXAMPLE: return "A drawn figure with two moves, to change into a character of your own";
     case ROW_FOLDER: return "Put packages there or change them. Come back to this screen to see them";
     case ROW_LIST: return "Where everything is, as a text file. For when you are stuck";

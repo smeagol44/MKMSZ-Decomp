@@ -236,10 +236,12 @@ static int randomizer(SDL_Window *window)
     /* The example is written, chosen and there again at the next launch, a
      * dropped package goes into the folder, and a damaged one says why. */
     launch(window, &o);
-    shell_randomizer(&shell);
     shell.quit = false;
-    CHECK(!h->draft.roster->count);
-    CHECK(!FOLLOW(PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(DOWN), PRESS(RETURN), PRESS(RETURN)));
+    CHECK(!h->draft.roster->count && shell.front.rows[2].item == ITEM_EXTRAS);
+    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL},
+                  {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_EXTRAS, KEY, SDL_SCANCODE_RETURN, NULL},
+                  PRESS(ESCAPE), {SCREEN_EXTRAS, KEY, SDL_SCANCODE_RETURN, NULL},
+                  PRESS(DOWN), PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), PRESS(RETURN)));
     CHECK(!fault && h->screen == HUB_ROSTER && h->draft.roster->ready == 1 && h->draft.value[CHOICE_FIGHTER] == 1 && h->good);
     char error[SOUL_REASON];
     CHECK(starter_write("made", "zoe", "Zoe", error) && SDL_SaveFile("wrong.soul", "junk", 4));
@@ -387,6 +389,7 @@ int main(int argc, char **argv)
     launch(window, &o);
     CHECK(FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, STICK_DOWN, 0, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
                  {SCREEN_PAGE + PAGE_AUDIO, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_LEFT, NULL},
@@ -400,6 +403,7 @@ int main(int argc, char **argv)
                  {SCREEN_BINDS, KEY, SDL_SCANCODE_SPACE, NULL}, {SCREEN_BINDS, KEY, SDL_SCANCODE_ESCAPE, NULL},
                  {SCREEN_CONTROLS, KEY, SDL_SCANCODE_ESCAPE, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_START, NULL}) == &stand_in);

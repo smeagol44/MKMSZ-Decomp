@@ -12,7 +12,7 @@ out.mkdir(parents=True, exist_ok=True)
 SCREENS = {"rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "options", "video", "video-textures",
            "audio", "controls", "binds", "binds-waiting", "game", "splash", "pause", "pause-leave",
            "randomizer", "randomizer-new", "randomizer-map", "randomizer-extras",
-           "randomizer-characters", "randomizer-import"}
+           "randomizer-characters", "main-randomizer", "extras", "soul", "soul-characters", "soul-example"}
 
 
 def capture(png):

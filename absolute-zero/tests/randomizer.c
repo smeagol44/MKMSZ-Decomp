@@ -226,13 +226,14 @@ static int hub_walk(void)
     CHECK(!choices_absent(&read) && choices_character(&read) == &members[0]);
     strcpy(members[0].file.id, "sektor");
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=1\n") && choices_character(&read) == &members[0]);
+    hub_nav(&h, HUB_DOWN);
+    CHECK(h.rows[h.selected].item == ROW_BACK && h.count == 5);
+    hub_nav(&h, HUB_UP);
     /* Another folder: he keeps his place by name, or it is absent. */
     hub_roster(&h, &fewer);
     CHECK(h.draft.value[CHOICE_FIGHTER] == 1 && choices_character(&h.draft) == &members[1] && h.selected == 1);
     hub_roster(&h, NULL);
-    CHECK(!h.draft.value[CHOICE_FIGHTER] && !strcmp(choices_absent(&h.draft), "zoe") && h.count == 5);
-    hub_nav(&h, HUB_UP);
-    hub_nav(&h, HUB_UP);
+    CHECK(!h.draft.value[CHOICE_FIGHTER] && !strcmp(choices_absent(&h.draft), "zoe") && h.count == 2);
     hub_nav(&h, HUB_BACK);
     CHECK(h.screen == HUB_EXTRAS && h.rows[h.selected].item == ROW_ROSTER);
     hub_nav(&h, HUB_BACK);
@@ -240,6 +241,21 @@ static int hub_walk(void)
     hub_nav(&h, HUB_BACK);
     hub_nav(&h, HUB_BACK);
     CHECK(hub_take(&h) == HUB_CLOSE);
+    /* S.O.U.L. on its own: two ways to import, and the list with what manages it. */
+    hub_soul(&h);
+    CHECK(h.count == 4 && !hub_take(&h));
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(hub_take(&h) == HUB_IMAGE);
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(hub_take(&h) == HUB_PACKAGE);
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_ROSTER && hub_take(&h) == HUB_LOOK && h.count == 4 && h.rows[1].item == ROW_EXAMPLE);
+    hub_nav(&h, HUB_BACK);
+    CHECK(h.screen == HUB_SOUL && h.rows[h.selected].item == ROW_ROSTER && !hub_take(&h));
+    hub_nav(&h, HUB_BACK);
+    CHECK(h.screen == HUB_SOUL && hub_take(&h) == HUB_CLOSE);
     return 0;
 }
 

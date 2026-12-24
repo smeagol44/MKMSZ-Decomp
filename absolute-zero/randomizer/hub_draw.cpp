@@ -143,8 +143,7 @@ void member(Canvas &c, const Hub &h, float a)
     const HubItem item = h.rows[h.selected].item;
     c.box({left, top}, {right, bottom}, 10, fade(0x0f294a90, a));
     if (item != ROW_MEMBER) {
-        const char *text = item == ROW_IMPORT ? "Choose your Mortal Kombat Trilogy image once. Its fighters become packages in your own folder, and the game doesn't need the image for them again. A .soul package that somebody made can be chosen here as well, or dropped on this window."
-                         : item == ROW_EXAMPLE ? "Writes a complete character that needs no image of a cartridge. Replace its pictures, sounds and moves one after the other. Give the folder and the id in soul.json another name to keep both."
+        const char *text = item == ROW_EXAMPLE ? "Writes a complete character that needs no image of a cartridge. Replace its pictures, sounds and moves one after the other. Give the folder and the id in soul.json another name to keep both."
                          : item == ROW_FOLDER ? "Each character is a folder with text files, pictures and sounds that can be changed, or one .soul file, which is the same folder as a ZIP file. The guide is docs/soul.md in the project of Absolute Zero."
                                               : "";
         paragraph(c, left + 28, top + 28, 20, right - left - 56, fade(TEXT, a), text);
@@ -183,7 +182,7 @@ void member(Canvas &c, const Hub &h, float a)
 void draw_hub(Canvas &c, const Hub &h, const Front &f, float screen)
 {
     const float a = screen * h.shown * h.shown * (3 - 2 * h.shown);
-    static const char *const titles[] = {"RANDOMIZER", "", "NEW RUN", "FIGHTER AND EXTRAS", "REPLACE YOUR RUN?", "PLAY THE STORY", "CHARACTERS"};
+    static const char *const titles[] = {"RANDOMIZER", "", "NEW RUN", "FIGHTER AND EXTRAS", "REPLACE YOUR RUN?", "PLAY THE STORY", "CHARACTERS", "S.O.U.L."};
     const bool tall = h.screen == HUB_NEW || h.screen == HUB_EXTRAS || h.screen == HUB_ROSTER;
     float note = 628;
     if (h.screen == HUB_MAP) {
@@ -196,6 +195,8 @@ void draw_hub(Canvas &c, const Hub &h, const Front &f, float screen)
         c.text({MIDDLE, tall ? 52.f : 160.f}, 28, fade(TEXT, a), titles[h.screen], .5f, 8, true);
         if (h.screen == HUB_REPLACE)
             c.text({MIDDLE, 230}, 20, fade(MUTED, a), "You have a run that isn't finished. A new one takes its place.", .5f);
+        if (h.screen == HUB_SOUL)
+            c.text({MIDDLE, 206}, 20, fade(MUTED, a), "Characters are your own files. Play them in the Randomizer and in its story.", .5f);
         if (h.screen == HUB_HOME)
             c.text({MIDDLE, 206}, 20, fade(MUTED, a), "Eight open stages. Keys, powers and items lie somewhere else each time.", .5f);
     }

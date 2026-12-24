@@ -33,7 +33,7 @@ const ChoiceInfo choice_info[CHOICE_COUNT] = {
     [CHOICE_ALL_KEYS] = {"all_keys", "All keys", "Every door opens from the start", "For trying things out", 0, 1, 0, off_on},
     [CHOICE_ALL_POWERS] = {"all_powers", "All powers", "Every power from the start", NULL, 0, 1, 0, off_on},
 
-    [CHOICE_FIGHTER] = {"fighter", "Fighter", "Who you play. More of them under Characters", "Fighter", 0, 0, 0, NULL},
+    [CHOICE_FIGHTER] = {"fighter", "Fighter", "Who you play. More of them: main menu, Extras, S.O.U.L.", "Fighter", 0, 0, 0, NULL},
     [CHOICE_OUTFIT] = {"outfit", "Outfit", "Color of the clothing", NULL, 0, OUTFIT_HUE, 0, outfits},
     [CHOICE_HUE] = {"hue", "Color", "Around the color wheel, from red over green and blue", NULL, 0, 35, 20, NULL},
     [CHOICE_TURN] = {"turn", "Turning", "Automatic: face the way you walk, and hold Turn to walk backwards", "Controls", 0, 1, 0, turns},

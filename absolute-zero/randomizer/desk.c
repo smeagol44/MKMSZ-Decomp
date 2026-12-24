@@ -192,7 +192,7 @@ static bool tell_absent(const Desk *d, const char *reason, char *text, size_t si
             return true;
         }
     }
-    SDL_snprintf(text, size, "%s isn't installed. Import the character again or choose another fighter. %s", name, reason);
+    SDL_snprintf(text, size, "%s isn't installed. Import the character again (main menu, Extras, S.O.U.L.) or choose another fighter. %s", name, reason);
     return true;
 }
 
@@ -291,18 +291,33 @@ void desk_close(Desk *d)
     *d = (Desk){0};
 }
 
-void desk_enter(Desk *d)
+/* Read the folder. True if the chosen one can't be played, with the reason. */
+static bool gather(Desk *d, char *text, size_t size)
 {
-    const bool good = load_run(d);
-    if (d->folder) d->hub.saved = saved_stage(d->folder);
     look(d);
     /* An image from before there were packages: its fighters are taken once,
      * and again when the chosen one is missing. The others stay as they are. */
-    char error[SOUL_REASON] = "", text[sizeof d->hub.notice];
+    char error[SOUL_REASON] = "";
     if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || !soul_list(d->characters, false, NULL, NULL)) &&
         import(d, d->donor, error) < 0)
         SDL_Log("Characters: %s", error);
-    const bool lost = tell_absent(d, error, text, sizeof text);
+    return tell_absent(d, error, text, size);
+}
+
+void desk_manage(Desk *d)
+{
+    char text[sizeof d->hub.notice];
+    const bool lost = gather(d, text, sizeof text);
+    hub_say(&d->hub, lost ? text : NULL, false);
+    hub_soul(&d->hub);
+}
+
+void desk_enter(Desk *d)
+{
+    char text[sizeof d->hub.notice];
+    const bool good = load_run(d);
+    if (d->folder) d->hub.saved = saved_stage(d->folder);
+    const bool lost = gather(d, text, sizeof text);
     hub_say(&d->hub, !good ? "The run's file is damaged and was left as it is. A new run keeps a copy of it." : lost ? text : NULL, false);
     hub_enter(&d->hub);
 }
