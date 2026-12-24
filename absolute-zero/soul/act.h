@@ -14,7 +14,7 @@
 /* The character's part of the game's memory: past the console's own, where
  * the game never looks by itself (guest.h). */
 enum { CAST_AT = 0x610000, CAST_END = 0x6c0000, CAST_VA = (int)0x80610000 };
-enum { MOVES_MOST = 12, COMMANDS_MOST = 16, SHOTS_MOST = 8, REACTIONS_MOST = 7, ARTS_MOST = 16, EFFECTS_MOST = 16, ANIMATIONS_MOST = 160, SOUNDS_MOST = 48 };
+enum { MOVES_MOST = 12, COMMANDS_MOST = 16, SHOTS_MOST = 8, REACTIONS_MOST = 6, ARTS_MOST = 16, EFFECTS_MOST = 16, ANIMATIONS_MOST = 160, SOUNDS_MOST = 48 };
 
 /* Places are offsets in the fighter's file, or addresses in the part above. */
 typedef struct {

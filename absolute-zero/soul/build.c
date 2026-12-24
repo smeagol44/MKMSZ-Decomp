@@ -420,7 +420,11 @@ static void arts(Build *b, const Character *c, Drawings *d)
 
 /* ---- Strikes and combos --------------------------------------------------------------------- */
 
-static const uint8_t reaction_slots[REACTIONS_MOST + 1] = {0x0d, 0x23, 0x2b, 0x49, 0x4c, 0x4d, 0x4e, 0x53};
+/* Entries of the reaction table that wait without end and that no strike of
+ * the game names. 0x0D waits too, but two enemies hold the player with it.
+ * From 0x40 on they are entries of the blocked table behind it: 0x49 and 0x4D
+ * wait as well, but code loads them by their own address. */
+static const uint8_t reaction_slots[REACTIONS_MOST] = {0x2b, 0x23, 0x4c, 0x4e, 0x53, 0x54};
 enum { REACTION_TABLE = 0xa1d90, BLOCKED_REACTION = 5 };
 
 static void strike_record(Build *b, int32_t *box, const int32_t *strike, int32_t *place)
@@ -685,7 +689,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     }
     cast->reactions = c->reactions;
     memcpy(cast->reaction, c->reaction, sizeof cast->reaction);
-    for (unsigned i = 0; i < c->reactions; ++i) image_put(image, REACTION_TABLE + 4u * reaction_slots[i], act_start(ACT_REACTION, i));
+    for (unsigned i = 0; i < c->reactions; ++i) image_expect(image, REACTION_TABLE + 4u * reaction_slots[i], 0x8004e0c0, act_start(ACT_REACTION, i));
     combos(b, c, image);
     commands(b, c, image, clean);
     image_expect(image, TRANSFER_LIMIT, 0x2cc20003, 0x2cc20004);

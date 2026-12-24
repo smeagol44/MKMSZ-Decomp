@@ -6,7 +6,6 @@
     "strike": {"box": [99, 44, 47, 61], "damage": 18, "blocked_damage": 2, "reaction": "forceball"},
     "hum": "forceball-hum",
     "hum_every": 3,
-    "arms_after": 1,
     "impact": {"sound": "forceball-hit"}
   },
   "slow-forceball": {
@@ -16,7 +15,6 @@
     "strike": {"box": [99, 44, 47, 61], "damage": 18, "blocked_damage": 2, "reaction": "forceball"},
     "hum": "forceball-hum",
     "hum_every": 3,
-    "arms_after": 1,
     "impact": {"sound": "forceball-hit"}
   },
   "acid": {
