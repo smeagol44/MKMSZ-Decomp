@@ -25,12 +25,12 @@ static bool select_mode(char **args, Options *o)
 int main(void)
 {
     Options o;
-    char *live[] = {"aurora", "--rom", "image", NULL};
-    char *legacy[] = {"aurora", "--rom", "image", "--temple", NULL};
-    char *modified[] = {"aurora", "image", "--checkpoint", "5", "--temple", "--difficulty", "4", NULL};
-    char *fresh[] = {"aurora", "--difficulty", "0", "image", "--checkpoint", "2", NULL};
-    char *conflict[] = {"aurora", "image", "--temple", "--stage", "wind", NULL};
-    char *resume[] = {"aurora", "image", "--stage", "temple", "--continue", NULL};
+    char *live[] = {"absolute-zero", "--rom", "image", NULL};
+    char *legacy[] = {"absolute-zero", "--rom", "image", "--temple", NULL};
+    char *modified[] = {"absolute-zero", "image", "--checkpoint", "5", "--temple", "--difficulty", "4", NULL};
+    char *fresh[] = {"absolute-zero", "--difficulty", "0", "image", "--checkpoint", "2", NULL};
+    char *conflict[] = {"absolute-zero", "image", "--temple", "--stage", "wind", NULL};
+    char *resume[] = {"absolute-zero", "image", "--stage", "temple", "--continue", NULL};
     CHECK(select_mode(live, &o) && o.campaign);
     CHECK(select_mode(legacy, &o) && o.temple && !o.campaign);
     CHECK(select_mode(modified, &o) && o.temple && !o.campaign && o.checkpoint == 5 && o.difficulty == 4);
@@ -39,6 +39,19 @@ int main(void)
     CHECK(select_mode(fresh, &o) && o.campaign && o.checkpoint == 2 && !o.difficulty);
     CHECK(!select_mode(conflict, &o));
     CHECK(!select_mode(resume, &o));
+
+    /* Without an image: the main menu, unless a developer mode is named. */
+    char *plain[] = {"absolute-zero", NULL};
+    char *tuned[] = {"absolute-zero", "--fps", "60", "--gpu", "vulkan", "--mute", NULL};
+    char *demo[] = {"absolute-zero", "--night-signal", "--fps", "144", NULL};
+    char *script[] = {"absolute-zero", "--replay", "--log", "x.csv", NULL};
+    char *mixed[] = {"absolute-zero", "--night-signal", "image", NULL};
+    CHECK(select_mode(plain, &o) && o.app && !o.demo);
+    CHECK(select_mode(tuned, &o) && o.app && o.prefs.cap == 60 && o.muted && !strcmp(o.gpu, "vulkan"));
+    CHECK(select_mode(demo, &o) && o.demo && !o.app);
+    CHECK(select_mode(script, &o) && o.demo && !o.app && o.replay);
+    CHECK(select_mode(live, &o) && !o.app && !o.demo);
+    CHECK(!select_mode(mixed, &o));
 
     CampaignSave file;
     uint8_t bytes[SAVE_SIZE];

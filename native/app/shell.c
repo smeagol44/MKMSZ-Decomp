@@ -1,0 +1,457 @@
+#include "shell.h"
+#include "rom.h"
+#include "save_file.h"
+#include "sdl_gpu.h"
+#include <string.h>
+
+enum { FIRST_REPEAT = 380, NEXT_REPEAT = 90 };
+static Uint32 chosen; /* event: the file dialog closed */
+
+/* May run on another thread. Hand the answer to the event queue. */
+static void SDLCALL dialog_done(void *data, const char *const *files, int filter)
+{
+    (void)data;
+    (void)filter;
+    SDL_Event e = {0};
+    e.type = chosen;
+    e.user.code = files ? 0 : -1;
+    e.user.data1 = files && *files ? SDL_strdup(*files) : NULL;
+    if (!files) SDL_Log("File dialog: %s", SDL_GetError());
+    SDL_PushEvent(&e);
+}
+
+static void open_dialog(Shell *s)
+{
+    static const SDL_DialogFileFilter filters[] = {{"Nintendo 64 image", "z64;Z64;n64;v64"}, {"All files", "*"}};
+    if (s->dialog) return;
+    s->dialog = true;
+    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, filters, SDL_arraysize(filters), NULL, false);
+}
+
+static void save(Shell *s)
+{
+    if (!profile_save(&s->profile)) SDL_Log("Settings: %s", SDL_GetError());
+}
+
+void shell_keep(Shell *s, const Settings *before)
+{
+    const struct {
+        Setting which;
+        bool changed;
+    } keys[] = {{SETTING_FULLSCREEN, before->fullscreen != s->live->fullscreen},
+                {SETTING_FRAME_RATE, before->cap != s->live->cap},
+                {SETTING_SMOOTH_MOTION, before->blend != s->live->blend}};
+    for (size_t i = 0; i < SDL_arraysize(keys); ++i) {
+        if (!keys[i].changed) continue;
+        setting_copy(&s->profile.prefs, s->live, keys[i].which);
+        save(s);
+    }
+}
+
+static void apply_setting(Shell *s, Play *game)
+{
+    Setting which = s->front.setting;
+    if (which == SETTING_FULLSCREEN && !SDL_SetWindowFullscreen(s->window, s->live->fullscreen)) {
+        SDL_Log("Fullscreen: %s", SDL_GetError());
+        s->live->fullscreen = !s->live->fullscreen;
+        front_refresh(&s->front);
+        return;
+    }
+    if (which == SETTING_VOLUME && game) play_volume(game, s->live->volume);
+    setting_copy(&s->profile.prefs, s->live, which);
+    save(s);
+}
+
+static void remember(Shell *s)
+{
+    if (!profile_remember(&s->profile, s->rom)) SDL_Log("The ROM location wasn't saved: %s", SDL_GetError());
+}
+
+void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Profile *profile)
+{
+    *s = (Shell){0};
+    s->window = window;
+    s->renderer = renderer;
+    s->profile = *profile;
+    *profile = (Profile){0};
+    s->live = &o->prefs;
+    s->muted = o->muted;
+    s->held = -1;
+    if (!chosen) chosen = SDL_RegisterEvents(1);
+
+    /* The remembered image first, then one next to the program. */
+    char notice[160] = "";
+    const char *problem = s->profile.rom ? rom_problem(s->profile.rom) : NULL;
+    if (problem) SDL_snprintf(notice, sizeof notice, "Your last ROM is unavailable.  %s", problem);
+    if (s->profile.rom && !problem) s->rom = SDL_strdup(s->profile.rom);
+    else if ((s->rom = rom_nearby()) != NULL) {
+        notice[0] = 0;
+        remember(s);
+    }
+    front_open(&s->front, s->live, saved_stage(s->profile.folder), s->rom != NULL, notice);
+    open_pad(&s->devices);
+    if (s->devices.pad) s->front.input = INPUT_PAD;
+}
+
+void shell_close(Shell *s)
+{
+    close_pad(&s->devices);
+    front_close(&s->front);
+    SDL_free(s->rom);
+    profile_close(&s->profile);
+}
+
+/* ---- Input ---- */
+
+static const char *button_name(SDL_Gamepad *pad, SDL_GamepadButton button, const char *otherwise)
+{
+    switch (SDL_GetGamepadButtonLabel(pad, button)) {
+    case SDL_GAMEPAD_BUTTON_LABEL_A: return "A";
+    case SDL_GAMEPAD_BUTTON_LABEL_B: return "B";
+    case SDL_GAMEPAD_BUTTON_LABEL_CROSS: return "Cross";
+    case SDL_GAMEPAD_BUTTON_LABEL_CIRCLE: return "Circle";
+    default: return otherwise;
+    }
+}
+
+static void use_pad(Shell *s)
+{
+    s->front.input = INPUT_PAD;
+    s->front.accept = button_name(s->devices.pad, SDL_GAMEPAD_BUTTON_SOUTH, "A");
+    s->front.back = button_name(s->devices.pad, SDL_GAMEPAD_BUTTON_EAST, "B");
+    SDL_HideCursor();
+}
+
+static void hold(Shell *s, int nav, bool down)
+{
+    if (!down) {
+        if (s->held == nav) s->held = -1;
+        return;
+    }
+    use_pad(s);
+    s->held = nav;
+    s->repeat = SDL_GetTicks() + FIRST_REPEAT;
+    front_nav(&s->front, (Nav)nav);
+}
+
+static void pad_event(Shell *s, const SDL_Event *e)
+{
+    Devices *d = &s->devices;
+    SDL_JoystickID id = d->pad ? SDL_GetGamepadID(d->pad) : 0;
+    if (e->type == SDL_EVENT_GAMEPAD_ADDED) {
+        open_pad(d);
+    } else if (e->type == SDL_EVENT_GAMEPAD_REMOVED && id == e->gdevice.which) {
+        close_pad(d);
+        open_pad(d);
+        s->held = -1;
+        if (!d->pad) s->front.input = INPUT_KEYBOARD;
+    } else if (e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION && id == e->gaxis.which) {
+        int i = e->gaxis.axis, old;
+        if (i != SDL_GAMEPAD_AXIS_LEFTX && i != SDL_GAMEPAD_AXIS_LEFTY) return;
+        old = d->axes[i];
+        int now = e->gaxis.value > 18000 ? 1 : e->gaxis.value < -18000 ? -1 : SDL_abs(e->gaxis.value) > 11000 ? old : 0;
+        if (now == old) return;
+        d->axes[i] = now;
+        int low = i == SDL_GAMEPAD_AXIS_LEFTX ? NAV_LEFT : NAV_UP, high = low + 1;
+        if (old) hold(s, old < 0 ? low : high, false);
+        if (now) hold(s, now < 0 ? low : high, true);
+    } else if ((e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || e->type == SDL_EVENT_GAMEPAD_BUTTON_UP) &&
+               id == e->gbutton.which) {
+        bool down = e->gbutton.down;
+        switch (e->gbutton.button) {
+        case SDL_GAMEPAD_BUTTON_DPAD_UP: hold(s, NAV_UP, down); return;
+        case SDL_GAMEPAD_BUTTON_DPAD_DOWN: hold(s, NAV_DOWN, down); return;
+        case SDL_GAMEPAD_BUTTON_DPAD_LEFT: hold(s, NAV_LEFT, down); return;
+        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: hold(s, NAV_RIGHT, down); return;
+        default: break;
+        }
+        if (!down) return;
+        use_pad(s);
+        bool paused = s->front.behind == SCREEN_PAUSE;
+        if (e->gbutton.button == SDL_GAMEPAD_BUTTON_SOUTH) front_nav(&s->front, NAV_ACCEPT);
+        if (e->gbutton.button == SDL_GAMEPAD_BUTTON_EAST) front_nav(&s->front, NAV_BACK);
+        if (e->gbutton.button == SDL_GAMEPAD_BUTTON_START) front_nav(&s->front, paused ? NAV_MENU : NAV_ACCEPT);
+    }
+}
+
+static void key_event(Shell *s, const SDL_KeyboardEvent *key)
+{
+    int nav;
+    switch (key->scancode) {
+    case SDL_SCANCODE_UP: nav = NAV_UP; break;
+    case SDL_SCANCODE_DOWN: nav = NAV_DOWN; break;
+    case SDL_SCANCODE_LEFT: nav = NAV_LEFT; break;
+    case SDL_SCANCODE_RIGHT: nav = NAV_RIGHT; break;
+    case SDL_SCANCODE_RETURN:
+    case SDL_SCANCODE_KP_ENTER:
+    case SDL_SCANCODE_SPACE: nav = NAV_ACCEPT; break;
+    case SDL_SCANCODE_ESCAPE:
+    case SDL_SCANCODE_BACKSPACE: nav = NAV_BACK; break;
+    case SDL_SCANCODE_F11:
+        if (key->repeat) return;
+        setting_step(s->live, SETTING_FULLSCREEN, 0);
+        s->front.setting = SETTING_FULLSCREEN;
+        front_refresh(&s->front);
+        apply_setting(s, NULL);
+        return;
+    default: return;
+    }
+    if (key->repeat && nav >= NAV_ACCEPT) return;
+    if ((key->mod & SDL_KMOD_ALT) && nav == NAV_ACCEPT) return;
+    s->front.input = INPUT_KEYBOARD;
+    front_nav(&s->front, (Nav)nav);
+}
+
+static void point(Shell *s, float x, float y, bool click)
+{
+    int w, h;
+    if (!SDL_GetWindowSize(s->window, &w, &h) || !w || !h) return;
+    float scale = SDL_min((float)w / 1280, (float)h / 720);
+    s->front.input = INPUT_MOUSE;
+    SDL_ShowCursor();
+    front_point(&s->front, 640 + (x - (float)w / 2) / scale, 360 + (y - (float)h / 2) / scale, click);
+}
+
+void shell_event(Shell *s, const SDL_Event *e)
+{
+    if (e->type == chosen) {
+        s->dialog = false;
+        if (e->user.data1) front_offer(&s->front, e->user.data1);
+        else if (e->user.code < 0) front_browse(&s->front);
+        SDL_free(e->user.data1);
+        return;
+    }
+    switch (e->type) {
+    case SDL_EVENT_KEY_DOWN: key_event(s, &e->key); break;
+    case SDL_EVENT_MOUSE_MOTION:
+        if (e->motion.xrel != 0 || e->motion.yrel != 0) point(s, e->motion.x, e->motion.y, false);
+        break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        if (e->button.button == SDL_BUTTON_LEFT) point(s, e->button.x, e->button.y, true);
+        break;
+    case SDL_EVENT_MOUSE_WHEEL: front_wheel(&s->front, e->wheel.integer_y); break;
+    case SDL_EVENT_DROP_BEGIN:
+    case SDL_EVENT_DROP_POSITION: s->front.hover = true; break;
+    case SDL_EVENT_DROP_COMPLETE: s->front.hover = false; break;
+    case SDL_EVENT_DROP_FILE:
+        s->front.hover = false;
+        if (e->drop.data) front_offer(&s->front, e->drop.data);
+        break;
+    case SDL_EVENT_WINDOW_FOCUS_LOST: s->held = -1; break;
+    default: pad_event(s, e); break;
+    }
+}
+
+/* ---- During a game ---- */
+
+bool shell_pauses(const SDL_Event *e)
+{
+    return (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat && e->key.scancode == SDL_SCANCODE_ESCAPE) ||
+           (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e->gbutton.button == SDL_GAMEPAD_BUTTON_START);
+}
+
+/* Restarting at a touch belongs to command-line launches. Here it would
+ * throw progress away, and pads report their share button like this. */
+bool shell_restarts(const SDL_Event *e)
+{
+    return ((e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_KEY_UP) && e->key.scancode == SDL_SCANCODE_R) ||
+           ((e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || e->type == SDL_EVENT_GAMEPAD_BUTTON_UP) &&
+            e->gbutton.button == SDL_GAMEPAD_BUTTON_MISC1);
+}
+
+void shell_pause(Shell *s, Play *game, bool pause)
+{
+    play_pause(game, pause);
+    s->clock = SDL_GetTicksNS();
+    s->held = -1;
+    if (pause) {
+        front_pause(&s->front);
+        open_pad(&s->devices);
+        SDL_zeroa(s->devices.axes);
+        if (s->front.input == INPUT_MOUSE) SDL_ShowCursor();
+    } else {
+        s->front.screen = s->front.next = SCREEN_GAME;
+        s->front.leaving = false;
+        close_pad(&s->devices);
+        SDL_HideCursor();
+    }
+}
+
+/* Move the front end on by the time since the last call. */
+static Request step(Shell *s)
+{
+    uint64_t now = SDL_GetTicksNS();
+    if (s->held >= 0 && SDL_GetTicks() >= s->repeat) {
+        s->repeat = SDL_GetTicks() + NEXT_REPEAT;
+        front_nav(&s->front, (Nav)s->held);
+    }
+    Request pressed = front_take(&s->front);
+    front_tick(&s->front, (float)(now - s->clock) / 1e9f);
+    s->clock = now;
+    return pressed ? pressed : front_take(&s->front);
+}
+
+Request shell_step(Shell *s, Play *game)
+{
+    Request r = step(s);
+    if (r == REQUEST_SETTING) apply_setting(s, game);
+    return r;
+}
+
+/* ---- Menus ---- */
+
+static Play *load(Shell *s)
+{
+    Play *game = campaign_open(s->rom, false, s->muted, 0, 0,
+                               s->live->difficulty, s->front.resume);
+    if (!game) {
+        SDL_Log("Game: %s", SDL_GetError());
+        return NULL;
+    }
+    play_volume(game, s->live->volume);
+    return game;
+}
+
+Play *shell_menu(Shell *s)
+{
+    Play *game = NULL;
+    s->clock = SDL_GetTicksNS();
+    open_pad(&s->devices);
+    for (;;) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e)) {
+            gpu_event(&e);
+            if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
+                s->quit = true;
+                play_close(game);
+                return NULL;
+            }
+            shell_event(s, &e);
+        }
+        uint64_t began = SDL_GetTicksNS();
+        Request r = shell_step(s, NULL);
+        if (s->front.screen == SCREEN_SPLASH) SDL_HideCursor();
+        /* The requests below can take a moment, so show the frame first. */
+        Frame f = {0};
+        f.front = &s->front;
+        Present shown = present(s->renderer, &f, NULL);
+        if (shown == PRESENT_FAILED) {
+            s->failed = true;
+            play_close(game);
+            return NULL;
+        }
+        switch (r) {
+        case REQUEST_DIALOG: open_dialog(s); break;
+        case REQUEST_CHECK: {
+            const char *problem = rom_problem(s->front.path);
+            if (!problem) {
+                SDL_free(s->rom);
+                s->rom = SDL_strdup(s->front.path);
+                remember(s);
+            }
+            front_checked(&s->front, problem);
+            break;
+        }
+        case REQUEST_LOAD:
+            game = load(s);
+            if (game) s->front.loaded = true;
+            else {
+                const char *problem = rom_problem(s->rom);
+                if (problem) front_failed(&s->front, SCREEN_ROM, problem);
+                else front_failed(&s->front, SCREEN_MAIN,
+                                  s->front.resume ? "The saved game can't be loaded. Its file was left as it is."
+                                                  : "The game can't be started.");
+            }
+            s->clock = SDL_GetTicksNS();
+            break;
+        case REQUEST_START:
+            close_pad(&s->devices);
+            s->held = -1;
+            return game;
+        case REQUEST_EXIT:
+            s->quit = true;
+            return NULL;
+        default: break;
+        }
+        unsigned cap = s->live->cap ? SDL_min(s->live->cap, 120) : 120;
+        uint64_t used = SDL_GetTicksNS() - began, slot = SDL_NS_PER_SECOND / cap;
+        if (used < slot) SDL_DelayPrecise(slot - used);
+    }
+}
+
+void shell_return(Shell *s, const char *problem)
+{
+    front_saved(&s->front, saved_stage(s->profile.folder));
+    front_menu(&s->front);
+    if (problem) front_failed(&s->front, SCREEN_MAIN, problem);
+    SDL_ShowCursor();
+}
+
+/* ---- Tour ---- */
+
+static bool settle(Renderer *renderer, Front *front, float seconds, const char *file)
+{
+    Frame f = {0};
+    f.front = front;
+    for (float t = 0; t < seconds; t += 1.f / 60) front_tick(front, 1.f / 60);
+    front_take(front);
+    for (int tries = 0; tries < 200; ++tries) {
+        Present shown = present(renderer, &f, file);
+        if (shown != PRESENT_SKIPPED) return shown == PRESENT_OK;
+        SDL_PumpEvents();
+        SDL_Delay(10);
+    }
+    return SDL_SetError("The window never became visible");
+}
+
+bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
+{
+    static const struct {
+        const char *name;
+        Nav moves[4];
+        int count;
+        float seconds;
+    } stops[] = {
+        {"main", {0}, 0, 2},
+        {"play", {NAV_ACCEPT}, 1, 1},
+        {"options", {NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 3, 1},
+        {"controls", {NAV_UP, NAV_UP, NAV_UP, NAV_ACCEPT}, 4, 1},
+        {"options-again", {NAV_BACK, NAV_DOWN, NAV_DOWN, NAV_RIGHT}, 4, 1},
+        {"splash", {NAV_BACK, NAV_UP, NAV_ACCEPT, NAV_ACCEPT}, 4, 1.8f},
+    };
+    (void)window;
+    if (!SDL_CreateDirectory(folder)) return false;
+    Settings prefs = defaults();
+    Front front;
+    char file[1024];
+    bool ok = true;
+#define SHOT(name, seconds)                                                                                  \
+    (SDL_snprintf(file, sizeof file, "%s/%s.png", folder, name), ok = ok && settle(renderer, &front, seconds, file))
+    front_open(&front, &prefs, NULL, false, NULL);
+    SHOT("rom", 1);
+    front.hover = true;
+    SHOT("rom-drop", .1f);
+    front.hover = false;
+    front_offer(&front, "/example/MKMSZ.v64");
+    SHOT("rom-checking", .5f);
+    front_checked(&front, "This image has a different byte order (.v64 or .n64). Convert it to .z64 first.");
+    SHOT("rom-refused", .5f);
+    front_close(&front);
+
+    front_open(&front, &prefs, "Earth", true, NULL);
+    for (size_t i = 0; i < SDL_arraysize(stops); ++i) {
+        for (int j = 0; j < stops[i].count; ++j) {
+            front_nav(&front, stops[i].moves[j]);
+            for (int k = 0; k < 40; ++k) front_tick(&front, 1.f / 60);
+        }
+        SHOT(stops[i].name, stops[i].seconds);
+    }
+    front_pause(&front);
+    SHOT("pause", 1);
+    front_nav(&front, NAV_UP);
+    front_nav(&front, NAV_ACCEPT);
+    SHOT("pause-leave", 1);
+    front_close(&front);
+#undef SHOT
+    return ok;
+}

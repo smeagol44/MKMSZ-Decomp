@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Absolute Zero
+Comment=Play Mortal Kombat Mythologies: Sub-Zero from your own cartridge image
+Exec=absolute-zero
+Icon=absolute-zero
+StartupWMClass=absolute-zero
+Terminal=false
+Categories=Game;ActionGame;

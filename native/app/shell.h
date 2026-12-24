@@ -1,0 +1,43 @@
+#ifndef ABSOLUTE_ZERO_SHELL_H
+#define ABSOLUTE_ZERO_SHELL_H
+#include "frontend.h"
+#include "options.h"
+#include "play.h"
+#include "render.h"
+
+/* Runs the front end in the window: input, file dialog, image check,
+ * settings on disk and the hand-over to the game and back. */
+typedef struct {
+    Front front;
+    Profile profile;      /* as saved */
+    Settings *live;       /* with this launch's command-line choices */
+    SDL_Window *window;
+    Renderer *renderer;
+    Devices devices;
+    char *rom;            /* accepted image */
+    bool muted, dialog, quit, failed;
+    bool stopped;         /* the game itself reported an error */
+    int held;             /* direction kept pressed on the pad, or -1 */
+    uint64_t repeat, clock;
+} Shell;
+
+void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Profile *profile);
+void shell_close(Shell *s);
+/* Menus up to the end of the splash. NULL once the player exits, or with
+ * failed set after an error. */
+Play *shell_menu(Shell *s);
+/* Back to the main menu. problem is NULL after a normal end. */
+void shell_return(Shell *s, const char *problem);
+
+/* While a game runs. The session owns the clock. */
+bool shell_pauses(const SDL_Event *e);
+bool shell_restarts(const SDL_Event *e);
+void shell_pause(Shell *s, Play *game, bool pause);
+void shell_event(Shell *s, const SDL_Event *e);
+Request shell_step(Shell *s, Play *game);
+void shell_keep(Shell *s, const Settings *before);
+
+/* Draw every screen without an image or the player's files and write one
+ * PNG each. Developer and CI use. */
+bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder);
+#endif

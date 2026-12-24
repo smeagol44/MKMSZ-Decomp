@@ -2,6 +2,7 @@
 #include "save_file.h"
 #include "music.h"
 #include "platform.h"
+#include "settings.h"
 #include <SDL3/SDL.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -54,7 +55,7 @@ Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, 
         p->number = p->campaign ? number : 0;
         p->resume = resume;
         if (p->campaign && !replay && ok) {
-            char *dir = SDL_GetPrefPath("AbsoluteZero", "Aurora");
+            char *dir = data_folder();
             p->save_path = open_save_file(&p->save, dir);
             SDL_free(dir);
         }
@@ -82,6 +83,21 @@ void play_close(Play *p)
     SDL_free(p->save_path);
     SDL_free(p->rom);
     SDL_free(p);
+}
+
+void play_pause(Play *p, bool pause)
+{
+    music_pause(p->music, pause);
+}
+
+void play_volume(Play *p, unsigned percent)
+{
+    music_volume(p->music, percent);
+}
+
+bool play_ended(const Play *p)
+{
+    return stage_state(p->stage)->ended;
 }
 
 /* Sigma V logical actions, before the game's button configuration. These

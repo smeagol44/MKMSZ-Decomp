@@ -8,6 +8,10 @@ bool options(int argc, char **argv, Options *o)
         const char *arg = argv[i];
         if (!strcmp(arg, "--replay"))
             o->replay = true;
+        else if (!strcmp(arg, "--night-signal"))
+            o->demo = true;
+        else if (!strcmp(arg, "--menu-tour") && i + 1 < argc)
+            o->menus = argv[++i];
         else if (!strcmp(arg, "--temple"))
             o->temple = true;
         else if (!strcmp(arg, "--campaign"))
@@ -82,5 +86,11 @@ bool options(int argc, char **argv, Options *o)
     if ((o->verify || o->solo || o->duel || o->temple) && !o->rom) return false;
     if (o->solo + o->duel + o->temple > 1) return false;
     if (o->rom && (o->log || o->capture)) return false;
-    return !o->log || !o->capture || strcmp(o->log, o->capture);
+    if (o->log && o->capture && !strcmp(o->log, o->capture)) return false;
+    /* The scripted replay and its records have always meant Night Signal. */
+    if (!o->rom && (o->replay || o->log || o->capture)) o->demo = true;
+    if (o->rom && (o->demo || o->menus)) return false;
+    if (o->demo && o->menus) return false;
+    o->app = !o->rom && !o->demo && !o->menus;
+    return true;
 }

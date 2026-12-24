@@ -16,7 +16,7 @@ def main():
     if bool(args.installed) != bool(args.rom) or (args.rom and not sys.platform.startswith("linux")):
         cli.error("supply --installed and --rom together on Linux for the XDG isolation check")
     with TemporaryDirectory() as root:
-        folder = Path(root) / "AbsoluteZero" / "Aurora"
+        folder = Path(root) / "AbsoluteZero"
         folder.mkdir(parents=True)
         subprocess.run([args.test.resolve()], cwd=folder, check=True)
         path = folder / "campaign.sav"
