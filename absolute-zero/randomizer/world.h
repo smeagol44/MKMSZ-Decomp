@@ -5,6 +5,9 @@
  * the MKMSZ-Randomizer catalog; offsets are into the clean USA Rev. 0 image. */
 #include <stdbool.h>
 #include <stdint.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef enum {
     POTION, FORMULA, EYE, HERBS, HEALTH_URN, SHIELD, EXTRA_LIFE, MANA, STRENGTH_URN, POWER,
@@ -59,4 +62,7 @@ extern const Place places[PLACES_WITH_CLEARS];
 int clear_place(int stage);
 /* "Wind 4", "Temple elevator", "Wind cleared". */
 void place_name(unsigned place, char *text, unsigned size);
+#ifdef __cplusplus
+}
+#endif
 #endif
