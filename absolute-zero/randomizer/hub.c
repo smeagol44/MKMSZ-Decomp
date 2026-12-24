@@ -115,6 +115,12 @@ void hub_roster(Hub *h, const Roster *roster)
     choose(h, h->draft.value[CHOICE_FIGHTER]);
 }
 
+void hub_seek(Hub *h, const char *id)
+{
+    const int at = roster_find(h->draft.roster, id);
+    if (h->screen == HUB_ROSTER && at >= 0) choose(h, at + 1);
+}
+
 static void leave(Hub *h)
 {
     const int from = h->from;
@@ -401,7 +407,7 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
     if (r->item == ROW_RESUME) snprintf(value, value_size, "%s", h->saved);
     if (r->item == ROW_CHOICE || r->item == ROW_FRESH) choice_text(&h->draft, (Choice)r->choice, value, value_size);
     if (r->item == ROW_SEED) snprintf(value, value_size, "%s%s", h->draft.seed, h->typing ? "_" : "");
-    if (r->item == ROW_ROSTER) snprintf(value, value_size, "%u", 1 + (h->draft.roster ? h->draft.roster->ready : 0));
+    if (r->item == ROW_ROSTER) snprintf(value, value_size, "Choose or import");
     if (r->item == ROW_MEMBER) snprintf(value, value_size, "%s", m && *m->file.error ? "Damaged" : r->choice + 1 == h->draft.value[CHOICE_FIGHTER] ? "In play" : "Choose");
     if (r->item == ROW_IMPORT) snprintf(value, value_size, "Trilogy image or .soul");
     if (r->item == ROW_CONTINUE) snprintf(value, value_size, "%s", h->run.won ? "Finished" : h->run.over ? "Over" : h->rules.seed);

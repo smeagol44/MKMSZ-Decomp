@@ -60,6 +60,8 @@ typedef struct Hub {
 void hub_open(Hub *h);
 /* The installed characters changed. */
 void hub_roster(Hub *h, const Roster *roster);
+/* Show this one, if their screen is open. */
+void hub_seek(Hub *h, const char *id);
 /* To the map if there is a run, else to the first screen. */
 void hub_enter(Hub *h);
 void hub_nav(Hub *h, HubNav nav);

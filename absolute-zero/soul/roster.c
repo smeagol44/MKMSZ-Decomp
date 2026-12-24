@@ -115,17 +115,17 @@ int roster_import(const Roster *roster, const uint8_t *donor, const char *folder
     return count;
 }
 
-bool roster_install(const char *path, const char *folder, char name[SOUL_ID], char error[SOUL_REASON])
+bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char error[SOUL_REASON])
 {
     Character *c = character_open(path, error);
     if (!c) return false;
     char to[1024], part[1040];
-    snprintf(name, SOUL_ID, "%s", c->name);
+    snprintf(id, SOUL_ID, "%s", c->id);
     const bool folder_there = snprintf(to, sizeof to, "%s/%s", folder, c->id) < (int)sizeof to && soul_list(to, false, NULL, NULL);
     const bool fits = snprintf(to, sizeof to, "%s/%s" SOUL_ENDING, folder, c->id) < (int)sizeof to;
     character_close(c);
     if (folder_there) {
-        snprintf(error, SOUL_REASON, "%s is installed as a folder. Remove that one first.", name);
+        snprintf(error, SOUL_REASON, "There is a folder with the character %s already. Remove that one first.", id);
         return false;
     }
     SoulPackage package;

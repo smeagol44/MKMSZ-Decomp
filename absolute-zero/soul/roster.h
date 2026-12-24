@@ -36,6 +36,6 @@ int roster_find(const Roster *roster, const char *id);
  * the reason. */
 int roster_import(const Roster *roster, const uint8_t *donor, const char *folder, char error[SOUL_REASON]);
 /* Checks a .soul file or a package's folder and puts it into `folder` as one
- * file. `name` is what the character is called. */
-bool roster_install(const char *path, const char *folder, char name[SOUL_ID], char error[SOUL_REASON]);
+ * file. `id` is the character's. */
+bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char error[SOUL_REASON]);
 #endif

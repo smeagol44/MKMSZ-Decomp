@@ -94,18 +94,18 @@ static int refusals(void)
 
 static int installed(void)
 {
-    char name[SOUL_ID];
+    char id[SOUL_ID];
     Roster r;
     roster_open(&r, in("nowhere"));
     CHECK(!r.count && roster_find(&r, "ada") == -1);
     roster_close(&r);
     /* From outside into the folder as one file, twice, and never over a folder. */
-    CHECK(roster_install(in("ada"), in("cast"), name, error) && !strcmp(name, "Ada"));
-    CHECK(roster_install(in("cast/ada.soul"), in("cast"), name, error));
+    CHECK(roster_install(in("ada"), in("cast"), id, error) && !strcmp(id, "ada"));
+    CHECK(roster_install(in("cast/ada.soul"), in("cast"), id, error));
     CHECK(starter_write(in("cast"), "zoe", "Zoe", error) && starter_write(in("cast"), "bad", "Bad", error));
-    CHECK(!roster_install(in("cast/zoe"), in("cast"), name, error) && strstr(error, "folder"));
+    CHECK(!roster_install(in("cast/zoe"), in("cast"), id, error) && strstr(error, "folder"));
     CHECK(soul_save(in("cast/bad/animations.json"), "{}", 2) && soul_save(in("junk.soul"), "junk", 4));
-    CHECK(!roster_install(in("junk.soul"), in("cast"), name, error) && *error);
+    CHECK(!roster_install(in("junk.soul"), in("cast"), id, error) && *error);
     roster_open(&r, in("cast"));
     CHECK(r.count == 3 && r.ready == 2 && roster_find(&r, "ada") == 0 && roster_find(&r, "zoe") == 1 && roster_find(&r, "bad") == -1);
     CHECK(!strcmp(r.member[2].file.name, "Bad") && *r.member[2].file.error);

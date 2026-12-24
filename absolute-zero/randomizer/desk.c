@@ -179,12 +179,14 @@ static bool is_package(const char *path)
 
 void desk_import(Desk *d, const char *path)
 {
-    char error[SOUL_REASON] = "There is no folder for characters.", name[SOUL_ID], text[192];
+    char error[SOUL_REASON] = "There is no folder for characters.", id[SOUL_ID], text[192];
     if (is_package(path)) {
-        const bool good = d->characters && roster_install(path, d->characters, name, error);
+        const bool good = d->characters && roster_install(path, d->characters, id, error);
         if (good) {
             look(d);
-            SDL_snprintf(text, sizeof text, "%s is installed.", name);
+            hub_seek(&d->hub, id);
+            const int at = roster_find(d->roster, id);
+            SDL_snprintf(text, sizeof text, "%s is installed.", at < 0 ? id : d->roster->member[at].file.name);
         }
         hub_say(&d->hub, good ? text : error, good);
         return;
@@ -226,6 +228,7 @@ static void add_example(Desk *d)
     char error[SOUL_REASON] = "There is no folder for characters.";
     const bool good = d->characters && starter_write(d->characters, "example", "Example", error);
     look(d);
+    hub_seek(&d->hub, "example");
     hub_say(&d->hub, good ? "Example is ready." : error, good);
 }
 
