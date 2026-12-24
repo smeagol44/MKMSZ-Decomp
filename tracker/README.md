@@ -111,14 +111,14 @@ mv build-temple.json tracker/records/temple-execution.json
 ```
 
 Refresh after changes to the Temple bridge, lifter, simulation, tape or interpreter.
-The script needs `pycparser` (`native/lift/requirements.txt`) for method `temple-v2`.
+The script needs `pycparser` (`byward/lift/requirements.txt`) for method `temple-v2`.
 Review the receipt and run the tracker checks. An older revision may lack the
 probe. Run the script by absolute path from the target checkout in that case.
 
 Method `temple-v1` compiles temporary instrumented copies and checks that
 startup and the full default Sigma V route with audio commands enabled yield
 identical per-step stage and fighter samples with the bridge on and off.
-The comparison covers the fields printed by native/tests/stage.c. It cannot
+The comparison covers the fields printed by absolute-zero/tests/stage.c. It cannot
 establish equivalence of unsampled state. Rendering, mixing, other host services
 and work outside the simulation loop are excluded. No benchmark of speed is implied.
 
@@ -131,9 +131,9 @@ fetches inside matched half-open ranges and uses all hybrid fetches as denominat
 The campaign method above extends attribution to all banks.
 
 Generator 1.7 accepts method `temple-v2` (Prometheus I). The hybrid run binds
-the hand bridge and every [lifted recovered C](../native/lift/README.md)
+the hand bridge and every [lifted recovered C](../byward/lift/README.md)
 function, the control run neither, and a third run with
-`AURORA_LIFT_VERIFY=1` reruns each lifted call that enters from the
+`BYWARD_LIFT_VERIFY=1` reruns each lifted call that enters from the
 interpreter on the original instructions. All three must print identical
 samples and the third must report no difference. `lifted_available` counts
 functions in the generated table, `lifted_live` those bound in Temple,
@@ -147,16 +147,16 @@ function with its remaining fetches, native calls and lift result.
 
 Generator 1.10 accepts `temple-v4` and `campaign-v3` (Prometheus III). The
 native run also gives every guest thread a host stack and binds the
-[C equivalents](../native/lift/assembly.tsv) of hand-written assembly. The
+[C equivalents](../absolute-zero/lift/assembly.tsv) of hand-written assembly. The
 control run has neither and interprets the original context switches.
 `lifted_switched` counts compared calls that reached a thread switch. Two
 runs cannot share a switch, so the attempt is undone and the call runs once.
-Its callees are still compared one by one, and `native/tests/lockstep.c`
+Its callees are still compared one by one, and `absolute-zero/tests/lockstep.c`
 compares the whole memory of two machines. `assembly_functions` and
 `assembly_calls` stay out of the lifted counts. `unrecovered` ranks what is
 still interpreted outside matching C, as address ranges. `exact_functions`
 counts the functions that ran natively with an
-[exact layout](../native/lift/README.md#exact-layouts). A run that reaches code
+[exact layout](../byward/lift/README.md#exact-layouts). A run that reaches code
 which no layout covers is refused. Fetches are counted as before, so `baseline`
 and `interpreted` stay comparable.
 

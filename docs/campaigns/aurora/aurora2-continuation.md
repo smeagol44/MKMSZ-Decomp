@@ -3,7 +3,7 @@
 Review [#171](https://github.com/smeagol44/MKMSZ-Decomp/pull/171)
 against merged `3c0c3a9`. Mark reviews independently. Leave merging
 to the owner. [Report](aurora2.md) · [Calls](aurora2-calls.tsv) ·
-[Build](../../../native/README.md) · [Run](../../../native/RUN.md).
+[Build](../../../absolute-zero/README.md) · [Run](../../../absolute-zero/RUN.md).
 
 * `24a3ca0` authenticates and decodes the fighter. `0fdc1a0` runs the
   recovered player. `a411d62` connects the application and live input.

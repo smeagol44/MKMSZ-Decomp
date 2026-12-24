@@ -1,0 +1,44 @@
+# Byward Engine. Builds alone, or as a subdirectory of a game:
+#   byward_core     guest machine, recovered C at run time, host stacks, clock
+#   byward_audio    WESS bank reader, sequencer and synthesizer
+#   byward_desktop  window, renderer, artwork, input devices, files, mixer (SDL3)
+# See README.md for what belongs here and what does not.
+cmake_minimum_required(VERSION 3.24)
+project(Byward LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+include(CTest)
+include(cmake/Byward.cmake)
+option(BYWARD_DESKTOP "Build the SDL3 parts" ON)
+option(BYWARD_SYSTEM_SDL "Use an installed SDL3 instead of the pinned SDL" OFF)
+
+add_library(byward_core STATIC execution/machine.c execution/context.c execution/lift.c execution/fiber.c
+  execution/coroutine.c simulation/clock.c)
+target_include_directories(byward_core PUBLIC include)
+add_library(byward_audio STATIC audio/bank.c audio/vadpcm.c audio/sequencer.c audio/synth.c audio/numerics.c
+  audio/wav.c)
+target_include_directories(byward_audio PUBLIC include)
+if(NOT WIN32)
+  target_link_libraries(byward_core PUBLIC m)
+  target_link_libraries(byward_audio PUBLIC m)
+endif()
+byward_warnings(byward_core)
+byward_warnings(byward_audio)
+
+if(BYWARD_DESKTOP)
+  enable_language(CXX)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+  include(cmake/Dependencies.cmake)
+  add_library(byward_desktop STATIC render/renderer.cpp render/artwork.c platform/devices.c platform/files.c
+    platform/pacing.c audio/mixer.c)
+  byward_embed(byward_desktop byward_mark=assets/Byward-Master.svg)
+  target_include_directories(byward_desktop PRIVATE "${BYWARD_NANOSVG_SOURCE}/src")
+  target_link_libraries(byward_desktop PUBLIC byward_core byward_audio SDL3::SDL3 PRIVATE byward_imgui)
+  byward_warnings(byward_desktop)
+endif()
+
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()

@@ -1,6 +1,6 @@
 # Aurora V · Beyond Temple
 
-[Play and controls](../../../native/RUN.md) · [Build and reproduce](../../../native/README.md) · [Continuation](aurora5-continuation.md)
+[Play and controls](../../../absolute-zero/RUN.md) · [Build and reproduce](../../../absolute-zero/README.md) · [Continuation](aurora5-continuation.md)
 
 A normal ROM launch now runs the live campaign. There is no stop at
 Wind or at the end of the recording. The engine retains its running
@@ -29,7 +29,7 @@ The extra 286 steps reached Prison selector 2 with two lives. The
 37,376 scalar rows include the campaign fields, XP, ten item slots,
 player action, position and health, and enemy records. The lab also
 reproduced the 249 reference events. The public regression pins the
-row digest. Pass `--oracle` to [campaign_run.py](../../../native/tests/campaign_run.py)
+row digest. Pass `--oracle` to [campaign_run.py](../../../absolute-zero/tests/campaign_run.py)
 to regenerate the comparison privately. The tape is an input fixture.
 There is no video player, route bot or built-in solution in live mode.
 
@@ -43,7 +43,7 @@ There is no video player, route bot or built-in solution in live mode.
   retains isolated requests and lab brightness for the long recording.
   Replaying that input unmodified with shared randomness cannot certify
   a live clear.
-* [campaign_paths.c](../../../native/tests/campaign_paths.c) exercises
+* [campaign_paths.c](../../../absolute-zero/tests/campaign_paths.c) exercises
   all eight entrances and 62 checkpoint selectors under the live policy,
   including Water 4's rope start. Direct placement warms the normal
   loader before a stock reload so boss code is present. Practice stats
@@ -125,7 +125,7 @@ this run executes additional drawing and stage work.
 ## Image and sound
 
 [Delta XIV](../delta/delta14.md) isolated the erroneous floor placement
-in the old split scene. [queue.c](../../../native/temple/queue.c)
+in the old split scene. [queue.c](../../../absolute-zero/game/queue.c)
 consumes the actual input of `draw_emit_buckets`, from bucket 1023 down
 and in linked order within each bucket. The game's geometry, sprite
 bands, shadows, ropes, lighting, HUD, inventory, panels and glyphs share
@@ -165,7 +165,7 @@ strict calls without a difference. Solo and duel verification, the
 20,000-tick encounter stress, 931 movement samples, 8,214 contact
 comparisons and media-free component checks passed. Launch instructions,
 the legacy modes, high refresh tests and the owner device checklist
-are in [RUN.md](../../../native/RUN.md).
+are in [RUN.md](../../../absolute-zero/RUN.md).
 
 ### Package and device evidence
 
@@ -207,7 +207,7 @@ art, sound bank or original reference capture belongs in any archive.
   preferred. The reported D3D12 duel failure needs a separate device
   reproduction. Steam Input, suspend, latency and physical display
   testing on Deck are also open.
-* The [launch test](../../../native/tests/launch.py) checks a first save,
+* The [launch test](../../../absolute-zero/tests/launch.py) checks a first save,
   replacement and rejected write in a temporary folder with the actual
   SDL file implementation, plus the installed reference tour's effect on
   an existing file. Explicit `--temple` selects the older live mode with

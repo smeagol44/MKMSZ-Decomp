@@ -3,12 +3,12 @@
 Night Signal opens an SDL3 window, animates an original mountain lake
 and lets the user move, flash or warp a beacon. All geometry, colors,
 controls and effects are synthetic. The application needs no original
-media. [Build](../../../native/README.md) · [Run and test](../../../native/RUN.md) ·
+media. [Build](../../../absolute-zero/README.md) · [Run and test](../../../absolute-zero/RUN.md) ·
 [Delta VII acceptance](../delta/delta7.md#5-aurora-i-acceptance-criteria).
 
 ## Design decisions
 
-* The [C11 simulation](../../../native/core/simulation.c) owns a stable
+* The [C11 simulation](../../../byward/simulation/clock.c) owns a stable
   simulation tick, held state per input source, previous and current
   snapshots and a rolling fingerprint. It has no SDL time calls, renderer
   state, asset addresses or historical compiler dependencies. It counts
@@ -18,14 +18,14 @@ media. [Build](../../../native/README.md) · [Run and test](../../../native/RUN.
   and increment a counter. Equal timestamps keep queue order. Overflow
   fails explicitly. The loop catches up every elapsed tick after a stall
   and skips missed presentation deadlines. There is no slowdown option.
-* [The adapter](../../../native/app/platform.c) subtracts an SDL nanosecond
+* [The adapter](../../../byward/platform/devices.c) subtracts an SDL nanosecond
   epoch from event timestamps. D-pad, analog stick with hysteresis, and
   keyboard have independent held bits. Focus loss releases all three.
   Unplugging releases pad and stick, then selects another available pad.
   The eight-byte AUR1 preferences record uses a fixed cap index and three
   flags. It validates size and fields, then saves via a sibling temporary
   file and rename. A missing or invalid record leaves the defaults intact.
-* [The renderer boundary](../../../native/app/render.h) takes a const frame.
+* [The renderer boundary](../../../absolute-zero/app/picture.h) takes a const frame.
   The synthetic scene uses an independent logical canvas. SDL_GPU owns
   swapchain acquisition, render pass, submission and optional readback.
   Mailbox is preferred, immediate can tear, and vsync can constrain
@@ -50,7 +50,7 @@ media. [Build](../../../native/README.md) · [Run and test](../../../native/RUN.
 
 ## Simulation and latency
 
-[The script](../../../native/core/replay.h) contains 22 edges over three
+[The script](../../../absolute-zero/app/replay.h) contains 22 edges over three
 seconds, including ±1 ns cases, simultaneous press/release and two warps.
 The SDL adapter pushes key and gamepad events through the actual queue,
 checks every recovered time, source, action and direction and supplies
@@ -60,7 +60,7 @@ and trace `a7755c63`. The fingerprint covers the tick sequence, per-source
 held state, consumed count, position, flash count and cuts. The comparison
 covers this script only.
 
-The [schedule oracle](../../../native/tests/schedule.c) checks every frame
+The [schedule oracle](../../../absolute-zero/tests/night_signal.c) checks every frame
 through full response for 16 phases at eight schedules, using independent
 integer thresholds for discrete feedback, first nonzero motion and the
 first full displacement. Equality at a tick boundary matters. These are
@@ -79,14 +79,14 @@ response coincide with the pose.
 | Jitter, 1–50 ms | 38.125 | 38.125 | 73.313 |
 
 **Physical input-to-photon record, §7b.** Linux, Windows and Steam Deck
-remain unmeasured. The [device procedure](../../../native/RUN.md#device-record)
+remain unmeasured. The [device procedure](../../../absolute-zero/RUN.md#device-record)
 specifies contact-to-white-flash capture, sample reporting and uncertainty.
 Neither ideal timing nor driver submission includes the entire physical
 path. No pass threshold has been set.
 
 ## Components and authored content
 
-* [Hosted comparisons](../../../native/tests/components.py) run the six
+* [Hosted comparisons](../../../tests/host/components/run.py) run the six
   Delta VI fixtures, five Delta VII fixtures and one audio harness. At
   [cca2b68](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/50964197501)
   all twelve ran on GCC and Clang Linux x64 and clang-cl Windows x64.
@@ -97,7 +97,7 @@ path. No pass threshold has been set.
 * Four further unchanged global units have no diagnostics under both
   GCC width probes. They are audio_rate (8007CCA0), audio_enable
   (80083C2C), audio_clock (80083D38) and audio_index (80087FFC).
-  [Audio fixture](../../../native/tests/audio.c) observations include
+  [Audio fixture](../../../tests/host/components/audio.c) observations include
   fractional carry, elapsed/tick wrap, active gating, queue-before-track
   order, range endpoints and sample delay alignment. The Python oracle
   computes elapsed time from the initial phase and total ticks and rounds
@@ -110,19 +110,19 @@ path. No pass threshold has been set.
   fails with the real header. Then run an explicitly separate opaque-type
   variant with no Actor or Controller layout available. All 2,049 lines
   pass there. No production edit or 64-bit target layout claim follows.
-* [AZP1](../../../native/rules/README.md) defines complete big-endian
+* [AZP1](../../../absolute-zero/rules/README.md) defines complete big-endian
   placement tables, resolved settings, domain, seed and version. The
   pure C11 rules handle both 85 and 92 checks, fixed-point spheres,
   bounded retries and refusal-safe grants. Python and C agree on all
-  four [synthetic goldens](../../../native/tests/placements.py) at accepted
+  four [synthetic goldens](../../../absolute-zero/tests/placements.py) at accepted
   attempts 2, 8, 0 and 14. The optional comparison also passed on both
   Linux compilers against the logical modules of
   [MKMSZR 6c86468](https://github.com/smeagol44/MKMSZ-Randomizer/blob/6c86468/src/mkmszr/global_generation.py)
   at attempts 0, 0, 1 and 2. The [Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/blob/6c86468/wiki/Global-Item-Materialization-and-Solvability.md)
   distinguishes the V3 playtest from default V2. No ROM mapping, save
   codec or full frontend configuration is part of this comparison.
-* [Ventus](../../../native/characters/ventus.json) works through Delta
-  VII's source and resource checks. The [fighter/1 review](../../../native/characters/README.md)
+* [Ventus](../../../absolute-zero/characters/ventus.json) works through Delta
+  VII's source and resource checks. The [fighter/1 review](../../../absolute-zero/characters/README.md)
   binds the formerly opaque native target to complete rows and checked
   indices following [Sigma II](../sigma/sigma2.md#recommended-character-framework-interfaces).
   The generated pattern resolves in memory. Tampering, 13 schema mutations
@@ -172,13 +172,13 @@ Linux. We retained the older package ABI and separated build and graphics
 test environments. In [the Steam job](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/50967969374/job/157346146739),
 the same SDK 3 archive was unpacked in a pinned Steam Runtime 4 SDK
 container. X11, Vulkan and llvmpipe ran both HUD modes, produced GPU
-captures and passed all six pacing sweeps there. The [native workflow](../../../.github/workflows/aurora.yml)
+captures and passed all six pacing sweeps there. The [native workflow](../../../.github/workflows/native.yml)
 records the exact image digests. This qualifies as container execution
 under §3. Physical SteamOS and Gaming Mode remain unverified.
 
 ### Input and settings
 
-The [SDL platform test](../../../native/tests/platform.c) checks every
+The [SDL platform test](../../../absolute-zero/tests/platform.c) checks every
 script timestamp, virtual analog motion and button input, disconnection
 and state release. It saves, replaces and reloads settings and rejects
 truncated and overlong records. A separate four-way Linux replay at

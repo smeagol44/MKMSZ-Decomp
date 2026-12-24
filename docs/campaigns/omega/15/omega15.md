@@ -145,7 +145,7 @@ Closing means that every reference has a body. It is not a behavior test.
 * **The strike core can replace a stand-in.** The Temple encounter runs a
   flat specialization of 8002BADC. The stock function now exists as C with
   the same callees. This campaign changed one rule in
-  [project.py](../../../../native/player/project.py) for the new name and
+  [project.py](../../../../absolute-zero/practice/project.py) for the new name and
   left the stand-in alone.
 * **`animation_advance` handles commands 1 to 16 itself.** Command 6
   calls through the callback table at 8009F95C. A host needs

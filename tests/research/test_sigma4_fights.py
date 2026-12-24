@@ -74,7 +74,7 @@ class NativeProbeTests(unittest.TestCase):
 
     def test_edits_replace_single_lines(self):
         for name, old, new in native.CHARGE:
-            self.assertTrue(name.startswith("native/player/"))
+            self.assertTrue(name.startswith("absolute-zero/practice/"))
             self.assertNotEqual(old, new)
 
     def test_pads_repeat(self):

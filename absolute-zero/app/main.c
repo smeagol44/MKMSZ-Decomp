@@ -1,0 +1,354 @@
+#include "controls.h"
+#include "options.h"
+#include "play.h"
+#include "replay.h"
+#include "shell.h"
+#include "training.h"
+#include <byward/artwork.h>
+#include <SDL3/SDL_main.h>
+#include <inttypes.h>
+#include <stdio.h>
+#include <string.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const Devices *d, bool game, bool temple)
+{
+    int key = 0;
+    if (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat) key = e->key.scancode;
+    if (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && d->pad &&
+        e->gbutton.which == SDL_GetGamepadID(d->pad)) {
+        switch (e->gbutton.button) {
+        case SDL_GAMEPAD_BUTTON_START: key = SDL_SCANCODE_F1; break;
+        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: if (!game) key = SDL_SCANCODE_F2; break;
+        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: if (!game) key = SDL_SCANCODE_F3; break;
+        case SDL_GAMEPAD_BUTTON_BACK: if (!temple) key = SDL_SCANCODE_ESCAPE; break;
+        }
+    }
+    switch (key) {
+    case SDL_SCANCODE_ESCAPE: return false;
+    case SDL_SCANCODE_F1: s->overlay = !s->overlay; break;
+    case SDL_SCANCODE_F2: s->cap = next_cap(s->cap); break;
+    case SDL_SCANCODE_F3: s->blend = !s->blend; break;
+    case SDL_SCANCODE_F11:
+        if (SDL_SetWindowFullscreen(window, !s->fullscreen)) s->fullscreen = !s->fullscreen;
+        else SDL_Log("Fullscreen: %s", SDL_GetError());
+        break;
+    }
+    return true;
+}
+
+/* A campaign without the menus. */
+static Play *open_campaign(const char *rom, bool replay, bool muted, unsigned stage, unsigned retry,
+                           unsigned difficulty, bool resume)
+{
+    char *folder = replay ? NULL : data_folder();
+    Play *game = NULL;
+    if (adopt_save(folder)) {
+        game = campaign_open(rom, folder, replay, muted, stage, retry, difficulty, resume);
+    } else {
+        char why[256];
+        SDL_strlcpy(why, SDL_GetError(), sizeof why);
+        SDL_SetError("The saves in %sAurora can't be copied: %s", folder, why);
+    }
+    SDL_free(folder);
+    return game;
+}
+
+/* shell is NULL for command-line launches, which keep their own keys. With
+ * it the session can pause, and also ends when the game wants its title. */
+static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *practice, Play **active,
+                    Shell *shell)
+{
+    Play *level = *active;
+    bool game = level || practice;
+    Settings *p = &o->prefs;
+    Devices d = {.map = game ? &game_controls : &night_controls};
+    uint64_t duration = o->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
+    Session run;
+    session_open(&run);
+    Clock *clock = &run.clock;
+    NightSignal night = {0};
+    uint64_t end = level ? clock_ns(clock, duration) : game ? training_duration() : REPLAY_END;
+    Frame f = {0};
+    f.can_drop = !game && !o->replay && !o->capture && !log;
+    if (!o->replay) open_pad(&d);
+    if (log) fputs("frame,sample_ns,submit_ns,interval_ns,tick,steps,alpha,cut,late,cap,digest\n", log);
+    d.origin = SDL_GetTicksNS();
+    if (!game && o->replay && !inject_replay(clock, d.origin))
+        return SDL_SetError("SDL replay input mismatch");
+    uint64_t last = 0, first = 0;
+    Pace pace = {d.origin, 0, p->cap};
+    bool ok = true, done = false, paused = false;
+    uint64_t frozen = 0;
+    while (!done) {
+        uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
+        SDL_Event e;
+        while (SDL_PollEvent(&e)) {
+            renderer_event(&e);
+            if (shell) {
+                if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
+                    shell->quit = done = true;
+                    break;
+                }
+                if (paused) {
+                    shell_event(shell, &e);
+                    /* Hot-plugging concerns the game's pad as well. */
+                    if (e.type != SDL_EVENT_GAMEPAD_ADDED && e.type != SDL_EVENT_GAMEPAD_REMOVED) continue;
+                    e.common.timestamp = d.origin + frozen;
+                } else if (shell_pauses(&e)) {
+                    paused = true;
+                    frozen = now;
+                    shell_pause(shell, level, true);
+                    /* Nothing stays pressed while the menu is open. */
+                    e = (SDL_Event){0};
+                    e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
+                    e.common.timestamp = d.origin + now;
+                } else if (shell_restarts(&e)) continue;
+            }
+            if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
+                Play *next = open_campaign(e.drop.data, false, o->muted, 0, 0, 2, false);
+                if (!next) {
+                    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero", SDL_GetError(), window);
+                    continue;
+                }
+                *active = next;
+                p->overlay = false;
+                done = true;
+                break;
+            }
+            Settings before = *p;
+            if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED ||
+                !shortcut(window, p, &e, &d, game, level != NULL)) {
+                done = true;
+                break;
+            }
+            if (shell) shell_keep(shell, &before);
+            if (!o->replay && !route_input(&d, &e, clock)) {
+                ok = SDL_SetError("Input queue capacity exceeded");
+                done = true;
+                break;
+            }
+        }
+        if (done) break;
+        if (shell) {
+            Request r = shell_step(shell, level);
+            if (r == REQUEST_TITLE) break;
+            if (r == REQUEST_RESUME) {
+                paused = false;
+                /* The time in the menu never happened for the game. */
+                uint64_t skipped = SDL_GetTicksNS() - d.origin - frozen;
+                d.origin += skipped;
+                first = first > skipped ? first - skipped : 0;
+                now = last = frozen;
+                shell_pause(shell, level, false);
+            }
+            f.front = &shell->front;
+        }
+        if (o->tour) now = clock_ns(clock, clock->tick + 15);
+        if (o->replay && now >= end) {
+            now = end;
+            done = true;
+        }
+        uint64_t prior = clock->tick;
+        if (level && !paused) {
+            if (!play_advance(level, &run, now, p->blend, &f)) {
+                ok = false;
+                if (shell) shell->stopped = true;
+                break;
+            }
+            if (shell && play_ended(level)) break;
+        } else if (level) {
+            /* The last picture stays under the menu. */
+        } else if (practice) {
+            if (!training_advance(practice, &run, now, p->blend, &f)) { ok = false; break; }
+        } else if (!night_advance(&night, &run, now)) {
+            ok = SDL_SetError("Clock moved backwards");
+            break;
+        }
+        if (!game) f.view = night_view(&night, &run, p->blend);
+        f.digest = run.digest;
+        f.late = clock->late;
+        f.blend = p->blend;
+        f.overlay = p->overlay && !paused;
+        f.cap = p->cap;
+        f.pad = d.pad != NULL;
+        const char *shot = now >= 800000000 ? o->capture : NULL;
+        Present result = present(renderer, draw_frame, &f, shot);
+        if (result == PRESENT_FAILED) { ok = false; break; }
+        if (result == PRESENT_SKIPPED) {
+            SDL_Delay(10);
+            continue;
+        }
+        if (shot) o->capture = NULL;
+        uint64_t submitted = SDL_GetTicksNS() - d.origin;
+        uint64_t interval = f.frames ? submitted - last : 0;
+        meter_add(&f.meter, interval);
+        if (!f.frames) first = submitted;
+        last = submitted;
+        ++f.frames;
+        if (log && fprintf(log, "%" PRIu64 ",%" PRIu64 ",%" PRIu64 ",%" PRIu64
+                           ",%" PRIu64 ",%" PRIu64 ",%.9f,%d,%" PRIu64 ",%u,%08" PRIx32 "\n",
+                           f.frames, now, submitted, interval, clock->tick, clock->tick - prior,
+                           f.view.alpha, f.view.cut, clock->late, p->cap, run.digest) < 0) {
+            ok = SDL_SetError("Pacing log write failed");
+            break;
+        }
+        if (!done) pace_wait(&pace, p->cap);
+    }
+    close_pad(&d);
+    printf("frames=%" PRIu64 " submit_fps=%.2f ticks=%" PRIu64 " late=%" PRIu64
+           " digest=%08" PRIx32 "\n", f.frames,
+           last > first ? (double)(f.frames-1)*SECOND_NS/(last-first) : 0.0,
+           clock->tick, clock->late, run.digest);
+    if (game && o->replay && ok && (clock->tick != clock_ticks(clock, end) || f.frames < 2))
+        return SDL_SetError("Incomplete player replay");
+    if (!game && ok && o->replay && (clock->tick != 90 || clock->consumed != REPLAY_COUNT ||
+        run.digest != REPLAY_DIGEST || clock->late || f.frames < 2 || o->capture))
+        return SDL_SetError("Incomplete replay or trace mismatch");
+    return ok;
+}
+
+static const char usage[] =
+    "absolute-zero                        main menu\n"
+    "absolute-zero --rom MKMSZ.z64        straight into the campaign, without menus\n"
+    "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
+    "  [--tour] [--replay | --verify]\n"
+    "either: [--fps 0|30|60|90|120|144|165|240|360] [--gpu vulkan|d3d12|auto] [--mute] [--compact]\n"
+    "  [--no-overlay] [--latest]\n"
+    "\nFor development\n"
+    "  --night-signal                     timing demo without game data\n"
+    "  --replay [--log FILE.csv] [--capture FILE.png]\n"
+    "                                     the demo's scripted run\n"
+    "  --menu-tour FOLDER                 write a picture of every menu\n"
+    "  --check-audio                      list the audio drivers\n"
+    "--temple selects the Aurora IV regression (checkpoints 0-5).\n";
+
+static void window_icon(SDL_Window *window)
+{
+    enum { SIDE = 256 };
+    uint32_t *pixels = artwork_pixels(app_mark, SIDE, SIDE, 2);
+    SDL_Surface *icon = pixels ? SDL_CreateSurfaceFrom(SIDE, SIDE, SDL_PIXELFORMAT_RGBA32, pixels, SIDE * 4) : NULL;
+    /* Some desktops only take it from the desktop entry. */
+    if (icon) SDL_SetWindowIcon(window, icon);
+    SDL_DestroySurface(icon);
+    SDL_free(pixels);
+}
+
+/* Menus, splash and game in turn until the player exits. */
+static bool application(SDL_Window *window, Renderer *r, Options *o, Profile *profile)
+{
+    Shell shell;
+    shell_open(&shell, window, r, o, profile);
+    bool ok = true;
+    Play *game;
+    while (ok && (game = shell_menu(&shell)) != NULL) {
+        ok = session(window, r, o, NULL, NULL, &game, &shell);
+        play_close(game);
+        o->prefs.overlay = false;
+        if (shell.quit) break;
+        char problem[160] = "";
+        if (!ok && shell.stopped) {
+            SDL_Log("Game: %s", SDL_GetError());
+            SDL_strlcpy(problem, "The game stopped because of an error. Your last save is unchanged.", sizeof problem);
+            ok = true;
+        }
+        shell.stopped = false;
+        shell_return(&shell, *problem ? problem : NULL);
+    }
+    ok = ok && !shell.failed;
+    shell_close(&shell);
+    return ok;
+}
+
+int main(int argc, char **argv)
+{
+#ifdef _WIN32
+    /* Started from Explorer, a console holds this program alone. */
+    DWORD owner[2];
+    if (GetConsoleProcessList(owner, 2) == 1) FreeConsole();
+#endif
+    /* Inspect the linked SDL in the installed directory. No display, ROM,
+     * sound server or audio hardware required on the packaging runner. */
+    if (argc == 2 && !strcmp(argv[1], "--check-audio")) {
+        bool playback = false;
+        for (int i = 0; i < SDL_GetNumAudioDrivers(); ++i) {
+            const char *driver = SDL_GetAudioDriver(i);
+            puts(driver);
+            if (strcmp(driver, "dummy") && strcmp(driver, "disk")) playback = true;
+        }
+        if (!playback) fprintf(stderr, "SDL has no playback backend\n");
+        return playback ? 0 : 1;
+    }
+    Options o = {0};
+    o.prefs = defaults();
+    o.difficulty = 2;
+    if (!options(argc, argv, &o)) {
+        fputs(usage, stdout);
+        return argc == 2 && !strcmp(argv[1], "--help") ? 0 : 2;
+    }
+    if (o.temple) o.prefs.overlay = false;
+    if (o.verify) {
+        bool good = o.campaign ? campaign_verify(o.rom) : o.temple ? play_verify(o.rom) : training_verify(o.rom, o.duel);
+        if (!good) SDL_Log("Verification: %s", SDL_GetError());
+        return good ? 0 : 1;
+    }
+    FILE *log = o.log ? fopen(o.log, "w") : NULL;
+    if (o.log && !log) { perror(o.log); return 1; }
+    SDL_SetAppMetadata("Absolute Zero", AZ_VERSION, "absolute-zero");
+    bool ok = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
+    Profile profile = {0};
+    if (o.app) {
+        /* Saved preferences first, then this launch's own choices. Only the
+         * application itself reads or writes them. */
+        profile_open(&profile, data_folder());
+        o = (Options){0};
+        o.prefs = profile.prefs;
+        options(argc, argv, &o);
+        o.prefs.overlay = false;
+    }
+    Play *level = NULL;
+    if (ok && o.temple)
+        level = o.campaign ? open_campaign(o.rom, o.replay, o.muted, o.stage, o.checkpoint, o.difficulty, o.resume)
+                           : play_open(o.rom, o.replay, o.muted, o.checkpoint, o.difficulty);
+    Training *game = ok && o.rom && !o.temple ? training_open(o.rom, o.replay, false, o.duel) : NULL;
+    if (o.rom && !game && !level) {
+        SDL_Log("Player: %s", SDL_GetError());
+        ok = false;
+    }
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
+    const char *title = game ? "Absolute Zero  /  Practice" : o.demo ? "Absolute Zero  /  Night Signal" : "Absolute Zero";
+    SDL_Window *window = ok ? SDL_CreateWindow(title, o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
+    if (window) {
+        SDL_SetWindowMinimumSize(window, 640, 360);
+        window_icon(window);
+    }
+    Renderer *r = window ? renderer_open(window, o.gpu, &renderer_config) : NULL;
+    /* Without a terminal this is the only place to say it. */
+    if (o.app && !r)
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero",
+                                 "The window can't be opened. A graphics driver with Vulkan support is needed.", NULL);
+    if (!r) ok = false;
+    else if (o.menus) ok = shell_tour(window, r, o.menus);
+    else if (o.app) ok = application(window, r, &o, &profile);
+    else {
+        bool started_with_player = game || level;
+        ok = session(window, r, &o, log, game, &level, NULL);
+        if (ok && !started_with_player && level) {
+            SDL_SetWindowTitle(window, "Absolute Zero");
+            ok = session(window, r, &o, NULL, NULL, &level, NULL);
+        }
+    }
+    play_close(level);
+    training_close(game);
+    if (!ok) SDL_Log("Absolute Zero: %s", SDL_GetError());
+    if (log && fclose(log)) { perror(o.log); ok = false; }
+    profile_close(&profile);
+    renderer_close(r);
+    if (window) SDL_DestroyWindow(window);
+    SDL_Quit();
+    return ok ? 0 : 1;
+}

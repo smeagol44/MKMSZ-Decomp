@@ -1,0 +1,36 @@
+#ifndef AZ_PICTURE_H
+#define AZ_PICTURE_H
+#include "session.h"
+#include "visual.h"
+#include <byward/pacing.h>
+#include <byward/renderer.h>
+
+/* All that a picture of this game is drawn from. No device, backend or guest
+ * pointer crosses this boundary. */
+struct Front;
+typedef struct {
+    View view;
+    const struct Front *front; /* menus, over the game if there is one */
+    const PlayerPose *player;
+    const TempleView *temple;
+    const StageView *stage;
+    const uint32_t *pixels, *opponent_pixels;
+    double foe_x, foe_y;
+    uint64_t late, frames;
+    uint32_t digest;
+    unsigned cap;
+    bool overlay, blend, pad, can_drop;
+    Meter meter;
+} Frame;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+/* A Picture whose frame is a Frame. */
+void draw_frame(Canvas *canvas, const void *frame);
+extern const RendererConfig renderer_config;
+extern const Asset app_mark, font_medium, font_regular;
+#ifdef __cplusplus
+}
+#endif
+#endif

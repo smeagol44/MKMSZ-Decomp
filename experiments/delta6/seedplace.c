@@ -18,7 +18,7 @@
  */
 #include "emit.h"
 
-#include "../../native/rules/sha256.h"
+#include "../../byward/include/byward/sha256.h"
 
 static uint32_t slen(const char *s) { uint32_t n = 0; while (s[n]) n++; return n; }
 

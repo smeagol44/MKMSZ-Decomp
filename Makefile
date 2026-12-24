@@ -250,7 +250,7 @@ ps1-panel:
 	cmp ps1/panel.tsv build/ps1/panel-task1.tsv
 
 pc:
-	@echo "PC is reserved for architecture work. No native game target exists." >&2
+	@echo "The pc target is reserved. The PC application is a CMake project of its own, see docs/targets.md." >&2
 	@exit 2
 
 .PHONY: quality constraints source-audit portability

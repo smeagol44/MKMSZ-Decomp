@@ -57,9 +57,9 @@ another set. Native code cannot resume from such a record, so every function
 that could wait had to stay interpreted, with all its callers. That was the
 largest architectural limit.
 
-Each guest thread now owns a [host stack](../../../native/core/fiber.h):
+Each guest thread now owns a [host stack](../../../byward/include/byward/fiber.h):
 fibers on Windows, `ucontext` elsewhere. The [context
-module](../../../native/temple/context.c) replaces the four assembly
+module](../../../byward/execution/context.c) replaces the four assembly
 routines. This holds for any mix of native and interpreted frames. It needs
 no list of processes and knows nothing about the game except the record's
 layout. Indirect calls became safe with it, because their target may now
@@ -67,7 +67,7 @@ switch. The scheduler itself is unmodified recovered C. Without host stacks,
 as in a browser build, these functions fall back to the interpreter.
 
 The frame loop never returns, so it also owns a stack and pauses at three
-[listed points](../../../native/lift/pauses.tsv) where the host presents a
+[listed points](../../../absolute-zero/lift/pauses.tsv) where the host presents a
 frame or delivers a retrace.
 
 ### When a stack resumes
@@ -103,7 +103,7 @@ writing them. The value came from a compiler's register choice, a caller or
 an earlier thread. Aurora V left all of them interpreted.
 
 The lifter now finds such reads with a flow analysis and takes each rule from
-a [table](../../../native/lift/leftovers.tsv). Most inherit the real register
+a [table](../../../absolute-zero/lift/leftovers.tsv). Most inherit the real register
 or stack word. Where that word is a variable of the caller or of an earlier
 call, the function that owns the variable also writes it to the original's
 register or stack word. The rope scan, for example, starts from the register
@@ -120,7 +120,7 @@ other values in other registers. The default mode therefore keeps the original
 instructions for process bodies that change a saved register, and for the
 few functions that would write one of those stack words. Whatever they call
 is native. That rule comes from the [original
-instructions](../../../native/lift/README.md#exact-layouts), not from a
+instructions](../../../byward/lift/README.md#exact-layouts), not from a
 list of functions.
 
 In 43 functions the analysis can't rule out a read of a local that nothing
@@ -143,7 +143,7 @@ since the original's word is then unknown, and every comparison fails.
   lifted code runs when the service declines.
 - Temple's hand-written bridges no longer block functions at the same
   addresses in other overlays.
-- [C equivalents](../../../native/lift/assembly.tsv) replace `sqrtf` and the
+- [C equivalents](../../../absolute-zero/lift/assembly.tsv) replace `sqrtf` and the
   four 64-bit division entries, which were hand-written assembly. The
   original division is short by one when a dividend is an exact power-of-two
   multiple of a divisor above 2^32. Every 64-bit division in recovered C now
@@ -159,7 +159,7 @@ since the original's word is then unknown, and every comparison fails.
 
 `lockstep` runs two complete machines. The first runs only original
 instructions. Nothing passes from it to the second. After each step it
-requires equal memory outside [these ranges](../../../native/lift/README.md#comparison-mode):
+requires equal memory outside [these ranges](../../../byward/lift/README.md#comparison-mode):
 the stacks of the frame loop and host calls, the scheduler's saved context
 and the saved context and stack of each thread. Two words may also differ if
 both point into the same thread's stack. Inside those ranges it still
@@ -255,10 +255,10 @@ leftover words, wide division, evaluation order and label tables.
 
 ## Files
 
-- [native/core/fiber.c](../../../native/core/fiber.c), [native/temple/context.c](../../../native/temple/context.c) — host stacks and guest threads
-- [native/temple/lift.c](../../../native/temple/lift.c) — dispatch, the default mode's rule and the comparison of single calls
-- [native/lift](../../../native/lift/README.md) — lifter, leftover, pause and assembly tables
-- [native/tests/lockstep.c](../../../native/tests/lockstep.c), [lift_compare.c](../../../native/tests/lift_compare.c) — private comparisons
+- [native/core/fiber.c](../../../byward/execution/fiber.c), [native/temple/context.c](../../../byward/execution/context.c) — host stacks and guest threads
+- [native/temple/lift.c](../../../byward/execution/lift.c) — dispatch, the default mode's rule and the comparison of single calls
+- [native/lift](../../../byward/lift/README.md) — lifter, leftover, pause and assembly tables
+- [native/tests/lockstep.c](../../../absolute-zero/tests/lockstep.c), [lift_compare.c](../../../absolute-zero/tests/lift_compare.c) — private comparisons
 - [tools/temple_execution.py](../../../tools/temple_execution.py) — measurement, with [campaign](../../../tracker/records/campaign-execution.json) and [Temple](../../../tracker/records/temple-execution.json) receipts
 
 No matching source, manifest or research record changed.

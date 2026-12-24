@@ -11,7 +11,7 @@ priorities further down stay open and keep their rules.
 | 1 | **N64 research and presentation reference** | The mapped-byte audit lists no candidate since [Omega XVII](campaigns/omega/17/omega17.md). Improve what the [handoff](omega-handoff.md) lists: register constraints, inferred forms and partial records. Keep all three builds identical. | [Omega XVII](campaigns/omega/17/omega17.md), Sigma, Sigma II and III, Prism II |
 | 2 | **Aurora: native engineering** | [Beyond Temple](campaigns/aurora/aurora5.md) reaches Prison on the five-stage tape. Extend live coverage, finish the last three routes. [Prometheus III](campaigns/prometheus/prometheus3.md) runs the whole recorded campaign natively, with the interpreter as the reference. Reach its [unproven places](campaigns/prometheus/prometheus3.md#follow-up-plan). | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
-| 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
+| 4 | **Portable Randomizer and characters** | Review [AZP1](../absolute-zero/rules/README.md) bindings, run persistence and [fighter/1](../absolute-zero/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
 
 ### After the five-stage reference clear
@@ -19,9 +19,11 @@ priorities further down stay open and keep their rules.
 The owner reports a full 100% playthrough of Aurora V by Sagat, so all
 eight stages can be finished in live play. No route of it is recorded here.
 [Atlas II](campaigns/atlas/atlas2.md) turned the program into the packaged
-application Absolute Zero. Separating the Byward Engine is Atlas III.
+application Absolute Zero, and [Atlas III](campaigns/atlas/atlas3.md)
+separated [Byward Engine](../byward/README.md) from it. Gameplay fidelity is
+Aurora VI.
 
-1. Run the [device checklist](../native/RUN.md) on Linux, Windows and Deck.
+1. Run the [device checklist](../absolute-zero/RUN.md) on Linux, Windows and Deck.
    Start from the packages, and try the menus with a physical gamepad.
    Check real sound, floor overlap, inventory, checkpoint loads, save and
    resume and camera cuts at high refresh. Exercise Windows Vulkan and the
@@ -113,7 +115,7 @@ owner's decision and do not replace Aurora's current native configuration:
 Use the Aurora I beacon for physical input latency, then test locomotion
 and attack responses in Temple. The beacon isolates device and display
 timing from game waits. Report both paths separately. See the
-[device record](../native/RUN.md#device-record).
+[device record](../absolute-zero/RUN.md#device-record).
 
 ### Component validation, continuing
 

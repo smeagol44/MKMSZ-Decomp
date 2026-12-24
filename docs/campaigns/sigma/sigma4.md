@@ -42,9 +42,9 @@ from each wait. The frame loop at 80012E04 spins until
 **3**. `controller_wait(n)` therefore lasts ⌈n / 3⌉ steps, and
 `controller_wait(1)` one step.
 
-[`process.c`](../../../native/player/process.c) leaves `scheduler_extra` at
-zero, and the solo wait loop in [`engine.c`](../../../native/player/engine.c)
-counts single ticks. The comparison in [`stock.py`](../../../native/tests/stock.py)
+[`process.c`](../../../absolute-zero/practice/process.c) leaves `scheduler_extra` at
+zero, and the solo wait loop in [`engine.c`](../../../absolute-zero/practice/player.c)
+counts single ticks. The comparison in [`stock.py`](../../../absolute-zero/tests/stock.py)
 applies the same rule to the stock instructions (`self.wait -= 1`). Both sides
 shared the assumption, so 931 agreeing snapshots could not reveal it.
 

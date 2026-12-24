@@ -2,8 +2,8 @@
 
 Branch `aurora/temple`, [PR #183](https://github.com/smeagol44/MKMSZ-Decomp/pull/183).
 Mark reviews independently. Leave merging to the owner. Base `77c5c0a`.
-[Report and reproduction](aurora4.md) · [Build](../../../native/README.md) ·
-[Play and device checks](../../../native/RUN.md).
+[Report and reproduction](aurora4.md) · [Build](../../../absolute-zero/README.md) ·
+[Play and device checks](../../../absolute-zero/RUN.md).
 
 * Owner packages and runtime at `f005e4b`, [workflow 51227862778](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51227862778).
   Later changes cover instructions, tracker and evidence only.

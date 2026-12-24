@@ -7,7 +7,7 @@ measures them against the original code. The base is merged `main` at
 `051e64e` (Sigma IV, [#179](https://github.com/smeagol44/MKMSZ-Decomp/pull/179)).
 No file under `src/`, `config/`, `asm/` or `ps1/` changes, and no function,
 byte, manifest row, layout or ROM build input changes. The new library is
-[`native/audio/`](../../../native/audio/README.md). It is not linked into the
+[`native/audio/`](../../../byward/audio/README.md). It is not linked into the
 `aurora` application. Runtime integration is left to Aurora IV.
 
 ## Result
@@ -79,7 +79,7 @@ slots, 40 tracks and 32 voices.
 
 ## 2. Decoding
 
-[`vadpcm.c`](../../../native/audio/vadpcm.c) is written from the public
+[`vadpcm.c`](../../../byward/audio/vadpcm.c) is written from the public
 description of the format: a header byte with scale exponent and predictor,
 sixteen signed nibbles, and two groups of eight predicted from the previous
 two outputs. The loop records give an independent check. For a loop starting
@@ -126,7 +126,7 @@ tempo × 65536 × pulses per beat / 60 / 120 in 16.16 pulses per tick.
 Every update a tick produces takes effect at that tick's sample.
 
 The driver logic lives in
-[`wess_sequencer.c`](../../../native/audio/wess_sequencer.c). Each function
+[`wess_sequencer.c`](../../../byward/audio/sequencer.c). Each function
 names the matched routine it mirrors and keeps its scan order, integer
 widths and argument values, including the unsigned waveform tuning word,
 the truncated pitch-bend product, `(short)` levels and the 1 ms level ramp.
@@ -136,7 +136,7 @@ stock configuration has none.
 
 ## 4. Demonstration
 
-[`wess_render`](../../../native/audio/wess_render.c) refuses any image but
+[`wess_render`](../../../absolute-zero/tools/wess_render.c) refuses any image but
 the clean one by its SHA-256, refuses an output path that already exists,
 predecodes every waveform and runs the sequencer and renderer tick by tick.
 The bank reader is supported only on that verified image. It is not a
@@ -150,7 +150,7 @@ $R --rom "$ROM" --sfx 12 --pan 40 --wav hit.wav
 $R --rom "$ROM" --event 536 --play
 ```
 
-The renderer in [`wess_synth.c`](../../../native/audio/wess_synth.c)
+The renderer in [`wess_synth.c`](../../../byward/audio/synth.c)
 reproduces the matched voice and rate filters' parameter handling: squared
 levels, the image's pan table for left, right and dry gains, exponential
 ramps built by the projected `synth_build_ramp` and advanced every eight
@@ -169,7 +169,7 @@ at full scale and saturates 1,028 of its 1.3 million samples.
 | WESS sequencer and drivers | 260 | 42,040 | 30 | 3 |
 | Software synthesizer | 61 | 16,564 | 3 | 4 |
 
-* **Projected unchanged** by [`project.py`](../../../native/audio/project.py):
+* **Projected unchanged** by [`project.py`](../../../absolute-zero/tests/project_audio.py):
   `wess_decode_delta`, `wess_compute_track_step`, `wess_pitch_ratio`,
   `synth_samples_for_usec`, `synth_aligned_samples_for_usec`,
   `synth_build_ramp` and `synth_advance_level`. Each resolves to one

@@ -2,7 +2,7 @@
 # Build lus_task against a pinned libultraship checkout (MIT). Nothing is vendored.
 #   LUS=/path/to/libultraship SDL3_PREFIX=/path/to/sdl3/install \
 #     sh experiments/delta12/lus/build.sh build/delta12/lus
-# Tested with libultraship 759b1340, SDL 3 built from the commit native/ pins
+# Tested with libultraship 759b1340, SDL 3 built from the commit byward/ pins
 # (4efb4a0d), GCC 13.3 and Ubuntu 24.04 packages libzip-dev zipcmp zipmerge
 # ziptool nlohmann-json3-dev libtinyxml2-dev libspdlog-dev libfmt-dev libgl-dev.
 # libultraship's configure downloads stb_image.h without a hash check; behind

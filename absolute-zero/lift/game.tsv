@@ -1,0 +1,11 @@
+kind	name	value
+bank	overlay_bridge	0x9B
+bank	overlay_earth	0x9C
+bank	overlay_fire	0x9D
+bank	overlay_fortress	0x9E
+bank	overlay_prison	0x9F
+bank	overlay_temple	0xA0
+bank	overlay_water	0xA1
+bank	overlay_wind	0xA2
+switches	start	0x8007CA64
+switches	end	0x8007CBD0

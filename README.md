@@ -31,8 +31,8 @@ All 25 pickup entries match. All maintained C functions match. The full ROM and 
 ## Native application
 
 **Absolute Zero** is the game as a standalone PC application for Linux,
-Steam Deck and Windows. [Play](native/RUN.md) a package from
-[CI](native/README.md#packages) or [build it](native/README.md#build).
+Steam Deck and Windows, on its own engine, [Byward](byward/README.md). [Play](absolute-zero/RUN.md) a package from
+[CI](absolute-zero/README.md#packages) or [build it](absolute-zero/README.md#build).
 [Atlas II](docs/campaigns/atlas/atlas2.md) gave it its first-launch ROM
 screen, main and pause menus and packages. [Aurora V](docs/campaigns/aurora/aurora5.md) runs continuous play with local
 saves. The verified input route clears Temple, Wind, Earth, Water and Fire
@@ -54,7 +54,7 @@ Prison through Fortress have entry checks here. The owner reports a full
 100% playthrough of Aurora V by Sagat, with every boss and stage. Recorded
 late-stage routes, device measurements and pixel and audio comparisons
 remain open.
-See [controls and verification](native/RUN.md). Use `--duel` for
+See [controls and verification](absolute-zero/RUN.md). Use `--duel` for
 [Aurora III](docs/campaigns/aurora/aurora3.md) or `--solo` for
 [Aurora II](docs/campaigns/aurora/aurora2.md).
 

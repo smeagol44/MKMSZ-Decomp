@@ -40,7 +40,7 @@ indication only, not a benchmark: rendering and mixing are excluded.
 
 ## Method
 
-The [lifter](../../../native/lift/README.md) preprocesses each unit,
+The [lifter](../../../byward/lift/README.md) preprocesses each unit,
 parses it with pycparser and lowers every matched global and Temple
 function it can prove it handles. Lifted code keeps O32 layout and guest
 addresses, uses the stage's checked big-endian accessors, places
@@ -135,10 +135,10 @@ cannot reproduce. They stay on the interpreter by rule.
 
 ## Files
 
-- [native/lift/lift.py](../../../native/lift/lift.py), [README](../../../native/lift/README.md) — the lifter
-- [native/temple/lift.c](../../../native/temple/lift.c), [lift_runtime.h](../../../native/temple/lift_runtime.h) — binding, interpreter calls, comparison mode
-- [native/tests/lift_fixture/](../../../native/tests/lift_fixture/) and [lift_fixture.c](../../../native/tests/lift_fixture.c) — media-free test
-- [native/tests/lift_compare.c](../../../native/tests/lift_compare.c) — private comparison driver
+- [native/lift/lift.py](../../../byward/lift/lift.py), [README](../../../byward/lift/README.md) — the lifter
+- [native/temple/lift.c](../../../byward/execution/lift.c), [lift_runtime.h](../../../byward/include/byward/lift.h) — binding, interpreter calls, comparison mode
+- [native/tests/lift_fixture/](../../../byward/tests/lift_fixture/) and [lift_fixture.c](../../../byward/tests/lift.c) — media-free test
+- [native/tests/lift_compare.c](../../../absolute-zero/tests/lift_compare.c) — private comparison driver
 - [tools/temple_execution.py](../../../tools/temple_execution.py), [receipt](../../../tracker/records/temple-execution.json) — measurement
 
 No production matching source, manifest or research record changed.

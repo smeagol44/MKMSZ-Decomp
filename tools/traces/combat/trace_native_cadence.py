@@ -23,18 +23,18 @@ from traces.combat.trace_fight_reference import MOVES, attack, choices, exchange
 ROOT = Path(__file__).resolve().parents[3]
 KEYS = {LP: 0x20, HK: 0x40, LK: 0x80}                            # stock bits to the core's KEY_* bits
 CHARGE = (
-    ("native/player/scheduler.h", "void process_init(Switch transfer);",
+    ("absolute-zero/practice/scheduler.h", "void process_init(Switch transfer);",
      "void process_init(Switch transfer);\nvoid process_charge(void);"),
-    ("native/player/process.c", "void process_report(", "void process_charge(void) { scheduler_extra = 2; }\n\n"
+    ("absolute-zero/practice/process.c", "void process_report(", "void process_charge(void) { scheduler_extra = 2; }\n\n"
      "void process_report("),
-    ("native/player/encounter.inc", "            controller_dispatch();",
+    ("absolute-zero/practice/encounter.inc", "            controller_dispatch();",
      "            process_charge();\n            controller_dispatch();"),
-    ("native/player/engine.c", "for (; ticks; --ticks) {", "for (; ticks > 0; ticks -= 3) {"),
+    ("absolute-zero/practice/player.c", "for (; ticks; --ticks) {", "for (; ticks > 0; ticks -= 3) {"),
 )
 
 
 def build(work, edits):
-    for name in ("native", "config", "src/n64"):
+    for name in ("byward", "absolute-zero", "config", "src/n64"):
         shutil.copytree(ROOT / name, work / name)
     for name, old, new in edits:
         path = work / name
@@ -42,12 +42,14 @@ def build(work, edits):
         require(source.count(old) == 1, f"{name} no longer has this wait loop. Update CHARGE.")
         path.write_text(source.replace(old, new))
     out, quiet = work / "build", {"check": True, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
-    subprocess.run(["cmake", "-S", work / "native", "-B", out, "-DAURORA_APP=OFF", "-DBUILD_TESTING=OFF"], **quiet)
-    subprocess.run(["cmake", "--build", out, "-j", "2"], **quiet)
+    subprocess.run(["cmake", "-S", work / "absolute-zero", "-B", out, "-DAZ_APP=OFF", "-DBYWARD_LIFT=OFF",
+                    "-DBUILD_TESTING=OFF"], **quiet)
+    subprocess.run(["cmake", "--build", out, "--target", "practice", "-j", "2"], **quiet)
     program = work / "fight_native"
-    subprocess.run(["cc", "-std=gnu11", "-O1", "-pthread", f"-I{work / 'native/player'}",
-                    Path(__file__).with_name("fight_native.c"), out / "player/librecovered.a", "-lm",
-                    "-o", program], check=True)
+    folders = ("absolute-zero/practice", "absolute-zero/game", "byward/include")
+    subprocess.run(["cc", "-std=c11", "-O1", *(f"-I{work / name}" for name in folders),
+                    Path(__file__).with_name("fight_native.c"), out / "libpractice.a", out / "byward/libbyward_core.a",
+                    "-lm", "-o", program], check=True)
     return program
 
 

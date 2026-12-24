@@ -1,0 +1,193 @@
+# Absolute Zero, the MKMSZ application on top of Byward Engine.
+#   practice     recovered bodies that run as host C: poses, sparring, scenery
+#   game         MKMSZ as a guest of Byward: stages, sound, rendering data
+#   app_support  sessions, menus, settings and options, without a window
+cmake_minimum_required(VERSION 3.24)
+project(AbsoluteZero VERSION 0.6.0 LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+# Windows packages run without a separately installed Visual C++ runtime.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+include(CTest)
+foreach(old AURORA_LIFT AURORA_LIFT_SOURCE AURORA_APP AURORA_SYSTEM_SDL)
+  if(DEFINED ${old})
+    message(FATAL_ERROR "${old} has a new name: BYWARD_LIFT, BYWARD_LIFT_SOURCE, AZ_APP, BYWARD_SYSTEM_SDL")
+  endif()
+endforeach()
+option(AZ_APP "Build the application, not only what runs without a window" ON)
+if(AZ_APP)
+  enable_language(CXX)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
+set(BYWARD_DESKTOP ${AZ_APP} CACHE BOOL "Follows AZ_APP" FORCE)
+add_subdirectory(../byward byward)
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+get_filename_component(repository "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+set(n64 "${repository}/src/n64")
+
+# ---- Practice modes. Configure-time projection makes the exact dependency
+# set available to Visual Studio, GNU Make and Ninja without globbing the
+# production tree.
+set(projected "${CMAKE_CURRENT_BINARY_DIR}/projected")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/practice/project.py" "${projected}"
+                COMMAND_ERROR_IS_FATAL ANY)
+file(STRINGS "${projected}/sources.txt" inputs)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  practice/project.py "${n64}/include/fighter_image.h" "${n64}/include/palette_slots.h"
+  "${repository}/config/functions.tsv" "${n64}/resident/render/fighter_decoder.c" ${inputs})
+add_library(practice STATIC game/cartridge.c practice/media.c practice/player.c practice/temple.c practice/process.c)
+target_include_directories(practice PUBLIC practice game PRIVATE "${projected}" "${n64}/include")
+target_link_libraries(practice PUBLIC byward_core)
+byward_warnings(practice)
+
+# ---- The game as a guest
+file(GLOB tapes CONFIGURE_DEPENDS "${repository}/docs/campaigns/sigma/sigma6/*-tape.tsv")
+add_custom_command(OUTPUT index.inc
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/game/index.py" "${repository}"
+  DEPENDS game/index.py "${repository}/config/files.tsv"
+          "${repository}/docs/campaigns/sigma/sigma5/temple-tape.tsv" ${tapes} VERBATIM)
+byward_lift(recovered TREE "${repository}" RULES "${CMAKE_CURRENT_SOURCE_DIR}/lift")
+add_library(game STATIC game/stage.c game/queue.c game/visual.c game/sound.c game/bridge.c index.inc)
+target_include_directories(game PUBLIC game PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${projected}" "${n64}/include")
+target_link_libraries(game PUBLIC practice recovered byward_core byward_audio)
+byward_warnings(game)
+
+add_library(rules STATIC rules/catalog.c)
+target_include_directories(rules PUBLIC rules)
+target_link_libraries(rules PUBLIC byward_core)
+byward_warnings(rules)
+
+# Private: needs the owner's image at run time. Never run in CI with media.
+add_executable(wess_render tools/wess_render.c)
+target_link_libraries(wess_render PRIVATE game)
+byward_warnings(wess_render)
+
+# az_program(<target> LIBRARIES <...> SOURCES <...> [TEST <name>])
+# The programs for checks. Those without a test need the owner's image.
+function(az_program target)
+  cmake_parse_arguments(arg "" "TEST" "LIBRARIES;SOURCES" ${ARGN})
+  add_executable(${target} ${arg_SOURCES})
+  target_link_libraries(${target} PRIVATE ${arg_LIBRARIES})
+  byward_warnings(${target})
+  if("app_support" IN_LIST arg_LIBRARIES OR "byward_desktop" IN_LIST arg_LIBRARIES)
+    byward_copy_sdl(${target})
+  endif()
+  if(arg_TEST)
+    add_test(NAME ${arg_TEST} COMMAND ${target})
+  endif()
+endfunction()
+# az_script(<test> <script in tests/> <target>)
+function(az_script name script target)
+  add_test(NAME ${name} COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${script}"
+    $<TARGET_FILE:${target}>)
+endfunction()
+
+if(BUILD_TESTING)
+  az_program(placement_test SOURCES tests/placement.c LIBRARIES rules)
+  az_script(placements placements.py placement_test)
+  add_test(NAME fighter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fighter_test.py")
+  az_program(night_signal_test SOURCES tests/night_signal.c app/night_signal.c app/session.c LIBRARIES byward_core
+    TEST night_signal)
+  target_include_directories(night_signal_test PRIVATE app)
+  az_program(process_test SOURCES tests/process.c LIBRARIES practice TEST process)
+  az_program(player_test SOURCES tests/player.c LIBRARIES practice TEST player)
+  set_tests_properties(player PROPERTIES TIMEOUT 15)
+  az_program(encounter_test SOURCES tests/encounter.c LIBRARIES practice TEST encounter)
+  set_tests_properties(encounter PROPERTIES TIMEOUT 15)
+  az_program(media_test SOURCES tests/media.c LIBRARIES practice TEST media)
+  az_program(temple_test SOURCES tests/temple.c LIBRARIES byward_core TEST temple)
+  target_include_directories(temple_test PRIVATE practice game "${projected}" "${n64}/include")
+  az_program(bridge_test SOURCES tests/bridge.c LIBRARIES game TEST bridge)
+
+  # The engine's sound arithmetic against the matched bodies.
+  execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/project_audio.py" "${projected}/audio"
+                  COMMAND_ERROR_IS_FATAL ANY)
+  file(STRINGS "${projected}/audio/sources.txt" inputs)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tests/project_audio.py ${inputs})
+  az_program(audio_numerics_test SOURCES tests/audio_numerics.c LIBRARIES byward_audio TEST audio_numerics)
+  target_include_directories(audio_numerics_test PRIVATE "${projected}/audio")
+
+  # Supported-input contract: any image other than the clean one is refused.
+  set(other "${CMAKE_CURRENT_BINARY_DIR}/not_the_image.z64")
+  file(WRITE "${other}" "not a cartridge image\n")
+  add_test(NAME wess_render_refuses_other_images COMMAND wess_render --rom "${other}" --verify)
+  set_tests_properties(wess_render_refuses_other_images PROPERTIES
+    PASS_REGULAR_EXPRESSION "is not the clean USA Rev. 0 big-endian image")
+  # Output contract: an existing file, here the supplied image, is never replaced.
+  add_test(NAME wess_render_refuses_existing_output COMMAND wess_render --rom "${other}" --event 1 --wav "${other}")
+  set_tests_properties(wess_render_refuses_existing_output PROPERTIES
+    PASS_REGULAR_EXPRESSION "already exists; choose a new output file")
+
+  # Private drivers, never installed or fed media in CI.
+  az_program(player_trace SOURCES tests/poses.c LIBRARIES practice)
+  az_program(stage_trace SOURCES tests/stage.c LIBRARIES game)
+  az_program(stage_paths SOURCES tests/stage_paths.c LIBRARIES game)
+  az_program(campaign_trace SOURCES tests/campaign.c LIBRARIES game)
+  az_program(campaign_paths SOURCES tests/campaign_paths.c LIBRARIES game)
+  az_program(lift_compare SOURCES tests/lift_compare.c LIBRARIES game)
+  az_program(lockstep SOURCES tests/lockstep.c LIBRARIES game)
+endif()
+
+if(NOT AZ_APP)
+  return()
+endif()
+
+# ---- The application
+add_library(app_support STATIC app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
+  app/frontend.c app/save_file.c)
+target_include_directories(app_support PUBLIC app game)
+target_link_libraries(app_support PUBLIC byward_desktop)
+byward_warnings(app_support)
+target_link_libraries(wess_render PRIVATE byward_desktop)
+target_compile_definitions(wess_render PRIVATE WESS_WITH_SDL)
+byward_copy_sdl(wess_render)
+
+# Icon files drawn from the official SVG by the same code as the window icon.
+add_executable(make_icon tools/make_icon.c)
+target_link_libraries(make_icon PRIVATE byward_desktop)
+byward_embed(make_icon app_mark=assets/Absolute-Zero.svg)
+byward_warnings(make_icon)
+byward_copy_sdl(make_icon)
+
+if(BUILD_TESTING)
+  az_program(platform_test SOURCES tests/platform.c LIBRARIES app_support TEST platform)
+  az_program(launch_test SOURCES tests/launch.c LIBRARIES app_support game)
+  az_script(launch launch.py launch_test)
+  az_script(icons icons.py make_icon)
+  az_program(frontend_test SOURCES tests/frontend.c app/rom.c LIBRARIES app_support game)
+  az_script(frontend frontend.py frontend_test)
+  az_program(shell_test SOURCES tests/shell.c app/shell.c LIBRARIES app_support game)
+  az_script(shell frontend.py shell_test)
+  set_tests_properties(shell PROPERTIES TIMEOUT 120)
+  az_program(temple_live SOURCES tests/temple_live.c app/play.c LIBRARIES app_support game)
+endif()
+
+add_executable(absolute-zero app/main.c app/shell.c app/rom.c app/play.c app/training.c app/draw.cpp
+  app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/diagnostics_draw.cpp)
+target_link_libraries(absolute-zero PRIVATE app_support game)
+# The program carries its own artwork and fonts, so nothing has to be found
+# at run time. The SVG file is used unmodified.
+byward_embed(absolute-zero app_mark=assets/Absolute-Zero.svg font_medium=assets/Barlow-Medium.ttf
+  font_regular=assets/Barlow-Regular.ttf)
+target_compile_definitions(absolute-zero PRIVATE AZ_VERSION="${PROJECT_VERSION}")
+byward_warnings(absolute-zero)
+byward_copy_sdl(absolute-zero)
+if(WIN32)
+  add_custom_command(OUTPUT absolute-zero.ico
+    COMMAND make_icon absolute-zero.ico DEPENDS make_icon VERBATIM)
+  configure_file(package/absolute-zero.rc.in absolute-zero.rc @ONLY)
+  set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.rc" PROPERTIES
+    OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.ico")
+  target_sources(absolute-zero PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.rc"
+    "${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.ico" package/absolute-zero.manifest)
+  enable_language(RC)
+endif()
+
+# A single relocatable directory. Only bundle the audited dependency builds.
+set_target_properties(absolute-zero PROPERTIES INSTALL_RPATH "$ORIGIN")
+install(TARGETS absolute-zero RUNTIME DESTINATION .)
+byward_install()
+install(FILES assets/Barlow-OFL.txt DESTINATION licenses RENAME Barlow.txt)
+install(FILES RUN.md DESTINATION .)

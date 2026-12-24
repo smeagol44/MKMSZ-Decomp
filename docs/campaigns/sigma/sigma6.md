@@ -71,7 +71,7 @@ in the overlay:
 | Prison | 802F23D0 | **Gate panels** (802F111C), texture cycle, and at offset 2 the boss texture (8006C0D0) |
 | Others | none | Texture cycle with period 4. The code also has a stage 8 case at 802F23F0, the third row of Prison. No Bridge code asks for it |
 
-The Temple lab and [`native/temple/stage.c`](../../../native/temple/stage.c)
+The Temple lab and [`native/temple/stage.c`](../../../absolute-zero/game/stage.c)
 skip 80002DA8 together with the drawing. In Temple this removes one texture
 cycle. In Earth it removes the collapsing floors, and Earth cannot be finished
 as intended without them. The first difference on the tape is at step 18,405.
@@ -107,7 +107,7 @@ Every stage overlay loads at 802ECE30 and every stage ends by loading the next
 one there. Anything derived from the code, such as translated blocks, decoded
 instructions or the native entry table, must be dropped at each load. The lab
 failed at Water to Fire, Fire to Prison, Prison to Bridge and Bridge to
-Fortress until it did. [`native/temple/stage.c`](../../../native/temple/stage.c)
+Fortress until it did. [`native/temple/stage.c`](../../../absolute-zero/game/stage.c)
 accepts file A0 only. The other overlays are 9B (Bridge), 9C (Earth), 9D (Fire),
 9E (Fortress), 9F (Prison), A1 (Water) and A2 (Wind).
 

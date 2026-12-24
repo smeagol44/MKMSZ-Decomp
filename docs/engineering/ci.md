@@ -8,7 +8,7 @@ measured them and made them faster without removing a check.
 |---|---|---|
 | [Verify without game files](../../.github/workflows/verify.yml) | every pull request revision; every push to `main`; Mondays at 05:23 UTC; by hand | `verify (toolchain)`, `verify (other)`, `native-readiness`, `dependency-core`, `platform-foundations (abi)`, `(declarations)`, `(services)`, `platform-foundations`, `verify-result` |
 | [Absolute Zero tracker](../../.github/workflows/tracker.yml) | every pull request revision; every push to `main` | `validate`; `publish` on `main` only |
-| [Aurora native checks](../../.github/workflows/aurora.yml) | pull requests that touch `native/`, `src/n64/`, the function manifest, the symbol scripts the lifter reads or the Delta VI and VII tools | three compiler contracts, `steam-runtime` |
+| [Native checks](../../.github/workflows/native.yml) | pull requests that touch `byward/`, `absolute-zero/`, `src/n64/`, the configuration that the lifter reads or the Delta VI and VII tools | `byward`, three compiler contracts, `linux-appimage`, `steam-runtime` |
 
 A new push to a pull request cancels that pull request's runs that are still
 going. Runs on `main` are never cancelled, so every merge is verified. A branch
@@ -32,11 +32,13 @@ workflow by hand with **Run workflow**, which always measures afresh.
   JSON, summary, ledger row and pass or fail as `--all`, and fails when the
   ledger row is withheld. Locally, `--all` still measures everything in one
   command.
-- Aurora's three compiler contracts install `pycparser` and configure with
-  `-DAURORA_LIFT=ON`, so the [lifted recovered C](../../native/lift/README.md)
-  and its `lift_fixture` test build with GCC, Clang and ClangCL. The
-  `steam-runtime` job keeps the default `AUTO` and, without the parser in its
-  SDK image, builds the interpreter-only table.
+- `byward` checks [the boundaries](../architecture.md#the-three-parts), then builds and
+  tests a copy of the engine's folder outside the repository.
+- The three compiler contracts install `pycparser` and configure with
+  `-DBYWARD_LIFT=ON`, so the [lifted recovered C](../../byward/lift/README.md)
+  and its `byward_lift` test build with GCC, Clang and ClangCL. The SDK image of
+  `steam-runtime` has too old a Python, so the job generates `lifted.c` on the
+  runner and passes it as `BYWARD_LIFT_SOURCE`.
 - `verify-result`: green only when every job above succeeded. It is the one
   stable name to require in branch protection.
 

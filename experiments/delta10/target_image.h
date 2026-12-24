@@ -10,7 +10,7 @@
  *
  * Out-of-range addresses never touch host memory: a read returns 0, a write is
  * dropped, and the fault counter of the image increases. Synthetic and isolated:
- * nothing in src/, native/ or any N64 build includes it.
+ * nothing in src/, byward/ or any N64 build includes it.
  */
 #ifndef DELTA10_TARGET_IMAGE_H
 #define DELTA10_TARGET_IMAGE_H
