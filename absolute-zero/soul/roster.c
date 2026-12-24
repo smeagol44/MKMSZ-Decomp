@@ -47,7 +47,7 @@ static void portrait(RosterMember *m, const Character *c)
     m->key = 14695981039346656037u;
     for (int i = 0; i < p->width * p->height; ++i) {
         const uint16_t color = p->pixels[i] < BODY_COLORS ? c->body_color[p->pixels[i]] : 0;
-        const uint32_t r = color >> 11 & 31, g = color >> 6 & 31, b = color >> 1 & 31;
+        const uint32_t r = color & 31, g = color >> 5 & 31, b = color >> 10 & 31;
         if (p->pixels[i]) m->portrait[i] = 0xff000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2);
         m->key = (m->key ^ m->portrait[i]) * 1099511628211u;
     }

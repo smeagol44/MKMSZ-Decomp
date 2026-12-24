@@ -17,6 +17,7 @@ typedef enum {
     HUB_SAVE,   /* the extras changed */
     HUB_LOOK,   /* read the installed characters again */
     HUB_IMPORT, /* choose the other image or a package */
+    HUB_EXAMPLE, /* write one to begin with */
     HUB_FOLDER, /* show where the characters lie */
     HUB_LIST,   /* write down where everything is */
     HUB_SEED    /* a new seed into Hub.draft */
@@ -27,7 +28,7 @@ typedef struct {
 } HubBox;
 typedef enum {
     ROW_CHOICE, ROW_SEED, ROW_BEGIN, ROW_CONTINUE, ROW_NEW, ROW_EXTRAS, ROW_STORY, ROW_ROSTER, ROW_LIST, ROW_BACK,
-    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_MEMBER, ROW_IMPORT, ROW_FOLDER
+    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_MEMBER, ROW_IMPORT, ROW_EXAMPLE, ROW_FOLDER
 } HubItem;
 typedef struct {
     HubItem item;
@@ -35,7 +36,7 @@ typedef struct {
     const char *section; /* a heading above the row */
 } HubRow;
 
-enum { HUB_ROWS = ROSTER_MOST + 4, HUB_VISIBLE = 10 };
+enum { HUB_ROWS = ROSTER_MOST + 5, HUB_VISIBLE = 10 };
 typedef struct Hub {
     HubScreen screen, back; /* where the extras lead back to */
     int from;               /* the row of the extras that led to the characters */

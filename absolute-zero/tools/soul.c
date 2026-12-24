@@ -2,6 +2,7 @@
 #include "character.h"
 #include "donor.h"
 #include "extract.h"
+#include "starter.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,6 +10,7 @@
 static int usage(void)
 {
     fputs("soul extract TRILOGY.z64 FOLDER [ID ...]  packages of the fighters that the program knows\n"
+          "soul new FOLDER ID [NAME]                a character to begin with, without any image\n"
           "soul check PACKAGE ...                    reads folders or .soul files as the game does\n"
           "soul pack FOLDER FILE.soul                one file of a folder\n",
           stderr);
@@ -69,9 +71,19 @@ static int pack(const char *folder, const char *file)
     return !good;
 }
 
+static int start(const char *folder, const char *id, const char *name)
+{
+    char error[SOUL_REASON];
+    const bool good = starter_write(folder, id, name, error);
+    if (good) printf("%s/%s\n", folder, id);
+    else fprintf(stderr, "%s\n", error);
+    return !good;
+}
+
 int main(int count, char **arg)
 {
     if (count >= 4 && !strcmp(arg[1], "extract")) return extract(count - 2, arg + 2);
+    if ((count == 4 || count == 5) && !strcmp(arg[1], "new")) return start(arg[2], arg[3], arg[count - 1]);
     if (count >= 3 && !strcmp(arg[1], "check")) return check(count - 2, arg + 2);
     if (count == 4 && !strcmp(arg[1], "pack")) return pack(arg[2], arg[3]);
     return usage();

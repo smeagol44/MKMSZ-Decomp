@@ -13,6 +13,7 @@ typedef struct {
     size_t size;
 } TemplateFile;
 extern const TemplateFile template_files[]; /* by fighter; ends with NULL */
+extern const TemplateFile starter_files[];  /* for starter.c */
 
 enum { TEMPLATES_MOST = 16 };
 /* The fighters' ids in the order of the menu, or NULL. */

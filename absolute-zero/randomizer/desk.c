@@ -3,6 +3,7 @@
 #include "character.h"
 #include "donor.h"
 #include "save_file.h"
+#include "starter.h"
 #include <SDL3/SDL.h>
 #include <byward/files.h>
 #include <stdlib.h>
@@ -220,6 +221,14 @@ static void open_characters(Desk *d)
     hub_say(&d->hub, text, true);
 }
 
+static void add_example(Desk *d)
+{
+    char error[SOUL_REASON] = "There is no folder for characters.";
+    const bool good = d->characters && starter_write(d->characters, "example", "Example", error);
+    look(d);
+    hub_say(&d->hub, good ? "Example is ready." : error, good);
+}
+
 /* ---- ---------------------------------------------------------------------- */
 
 void desk_open(Desk *d, const char *folder)
@@ -425,6 +434,7 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
     case HUB_SAVE: save_extras(d); return false;
     case HUB_LIST: write_list(d); return false;
     case HUB_LOOK: look(d); return false;
+    case HUB_EXAMPLE: add_example(d); return false;
     case HUB_FOLDER: open_characters(d); return false;
     case HUB_ENTER:
     case HUB_STORY:

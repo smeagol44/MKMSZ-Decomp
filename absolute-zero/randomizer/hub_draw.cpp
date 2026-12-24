@@ -144,6 +144,7 @@ void member(Canvas &c, const Hub &h, float a)
     c.box({left, top}, {right, bottom}, 10, fade(0x0f294a90, a));
     if (item != ROW_MEMBER) {
         const char *text = item == ROW_IMPORT ? "Choose your Mortal Kombat Trilogy image once. Its fighters become packages in your own folder, and the game doesn't need the image for them again. A .soul package that somebody made can be chosen here as well, or dropped on this window."
+                         : item == ROW_EXAMPLE ? "Writes a complete character that needs no image of a cartridge. Replace its pictures, sounds and moves one after the other. Give the folder and the id in soul.json another name to keep both."
                          : item == ROW_FOLDER ? "Each character is a folder with text files, pictures and sounds that can be changed, or one .soul file. docs/soul.md describes them."
                                               : "";
         paragraph(c, left + 28, top + 28, 20, right - left - 56, fade(TEXT, a), text);

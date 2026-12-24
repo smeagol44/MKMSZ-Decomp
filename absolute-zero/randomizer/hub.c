@@ -50,6 +50,7 @@ static void fill(Hub *h)
     case HUB_ROSTER:
         for (int i = -1; i < (h->draft.roster ? (int)h->draft.roster->count : 0); ++i) add(h, ROW_MEMBER, i, NULL);
         add(h, ROW_IMPORT, 0, NULL);
+        add(h, ROW_EXAMPLE, 0, NULL);
         add(h, ROW_FOLDER, 0, NULL);
         add(h, ROW_BACK, 0, NULL);
         break;
@@ -207,6 +208,7 @@ static void activate(Hub *h)
         break;
     case ROW_MEMBER: pick(h); break;
     case ROW_IMPORT: h->request = HUB_IMPORT; break;
+    case ROW_EXAMPLE: h->request = HUB_EXAMPLE; break;
     case ROW_FOLDER: h->request = HUB_FOLDER; break;
     case ROW_LIST: h->request = HUB_LIST; break;
     case ROW_BACK: leave(h); break;
@@ -387,6 +389,7 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
         [ROW_EXTRAS] = "Fighter and extras", [ROW_STORY] = "Play the story", [ROW_ROSTER] = "Characters",
         [ROW_LIST] = "Write a spoiler list", [ROW_BACK] = "Back", [ROW_REPLACE] = "Start the new run",
         [ROW_RESUME] = "Continue", [ROW_FRESH] = "New game", [ROW_MEMBER] = "Sub-Zero", [ROW_IMPORT] = "Import",
+        [ROW_EXAMPLE] = "Add an example",
         [ROW_FOLDER] = "Open their folder"};
     const RosterMember *m = hub_member(h, row);
     const HubRow *r = &h->rows[row];
@@ -416,6 +419,7 @@ const char *hub_note(const Hub *h)
     case ROW_EXTRAS: return "Who you play, how it controls and what it shows";
     case ROW_ROSTER: return "Who is installed, what they can do, and how to add more";
     case ROW_IMPORT: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2, or a package that somebody made";
+    case ROW_EXAMPLE: return "A drawn figure with two moves, to change into a character of your own";
     case ROW_FOLDER: return "Put packages there or change them. Come back to this screen to see them";
     case ROW_LIST: return "Where everything is, as a text file. For when you are stuck";
     default: return "";

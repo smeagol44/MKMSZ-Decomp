@@ -220,6 +220,10 @@ static int nearest(const uint8_t rgba[4], const uint16_t *color, int count, int 
     return best;
 }
 
+/* Without an origin a sprite stands with its feet on the ground, which lies
+ * this far below the player's place, and other pictures lie around theirs. */
+enum { SPRITE_SIDE = 256, PICTURE_SIDE = 256, FEET = 120 };
+
 static void picture(Reading *r, const Json *where, CharacterPicture *out, const char *folder, const char *name, const uint16_t *color, int count, int most)
 {
     char path[80], error[SOUL_REASON];
@@ -248,7 +252,7 @@ static void picture(Reading *r, const Json *where, CharacterPicture *out, const 
     if (!p.colors) free(p.pixels);
     const Json *origin = json_get(json_get(r->origins, folder), name);
     out->x = p.width / 2;
-    out->y = p.height;
+    out->y = strcmp(folder, "sprites") ? p.height / 2 : p.height - FEET;
     if (!origin) return;
     if (origin->kind != JSON_LIST || origin->count != 2 || fabs(origin->first->number) > 1000 || fabs(origin->first->next->number) > 1000)
         complain(r, where, "the origin of %s has to be two numbers", path);
@@ -258,7 +262,6 @@ static void picture(Reading *r, const Json *where, CharacterPicture *out, const 
     }
 }
 
-enum { SPRITE_SIDE = 256, PICTURE_SIDE = 256 };
 
 static int sprite(Reading *r, const Json *j, const char *name)
 {

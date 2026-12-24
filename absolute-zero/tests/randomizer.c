@@ -219,7 +219,7 @@ static int hub_walk(void)
     hub_roster(&h, &fewer);
     CHECK(h.draft.value[CHOICE_FIGHTER] == 1 && choices_character(&h.draft) == &members[1] && h.selected == 1);
     hub_roster(&h, NULL);
-    CHECK(!h.draft.value[CHOICE_FIGHTER] && h.count == 4);
+    CHECK(!h.draft.value[CHOICE_FIGHTER] && h.count == 5);
     hub_nav(&h, HUB_BACK);
     CHECK(h.screen == HUB_EXTRAS && h.rows[h.selected].item == ROW_ROSTER);
     hub_nav(&h, HUB_BACK);

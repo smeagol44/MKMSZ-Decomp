@@ -1,6 +1,7 @@
 #include "shell.h"
 #include "rom.h"
 #include "save_file.h"
+#include "starter.h"
 #include <string.h>
 
 enum { FIRST_REPEAT = 380, NEXT_REPEAT = 90 };
@@ -624,6 +625,21 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     for (int i = 0; i < 2; ++i) hub_nav(&hub, HUB_DOWN);
     hub_nav(&hub, HUB_ACCEPT);
     SHOT("randomizer-extras", 1);
+    /* The characters, with the example as the only one. */
+    char problem[SOUL_REASON];
+    Roster roster = {0};
+    SDL_snprintf(file, sizeof file, "%s/characters", folder);
+    ok = ok && (soul_list(file, false, NULL, NULL) || starter_write(file, "example", "Example", problem));
+    roster_open(&roster, file);
+    hub_roster(&hub, &roster);
+    choice_step(&hub.draft, CHOICE_FIGHTER, 1);
+    hub_nav(&hub, HUB_DOWN);
+    hub_nav(&hub, HUB_ACCEPT);
+    ok = ok && roster.ready == 1;
+    SHOT("randomizer-characters", 1);
+    hub_nav(&hub, HUB_DOWN);
+    SHOT("randomizer-import", 1);
+    roster_close(&roster);
     front_close(&front);
 #undef SHOT
     return ok;

@@ -1,0 +1,10 @@
+{
+  "spark": {
+    "art": "spark",
+    "speed": 12,
+    "at": [30, 38],
+    "level": "body",
+    "strike": {"box": [16, -15, 35, 31], "damage": 20, "blocked_damage": 2, "reaction": "pushed"},
+    "impact": {"sound": "burst", "effect": "burst"}
+  }
+}

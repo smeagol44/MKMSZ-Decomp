@@ -1,0 +1,15 @@
+{
+  "title": "Spark",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "low-punch", "sequence": ["forward", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "cast", "rate": 3},
+    {"do": "sound", "sound": "spark"},
+    {"do": "throw", "projectile": "spark"},
+    {"do": "wait", "steps": 10},
+    {"do": "finish", "rate": 3},
+    {"do": "end"}
+  ]
+}

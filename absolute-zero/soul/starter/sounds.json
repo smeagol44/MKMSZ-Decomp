@@ -1,0 +1,4 @@
+{
+  "spark": {"wave": "sounds/spark.wav", "level": 100},
+  "burst": {"wave": "sounds/burst.wav", "level": 120}
+}

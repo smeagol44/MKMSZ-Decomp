@@ -59,15 +59,16 @@ target_include_directories(rules PUBLIC rules)
 target_link_libraries(rules PUBLIC byward_core)
 byward_warnings(rules)
 
-# az_templates(<target> <fighter...>)
-# The fighters' templates (soul/fighters) as bytes in the program: our own
-# definitions, and the places of the rest in the owner's other image.
-function(az_templates target)
+# az_templates(<target> <table> <folder> <name...>)
+# The definitions in soul/<folder>/<name> as bytes in the program. All of them
+# are our own work; those of the fighters also name the places of the rest in
+# the owner's other image.
+function(az_templates target array where)
   set(text "#include \"extract.h\"\n")
   set(table "")
   set(n 0)
   foreach(fighter IN LISTS ARGN)
-    set(folder "${CMAKE_CURRENT_SOURCE_DIR}/soul/fighters/${fighter}")
+    set(folder "${CMAKE_CURRENT_SOURCE_DIR}/soul/${where}/${fighter}")
     file(GLOB_RECURSE files CONFIGURE_DEPENDS RELATIVE "${folder}" "${folder}/*.json")
     foreach(file IN LISTS files)
       set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${folder}/${file}")
@@ -79,8 +80,8 @@ function(az_templates target)
       math(EXPR n "${n} + 1")
     endforeach()
   endforeach()
-  string(APPEND text "const TemplateFile template_files[] = {\n${table}    {0},\n};\n")
-  set(out "${CMAKE_CURRENT_BINARY_DIR}/templates.c")
+  string(APPEND text "const TemplateFile ${array}[] = {\n${table}    {0},\n};\n")
+  set(out "${CMAKE_CURRENT_BINARY_DIR}/${array}.c")
   file(CONFIGURE OUTPUT "${out}" CONTENT "${text}" @ONLY)
   target_sources(${target} PRIVATE "${out}")
 endfunction()
@@ -91,9 +92,10 @@ add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/im
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
   randomizer/hud.c randomizer/moves.c randomizer/outfit.c
   randomizer/donor.c randomizer/toasty.c randomizer/voice.c
-  soul/extract.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
+  soul/extract.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/starter.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
 target_include_directories(randomizer PUBLIC randomizer soul)
-az_templates(randomizer sektor reptile rayden cyber-smoke)
+az_templates(randomizer starter_files . starter)
+az_templates(randomizer template_files fighters sektor reptile rayden cyber-smoke)
 target_link_libraries(randomizer PUBLIC rules game byward_soul)
 if(UNIX)
   target_link_libraries(randomizer PRIVATE m)
@@ -132,6 +134,8 @@ if(BUILD_TESTING)
   az_program(placement_test SOURCES tests/placement.c LIBRARIES rules)
   az_script(placements placements.py placement_test)
   az_program(randomizer_test SOURCES tests/randomizer.c LIBRARIES randomizer TEST randomizer)
+  az_program(character_test SOURCES tests/character.c LIBRARIES randomizer)
+  add_test(NAME characters COMMAND character_test "${CMAKE_CURRENT_BINARY_DIR}/characters")
   add_test(NAME fighter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fighter_test.py")
   az_program(night_signal_test SOURCES tests/night_signal.c app/night_signal.c app/session.c LIBRARIES byward_core
     TEST night_signal)
