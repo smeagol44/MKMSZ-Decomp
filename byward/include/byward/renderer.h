@@ -14,6 +14,7 @@ typedef enum { PRESENT_FAILED, PRESENT_SKIPPED, PRESENT_OK } Present;
 typedef struct {
     Asset regular, strong; /* TrueType fonts of Canvas::text */
     SDL_FColor clear;      /* outside whatever a picture covers */
+    bool sync;             /* see renderer_sync */
 } RendererConfig;
 
 #ifdef __cplusplus
@@ -22,6 +23,9 @@ extern "C" {
 /* driver is an SDL_GPU driver name, "auto", or NULL for the best order on
  * this system. */
 Renderer *renderer_open(SDL_Window *window, const char *driver, const RendererConfig *config);
+/* Whether to wait for the display. Without it a frame shows as soon as the
+ * system can do so, if possible without tearing. */
+void renderer_sync(Renderer *renderer, bool sync);
 void renderer_event(const SDL_Event *event);
 void renderer_close(Renderer *renderer);
 /* Draw and show one frame. capture, if any, names a PNG file that receives

@@ -1,47 +1,146 @@
 #include "settings.h"
 #include <byward/files.h>
+#include <stddef.h>
 #include <string.h>
 
+#define COUNT(a) (unsigned)(sizeof(a) / sizeof *(a))
 static const unsigned caps[] = {30, 60, 90, 120, 144, 165, 240, 360, 0};
+static const unsigned percents[] = {0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100};
+static const unsigned lines[] = {1, 2, 3, 4, 0};
+static const unsigned samples[] = {1, 2, 4, 8};
+static const unsigned reaches[] = {15, 20, 25, 30, 40, 50, 60, 70, 80};
+static const unsigned plain[] = {0, 1, 2, 3, 4};
 static const char *const switches[] = {"Off", "On"};
+static const char *const rates[] = {"30 FPS", "60 FPS", "90 FPS", "120 FPS", "144 FPS",
+                                    "165 FPS", "240 FPS", "360 FPS", "Unlimited"};
+static const char *const pictures[] = {"Original", "Enhanced", "Custom"};
+static const char *const aspects[] = {"Original 4:3", "Wide 16:9", "Fill window"};
+static const char *const huds[] = {"Original", "Screen edges"};
+static const char *const sizes[] = {"Original 240p", "480p", "720p", "960p", "Window"};
+static const char *const filters[] = {"Original", "Sharp pixels", "Smooth", "Clean pixels"};
+static const char *const smoothing[] = {"Off", "2x", "4x", "8x"};
+static const char *const speakers[] = {"Stereo", "Mono"};
+static const char *const away[] = {"Keep playing", "Mute"};
 static const char *const levels[] = {"Very easy", "Easy", "Medium", "Hard", "Very hard"};
 
-/* A setting is an index into its choices, in the file as on screen. The
- * frame rate and the volume store the number itself. */
+/* values are what the member and the file hold for each choice, names what
+ * the screen shows. Without names it shows percent. */
 static const struct {
     const char *key, *label, *note;
-    unsigned count;
+    Page page;
+    size_t member;
+    const unsigned *values;
+    const char *const *names;
+    unsigned count, standard;
     bool wraps;
 } table[SETTING_COUNT] = {
-    {"fullscreen", "Fullscreen", "F11 switches at any time", 2, true},
-    {"frame_rate", "Frame rate", "Game speed stays the same at any rate", SDL_arraysize(caps), false},
-    {"smooth_motion", "Smooth motion", "Blends the original 30 steps per second", 2, true},
-    {"volume", "Volume", "Music and effects", 11, false},
-    {"difficulty", "Difficulty", "For new games. A saved game keeps its own", SDL_arraysize(levels), false},
+#define VALUES(member, values, names, standard, wraps) offsetof(Settings, member), values, names, COUNT(values), standard, wraps
+#define CHOICE(member, names, standard) offsetof(Settings, member), plain, names, COUNT(names), standard, true
+    [SETTING_PICTURE] = {NULL, "Picture", NULL, PAGE_VIDEO, 0, plain, pictures, 2, 0, true},
+    [SETTING_FULLSCREEN] = {"fullscreen", "Fullscreen", "F11 switches at any time", PAGE_VIDEO,
+                            CHOICE(fullscreen, switches, 0)},
+    [SETTING_ASPECT] = {"aspect", "Aspect ratio", "Wide shows more of the stage. The game itself plays the same", PAGE_VIDEO,
+                        CHOICE(aspect, aspects, ASPECT_WIDE)},
+    [SETTING_HUD] = {"hud", "Status display", "Where a wide picture has the health and ice bars", PAGE_VIDEO,
+                     CHOICE(hud, huds, HUD_EDGES)},
+    [SETTING_RESOLUTION] = {"resolution", "Resolution", "Of the stage. Text and menus always use the whole window", PAGE_VIDEO,
+                            VALUES(resolution, lines, sizes, 0, false)},
+    [SETTING_FILTER] = {"texture_filter", "Textures", NULL, PAGE_VIDEO, CHOICE(filter, filters, FILTER_PIXELS)},
+    [SETTING_SAMPLES] = {"antialiasing", "Antialiasing", "Smooths the edges of the scenery", PAGE_VIDEO,
+                         VALUES(samples, samples, smoothing, 4, false)},
+    [SETTING_FRAME_RATE] = {"frame_rate", "Frame rate", "Game speed stays the same at any rate", PAGE_VIDEO,
+                            VALUES(cap, caps, rates, 120, false)},
+    [SETTING_SYNC] = {"vsync", "V-Sync", "Waits for the display. Off reacts sooner", PAGE_VIDEO, CHOICE(sync, switches, 0)},
+    [SETTING_SMOOTH_MOTION] = {"smooth_motion", "Smooth motion", "Blends the original 30 steps per second", PAGE_VIDEO,
+                               CHOICE(blend, switches, 1)},
+    [SETTING_VOLUME] = {"volume", "Volume", "Everything together", PAGE_AUDIO, VALUES(volume, percents, NULL, 100, false)},
+    [SETTING_MUSIC] = {"music", "Music", "On top of the volume above", PAGE_AUDIO, VALUES(music, percents, NULL, 100, false)},
+    [SETTING_EFFECTS] = {"effects", "Effects", "Voices included", PAGE_AUDIO, VALUES(effects, percents, NULL, 100, false)},
+    [SETTING_SPEAKERS] = {"mono", "Speakers", "Mono plays both sides on each speaker", PAGE_AUDIO, CHOICE(mono, speakers, 0)},
+    [SETTING_BACKGROUND_SOUND] = {"background_mute", "In the background", "While another window is in use", PAGE_AUDIO,
+                                  CHOICE(background_sound, away, 0)},
+    [SETTING_STICK] = {"stick_threshold", "Stick threshold", "How far the stick has to move. The original counts from 25%",
+                       PAGE_CONTROLS, VALUES(stick, reaches, NULL, 50, false)},
+    [SETTING_RUMBLE] = {"vibration", "Vibration", "Where the original used the Rumble Pak", PAGE_CONTROLS,
+                        CHOICE(rumble, switches, 1)},
+    [SETTING_DIFFICULTY] = {"difficulty", "Difficulty", "For new games. A saved game keeps its own", PAGE_GAME,
+                            VALUES(difficulty, plain, levels, 2, false)},
+    [SETTING_BACKGROUND_PAUSE] = {"background_pause", "Pause in the background", "When another window gets the focus", PAGE_GAME,
+                                  CHOICE(background_pause, switches, 1)},
+#undef VALUES
+#undef CHOICE
 };
+
+/* The two looks that SETTING_PICTURE chooses between. */
+static const struct {
+    Setting which;
+    unsigned value[2];
+} looks[] = {{SETTING_ASPECT, {ASPECT_ORIGINAL, ASPECT_WIDE}},    {SETTING_HUD, {HUD_CENTER, HUD_EDGES}},
+             {SETTING_RESOLUTION, {1, 0}},                        {SETTING_FILTER, {FILTER_ORIGINAL, FILTER_PIXELS}},
+             {SETTING_SAMPLES, {1, 4}},                           {SETTING_SMOOTH_MOTION, {0, 1}}};
+
+static const char *const filter_notes[] = {
+    "As the console drew each texture", "Every texel with hard edges", "Blends neighboring texels",
+    "Square texels without shimmer, as RT64 scales them"};
+static const char *const picture_notes[] = {
+    "The console's own 240 lines, 4:3 and 30 pictures per second", "Wide, sharp and smooth", "Your own choices below"};
+
+static unsigned *member(Settings *s, Setting which) { return (unsigned *)(void *)((char *)s + table[which].member); }
+static unsigned value_of(const Settings *s, Setting which)
+{
+    unsigned value;
+    memcpy(&value, (const char *)s + table[which].member, sizeof value);
+    return value;
+}
+
+static unsigned picture_of(const Settings *s)
+{
+    for (unsigned look = 0; look < 2; ++look) {
+        unsigned same = 0;
+        for (unsigned i = 0; i < COUNT(looks); ++i) same += value_of(s, looks[i].which) == looks[i].value[look];
+        if (same == COUNT(looks)) return look;
+    }
+    return PICTURE_CUSTOM;
+}
+
+/* The number of the choice, or the count of choices for no such value. */
+static unsigned index_of(Setting which, unsigned value)
+{
+    unsigned i = 0;
+    while (i < table[which].count && table[which].values[i] != value) ++i;
+    return i;
+}
+
+static void put(Settings *s, Setting which, unsigned value)
+{
+    if (which != SETTING_PICTURE) *member(s, which) = value;
+    else if (value != PICTURE_CUSTOM)
+        for (unsigned i = 0; i < COUNT(looks); ++i) *member(s, looks[i].which) = looks[i].value[value];
+}
+
+static unsigned get(const Settings *s, Setting which)
+{
+    return which == SETTING_PICTURE ? picture_of(s) : value_of(s, which);
+}
 
 Settings defaults(void)
 {
-    Settings s = {120, true, true, false, 100, 2};
+    Settings s = {0};
+    for (int i = 0; i < SETTING_COUNT; ++i) put(&s, (Setting)i, i == SETTING_PICTURE ? PICTURE_CUSTOM : table[i].standard);
+    s.controls = standard_controls();
+    s.overlay = true;
     return s;
-}
-
-static unsigned cap_index(unsigned cap)
-{
-    unsigned i = 0;
-    while (i < SDL_arraysize(caps) && caps[i] != cap) ++i;
-    return i;
 }
 
 unsigned next_cap(unsigned cap)
 {
-    unsigned i = cap_index(cap);
-    return i < SDL_arraysize(caps) ? caps[(i + 1) % SDL_arraysize(caps)] : 120;
+    unsigned i = index_of(SETTING_FRAME_RATE, cap);
+    return i < COUNT(caps) ? caps[(i + 1) % COUNT(caps)] : 120;
 }
 
 bool parse_cap(const char *text, unsigned *value)
 {
-    for (size_t i = 0; i < SDL_arraysize(caps); ++i) {
+    for (size_t i = 0; i < COUNT(caps); ++i) {
         char token[8];
         SDL_snprintf(token, sizeof token, "%u", caps[i]);
         if (!SDL_strcmp(token, text)) {
@@ -52,61 +151,80 @@ bool parse_cap(const char *text, unsigned *value)
     return false;
 }
 
-static unsigned get(const Settings *s, Setting which)
-{
-    switch (which) {
-    case SETTING_FULLSCREEN: return s->fullscreen;
-    case SETTING_FRAME_RATE: return cap_index(s->cap);
-    case SETTING_SMOOTH_MOTION: return s->blend;
-    case SETTING_VOLUME: return s->volume / 10;
-    default: return s->difficulty;
-    }
-}
+const char *setting_label(Setting which) { return table[which].label; }
+Page setting_page(Setting which) { return table[which].page; }
 
-static void put(Settings *s, Setting which, unsigned value)
+const char *setting_note(const Settings *s, Setting which)
 {
-    switch (which) {
-    case SETTING_FULLSCREEN: s->fullscreen = value != 0; break;
-    case SETTING_FRAME_RATE: s->cap = caps[value]; break;
-    case SETTING_SMOOTH_MOTION: s->blend = value != 0; break;
-    case SETTING_VOLUME: s->volume = value * 10; break;
-    default: s->difficulty = value; break;
-    }
-}
-
-const char *setting_label(Setting which)
-{
-    return table[which].label;
-}
-
-const char *setting_note(Setting which)
-{
+    if (which == SETTING_FILTER) return filter_notes[s->filter];
+    if (which == SETTING_PICTURE) return picture_notes[picture_of(s)];
     return table[which].note;
 }
 
 void setting_text(const Settings *s, Setting which, char *text, size_t size)
 {
-    switch (which) {
-    case SETTING_FRAME_RATE:
-        if (s->cap) SDL_snprintf(text, size, "%u FPS", s->cap);
-        else SDL_strlcpy(text, "Unlimited", size);
-        break;
-    case SETTING_VOLUME: SDL_snprintf(text, size, "%u%%", s->volume); break;
-    case SETTING_DIFFICULTY: SDL_strlcpy(text, levels[s->difficulty], size); break;
-    default: SDL_strlcpy(text, switches[get(s, which)], size); break;
-    }
+    unsigned value = get(s, which);
+    if (which == SETTING_PICTURE) SDL_strlcpy(text, pictures[value], size);
+    else if (table[which].names) SDL_strlcpy(text, table[which].names[index_of(which, value)], size);
+    else SDL_snprintf(text, size, "%u%%", value);
 }
 
 void setting_step(Settings *s, Setting which, int direction)
 {
-    int count = (int)table[which].count, value = (int)get(s, which) + (direction ? direction : 1);
+    int count = (int)table[which].count, value = (int)index_of(which, get(s, which)) + (direction ? direction : 1);
+    /* From Custom either way leads to one of the two looks. */
+    if (which == SETTING_PICTURE && picture_of(s) == PICTURE_CUSTOM) value = direction < 0 ? 0 : 1;
     if (table[which].wraps || !direction) value = (value + count) % count;
-    put(s, which, (unsigned)SDL_clamp(value, 0, count - 1));
+    put(s, which, table[which].values[SDL_clamp(value, 0, count - 1)]);
 }
 
 void setting_copy(Settings *to, const Settings *from, Setting which)
 {
-    put(to, which, get(from, which));
+    if (which != SETTING_PICTURE) put(to, which, get(from, which));
+    else for (unsigned i = 0; i < COUNT(looks); ++i) setting_copy(to, from, looks[i].which);
+}
+
+bool setting_equal(const Settings *a, const Settings *b, Setting which)
+{
+    return get(a, which) == get(b, which);
+}
+
+/* key.jump=Up, pad.jump=dpup. The names are SDL's and don't depend on the
+ * keyboard layout or the language. */
+static bool read_control(Controls *c, const char *line, const char *value)
+{
+    const bool pad = !strncmp(line, "pad.", 4);
+    if (!pad && strncmp(line, "key.", 4)) return false;
+    line += 4;
+    for (int i = 0; i < BIND_COUNT; ++i) {
+        const char *key = bind_key((Bind)i);
+        if (strlen(key) != (size_t)(value - 1 - line) || strncmp(line, key, strlen(key))) continue;
+        int code = pad ? pad_code(value) : (int)SDL_GetScancodeFromName(value);
+        /* As they are, without the exchange of bind_set: the file has all. */
+        if (!strcmp(value, "none")) code = pad ? PAD_NONE : SDL_SCANCODE_UNKNOWN;
+        else if (!bind_allowed(pad, code)) return true;
+        if (pad) c->pad[i] = code;
+        else c->key[i] = (SDL_Scancode)code;
+        return true;
+    }
+    return false;
+}
+
+bool setting_read(Settings *s, const char *line)
+{
+    const char *value = strchr(line, '=');
+    if (!value) return false;
+    size_t length = (size_t)(value++ - line);
+    for (int i = 0; i < SETTING_COUNT; ++i) {
+        if (!table[i].key || strlen(table[i].key) != length || strncmp(line, table[i].key, length)) continue;
+        char *end;
+        unsigned long n = SDL_strtoul(value, &end, 10);
+        /* A damaged value costs that one setting its default. */
+        if (end != value && !*end && n <= 1000 && index_of((Setting)i, (unsigned)n) < table[i].count)
+            put(s, (Setting)i, (unsigned)n);
+        return true;
+    }
+    return read_control(&s->controls, line, value);
 }
 
 static bool have(const char *folder, const char *name)
@@ -158,7 +276,7 @@ static void read_legacy(Profile *p)
     char *path = join_path(p->folder, "Aurora/settings.dat");
     size_t size = 0;
     unsigned char *b = path ? SDL_LoadFile(path, &size) : NULL;
-    if (b && size == 8 && !memcmp(b, "AUR1", 4) && b[4] < SDL_arraysize(caps) && b[5] < 2 && b[6] < 2 && b[7] < 2) {
+    if (b && size == 8 && !memcmp(b, "AUR1", 4) && b[4] < COUNT(caps) && b[5] < 2 && b[6] < 2 && b[7] < 2) {
         p->prefs.cap = caps[b[4]];
         p->prefs.blend = b[6] != 0;
         p->prefs.fullscreen = b[7] != 0;
@@ -167,29 +285,12 @@ static void read_legacy(Profile *p)
     SDL_free(path);
 }
 
-static bool read_line(Profile *p, char *line)
+static bool read_line(Profile *p, const char *line)
 {
-    char *value = strchr(line, '=');
-    if (!value) return false;
-    size_t length = (size_t)(value++ - line);
-    if (length == 3 && !strncmp(line, "rom", 3)) {
-        SDL_free(p->rom);
-        p->rom = *value ? SDL_strdup(value) : NULL;
-        return true;
-    }
-    for (int i = 0; i < SETTING_COUNT; ++i) {
-        if (strlen(table[i].key) != length || strncmp(line, table[i].key, length)) continue;
-        char *end;
-        unsigned long n = SDL_strtoul(value, &end, 10);
-        if (end == value || *end || n > 1000) return true;
-        unsigned index = (unsigned)n;
-        if (i == SETTING_FRAME_RATE) index = cap_index(index);
-        if (i == SETTING_VOLUME) index /= 10;
-        /* A damaged value costs that one setting its default. */
-        if (index < table[i].count) put(&p->prefs, (Setting)i, index);
-        return true;
-    }
-    return false;
+    if (strncmp(line, "rom=", 4)) return setting_read(&p->prefs, line);
+    SDL_free(p->rom);
+    p->rom = line[4] ? SDL_strdup(line + 4) : NULL;
+    return true;
 }
 
 void profile_open(Profile *p, char *folder)
@@ -222,16 +323,23 @@ bool profile_save(const Profile *p)
     if (!p->folder) return SDL_SetError("No folder for settings");
     /* This file also marks the copy as finished. */
     if (p->pending) return SDL_SetError("The earlier saves have to be copied first");
-    char *path = join_path(p->folder, "settings.ini"), *text = NULL;
-    const Settings *s = &p->prefs;
-    int size = SDL_asprintf(&text,
-                            "# Absolute Zero settings\n%s=%u\n%s=%u\n%s=%u\n%s=%u\n%s=%u\nrom=%s\n%s",
-                            table[SETTING_FULLSCREEN].key, s->fullscreen, table[SETTING_FRAME_RATE].key, s->cap,
-                            table[SETTING_SMOOTH_MOTION].key, s->blend, table[SETTING_VOLUME].key, s->volume,
-                            table[SETTING_DIFFICULTY].key, s->difficulty, p->rom ? p->rom : "",
-                            p->extra ? p->extra : "");
-    bool ok = path && size >= 0 && replace_file(path, text, (size_t)size);
-    SDL_free(text);
+    char *path = join_path(p->folder, "settings.ini");
+    SDL_IOStream *text = SDL_IOFromDynamicMem();
+    bool ok = path && text && SDL_IOprintf(text, "# Absolute Zero settings\n");
+    for (int i = 0; i < SETTING_COUNT; ++i)
+        if (table[i].key) ok = ok && SDL_IOprintf(text, "%s=%u\n", table[i].key, value_of(&p->prefs, (Setting)i));
+    for (int i = 0; i < BIND_COUNT; ++i) {
+        const Controls *c = &p->prefs.controls;
+        const char *key = bind_key((Bind)i);
+        ok = ok && SDL_IOprintf(text, "key.%s=%s\n", key, c->key[i] ? SDL_GetScancodeName(c->key[i]) : "none") &&
+             SDL_IOprintf(text, "pad.%s=%s\n", key, pad_token(c->pad[i]));
+    }
+    ok = ok && SDL_IOprintf(text, "rom=%s\n%s", p->rom ? p->rom : "", p->extra ? p->extra : "");
+    if (ok) {
+        const void *bytes = SDL_GetPointerProperty(SDL_GetIOProperties(text), SDL_PROP_IOSTREAM_DYNAMIC_MEMORY_POINTER, NULL);
+        ok = bytes && replace_file(path, bytes, (size_t)SDL_TellIO(text));
+    }
+    if (text) SDL_CloseIO(text);
     SDL_free(path);
     return ok;
 }

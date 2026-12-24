@@ -12,7 +12,9 @@ typedef enum {
     SCREEN_MAIN,
     SCREEN_PLAY,
     SCREEN_OPTIONS,
-    SCREEN_CONTROLS,
+    SCREEN_PAGE, /* one for each Page of settings.h, in its order */
+    SCREEN_CONTROLS = SCREEN_PAGE + PAGE_CONTROLS,
+    SCREEN_BINDS = SCREEN_PAGE + PAGE_COUNT,
     SCREEN_PAUSE,
     SCREEN_LEAVE,
     SCREEN_SPLASH,
@@ -25,6 +27,7 @@ typedef enum {
     REQUEST_DIALOG,  /* open the system's file dialog */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
+    REQUEST_CONTROLS, /* keys or buttons were assigned, or all of a page reset */
     REQUEST_LOAD,    /* open the game while the splash covers it */
     REQUEST_START,
     REQUEST_RESUME,
@@ -41,6 +44,10 @@ typedef enum {
     ITEM_NEW,
     ITEM_OPTIONS,
     ITEM_CONTROLS,
+    ITEM_PAGE,
+    ITEM_BINDS,
+    ITEM_BIND,
+    ITEM_DEFAULTS,
     ITEM_SETTING,
     ITEM_ROM,
     ITEM_BACK,
@@ -51,7 +58,9 @@ typedef struct {
     Item item;
     Setting setting;  /* for ITEM_SETTING and the difficulty of ITEM_NEW */
     const char *label;
+    int number;       /* the Page or the Bind */
     char value[24];   /* empty if the row only does something */
+    char button[24];  /* for ITEM_BIND, beside the key in value */
     bool steps;       /* left and right change the value */
 } Row;
 typedef struct {
@@ -62,7 +71,7 @@ typedef struct {
     float x, y, w, h;
 } Box;
 
-enum { ROW_LIMIT = 8, LIST_VISIBLE = 9 };
+enum { ROW_LIMIT = 16, LIST_VISIBLE = 9 };
 typedef struct Front {
     Screen screen, next;
     Screen behind;    /* where Options returns to */
@@ -78,6 +87,8 @@ typedef struct Front {
     const char *saved; /* stage of the newest saved game */
     char notice[192];
     bool good; /* the notice is no complaint */
+    float waiting; /* seconds left for a key or button to assign, 0 if none */
+    SDL_Gamepad *pad; /* in use, only for the names of its buttons */
     Settings *prefs;
     Setting setting;
     Request request;
@@ -95,6 +106,9 @@ void front_close(Front *f);
 void front_nav(Front *f, Nav nav);
 void front_point(Front *f, float x, float y, bool click);
 void front_wheel(Front *f, int rows);
+/* While waiting: a key or a button for the selected row. PAD_NONE or
+ * SDL_SCANCODE_UNKNOWN gives up. */
+void front_assign(Front *f, bool on_pad, int code);
 /* A file from a drop or a dialog. */
 void front_offer(Front *f, const char *path);
 /* The system dialog failed: use the built-in list instead. */

@@ -29,7 +29,7 @@ struct Renderer {
     SDL_GPUDevice *device;
     SDL_GPUTextureFormat format;
     SDL_FColor clear;
-    bool claimed, platform, backend;
+    bool claimed, platform, backend, sync;
     const char *mode;
     std::string name; // driver and presentation mode
     ImFont *strong, *regular;
@@ -53,6 +53,28 @@ void renderer_close(Renderer *r)
     delete r;
 }
 
+// Prefer mailbox, which neither waits nor tears. Immediate can tear. Vsync
+// is guaranteed as a fallback.
+static void choose_mode(Renderer *r, bool sync)
+{
+    r->sync = sync;
+    r->mode = "vsync";
+    bool chosen = false;
+    for (auto mode : {SDL_GPU_PRESENTMODE_MAILBOX, SDL_GPU_PRESENTMODE_IMMEDIATE}) {
+        if (sync || chosen || !SDL_WindowSupportsGPUPresentMode(r->device, r->window, mode)) continue;
+        chosen = SDL_SetGPUSwapchainParameters(r->device, r->window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode);
+        if (chosen) r->mode = mode == SDL_GPU_PRESENTMODE_MAILBOX ? "mailbox" : "immediate";
+    }
+    if (!chosen)
+        SDL_SetGPUSwapchainParameters(r->device, r->window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_VSYNC);
+    r->name = std::string(SDL_GetGPUDeviceDriver(r->device)) + "  /  " + r->mode;
+}
+
+void renderer_sync(Renderer *r, bool sync)
+{
+    if (r && r->sync != sync) choose_mode(r, sync);
+}
+
 static Renderer *try_open(SDL_Window *window, const char *driver, const RendererConfig *config)
 {
     auto r = new (std::nothrow) Renderer{};
@@ -64,20 +86,11 @@ static Renderer *try_open(SDL_Window *window, const char *driver, const Renderer
     auto d = r->device;
     if (d) r->claimed = SDL_ClaimWindowForGPUDevice(d, window);
     if (!r->claimed) { renderer_close(r); return nullptr; }
-    r->mode = "vsync";
-    // Prefer mailbox. Immediate can tear. Vsync is guaranteed as a fallback.
-    for (auto mode : {SDL_GPU_PRESENTMODE_MAILBOX, SDL_GPU_PRESENTMODE_IMMEDIATE}) {
-        if (SDL_WindowSupportsGPUPresentMode(d, window, mode) &&
-            SDL_SetGPUSwapchainParameters(d, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode)) {
-            r->mode = mode == SDL_GPU_PRESENTMODE_MAILBOX ? "mailbox" : "immediate";
-            break;
-        }
-    }
+    choose_mode(r, config->sync);
     r->format = SDL_GetGPUSwapchainTextureFormat(d, window);
     SDL_Log("SDL %s / %s / %s / %s", SDL_GetCurrentVideoDriver(), SDL_GetGPUDeviceDriver(d),
             SDL_GetStringProperty(SDL_GetGPUDeviceProperties(d), SDL_PROP_GPU_DEVICE_NAME_STRING, "?"),
             r->mode);
-    r->name = std::string(SDL_GetGPUDeviceDriver(d)) + "  /  " + r->mode;
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui::GetIO().IniFilename = nullptr;

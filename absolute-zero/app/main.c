@@ -65,7 +65,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     Play *level = *active;
     bool game = level || practice;
     Settings *p = &o->prefs;
-    Devices d = {.map = game ? &game_controls : &night_controls};
+    Devices d = {.map = shell ? &shell->keys.map : game ? &game_controls : &night_controls};
     uint64_t duration = o->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
     Session run;
     session_open(&run);
@@ -93,12 +93,13 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                     shell->quit = done = true;
                     break;
                 }
+                shell_focus(shell, level, &e);
                 if (paused) {
                     shell_event(shell, &e);
                     /* Hot-plugging concerns the game's pad as well. */
                     if (e.type != SDL_EVENT_GAMEPAD_ADDED && e.type != SDL_EVENT_GAMEPAD_REMOVED) continue;
                     e.common.timestamp = d.origin + frozen;
-                } else if (shell_pauses(&e)) {
+                } else if (shell_pauses(shell, &e)) {
                     paused = true;
                     frozen = now;
                     shell_pause(shell, level, true);
@@ -175,6 +176,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         f.overlay = p->overlay && !paused;
         f.cap = p->cap;
         f.pad = d.pad != NULL;
+        f.look = p;
         const char *shot = now >= 800000000 ? o->capture : NULL;
         Present result = present(renderer, draw_frame, &f, shot);
         if (result == PRESENT_FAILED) { ok = false; break; }

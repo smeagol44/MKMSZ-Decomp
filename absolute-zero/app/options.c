@@ -71,7 +71,9 @@ bool options(int argc, char **argv, Options *o)
             o->log = argv[++i];
         else if (!strcmp(arg, "--capture") && i + 1 < argc)
             o->capture = argv[++i];
-        else if (!strcmp(arg, "--fps") && i + 1 < argc && parse_cap(argv[i + 1], &o->prefs.cap))
+        else if (!strcmp(arg, "--set") && i + 1 < argc) {
+            if (!setting_read(&o->prefs, argv[++i])) return false;
+        } else if (!strcmp(arg, "--fps") && i + 1 < argc && parse_cap(argv[i + 1], &o->prefs.cap))
             ++i;
         else
             return false;
