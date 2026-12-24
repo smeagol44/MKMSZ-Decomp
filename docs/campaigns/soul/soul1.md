@@ -1,10 +1,156 @@
 # SOUL I: characters as data
 
-SOUL (Scriptable Object & Unit Loader) lets Absolute Zero load fighters from
-packages on disk. A package holds definitions, animations, pictures, palettes,
-sounds, commands and moves in open formats. The application extracts Sektor,
-Reptile, Rayden and Cyber Smoke from the owner's Mortal Kombat Trilogy image once,
-and needs no donor image and no compiled move after that.
+SOUL, the Scriptable Object & Unit Loader, replaces the fighter importer of
+[Entropy I](../entropy/entropy1.md). Sektor, Reptile, Rayden and Cyber Smoke are
+packages on disk now: JSON definitions, PNG pictures and WAV sounds that the
+application takes out of the owner's Mortal Kombat Trilogy image once. No compiled
+MIPS move is left in the repository or in the program. A new character needs no build.
 
-This report is written while the campaign runs. See the
-[continuation notes](soul1-continuation.md) for the current state.
+[The format, and making a character](../../soul.md) ·
+[working notes](soul1-continuation.md) ·
+[playing](../../../absolute-zero/RUN.md#other-fighters)
+
+## How it works
+
+**Three owners.** [byward/soul](../../../byward/soul/) opens packages, checks them, reads
+JSON, PNG, WAV and ZIP without a new dependency, and binds definitions to a
+vocabulary that the game hands in. [absolute-zero/soul](../../../absolute-zero/soul/)
+has that vocabulary, builds the game's own tables from a package and runs the moves. The
+[Randomizer](../../../absolute-zero/randomizer/) only chooses who plays.
+
+**Extraction.** A template for each fighter is in the program: his definitions, and
+`import.json` with the places of his pictures, colors and sounds in the Trilogy image.
+Extracting all four takes under a second. After that the loader sees no difference
+between them and a character that somebody drew.
+
+**Building.** When a stage opens, a package becomes what the game expects:
+animations and packed poses in the file format of its own fighters, pictures of moves, sounds in
+unused chains of its sound bank, icons, help texts, commands and combos. This
+happens in the private copy of the image in memory, in about a tenth of a second.
+
+**Moves are data.** A move's JSON compiles into a list of steps when the package
+loads. One resumable function per kind of process in
+[act.c](../../../absolute-zero/soul/act.c) runs them all. When a step has to wait, or calls one
+of the game's functions, it gives control back to the machine and is called again
+later. Its whole state is a few words in the guest's stack frame. So a move ends
+when the game ends its process, works the same with the interpreter alone and
+with recovered C, and nothing about it lives outside the machine's memory.
+
+**Cryo Overdrive** was a proof in the reference and open in Entropy I. It is part of the
+runtime now: a character with `overdrive` in his definitions gets it with Polar Blast.
+
+**No scripting language.** The four fighters' 18 moves need 30 kinds of steps, a few
+reactions and parts such as homing or a rope. A program made of them can be checked
+before it runs: the types, the names, that a loop takes time, how deep lists go.
+A script could do more only by being able to do anything.
+
+**Where a fighter's facts come from.** The definitions were written against the
+[MKMSZ-Randomizer](https://github.com/smeagol44/MKMSZ-Randomizer) at `6c86468`. Its
+descriptions, its translation from 60 to 30 steps a second and its places in the
+donor were reused. Its MIPS compiler was read as the specification of each move.
+
+## Against the compiled fighters
+
+Both versions played the same input tapes on the same seeds. After steps on each
+tape the state line, 30 objects of the game's pool and the player's process were
+compared. This ran on a private build of the commit before the change.
+
+| Check | Result |
+|---|---|
+| Each of the 18 special moves, at several distances | equal in every step |
+| Ordinary moves, jumps, combos, throws | equal in positions, health, ice and states. Pictures equal except where poses were merged (below) |
+| Random play, all four, six stages, about 200 runs of 1,500 or 2,000 steps | equal, except for what is explained next |
+| All sounds of each fighter, rendered from both banks | the same waveform. The first comparison showed three of Reptile's a hundredth of a semitone too high, which is fixed |
+
+The random runs found mistakes of the new version that single moves had not shown, and
+they are fixed: a teleport in the air used the wrong ground and could stop the game, the
+fall after the air throw began too slowly, and one of the reactions took a place that
+two enemies use to hold the player.
+
+**What differs, and stays:**
+
+* The old importer saved memory by merging poses that looked alike. Every pose is its own
+  now. The game measures some contacts by a picture's size, so a push or an attack in
+  the air can differ by 2 or 3 units.
+* A forceball or acid that hits in its very first step does so now. The old code
+  left the projectile's previous position unset, and the game sometimes found a wall
+  between that and the enemy. With the same position left unset, the runs are equal again.
+
+## The original game
+
+SOUL adds nothing to a game without a character. The checks of the earlier campaigns:
+
+| Check | Result |
+|---|---|
+| Campaign replay, 37,376 steps | digest `7dc16d36`, as before |
+| Temple, encounter and duel replays, the live Temple | `b1087c80`, `f33831c0`, `6d82f43a`, `2c02fb00`, as before |
+| Recovered C against the interpreter, whole campaign | 5,576,706 calls compared, 0 differences |
+| The same on Temple, every call | 261,259 compared, 0 differences |
+| Both ways in step, campaign and Earth | 41,376 steps, 0 different |
+| Stage paths and campaign paths | 16 and 70, 0 failures |
+| Randomizer: every placement of the known seeds | 0 failures |
+| "Toasty!" and the announcer's voices against the reference | 0 bytes different |
+| Sounds of live play | 70 placements, 0 failures |
+| CTest | 29 tests, none needs a game |
+
+After that, the four fighters and the example played 600 random runs of 2,500 steps on all eight
+stages without an error, and lost all their lives in the story three times each: they
+came back at the checkpoint every time and the title followed.
+
+**A freeze that was on main.** One of these runs never ended, in the old version either. The
+drawing of Aurora VI ([queue.c](../../../absolute-zero/game/queue.c)) entered a face in its table
+for finding faces again and then dropped it if it reached beyond four screens, as the
+console does. The next face took the same place, and two with the same texture made a
+chain without an end. The whole application would have stopped. It needs no
+character or Randomizer. Faces are entered after that decision now, and the test
+[queue](../../../absolute-zero/tests/queue.c) hangs without the change.
+
+## In the application
+
+**Randomizer → Characters** lists who is installed, with a portrait and his moves and
+commands. It imports the Trilogy image or a `.soul` file, also by drag and drop, adds an
+example character, and opens the folder. A damaged package stays in the list
+with its first mistake, by file and line, and can't be chosen. If a chosen character
+is gone or damaged at the next launch, Sub-Zero plays. Runs, extras and the old choice of a
+fighter from Entropy I are kept: an old Trilogy path is imported once by itself.
+
+The example, *Ember*, is drawn by the program. It is a whole character without
+anything from either game, so CI can load, check, pack and damage it in tests.
+
+## Validation of packages
+
+A package is somebody else's file. Names can't leave the folder, sizes and counts are
+limited before memory is taken, archives are checked for lengths and checksums, and
+an unknown key is an error. Every index into a table is found by name and bounded.
+A program can't loop without taking time. The tests feed truncated, oversized and wrong
+files to each reader. Privately, 1,600 randomly damaged files of the example ran through
+loading and building with the address and undefined behavior sanitizers without a finding. No memory of the host can be named from a definition.
+
+A package can still be unfair, ugly or loud.
+
+## What is in the repository
+
+Definitions, places and numbers, all written or generated for this project. The
+extractor's templates contain no picture, sound or code of either game. Each
+fighter's body palette has 15 colors that the Randomizer had already reduced from the
+donor's, as in Entropy I. Packages are written to the player's own folder and are not part of
+any download.
+
+## Limits
+
+* Not played on a Steam Deck, with a gamepad or with a sound device by the campaign.
+* A character is the player. Two at once, or one as an enemy, isn't possible yet: moves,
+  projectiles and notes in [act.h](../../../absolute-zero/soul/act.h) belong to one `Cast`.
+* The game has six free places for reactions and sixteen for sounds.
+* Changing a package takes effect when a stage opens, not while it runs.
+
+## Recommendations
+
+1. **An editor.** Reading is done by one checked function with exact messages, and packages are
+   plain files. A preview of animations and boxes is what is missing most.
+2. **More fighters from the Trilogy.** [recipe.py](../../../absolute-zero/soul/fighters/recipe.py)
+   writes the mechanical part of a template. Moves are then written from the steps above.
+   Scorpion and Noob Saibot share the most with what exists.
+3. **Two players.** Make `Cast` a value for each actor, and give its notes and its region of
+   memory an index. The move runtime itself keeps nothing between steps.
+4. **Loading changes while playing** would make drawing and tuning much faster.
