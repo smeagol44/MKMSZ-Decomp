@@ -9,8 +9,9 @@ pages with ending and credits, the causes of what Sagat and Entropy saw
 evidence of each.
 
 Open
-- All private checks on the last commit, packages from CI, the report's
-  verification table, PR text.
+- Mark's review. All private checks passed on `d0957f1b`, see the
+  [table](aurora6.md#verification).
+- What nobody has tried: a physical Deck, Windows with a real GPU, vibration.
 
 Rules that are easy to break
 - The four reference digests and the WESS counts must not change:

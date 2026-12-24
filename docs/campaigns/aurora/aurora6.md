@@ -138,7 +138,24 @@ check on a seed that the derivation did not use finds no difference.
 
 ## Verification
 
-Being repeated on the last commit.
+Private runs used the owner's image, read-only, on the tree of `d0957f1b`. Later
+commits change only documents and records. Nothing from the image is in Git.
+
+| Check | Result |
+|---|---|
+| CTest with GCC on Linux, and in CI with GCC, Clang, ClangCL and the Steam SDK | 25 of 25 locally, all CI jobs pass |
+| `--campaign`, `--temple`, `--duel`, `--solo` with `--verify` | `7dc16d36`, `b1087c80`, `6d82f43a`, `f33831c0`, as before. WESS counts 20 / 12,456 / 27,413 and 4 / 446 / 1,517, as before |
+| `campaign_run.py` | 37,376 recorded steps, and 1,300 steps of live play from the end of the first story page, equal the independent lab's rows |
+| `temple_run.py --retries`, `temple_live`, `stage_paths` | pass, `2c02fb00` |
+| `campaign_paths` | 70 of 70 placements, every stage boundary with its story, and the ending: 15,541 steps by itself, 6,960 with turned pages |
+| `live_sounds` | 70 of 70 placements, at most 4 copies of an endless sound, Polar Blast 6 of 6 |
+| `paired.py` | 116 of 116 routes on two complete machines match, 387,637 steps. The interpreter ran no recovered function |
+| `lift_compare`, strict | Temple 261,259, campaign 5,576,706 and assembly 1,937,576 compared calls, 0 mismatches |
+| Interpreted instructions on [both reference routes](../../../tracker/README.md#temple-execution) | 0 and 0 |
+| Installed program | accelerated tour leaves an existing save alone, 17 menu pictures, window and pacing checks on software Vulkan |
+| Real GPU, NVIDIA RTX 3080 Ti on Linux | pictures of every stage, the story and the ending. The pull request has the frame rate of a whole campaign at 1920 x 1080 |
+| Host contracts of matching units, GCC and Clang | pass |
+| `src/`, `asm/`, `config/` | no change |
 
 ## Limits
 
@@ -152,6 +169,10 @@ Being repeated on the last commit.
   rounding of coverage are not reproduced.
 * The synthesizer has the [limits](../../../byward/audio/README.md#limits)
   that it had. PCM was not compared with a console.
+* **Devices.** The program ran on one Linux computer with an NVIDIA GPU, in CI
+  containers and on CI's Windows machine without a game image. Nobody has yet
+  tried this version on a Steam Deck, on Windows with a real GPU, with a
+  physical gamepad's motors or for display latency.
 * The credits can't be skipped, as in the original.
 * The D3D12 crash in duel mode from an earlier report is neither reproduced nor
   explained.
