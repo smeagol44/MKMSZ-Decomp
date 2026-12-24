@@ -64,7 +64,7 @@ byward_warnings(rules)
 add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
   randomizer/hud.c randomizer/moves.c randomizer/outfit.c
-  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c)
+  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c randomizer/voice.c)
 target_include_directories(randomizer PUBLIC randomizer)
 target_link_libraries(randomizer PUBLIC rules game)
 if(UNIX)

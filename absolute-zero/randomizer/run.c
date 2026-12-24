@@ -1,5 +1,6 @@
 #include "run.h"
 #include "fighter.h"
+#include "voice.h"
 #include "cartridge.h"
 #include "extension.h"
 #include <stdio.h>
@@ -627,6 +628,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 }
                 r->extras.toasty &= r->extras.donor && toasty_picture(r->extras.donor, r->toasty);
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
+                if (r->extras.donor && r->extras.voice >= 0) image_voice(&r->image, rom, r->extras.donor, r->extras.voice);
                 image_outfit(&r->image, &r->extras.outfit, clothes(r));
                 r->extras.donor = NULL;
                 reason = r->image.error;

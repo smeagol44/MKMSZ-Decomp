@@ -63,7 +63,8 @@ typedef struct {
     Outfit outfit;
     int fighter;          /* 0, or 1 to IMPORTS */
     bool toasty;
-    const uint8_t *donor; /* the image that both come from; needed until randomizer_open is done */
+    int voice;            /* of Temple's opening, or -1 */
+    const uint8_t *donor; /* the image that they come from; needed until randomizer_open is done */
 } Extras;
 /* `rom` is the clean image, which the caller keeps. Without options there is
  * no run, only the extras. NULL and a reason in `error` if the options don't

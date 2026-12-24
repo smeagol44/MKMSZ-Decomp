@@ -230,12 +230,14 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     close_engine(d);
     choices_run(story ? &h->draft : &h->rules, &o);
     o.story = h->draft.value[CHOICE_STORY] != 0;
-    choices_extras(&h->draft, &x);
+    Choices own = h->draft;
+    if (!story) memcpy(own.seed, h->rules.seed, sizeof own.seed); /* what the seed picks belongs to the run */
+    choices_extras(&own, &x);
     d->story = story;
     d->entered = story ? -1 : world_stages[h->stage].number;
     d->map.stage = -1;
     const char *problem = "no image";
-    uint8_t *donor = d->donor && (x.fighter || x.toasty) ? load_donor(d->donor, &problem) : NULL;
+    uint8_t *donor = d->donor && (x.fighter || x.toasty || x.voice >= 0) ? load_donor(d->donor, &problem) : NULL;
     if (x.fighter && !donor) {
         d->hub.have_donor = false;
         SDL_SetError("%s", problem);

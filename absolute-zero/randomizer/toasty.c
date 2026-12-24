@@ -1,9 +1,5 @@
 #include "toasty.h"
-#include "cartridge.h"
-#include "donor.h"
 #include "extension.h"
-#include <stdlib.h>
-#include <string.h>
 
 enum { PAIRS = 0xf0b18, STREAM = 0xf2fc0, STREAM_SIZE = 0xaa5, STRIDE = 80, COLORS = 0xb9008 };
 
@@ -52,40 +48,6 @@ bool toasty_picture(const uint8_t *donor, uint32_t pixels[TOASTY_WIDTH * TOASTY_
     return true;
 }
 
-/* ---- His voice ----------------------------------------------------------- */
-
-enum {
-    EVENT = 52,
-    SAMPLES = 0x9b0650, PLACE = 0xf6b5d0,                 /* the game's recordings, and his */
-    PART = 0x94b6e8, WAVE = 0x94f330, BOOK = 0x972a38,    /* the records that he takes over */
-    EVENT_SOUND = 0x9798c8, OLD_SOUND = 0xd1, SOUND = 0x44, /* what the event plays */
-    WAVE_NUMBER = 533, PART_SIZE = 20, WAVE_SIZE = 24, BOOK_SIZE = 264,
-    DONOR_PART = 0xf8c, DONOR_WAVE = 0x2f60, DONOR_BOOK = 0x9eb0, DONOR_SAMPLE = 0xb0fbfc, SAMPLE_SIZE = 0x816
-};
-
-void image_toasty(Image *image, const uint8_t *clean, const uint8_t *donor)
-{
-    size_t size = 0;
-    uint8_t *bank = donor_sound_bank(donor, &size), *to = image->data;
-    bool free_place = true;
-    for (int i = 0; i < SAMPLE_SIZE; ++i) free_place &= to[PLACE + i] == 0xff;
-    if (!bank || size < DONOR_BOOK + BOOK_SIZE) image_fail(image, "The Trilogy image is damaged", DONOR_BOOK);
-    else if (!free_place || memcmp(to + PART, clean + PART, PART_SIZE) || memcmp(to + WAVE, clean + WAVE, WAVE_SIZE) ||
-             memcmp(to + BOOK, clean + BOOK, BOOK_SIZE))
-        image_fail(image, "Another sound is in the way", PLACE);
-    else {
-        memcpy(to + PART, bank + DONOR_PART, PART_SIZE);
-        to[PART + 10] = WAVE_NUMBER >> 8;
-        to[PART + 11] = WAVE_NUMBER & 255;
-        memcpy(to + WAVE, bank + DONOR_WAVE, WAVE_SIZE);
-        image_put(image, WAVE, PLACE - SAMPLES);
-        memcpy(to + BOOK, bank + DONOR_BOOK, BOOK_SIZE);
-        memcpy(to + PLACE, donor + DONOR_SAMPLE, SAMPLE_SIZE);
-        image_expect(image, EVENT_SOUND, OLD_SOUND, SOUND);
-    }
-    free(bank);
-}
-
 /* ---- In play -------------------------------------------------------------- */
 
 enum { DELAY = 19, ODDS = 80 /* in a thousand */, IN = 3, HOLD = 16, OUT = 8, SLIDE = 26,
@@ -105,7 +67,7 @@ void toasty_step(Toasty *t, Machine *s)
     t->random = t->random * 1664525u + 1013904223u;
     if (t->step) {
         if (++t->step > IN + HOLD + OUT) t->step = 0;
-        if (t->step == IN) stage_call_idle(s, PLAY_EVENT, EVENT, 0);
+        if (t->step == IN) stage_call_idle(s, PLAY_EVENT, TOASTY_EVENT, 0);
     } else if (t->wait && !--t->wait && (t->random >> 16) % 1000 < ODDS)
         t->step = 1;
 }

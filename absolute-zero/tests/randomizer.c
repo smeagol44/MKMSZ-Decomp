@@ -7,6 +7,7 @@
 #include "donor.h"
 #include "hub.h"
 #include "map.h"
+#include "voice.h"
 #include <byward/sha256.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -200,6 +201,16 @@ static int hub_walk(void)
     return 0;
 }
 
+/* The seeds and voices of the reference (temple_intro_audio.py). */
+static int voices(void)
+{
+    static const char *const seeds[VOICES] = {"000000000000000B", "0000000000000003", "0000000000000002", "0000000000000007",
+                                              "0000000000000000", "0000000000000010", "0000000000000001", "000000000000000E",
+                                              "0000000000000005", "0000000000000009", "000000000000001F"};
+    for (int i = 0; i < VOICES; ++i) CHECK(voice_of_seed(seeds[i]) == i);
+    return 0;
+}
+
 /* The three byte orders of an image. */
 static int byte_orders(void)
 {
@@ -299,7 +310,7 @@ int main(int argc, char **argv)
     CHECK(strlen(seed) == SEED_LENGTH && strspn(seed, "0123456789ABCDEF") == SEED_LENGTH);
     CHECK(clear_place(9) < 0 && places[clear_place(4)].stage == 4);
     for (int i = 0; i < REWARDS; ++i) CHECK(reward_info[i].item < 0 || reward_of_item(reward_info[i].item) == (Reward)i);
-    if (run_files() || hub_walk() || outfits() || byte_orders()) return 1;
+    if (run_files() || hub_walk() || outfits() || byte_orders() || voices()) return 1;
     puts("randomizer: seeds as in the reference");
     return 0;
 }

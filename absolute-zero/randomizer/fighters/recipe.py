@@ -574,6 +574,35 @@ class Recipe:
         return POWER_NAMES
 
 
+def voices(clean, mkt, folder):
+    """The clean image with "Toasty!" and each voice of Temple's opening."""
+    from mkmszr.donors import extract_temple_intro_audio_assets, extract_toasty_assets
+    from mkmszr.patches import toasty_constants as t
+    from mkmszr.patches.base import PatchContext
+    from mkmszr.patches.temple_intro_audio import AUDIO1_POOL, AUDIO2_POOL, TempleIntroAudioPatch, select_temple_intro_audio
+    from mkmszr.rom import RomImage
+
+    heard, opening = extract_toasty_assets(mkt), extract_temple_intro_audio_assets(mkt)
+    pool, left, number = AUDIO1_POOL + AUDIO2_POOL, set(range(11)), 0
+    while left:
+        seed = f"{number:016X}"
+        number += 1
+        voice = pool.index(select_temple_intro_audio(seed)[1])
+        if voice not in left:
+            continue
+        left.remove(voice)
+        rom = RomImage.from_bytes(clean)
+        part, wave = bytearray(heard.audio_subpatch), bytearray(heard.audio_wave)
+        part[10:12] = (533).to_bytes(2, "big")
+        wave[:4] = (t.TOASTY_AUDIO_ROM - 0x9B0650).to_bytes(4, "big")
+        for at, data in ((t.SUBPATCH_608_ROM, part), (t.WAVE_533_ROM, wave), (t.PRED_533_ROM, heard.audio_predictor),
+                         (t.EVENT_52_PATCH_ROM, t.TOASTY_EVENT_52_PATCH), (t.TOASTY_AUDIO_ROM, heard.audio_sample)):
+            rom.write_bytes(at, bytes(data))
+        TempleIntroAudioPatch(opening).apply(rom, PatchContext(seed))
+        (Path(folder) / f"voice-{voice}.z64").write_bytes(bytes(rom.data))
+        print(f"voice {voice}: seed {seed}")
+
+
 def main():
     args, images = sys.argv[1:], None
     if args[0] == "--images":
@@ -596,6 +625,8 @@ def main():
             (Path(images) / f"{name}.z64").write_bytes(r.product())
         print(f"{name}: {len(r.frames)} frames, {len(r.art)} pictures, {len(r.copies)} copies, "
               f"{sum(len(w) for _, w in r.words)} words, {len(text)} characters")
+    if images:
+        voices(clean, mkt, images)
 
 
 if __name__ == "__main__":

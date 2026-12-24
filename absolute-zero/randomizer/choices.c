@@ -1,4 +1,5 @@
 #include "choices.h"
+#include "voice.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,6 +45,7 @@ const ChoiceInfo choice_info[CHOICE_COUNT] = {
     [CHOICE_TOASTY] = {"toasty", "Toasty!", "From your own Mortal Kombat Trilogy image", NULL, 0, 1, 1, off_on},
     [CHOICE_AFTER] = {"after", "After a stage", "Where a cleared stage leads", "Stages", 0, 1, 0, after},
     [CHOICE_STORY] = {"story", "Temple's opening", "The story and the walk to the gate", NULL, 0, 1, 0, scenes},
+    [CHOICE_VOICE] = {"voice", "Opening voices", "One line of the opening from the Trilogy image. The seed picks it", NULL, 0, 1, 1, off_on},
 };
 
 void choices_default(Choices *c)
@@ -117,11 +119,10 @@ void choices_extras(const Choices *c, Extras *x)
                             choice_open(c, CHOICE_JUMP) && v[CHOICE_JUMP],
                             v[CHOICE_RUN] != 0},
                    .fighter = v[CHOICE_FIGHTER], .toasty = v[CHOICE_TOASTY] != 0, .outfit = {.mode = v[CHOICE_OUTFIT], .hue = v[CHOICE_HUE] * 10.}};
-    if (x->outfit.mode == OUTFIT_SEED) {
-        char seed[SEED_LENGTH + 1];
-        seed_from_text(c->seed, seed);
-        x->outfit.hue = outfit_seed_hue(seed);
-    }
+    char seed[SEED_LENGTH + 1];
+    seed_from_text(c->seed, seed);
+    if (x->outfit.mode == OUTFIT_SEED) x->outfit.hue = outfit_seed_hue(seed);
+    x->voice = v[CHOICE_VOICE] ? voice_of_seed(seed) : -1;
 }
 
 /* ---- Files ---------------------------------------------------------------- */

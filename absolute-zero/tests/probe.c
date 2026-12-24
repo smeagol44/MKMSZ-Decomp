@@ -15,6 +15,7 @@
 #include "cartridge.h"
 #include "extension.h"
 #include "run.h"
+#include "voice.h"
 #include "visual.h"
 #include <byward/lift.h>
 #include <math.h>
@@ -222,7 +223,7 @@ int main(int argc, char **argv)
         seed_from_text(seed, o.plan.seed);
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
-                          .outfit = {outfit, 60}, .fighter = fighter, .toasty = donor != NULL, .donor = donor ? load(donor, 12 << 20) : NULL};
+                          .outfit = {outfit, 60}, .fighter = fighter, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
         r = randomizer_open(rom, &o, &x, error, sizeof error);
         free((void *)(uintptr_t)x.donor);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
