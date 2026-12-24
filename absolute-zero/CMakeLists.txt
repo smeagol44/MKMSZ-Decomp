@@ -59,13 +59,41 @@ target_include_directories(rules PUBLIC rules)
 target_link_libraries(rules PUBLIC byward_core)
 byward_warnings(rules)
 
+# az_templates(<target> <fighter...>)
+# The fighters' templates (soul/fighters) as bytes in the program: our own
+# definitions, and the places of the rest in the owner's other image.
+function(az_templates target)
+  set(text "#include \"extract.h\"\n")
+  set(table "")
+  set(n 0)
+  foreach(fighter IN LISTS ARGN)
+    set(folder "${CMAKE_CURRENT_SOURCE_DIR}/soul/fighters/${fighter}")
+    file(GLOB_RECURSE files CONFIGURE_DEPENDS RELATIVE "${folder}" "${folder}/*.json")
+    foreach(file IN LISTS files)
+      set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${folder}/${file}")
+      file(READ "${folder}/${file}" bytes HEX)
+      string(REGEX REPLACE "(................................)" "\\1\n" bytes "${bytes}")
+      string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${bytes}")
+      string(APPEND text "static const unsigned char file_${n}[] = {\n${bytes}};\n")
+      string(APPEND table "    {\"${fighter}\", \"${file}\", file_${n}, sizeof file_${n}},\n")
+      math(EXPR n "${n} + 1")
+    endforeach()
+  endforeach()
+  string(APPEND text "const TemplateFile template_files[] = {\n${table}    {0},\n};\n")
+  set(out "${CMAKE_CURRENT_BINARY_DIR}/templates.c")
+  file(CONFIGURE OUTPUT "${out}" CONTENT "${text}" @ONLY)
+  target_sources(${target} PRIVATE "${out}")
+endfunction()
+
 # The Randomizer: plans from seeds, the owner's image with a plan in it, and
 # what happens during play.
 add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
   randomizer/hud.c randomizer/moves.c randomizer/outfit.c
-  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c randomizer/voice.c)
-target_include_directories(randomizer PUBLIC randomizer)
+  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c randomizer/voice.c
+  soul/extract.c soul/moves.c soul/act.c)
+target_include_directories(randomizer PUBLIC randomizer soul)
+az_templates(randomizer sektor reptile rayden cyber-smoke)
 target_link_libraries(randomizer PUBLIC rules game byward_soul)
 if(UNIX)
   target_link_libraries(randomizer PRIVATE m)
@@ -96,6 +124,9 @@ function(az_script name script target)
   add_test(NAME ${name} COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${script}"
     $<TARGET_FILE:${target}>)
 endfunction()
+
+# Makes, checks and packs character packages from the command line.
+az_program(soul SOURCES tools/soul.c LIBRARIES randomizer)
 
 if(BUILD_TESTING)
   az_program(placement_test SOURCES tests/placement.c LIBRARIES rules)

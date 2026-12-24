@@ -45,7 +45,16 @@ int wess_decode_wave(const WessBank *bank, int wave, int16_t **out)
     *out = NULL;
     if (wave < 0 || wave >= bank->wave_count) return -1;
     const WessWave *w = &bank->waves[wave];
-    if (w->kind != 0 || (size_t)w->offset + w->length > bank->sample_size) return -1;
+    if (w->kind > 1 || (size_t)w->offset + w->length > bank->sample_size) return -1;
+    if (w->kind == 1) { /* the host's own addition: plain samples, big-endian */
+        const uint8_t *from = bank->samples + w->offset;
+        const int count = (int)(w->length / 2);
+        int16_t *plain = malloc(sizeof *plain * (size_t)(count ? count : 1));
+        if (!plain) return -1;
+        for (int i = 0; i < count; i++) plain[i] = (int16_t)(from[2 * i] << 8 | from[2 * i + 1]);
+        *out = plain;
+        return count;
+    }
     /* Lengths are rounded up to an even byte count. */
     int frames = (int)(w->length / 9);
     int16_t *pcm = malloc(sizeof *pcm * (size_t)(frames ? frames * 16 : 1));
