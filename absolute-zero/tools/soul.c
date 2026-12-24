@@ -1,4 +1,5 @@
 /* Character packages from the command line. */
+#include "character.h"
 #include "donor.h"
 #include "extract.h"
 #include <stdio.h>
@@ -7,7 +8,10 @@
 
 static int usage(void)
 {
-    fputs("soul extract TRILOGY.z64 FOLDER [ID ...]  packages of the fighters that the program knows\n", stderr);
+    fputs("soul extract TRILOGY.z64 FOLDER [ID ...]  packages of the fighters that the program knows\n"
+          "soul check PACKAGE ...                    reads folders or .soul files as the game does\n"
+          "soul pack FOLDER FILE.soul                one file of a folder\n",
+          stderr);
     return 2;
 }
 
@@ -36,8 +40,39 @@ static int extract(int count, char **arg)
     return bad;
 }
 
+static int check(int count, char **arg)
+{
+    int bad = 0;
+    for (int i = 0; i < count; ++i) {
+        char error[SOUL_REASON];
+        Character *c = character_open(arg[i], error);
+        if (c) printf("%s: %s, %u moves, %u animations of %u pictures, %u sounds\n", arg[i], c->name, c->moves, c->animations, c->sprites, c->sounds);
+        else fprintf(stderr, "%s: %s\n", arg[i], error);
+        bad |= !c;
+        character_close(c);
+    }
+    return bad;
+}
+
+static int pack(const char *folder, const char *file)
+{
+    char error[SOUL_REASON];
+    SoulPackage package;
+    Character *c = character_open(folder, error); /* only what works goes into one */
+    bool good = c && soul_open(&package, folder, error);
+    if (good) {
+        good = soul_pack(&package, file, error);
+        soul_close(&package);
+    }
+    character_close(c);
+    if (!good) fprintf(stderr, "%s: %s\n", folder, error);
+    return !good;
+}
+
 int main(int count, char **arg)
 {
     if (count >= 4 && !strcmp(arg[1], "extract")) return extract(count - 2, arg + 2);
+    if (count >= 3 && !strcmp(arg[1], "check")) return check(count - 2, arg + 2);
+    if (count == 4 && !strcmp(arg[1], "pack")) return pack(arg[2], arg[3]);
     return usage();
 }

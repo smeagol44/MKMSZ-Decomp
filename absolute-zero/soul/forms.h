@@ -1,10 +1,11 @@
-#ifndef AZ_MOVES_H
-#define AZ_MOVES_H
+#ifndef AZ_FORMS_H
+#define AZ_FORMS_H
 /* What a character's definitions may say, as numbers: the vocabulary of
  * docs/soul.md in the units of this game. A distance is in the game's units,
  * 2 for each dot of a picture; a speed is what its actors store, and a time
  * is in steps of the simulation, 30 in a second. */
 #include <byward/soul.h>
+#include "powers.h"
 
 /* The names that a definition may use, each found by its own list. */
 typedef enum { NAME_ANIMATION, NAME_SOUND, NAME_ART, NAME_EFFECT, NAME_REACTION, NAME_PROJECTILE, NAME_MOVE } NameSort;
@@ -116,8 +117,5 @@ extern const SoulForm move_forms[FORMS];
 extern const SoulForm move_form, projectile_form, puffs_form;
 /* The game's own reactions by name, or -1. */
 int stock_reaction(const char *name);
-/* The powers of the game, whose place in the order of experience and whose
- * picture and text in the menu a move can take. */
-enum { POWERS = 9 };
 extern const char power_words[];
 #endif

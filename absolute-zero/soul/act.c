@@ -1353,7 +1353,7 @@ static void shot_process(Act *x)
 
 /* ---- What happens to the enemy --------------------------------------------- */
 
-enum { FACE_COLOR = 0x80808080 };
+#define FACE_COLOR 0x80808080u
 static void tint(Machine *s, Word a, uint32_t rgb)
 {
     for (Word i = 0; i < 3; ++i) PW(a + A_COLORS + 4 * i, (rgb >> (16 - 8 * i) & 0xff) * 0x01010101u);

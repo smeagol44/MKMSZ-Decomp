@@ -16,7 +16,7 @@ Only after a change in the reference. It needs NumPy, both images and a checkout
 of MKMSZ-Randomizer. Keep `FOLDER` private and outside the repository.
 
 ```sh
-python3 absolute-zero/randomizer/fighters/recipe.py --images FOLDER REFERENCE MKMSZ.z64 MKT.z64
+python3 absolute-zero/soul/fighters/recipe.py --images FOLDER REFERENCE MKMSZ.z64 MKT.z64
 build/absolute-zero/linux-gcc/fighter_compare MKMSZ.z64 MKT.z64 FOLDER
 ```
 

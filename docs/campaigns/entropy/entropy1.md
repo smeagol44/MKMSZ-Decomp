@@ -26,7 +26,7 @@ reads it. Nothing of it reaches a disk or a package.
 and the lifted code runs on. Only a function whose code changes, or that has a
 hook in its middle, goes to the interpreter (`MachineHost.replaced`).
 
-**A fighter is a recipe.** [recipe.py](../../../absolute-zero/randomizer/fighters/recipe.py)
+**A fighter is a recipe.** [recipe.py](../../../absolute-zero/soul/fighters/recipe.py)
 runs the reference once, on a developer's machine, and writes down where each
 byte of its result comes from. The `.inc` files say what to copy, unpack, convert
 and pack again. They hold offsets, sizes, script words and the reference's own

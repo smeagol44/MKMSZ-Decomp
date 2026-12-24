@@ -1,4 +1,4 @@
-#include "moves.h"
+#include "forms.h"
 #include <string.h>
 
 /* What an actor stores for a speed of one dot in a step, and for a pull of

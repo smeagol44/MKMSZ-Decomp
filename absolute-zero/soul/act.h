@@ -8,7 +8,7 @@
  * stack and in the notes at the start of the character's part of memory, so
  * nothing is lost when the game ends a process, and the same state always
  * goes on in the same way. */
-#include "moves.h"
+#include "forms.h"
 #include "extension.h"
 
 /* The character's part of the game's memory: past the console's own, where
