@@ -1,6 +1,8 @@
 // The scene pass on whatever GPU or software driver there is, without a
 // window. Reads its pictures back. 77 tells CTest that there is none.
 #include "../render/scene.hpp"
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -105,6 +107,35 @@ bool is(const Shot &s, int x, int y, int r, int g, int b)
     return false;
 }
 
+// Pixels against the average of many points under each of them. The texture of
+// load() starts at `left` and its texels are `size` pixels large. With `lines`
+// it was first drawn that small, one pixel for each point in the middle.
+bool averages(const Shot &s, float left, float size, int lines)
+{
+    constexpr int POINTS = 100;
+    const auto texel = [&](float at) {
+        if (lines) at = (std::floor(at * float(lines) / SIDE) + .5f) * SIDE / float(lines);
+        return std::clamp(int(std::floor((at - left) / size)), 0, 3);
+    };
+    const int first = int(std::ceil(left)), end = std::min(SIDE, int(std::floor(left + 4 * size)));
+    for (int y = first; y < end; ++y)
+        for (int x = first; x < end; ++x) {
+            float red = 0, green = 0;
+            for (int i = 0; i < POINTS; ++i) {
+                const float in = (float(i) + .5f) / POINTS;
+                red += 80 * float(std::min(texel(float(x) + in), 2)) / POINTS;
+                green += 80 * float(texel(float(y) + in)) / POINTS;
+            }
+            const Uint8 *p = &s[std::size_t((y * SIDE + x) * 4)];
+            if (std::abs(p[0] - red) > 2.5f || std::abs(p[1] - green) > 2.5f) {
+                std::fprintf(stderr, "%d, %d is %d %d and not %.1f %.1f (%.2f, %.2f, %d)\n", x, y, p[0], p[1], double(red),
+                             double(green), double(left), double(size), lines);
+                return false;
+            }
+        }
+    return end > first;
+}
+
 void run(Bench &b)
 {
     SceneLook look{32, 32, 32, 0, 1, SCENE_AS_CONSOLE, SCENE_SCALE_CLEAN};
@@ -156,6 +187,22 @@ void run(Bench &b)
     shot = shoot(b, look, {bar});
     // The border lies at 21.33, a third into this pixel.
     CHECK(is(shot, 20, 9, 255, 255, 255) && is(shot, 21, 9, 85, 85, 85) && is(shot, 22, 9, 0, 0, 0));
+    // At whole and at uneven sizes every pixel is the average of what it covers.
+    // Only multiples of 4, where no small pixel has its middle on a seam.
+    const auto all = quad(-32, -32, 32, 32, 0xffffffff, SCENE_HARD);
+    for (int lines : {4, 12, 16, 24, 28, 32, 40, 48, 60}) {
+        look.lines = unsigned(lines);
+        CHECK(averages(shoot(b, look, {all}), 0, 16, lines));
+    }
+    look.lines = 0;
+    look.filter = SCENE_CLEAN;
+    for (float size : {16.f, 13.7f, 8.f, 5.3f, 3.f, 2.5f, 1.4f, 1.f})
+        for (float left : {0.f, .3f, .5f, 2.8f}) {
+            const float from = left - 32, to = from + 4 * size;
+            CHECK(averages(shoot(b, look, {quad(from, from, to, to, 0xffffffff, SCENE_HARD)}), left, size, 0));
+        }
+    look.filter = SCENE_AS_CONSOLE;
+    look.lines = 24;
     look.scaling = SCENE_SCALE_BLENDED;
     shot = shoot(b, look, {bar});
     const int soft = shot[(9 * SIDE + 20) * 4];

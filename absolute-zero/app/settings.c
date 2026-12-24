@@ -85,7 +85,7 @@ static const char *const filter_notes[] = {
     "As the console drew each texture", "Every texel with hard edges", "Blends neighboring texels",
     "Square texels with smooth borders, so that nothing shimmers"};
 static const char *const scaling_notes[] = {
-    "RT64's antialiased pixel scaling, for fewer lines than the window has", "Blends the pixels of a lower resolution",
+    "Square pixels with smooth borders, so that all look equally wide", "Blends the pixels of a lower resolution",
     "Pixels with hard edges, some wider than others"};
 static const char *const picture_notes[] = {
     "The console's own 240 lines, 4:3 and 30 pictures per second", "Wide, sharp and smooth", "Your own choices below"};

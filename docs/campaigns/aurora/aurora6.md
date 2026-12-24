@@ -83,12 +83,22 @@ any size. On the way several differences from the console went away:
 | *Original* | 240 lines, 4:3, the console's three-point filter where the game asks for it, 30 pictures per second |
 | *Enhanced*, the default | Lines of the window, 16:9, square texels with smooth borders, 4x multisampling, motion between two steps |
 
-**Antialiased pixel scaling** is [RT64](https://github.com/rt64/rt64)'s. It
-fills the window with fewer lines so that pixels stay square and evenly wide,
-and only their borders blend. RT64 is MIT, and its license ships with every
-package. RT64's source says of this function that it was "Sourced from"
-[a Shadertoy entry](https://www.shadertoy.com/view/csX3RH), without saying under
-which terms. The same idea, applied to texels, is the *Clean pixels* filter.
+**Antialiased pixel scaling** fills the window with fewer lines so that pixels
+stay square and evenly wide, and only their borders blend. The look is known from
+[RT64](https://github.com/rt64/rt64). `cover` in
+[scene.hlsl](../../../byward/render/shaders/scene.hlsl) gives each pixel of the
+window the average of what it covers, and the comment above it derives the
+formula from that alone. [The test](../../../byward/tests/scene.cpp) compares it
+with averages of 100 points along each axis of a pixel, at 9 resolutions and at
+32 sizes and places of a texture. The same function on texels is the *Clean
+pixels* filter.
+
+Until `7f7bde71` this branch followed RT64's own function, which credits
+[a Shadertoy entry](https://www.shadertoy.com/view/csX3RH) without its terms. It
+was replaced at Mark's request, and RT64's notice left the packages with it.
+This is no clean-room version: its author knew the earlier function. Up to one
+texel per pixel both compute the same average, so pictures of seven stages differ
+by at most one step of 255 in a color.
 
 Motion between two steps follows each object, the camera and the focal length on
 their own, instead of blending screen positions.
@@ -138,8 +148,10 @@ check on a seed that the derivation did not use finds no difference.
 
 ## Verification
 
-Private runs used the owner's image, read-only, on the tree of `d0957f1b`. Later
-commits change only documents and records. Nothing from the image is in Git.
+Private runs used the owner's image, read-only, on the tree of `d0957f1b`. Of
+the program, later commits change only the pixel scaling, one line of its menu
+and the list of licenses. After that, CTest, the four digests, the pictures and
+the frame rate of the duel were checked again. Nothing from the image is in Git.
 
 | Check | Result |
 |---|---|
@@ -153,7 +165,7 @@ commits change only documents and records. Nothing from the image is in Git.
 | `lift_compare`, strict | Temple 261,259, campaign 5,576,706 and assembly 1,937,576 compared calls, 0 mismatches |
 | Interpreted instructions on [both reference routes](../../../tracker/README.md#temple-execution) | 0 and 0 |
 | Installed program | accelerated tour leaves an existing save alone, 17 menu pictures, window and pacing checks on software Vulkan |
-| Real GPU, NVIDIA RTX 3080 Ti on Linux | pictures of every stage, the story and the ending. The pull request has the frame rate of a whole campaign at 1920 x 1080 |
+| Real GPU, NVIDIA RTX 3080 Ti on Linux | pictures of every stage, the story and the ending. In a headless compositor at 1920 x 1080 with a limit of 240: whole campaign 239.89 pictures per second at `7f7bde71`, duel 240.0 with the new pixel scaling, no step late in either |
 | Host contracts of matching units, GCC and Clang | pass |
 | `src/`, `asm/`, `config/` | no change |
 

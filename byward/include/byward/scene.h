@@ -24,7 +24,7 @@ typedef struct {
  * smooth borders. */
 typedef enum { SCENE_AS_CONSOLE, SCENE_NEAREST, SCENE_BLENDED, SCENE_CLEAN } SceneFilter;
 /* How fewer lines than the window has fill it: square pixels with smooth
- * borders (RT64's antialiased pixel scaling), blended, or square only. */
+ * borders (antialiased pixel scaling), blended, or square only. */
 typedef enum { SCENE_SCALE_CLEAN, SCENE_SCALE_BLENDED, SCENE_SCALE_NEAREST } SceneScaling;
 typedef struct {
     float half_width, half_height; /* what the picture shows at distance `focal` */

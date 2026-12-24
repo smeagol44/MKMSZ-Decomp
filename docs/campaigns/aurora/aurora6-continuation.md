@@ -10,7 +10,8 @@ evidence of each.
 
 Open
 - Mark's review. All private checks passed on `d0957f1b`, see the
-  [table](aurora6.md#verification).
+  [table](aurora6.md#verification). His one request so far, the origin of the
+  pixel scaling, is answered by `cover` in `scene.hlsl`. RT64's code is gone.
 - What nobody has tried: a physical Deck, Windows with a real GPU, vibration.
 
 Rules that are easy to break

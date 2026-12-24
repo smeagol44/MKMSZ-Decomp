@@ -52,7 +52,6 @@ function(byward_install)
   endif()
   install(FILES "${BYWARD_IMGUI_SOURCE}/LICENSE.txt" DESTINATION licenses RENAME ImGui.txt)
   install(FILES "${BYWARD_NANOSVG_SOURCE}/LICENSE.txt" DESTINATION licenses RENAME NanoSVG.txt)
-  install(FILES "${BYWARD_ROOT}/render/shaders/RT64-LICENSE.txt" DESTINATION licenses RENAME RT64.txt)
 endfunction()
 
 # ---- Recovered C as native code (byward/lift/README.md)

@@ -71,14 +71,30 @@ float4 blend(float2 uv, float4 edge, bool console)
                          : d + (1 - f.x) * (c - d) + (1 - f.y) * (b - d);
 }
 
-// Square texels whose borders are blended over one pixel of the screen.
-// After RT64's antialiased pixel scaling (VideoInterfacePS.hlsl), which
-// follows https://www.shadertoy.com/view/csX3RH.
-float2 soften(float2 uv, float2 across, float2 down)
+// The average color of square texels under one pixel of the screen.
+//
+// Take one axis of the texture. Let a texel be 1 long and the pixel w long,
+// around u: it reaches from u - w/2 to its end e = u + w/2. While w <= 1 no
+// more than two texels lie under it, floor(u - w/2) and floor(e). The part
+// beyond the seam between them is e - floor(e) long, so that the second texel
+// has a share of (e - floor(e)) / w. If both are the same texel, that exceeds 1.
+// The axes don't depend on each other, so the shares of the four texels are
+// products.
+//
+// A pixel is a square on the screen. One step across moves a texels along the
+// axis, one step down b. Seen along the axis the square is spread like the sum
+// of two even spreads of a and b, whose variance is (a*a + b*b) / 12. An even
+// spread with that variance is sqrt(a*a + b*b) long: that is w. Beyond one
+// texel w stays 1, which blends neighbors.
+float4 cover(float2 uv, float2 across, float2 down, float4 edge)
 {
-    float2 width = clamp(sqrt(across * across + down * down), 1e-5, 1);
-    float2 seam = floor(uv + .5);
-    return seam + clamp((uv - seam) / width, -.5, .5);
+    float2 w = clamp(sqrt(across * across + down * down), 1e-5, 1);
+    float2 end = uv + w / 2;
+    float2 share = min((end - floor(end)) / w, 1);
+    int2 first = int2(floor(uv - w / 2)), last = int2(floor(end));
+    float4 upper = (1 - share.x) * texel(first, edge) + share.x * texel(int2(last.x, first.y), edge);
+    float4 lower = (1 - share.x) * texel(int2(first.x, last.y), edge) + share.x * texel(last, edge);
+    return (1 - share.y) * upper + share.y * lower;
 }
 
 float4 quad_pixel(Pixel p) : SV_Target
@@ -89,7 +105,7 @@ float4 quad_pixel(Pixel p) : SV_Target
         // Hard texels on the console: those of moving figures and the screen.
         bool hard = p.kind.x > 1.5;
         if (filter_mode == 1 || (filter_mode == 0 && hard)) c = texel(int2(floor(p.uv)), p.edge);
-        else if (filter_mode == 3) c = blend(soften(p.uv, across, down), p.edge, false);
+        else if (filter_mode == 3) c = cover(p.uv, across, down, p.edge);
         else c = blend(p.uv, p.edge, filter_mode == 0);
     }
     c *= p.tint.a;
@@ -115,7 +131,9 @@ Screen scale_vertex(uint id : SV_VertexID)
 float4 scale_pixel(Screen s) : SV_Target
 {
     float2 at = s.uv * size;
-    if (scaling == 0) at = soften(at, ddx(at), ddy(at));
+    float2 across = ddx(at), down = ddy(at);
+    // The finished picture is opaque.
+    if (scaling == 0) return float4(cover(at, across, down, float4(0, 0, size - 1)).rgb, 1);
     if (scaling == 2) at = floor(at) + .5;
     return float4(picture.SampleLevel(linear_clamp, at / size, 0).rgb, 1);
 }
