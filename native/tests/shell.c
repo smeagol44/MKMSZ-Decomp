@@ -1,0 +1,218 @@
+/* Drives app/shell.c with SDL's own events and a virtual gamepad. The
+ * renderer and the game are stand-ins, so no display or image is needed. */
+#include "rom.h"
+#include "save_file.h"
+#include "sdl_gpu.h"
+#include "shell.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(x)                                                                                             \
+    do {                                                                                                     \
+        if (!(x)) {                                                                                          \
+            fprintf(stderr, "%d %s: %s\n", __LINE__, #x, SDL_GetError());                                    \
+            return 1;                                                                                        \
+        }                                                                                                    \
+    } while (0)
+
+/* What to press, each once the front end has settled on its screen. */
+typedef enum { KEY, BUTTON, STICK_DOWN, DROP } Kind;
+typedef struct {
+    Screen on;
+    Kind kind;
+    int value;
+    const char *file;
+} Act;
+
+static Shell shell;
+static const Act *script;
+static unsigned acts, done, opened, closed, volume;
+static bool open_fails, resumed, fault;
+static int hard;
+static SDL_Joystick *pad;
+static char rom_seen[64];
+
+struct Play {
+    int unused;
+};
+static Play stand_in;
+
+Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, unsigned retry, unsigned difficulty,
+                    bool resume)
+{
+    (void)replay;
+    (void)muted;
+    if (number || retry) fault = true;
+    SDL_strlcpy(rom_seen, path, sizeof rom_seen);
+    hard = (int)difficulty;
+    resumed = resume;
+    ++opened;
+    return open_fails ? NULL : &stand_in;
+}
+void play_close(Play *p) { closed += p != NULL; }
+void play_pause(Play *p, bool pause) { (void)p; (void)pause; }
+void play_volume(Play *p, unsigned percent) { (void)p; volume = percent; }
+void gpu_event(const SDL_Event *e) { (void)e; }
+char *rom_nearby(void) { return NULL; }
+const char *rom_problem(const char *path) { return strstr(path, "good") ? NULL : "Not this one."; }
+
+static void push_key(SDL_Scancode code)
+{
+    SDL_Event e = {0};
+    e.type = SDL_EVENT_KEY_DOWN;
+    e.key.scancode = code;
+    e.key.down = true;
+    SDL_PushEvent(&e);
+}
+
+/* Called once per frame in place of the GPU. */
+Present present(Renderer *r, const Frame *f, const char *capture)
+{
+    static bool pressed;
+    static uint64_t still;
+    (void)r;
+    (void)capture;
+    const Front *front = f->front;
+    static unsigned frames;
+    if (++frames > 6000) {
+        fprintf(stderr, "Stuck on screen %d\n", front->screen);
+        exit(1);
+    }
+    if (pressed) {
+        for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; ++i) SDL_SetJoystickVirtualButton(pad, i, false);
+        SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, 0);
+        pressed = false;
+        return PRESENT_OK;
+    }
+    if (front->leaving || front->checking || front->shown < 1 || front->screen == SCREEN_SPLASH || done == acts) {
+        still = SDL_GetTicks();
+        /* Out of steps on the first screen: leave the program. */
+        if (done == acts && front->screen == SCREEN_ROM) push_key(SDL_SCANCODE_ESCAPE);
+        return PRESENT_OK;
+    }
+    if (SDL_GetTicks() - still < 30) return PRESENT_OK;
+    const Act *a = &script[done++];
+    if (front->screen != a->on) {
+        fprintf(stderr, "Step %u expected screen %d, found %d\n", done, a->on, front->screen);
+        fault = true;
+    }
+    if (a->kind == KEY) push_key((SDL_Scancode)a->value);
+    if (a->kind == BUTTON) SDL_SetJoystickVirtualButton(pad, a->value, true);
+    if (a->kind == STICK_DOWN) SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, 32000);
+    pressed = a->kind == BUTTON || a->kind == STICK_DOWN;
+    if (a->kind == DROP) {
+        SDL_Event e = {0};
+        e.type = SDL_EVENT_DROP_FILE;
+        e.drop.data = a->file;
+        SDL_PushEvent(&e);
+    }
+    still = SDL_GetTicks();
+    return PRESENT_OK;
+}
+
+static Play *follow(const Act *acts_now, unsigned count)
+{
+    script = acts_now;
+    acts = count;
+    done = 0;
+    return shell_menu(&shell);
+}
+#define FOLLOW(...) follow((const Act[]){__VA_ARGS__}, SDL_arraysize(((const Act[]){__VA_ARGS__})))
+
+static void launch(SDL_Window *window, Options *o)
+{
+    Profile profile;
+    profile_open(&profile, SDL_strdup("./"));
+    *o = (Options){0};
+    o->prefs = profile.prefs;
+    shell_open(&shell, window, NULL, o, &profile);
+}
+
+int main(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    CHECK(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD));
+    SDL_Window *window = SDL_CreateWindow("test", 1280, 720, 0);
+    CHECK(window);
+    SDL_VirtualJoystickDesc desc;
+    SDL_INIT_INTERFACE(&desc);
+    desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+    desc.naxes = SDL_GAMEPAD_AXIS_COUNT;
+    desc.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+    SDL_JoystickID id = SDL_AttachVirtualJoystick(&desc);
+    pad = SDL_OpenJoystick(id);
+    CHECK(id && pad);
+    Options o;
+
+    /* First launch with a pad only: the built-in list replaces the dialog. */
+    launch(window, &o);
+    CHECK(shell.front.screen == SCREEN_ROM && !*shell.front.notice);
+    CHECK(!FOLLOW({SCREEN_ROM, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_BROWSE, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
+                  {SCREEN_ROM, DROP, 0, "bad.z64"}, {SCREEN_ROM, STICK_DOWN, 0, NULL},
+                  {SCREEN_ROM, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}));
+    CHECK(!fault && shell.quit && !shell.failed && !opened && strstr(shell.front.notice, "bad.z64"));
+    shell_close(&shell);
+
+    /* A good image is kept, and pad and stick reach the game. */
+    launch(window, &o);
+    CHECK(FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
+                 {SCREEN_OPTIONS, STICK_DOWN, 0, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
+                 {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_LEFT, NULL},
+                 {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_START, NULL}) == &stand_in);
+    CHECK(!fault && opened == 1 && !resumed && hard == 2 && volume == 90 && !strcmp(rom_seen, "good.z64"));
+    CHECK(shell.front.input == INPUT_PAD);
+
+    /* Pausing takes Start or Escape. The one-touch restart stays out. */
+    SDL_Event e = {0};
+    e.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+    e.gbutton.button = SDL_GAMEPAD_BUTTON_START;
+    CHECK(shell_pauses(&e) && !shell_restarts(&e));
+    e.gbutton.button = SDL_GAMEPAD_BUTTON_MISC1;
+    CHECK(!shell_pauses(&e) && shell_restarts(&e));
+    shell_pause(&shell, &stand_in, true);
+    CHECK(shell_step(&shell, &stand_in) == REQUEST_NONE);
+    SDL_Delay(300);
+    for (int i = 0; i < 12; ++i) shell_step(&shell, &stand_in);
+    push_key(SDL_SCANCODE_ESCAPE);
+    Request got = REQUEST_NONE;
+    for (int i = 0; i < 60 && !got; ++i) {
+        while (SDL_PollEvent(&e)) shell_event(&shell, &e);
+        got = shell_step(&shell, &stand_in);
+        SDL_Delay(5);
+    }
+    CHECK(got == REQUEST_RESUME);
+    shell_pause(&shell, &stand_in, false);
+    CHECK(shell.front.screen == SCREEN_GAME);
+    shell_return(&shell, NULL);
+    SDL_Event quit = {.type = SDL_EVENT_QUIT};
+    SDL_PushEvent(&quit);
+    CHECK(!shell_menu(&shell) && shell.quit);
+    shell_close(&shell);
+
+    /* Second launch: straight to the menu, settings kept. */
+    launch(window, &o);
+    CHECK(shell.front.screen == SCREEN_MAIN && o.prefs.volume == 90);
+    open_fails = true;
+    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL},
+                  {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}));
+    CHECK(!fault && opened == 2 && strstr(shell.front.notice, "can't be started"));
+    /* A remembered image that no longer passes leads back to the choice. */
+    CHECK(profile_remember(&shell.profile, "gone.z64"));
+    shell_close(&shell);
+    launch(window, &o);
+    CHECK(shell.front.screen == SCREEN_ROM && strstr(shell.front.notice, "unavailable"));
+    shell_close(&shell);
+
+    SDL_CloseJoystick(pad);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    puts("Pad and keyboard menus, hand-over, pause and relaunch passed");
+    return 0;
+}

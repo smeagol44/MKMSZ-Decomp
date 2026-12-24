@@ -25,12 +25,12 @@ with TemporaryDirectory() as folder:
         if struct.unpack_from("<Iii", data, at) != (40, side, 2 * side):
             raise SystemExit(f"bad bitmap {i}")
         pixels = [data[at + 40 + 4 * j: at + 44 + 4 * j] for j in range(side * side)]
-        solid = {p[:3] for p in pixels if p[3] == 255}
+        off = max((abs(a - b) for p in pixels if p[3] == 255 for a, b in zip(p, b"\xf6\xdf\x00")), default=None)
         area = sum(p[3] for p in pixels) / 255 / side ** 2
-        # The mark's own cyan on a clear ground. Thin lines are never solid
-        # in the smallest sizes.
-        if (side >= 48 or solid) and solid != {b"\xf6\xdf\x00"} or not .15 < area < .35:
-            raise SystemExit(f"unexpected picture at {side}: {solid}, area {area:.3f}")
+        # The mark's own cyan, up to rounding, on a clear ground. The smallest
+        # sizes have no solid pixel because the lines are too thin.
+        if (off is None and side >= 48) or (off or 0) > 3 or not .15 < area < .35:
+            raise SystemExit(f"unexpected picture at {side}: color off by {off}, area {area:.3f}")
         if any(p[3] for p in (pixels[0], pixels[side - 1], pixels[-1])):
             raise SystemExit(f"corners are not clear at {side}")
         end = at + size
