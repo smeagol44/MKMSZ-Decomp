@@ -3,6 +3,7 @@
  *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
  *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...]
  *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
+ *         [--dump STEP:ADDRESS=WORDS,...] guest memory before the step
  *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
  *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
  *         [--changes STEP] tell each new action of the player from there on
@@ -106,6 +107,18 @@ static void poke(Machine *s, const char *list, unsigned step)
     }
 }
 
+static void dump(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, address, count;
+    int used;
+    while (list && sscanf(list, "%u:%x=%u%n", &at, &address, &count, &used) == 3) {
+        for (unsigned i = 0; at == step && i < count; ++i)
+            printf("%s%08x%s", i % 8 ? " " : "    ", (unsigned)word_at(s, address + 4 * i), i % 8 == 7 || i + 1 == count ? "\n" : "");
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
 static void start(Machine *s, const char *list, unsigned step)
 {
     unsigned at, function;
@@ -169,7 +182,7 @@ int main(int argc, char **argv)
     unsigned changes = UINT32_MAX;
     int outfit = 0, fighter = 0;
     int doing = -1, facing = -1;
-    const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL;
+    const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--image")) image = argv[i + 1];
@@ -180,6 +193,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--out")) out = argv[i + 1];
         else if (!strcmp(argv[i], "--state")) states = argv[i + 1];
         else if (!strcmp(argv[i], "--set")) sets = argv[i + 1];
+        else if (!strcmp(argv[i], "--dump")) dumps = argv[i + 1];
         else if (!strcmp(argv[i], "--start")) starts = argv[i + 1];
         else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
         else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
@@ -234,6 +248,7 @@ int main(int argc, char **argv)
         while (steps--) {
             ++step;
             poke(stage_machine(s), sets, step);
+            dump(stage_machine(s), dumps, step);
             visit(stage_machine(s), visits, step);
             start(stage_machine(s), starts, step);
             if (!stage_step(s, (uint16_t)pad) || !visual_sample(v, s)) {

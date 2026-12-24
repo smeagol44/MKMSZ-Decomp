@@ -175,6 +175,9 @@ class Recipe:
             Watch(lp, _frame=frame),
             Watch(effects, mkt_frame=shared, heap_descriptor_frame=part, mkt_palette=palette, layout_shapes=shapes),
         ):
+            # The reference's code runs uncached and takes this from the address of
+            # a strike, which the game accepts only as a cached one. CODE is that.
+            lp.KSEG1_TO_KSEG0 = 0
             self.made = fighter_build.full_build(self.clean, self.mkt, self.name, link_va=CODE)
             self.pictures_used = dict(seen["sources"])
             self.build_icons()
