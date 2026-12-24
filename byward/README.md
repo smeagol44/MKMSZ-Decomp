@@ -18,8 +18,8 @@ outside the repository.
 | `byward_core` | [execution/](execution/) | Guest registers and big-endian memory, the MIPS interpreter, recovered C at run time with its comparison mode, guest threads on host stacks, coroutines for host code | [machine.h](include/byward/machine.h), [lift.h](include/byward/lift.h), [context.h](include/byward/context.h), [coroutine.h](include/byward/coroutine.h), [fiber.h](include/byward/fiber.h) |
 | | [simulation/](simulation/) | A fixed-rate clock and input that belongs to its ticks | [clock.h](include/byward/clock.h) |
 | `byward_audio` | [audio/](audio/README.md) | Midway's WESS sound driver: bank reader, sequencer, VADPCM and synthesizer | [wess.h](include/byward/wess.h) |
-| `byward_desktop` | [render/](render/) | One SDL_GPU window that draws a `Canvas`, SVG artwork, the diagnostics panel, captures | [renderer.h](include/byward/renderer.h), [canvas.h](include/byward/canvas.h), [artwork.h](include/byward/artwork.h) |
-| | [platform/](platform/) | Keyboard and gamepad bindings, frame caps and meters, files that are replaced in one step | [devices.h](include/byward/devices.h), [pacing.h](include/byward/pacing.h), [files.h](include/byward/files.h) |
+| `byward_desktop` | [render/](render/) | One SDL_GPU window that draws a `Canvas`, textured quads in space with the console's filters or cleaner ones, SVG artwork, the diagnostics panel, captures | [renderer.h](include/byward/renderer.h), [canvas.h](include/byward/canvas.h), [scene.h](include/byward/scene.h), [artwork.h](include/byward/artwork.h) |
+| | [platform/](platform/) | Keyboard and gamepad bindings, vibration, frame caps and meters, files that are replaced in one step | [devices.h](include/byward/devices.h), [pacing.h](include/byward/pacing.h), [files.h](include/byward/files.h) |
 | | [audio/mixer.c](audio/mixer.c) | Sound output in step with the simulation | [mixer.h](include/byward/mixer.h) |
 | made by `byward_lift()` | [lift/](lift/README.md) | The generator that turns matching C into native code | [lift.h](include/byward/lift.h) |
 
@@ -128,8 +128,14 @@ These assumptions come from having had one game so far.
 - `wess.h` has the voice, track and slot counts of one driver configuration as
   constants. The sequencer's comments cite the routines it follows by their
   addresses in Mortal Kombat Mythologies: Sub-Zero.
-- `Canvas` is a 1280 x 720 surface with quads, shapes and text. It has no
-  shaders, depth or post-processing.
+- `Canvas` is a 1280 x 720 surface with quads, shapes and text. Its one scene
+  pass draws textured quads in space in the order they are given, without a
+  depth buffer, because this game sorts. A title that uses the console's depth
+  buffer needs more. Two filters exist: point sampling and the three-point
+  filter. Detail, mipmaps and the console's dithering don't.
+- The shaders are committed compiled. [build.py](render/shaders/build.py)
+  makes them again from [scene.hlsl](render/shaders/scene.hlsl), and CI
+  fails when the two don't belong together.
 - A machine with guest threads on host stacks can't be copied or saved between
   ticks, because part of its state is on those stacks. The interpreter alone
   keeps everything in `Registers`, RAM and the game's state block. Save states

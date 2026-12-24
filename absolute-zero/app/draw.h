@@ -6,12 +6,13 @@
 #include <byward/canvas.h>
 
 // The parts of a picture. draw_frame in draw.cpp chooses among them.
-void draw_stage(Canvas &canvas, const StageView &view);
+void draw_stage(Canvas &canvas, const StageView &view, const Settings &look);
 void draw_practice(Canvas &canvas, const Frame &frame);
 void draw_night_signal(Canvas &canvas, const View &view);
 void draw_front_end(Canvas &canvas, const Front &front);
 void draw_hub(Canvas &canvas, const Hub &hub, const Front &front, float alpha);
-void draw_run(Canvas &canvas, const RunPicture &run);
+// shape is the game's picture in the window, edges whether the bars are in its corners.
+void draw_run(Canvas &canvas, const RunPicture &run, const Shape &shape, bool edges);
 void draw_diagnostics(Canvas &canvas, const Frame &frame);
 
 // Texture slots. A session shows a stage or a practice mode, never both.

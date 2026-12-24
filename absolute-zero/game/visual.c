@@ -230,6 +230,11 @@ static void capture_actor(Machine *s, Visual *v, Word a)
     b->list[b->count++] = q;
 }
 
+void visual_look(Visual *v, QueueLook look)
+{
+    if (v->queue) queue_look(v->queue, look);
+}
+
 bool visual_sample(Visual *v, Stage *stage)
 {
     Machine *s = &stage->machine;

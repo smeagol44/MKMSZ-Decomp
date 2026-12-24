@@ -56,6 +56,19 @@ inputs hidden from C such as Wind's rope index, check half-word aliases
 and search projections before renaming. Keep Temple exit 4,381 and
 `b1087c80`. Next record the shared-sound route and complete the last stages.
 
+### Aurora VI · the definitive experience
+
+[Aurora VI](campaigns/aurora/aurora6.md) fixed the looping sounds, which came
+from starting sounds at the moment of the call instead of through the driver's
+queue. It draws the queue as quads in space with the game's focal length
+(`800BF304`), walks the scenery again for wide pictures and shows the story,
+the ending and the credits, which every earlier build skipped. **Live play now
+meets story pages.** A test that waits for a stage has to turn them, see
+`leaf` in [campaign_paths.c](../absolute-zero/tests/campaign_paths.c). The
+recordings still skip them, so their digests are the old ones. Run
+`live_sounds` after any change to sound or processes, and `paired.py`, which
+has story routes now, after any change to layouts.
+
 ### Prometheus III · native execution
 
 [Prometheus III](campaigns/prometheus/prometheus3.md) left one mode, which is
@@ -71,7 +84,7 @@ build says that a layout describes another version of its source, the function
 is interpreted until you run
 [`derive.py --stale`](../absolute-zero/lift/README.md#where-the-rows-come-from) with
 the image. After that run `derive.py --refine` on two seeds that nobody used,
-then `paired.py`, which runs 97 routes on two complete machines. **Only the paired
+then `paired.py`, which runs 116 routes on two complete machines. **Only the paired
 runs decide.** **Never add a row by hand**, never replace an unset word with a
 recorded value, and give each row of
 [held.tsv](../byward/lift/README.md#held-functions) the kind that its evidence supports.

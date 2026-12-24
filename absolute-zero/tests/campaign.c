@@ -12,13 +12,20 @@ int main(int argc, char **argv)
     fclose(f);
     bool shared = argc == 3 && !strcmp(argv[2], "--shared");
     Stage *s = campaign_start(rom, ROM_SIZE, 0, 0, 2, shared ? CAMPAIGN_LIVE : CAMPAIGN_REFERENCE);
-    for (unsigned i = 0; i < (shared ? 1300 : CAMPAIGN_LENGTH); i++) {
+    /* Live play begins with a story page. Neither the tape nor the laboratory
+     * has it, so the count of steps starts after it. */
+    unsigned story = 0;
+    for (unsigned i = 0; i < (shared ? 1300 : CAMPAIGN_LENGTH);) {
         if (!stage_step(s, campaign_pad(i))) {
             fprintf(stderr, "step %u %s\n", i + 1, stage_error(s));
             return 1;
         }
         const StageState *v = stage_state(s);
-        printf("%u %d %d %d %d %d %u %d", v->step, v->selector, v->lock, v->finish, v->lives, v->stage,
+        if (shared && !i && !v->selector) {
+            ++story;
+            continue;
+        }
+        printf("%u %d %d %d %d %d %u %d", v->step - story, v->selector, v->lock, v->finish, v->lives, v->stage,
                v->awards, v->xp);
         for (int k = 0; k < 10; k++)
             printf(" %d", v->slots[k]);
@@ -28,6 +35,7 @@ int main(int argc, char **argv)
             printf(" %d %d %d %d %d %d", e.slot, e.kind, e.x, e.y, e.health, e.action);
         }
         puts("");
+        ++i;
     }
     stage_close(s);
     free(rom);

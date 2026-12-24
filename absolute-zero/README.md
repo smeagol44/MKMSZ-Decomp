@@ -9,8 +9,10 @@ The game runs [recovered C natively](lift/README.md), with the engine's
 interpreter for code that has none and for the few functions that only it keeps
 exact. [Atlas II](../docs/campaigns/atlas/atlas2.md) describes the application
 and its packages, [Atlas III](../docs/campaigns/atlas/atlas3.md) its separation
-from the engine and [Aurora V](../docs/campaigns/aurora/aurora5.md) the
-five-stage reference run, live play and limitations.
+from the engine, [Aurora V](../docs/campaigns/aurora/aurora5.md) the
+five-stage reference run and live play, and
+[Aurora VI](../docs/campaigns/aurora/aurora6.md) its picture, widescreen,
+sound and settings, with their limits.
 [randomizer/](randomizer/) is the Randomizer with its imported fighters, a
 module beside the stock game: [Entropy I](../docs/campaigns/entropy/entropy1.md).
 
@@ -141,13 +143,25 @@ build/absolute-zero/installed/absolute-zero --campaign --rom "$ROM" --verify
 build/absolute-zero/installed/absolute-zero --tour --rom "$ROM" --fps 0
 python3 absolute-zero/tests/launch.py build/absolute-zero/linux-gcc/launch_test --installed build/absolute-zero/installed/absolute-zero --rom "$ROM"
 build/absolute-zero/linux-gcc/campaign_paths "$ROM"
+build/absolute-zero/linux-gcc/live_sounds "$ROM"
 python3 absolute-zero/tests/campaign_run.py build/absolute-zero/linux-gcc/campaign_trace "$ROM"
 BYWARD_LIFT_VERIFY=strict build/absolute-zero/linux-gcc/lift_compare "$ROM" --campaign
 BYWARD_LIFT_VERIFY=strict build/absolute-zero/linux-gcc/lift_compare "$ROM" --assembly
 build/absolute-zero/linux-gcc/lockstep "$ROM"
 build/absolute-zero/linux-gcc/lockstep "$ROM" --stage=3 --retry=2 --seed=7 --steps=4000
+build/absolute-zero/linux-gcc/lockstep "$ROM" --entered --stage=4 --turn --seed=21 --steps=900
+build/absolute-zero/linux-gcc/lockstep "$ROM" --shared --stage=11 --seed=11 --steps=15600
 python3 tools/temple_execution.py "$ROM" --campaign
 ```
+
+`campaign_paths` plays every placement, crosses every stage boundary in live
+play with its story pages and runs the ending to its end. `live_sounds` plays
+the same placements on random input and fails when copies of an endless sound
+pile up or when Polar Blast leaves one behind. `lockstep --entered` enters a
+stage through its save menu and story, `--turn` turns the pages at once.
+`--at STEP --capture FILE.png` with `--stage`, `--campaign --replay` or
+`--temple --replay` draws one step without showing a window, and
+`--set KEY=VALUE` chooses how. Keep these pictures private.
 
 The media-free launch CTest checks CLI modes, SDL file creation,
 replacement and failed writes in a temporary directory. The optional
@@ -263,6 +277,7 @@ pip install -r requirements-research.txt
 python3 tools/run_trace.py native_audio "$ROM" --native "$R"                  # 7 cases
 python3 tools/run_trace.py native_audio "$ROM" --native "$R" --all --ticks 1440
 python3 tools/run_trace.py native_audio "$ROM" --native "$R" --all --sfx --ticks 720
+python3 tools/run_trace.py native_audio "$ROM" --native "$R" --scripts 200    # random requests
 python3 tools/native_audio_reuse.py
 ```
 
@@ -274,8 +289,10 @@ has the whole picture.
 
 * `game/` is MKMSZ as a guest of the engine: `stage.c` has its memory map, boot,
   frame loop, services and saves, `bridge.c` the typed C bridge, `sound.c` the
-  sound requests, `queue.c` and `visual.c` the draw queues as snapshots, and
-  `cartridge.c` the one supported image. `guest.h` is private to this folder
+  sound requests, `pulse.c` the rhythm of the Rumble Pak, and `cartridge.c` the
+  one supported image. `queue.c` turns the draw queue into quads for the
+  engine's scene, `scenery.c` walks the scenery again for pictures wider than
+  the console's, and `visual.c` holds the older snapshots of `--temple`. `guest.h` is private to this folder
   and to the checks that look inside. The application sees `stage.h`, `sound.h`
   and `visual.h`.
 * `lift/` holds the [rules for the lifter](lift/README.md) and the programs that

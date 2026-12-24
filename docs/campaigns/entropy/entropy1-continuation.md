@@ -6,7 +6,8 @@ request 200.
 
 ## State
 
-Everything in the parity table's "Yes" rows is in the build. Open: Cryo
+Everything in the parity table's "Yes" rows is in the build, on main with Aurora VI
+(`72b26e35`). Open: Cryo
 Overdrive, moves in C, a whole run played by hand, real devices.
 
 ## Rebuild the recipes
@@ -41,4 +42,7 @@ print `0 bytes differ` for all 15.
   that every strike passes through.
 - The code at `0x80640000` is copied when resident code is loaded, and again
   whenever file `0x87` is.
+- The run's files change together or not at all: `begin_run` in `desk.c` writes the
+  copy of the last run first and touches the hub only after both are written.
+  `tests/shell.c` blocks each file in turn.
 - Host state may not hold pointers that a call can change.

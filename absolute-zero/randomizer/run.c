@@ -52,7 +52,7 @@ enum {
     ITEM_COUNT = 0x741b4, FIND_FIRST = 0x75320, SELECT_NEXT = 0x75370, SELECT_PREVIOUS = 0x753e0,
     INSERT = 0x75448, REMOVE_ALL = 0x7accc, SANITIZE = 0x7ad00, DEFAULT_ITEMS = 0x7ad4c,
     ITEM_MENU = 0x73588, ITEM_MENU_END = 0x73cec, COMBINE_ROW = 0x74520,
-    CONTINUE_PANEL = 0x35578, STAGE_CLEARED = 0x35fc0, SAVE_MENU = 0x798a8, ENDING = 0xe06c,
+    CONTINUE_PANEL = 0x35578, STAGE_CLEARED = 0x35fc0, SAVE_MENU = 0x798a8, ENDING_SHOWN = 0xe06c,
     MANA_RESTART = 0x5c3d8, TEMPLE_MAP = 0x2eec54, TEMPLE_MAP_TEST = 0x2eec7c,
 
     AMULET = 0x23, WIND_BARS = 0xf, HEALTH_FULL = 166, MENU_OPEN = 0x16, PICKED_UP = 0x3b,
@@ -416,7 +416,7 @@ static bool service(Machine *s, Word pc)
     }
     case SAVE_MENU: /* the run keeps itself */
         return true;
-    case ENDING:
+    case ENDING_SHOWN:
         run->won = true;
         run->cleared |= 1u << (WORLD_STAGES - 1);
         return false;
@@ -461,7 +461,7 @@ static const ExtensionHook hooks[HOOKS] = {
     {VA(AWARD_PC), 0},       {VA(TEMPLE_AWARD_PC), 0}, {VA(PICKUP_MANAGER), 0}, {VA(TEMPLE_MAP), 0xa0}, {VA(ITEM_COUNT), 0},
     {VA(INSERT), 0},         {VA(REMOVE_ALL), 0},      {VA(SANITIZE), 0},       {VA(DEFAULT_ITEMS), 0}, {VA(ITEM_MENU), 0},
     {VA(FIND_FIRST), 0},     {VA(SELECT_NEXT), 0},     {VA(SELECT_PREVIOUS), 0}, {VA(COMBINE_ROW), 0},  {VA(CONTINUE_PANEL), 0},
-    {VA(STAGE_CLEARED), 0},  {VA(SAVE_MENU), 0},       {VA(ENDING), 0},         {VA(MANA_RESTART), 0},
+    {VA(STAGE_CLEARED), 0},  {VA(SAVE_MENU), 0},       {VA(ENDING_SHOWN), 0},         {VA(MANA_RESTART), 0},
 };
 
 static void opened(Machine *s)

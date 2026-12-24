@@ -5,8 +5,9 @@
     paired.py LOCKSTEP IMAGE OUT --culprits
 
 The first form runs the campaign, the Temple tape, every stage and checkpoint
-start, the Fire route of seed 71 and 24 generated routes, 97 runs in all, and
-writes one text file for each to OUT. With --seeds it runs only generated
+start, the Fire route of seed 71, 24 generated routes and 19 through the story
+pages, the ending and the credits, 116 runs in all, and writes one text file
+for each to OUT. With --seeds it runs only generated
 routes, eight for each number. The first three numbers are the 24 above.
 
 The second form reads those files. For each run that differs it replays the
@@ -76,6 +77,12 @@ def routes(seeds):
         for stage, last in LAST.items():
             for retry in range(last + 1):
                 out[f"start_{stage}_{retry}"] = [f"--stage={stage}", f"--retry={retry}", "--steps=2500"]
+            # Live play that comes from the stage before: pages that turn by themselves, and at once.
+            story = ["--entered" if stage else "--shared", f"--stage={stage}"]
+            out[f"story_{stage}"] = [*story, "--seed=11", "--steps=4500"]
+            out[f"pages_{stage}"] = [*story, "--turn", "--seed=21", "--steps=900"]
+        for name, *rest in (("tape", "--steps=12000"), ("seed", "--seed=11", "--steps=15600"), ("pages", "--turn", "--seed=21", "--steps=1500")):
+            out[f"ending_{name}"] = ["--shared", "--stage=11", *rest]
     for k in seeds or (1, 2, 3):
         for stage, last in LAST.items():
             seed = 100 * k + stage

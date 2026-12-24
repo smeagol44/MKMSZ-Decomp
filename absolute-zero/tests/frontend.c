@@ -43,6 +43,22 @@ static bool settings(void)
         }
         p.prefs = before;
     }
+    /* Assignments as well, and no two actions share an input. */
+    Controls *c = &p.prefs.controls;
+    CHECK(bind_set(c, BIND_BLOCK, false, SDL_SCANCODE_A) && c->key[BIND_HIGH_PUNCH] == SDL_SCANCODE_SPACE);
+    CHECK(bind_set(c, BIND_RUN, true, PAD_RIGHT_TRIGGER) && c->pad[BIND_USE] == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
+    CHECK(!bind_set(c, BIND_RUN, false, SDL_SCANCODE_ESCAPE) && !bind_set(c, BIND_RUN, true, SDL_GAMEPAD_BUTTON_START));
+    c->pad[BIND_TURN] = PAD_NONE;
+    c->key[BIND_TURN] = SDL_SCANCODE_UNKNOWN;
+    CHECK(profile_save(&p));
+    Profile kept;
+    profile_open(&kept, SDL_strdup("./"));
+    CHECK(!memcmp(&kept.prefs.controls, c, sizeof *c));
+    profile_close(&kept);
+    CHECK(setting_read(&p.prefs, "aspect=0") && p.prefs.aspect == ASPECT_ORIGINAL && !setting_read(&p.prefs, "aspects=0"));
+    CHECK(setting_read(&p.prefs, "key.run=Escape") && c->key[BIND_RUN] == SDL_SCANCODE_LSHIFT);
+    CHECK(!setting_read(&p.prefs, "key.fly=A") && !setting_read(&p.prefs, "aspect"));
+
     CHECK(profile_remember(&p, "/games/M\xc3\xbcller = 1/MKMSZ.z64"));
     CHECK(!profile_remember(&p, "/two\nlines") && !p.rom);
     CHECK(profile_remember(&p, "/games/M\xc3\xbcller = 1/MKMSZ.z64"));
@@ -185,6 +201,28 @@ static bool press(Front *f, Nav nav, Screen expected)
     return f->screen == expected;
 }
 
+static bool choose(Front *f, Item item, int which)
+{
+    for (int i = 0; i < f->count; ++i) {
+        const Row *row = &f->rows[i];
+        if (row->item != item || (item == ITEM_SETTING ? (int)row->setting : row->number) != which) continue;
+        f->selected = i;
+        return true;
+    }
+    return false;
+}
+
+/* Every page fits on the screen, above its note. */
+static bool fits(const Front *f)
+{
+    for (int i = 0; i < f->count; ++i) {
+        Box b = front_box(f, i);
+        if (b.y < 90 || b.h < 30 || b.y + b.h > 618) return false;
+        if (i && front_box(f, i - 1).y + front_box(f, i - 1).h > b.y) return false;
+    }
+    return true;
+}
+
 static bool menus(void)
 {
     Settings prefs = defaults();
@@ -214,14 +252,51 @@ static bool menus(void)
     /* Options change the shared settings and stay within their range. */
     front_nav(&f, NAV_DOWN);
     CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));
-    front_nav(&f, NAV_DOWN);
+    CHECK(press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_VIDEO)) && fits(&f));
+    CHECK(choose(&f, ITEM_SETTING, SETTING_FRAME_RATE));
     front_nav(&f, NAV_RIGHT);
     CHECK(front_take(&f) == REQUEST_SETTING && f.setting == SETTING_FRAME_RATE && prefs.cap == 144);
-    Box b = front_box(&f, 1);
+    Box b = front_box(&f, f.selected);
     front_point(&f, b.x + b.w - 5, b.y + 5, true);
     CHECK(front_take(&f) == REQUEST_SETTING && prefs.cap == 165);
     front_point(&f, b.x + b.w * .6f, b.y + 5, true);
     CHECK(front_take(&f) == REQUEST_SETTING && prefs.cap == 144);
+    /* The two looks at one touch, then a choice of its own. */
+    CHECK(choose(&f, ITEM_SETTING, SETTING_PICTURE));
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_SETTING && !strcmp(f.rows[f.selected].value, "Original") &&
+          prefs.aspect == ASPECT_ORIGINAL && prefs.filter == FILTER_ORIGINAL && prefs.samples == 1 && !prefs.blend);
+    CHECK(choose(&f, ITEM_SETTING, SETTING_ASPECT));
+    front_nav(&f, NAV_RIGHT);
+    CHECK(front_take(&f) == REQUEST_SETTING && prefs.aspect == ASPECT_WIDE && !strcmp(f.rows[0].value, "Custom"));
+    CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS) && !f.selected);
+
+    /* Assign a key, give up once, refuse one, and take it all back. */
+    CHECK(choose(&f, ITEM_PAGE, PAGE_CONTROLS) && press(&f, NAV_ACCEPT, SCREEN_CONTROLS) && fits(&f));
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_BINDS) && f.count == BIND_COUNT + 1 && fits(&f));
+    CHECK(choose(&f, ITEM_BIND, BIND_BLOCK));
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(f.waiting > 0 && !front_take(&f));
+    front_assign(&f, false, SDL_SCANCODE_Q);
+    CHECK(front_take(&f) == REQUEST_CONTROLS && prefs.controls.key[BIND_BLOCK] == SDL_SCANCODE_Q && f.waiting <= 0);
+    front_nav(&f, NAV_ACCEPT);
+    front_nav(&f, NAV_BACK);
+    CHECK(f.waiting <= 0 && f.screen == SCREEN_BINDS && !front_take(&f));
+    front_nav(&f, NAV_ACCEPT);
+    front_assign(&f, false, SDL_SCANCODE_F1);
+    CHECK(*f.notice && !front_take(&f) && prefs.controls.key[BIND_BLOCK] == SDL_SCANCODE_Q);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(run(&f, 8) == REQUEST_NONE && f.waiting <= 0);
+    CHECK(press(&f, NAV_BACK, SCREEN_CONTROLS) && choose(&f, ITEM_DEFAULTS, 0));
+    prefs.stick = 80;
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_CONTROLS && prefs.controls.key[BIND_BLOCK] == SDL_SCANCODE_SPACE && prefs.stick == 50);
+    CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS));
+    CHECK(choose(&f, ITEM_PAGE, PAGE_AUDIO) && press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_AUDIO)) && fits(&f));
+    CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS) && f.rows[f.selected].number == PAGE_AUDIO);
+    CHECK(choose(&f, ITEM_PAGE, PAGE_GAME) && press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_GAME)) && fits(&f));
+    CHECK(choose(&f, ITEM_SETTING, SETTING_DIFFICULTY));
+    CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS));
     CHECK(press(&f, NAV_BACK, SCREEN_MAIN) && f.selected == 1);
 
     /* No saved game: Play leads to the splash, which waits for the load. */
@@ -241,8 +316,9 @@ static bool menus(void)
     CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));
     front_nav(&f, NAV_DOWN);
     CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));
-    for (int i = 0; i < f.count; ++i)
-        CHECK(f.rows[i].item != ITEM_ROM && (f.rows[i].item != ITEM_SETTING || f.rows[i].setting != SETTING_DIFFICULTY));
+    CHECK(!choose(&f, ITEM_ROM, 0) && choose(&f, ITEM_PAGE, PAGE_GAME));
+    CHECK(press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_GAME)) && !choose(&f, ITEM_SETTING, SETTING_DIFFICULTY));
+    CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS));
     CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));
     /* Giving up a game takes a second, separate choice. */
     front_nav(&f, NAV_DOWN);

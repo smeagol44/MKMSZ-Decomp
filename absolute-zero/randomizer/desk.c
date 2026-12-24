@@ -30,14 +30,30 @@ static bool save_text(const Desk *d, const char *name, const char *text, size_t 
     return ok;
 }
 
-static bool save_run(Desk *d, const Progress *run)
+static bool save_run(Desk *d, const Choices *rules, const Progress *run)
 {
     char text[4096];
-    const size_t n = run_write(&d->hub.rules, run, text, sizeof text);
+    const size_t n = run_write(rules, run, text, sizeof text);
     if (n >= sizeof text || !save_text(d, file_run, text, n)) return false;
     d->written = *run;
     d->kept = run->steps;
     return true;
+}
+
+/* Keep a copy of the run's file, whatever is in it. True if there is none. */
+static bool keep_run(const Desk *d)
+{
+    char *path = d->folder ? join_path(d->folder, file_run) : NULL;
+    if (!path) return SDL_SetError("No folder for the Randomizer");
+    size_t size = 0;
+    bool ok = true;
+    if (SDL_GetPathInfo(path, NULL)) {
+        void *old = SDL_LoadFile(path, &size);
+        ok = old && save_text(d, file_before, old, size);
+        SDL_free(old);
+    }
+    SDL_free(path);
+    return ok;
 }
 
 static void save_extras(Desk *d)
@@ -203,7 +219,7 @@ static bool after_step(void *context, const Stage *stage)
     /* A full disk shows once per ten seconds in the log and doesn't stop the
      * game; the map tells about it afterwards. */
     if (found || run->steps - d->kept >= KEEP_STEPS) {
-        if (!save_run(d, run)) {
+        if (!save_run(d, &d->hub.rules, run)) {
             d->written = *run;
             d->kept = run->steps;
         }
@@ -262,20 +278,23 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     return play_from(rom, story ? d->folder : NULL, &source, muted);
 }
 
+/* The hub's run changes only once both files are written. */
 static bool begin_run(Desk *d)
 {
     Hub *h = &d->hub;
     RunOptions o;
-    char *old = load_text(d, file_run);
-    if (old) save_text(d, file_before, old, strlen(old));
-    SDL_free(old);
+    Plan plan;
+    Progress run;
+    choices_run(&h->draft, &o);
+    if (!plan_make(&o.plan, &plan)) return SDL_SetError("no plan for this seed");
+    run_new(&o, &run);
+    if (!keep_run(d) || !save_run(d, &h->draft, &run)) return false;
     h->rules = h->draft;
-    choices_run(&h->rules, &o);
-    if (!plan_make(&o.plan, &h->plan)) return SDL_SetError("no plan for this seed");
-    run_new(&o, &h->run);
+    h->plan = plan;
+    h->run = run;
     h->have_run = true;
     h->stage = 0;
-    return save_run(d, &h->run);
+    return true;
 }
 
 static void write_list(Desk *d)
@@ -302,8 +321,11 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
     case HUB_BEGIN:
         if (!begin_run(d)) {
             SDL_Log("Randomizer: %s", SDL_GetError());
-            hub_say(h, "The run can't be saved. Check free space and permissions.", false);
-        } else hub_say(h, "Pick a stage. All of them are open, and keys can be anywhere.", true);
+            hub_say(h, h->have_run ? "The new run can't be saved, so the last one stays. Check free space and permissions."
+                                   : "The run can't be saved. Check free space and permissions.", false);
+            return false;
+        }
+        hub_say(h, "Pick a stage. All of them are open, and keys can be anywhere.", true);
         save_extras(d);
         hub_enter(h);
         return false;
@@ -335,7 +357,7 @@ void desk_return(Desk *d, const char *problem)
     }
     /* The game was on its way to the next stage. */
     if (!h->draft.value[CHOICE_AFTER]) h->run.stage = (int8_t)d->entered;
-    if (memcmp(&h->run, &d->written, sizeof h->run) && !save_run(d, &h->run) && !problem) problem = "The run can't be saved. Check free space and permissions.";
+    if (memcmp(&h->run, &d->written, sizeof h->run) && !save_run(d, &h->rules, &h->run) && !problem) problem = "The run can't be saved. Check free space and permissions.";
     hub_enter(h);
     if (problem) hub_say(h, problem, false);
     else if (h->run.won || h->run.over) hub_say(h, NULL, true); /* the map tells */

@@ -59,13 +59,22 @@ static Play *open_campaign(const char *rom, bool replay, bool muted, unsigned st
 
 /* shell is NULL for command-line launches, which keep their own keys. With
  * it the session can pause, and also ends when the game wants its title. */
+/* The original's motor is on or off. A pad stops by itself after a second,
+ * in case nothing tells it to. */
+static void shake(Devices *d, uint64_t *since, bool on, uint64_t now)
+{
+    if (on ? *since && now - *since < SECOND_NS / 2 : !*since) return;
+    shake_pad(d, on ? 0.8f : 0);
+    *since = on ? now : 0;
+}
+
 static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *practice, Play **active,
                     Shell *shell)
 {
     Play *level = *active;
     bool game = level || practice;
     Settings *p = &o->prefs;
-    Devices d = {.map = game ? &game_controls : &night_controls};
+    Devices d = {.map = shell ? &shell->keys.map : game ? &game_controls : &night_controls};
     uint64_t duration = o->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
     Session run;
     session_open(&run);
@@ -82,7 +91,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     uint64_t last = 0, first = 0;
     Pace pace = {d.origin, 0, p->cap};
     bool ok = true, done = false, paused = false;
-    uint64_t frozen = 0;
+    uint64_t frozen = 0, motor = 0;
     while (!done) {
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
         SDL_Event e;
@@ -93,12 +102,13 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                     shell->quit = done = true;
                     break;
                 }
+                shell_focus(shell, level, &e);
                 if (paused) {
                     shell_event(shell, &e);
                     /* Hot-plugging concerns the game's pad as well. */
                     if (e.type != SDL_EVENT_GAMEPAD_ADDED && e.type != SDL_EVENT_GAMEPAD_REMOVED) continue;
                     e.common.timestamp = d.origin + frozen;
-                } else if (shell_pauses(&e)) {
+                } else if (shell_pauses(shell, &e)) {
                     paused = true;
                     frozen = now;
                     shell_pause(shell, level, true);
@@ -147,12 +157,20 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
             f.front = &shell->front;
         }
+        if (o->at) {
+            now = clock_ns(clock, o->at);
+            done = true;
+        }
         if (o->tour) now = clock_ns(clock, clock->tick + 15);
-        if (o->replay && now >= end) {
+        if (o->replay && !o->at && now >= end) {
             now = end;
             done = true;
         }
         uint64_t prior = clock->tick;
+        int across = 0, down = 0;
+        SDL_GetWindowSize(window, &across, &down);
+        f.look = p;
+        f.shape = picture_shape(p, (float)SDL_max(across, 1), (float)SDL_max(down, 1));
         if (level && !paused) {
             if (!play_advance(level, &run, now, p->blend, &f)) {
                 ok = false;
@@ -162,12 +180,14 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             if (shell && play_ended(level)) break;
         } else if (level) {
             /* The last picture stays under the menu. */
+            if (!play_look(level, &f)) { ok = false; break; }
         } else if (practice) {
             if (!training_advance(practice, &run, now, p->blend, &f)) { ok = false; break; }
         } else if (!night_advance(&night, &run, now)) {
             ok = SDL_SetError("Clock moved backwards");
             break;
         }
+        shake(&d, &motor, level && p->rumble && !paused && play_shakes(level), SDL_GetTicksNS());
         if (!game) f.view = night_view(&night, &run, p->blend);
         f.digest = run.digest;
         f.late = clock->late;
@@ -175,7 +195,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         f.overlay = p->overlay && !paused;
         f.cap = p->cap;
         f.pad = d.pad != NULL;
-        const char *shot = now >= 800000000 ? o->capture : NULL;
+        const char *shot = now >= 800000000 || o->at ? o->capture : NULL;
         Present result = present(renderer, draw_frame, &f, shot);
         if (result == PRESENT_FAILED) { ok = false; break; }
         if (result == PRESENT_SKIPPED) {
@@ -198,12 +218,13 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         }
         if (!done) pace_wait(&pace, p->cap);
     }
+    shake(&d, &motor, false, 0);
     close_pad(&d);
     printf("frames=%" PRIu64 " submit_fps=%.2f ticks=%" PRIu64 " late=%" PRIu64
            " digest=%08" PRIx32 "\n", f.frames,
            last > first ? (double)(f.frames-1)*SECOND_NS/(last-first) : 0.0,
            clock->tick, clock->late, run.digest);
-    if (game && o->replay && ok && (clock->tick != clock_ticks(clock, end) || f.frames < 2))
+    if (game && o->replay && !o->at && ok && (clock->tick != clock_ticks(clock, end) || f.frames < 2))
         return SDL_SetError("Incomplete player replay");
     if (!game && ok && o->replay && (clock->tick != 90 || clock->consumed != REPLAY_COUNT ||
         run.digest != REPLAY_DIGEST || clock->late || f.frames < 2 || o->capture))
@@ -218,11 +239,13 @@ static const char usage[] =
     "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
     "  [--tour] [--replay | --verify]\n"
     "either: [--fps 0|30|60|90|120|144|165|240|360] [--gpu vulkan|d3d12|auto] [--mute] [--compact]\n"
-    "  [--no-overlay] [--latest]\n"
+    "  [--no-overlay] [--latest] [--set KEY=VALUE]...\n"
     "\nFor development\n"
     "  --night-signal                     timing demo without game data\n"
     "  --replay [--log FILE.csv] [--capture FILE.png]\n"
     "                                     the demo's scripted run\n"
+    "  --rom FILE [--stage NAME ... | --replay [--temple]] --at STEP --capture FILE.png\n"
+    "                                     a picture of one step\n"
     "  --menu-tour FOLDER                 write a picture of every menu\n"
     "  --check-audio                      list the audio drivers\n"
     "--temple selects the Aurora IV regression (checkpoints 0-5).\n";
@@ -322,6 +345,7 @@ int main(int argc, char **argv)
     }
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
+    if (o.at) flags = SDL_WINDOW_HIDDEN;
     const char *title = game ? "Absolute Zero  /  Practice" : o.demo ? "Absolute Zero  /  Night Signal" : "Absolute Zero";
     SDL_Window *window = ok ? SDL_CreateWindow(title, o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
     if (window) {

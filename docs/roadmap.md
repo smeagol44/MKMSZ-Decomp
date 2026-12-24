@@ -9,7 +9,7 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | The mapped-byte audit lists no candidate since [Omega XVII](campaigns/omega/17/omega17.md). Improve what the [handoff](omega-handoff.md) lists: register constraints, inferred forms and partial records. Keep all three builds identical. | [Omega XVII](campaigns/omega/17/omega17.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | [Beyond Temple](campaigns/aurora/aurora5.md) reaches Prison on the five-stage tape. Extend live coverage, finish the last three routes. [Prometheus III](campaigns/prometheus/prometheus3.md) runs the whole recorded campaign natively, with the interpreter as the reference. Reach its [unproven places](campaigns/prometheus/prometheus3.md#follow-up-plan). | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
+| 2 | **Aurora: native engineering** | [Beyond Temple](campaigns/aurora/aurora5.md) reaches Prison on the five-stage tape, and [Aurora VI](campaigns/aurora/aurora6.md) gives the program its own picture, widescreen, story and settings. Extend live coverage, finish the last three routes. [Prometheus III](campaigns/prometheus/prometheus3.md) runs the whole recorded campaign natively, with the interpreter as the reference. Reach its [unproven places](campaigns/prometheus/prometheus3.md#follow-up-plan). | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | [Entropy I](campaigns/entropy/entropy1.md) has the Randomizer and four fighters in the application. Play whole runs, then move the fighters' moves from generated code to C | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
@@ -20,8 +20,9 @@ The owner reports a full 100% playthrough of Aurora V by Sagat, so all
 eight stages can be finished in live play. No route of it is recorded here.
 [Atlas II](campaigns/atlas/atlas2.md) turned the program into the packaged
 application Absolute Zero, and [Atlas III](campaigns/atlas/atlas3.md)
-separated [Byward Engine](../byward/README.md) from it. Gameplay fidelity is
-Aurora VI.
+separated [Byward Engine](../byward/README.md) from it.
+[Aurora VI](campaigns/aurora/aurora6.md) fixed what players of Aurora V
+reported and lists [what is left](campaigns/aurora/aurora6.md#limits).
 
 1. Run the [device checklist](../absolute-zero/RUN.md) on Linux, Windows and Deck.
    Start from the packages, and try the menus with a physical gamepad.
@@ -35,9 +36,9 @@ Aurora VI.
    the independent combat checks. Use the [paired profile](../tracker/README.md#temple-execution)
    to prioritize scene traversal, actor list updates and controller
    dispatch. Prove saved-register inputs before moving more calls to C.
-3. Compare depth, clipping, lighting and effects against private reference
+3. Compare clipping, lighting and effects against private reference
    frames. Follow [Delta XII](campaigns/delta/delta12.md) for a real-scene
-   RT64 comparison. Measure device latency and compare PCM against
+   RT64 comparison. Try the widescreen picture and vibration on devices. Measure device latency and compare PCM against
    [Echo I](campaigns/echo/echo1.md) and [Delta XIII](campaigns/delta/delta13.md).
    Keep stable 30 Hz, independent presentation and the existing licenses.
    Optional slowdown, RmlUi and PS1 integration remain deferred.

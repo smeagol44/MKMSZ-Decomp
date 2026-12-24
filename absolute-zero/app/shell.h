@@ -22,6 +22,8 @@ typedef struct {
     bool hosted;          /* the game comes from the Randomizer */
     bool typing;          /* the system sends text */
     bool stopped;         /* the game itself reported an error */
+    bool away;            /* another window has the focus */
+    ControlMap keys;      /* the player's own, for the session */
     int held;             /* direction kept pressed on the pad, or -1 */
     uint64_t repeat, clock;
 } Shell;
@@ -37,9 +39,11 @@ Play *shell_menu(Shell *s);
 void shell_return(Shell *s, const char *problem);
 
 /* While a game runs. The session owns the clock. */
-bool shell_pauses(const SDL_Event *e);
+bool shell_pauses(Shell *s, const SDL_Event *e);
 bool shell_restarts(const SDL_Event *e);
 void shell_pause(Shell *s, Play *game, bool pause);
+/* Every event, so that the game can fall silent in the background. */
+void shell_focus(Shell *s, Play *game, const SDL_Event *e);
 void shell_event(Shell *s, const SDL_Event *e);
 Request shell_step(Shell *s, Play *game);
 void shell_keep(Shell *s, const Settings *before);

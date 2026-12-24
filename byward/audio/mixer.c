@@ -3,7 +3,7 @@
 #include <byward/mixer.h>
 #include <SDL3/SDL.h>
 
-enum { CAPACITY = 512, BLOCK = 184, LEAD = 4 };
+enum { CAPACITY = 512, BLOCK = SOUND_BLOCK, LEAD = 4 };
 typedef struct {
     Sound command;
     unsigned due, deadline;
@@ -15,6 +15,8 @@ struct Mixer {
     WessSequencer seq;
     Pending queue[CAPACITY];
     SDL_AtomicInt read, write, cursor;
+    /* Set by the menus, read once per block. Gains in 1/65536. */
+    SDL_AtomicInt music_gain, effect_gain, mono, playing;
     unsigned dropped, delayed, worst, retimed, trim, music, effects, controls, peak, starts;
     unsigned hz;
     int music_tag;
@@ -31,35 +33,9 @@ static void synth(void *data, unsigned tick, const WessOp *op)
 
 static void apply(Mixer *m, const Sound *c)
 {
-    WessSequencer *seq = &m->seq;
-    switch (c->kind) {
-    case SOUND_PLAY:
-        if (c->tag == m->music_tag)
-            ++m->music;
-        else
-            ++m->effects;
-        wess_play_with_params(seq, c->event, c->tag, &c->params);
-        break;
-    case SOUND_STOP:
-        wess_stop_selected(seq, c->event, false);
-        break;
-    case SOUND_TAG:
-        wess_stop_selected(seq, c->tag, true);
-        break;
-    case SOUND_UPDATE:
-        ++m->controls;
-        wess_update_tag(seq, c->tag, &c->params);
-        break;
-    case SOUND_ALL:
-        wess_stop_all(seq);
-        break;
-    case SOUND_MUSIC_GAIN:
-        seq->master_music = c->params.level;
-        break;
-    case SOUND_EFFECT_GAIN:
-        seq->master_sfx = c->params.level;
-        break;
-    }
+    if (c->kind == SOUND_PLAY) ++*(c->tag == m->music_tag ? &m->music : &m->effects);
+    if (c->kind == SOUND_UPDATE) ++m->controls;
+    sound_apply(&m->seq, c);
 }
 
 static void render_block(Mixer *m, int16_t *samples)
@@ -79,8 +55,13 @@ static void render_block(Mixer *m, int16_t *samples)
     }
     SDL_SetAtomicInt(&m->read, pos);
     float block[BLOCK * 2] = {0};
+    m->synth.music_gain = (float)SDL_GetAtomicInt(&m->music_gain) / 65536;
+    m->synth.effect_gain = (float)SDL_GetAtomicInt(&m->effect_gain) / 65536;
     wess_tick(&m->seq);
+    SDL_SetAtomicInt(&m->playing, m->seq.activeSlots);
     wess_synth_render(&m->synth, block, BLOCK);
+    for (int i = 0; SDL_GetAtomicInt(&m->mono) && i < BLOCK * 2; i += 2)
+        block[i] = block[i + 1] = (block[i] + block[i + 1]) / 2;
     for (int i = 0; i < BLOCK * 2; i++) {
         float x = block[i];
         samples[i] = (int16_t)(x > 32767 ? 32767 : x < -32768 ? -32768 : x);
@@ -105,11 +86,6 @@ static void SDLCALL audio(void *data, SDL_AudioStream *stream, int need, int tot
     }
 }
 
-static unsigned audio_tick(const Mixer *m, unsigned step)
-{
-    return (unsigned)((uint64_t)step * WESS_OUTPUT_RATE / (m->hz * BLOCK));
-}
-
 void mixer_post(void *data, const Sound *command)
 {
     Mixer *m = data;
@@ -123,7 +99,7 @@ void mixer_post(void *data, const Sound *command)
      * Never schedule live input more than LEAD blocks beyond its cursor.
      * Both clocks are monotone. Retain the original deadline to measure
      * missed onsets, including commands already late at publication. */
-    unsigned deadline = audio_tick(m, command->step) + LEAD;
+    unsigned deadline = sound_tick(command->step, m->hz) + LEAD;
     unsigned due = deadline;
     if (!m->offline) {
         unsigned limit = (unsigned)SDL_GetAtomicInt(&m->cursor) + LEAD;
@@ -160,7 +136,7 @@ void mixer_drain(Mixer *m, unsigned step, bool finish)
 {
     if (!m || !m->offline) return;
     int16_t samples[BLOCK * 2];
-    const unsigned end = audio_tick(m, step) + (finish ? LEAD + 1 : 0);
+    const unsigned end = sound_tick(step, m->hz) + (finish ? LEAD + 1 : 0);
     while ((unsigned)SDL_GetAtomicInt(&m->cursor) < end)
         render_block(m, samples);
 }
@@ -169,7 +145,8 @@ MixerStats mixer_stats(Mixer *m)
 {
     const int pending = CAPACITY + SDL_GetAtomicInt(&m->write) - SDL_GetAtomicInt(&m->read);
     return (MixerStats){m->music, m->effects,  m->controls, m->starts, m->peak, m->dropped,
-                        m->delayed, m->worst, m->retimed, m->trim,   (unsigned)pending % CAPACITY, m->failed};
+                        m->delayed, m->worst, m->retimed, m->trim,   (unsigned)pending % CAPACITY,
+                        (unsigned)SDL_GetAtomicInt(&m->playing), m->failed};
 }
 
 Mixer *mixer_open(const MixerConfig *config)
@@ -187,6 +164,7 @@ Mixer *mixer_open(const MixerConfig *config)
         return NULL;
     }
     wess_sequencer_init(&m->seq, &m->bank, synth, m);
+    mixer_levels(m, (MixerLevels){100, 100, 100, false});
     if (!m->offline) {
         SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
         if (!SDL_InitSubSystem(SDL_INIT_AUDIO) ||
@@ -209,10 +187,19 @@ void mixer_pause(Mixer *m, bool pause)
 }
 
 /* Squared, so that equal steps sound about equally large. */
-void mixer_volume(Mixer *m, unsigned percent)
+static float gain(unsigned percent)
 {
     float level = (float)percent / 100;
-    if (m && m->stream) SDL_SetAudioStreamGain(m->stream, level * level);
+    return level * level;
+}
+
+void mixer_levels(Mixer *m, MixerLevels levels)
+{
+    if (!m) return;
+    SDL_SetAtomicInt(&m->music_gain, (int)(gain(levels.music) * 65536));
+    SDL_SetAtomicInt(&m->effect_gain, (int)(gain(levels.effects) * 65536));
+    SDL_SetAtomicInt(&m->mono, levels.mono);
+    if (m->stream) SDL_SetAudioStreamGain(m->stream, gain(levels.master));
 }
 
 void mixer_close(Mixer *m)

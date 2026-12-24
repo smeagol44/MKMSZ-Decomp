@@ -1,5 +1,5 @@
-// What a run shows beside its stage. The game's picture is four to three, so
-// a wide window has a column free on either side of it.
+// What a run shows beside its stage: a column on either side of the original
+// picture. Where the picture is wider than that, they lie over it.
 #include "draw.h"
 #include <algorithm>
 #include <cmath>
@@ -9,6 +9,19 @@ namespace {
 constexpr Color ICE = 0x00dff6ff, TEXT = 0xe8f3faff, MUTED = 0x8aa5baff;
 constexpr Color GOLD = 0xffd73cff, GREEN = 0x78ff8cff, RED = 0xeb463cff;
 constexpr float LEFT = 12, RIGHT = 1132, WIDTH = 136;
+
+// The game's picture on the canvas.
+struct Area {
+    float left, top, right, bottom;
+};
+
+Area picture_area(const Canvas &c, const Shape &p)
+{
+    const Point w = c.window();
+    const float unit = std::max(1280 / w.x, 720 / w.y);
+    const float x = p.width * unit / 2, y = p.height * unit / 2;
+    return {640 - x, 360 - y, 640 + x, 360 + y};
+}
 
 Color fade(Color c, float alpha)
 {
@@ -38,11 +51,11 @@ float words(Canvas &c, float x, float y, Color tint, std::string s)
     return y;
 }
 
-void items(Canvas &c, const RunPicture &p)
+void items(Canvas &c, const RunPicture &p, float top)
 {
     char title[16];
     std::snprintf(title, sizeof title, p.page ? "BOX %u" : "KEYS", p.page);
-    float y = 40;
+    float y = top;
     heading(c, LEFT, y, title);
     // A dot for each page: the keys first, then the boxes.
     for (unsigned i = 0; i <= BOXES; ++i) {
@@ -84,7 +97,7 @@ void items(Canvas &c, const RunPicture &p)
     }
 }
 
-void minimap(Canvas &c, const RunPicture &p)
+void minimap(Canvas &c, const RunPicture &p, float top)
 {
     // 48 cells each way around the player, as far as the map goes.
     constexpr int SIDE = 48;
@@ -92,7 +105,6 @@ void minimap(Canvas &c, const RunPicture &p)
     static const Color colors[] = {0, 0x1e1a5ad8, 0x14462cd8, 0x96c3f0ff};
     const StageMap &m = *p.map;
     const Mark &me = p.marks[p.mark_count - 1];
-    const float top = 40;
     auto start = [](float at, int size) {
         return size <= SIDE ? -float(SIDE - size) / 2 : std::clamp(at - SIDE / 2.f, 0.f, float(size - SIDE));
     };
@@ -123,14 +135,14 @@ void minimap(Canvas &c, const RunPicture &p)
     c.unclip();
 }
 
-// In the lower right corner of the game's picture, three pixels for each of his.
-void toasty(Canvas &c, const RunPicture &p)
+// In the lower right corner of the game's picture, as large as its own pixels.
+void toasty(Canvas &c, const RunPicture &p, const Area &game)
 {
-    constexpr float RIGHT_EDGE = 1120, BOTTOM = 720;
-    const float x = RIGHT_EDGE - 3.f * float(TOASTY_WIDTH - p.toasty_away), y = BOTTOM - 3.f * TOASTY_HEIGHT;
+    const float unit = (game.bottom - game.top) / 240;
+    const float x = game.right - unit * float(TOASTY_WIDTH - p.toasty_away), y = game.bottom - unit * TOASTY_HEIGHT;
     c.load(TOASTY, 1, p.toasty, 128, 128, TOASTY_WIDTH, TOASTY_HEIGHT);
-    c.clip({160, 0}, {RIGHT_EDGE, BOTTOM});
-    c.sprite(TOASTY, {x, y}, {x + 3.f * TOASTY_WIDTH, BOTTOM}, {0, 0}, {TOASTY_WIDTH / 128.f, TOASTY_HEIGHT / 128.f});
+    c.clip({game.left, game.top}, {game.right, game.bottom});
+    c.sprite(TOASTY, {x, y}, {x + unit * TOASTY_WIDTH, game.bottom}, {0, 0}, {TOASTY_WIDTH / 128.f, TOASTY_HEIGHT / 128.f});
     c.unclip();
 }
 
@@ -145,13 +157,22 @@ void messages(Canvas &c, const RunPicture &p)
 }
 }
 
-void draw_run(Canvas &c, const RunPicture &p)
+void draw_run(Canvas &c, const RunPicture &p, const Shape &shape, bool edges)
 {
-    if (p.map) minimap(c, p);
-    if (p.toasty) toasty(c, p);
+    constexpr float MARGIN = 8, INNER = LEFT + WIDTH + MARGIN;
+    const Area game = picture_area(c, shape);
+    // The bars reach down to a seventh of the picture. In its corners they
+    // would be under the columns, which then begin below.
+    const bool over = game.left < INNER;
+    const float bars = game.top + (game.bottom - game.top) / 7;
+    const float top = over && edges ? std::max(40.f, bars + 12) : 40;
+    if (p.toasty) toasty(c, p, game);
+    if (over && p.run)
+        for (const float x : {LEFT, RIGHT}) c.box({x - MARGIN, top - MARGIN}, {x + WIDTH + MARGIN, 644}, 6, 0x02060ea8);
+    if (p.map) minimap(c, p, top);
     if (!p.run) return;
-    items(c, p);
-    float y = p.map ? 196.f : 40.f;
+    items(c, p, top);
+    float y = p.map ? top + 156 : top;
     heading(c, RIGHT, y, p.stage);
     char text[32];
     std::snprintf(text, sizeof text, "%u of %u found", p.found, p.places);

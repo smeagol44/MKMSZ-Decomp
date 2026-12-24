@@ -65,10 +65,10 @@ follow the recipe when a stage opens, in about a tenth of a second.
 | Rewards without room | Kept and handed over when there is room |
 | Faster ice from Mana sparks | Yes |
 | Health carried over; difficulty, lives, continues | Yes |
-| Run ends, new run | Yes. A new run keeps a copy of the last one |
+| Run ends, new run | Yes. A new run keeps a copy of the last one, and doesn't start if it can't. A won run shows the ending and the credits |
 | Outfits: six colors, by seed, rainbow, any hue | Yes, also for imported fighters |
 | Automatic turning, one attack button, simple special moves, jump on the kicks, automatic running | Yes. Special moves and jump for Sub-Zero only, as in the reference |
-| Minimap with items, keys, enemies | Yes, beside the picture |
+| Minimap with items, keys, enemies | Yes, beside the 4:3 picture or over the sides of a wide one |
 | Sektor, Reptile, Rayden, Cyber Smoke | Yes: body, sounds, icons, help texts and every move |
 | Fighter without the Randomizer | **Play the story**, with its own save |
 | "Toasty!" | Yes, same hits, odds and timing |
@@ -102,7 +102,8 @@ Vulkan. No media is in Git.
 | `lift_compare`, strict, campaign tape | 2,365 functions, 5,576,706 calls compared, 0 mismatches |
 | `lockstep`, campaign and Earth route | 37,376 and 4,000 steps, 0 differing |
 | `campaign_paths`, `stage_paths` | pass |
-| CTest | 24 of 24 |
+| `live_sounds` | 70 placements, 0 failures |
+| CTest | 26 of 26 |
 
 **The Randomizer does what the reference does.**
 
@@ -115,12 +116,14 @@ Vulkan. No media is in Git.
 | Runs that take every pickup of every stage (`randomizer_sweep`) | 0 failures |
 
 **It holds up in play.** These runs look for stops, unproven frames and
-interpreter faults, not for balance.
+interpreter faults, not for balance. The two long rows were run before Aurora VI
+was merged in, the short one after.
 
 | Check | Result |
 |---|---|
 | Five fighters in eight stages, random moves, 320 runs of 6,000 steps | no stop |
 | The same with random rules, controls and outfits, 240 runs of 3,000 or 4,000 steps | no stop |
+| Five fighters in eight stages, random rules and moves, 40 runs of 2,500 steps | no stop |
 | Every special move of the four fighters | seen working. Those that strike were seen hitting an enemy, except Reptile's slow force ball |
 | In the application: new run, stage map, pickups and messages, stage clear, continue, game over, spoiler list, story with a fighter, inventory and powers page | work |
 
@@ -137,27 +140,26 @@ register whose place the lifter's layout run never reached
   hand. The solver and the sweep say it can be done.
 * No sound device, gamepad, GPU or Steam Deck was used. Sounds are checked by
   their bytes and by the sound engine's counters, not by ear.
-* **Wind**: the health and ice bars are filled about 17 pixels too high, and part
-  of the background is missing. The normal game on this main branch does the
-  same: the renderer divides by a fixed zoom, and Wind changes the focal length
-  at `800BF304`. Aurora VI fixes it in its renderer (`8d590e1c`).
 * The fighters' moves are the reference's compiled MIPS code in the interpreter.
   C versions would be readable and faster.
 * A run's stage starts again when it is entered. Enemies come back, pickups
   don't, as in the reference.
 
-## For the integration with Aurora VI
+## Together with Aurora VI
 
-The Randomizer works without that branch. It adds one line to the main menu
-(`ITEM_RANDOMIZER`), one screen (`SCREEN_HUB`), and to `play.c` a source that
-opens the stage, sees each step and gives a picture (`PlaySource`). Expect
-conflicts in `app/{frontend,shell,play,draw}`. All of them are additions.
+Main with [Aurora VI](../aurora/aurora6.md) is merged into this branch.
 
-* A new menu needs `Hub` from `hub.h` and what `serve()` in `shell.c` does with
-  its requests. Neither knows about drawing.
-* The display in play uses the black sides of the 4:3 picture. A wide picture
-  has to leave room or draw `RunPicture` in its own way.
-* Extra texture slot: `TOASTY` in `app/draw.h`.
+* The sound sequencer inside the simulation reads the sound bank of the image
+  that the stage loads from, so it knows a fighter's sounds. Its state is part
+  of `Hosted`, which stays the last fixed member of a stage. The run follows it.
+* Live play shows the story pages now. A run opens its stages without them, as
+  before, and Temple with them if its opening is on.
+* The columns of a run lie over the sides of a wide picture on a dark ground.
+  With the bars at the edges of the screen they begin below them. "Toasty!"
+  comes from the corner of the picture, however wide it is.
+* Wind's bars sit in their frames, in runs too.
+* Seen with Cyber Smoke in a seeded run: 16:9 with bars at the edges and in the
+  middle, 4:3, and a 4:3 window.
 
 ## Next
 

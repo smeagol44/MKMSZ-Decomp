@@ -11,6 +11,10 @@
 #define SPLASH_HOLD 2.4
 #define SPLASH_OUT 3.2
 #define SPLASH_END 3.45
+/* Seconds to press the key or button to assign. */
+#define WAIT 6
+
+static const char *const page_names[PAGE_COUNT] = {"Video", "Audio", "Controls", "Game"};
 
 static void add(Front *f, Item item, const char *label)
 {
@@ -24,6 +28,24 @@ static void add_setting(Front *f, Item item, const char *label, Setting which)
     row->setting = which;
     row->steps = true;
     setting_text(f->prefs, which, row->value, sizeof row->value);
+}
+
+static void add_number(Front *f, Item item, const char *label, int number)
+{
+    add(f, item, label);
+    f->rows[f->count - 1].number = number;
+}
+
+static void add_page(Front *f, Page page)
+{
+    if (page == PAGE_CONTROLS) add(f, ITEM_BINDS, "Keys and buttons");
+    for (int i = 0; i < SETTING_COUNT; ++i) {
+        if (setting_page((Setting)i) != page) continue;
+        /* The running game was started with its difficulty. */
+        if (i == SETTING_DIFFICULTY && f->behind == SCREEN_PAUSE) continue;
+        add_setting(f, ITEM_SETTING, setting_label((Setting)i), (Setting)i);
+    }
+    if (page == PAGE_CONTROLS) add(f, ITEM_DEFAULTS, "Restore defaults");
 }
 
 void front_refresh(Front *f)
@@ -48,14 +70,16 @@ void front_refresh(Front *f)
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_OPTIONS:
-        for (int i = 0; i < SETTING_COUNT; ++i) {
-            /* The running game was started with its difficulty. */
-            if (i == SETTING_DIFFICULTY && f->behind == SCREEN_PAUSE) continue;
-            add_setting(f, ITEM_SETTING, setting_label((Setting)i), (Setting)i);
-        }
-        if (f->behind != SCREEN_PAUSE) {
-            add(f, ITEM_CONTROLS, "Controls");
-            add(f, ITEM_ROM, "Change ROM");
+        for (int i = 0; i < PAGE_COUNT; ++i) add_number(f, ITEM_PAGE, page_names[i], i);
+        if (f->behind != SCREEN_PAUSE) add(f, ITEM_ROM, "Change ROM");
+        add(f, ITEM_BACK, "Back");
+        break;
+    case SCREEN_BINDS:
+        for (int i = 0; i < BIND_COUNT; ++i) {
+            add_number(f, ITEM_BIND, bind_label((Bind)i), i);
+            Row *row = &f->rows[f->count - 1];
+            bind_name(&f->prefs->controls, (Bind)i, false, NULL, row->value, sizeof row->value);
+            bind_name(&f->prefs->controls, (Bind)i, true, f->pad, row->button, sizeof row->button);
         }
         add(f, ITEM_BACK, "Back");
         break;
@@ -65,12 +89,15 @@ void front_refresh(Front *f)
         add(f, ITEM_OPTIONS, "Options");
         add(f, ITEM_TITLE, f->leave_label ? f->leave_label : "Main menu");
         break;
-    case SCREEN_CONTROLS: add(f, ITEM_BACK, "Back"); break;
     case SCREEN_LEAVE:
         add(f, ITEM_BACK, "Keep playing");
         add(f, ITEM_TITLE, f->leave_label ? f->leave_label : "Main menu");
         break;
-    default: break;
+    default:
+        if (f->screen < SCREEN_PAGE || f->screen >= SCREEN_BINDS) break;
+        add_page(f, (Page)(f->screen - SCREEN_PAGE));
+        add(f, ITEM_BACK, "Back");
+        break;
     }
 }
 
@@ -83,7 +110,7 @@ static void enter(Front *f, Screen screen)
 {
     f->screen = f->next = screen;
     f->leaving = false;
-    f->shown = 0;
+    f->shown = f->waiting = 0;
     if (screen == SCREEN_SPLASH) {
         f->splash_time = 0;
         f->asked = f->loaded = false;
@@ -361,10 +388,27 @@ static void leave(Front *f)
         go(f, f->behind);
         break;
     case SCREEN_CONTROLS: go(f, f->reader); break;
+    case SCREEN_BINDS: go(f, SCREEN_CONTROLS); break;
     case SCREEN_PAUSE: f->request = REQUEST_RESUME; break;
     case SCREEN_LEAVE: go(f, SCREEN_PAUSE); break;
-    default: break;
+    default:
+        if (f->screen > SCREEN_OPTIONS && f->screen < SCREEN_BINDS) go(f, SCREEN_OPTIONS);
+        break;
     }
+}
+
+void front_assign(Front *f, bool on_pad, int code)
+{
+    if (f->waiting <= 0) return;
+    f->waiting = 0;
+    say(f, NULL, false);
+    if (on_pad ? code == PAD_NONE : code == SDL_SCANCODE_UNKNOWN) return;
+    if (!bind_set(&f->prefs->controls, (Bind)f->rows[f->selected].number, on_pad, code)) {
+        say(f, on_pad ? "That button opens the menu." : "The program itself uses that key.", false);
+        return;
+    }
+    f->request = REQUEST_CONTROLS;
+    front_refresh(f);
 }
 
 static void change(Front *f, const Row *row, int direction)
@@ -419,8 +463,33 @@ static void activate(Front *f)
         break;
     case ITEM_CONTROLS:
         f->reader = f->screen;
+        f->last[SCREEN_CONTROLS] = 0;
         go(f, SCREEN_CONTROLS);
         break;
+    case ITEM_PAGE:
+        if (row->number == PAGE_CONTROLS) f->reader = f->screen;
+        f->last[SCREEN_PAGE + row->number] = 0;
+        go(f, (Screen)(SCREEN_PAGE + row->number));
+        break;
+    case ITEM_BINDS:
+        f->last[SCREEN_BINDS] = 0;
+        say(f, NULL, false);
+        go(f, SCREEN_BINDS);
+        break;
+    case ITEM_BIND:
+        say(f, NULL, false);
+        f->waiting = WAIT;
+        break;
+    case ITEM_DEFAULTS: {
+        const Settings standard = defaults();
+        f->prefs->controls = standard.controls;
+        for (int i = 0; i < SETTING_COUNT; ++i)
+            if (setting_page((Setting)i) == PAGE_CONTROLS) setting_copy(f->prefs, &standard, (Setting)i);
+        f->request = REQUEST_CONTROLS;
+        say(f, "The original assignment is back.", true);
+        front_refresh(f);
+        break;
+    }
     case ITEM_SETTING: change(f, row, 0); break;
     case ITEM_ROM: go(f, SCREEN_ROM); break;
     case ITEM_BACK: leave(f); break;
@@ -445,6 +514,10 @@ void front_nav(Front *f, Nav nav)
     if (f->screen == SCREEN_SPLASH) {
         /* Skip, but never past the loading or out of the fade. */
         if (nav >= NAV_ACCEPT && f->loaded && f->splash_time < SPLASH_HOLD) f->splash_time = SPLASH_HOLD;
+        return;
+    }
+    if (f->waiting > 0) {
+        if (nav >= NAV_BACK) front_assign(f, false, SDL_SCANCODE_UNKNOWN);
         return;
     }
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
@@ -483,11 +556,15 @@ Box front_box(const Front *f, int row)
     case SCREEN_MAIN: return (Box){440, (f->hub ? 424 : 436) + (f->hub ? 48 : 56) * y, 400, f->hub ? 44 : 48};
     case SCREEN_ROM: return (Box){520, 418 + 58 * y + (y > 0 ? 100 : 0), 240, 48};
     case SCREEN_BROWSE: return (Box){240, 170 + 44 * (y - (float)f->top), 800, 42};
-    case SCREEN_OPTIONS: return (Box){330, 144 + 54 * y, 620, 48};
-    case SCREEN_CONTROLS: return (Box){460, 588, 360, 48};
+    case SCREEN_OPTIONS: return (Box){460, 176 + 58 * y, 360, 48};
+    case SCREEN_BINDS: return (Box){280, 124 + 35 * y + (row == BIND_COUNT ? 4 : 0), 720, 34};
     case SCREEN_PAUSE:
     case SCREEN_LEAVE: return (Box){460, 306 + 56 * y, 360, 48};
-    default: return (Box){440, 436 + 56 * y, 400, 48};
+    case SCREEN_PLAY: return (Box){440, 436 + 56 * y, 400, 48};
+    default: { /* a page of settings, closer together the more it has */
+        float pitch = SDL_min(54.f, 484.f / (float)SDL_max(f->count, 1));
+        return (Box){300, 128 + pitch * y, 680, pitch - 6};
+    }
     }
 }
 
@@ -495,6 +572,10 @@ void front_point(Front *f, float x, float y, bool click)
 {
     if (f->screen == SCREEN_SPLASH) {
         if (click) front_nav(f, NAV_ACCEPT);
+        return;
+    }
+    if (f->waiting > 0) {
+        if (click) front_assign(f, false, SDL_SCANCODE_UNKNOWN);
         return;
     }
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
@@ -551,6 +632,7 @@ void front_tick(Front *f, float seconds)
     float dt = SDL_clamp(seconds, 0.0f, 0.05f);
     f->time += dt;
     if (f->screen == SCREEN_HUB) hub_tick(f->hub, dt);
+    if (f->waiting > 0 && (f->waiting -= dt) <= 0) f->waiting = 0;
     if (f->leaving) {
         f->shown = toward(f->shown, 0, dt / .12f);
         bool dark = f->next != SCREEN_SPLASH || f->backdrop <= 0;

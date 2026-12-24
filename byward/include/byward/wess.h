@@ -9,6 +9,7 @@
  * the stock code makes. The synthesizer replaces libultra's software
  * synthesizer and the RSP with a host renderer. No cartridge data is
  * compiled into this library. */
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -68,6 +69,7 @@ typedef struct {
     uint32_t pan_gain; /* 128 halfwords, equal power */
     uint32_t sfx;      /* sound descriptors of 10 bytes, */
     unsigned sfx_count; /* or none */
+    uint32_t events;   /* address in the console's memory of the loaded events */
 } WessLayout;
 
 typedef struct {
@@ -79,6 +81,10 @@ typedef struct {
     WessBook *books;
     WessEvent *events;
     uint32_t *label_store;
+    /* The events as the stock loader leaves them in memory. A track that is
+     * resumed after its end reads on into whatever follows it there. */
+    uint8_t *memory;
+    size_t memory_size;
     const uint8_t *samples;
     size_t sample_size;
     int16_t pan_gain[128];
@@ -120,11 +126,14 @@ typedef struct {
     int control15;   /* START */
     int usec;        /* START attack, RAMP duration */
     int value;       /* ALLOCATE priority, PRIORITY, CONTROL byte */
+    int kind_of_track; /* START: WESS_EFFECT or WESS_MUSIC, for the host's own levels */
 } WessOp;
 
 typedef void (*WessOpSink)(void *context, unsigned tick, const WessOp *op);
 
 /* ---- Sequencer ----------------------------------------------------------- */
+
+enum { WESS_EFFECT = 0, WESS_MUSIC = 1 }; /* WessTrackData.kind */
 
 typedef struct {
     unsigned active : 1, stopped : 1, deferCleanup : 1, hasLimit : 1, loop : 1;
@@ -149,26 +158,13 @@ typedef struct {
 } WessVoice;
 
 typedef struct {
-    unsigned active : 1;
+    unsigned active : 1, playing : 1; /* playing: the driver's status byte */
+    unsigned stopPending : 1, pausePending : 1, resumePending : 1;
     int16_t event;
     uint8_t trackCount, running;
     int tag;
     uint8_t indices[WESS_SLOT_TRACKS];
 } WessSlot;
-
-typedef struct {
-    const WessBank *bank;
-    WessOpSink sink;
-    void *context;
-    unsigned tick;
-    uint32_t ticks, fraction, elapsed_ms;
-    uint8_t master_sfx, master_music, stereo, decay_enabled;
-    int mute_ms;
-    int activeSlots, activeTracks, activeVoices;
-    WessSlot slots[WESS_SLOTS];
-    WessTrack tracks[WESS_TRACKS];
-    WessVoice voices[WESS_VOICES];
-} WessSequencer;
 
 /* The overrides read by wess_initialize_track (8007E90C), TrackParams. */
 enum {
@@ -185,6 +181,44 @@ typedef struct {
     uint32_t offset;
 } WessTrackParams;
 
+/* What the game asks of sounds that already play. As in the stock driver
+ * these wait for the next tick, while a play claims its slot at once. */
+typedef enum {
+    WESS_STOP_ALL, WESS_STOP_EVENT, WESS_STOP_TAG, WESS_PAUSE_ALL, WESS_RESUME_ALL,
+    WESS_PAUSE_EVENT, WESS_RESUME_EVENT, WESS_UPDATE_TAG, WESS_EFFECT_LEVEL, WESS_MUSIC_LEVEL
+} WessRequestKind;
+typedef struct {
+    WessRequestKind kind;
+    int id;
+    WessTrackParams params;
+} WessRequest;
+/* A note that a pause cut off, to be struck again on resuming. */
+typedef struct {
+    int16_t event;
+    uint8_t track, key, velocity;
+    const WessSubpatch *subpatch; /* NULL once it sounds again */
+} WessNote;
+enum { WESS_REQUESTS = 64 }; /* waiting at most, the stock queue holds more */
+
+typedef struct {
+    const WessBank *bank;
+    WessOpSink sink;
+    void *context;
+    unsigned tick;
+    uint32_t ticks, fraction, elapsed_ms;
+    uint8_t master_sfx, master_music, stereo, decay_enabled;
+    int mute_ms;
+    int activeSlots, activeTracks, activeVoices;
+    WessSlot slots[WESS_SLOTS];
+    WessTrack tracks[WESS_TRACKS];
+    WessVoice voices[WESS_VOICES];
+    WessRequest requests[WESS_REQUESTS];
+    unsigned waiting, lost; /* requests queued, and refused for want of room */
+    WessNote notes[WESS_VOICES];
+    int noteCount;
+    bool capturing;
+} WessSequencer;
+
 void wess_sequencer_init(WessSequencer *seq, const WessBank *bank, WessOpSink sink, void *context);
 /* Returns the one-based slot handle or 0, like wess_claim_slot. */
 int wess_play(WessSequencer *seq, int event, int tag);
@@ -193,9 +227,12 @@ int wess_play_with_params(WessSequencer *seq, int event, int tag, const WessTrac
  * 1-N..N for a positive descriptor limit N and zero otherwise, from its
  * own deterministic generator. */
 int wess_play_sfx(WessSequencer *seq, int sfx, int tag, int pan, int level_spread, int bend_spread);
-void wess_stop_all(WessSequencer *seq);
-void wess_stop_selected(WessSequencer *seq, int id, int by_tag);
-void wess_update_tag(WessSequencer *seq, int tag, const WessTrackParams *params);
+/* params is for WESS_UPDATE_TAG, and its level for the two level kinds. */
+void wess_request(WessSequencer *seq, WessRequestKind kind, int id, const WessTrackParams *params);
+/* What the game reads back: 0 no such event, 1 silent, 2 paused or fading
+ * out, 3 playing (wess_event_status 8007EFA0, wess_tag_status 80080F4C). */
+int wess_event_status(const WessSequencer *seq, int event);
+int wess_tag_status(const WessSequencer *seq, int tag);
 /* One call of audio_wess_player_callback (8333 microseconds). */
 void wess_tick(WessSequencer *seq);
 int wess_busy(const WessSequencer *seq);
@@ -203,7 +240,7 @@ int wess_busy(const WessSequencer *seq);
 /* ---- Synthesizer ------------------------------------------------------- */
 
 typedef struct {
-    int active, wave;
+    int active, wave, music;
     const int16_t *pcm;
     int length, loop_start, loop_end;
     uint32_t loop_count, loops_done;
@@ -223,6 +260,7 @@ typedef struct {
     int16_t **pcm; /* decoded waves, lazily */
     int *pcm_length;
     WessSynthVoice voices[WESS_VOICES];
+    float effect_gain, music_gain; /* the player's levels, 1 by default */
 } WessSynth;
 
 int wess_synth_init(WessSynth *synth, const WessBank *bank, int output_rate);

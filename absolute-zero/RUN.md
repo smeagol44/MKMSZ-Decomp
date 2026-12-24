@@ -43,20 +43,42 @@ The mouse works everywhere too.
 | Guard | Space | RB |
 | High / low punch | A / Z | X / A |
 | High / low kick | S / X | Y / B |
-| Interact / use selected item | D | RT / R2 |
+| Interact / use selected item, confirm, next story page | D | RT / R2 |
 | Inventory | I | Back / View |
 | Pause | Escape | Start |
 | Fullscreen | F11 | Pause, Options |
 | Diagnostics | F1 | |
 | Cycle frame rate limit, motion smoothing | F2, F3 | Pause, Options |
 
-Pause holds the game and its sound. Options are the same in the main menu
-and in the pause menu: fullscreen, frame rate limit, smooth motion, volume
-and difficulty. Difficulty applies to a new game. The program starts Vulkan
+These are the defaults. **Options, Controls, Keys and buttons** gives every
+action another key or button. One that is taken changes places with it.
+
+Pause holds the game and its sound. The program starts Vulkan
 first on Windows too. The reported D3D12 crash in duel mode is still open,
 and `--gpu d3d12` exists for deliberate comparison.
 
+## Options
+
+The main menu and the pause menu have the same options. Changes show at once
+and are saved.
+
+| Page | What it has |
+|---|---|
+| Video | **Picture** chooses between two complete looks. *Original* is the console's 240 lines in 4:3 at 30 pictures per second with its own texture filter. *Enhanced*, the default, is wide, sharp and smooth. Below it are the parts: fullscreen, aspect ratio, place of the status display, resolution, scaling, textures, antialiasing, frame rate, V-Sync and smooth motion |
+| Audio | Volume, separate music and effects, stereo or mono, sound in the background |
+| Controls | Keys and buttons, stick threshold, vibration |
+| Game | Difficulty of new games, pause in the background |
+
+No option changes how the game plays. A wide picture shows more of the
+stage to both sides, but fighters act, appear and leave as they do on the
+console. *Scaling* matters only for a resolution below that of the window.
+Vibration needs a gamepad with motors and follows the places where the
+original used the Rumble Pak.
+
 ### First playthrough
+
+The story shows before each stage. Its pages turn by themselves. Use or an attack
+turns them sooner, Turn goes back. The credits can't be skipped, as in the original.
 
 1. Wait through the opening encounter (about eight seconds). Go right.
    Guard, turn to face anyone behind you and jump past the falling columns.
@@ -73,10 +95,10 @@ and `--gpu d3d12` exists for deliberate comparison.
    map. Watch the shaft open.
 4. Return right to the rope (near X −3456). Climb up for about 23 seconds
    and jump right at the top. Use D or RT to confirm
-   each prompt. Continue through Wind, Earth, Water and Fire. Play stays
-   live beyond Fire. Prison, Bridge and Fortress have much less testing.
-   Death uses the current retry point. Returning to the title ends this
-   session and leads back to the main menu.
+   each prompt. Continue through Wind, Earth, Water, Fire, Prison, Bridge
+   and Fortress to the ending and the credits. Death uses the current
+   retry point. Returning to the title ends this session and leads back to
+   the main menu.
 
 ### Save and continue
 
@@ -170,7 +192,8 @@ A start with `--rom`, or with the path alone, enters the campaign at the
 Temple entrance or the latest save. It neither reads nor changes the
 saved options. Here R restarts from the launch point, Start toggles the
 diagnostics and Escape quits, as before. Use `--no-overlay` for a clean view and
-`--mute` for silent play.
+`--mute` for silent play. `--set KEY=VALUE` takes any line of `settings.ini`
+for this one start, for example `--set aspect=0 --set volume=50`.
 
 ### Jump to a stage
 
@@ -180,6 +203,7 @@ or 5 for the shaft. Use e.g. `--stage wind --checkpoint 2` to begin
 elsewhere. Maximum checkpoint numbers are temple 5, wind 9, earth 8,
 water 6, fire 5, prison 10, bridge 10 and fortress 9. On Water 4 move
 left to get going. Direct starts give fresh inventory and preset XP.
+`--stage ending` shows the ending and the credits.
 For fresh play choose `--difficulty N` (0 through 4, default 2).
 Try 0 for easier fights.
 
@@ -251,8 +275,9 @@ different presentation rates. GPU output and scene call counts can vary.
 
 On failure, send the OS, GPU and driver, refresh rate and limiter, input
 device, build name, command (omit private paths), observed action/tick and
-final console lines. Do not attach game data or screenshots. Capture and
-CSV logging are available only in the separate media-free mode.
+final console lines. Do not attach game data or screenshots to a public
+report. `--at STEP --capture FILE.png` saves the picture of one step and
+quits. CSV logging is available only in the separate media-free mode.
 
 ## Night Signal · device test
 

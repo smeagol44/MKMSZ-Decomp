@@ -83,7 +83,7 @@ In **Settings → Pages → Build and deployment**, select **GitHub Actions** as
 
 ## Temple execution
 
-Generator 1.8 adds the separate campaign panel, now measured with `campaign-v2`. From a clean, committed
+Generator 1.8 adds the separate campaign panel, now measured with `campaign-v3`. From a clean, committed
 tree with the local image and lift dependencies, run
 
 ```sh

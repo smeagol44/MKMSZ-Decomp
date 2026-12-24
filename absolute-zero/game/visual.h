@@ -24,6 +24,8 @@ typedef struct {
 typedef struct Visual Visual;
 Visual *visual_open(Stage *s);
 void visual_close(Visual *v);
+/* Before the first sample that it is meant for. */
+void visual_look(Visual *v, QueueLook look);
 bool visual_sample(Visual *v, Stage *s);
 const StageView *visual_present(Visual *v, double alpha);
 #endif

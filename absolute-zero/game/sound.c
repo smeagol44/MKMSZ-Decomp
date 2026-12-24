@@ -1,12 +1,37 @@
-/* The lab omits the sound driver entirely. Run the original constructors
- * with separate random state, so enabling sound cannot reroll enemy actions.
- * Capture the actual queue parameters by value. Never give audio a guest
- * pointer or let it read the stage concurrently. */
+/* The sound driver's public entry points, by value.
+ *
+ * Recorded runs keep the sequence they were recorded with: the original
+ * constructors run with separate random state, and status questions get the
+ * laboratory's constant answer. Live play runs the constructors in place and
+ * has a sequencer of its own inside the simulation. The game asks it whether
+ * a sound still plays before it starts a loop again, waits for others to end
+ * and stops them by event, so without true answers loops pile up.
+ *
+ * Never give audio a guest pointer or let it read the stage concurrently. */
 #include "guest.h"
 
 /* The stock tables sit at the end of the resident image and in file space. */
 const WessLayout mkmsz_sounds = {
-    .module = 0x947C80, .samples = 0x9B0650, .pan_gain = 0xA9DA0, .sfx = 0xA2330, .sfx_count = WESS_SFX_COUNT};
+    .module = 0x947C80, .samples = 0x9B0650, .pan_gain = 0xA9DA0, .sfx = 0xA2330, .sfx_count = WESS_SFX_COUNT,
+    .events = 0x80173960};
+
+bool sound_open(Stage *stage, size_t size)
+{
+    char error[128];
+    if (stage->mode != CAMPAIGN_LIVE) return true;
+    if (!wess_bank_load(&stage->bank, stage->rom, size, &mkmsz_sounds, error, sizeof(error))) return false;
+    wess_sequencer_init(&stage->host.sounds, &stage->bank, NULL, NULL);
+    return true;
+}
+
+void sound_step(Stage *stage)
+{
+    if (stage->mode != CAMPAIGN_LIVE) return;
+    const unsigned step = stage->host.state.step;
+    /* The same ticks as in the mixer, which hears this step a fixed lead later. */
+    for (unsigned i = sound_tick(step, STAGE_HZ); i < sound_tick(step + 1, STAGE_HZ); ++i)
+        wess_tick(&stage->host.sounds);
+}
 
 void stage_listen(Stage *stage, SoundSink sink, void *context)
 {
@@ -53,10 +78,34 @@ static Word construct(Machine *s, Word pc)
 /* The mixer runs beside the machine, so a request leaves it for good. */
 static void post(Machine *s, const Sound *e)
 {
+    if (stage_of(s)->mode == CAMPAIGN_LIVE) sound_apply(&stage_of(s)->host.sounds, e);
+    if (!stage_of(s)->sink) return;
     const WessTrackParams *p = &e->params;
     const uint32_t words[] = {(uint32_t)e->kind, e->step, (uint32_t)e->event, (uint32_t)e->tag, p->flags, p->level, p->pan,
                               (uint16_t)p->patch, (uint16_t)p->pitch_bend, p->selector, p->control15, p->tempo, p->offset};
     if (machine_effect(s, words, sizeof(words) / sizeof(*words))) stage_of(s)->sink(stage_of(s)->context, e);
+}
+
+/* What recorded runs do without. True: post the request. */
+static bool live_request(Machine *s, Word pc, Sound *e, Word *value)
+{
+    const Word first = s->cpu.r[4];
+    const WessSequencer *sounds = &stage_of(s)->host.sounds;
+    e->event = (int)first;
+    switch (pc) {
+    case 0x8007efa0: *value = (Word)wess_event_status(sounds, (int)first); return false;
+    case 0x80080f4c: *value = (Word)wess_tag_status(sounds, (int)first); return false;
+    case 0x8007f19c: e->kind = SOUND_STOP; return true;
+    case 0x8007ffd0: e->kind = SOUND_PAUSE; return true;
+    case 0x800802a4: e->kind = SOUND_RESUME; return true;
+    case 0x800804f4: e->kind = SOUND_PAUSE_ALL; return true;
+    case 0x800807d4: e->kind = SOUND_RESUME_ALL; return true;
+    case 0x8007ff14:
+        e->kind = SOUND_STEREO;
+        e->params.level = (uint8_t)first;
+        return true;
+    }
+    return false;
 }
 
 bool sound_service(Machine *s, Word pc, Word *value)
@@ -115,7 +164,7 @@ bool sound_service(Machine *s, Word pc, Word *value)
         e.params.level = (uint8_t)r[4];
         break;
     default:
-        return true;
+        if (stage_of(s)->mode != CAMPAIGN_LIVE || !live_request(s, pc, &e, value)) return true;
     }
     post(s, &e);
     return true;

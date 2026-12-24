@@ -37,10 +37,15 @@ static uint8_t *load(const char *path, size_t size)
     return data;
 }
 
-static void triangle(uint8_t *out, const QueueView *q, const QueueVertex *a, const QueueVertex *b, const QueueVertex *c)
+/* On the console's screen. This picture is for looking at positions and
+ * textures. How the game looks is the engine's scene pass. */
+static void triangle(uint8_t *out, const QueueView *q, const SceneQuad *quad, const SceneCorner *a, const SceneCorner *b,
+                     const SceneCorner *c)
 {
-    const float x[] = {W / 2 + 2 * a->x, W / 2 + 2 * b->x, W / 2 + 2 * c->x};
-    const float y[] = {H / 2 + 2 * a->y, H / 2 + 2 * b->y, H / 2 + 2 * c->y};
+    if (a->z < 1 || b->z < 1 || c->z < 1) return;
+    const float zoom = 2 * q->focal;
+    const float x[] = {W / 2 + zoom * a->x / a->z, W / 2 + zoom * b->x / b->z, W / 2 + zoom * c->x / c->z};
+    const float y[] = {H / 2 + zoom * a->y / a->z, H / 2 + zoom * b->y / b->z, H / 2 + zoom * c->y / c->z};
     const float area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
     if (fabsf(area) < 1e-4f) return;
     int x0 = (int)fmaxf(0, floorf(fminf(x[0], fminf(x[1], x[2])))), x1 = (int)fminf(W - 1, ceilf(fmaxf(x[0], fmaxf(x[1], x[2]))));
@@ -51,15 +56,16 @@ static void triangle(uint8_t *out, const QueueView *q, const QueueVertex *a, con
             const float u = ((x[1] - px) * (y[2] - py) - (x[2] - px) * (y[1] - py)) / area;
             const float v = ((x[2] - px) * (y[0] - py) - (x[0] - px) * (y[2] - py)) / area, w = 1 - u - v;
             if (u < 0 || v < 0 || w < 0) continue;
-            const int s = (int)((u * a->u + v * b->u + w * c->u) * QUEUE_SIDE), t = (int)((u * a->v + v * b->v + w * c->v) * QUEUE_SIDE);
-            const uint32_t texel = q->pixels[(t & (QUEUE_SIDE - 1)) * QUEUE_SIDE + (s & (QUEUE_SIDE - 1))];
+            const int s = (int)fmaxf(quad->left, fminf(quad->right, floorf(u * a->u + v * b->u + w * c->u)));
+            const int t = (int)fmaxf(quad->top, fminf(quad->bottom, floorf(u * a->v + v * b->v + w * c->v)));
+            const uint32_t texel = quad->texture ? q->pixels[t * QUEUE_SIDE + s] : UINT32_MAX;
             const float alpha = (float)(texel >> 24) * (float)(a->tint >> 24) / 65025.f;
             if (alpha <= 0) continue;
             uint8_t *p = out + 3 * (j * W + i);
             for (int k = 0; k < 3; ++k) {
                 const float shade = u * (float)(a->tint >> 8 * k & 255) + v * (float)(b->tint >> 8 * k & 255) +
                                     w * (float)(c->tint >> 8 * k & 255);
-                p[k] = (uint8_t)((float)p[k] * (1 - alpha) + alpha * (float)(texel >> 8 * k & 255) * shade / 255.f);
+                p[k] = (uint8_t)fminf(255, (float)p[k] * (quad->light ? 1 : 1 - alpha) + alpha * (float)(texel >> 8 * k & 255) * shade / 255.f);
             }
         }
 }
@@ -70,9 +76,9 @@ static void picture(const StageView *v, const char *folder, unsigned step)
     char name[512];
     memset(out, 0, sizeof out);
     for (unsigned i = 0; i < v->queue->count; ++i) {
-        const QueueVertex *q = v->queue->quads[i].vertex;
-        triangle(out, v->queue, &q[0], &q[1], &q[2]);
-        triangle(out, v->queue, &q[0], &q[2], &q[3]);
+        const SceneQuad *q = &v->queue->quads[i];
+        triangle(out, v->queue, q, &q->corner[1], &q->corner[0], &q->corner[3]);
+        triangle(out, v->queue, q, &q->corner[1], &q->corner[3], &q->corner[2]);
     }
     snprintf(name, sizeof name, "%s/%06u.ppm", folder, step);
     FILE *f = fopen(name, "wb");

@@ -1,9 +1,11 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
 #include <byward/asset.h>
 #include <byward/pacing.h>
+#include <byward/scene.h>
 
 // What a game draws on: a logical canvas of 1280 x 720, centered in the
 // window at the largest size that fits. Colors are straight RGBA in reading
@@ -59,6 +61,9 @@ struct Canvas {
     virtual void sprite(unsigned slot, Point a, Point b, Point uv0, Point uv1, Tint tint = 0xffffffff) = 0;
     // Hard texel edges for what follows. Off at the start of a frame.
     virtual void crisp(bool on) = 0;
+    // A picture between a and b, from a slot that holds all its textures.
+    virtual void scene(unsigned slot, Point a, Point b, const SceneLook &look, const SceneQuad *quads,
+                       std::size_t count) = 0;
 
     // Diagnostics, in window units rather than on the logical canvas. pivot
     // is the point of the panel, from 0,0 to 1,1, that goes to `at`.
