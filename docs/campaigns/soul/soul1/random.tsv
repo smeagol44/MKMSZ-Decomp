@@ -1,0 +1,193 @@
+stage	fighter	seed	steps	different	first	old	new	cause	control
+0	sektor	1	363	0		6261ca17ab2ef9c2	6261ca17ab2ef9c2		
+0	sektor	2	362	0		fc05defed8e0cfb9	fc05defed8e0cfb9		
+0	sektor	3	365	0		871fa8bd2d39dd93	871fa8bd2d39dd93		
+0	sektor	4	364	0		993243e788b6cf9a	993243e788b6cf9a		
+0	sektor	5	360	0		63b6bf21a2660581	63b6bf21a2660581		
+0	sektor	6	363	0		d6b1b2ec73b0bc60	d6b1b2ec73b0bc60		
+0	sektor	7	360	0		d9ef6dd1a6e7933a	d9ef6dd1a6e7933a		
+0	sektor	8	363	0		8337512ac16efb3d	8337512ac16efb3d		
+0	reptile	1	361	0		a438174f17886baf	a438174f17886baf		
+0	reptile	2	365	0		f1f4229b679e9409	f1f4229b679e9409		
+0	reptile	3	361	0		3e5ce66e44975bd8	3e5ce66e44975bd8		
+0	reptile	4	369	0		ceb17dc0f627da27	ceb17dc0f627da27		
+0	reptile	5	366	82	1625	d5ceb81e2b650479	12d26d3d867ca813	hit in the first step	equal without drawn_here
+0	reptile	6	369	0		27ab9fc635435255	27ab9fc635435255		
+0	reptile	7	366	0		94d8c80b762edcd6	94d8c80b762edcd6		
+0	reptile	8	360	0		c7915d34e0614556	c7915d34e0614556		
+0	rayden	1	362	0		a6b99431c9e7060a	a6b99431c9e7060a		
+0	rayden	2	363	0		647e7666aeb855e5	647e7666aeb855e5		
+0	rayden	3	365	0		9ffe89c47a737909	9ffe89c47a737909		
+0	rayden	4	367	0		9f3157beb3e9a831	9f3157beb3e9a831		
+0	rayden	5	362	0		97a194fd79313fb4	97a194fd79313fb4		
+0	rayden	6	368	0		81f99a9bac81e895	81f99a9bac81e895		
+0	rayden	7	363	0		f8c3a5c7477cb922	f8c3a5c7477cb922		
+0	rayden	8	364	0		d9d113d669e2d1fb	d9d113d669e2d1fb		
+0	cyber-smoke	1	362	114	1445	65096d8d60593ae3	3292f152a575e41d	blank columns	equal with --padded
+0	cyber-smoke	2	361	0		183ef000f7448efc	183ef000f7448efc		
+0	cyber-smoke	3	362	0		089fc3f6848d3b94	089fc3f6848d3b94		
+0	cyber-smoke	4	363	0		c37fba4b7be74cc3	c37fba4b7be74cc3		
+0	cyber-smoke	5	370	0		93cc524eda52d56e	93cc524eda52d56e		
+0	cyber-smoke	6	360	0		a80f2d999532328f	a80f2d999532328f		
+0	cyber-smoke	7	360	0		264cd04747a1f01c	264cd04747a1f01c		
+0	cyber-smoke	8	361	0		73e8f0a6e1f65ba5	73e8f0a6e1f65ba5		
+1	sektor	1	363	0		fa11ace9428115ef	fa11ace9428115ef		
+1	sektor	2	362	0		b4b9471c648face3	b4b9471c648face3		
+1	sektor	3	365	0		a3417f916c215186	a3417f916c215186		
+1	sektor	4	364	0		86ac641d0c423ef6	86ac641d0c423ef6		
+1	sektor	5	360	0		9928b33acc5c8a7a	9928b33acc5c8a7a		
+1	sektor	6	363	0		2024486e50539bb0	2024486e50539bb0		
+1	sektor	7	360	0		70df92a0c2c835f4	70df92a0c2c835f4		
+1	sektor	8	363	0		9e51b51b16d6c263	9e51b51b16d6c263		
+1	reptile	1	361	0		7a3d3db54dcd4939	7a3d3db54dcd4939		
+1	reptile	2	365	0		7b2dd7e7e8c38626	7b2dd7e7e8c38626		
+1	reptile	3	361	0		cea1c6eac2a51ab8	cea1c6eac2a51ab8		
+1	reptile	4	369	0		867119fc074488ef	867119fc074488ef		
+1	reptile	5	366	0		f57874a6ec1274e1	f57874a6ec1274e1		
+1	reptile	6	369	0		91374486a9877699	91374486a9877699		
+1	reptile	7	366	0		96e190d65b0b959d	96e190d65b0b959d		
+1	reptile	8	360	0		067f5bd907966a7c	067f5bd907966a7c		
+1	rayden	1	362	0		11338b8a0cdfb445	11338b8a0cdfb445		
+1	rayden	2	363	0		fd7534efdcde546b	fd7534efdcde546b		
+1	rayden	3	365	0		de8a314d843cec93	de8a314d843cec93		
+1	rayden	4	367	0		6612809bd2dafb12	6612809bd2dafb12		
+1	rayden	5	362	0		95385ed3e14a1970	95385ed3e14a1970		
+1	rayden	6	368	0		3c515c254b2930c2	3c515c254b2930c2		
+1	rayden	7	363	0		caa37e82a92cb2dd	caa37e82a92cb2dd		
+1	rayden	8	364	0		d2b59522fc6266aa	d2b59522fc6266aa		
+1	cyber-smoke	1	362	0		0cd5bc4e9438a0b9	0cd5bc4e9438a0b9		
+1	cyber-smoke	2	361	0		1b95b919ab550c05	1b95b919ab550c05		
+1	cyber-smoke	3	362	0		c5d963a348659125	c5d963a348659125		
+1	cyber-smoke	4	363	0		ba10f3ab6ccac6aa	ba10f3ab6ccac6aa		
+1	cyber-smoke	5	370	0		24687a929790361c	24687a929790361c		
+1	cyber-smoke	6	360	0		4c4ac10df4f51565	4c4ac10df4f51565		
+1	cyber-smoke	7	360	0		622da4252e1e9a33	622da4252e1e9a33		
+1	cyber-smoke	8	361	225	885	b695e3700f90f248	029c944e395364bb	blank columns	equal with --padded
+2	sektor	1	363	0		c40601f1996e8ede	c40601f1996e8ede		
+2	sektor	2	362	0		a41413bd4d2ae0a1	a41413bd4d2ae0a1		
+2	sektor	3	365	0		41c92f7f5d9c07c8	41c92f7f5d9c07c8		
+2	sektor	4	364	0		21ad214fc9bb330f	21ad214fc9bb330f		
+2	sektor	5	360	0		4154fec16731489c	4154fec16731489c		
+2	sektor	6	363	0		339f3df80e8c02dd	339f3df80e8c02dd		
+2	sektor	7	360	0		41487a34b72e697f	41487a34b72e697f		
+2	sektor	8	363	0		fa179ea5331e79ac	fa179ea5331e79ac		
+2	reptile	1	361	0		245810b16166861e	245810b16166861e		
+2	reptile	2	365	0		f26ca6a975a0a6fd	f26ca6a975a0a6fd		
+2	reptile	3	361	0		35266f089f435d6c	35266f089f435d6c		
+2	reptile	4	369	0		dfaf1e1da4f0df63	dfaf1e1da4f0df63		
+2	reptile	5	366	0		1a1d6645265f2e78	1a1d6645265f2e78		
+2	reptile	6	369	60	1730	6e9d138a326bfe68	48d96bcdec91b7c2	hit in the first step	equal without drawn_here
+2	reptile	7	366	0		85a9967cdd1ea6c6	85a9967cdd1ea6c6		
+2	reptile	8	360	0		1bf4ee9c69c8c368	1bf4ee9c69c8c368		
+2	rayden	1	362	0		271495a1faa3c568	271495a1faa3c568		
+2	rayden	2	363	0		498ac7d58c8b6b5d	498ac7d58c8b6b5d		
+2	rayden	3	365	0		a7119e4fc3a0eb89	a7119e4fc3a0eb89		
+2	rayden	4	367	0		fc85e28967f0d9a0	fc85e28967f0d9a0		
+2	rayden	5	362	0		c21353afac1311da	c21353afac1311da		
+2	rayden	6	368	0		70bd949cae9c238a	70bd949cae9c238a		
+2	rayden	7	363	0		db1419c635b7a9be	db1419c635b7a9be		
+2	rayden	8	364	0		273d7b90d1e5afd9	273d7b90d1e5afd9		
+2	cyber-smoke	1	362	0		2760f1c69d6cb9e9	2760f1c69d6cb9e9		
+2	cyber-smoke	2	361	97	1525	c600e260bc2d9cca	824c4a9d6ede9612	blank columns	equal with --padded
+2	cyber-smoke	3	362	0		24f05d23d72d4ed2	24f05d23d72d4ed2		
+2	cyber-smoke	4	363	0		a373d3e1fa52a915	a373d3e1fa52a915		
+2	cyber-smoke	5	370	0		fe44aab329f34133	fe44aab329f34133		
+2	cyber-smoke	6	360	0		87d96ba6b1fd00c1	87d96ba6b1fd00c1		
+2	cyber-smoke	7	360	2	1855	476c6ce5bee41337	eb91598a5c987999	blank columns	equal with --padded
+2	cyber-smoke	8	361	4	390	cdcf69908ec25d8f	a46483065a9f36a4	blank columns	equal with --padded
+3	sektor	1	363	0		d69a92d5ab9ac275	d69a92d5ab9ac275		
+3	sektor	2	362	0		7c3d5f70f172316d	7c3d5f70f172316d		
+3	sektor	3	365	0		c42f231a5e2adcf3	c42f231a5e2adcf3		
+3	sektor	4	364	0		9a8eb35d975d638c	9a8eb35d975d638c		
+3	sektor	5	360	0		3bcf5c2df2275983	3bcf5c2df2275983		
+3	sektor	6	363	0		1233b356f6af51bb	1233b356f6af51bb		
+3	sektor	7	360	0		c227f8c653bff87a	c227f8c653bff87a		
+3	sektor	8	363	0		acaf465dc4a1ee56	acaf465dc4a1ee56		
+3	reptile	1	361	333	345	24a061cd5c1b0acf	9835d6600a553047	hit in the first step	equal without drawn_here
+3	reptile	2	365	109	1485	677bb92800d3e7fa	c236423d07b4902e	hit in the first step	equal without drawn_here
+3	reptile	3	361	0		c2e438eec0e8a721	c2e438eec0e8a721		
+3	reptile	4	369	0		c1a1ca661f156af3	c1a1ca661f156af3		
+3	reptile	5	366	0		4e54d0f9cf19b450	4e54d0f9cf19b450		
+3	reptile	6	369	225	925	be73702b087cc2aa	478cca79b16305a1	hit in the first step	equal without drawn_here
+3	reptile	7	366	0		09b0b9f297e47712	09b0b9f297e47712		
+3	reptile	8	360	286	575	2045918f30f81c12	64ba260e710ba3ee	hit in the first step	equal without drawn_here
+3	rayden	1	362	0		6fae835f1ea1ada3	6fae835f1ea1ada3		
+3	rayden	2	363	0		d2e981757498ff87	d2e981757498ff87		
+3	rayden	3	365	0		617dbd43c5a3a85e	617dbd43c5a3a85e		
+3	rayden	4	367	0		371bf6a7c667fc6a	371bf6a7c667fc6a		
+3	rayden	5	362	0		7ba1b97e16bc7d84	7ba1b97e16bc7d84		
+3	rayden	6	368	0		391d716df2afd567	391d716df2afd567		
+3	rayden	7	363	0		fe96cdaf55f8f19b	fe96cdaf55f8f19b		
+3	rayden	8	364	0		61dbff7ef109bb72	61dbff7ef109bb72		
+3	cyber-smoke	1	362	0		874ba39b9ff4fd0f	874ba39b9ff4fd0f		
+3	cyber-smoke	2	361	0		957bce3c6a48b594	957bce3c6a48b594		
+3	cyber-smoke	3	362	0		0960d038d6d805e2	0960d038d6d805e2		
+3	cyber-smoke	4	363	0		37cce7aaccb6ef5d	37cce7aaccb6ef5d		
+3	cyber-smoke	5	370	0		d045116e23ac80ba	d045116e23ac80ba		
+3	cyber-smoke	6	360	0		381e7bd30822f6eb	381e7bd30822f6eb		
+3	cyber-smoke	7	360	0		212109099287ea2f	212109099287ea2f		
+3	cyber-smoke	8	361	0		911be2d96f372727	911be2d96f372727		
+4	sektor	1	363	0		d7bfdc7ba46125a6	d7bfdc7ba46125a6		
+4	sektor	2	362	0		2fa448cfecc9657c	2fa448cfecc9657c		
+4	sektor	3	365	0		14024d2131a40bea	14024d2131a40bea		
+4	sektor	4	364	0		570493623315c189	570493623315c189		
+4	sektor	5	360	0		c0bf69d109f16b2f	c0bf69d109f16b2f		
+4	sektor	6	363	0		7a68ecb80fe14d64	7a68ecb80fe14d64		
+4	sektor	7	360	0		5ba652da21071c62	5ba652da21071c62		
+4	sektor	8	363	0		e0d7520108f6462c	e0d7520108f6462c		
+4	reptile	1	361	0		2f9b632e35a35da2	2f9b632e35a35da2		
+4	reptile	2	365	0		51b8db05b9ef4680	51b8db05b9ef4680		
+4	reptile	3	361	0		9b8e8758d41cb624	9b8e8758d41cb624		
+4	reptile	4	369	0		ba3a27f85e12813f	ba3a27f85e12813f		
+4	reptile	5	366	0		db02a514f841a8c0	db02a514f841a8c0		
+4	reptile	6	369	0		8c0ffc3e04d0ff2a	8c0ffc3e04d0ff2a		
+4	reptile	7	366	0		29c4374470548b49	29c4374470548b49		
+4	reptile	8	360	0		a19bc52fc7d55154	a19bc52fc7d55154		
+4	rayden	1	362	0		172cd1dbd278e704	172cd1dbd278e704		
+4	rayden	2	363	0		fa9f1661483e421f	fa9f1661483e421f		
+4	rayden	3	365	0		d108b9a4533a081d	d108b9a4533a081d		
+4	rayden	4	367	0		6216dbef3b5f748b	6216dbef3b5f748b		
+4	rayden	5	362	0		1e2473e5ce9fbeca	1e2473e5ce9fbeca		
+4	rayden	6	368	0		990d681234050952	990d681234050952		
+4	rayden	7	363	0		ed08b059351a71da	ed08b059351a71da		
+4	rayden	8	364	0		0d5ada57dd55e8df	0d5ada57dd55e8df		
+4	cyber-smoke	1	362	22	1905	23b2feca8848a933	1a14acd7359d70d7	blank columns	equal with --padded
+4	cyber-smoke	2	361	0		6318a7571083088e	6318a7571083088e		
+4	cyber-smoke	3	362	50	1515	5a83e712a8096c6c	075fea290cfed30a	blank columns	equal with --padded
+4	cyber-smoke	4	363	0		45f39f23c1697e30	45f39f23c1697e30		
+4	cyber-smoke	5	370	0		fee6797aaa2a714e	fee6797aaa2a714e		
+4	cyber-smoke	6	360	0		a1511e435f6ff894	a1511e435f6ff894		
+4	cyber-smoke	7	360	0		91c9a88d249bc509	91c9a88d249bc509		
+4	cyber-smoke	8	361	0		04e529764aa5b98b	04e529764aa5b98b		
+5	sektor	1	363	0		33ed6f89f644cffe	33ed6f89f644cffe		
+5	sektor	2	362	0		cbd191c1bbcf0b87	cbd191c1bbcf0b87		
+5	sektor	3	365	0		15af3b1a997de3dd	15af3b1a997de3dd		
+5	sektor	4	364	0		9580315ff4741291	9580315ff4741291		
+5	sektor	5	360	0		771db91aa8e092e2	771db91aa8e092e2		
+5	sektor	6	363	0		01722228a65352db	01722228a65352db		
+5	sektor	7	360	0		b32f3df6d4014bae	b32f3df6d4014bae		
+5	sektor	8	363	0		5d39385388dff646	5d39385388dff646		
+5	reptile	1	361	100	1465	42cf64c8907b58ce	46c9dcaeda8e76be	hit in the first step	equal without drawn_here
+5	reptile	2	365	239	820	85f45d85a125fe73	0b00c60d73fbb8f4	hit in the first step	equal without drawn_here
+5	reptile	3	361	0		8e7abaafbfdbebf6	8e7abaafbfdbebf6		
+5	reptile	4	369	0		130ba35c06f6177c	130ba35c06f6177c		
+5	reptile	5	366	271	680	0cbecfd8cec71f9f	b4d120abf8d97d48	hit in the first step	equal without drawn_here
+5	reptile	6	369	0		159780ce6ec727d2	159780ce6ec727d2		
+5	reptile	7	366	0		5817caa5a1215313	5817caa5a1215313		
+5	reptile	8	360	277	620	a557ecdaa056690d	d6c1ab16b6814cfd	hit in the first step	equal without drawn_here
+5	rayden	1	362	0		7544d773b8a0d94c	7544d773b8a0d94c		
+5	rayden	2	363	0		d42bb709b47b6751	d42bb709b47b6751		
+5	rayden	3	365	0		b6bfeaed7adb7365	b6bfeaed7adb7365		
+5	rayden	4	367				5ba8d9459e5d1827	the old version hangs: queue.c	equal with the fix in queue.c
+5	rayden	5	362	0		47ddd5a190373fec	47ddd5a190373fec		
+5	rayden	6	368	0		b5ccc8d61c371cf4	b5ccc8d61c371cf4		
+5	rayden	7	363	0		de14eb982263d9ed	de14eb982263d9ed		
+5	rayden	8	364	0		ce22e662e0e8fa82	ce22e662e0e8fa82		
+5	cyber-smoke	1	362	0		cb85a0339f952e6b	cb85a0339f952e6b		
+5	cyber-smoke	2	361	0		744a4a7c0f2dc65e	744a4a7c0f2dc65e		
+5	cyber-smoke	3	362	271	660	40d2d50a4e9f519b	c08f8df11e79d2be	blank columns	equal with --padded
+5	cyber-smoke	4	363	0		d43afa74bc54e183	d43afa74bc54e183		
+5	cyber-smoke	5	370	0		7e69c6cfd9a59d02	7e69c6cfd9a59d02		
+5	cyber-smoke	6	360	0		8acd868874a43cc9	8acd868874a43cc9		
+5	cyber-smoke	7	360	175	1130	85aee28576a5501c	c8a9386bdc9ef7e9	blank columns	equal with --padded
+5	cyber-smoke	8	361	0		0bfaba0e15a7bb5c	0bfaba0e15a7bb5c		

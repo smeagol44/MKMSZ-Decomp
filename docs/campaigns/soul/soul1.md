@@ -52,14 +52,12 @@ donor were reused. Its MIPS compiler was read as the specification of each move.
 ## Against the compiled fighters
 
 Both versions played the same input tapes on the same seeds. After steps on each
-tape the state line, 30 objects of the game's pool and the player's process were
-compared. This ran on a private build of the commit before the change.
+tape the state line and 30 objects of the game's pool were compared. This ran on a private build of the commit before the change.
 
 | Check | Result |
 |---|---|
-| Each of the 18 special moves, at several distances | equal in every step |
-| Ordinary moves, jumps, combos, throws | equal in positions, health, ice and states. Pictures equal except where poses were merged (below) |
-| Random play, all four, six stages, about 200 runs of 1,500 or 2,000 steps | equal, except for what is explained next |
+| Each of the 18 special moves, with an enemy who is hit, guards or is missed where the move touches one: 46 inputs, every step | equal ([moves.tsv](soul1/moves.tsv)) |
+| Random play, all four, six stages, 192 runs of 2,000 steps, every fifth step | 172 equal, 19 with the two differences below, one that only the new version finishes ([random.tsv](soul1/random.tsv)) |
 | All sounds of each fighter, rendered from both banks | identical samples. The first comparison showed three of Reptile's a hundredth of a semitone too high, which is fixed |
 
 The random runs found mistakes of the new version that single moves had not shown, and
@@ -67,14 +65,44 @@ they are fixed: a teleport in the air used the wrong ground and could stop the g
 fall after the air throw began too slowly, and one of the reactions took a place that
 two enemies use to hold the player.
 
-**What differs, and stays:**
+**What differs, and is intended:**
 
-* The old importer saved memory by merging poses that looked alike. Every pose is its own
-  now. The game measures some contacts by a picture's size, so a push or an attack in
-  the air can differ by 2 or 3 units.
-* A forceball or acid that hits in its very first step does so now. The old code
-  left the projectile's previous position unset, and the game sometimes found a wall
-  between that and the enemy. With the same position left unset, the runs are equal again.
+* *Cyber Smoke's pictures have their own size.* The old recipe put up to three blank columns
+  and rows before 129 of them, because the file then packs better. The game measures a fighter
+  by his picture, so a contact, a landing or the spread of the pieces when he is crushed
+  could be some units off. An earlier version of this report blamed merged poses; that was wrong.
+  Control: with the same blank columns and rows added to the package (`--padded`), all 9 of
+  his runs that differed are equal.
+* *Reptile's forceball or acid that hits in its very first step does so.* The old code left the
+  projectile's previous position unset, and the game sometimes found a wall between that
+  and the enemy. Control: without the line in `act.c` that sets it (`drawn_here` after
+  `F_OFFSET`), all 10 of his runs are equal.
+
+The run without an end is Rayden, seed 4, stage 5: the [freeze](#the-original-game) that was on main. The old
+version with only that fix plays it equally. No difference is left without a cause that such a
+control confirms.
+
+**Replay it.** [parity.py](../../../absolute-zero/tests/parity.py) plays the recorded
+inputs in both versions, and compares the state line and 30 places of the actor pool. It
+needs both images and stays private; the files here hold only inputs and digests.
+
+```sh
+git worktree add ../before 156ea5e      # build its `probe` like this version's
+soul extract MKT.z64 FOLDER
+parity.py OLD/probe NEW/probe MKMSZ.z64 MKT.z64 FOLDER docs/campaigns/soul/soul1/moves.tsv
+parity.py OLD/probe NEW/probe MKMSZ.z64 MKT.z64 FOLDER --random 1 9 2 --steps 2000   # seeds 1 to 8, stage 2
+```
+
+* Each run opens stage 0 with the seed `abc` and the option `powers`, waits 200 steps, walks
+  up to the first enemy and enters the move. It counts only if the move really started.
+* No enemy guarded against a move by himself in the inputs that were tried, so the guard is staged:
+  until the contact the enemy's action is held at the game's own guard, `0x700`, in both
+  versions. The column `guard` has the steps. What follows the contact is the game's.
+* The air throw has only a hit, since it does nothing without an enemy in reach. Invisibility
+  and teleport touch nobody. The shocker can be guarded: the enemies of the game don't look at
+  the mark for a grab that it carries, before as now.
+* An edit shows: with 31 instead of 32 as the shocker's `damage`, its hit differs from step
+  598 on and the other 12 inputs of Rayden don't. With the 32 back, all are equal.
 
 ## The original game
 
@@ -107,12 +135,15 @@ character or Randomizer. Faces are entered after that decision now, and the test
 
 ## In the application
 
-**Randomizer → Characters** lists who is installed, with a portrait and his moves and
-commands. It imports the Trilogy image or a `.soul` file, also by drag and drop, adds an
-example character, and opens the folder. A damaged package stays in the list
+**Extras → S.O.U.L.** in the main menu imports the Trilogy image or a `.soul` file, also by
+drag and drop. Its list shows who is installed, with a portrait and his moves and
+commands, adds an example character, and opens the folder. **Randomizer → Characters**
+only chooses who plays. A damaged package stays in the list
 with its first mistake, by file and line, and can't be chosen. If a chosen character
-is gone or damaged at the next launch, Sub-Zero plays. Runs, extras and the old choice of a
-fighter from Entropy I are kept: an old Trilogy path is imported once by itself.
+is gone or damaged, the choice stays, the menu says what helps, and nothing starts with
+somebody else in his place. Runs, extras and the old choice of a fighter from Entropy I are
+kept: if that fighter isn't installed, an old Trilogy path is imported by itself, also next to
+other characters.
 
 The example, *Ember*, is drawn by the program. It is a whole character without
 anything from either game, so CI can load, check, pack and damage it in tests.

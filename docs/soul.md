@@ -16,14 +16,18 @@ and checked.
 
 ## Install and play
 
-Open **Randomizer**, then **Characters**.
+Open **Extras** in the main menu, then **S.O.U.L.**
 
 | Row | What it does |
 |---|---|
-| Installed characters | Portrait, moves and commands. A damaged package shows its first mistake with file and line. |
-| Import | Takes your own Mortal Kombat Trilogy image (N64, USA, Rev. 2; `.z64`, `.v64` or `.n64`), or a `.soul` file. Dropping either on the window does the same. |
-| Add an example | Writes *Ember*, a complete character to play and to change. It needs no other game. |
-| Open their folder | Shows where packages lie: `characters/` in the application's data folder. |
+| Import from ROM | Takes your own Mortal Kombat Trilogy image (N64, USA, Rev. 2; `.z64`, `.v64` or `.n64`). |
+| Import from package | Takes a `.soul` file. Dropping either on the window does the same. |
+| Manage characters | Everybody who is installed, with portrait, moves and commands. A damaged package shows its first mistake with file and line. |
+| Add an example | In that list. Writes *Ember*, a complete character to play and to change. It needs no other game. |
+| Open their folder | In that list. Shows where packages lie: `characters/` in the application's data folder. |
+
+Who plays is chosen in **Randomizer**, under **Characters**. If the chosen one is
+missing or damaged, the menu says so and doesn't start with somebody else.
 
 The image is read once. Sektor, Reptile, Rayden and Cyber Smoke become four folders
 in under a second, and later launches need only those. An import never touches a
@@ -49,7 +53,7 @@ your own use. Don't pass them on.
    soul check characters/shade
    ```
 
-4. Choose the character in **Characters** and start a run or the story. A change
+4. Choose the character in **Randomizer**, **Characters** and start a run or the story. A change
    takes effect the next time a stage opens.
 5. To give a character of your own to somebody, pack him:
 
@@ -226,7 +230,8 @@ optionally `checks` (boxes for the first pictures, before it flies), `trail`, `h
 `wrap` (it comes back from the other side of the screen), `impact`, `homing` and `rope`.
 
 A **strike** is `{"box": [...], "damage": 20, "blocked_damage": 2, "reaction": "pushed"}`,
-and `unblockable` if so. The reaction is one of the game's (`hit`, `launch`,
+and `unblockable` for a grab. That is the game's own mark, and its enemies don't look at it:
+one who guards takes the `blocked_damage`. The reaction is one of the game's (`hit`, `launch`,
 `uppercut`, `freeze`) or one from `reactions.json`:
 
 | `do` | The enemy |

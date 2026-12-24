@@ -147,14 +147,17 @@ pages: four boxes, the keys of this stage and the powers.
 
 Sektor, Reptile, Rayden and Cyber Smoke come from your own image of **Mortal
 Kombat Trilogy for Nintendo 64, USA Rev. 2** (12 MiB, `.z64`, `.v64` or `.n64`).
-Open **Characters** and choose **Import**, or drop the image on the window. The
-four become packages in the folder `characters`, and from then on the image isn't
+In the main menu open **Extras**, **S.O.U.L.** and choose **Import from ROM**, or
+drop the image on the window. The four become packages in the folder `characters`, and from then on the image isn't
 needed for them. It is only read. While it stays where it was it also brings
 "Toasty!" and other voices for Temple's opening, both of which can be switched off.
 
-**Characters** lists everybody who is installed, with his moves. **Add an example**
-writes a character to change, without any other game. A `.soul` file from somebody
-else is imported the same way. [How to make one](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul.md#make-a-character).
+**Manage characters** lists everybody who is installed, with his moves. **Add an
+example** writes a character to change, without any other game. **Import from
+package** takes a `.soul` file from somebody else. [How to make one](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul.md#make-a-character).
+
+Choose who plays in **Randomizer**, under **Characters**. If the chosen one is missing or
+damaged, the menu says so and keeps the choice until you import him or pick another.
 
 Packages made from the image hold pictures and sounds of that game. Keep them to
 yourself.
