@@ -11,10 +11,11 @@ two images, and a recipe carries the sum of what it has to arrive at.
 A recipe holds nothing of either game: every run of bytes that one of them has
 too becomes a copy, and `check_own` refuses what is left over.
 
-    recipe.py REFERENCE CLEAN.z64 MKT.z64 [fighter ...]
+    recipe.py [--images FOLDER] REFERENCE CLEAN.z64 MKT.z64 [fighter ...]
 
-REFERENCE is a checkout of the MKMSZ-Randomizer. Only a developer needs this,
-and NumPy.
+--images also writes what the reference made, to compare the importer with.
+Those files hold both games, so keep them to yourself. REFERENCE is a checkout
+of the MKMSZ-Randomizer. Only a developer needs this, and NumPy.
 """
 
 import sys
@@ -463,6 +464,8 @@ class Recipe:
     def text(self):
         import hashlib
 
+        from mkmszr.fighter_import import fighter_build
+
         d, name = self.description, self.name.replace("-", "_")
         out = [f"/* {d.display_name}. Written by recipe.py; see there. */"]
 
@@ -511,8 +514,12 @@ class Recipe:
         help_rows = []
         for slot in self.powers():
             spec = d.help[slot]
-            if spec == "stock":
-                help_rows.append("NULL")
+            stock = self.stock_help()
+            groups = stock[len(help_rows)] if spec == "stock" else () if spec == "empty" else tuple(map(tuple, spec))
+            lines = [line for group in groups for line in group]
+            same = [i for i, own in enumerate(stock) if lines == [line for group in own for line in group]]
+            if same:  # the game's own text: the number of its power, then the lines in each group
+                help_rows.append(f'"={same[0]}{"".join(str(len(g)) for g in groups)}"')
             elif spec == "empty":
                 help_rows.append('"--"')
             else:
@@ -520,20 +527,43 @@ class Recipe:
         table("char *const", "help", help_rows, str)
         entries = [int(str(e), 0) for e in d.outfit["entries"]]
         digest = hashlib.sha256(bytes(self.out[FILE : FILE + FILE_SIZE])).digest()[:8]
-        tier = [at for at, _ in self.tiers]
+        tier = [(at, fighter_build.lower_special.GATES[slot] - fighter_build.VA_TO_ROM)
+                for (at, _), slot in zip(self.tiers, d.tiers.values(), strict=True)] or [(0, 0)]
+        assert len(tier) == 1
         out += [
             f"static const Fighter {name} = {{",
             f"    .title = \"{d.display_name}\", .donor = {d.donor_fighter_id}, .merge = {self.seen['merge']},",
             f"    .groups = {len(self.seen['groups'])}, .body = {FILE + self.body_at:#x}, .body_end = {FILE + self.body_end:#x},",
-            f"    .sum = {int.from_bytes(digest, 'big'):#x}, .super_slide_tier = {tier[0] if tier else 0:#x},",
+            f"    .code_size = {len(self.made.payload):#x},",
+            f"    .sum = {int.from_bytes(digest, 'big'):#x}, .tier = {{{tier[0][0]:#x}, {tier[0][1]:#x}}},",
             f"    .clothes = {{{{{', '.join(map(hex, entries))}}}, {len(entries)}, OWN_{d.outfit['own'].upper()}}},",
         ]
         for label in ("maps", "frames", "art", "colors", "copies"):
-            out.append(f"    .{label} = {name}_{label}, .{label[:-1] if label not in ('art', 'colors', 'copies') else label}_count = "
+            out.append(f"    .{label} = {name}_{label}, .{label}_count = "
                        f"sizeof {name}_{label} / sizeof *{name}_{label},")
         out += [f"    .order = {name}_order, .words = {name}_words, .layers = {name}_layers, .icons = {name}_icons,",
                 f"    .help = {name}_help}};", ""]
         return "\n".join(out)
+
+    def stock_help(self):
+        from mkmszr.fighter_import.power_help import read_help
+
+        return read_help(self.clean)
+
+    def product(self):
+        """The whole image as the reference leaves it, with icons, help and tiers: for a comparison."""
+
+        from mkmszr.fighter_import import fighter_build, fighter_help
+
+        out, d = bytearray(self.out), self.description
+        for at, (_, now) in fighter_build.tier_edits(self.clean, d.tiers).items():
+            out[at : at + 4] = now.to_bytes(4, "big")
+        for at, data in fighter_help.edits(bytes(out), self.clean, d.help).items():
+            out[at : at + len(data)] = data
+        for i in range(len(out)):
+            if self.iconed[i] != self.clean[i]:
+                out[i] = self.iconed[i]
+        return bytes(out)
 
     def powers(self):
         from mkmszr.patches.power_order import POWER_NAMES
@@ -542,7 +572,10 @@ class Recipe:
 
 
 def main():
-    reference, clean, mkt, *names = sys.argv[1:]
+    args, images = sys.argv[1:], None
+    if args[0] == "--images":
+        images, args = args[1], args[2:]
+    reference, clean, mkt, *names = args
     sys.path.insert(0, str(Path(reference) / "src"))
     clean, mkt = Path(clean).read_bytes(), Path(mkt).read_bytes()
     for name in names or FIGHTERS:
@@ -556,6 +589,8 @@ def main():
         r.check_own()
         text = r.text()
         (HERE / f"{name.replace('-', '_')}.inc").write_text(text)
+        if images:
+            (Path(images) / f"{name}.z64").write_bytes(r.product())
         print(f"{name}: {len(r.frames)} frames, {len(r.art)} pictures, {len(r.copies)} copies, "
               f"{sum(len(w) for _, w in r.words)} words, {len(text)} characters")
 

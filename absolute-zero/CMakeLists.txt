@@ -63,7 +63,8 @@ byward_warnings(rules)
 # what happens during play.
 add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
-  randomizer/hud.c randomizer/moves.c randomizer/outfit.c)
+  randomizer/hud.c randomizer/moves.c randomizer/outfit.c
+  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c)
 target_include_directories(randomizer PUBLIC randomizer)
 target_link_libraries(randomizer PUBLIC rules game)
 if(UNIX)
@@ -141,6 +142,7 @@ if(BUILD_TESTING)
   az_program(campaign_paths SOURCES tests/campaign_paths.c LIBRARIES game)
   az_program(probe SOURCES tests/probe.c LIBRARIES randomizer)
   az_program(randomizer_sweep SOURCES tests/randomizer_sweep.c LIBRARIES randomizer)
+  az_program(fighter_compare SOURCES tests/fighter_compare.c LIBRARIES randomizer)
   az_program(lift_compare SOURCES tests/lift_compare.c LIBRARIES game)
   az_program(lockstep SOURCES tests/lockstep.c LIBRARIES game)
 endif()
