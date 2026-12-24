@@ -16,7 +16,7 @@
     } while (0)
 
 /* What to press, each once the front end has settled on its screen. */
-typedef enum { KEY, BUTTON, STICK_DOWN, DROP } Kind;
+typedef enum { KEY, BUTTON, STICK_DOWN, DROP, TEXT } Kind;
 typedef struct {
     Screen on;
     Kind kind;
@@ -50,6 +50,14 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
     ++opened;
     return open_fails ? NULL : &stand_in;
 }
+Play *play_from(const char *path, const char *folder, const PlaySource *source, bool muted)
+{
+    (void)path;
+    (void)folder;
+    (void)source;
+    (void)muted;
+    return NULL;
+}
 void play_close(Play *p) { closed += p != NULL; }
 void play_pause(Play *p, bool pause) { (void)p; (void)pause; }
 void play_volume(Play *p, unsigned percent) { (void)p; volume = percent; }
@@ -77,7 +85,8 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
     (void)r;
     (void)capture;
     const Front *front = f->front;
-    static unsigned frames;
+    static unsigned frames, waited;
+    if (done < acts) waited = 0;
     if (++frames > 6000) {
         fprintf(stderr, "Stuck on screen %d\n", front->screen);
         exit(1);
@@ -92,6 +101,10 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
         still = SDL_GetTicks();
         /* Out of steps on the first screen: leave the program. */
         if (done == acts && front->screen == SCREEN_ROM) push_key(SDL_SCANCODE_ESCAPE);
+        if (done == acts && front->screen == SCREEN_HUB && ++waited > 40) {
+            SDL_Event e = {.type = SDL_EVENT_QUIT};
+            SDL_PushEvent(&e);
+        }
         return PRESENT_OK;
     }
     if (SDL_GetTicks() - still < 30) return PRESENT_OK;
@@ -108,6 +121,12 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
         SDL_Event e = {0};
         e.type = SDL_EVENT_DROP_FILE;
         e.drop.data = a->file;
+        SDL_PushEvent(&e);
+    }
+    if (a->kind == TEXT) {
+        SDL_Event e = {0};
+        e.type = SDL_EVENT_TEXT_INPUT;
+        e.text.text = a->file;
         SDL_PushEvent(&e);
     }
     still = SDL_GetTicks();
@@ -136,6 +155,45 @@ static void launch(SDL_Window *window, Options *o) { launch_in("./", window, o);
 
 /* Saves of a development build that can't be copied at first. No game may
  * start, and nothing may be written over or beside the originals. */
+/* A run from the menus: its seed typed, its file written and read again. The
+ * stage itself needs an image, which isn't there. */
+static int randomizer(SDL_Window *window)
+{
+#define PRESS(key) {SCREEN_HUB, KEY, SDL_SCANCODE_##key, NULL}
+    Options o;
+    launch(window, &o);
+    CHECK(shell.rom && shell.front.rows[1].item == ITEM_RANDOMIZER);
+    opened = 0;
+    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
+                  PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), {SCREEN_HUB, TEXT, 0, "Kuai Lianx"}, PRESS(SPACE),
+                  PRESS(BACKSPACE), {SCREEN_HUB, TEXT, 0, "g"}, PRESS(RETURN), PRESS(UP), PRESS(RETURN)));
+    const Hub *h = &shell.desk.hub;
+    CHECK(!fault && h->screen == HUB_MAP && h->have_run && !strcmp(h->rules.seed, "Kuai Liang"));
+    CHECK(SDL_GetPathInfo("randomizer/run.txt", NULL) && SDL_GetPathInfo("randomizer/extras.txt", NULL));
+    char seed[SEED_TEXT + 1];
+    SDL_strlcpy(seed, h->rules.seed, sizeof seed);
+    CHECK(!SDL_TextInputActive(window));
+    shell_close(&shell);
+
+    /* The next launch finds it. Without a readable image the stage says so. */
+    launch(window, &o);
+    shell_randomizer(&shell);
+    CHECK(h->screen == HUB_MAP && !strcmp(h->rules.seed, seed));
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(RIGHT), PRESS(RETURN)));
+    CHECK(!fault && !opened && h->screen == HUB_MAP && h->stage == 1 && strstr(h->notice, "can't be opened"));
+    shell_close(&shell);
+
+    /* A damaged file stays, and a new run keeps a copy. */
+    CHECK(SDL_SaveFile("randomizer/run.txt", "version=1\n", 10));
+    launch(window, &o);
+    shell_randomizer(&shell);
+    CHECK(h->screen == HUB_HOME && !h->have_run && strstr(h->notice, "damaged"));
+    shell_close(&shell);
+#undef PRESS
+    return 0;
+}
+
 static int earlier_saves(SDL_Window *window)
 {
     static uint8_t save[SAVE_SIZE];
@@ -203,11 +261,13 @@ int main(int argc, char **argv)
 
     /* A good image is kept, and pad and stick reach the game. */
     launch(window, &o);
-    CHECK(FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
+    CHECK(FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, STICK_DOWN, 0, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
                  {SCREEN_OPTIONS, STICK_DOWN, 0, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_LEFT, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_START, NULL}) == &stand_in);
     CHECK(!fault && opened == 1 && !resumed && hard == 2 && volume == 90 && !strcmp(rom_seen, "good.z64"));
@@ -247,6 +307,9 @@ int main(int argc, char **argv)
     CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL},
                   {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}));
     CHECK(!fault && opened == 2 && strstr(shell.front.notice, "can't be started"));
+    shell_close(&shell);
+    if (randomizer(window)) return 1;
+    launch(window, &o);
     /* A remembered image that no longer passes leads back to the choice. */
     CHECK(profile_remember(&shell.profile, "gone.z64"));
     shell_close(&shell);

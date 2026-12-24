@@ -21,6 +21,11 @@ static void SDLCALL dialog_done(void *data, const char *const *files, int filter
 
 static void open_dialog(Shell *s)
 {
+    /* A system dialog can't be used with a pad. */
+    if (s->front.screen == SCREEN_HUB && s->front.input == INPUT_PAD) {
+        front_browse(&s->front);
+        return;
+    }
     static const SDL_DialogFileFilter filters[] = {{"Nintendo 64 image", "z64;Z64;n64;v64"}, {"All files", "*"}};
     if (s->dialog) return;
     s->dialog = true;
@@ -92,6 +97,9 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
     }
     if (s->rom && s->profile.pending) SDL_strlcpy(notice, uncopied, sizeof notice);
     front_open(&s->front, s->live, saved_stage(s->profile.folder), s->rom != NULL, notice);
+    desk_open(&s->desk, s->profile.folder);
+    s->front.hub = &s->desk.hub;
+    front_refresh(&s->front);
     open_pad(&s->devices);
     if (s->devices.pad) s->front.input = INPUT_PAD;
 }
@@ -100,8 +108,16 @@ void shell_close(Shell *s)
 {
     close_pad(&s->devices);
     front_close(&s->front);
+    desk_close(&s->desk);
     SDL_free(s->rom);
     profile_close(&s->profile);
+}
+
+void shell_randomizer(Shell *s)
+{
+    if (!s->rom) return;
+    desk_enter(&s->desk);
+    front_hub(&s->front);
 }
 
 /* ---- Input ---- */
@@ -177,9 +193,23 @@ static void pad_event(Shell *s, const SDL_Event *e)
     }
 }
 
+static bool typed(Shell *s, const SDL_KeyboardEvent *key)
+{
+    Hub *h = &s->desk.hub;
+    if (s->front.screen != SCREEN_HUB || !h->typing) return false;
+    if (key->scancode == SDL_SCANCODE_BACKSPACE) hub_type(h, 8);
+    else if (key->key == SDLK_V && key->mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI) && !key->repeat) {
+        char *text = SDL_GetClipboardText();
+        for (const char *c = text; c && *c; ++c) hub_type(h, *c);
+        SDL_free(text);
+    } else return key->scancode == SDL_SCANCODE_SPACE || !(key->key & SDLK_SCANCODE_MASK || key->key < ' ');
+    return true;
+}
+
 static void key_event(Shell *s, const SDL_KeyboardEvent *key)
 {
     int nav;
+    if (typed(s, key)) return;
     switch (key->scancode) {
     case SDL_SCANCODE_UP: nav = NAV_UP; break;
     case SDL_SCANCODE_DOWN: nav = NAV_DOWN; break;
@@ -226,6 +256,9 @@ void shell_event(Shell *s, const SDL_Event *e)
     }
     switch (e->type) {
     case SDL_EVENT_KEY_DOWN: key_event(s, &e->key); break;
+    case SDL_EVENT_TEXT_INPUT:
+        for (const char *c = e->text.text; s->front.screen == SCREEN_HUB && *c; ++c) hub_type(&s->desk.hub, *c);
+        break;
     case SDL_EVENT_MOUSE_MOTION:
         if (e->motion.xrel != 0 || e->motion.yrel != 0) point(s, e->motion.x, e->motion.y, false);
         break;
@@ -301,6 +334,37 @@ Request shell_step(Shell *s, Play *game)
     return r;
 }
 
+/* ---- The Randomizer ---- */
+
+/* The system's keyboard, on a screen or not, while a seed is typed. */
+static void follow_typing(Shell *s)
+{
+    const bool now = s->front.screen == SCREEN_HUB && s->desk.hub.typing;
+    if (now == s->typing) return;
+    s->typing = now;
+    if (now) SDL_StartTextInput(s->window);
+    else SDL_StopTextInput(s->window);
+}
+
+/* What its menus ask for. True: a game is open. */
+static bool serve(Shell *s, Play **game)
+{
+    const HubRequest wanted = hub_take(&s->desk.hub);
+    if (wanted == HUB_CLOSE) front_menu(&s->front);
+    else if (wanted == HUB_DONOR) open_dialog(s);
+    else if (desk_serve(&s->desk, wanted, s->rom, s->muted, game)) {
+        s->clock = SDL_GetTicksNS();
+        if (!*game) return false;
+        play_volume(*game, s->live->volume);
+        s->hosted = true;
+        s->front.leave_label = s->desk.story ? "Leave" : "Stage map";
+        s->front.leave_text = desk_leaving(&s->desk);
+        front_game(&s->front);
+        return true;
+    }
+    return false;
+}
+
 /* ---- Menus ---- */
 
 static Play *load(Shell *s)
@@ -332,7 +396,10 @@ Play *shell_menu(Shell *s)
             shell_event(s, &e);
         }
         uint64_t began = SDL_GetTicksNS();
+        const Screen before = s->front.screen;
         Request r = shell_step(s, NULL);
+        if (s->front.screen == SCREEN_HUB && before == SCREEN_MAIN) desk_enter(&s->desk);
+        follow_typing(s);
         if (s->front.screen == SCREEN_SPLASH) SDL_HideCursor();
         /* The requests below can take a moment, so show the frame first. */
         Frame f = {0};
@@ -377,6 +444,7 @@ Play *shell_menu(Shell *s)
             }
             s->clock = SDL_GetTicksNS();
             break;
+        case REQUEST_DONOR: desk_donor(&s->desk, s->front.path); break;
         case REQUEST_START:
             close_pad(&s->devices);
             s->held = -1;
@@ -385,6 +453,11 @@ Play *shell_menu(Shell *s)
             s->quit = true;
             return NULL;
         default: break;
+        }
+        if (s->front.screen == SCREEN_HUB && serve(s, &game)) {
+            close_pad(&s->devices);
+            s->held = -1;
+            return game;
         }
         unsigned cap = s->live->cap ? SDL_min(s->live->cap, 120) : 120;
         uint64_t used = SDL_GetTicksNS() - began, slot = SDL_NS_PER_SECOND / cap;
@@ -395,6 +468,14 @@ Play *shell_menu(Shell *s)
 void shell_return(Shell *s, const char *problem)
 {
     front_saved(&s->front, saved_stage(s->profile.folder));
+    if (s->hosted) {
+        s->hosted = false;
+        s->front.leave_label = s->front.leave_text = NULL;
+        desk_return(&s->desk, problem);
+        front_hub(&s->front);
+        SDL_ShowCursor();
+        return;
+    }
     front_menu(&s->front);
     if (problem) front_failed(&s->front, SCREEN_MAIN, problem);
     SDL_ShowCursor();

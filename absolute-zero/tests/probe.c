@@ -194,7 +194,7 @@ int main(int argc, char **argv)
         char error[96];
         Progress run;
         seed_from_text(seed, o.plan.seed);
-        r = randomizer_open(rom, &o, error, sizeof error);
+        r = randomizer_open(rom, &o, NULL, error, sizeof error);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
         plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
         if (option(options, "spoil")) puts(text);

@@ -1,5 +1,6 @@
 #ifndef AZ_SHELL_H
 #define AZ_SHELL_H
+#include "desk.h"
 #include "frontend.h"
 #include "options.h"
 #include "play.h"
@@ -10,6 +11,7 @@
  * settings on disk and the hand-over to the game and back. */
 typedef struct {
     Front front;
+    Desk desk;            /* the Randomizer */
     Profile profile;      /* as saved */
     Settings *live;       /* with this launch's command-line choices */
     SDL_Window *window;
@@ -17,6 +19,8 @@ typedef struct {
     Devices devices;
     char *rom;            /* accepted image */
     bool muted, dialog, quit, failed;
+    bool hosted;          /* the game comes from the Randomizer */
+    bool typing;          /* the system sends text */
     bool stopped;         /* the game itself reported an error */
     int held;             /* direction kept pressed on the pad, or -1 */
     uint64_t repeat, clock;
@@ -24,6 +28,8 @@ typedef struct {
 
 void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Profile *profile);
 void shell_close(Shell *s);
+/* Begin in the Randomizer's menus, if there is an image. */
+void shell_randomizer(Shell *s);
 /* Menus up to the end of the splash. NULL once the player exits, or with
  * failed set after an error. */
 Play *shell_menu(Shell *s);

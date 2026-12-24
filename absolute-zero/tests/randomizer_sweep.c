@@ -108,7 +108,7 @@ static void use_key(Stage *s, const Plan *plan, int key)
     static const struct {
         int8_t stage;
         uint8_t number, bits; /* event of the stage, and what it then knows */
-    } door[KEYS] = {{1, 19, 1}, {1, 28, 4}, {1, 27, 2}, {3, 7, 1}, {3, 8, 2}, {3, 9, 4}, {2, 4, 2}, {2, 10, 1}, {2, 13, 4},
+    } door[STAGE_KEYS] = {{1, 19, 1}, {1, 28, 4}, {1, 27, 2}, {3, 7, 1}, {3, 8, 2}, {3, 9, 4}, {2, 4, 2}, {2, 10, 1}, {2, 13, 4},
                     {5, 1, 7},  {5, 1, 7},  {5, 1, 7},  {4, 0, 0}, {4, 0, 0}, {4, 0, 0}, {8, 9, 7},  {8, 9, 7}, {8, 9, 7},
                     {9, 0, 8},  {9, 0, 16}, {9, 0, 32}};
     Machine *m = stage_machine(s);
@@ -165,10 +165,10 @@ static void doors(void)
     RunOptions o = {.plan = {.powers = true, .required = REQUIRED_STOCK}, .difficulty = 2, .lives = 5, .continues = 3, .all_keys = true};
     char error[96];
     seed_from_text("doors", o.plan.seed);
-    Randomizer *r = randomizer_open(rom, &o, error, sizeof error);
+    Randomizer *r = randomizer_open(rom, &o, NULL, error, sizeof error);
     static Progress run;
     run_new(&o, &run);
-    for (int key = 0; r && key < KEYS; ++key) {
+    for (int key = 0; r && key < STAGE_KEYS; ++key) {
         Stage *s = randomizer_play(r, &run, reward_info[FIRST_KEY + key].stage);
         use_key(s, randomizer_plan(r), key);
         if (*stage_error(s)) fprintf(stderr, "  %s\n", stage_error(s));
@@ -185,7 +185,7 @@ static void sweep(unsigned number)
     char text[32], error[96];
     snprintf(text, sizeof text, "sweep %u", number);
     seed_from_text(text, o.plan.seed);
-    Randomizer *r = randomizer_open(rom, &o, error, sizeof error);
+    Randomizer *r = randomizer_open(rom, &o, NULL, error, sizeof error);
     if (!r) {
         fprintf(stderr, "%s: %s\n", text, error);
         ++failures;

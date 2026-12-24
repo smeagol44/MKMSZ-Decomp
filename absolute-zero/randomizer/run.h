@@ -5,6 +5,7 @@
  * unchanged game (extension.h). A run outlives the stage: the application
  * keeps the Progress, starts any stage from it and stores it. */
 #include "image.h"
+#include "moves.h"
 #include "stage.h"
 
 enum { BOXES = 4, SLOTS = 10, KEY_PAGE = 0, SPARKS = 3, NEWS = 8, NO_ITEM = -1 };
@@ -33,7 +34,9 @@ typedef struct {
     uint32_t steps, falls;         /* time in stages; lives lost */
 } Progress;
 
-/* What the display tells about: the latest rewards. */
+/* What the display tells about: the latest rewards. page: where the item
+ * went, or NEWS_NO_ROOM; for a power, how many there are now. */
+enum { NEWS_NO_ROOM = 255 };
 typedef struct {
     uint32_t step;
     uint8_t place, reward, page;
@@ -51,15 +54,27 @@ typedef struct {
 } RunState;
 
 typedef struct Randomizer Randomizer;
-/* `rom` is the clean image, which the caller keeps. NULL and a reason in
- * `error` if the options don't make a run. */
-Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, char *error, size_t size);
+/* What the player changes beside the run, or beside the game as it is. */
+typedef struct {
+    Moves moves;
+} Extras;
+/* `rom` is the clean image, which the caller keeps. Without options there is
+ * no run, only the extras. NULL and a reason in `error` if the options don't
+ * make a run. */
+Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const Extras *extras, char *error, size_t size);
 void randomizer_close(Randomizer *r);
 const Plan *randomizer_plan(const Randomizer *r);
 void run_new(const RunOptions *options, Progress *run);
 /* Enter a stage by the game's number. */
 Stage *randomizer_play(Randomizer *r, const Progress *run, int stage);
+/* The game from its start, or from its newest save. Only without a run. */
+Stage *randomizer_tell(Randomizer *r, unsigned difficulty, CampaignSave *save, bool resume);
+/* The image that its stages load from. */
+const uint8_t *randomizer_image(const Randomizer *r, size_t *size);
+/* NULL without a run. */
 const RunState *run_state(const Stage *stage);
+/* Whether a stage's own pickup still lies there. Also without a run. */
+bool run_lies(const Stage *stage, unsigned place);
 
 bool run_has(const Progress *run, unsigned place);
 uint32_t run_keys(const Progress *run, const Plan *plan);

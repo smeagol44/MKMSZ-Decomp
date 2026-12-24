@@ -1,5 +1,6 @@
 #ifndef AZ_FRONTEND_H
 #define AZ_FRONTEND_H
+#include "hub.h"
 #include "settings.h"
 
 /* Everything outside the game itself: choosing the image, the menus, the
@@ -13,6 +14,7 @@ typedef enum {
     SCREEN_PLAY,
     SCREEN_OPTIONS,
     SCREEN_CONTROLS,
+    SCREEN_HUB, /* the Randomizer's own menus (randomizer/hub.h) */
     SCREEN_PAUSE,
     SCREEN_LEAVE,
     SCREEN_SPLASH,
@@ -23,6 +25,7 @@ typedef enum { NAV_UP, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_ACCEPT, NAV_BACK, NAV_
 typedef enum {
     REQUEST_NONE,
     REQUEST_DIALOG,  /* open the system's file dialog */
+    REQUEST_DONOR,   /* Front.path is offered to the Randomizer */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
     REQUEST_LOAD,    /* open the game while the splash covers it */
@@ -39,6 +42,7 @@ typedef enum {
     ITEM_PLAY,
     ITEM_CONTINUE,
     ITEM_NEW,
+    ITEM_RANDOMIZER,
     ITEM_OPTIONS,
     ITEM_CONTROLS,
     ITEM_SETTING,
@@ -67,6 +71,7 @@ typedef struct Front {
     Screen screen, next;
     Screen behind;    /* where Options returns to */
     Screen reader;    /* where Controls returns to */
+    Screen picker;    /* where the list of files returns to */
     bool leaving, checking, hover, first, resume, loaded, asked;
     Row rows[ROW_LIMIT];
     int count, selected, top;
@@ -75,6 +80,8 @@ typedef struct Front {
     int entry_count;
     char *folder; /* folder on show, or NULL for the list of places */
     char *path;
+    Hub *hub;         /* NULL: no Randomizer */
+    const char *leave_label, *leave_text; /* for the running game, or NULL */
     const char *saved; /* stage of the newest saved game */
     char notice[192];
     bool good; /* the notice is no complaint */
@@ -106,6 +113,9 @@ void front_failed(Front *f, Screen screen, const char *problem);
 void front_saved(Front *f, const char *saved);
 void front_pause(Front *f);
 void front_menu(Front *f);
+/* The Randomizer's menus, and from there straight into a game. */
+void front_hub(Front *f);
+void front_game(Front *f);
 void front_refresh(Front *f);
 Request front_take(Front *f);
 void front_tick(Front *f, float seconds);

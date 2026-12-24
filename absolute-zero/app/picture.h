@@ -8,12 +8,14 @@
 /* All that a picture of this game is drawn from. No device, backend or guest
  * pointer crosses this boundary. */
 struct Front;
+struct RunPicture;
 typedef struct {
     View view;
     const struct Front *front; /* menus, over the game if there is one */
     const PlayerPose *player;
     const TempleView *temple;
     const StageView *stage;
+    const struct RunPicture *run; /* what a run shows beside its stage, or NULL */
     const uint32_t *pixels, *opponent_pixels;
     double foe_x, foe_y;
     uint64_t late, frames;

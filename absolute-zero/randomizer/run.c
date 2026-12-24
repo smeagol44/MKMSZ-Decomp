@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+enum { HOOKS = 19 }; /* the run's own */
 struct Randomizer {
     const uint8_t *rom;
     RunOptions options;
@@ -12,6 +13,9 @@ struct Randomizer {
     Image image;
     Progress run; /* where the next stage starts from */
     Extension extension;
+    bool told; /* no run */
+    Extras extras;
+    ExtensionHook hooks[HOOKS + MOVE_HOOKS];
 };
 
 /* The game's own variables and functions, by the names in the repository, as
@@ -242,6 +246,7 @@ static bool give(Machine *s, unsigned place, Reward reward, bool in_play)
             const Word note = stage_call(s, VA(START_PROCESS), 0x100, VA(POWER_NOTE), 0, 0);
             if (note) put32(s, note + 0x680, tier);
         }
+        page = run->powers;
         break;
     default:
         if (reward >= FIRST_KEY) {
@@ -261,7 +266,9 @@ static void find(Machine *s, unsigned place, bool in_play)
     Progress *run = &state(s)->run;
     if (place >= r->plan.count || run_has(run, place)) return;
     run->collected[place / 8] |= (uint8_t)(1u << place % 8);
-    if (!give(s, place, r->plan.at[place], in_play)) run->owed[run->owed_count++] = (uint8_t)place;
+    if (give(s, place, r->plan.at[place], in_play)) return;
+    run->owed[run->owed_count++] = (uint8_t)place;
+    tell(s, place, r->plan.at[place], NEWS_NO_ROOM);
 }
 
 static void reach(Machine *s, unsigned selector)
@@ -411,10 +418,15 @@ static bool service(Machine *s, Word pc)
         r[9] = (Word)(3 - run->sparks);
         return false;
     }
-    return false;
+    return moves_service(s, pc, &of(s)->extras.moves);
 }
 
-static const ExtensionHook hooks[] = {
+static bool tale_service(Machine *s, Word pc)
+{
+    return moves_service(s, pc, &of(s)->extras.moves);
+}
+
+static const ExtensionHook hooks[HOOKS] = {
     {VA(AWARD_PC), 0},       {VA(TEMPLE_AWARD_PC), 0}, {VA(PICKUP_MANAGER), 0}, {VA(TEMPLE_MAP), 0xa0}, {VA(ITEM_COUNT), 0},
     {VA(INSERT), 0},         {VA(REMOVE_ALL), 0},      {VA(SANITIZE), 0},       {VA(DEFAULT_ITEMS), 0}, {VA(ITEM_MENU), 0},
     {VA(FIND_FIRST), 0},     {VA(SELECT_NEXT), 0},     {VA(SELECT_PREVIOUS), 0}, {VA(COMBINE_ROW), 0},  {VA(CONTINUE_PANEL), 0},
@@ -491,12 +503,12 @@ static unsigned doors(Machine *s)
 /* Where a key fits, show the keys, and go back to the items afterwards. */
 static void offer_keys(Machine *s)
 {
-    static const uint8_t bit[KEYS] = {1, 4, 2, 1, 2, 4, 2, 1, 4, 7, 7, 7, 0, 0, 0, 7, 7, 7, 1, 2, 4};
+    static const uint8_t bit[STAGE_KEYS] = {1, 4, 2, 1, 2, 4, 2, 1, 4, 7, 7, 7, 0, 0, 0, 7, 7, 7, 1, 2, 4};
     RunState *t = state(s);
     const unsigned mask = doors(s);
     const uint32_t keys = mask ? keys_of(s) : 0;
     bool fits = false;
-    for (int k = 0; k < KEYS; ++k)
+    for (int k = 0; k < STAGE_KEYS; ++k)
         fits |= keys >> k & 1 && reward_info[FIRST_KEY + k].stage == t->stage && bit[k] & mask;
     if (fits && !t->keys_shown && t->run.page != KEY_PAGE) {
         t->page_before = t->run.page;
@@ -547,27 +559,35 @@ static void stepped(Machine *s)
 
 /* ---- Opening ------------------------------------------------------------- */
 
-Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, char *error, size_t size)
+Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const Extras *extras, char *error, size_t size)
 {
     Randomizer *r = calloc(1, sizeof *r);
     const char *reason = "no memory";
     if (size) *error = 0;
     if (r) {
         r->rom = rom;
-        r->options = *options;
+        r->told = !options;
+        if (extras) r->extras = *extras;
+        if (options) r->options = *options;
         reason = "no such run";
-        if (options->difficulty >= 0 && options->difficulty <= 4 && options->lives >= 1 && options->lives <= 10 &&
-            options->continues >= 0 && options->continues <= 5 && plan_make(&options->plan, &r->plan)) {
+        if (!options || (options->difficulty >= 0 && options->difficulty <= 4 && options->lives >= 1 && options->lives <= 10 &&
+            options->continues >= 0 && options->continues <= 5 && plan_make(&options->plan, &r->plan))) {
             r->image = image_open(rom);
             reason = "no memory";
             if (r->image.data) {
-                image_plan(&r->image, &options->plan, &r->plan);
+                if (options) image_plan(&r->image, &options->plan, &r->plan);
                 reason = r->image.error;
             }
         }
         if (!*reason) {
-            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = hooks,
-                                       .hook_count = sizeof hooks / sizeof *hooks, .state_size = sizeof(RunState),
+            const unsigned first = options ? HOOKS : 0;
+            memcpy(r->hooks, hooks, first * sizeof *hooks);
+            const unsigned count = first + moves_hooks(&r->extras.moves, r->hooks + first);
+            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
+                                       .hook_count = count, .service = tale_service};
+            if (!options) return r;
+            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
+                                       .hook_count = count, .state_size = sizeof(RunState),
                                        .open = opened, .started = started, .service = service, .pad = pad, .stepped = stepped};
             return r;
         }
@@ -602,7 +622,27 @@ Stage *randomizer_play(Randomizer *r, const Progress *run, int stage)
     return campaign_extend(r->rom, ROM_SIZE, (unsigned)stage, 0, (unsigned)r->options.difficulty, NULL, false, &r->extension);
 }
 
+Stage *randomizer_tell(Randomizer *r, unsigned difficulty, CampaignSave *save, bool resume)
+{
+    return r->told ? campaign_extend(r->rom, ROM_SIZE, 0, 0, difficulty, save, resume, &r->extension) : NULL;
+}
+
+const uint8_t *randomizer_image(const Randomizer *r, size_t *size)
+{
+    *size = IMAGE_SIZE;
+    return r->image.data;
+}
+
 const RunState *run_state(const Stage *stage)
 {
-    return stage_extra((Machine *)(uintptr_t)stage);
+    Machine *s = (Machine *)(uintptr_t)stage;
+    return stage_extension(s) && !of(s)->told ? stage_extra(s) : NULL;
+}
+
+bool run_lies(const Stage *stage, unsigned place)
+{
+    Machine *s = (Machine *)(uintptr_t)stage;
+    const WorldStage *w = world_stage(places[place].stage);
+    const Word record = 0x2ece30 + places[place].record - w->overlay_rom;
+    return s->bank == w->overlay && !word_at(s, record + PICKUP_COLLECTED);
 }

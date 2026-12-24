@@ -14,6 +14,7 @@ sys.path.insert(0, sys.argv[1])
 from mkmszr.config import RandomizerConfig  # noqa: E402
 from mkmszr.data.enemies import STAGE_ENEMIES  # noqa: E402
 from mkmszr.data.pickups import STAGE_PICKUPS  # noqa: E402
+from mkmszr.minimap import render  # noqa: E402
 from mkmszr.patcher import patch_bytes  # noqa: E402
 
 rom = pathlib.Path(sys.argv[3]).read_bytes()
@@ -32,6 +33,13 @@ for s in STAGE_PICKUPS:
 SPANS = [(at, at + 4) for at in WORDS]
 SPANS += [(0xa5010 + 12 * f, 0xa5010 + 12 * f + 12) for f in (0x60, 0x81, 0x75, 0x30, 0x49, 0x3c, 0x27, 0x43, *range(0x8e, 0x92))]
 SPANS += [(0x78e300, 0x7f8f10), (0x1000000, 0x1800000)]
+
+maps = subprocess.run([sys.argv[2], "--maps", sys.argv[3]], check=True, capture_output=True, text=True).stdout.splitlines()
+for ours, stage in zip(maps, sorted(render.STAGES, key=lambda s: [int(m.split()[0]) for m in maps].index(s.stage))):
+    want = render.render(rom, stage)
+    if ours.split() != [*map(str, (stage.stage, want.ox, want.oy, want.w, want.h)), "".join("%x" % c for c in want.image)]:
+        sys.exit(f"the map of {stage.name} differs")
+print("maps: the same", flush=True)
 
 for number in range(int(sys.argv[4]) if len(sys.argv) > 4 else 12):
     options = CASES[number % len(CASES)]

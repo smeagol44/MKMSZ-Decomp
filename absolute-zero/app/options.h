@@ -6,7 +6,7 @@ typedef struct {
     Settings prefs;
     unsigned checkpoint, difficulty, stage;
     const char *log, *capture, *rom, *gpu, *menus;
-    bool replay, compact, verify, duel, solo, temple, muted, campaign, tour, resume, demo, app;
+    bool replay, compact, verify, duel, solo, temple, muted, campaign, tour, resume, demo, app, randomizer;
 } Options;
 
 /* app is set when the choices lead to the main menu. */

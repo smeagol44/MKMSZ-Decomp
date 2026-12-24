@@ -1,4 +1,5 @@
 #include "plan.h"
+#include "catalog.h"
 #include <byward/sha256.h>
 #include <ctype.h>
 #include <stdarg.h>

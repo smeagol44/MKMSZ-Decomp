@@ -3,7 +3,9 @@
  * --print this writes the same lines for it to compare, and with --image the
  * image that a seed makes of the owner's, which has to stay private. */
 #include "cartridge.h"
-#include "image.h"
+#include "choices.h"
+#include "hub.h"
+#include "map.h"
 #include <byward/sha256.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,6 +48,157 @@ static unsigned line(const PlanOptions *o, const Plan *p, char *text, unsigned s
     return n + (unsigned)snprintf(text + n, size - n, "\n");
 }
 
+/* The eight stages' maps, one line of hexadecimal cells for each. */
+static int write_maps(const char *rom)
+{
+    FILE *f = fopen(rom, "rb");
+    uint8_t *clean = malloc(ROM_SIZE);
+    CHECK(f && clean && fread(clean, 1, ROM_SIZE, f) == ROM_SIZE);
+    fclose(f);
+    CHECK(cartridge_authentic(clean, ROM_SIZE));
+    for (int i = 0; i < WORLD_STAGES; ++i) {
+        StageMap m;
+        CHECK(map_open(&m, clean, world_stages[i].number));
+        printf("%d %d %d %d %d ", m.stage, m.x, m.y, m.width, m.height);
+        for (int j = 0; j < m.width * m.height; ++j) printf("%x", m.cells[j]);
+        putchar('\n');
+        map_close(&m);
+    }
+    free(clean);
+    return 0;
+}
+
+/* A run written down and read again is the same run, and a damaged one is
+ * refused as a whole. */
+static int run_files(void)
+{
+    static char text[4096], again[4096];
+    Choices c, d;
+    Progress a, b;
+    RunOptions o;
+    choices_default(&c);
+    strcpy(c.seed, "Kuai Liang = 1");
+    c.value[CHOICE_REQUIRED] = 11;
+    c.value[CHOICE_ENEMIES] = 1;
+    choices_run(&c, &o);
+    CHECK(o.plan.required == REQUIRED_BY_SEED && o.lives == 5 && strlen(o.plan.seed) == SEED_LENGTH);
+    run_new(&o, &a);
+    a.collected[3] = 0x5a;
+    a.stage = 8;
+    a.box[3][9] = (int8_t)reward_info[SHIELD].item;
+    a.owed_count = 2;
+    a.owed[1] = 91;
+    a.steps = 123456;
+    size_t n = run_write(&c, &a, text, sizeof text);
+    CHECK(n < sizeof text && run_write(&c, &a, NULL, 0) == n);
+    choices_default(&d);
+    d.value[CHOICE_MAP] = 0;
+    CHECK(run_read(&d, &b, text) && !memcmp(&a, &b, sizeof a) && !strcmp(c.seed, d.seed) && !d.value[CHOICE_MAP]);
+    CHECK(run_write(&d, &b, again, sizeof again) == n && !strcmp(text, again));
+    static const char *const damage[][2] = {{"version=1", "version=2"}, {"box4=-1,", "box4=-1;"}, {"found=0", "found=x"},
+                                            {"owed1=91", "owed1=99"},   {"steps=", "stepz="},     {"lives=5", "lives=0"},
+                                            {"box1=9", "box1=17"}};
+    unsigned refused = 0;
+    for (unsigned i = 0; i < sizeof damage / sizeof *damage; ++i) {
+        strcpy(again, text);
+        char *at = strstr(again, damage[i][0]);
+        if (!at) continue;
+        memmove(at + strlen(damage[i][1]), at + strlen(damage[i][0]), strlen(at + strlen(damage[i][0])) + 1);
+        memcpy(at, damage[i][1], strlen(damage[i][1]));
+        CHECK(!run_read(&d, &b, again));
+        ++refused;
+    }
+    CHECK(refused >= 6);
+    /* Any cut in the text, too. */
+    for (size_t i = 0; i + 1 < n; i += 7) {
+        memcpy(again, text, i);
+        again[i] = 0;
+        CHECK(!run_read(&d, &b, again) || i > n - 12);
+    }
+    return 0;
+}
+
+static int hub_walk(void)
+{
+    static Hub h;
+    char label[40], value[40];
+    hub_open(&h);
+    hub_enter(&h);
+    CHECK(h.screen == HUB_HOME);
+    hub_nav(&h, HUB_ACCEPT); /* a new run asks for a seed first */
+    CHECK(h.screen == HUB_NEW && hub_take(&h) == HUB_SEED);
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.typing);
+    hub_type(&h, ' ');
+    hub_type(&h, 'I');
+    hub_type(&h, 'c');
+    hub_type(&h, 'f');
+    hub_type(&h, 8);
+    hub_type(&h, 'e');
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(!h.typing && !strcmp(h.draft.seed, "Ice"));
+    /* Every row changes and shows its value. */
+    for (int i = 0; i < h.count; ++i) {
+        h.selected = i;
+        for (int j = 0; j < 14; ++j) hub_nav(&h, HUB_RIGHT);
+        hub_row_text(&h, i, label, sizeof label, value, sizeof value);
+        CHECK(*label && (*value || !hub_row_steps(&h, i)));
+        for (int j = 0; j < 14; ++j) hub_nav(&h, HUB_LEFT);
+        if (h.rows[i].item == ROW_CHOICE) {
+            const ChoiceInfo *c = &choice_info[h.rows[i].choice];
+            CHECK(h.draft.value[h.rows[i].choice] == c->low || c->high == c->low + 1);
+        }
+    }
+    h.selected = 0;
+    hub_take(&h);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(hub_take(&h) == HUB_BEGIN);
+
+    /* As the desk does. */
+    RunOptions o;
+    choices_default(&h.draft);
+    h.rules = h.draft;
+    strcpy(h.rules.seed, "Ice");
+    choices_run(&h.rules, &o);
+    CHECK(plan_make(&o.plan, &h.plan));
+    run_new(&o, &h.run);
+    h.have_run = true;
+    hub_enter(&h);
+    CHECK(h.screen == HUB_MAP);
+    unsigned total = 0, open = 0;
+    for (int i = 0; i < WORLD_STAGES; ++i) {
+        const StageCount n = hub_count(&h, i);
+        total += n.places;
+        open += n.open;
+    }
+    CHECK(total == PLACES_WITH_CLEARS && open);
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_LEFT);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.stage == 7 && hub_take(&h) == HUB_ENTER);
+    hub_nav(&h, HUB_DOWN);
+    CHECK(h.selected == 0 && h.rows[0].item == ROW_EXTRAS);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_EXTRAS);
+    /* No other fighter without the other image. */
+    hub_nav(&h, HUB_RIGHT);
+    CHECK(!h.draft.value[CHOICE_FIGHTER] && *h.notice);
+    h.have_donor = true;
+    h.draft.value[CHOICE_ATTACK] = h.draft.value[CHOICE_SPECIALS] = 1;
+    choice_step(&h.draft, CHOICE_JUMP, 1);
+    CHECK(h.draft.value[CHOICE_JUMP]);
+    hub_nav(&h, HUB_RIGHT);
+    CHECK(h.draft.value[CHOICE_FIGHTER] == 1 && !h.draft.value[CHOICE_SPECIALS] && !h.draft.value[CHOICE_JUMP]);
+    CHECK(hub_take(&h) == HUB_SAVE);
+    hub_nav(&h, HUB_BACK);
+    CHECK(h.screen == HUB_MAP);
+    hub_nav(&h, HUB_BACK);
+    hub_nav(&h, HUB_BACK);
+    CHECK(hub_take(&h) == HUB_CLOSE);
+    return 0;
+}
+
 static int write_image(const char *rom, unsigned options, unsigned number, const char *out)
 {
     FILE *f = fopen(rom, "rb");
@@ -72,6 +225,7 @@ int main(int argc, char **argv)
     static char text[8192];
     if (argc == 6 && !strcmp(argv[1], "--image"))
         return write_image(argv[2], (unsigned)atoi(argv[3]), (unsigned)atoi(argv[4]), argv[5]);
+    if (argc == 3 && !strcmp(argv[1], "--maps")) return write_maps(argv[2]);
     if (argc == 5 && !strcmp(argv[1], "--print")) {
         unsigned options, first, count;
         if (sscanf(argv[2], "%u", &options) != 1 || sscanf(argv[3], "%u", &first) != 1 || sscanf(argv[4], "%u", &count) != 1) return 2;
@@ -110,6 +264,7 @@ int main(int argc, char **argv)
     CHECK(strlen(seed) == SEED_LENGTH && strspn(seed, "0123456789ABCDEF") == SEED_LENGTH);
     CHECK(clear_place(9) < 0 && places[clear_place(4)].stage == 4);
     for (int i = 0; i < REWARDS; ++i) CHECK(reward_info[i].item < 0 || reward_of_item(reward_info[i].item) == (Reward)i);
+    if (run_files() || hub_walk()) return 1;
     puts("randomizer: seeds as in the reference");
     return 0;
 }
