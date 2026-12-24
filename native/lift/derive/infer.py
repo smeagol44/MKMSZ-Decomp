@@ -237,6 +237,18 @@ class Code:
             return rs if not rt else rt if not rs else 0
         return 0
 
+    def magnitude(self, at):
+        """Whether the last branch before an instruction compares sizes."""
+        for q in range(at - 1, max(at - 12, 0), -1):
+            kind, rs, rt = fields(self.words[q])
+            if kind in (1, 6, 7, 22, 23):
+                return True
+            if kind in (4, 5, 20, 21):
+                made = [w for w in self.words[max(q - 4, 0):q] if (w >> 11 & 31) == rs and w >> 26 == 0 and w & 63 in (42, 43)
+                        or w >> 26 in (10, 11) and (w >> 16 & 31) == rs]
+                return not rt and bool(made)
+        return False
+
     def constant(self, at):
         """The instruction always gives the same value."""
         if at in self.supplier:
@@ -853,7 +865,8 @@ class Solver:
             # None is reached in just these stretches. Give the nearest ones a condition.
             near = [c.point for c in sorted(out, key=lambda c: c.score)[:12]] + points[:25]
             old = len(t.names)
-            self.add_conditions(where, [p for p in dict.fromkeys(near) if not set("?|") & set(t.names[p])])
+            self.add_conditions(where, [p for p in dict.fromkeys(near) if not set("?|") & set(t.names[p])],
+                                self.code.magnitude(one))
             search(range(old, len(t.names)))
             if not any(c.score[0] == 0 for c in out):
                 old = len(t.names)
@@ -881,8 +894,10 @@ class Solver:
             return Choice(score, guard, text) if t.fires[guard][where].all() else choice
         return choice
 
-    def add_conditions(self, where, points):
-        """Points with a test of a cell that holds in exactly the given stretches."""
+    def add_conditions(self, where, points, magnitude=False):
+        """Points with a test of a cell that holds in exactly the given stretches.
+        After a comparison of sizes, the one value seen on the other side says
+        little about the rest."""
         t = self.trace
         wanted, first, made = int(where.sum()), int(np.argmax(where)), 0
         for point in points:
@@ -896,7 +911,7 @@ class Solver:
                 x = t.cell(name, at, runs)
                 outside = np.unique(x[~inside])
                 tests = [("=", int(v)) for v in np.unique(start)[:6] if telling(int(v))] + [("!", 0), (">", 0), ("<", 0)]
-                if len(outside) == 1 and 0 < outside[0] < 0x10000:
+                if len(outside) == 1 and 0 < outside[0] < 0x10000 and not magnitude:
                     tests.append(("!", int(outside[0])))
                 for test, k in tests:
                     holds = {"=": x == k, "!": (x != k) & (x >= 0), ">": (x > 0) & (x < 1 << 31), "<": x >= 1 << 31}[test]

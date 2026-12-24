@@ -511,6 +511,8 @@ static void before_access(Stage *s, Word pc)
     }
     const int width = load_width(kind);
     const Word offset = a & 0x1fffffff;
+    /* Half of an unaligned load has the word as it is, so it has to stay. */
+    if ((kind == 34 || kind == 38) && offset < RAM_SIZE - 8 && !in_stack(a)) mark(a);
     if (!width || offset >= RAM_SIZE - 8 || in_stack(a) || touched[offset >> 2]) return;
     mark(a);
     if (choose() % 100 >= share && !load_hint[index]) return;
@@ -601,8 +603,10 @@ static void invent(Stage *s, int callee, Result *q)
     for (int i = 0; callee >= 0 && !function[callee].idle && i < (int)function[callee].count; i++) {
         unsigned size = function[callee].pointee[i];
         if (argument_word(s, i) - ENTRY_STACK + 0x1000 >= 0x1000) continue;
-        /* A buffer of bytes comes with its size. */
-        if (function[callee].kind[i] == POINTER && size <= 1 && i < 3 && r[5 + i] - 1 < 64) size = r[5 + i];
+        /* A buffer of bytes comes with its size, which is an argument too. */
+        if (function[callee].kind[i] == POINTER && size <= 1 && i < 3 && i + 1 < (int)function[callee].count &&
+            r[5 + i] - 1 < 64)
+            size = r[5 + i];
         for (unsigned at = 0, width; at < size && at < 64; at += width) {
             width = size - at >= 4 ? 4 : size - at >= 2 ? 2 : 1;
             change[changes++] = (Change){calls, i, at, number(), (int)width};
@@ -612,6 +616,8 @@ static void invent(Stage *s, int callee, Result *q)
     if (callee >= 0 && function[callee].idle) return;
     for (unsigned n = choose() & 3; n-- && touches && changes < CHANGES - 96;) {
         const Word a = touch[choose() % touches];
+        /* A word that holds an address in this function is in a jump table. */
+        if (word_at(s, a) - f->start < f->end - f->start) continue;
         if (!in_stack(a) && a != CURRENT) change[changes++] = (Change){calls, -1, a, like(word_at(s, a)), 4};
     }
 }
@@ -911,13 +917,13 @@ static Outcome run(Stage *s, const Registers *in, bool c, unsigned frame, bool t
     *s->error = 0;
     hash_restart(s);
     s->budget = c ? 1u << 30 : STEPS;
-#ifndef _WIN32
-    if (timed) ualarm(300000, 0);
-#else
-    (void)timed;
-#endif
     const int why = setjmp(s->trap);
     if (!why) {
+#ifndef _WIN32
+        if (timed) ualarm(300000, 0);
+#else
+        (void)timed;
+#endif
         if (c) {
             lift_table[f - function].entry(s);
         } else {

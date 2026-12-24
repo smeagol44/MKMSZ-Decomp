@@ -102,7 +102,8 @@ a guest thread if
 - it cannot be on the stack while the thread waits, or its original changes
   no callee-saved register, and its original writes none of the stack words
   in the table, all within 176 bytes of the end of a thread's stack. Saving
-  registers at its start is fine, because native code makes the same saves.
+  registers at its start is fine, because native code makes the same saves. So
+  is storing an argument register in the caller's frame, as `__sinf` does.
 
 `lift.c` decides this from the original instructions in memory, once per
 function and depth, and says no when it is unsure. There is one mode. In the

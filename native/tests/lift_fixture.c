@@ -173,6 +173,38 @@ static int leftovers(Stage *s)
     put32(s, sp - 32, 1);
     put32(s, 0x80000e00u, 1234);
     CHECK(call(s, at) == 1234 && word_at(s, sp - 32) == 4711 && s->cpu.r[16] == 4711);
+    /* An argument register that goes into its home in the caller's frame. */
+    struct {
+        Word code[5];
+        bool native;
+        const char *what;
+    } homes[] = {
+        {{0xafa40000u, 0x03e00008u, 0, 0, 0}, true, "storing a0 in its home"},
+        {{0xe7ac0000u, 0x03e00008u, 0, 0, 0}, true, "storing f12 in its home"},
+        {{0x27bdfff0u, 0xafa40010u, 0x03e00008u, 0x27bd0010u, 0}, true, "storing a0 in its home from a frame"},
+        {{0x24840001u, 0xafa40000u, 0x03e00008u, 0, 0}, false, "storing a0 after a change"},
+        {{0x46006300u, 0xe7ac0000u, 0x03e00008u, 0, 0}, false, "storing f12 after a change"},
+        {{0x10800002u, 0, 0xafa40000u, 0x03e00008u, 0}, false, "storing a0 on one path"},
+        {{0xafa80000u, 0x03e00008u, 0, 0, 0}, false, "storing t0 there"},
+    };
+    s->cpu.r[29] = sp - 32;
+    for (unsigned i = 0; i < sizeof(homes) / sizeof(homes[0]); i++) {
+        code(s, at, homes[i].code, 5);
+        memset(s->lift.reach, 0, cache);
+        if (lift_live(s, k) != homes[i].native) {
+            fprintf(stderr, "%s\n", homes[i].what);
+            return 1;
+        }
+        /* Recovered C has its arguments elsewhere, so it calls through the PC. */
+        CHECK(!lift_direct(s, k));
+        if (!homes[i].native) continue;
+        s->cpu.r[4] = 5822;
+        s->cpu.f[12] = 5822;
+        put32(s, sp - 32, 1);
+        call(s, at);
+        CHECK(word_at(s, sp - 32) == 5822);
+    }
+    s->cpu.r[29] = sp;
     s->process = false;
     put32(s, sp - 32, 1);
     CHECK(call(s, at) == 1234 && word_at(s, sp - 32) == 1);

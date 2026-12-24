@@ -132,6 +132,7 @@ void lift_release(Stage *s)
  *     the thread's stack, other than by saving registers at its start. Its
  *     caller is then interpreted or has an exact layout, so those registers
  *     are exact and native execution makes the same saves (save_registers).
+ *     The same goes for arguments that it stores in the caller's frame.
  * The original instructions themselves tell which ones do. */
 
 /* Bytes below the end of a thread's stack that such a body reads. */
@@ -163,10 +164,34 @@ static bool save(const Stage *s, Word start, Word at)
     return true;
 }
 
+/* Whether the instruction at `at` puts an argument that came in a register
+ * into its home in the caller's frame, before anything else can change it. */
+static bool homes(const Stage *s, Word start, Word at)
+{
+    Word op = big32(s->ram + (at - 0x80000000u)), what = op >> 16 & 31, frame = 0;
+    const bool real = op >> 26 == 57;
+    if ((!real && op >> 26 != 43) || (op >> 21 & 31) != 29) return false;
+    if (real ? what != 12 && what != 14 : what < 4 || what > 7) return false;
+    for (Word a = start; a < at; a += 4) {
+        Word o = big32(s->ram + (a - 0x80000000u)), kind = o >> 26, to = kind ? o >> 16 & 31 : o >> 11 & 31;
+        if (o >> 16 == 0x27bd) {
+            frame = 0u - (Word)(int16_t)o;
+            continue;
+        }
+        if ((kind < 8 && (kind || (o & 63) == 8 || (o & 63) == 9)) || (kind >= 16 && kind < 24)) return false;
+        if (kind == 49 || kind == 53 || (!real && to == what && kind < 40)) return false;
+    }
+    return (int16_t)op >= (int16_t)frame && (int16_t)op < (int16_t)(frame + 16);
+}
+
+/* Kinds of store at the start of a function that native code makes too:
+ * the caller's saved registers, or arguments that came in registers. */
+enum { SAVES = 3, HOMES = 4 };
+
 /* Whether the original function at pc, entered `depth` bytes below the end of
  * a thread's stack, can write one of them. Answers yes when unsure. With
- * `saving`, saves at its start only set the flag. */
-static bool reaches(Stage *s, Word pc, Word depth, unsigned nested, bool *saving)
+ * `saving`, those stores only set it to their kind, HOMES if both occur. */
+static bool reaches(Stage *s, Word pc, Word depth, unsigned nested, uint8_t *saving)
 {
     if (depth >= RESIDUE) return false;
     unsigned k = find_entry(s, pc);
@@ -190,8 +215,13 @@ static bool reaches(Stage *s, Word pc, Word depth, unsigned nested, bool *saving
         } else if (kind >= 40 && kind != 49 && kind != 53 && base == 29) {
             Word deep = depth + frame - offset, size = kind == 40 ? 1 : kind == 41 ? 2 : kind == 61 ? 8 : 4;
             if (!residue(deep, deep - size)) continue;
-            if (!saving || !frame || !save(s, lift_table[k].start, at)) return true;
-            *saving = true;
+            if (!saving) return true;
+            if (homes(s, lift_table[k].start, at))
+                *saving = HOMES;
+            else if (!frame || !save(s, lift_table[k].start, at))
+                return true;
+            else if (!*saving)
+                *saving = SAVES;
         } else if (kind == 3) {
             if (reaches(s, (at & 0xf0000000u) | (op & 0x3ffffff) << 2, depth + frame, nested + 1, NULL)) return true;
         } else if (kind == 2) {
@@ -220,7 +250,7 @@ static bool saves(const Stage *s, unsigned k)
 static void save_registers(Stage *s, unsigned k)
 {
     Word sp = s->cpu.r[29], depth = s->process_end - sp, frame = 0;
-    if (!s->process || s->lift.every || depth >= RESIDUE || s->lift.reach[k * (RESIDUE / 8) + depth / 8] != 3) return;
+    if (!s->process || s->lift.every || depth >= RESIDUE || s->lift.reach[k * (RESIDUE / 8) + depth / 8] < SAVES) return;
     for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
         Word op = big32(s->ram + (at - 0x80000000u));
         if (op >> 16 == 0x27bd) {
@@ -228,6 +258,8 @@ static void save_registers(Stage *s, unsigned k)
             frame = 0u - (Word)(int16_t)op;
         } else if (save(s, lift_table[k].start, at))
             lift_u32(s, sp - frame + (Word)(int16_t)op, s->cpu.r[op >> 16 & 31]);
+        else if (homes(s, lift_table[k].start, at))
+            lift_u32(s, sp - frame + (Word)(int16_t)op, (op >> 26 == 57 ? s->cpu.f : s->cpu.r)[op >> 16 & 31]);
     }
 }
 
@@ -271,8 +303,8 @@ static bool allowed(Stage *s, unsigned k)
             if (residue(depth + frame - (Word)*at, depth + frame - (Word)*at - 4)) *known = 2;
     }
     if (!*known) {
-        bool saving = false;
-        *known = reaches(s, lift_table[k].start, depth, 0, &saving) ? 2 : saving ? 3 : 1;
+        uint8_t saving = 0;
+        *known = reaches(s, lift_table[k].start, depth, 0, &saving) ? 2 : saving ? saving : 1;
     }
     return *known != 2;
 }
@@ -290,6 +322,9 @@ bool lift_live(Stage *s, unsigned k)
 bool lift_direct(Stage *s, unsigned k)
 {
     if (s->lift.live[k] != 1 || (s->lift.verify && !s->lift.shadow) || !lift_live(s, k)) return false;
+    /* The argument registers hold something else here. lift_call sets them. */
+    const Word depth = s->process_end - s->cpu.r[29];
+    if (s->process && !s->lift.every && depth < RESIDUE && s->lift.reach[k * (RESIDUE / 8) + depth / 8] == HOMES) return false;
     save_registers(s, k);
     return true;
 }
