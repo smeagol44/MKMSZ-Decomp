@@ -114,7 +114,8 @@ static const SoulForm bounce_form = {"bounces", bounce_fields, 3};
 static const SoulField grab_fields[] = {NEED("reach_x", GRAB_REACH_X, 1, 200), NEED("reach_y", GRAB_REACH_Y, 1, 200), NEED("height", GRAB_HEIGHT, 1, 200),
     NEED("enemy_height", GRAB_ENEMY_HEIGHT, 1, 200), NAME("reaching", GRAB_REACHING, NAME_ANIMATION, 1),
     COUNT("reaching_rate", GRAB_REACHING_RATE, 1, 20, 2), NAME("holding", GRAB_HOLDING, NAME_ANIMATION, 1),
-    COUNT("holding_rate", GRAB_HOLDING_RATE, 1, 20, 2), COUNT("pause", GRAB_PAUSE, 0, 99, 0), COUNT("after", GRAB_AFTER, 0, 99, 0), FALL("fall", GRAB_DROP_GRAVITY, 1),
+    COUNT("holding_rate", GRAB_HOLDING_RATE, 1, 20, 2), COUNT("pause", GRAB_PAUSE, 0, 99, 0), COUNT("after", GRAB_AFTER, 0, 99, 0), RATE("fall_y", GRAB_DROP_Y, 0),
+    FALL("fall", GRAB_DROP_GRAVITY, 1),
     RATE("slam_x", GRAB_SLAM_X, 0), RATE("slam_y", GRAB_SLAM_Y, 0), FALL("slam_gravity", GRAB_SLAM_GRAVITY, 1),
     NEED("damage", GRAB_DAMAGE, 0, 250), PARTS("bounces", GRAB_BOUNCES, bounce_form, 1)};
 static const SoulForm grab_form = {"grab", grab_fields, sizeof grab_fields / sizeof *grab_fields};

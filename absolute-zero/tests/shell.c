@@ -3,6 +3,7 @@
 #include "rom.h"
 #include "save_file.h"
 #include "shell.h"
+#include "starter.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -228,6 +229,28 @@ static int randomizer(SDL_Window *window)
     launch(window, &o);
     shell_randomizer(&shell);
     CHECK(h->screen == HUB_HOME && !h->have_run && strstr(h->notice, "damaged"));
+    shell_close(&shell);
+
+    /* The example is written, chosen and there again at the next launch, a
+     * dropped package goes into the folder, and a damaged one says why. */
+    launch(window, &o);
+    shell_randomizer(&shell);
+    shell.quit = false;
+    CHECK(!h->draft.roster->count);
+    CHECK(!FOLLOW(PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(DOWN), PRESS(RETURN), PRESS(RETURN)));
+    CHECK(!fault && h->screen == HUB_ROSTER && h->draft.roster->ready == 1 && h->draft.value[CHOICE_FIGHTER] == 1 && h->good);
+    char error[SOUL_REASON];
+    CHECK(starter_write("made", "zoe", "Zoe", error) && SDL_SaveFile("wrong.soul", "junk", 4));
+    shell.quit = false;
+    CHECK(!FOLLOW({SCREEN_HUB, DROP, 0, "wrong.soul"}));
+    CHECK(!fault && h->draft.roster->count == 1 && !h->good && *h->notice);
+    shell.quit = false;
+    CHECK(!FOLLOW({SCREEN_HUB, DROP, 0, "made/zoe"}));
+    CHECK(!fault && h->draft.roster->ready == 2 && h->good && SDL_GetPathInfo("characters/zoe.soul", NULL));
+    shell_close(&shell);
+    CHECK(SDL_SaveFile("characters/example/animations.json", "{}", 2));
+    launch(window, &o); /* the chosen one can't be read any more */
+    CHECK(h->draft.roster->ready == 1 && h->draft.roster->count == 2 && !h->draft.value[CHOICE_FIGHTER]);
     shell_close(&shell);
 #undef PRESS
     return 0;

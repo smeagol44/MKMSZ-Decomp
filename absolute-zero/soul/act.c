@@ -484,16 +484,16 @@ static void forward(Machine *s, Word a, int distance)
 }
 static void behind(Machine *s, Word frame, int distance)
 {
-    enum { RANGE = 592, WALL = 4, NEAREST = 16, FLOOR_BOUND = 0x20000 };
+    enum { RANGE = 592, WALL = 4, NEAREST = 16, FLOOR_BOUND = 0x20000, FAR_BELOW = 0x7d0000 }; /* there the game says that there is no floor */
     const Word a = actor(s), c = current(s), enemy = enemy_within(s, RANGE);
     if (!enemy) return;
     const Word nearest = (Word)W(enemy + A_Y);
-    const int32_t enemy_floor = W(W(c + C_ENEMY) ? (Word)CALL(F_NEAREST, 0) + C_GROUND : (Word)c + C_GROUND);
+    const int32_t enemy_floor = W((Word)CALL(F_NEAREST, 0) + C_GROUND);
     CALL(F_FACE, a);
     const bool left = W(enemy + A_X) < W(a + A_X);
     int32_t y = (int32_t)nearest;
     if (enemy_floor - y >= 0 && enemy_floor - y <= FLOOR_BOUND) y = enemy_floor;
-    else if (W(c + C_GROUND) - y >= 0 && W(c + C_GROUND) != NO_FLOOR) y = W(c + C_GROUND);
+    else if (W(c + C_GROUND) - y >= 0 && W(c + C_GROUND) < FAR_BELOW) y = W(c + C_GROUND);
     PW(a + A_PATH_AT, W(enemy + A_PATH_AT));
     PW(a + A_X, W(enemy + A_X));
     PW(a + A_Z, W(enemy + A_Z));
@@ -1716,7 +1716,7 @@ static void grab_process(Act *x)
         PW(current(s) + C_EACH_STEP, 0);
         more(x, 0, FALL_RATE);
         more(x, 1, (Word)-1);
-        DO(4, F_JUMP, actor(s), 0, 0, (Word)g[GRAB_DROP_GRAVITY]);
+        DO(4, F_JUMP, actor(s), 0, (Word)g[GRAB_DROP_Y], (Word)g[GRAB_DROP_GRAVITY]);
         DO(5, F_EXIT, actor(s));
         PW(current(s) + C_CALLBACK, VA(F_CONTROL));
         CALL(F_INSTALL, current(s), VA(F_CONTROL));

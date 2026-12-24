@@ -13,6 +13,7 @@
     "holding_rate": 3,
     "pause": 2,
     "after": 5,
+    "fall_y": 2.53799,
     "fall": 1.40996,
     "slam_x": 6.66664,
     "slam_y": 26,
