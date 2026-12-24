@@ -10,7 +10,8 @@ exe = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 SCREENS = {"rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "options", "video", "video-textures",
-           "audio", "controls", "binds", "binds-waiting", "game", "splash", "pause", "pause-leave"}
+           "audio", "controls", "binds", "binds-waiting", "game", "splash", "pause", "pause-leave",
+           "randomizer", "randomizer-new", "randomizer-map", "randomizer-extras"}
 
 
 def capture(png):

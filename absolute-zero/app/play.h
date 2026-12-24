@@ -8,6 +8,18 @@ Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsig
  * use it. */
 Play *campaign_open(const char *path, const char *folder, bool replay, bool muted, unsigned number, unsigned retry,
                     unsigned difficulty, bool resume);
+/* A game whose stages come from elsewhere, such as the Randomizer's. Folder
+ * as above, or NULL for a game that keeps no save of its own. The source has
+ * to outlive the game, and closes nothing. */
+typedef struct {
+    void *context;
+    Stage *(*open)(void *context, CampaignSave *save);
+    bool (*stepped)(void *context, const Stage *stage); /* false: the game is over */
+    const struct RunPicture *(*picture)(void *context, const Stage *stage, bool blend);
+    const uint8_t *image; /* for the sound, or NULL */
+    size_t size;
+} PlaySource;
+Play *play_from(const char *path, const char *folder, const PlaySource *source, bool muted);
 bool campaign_verify(const char *path);
 void play_close(Play *game);
 /* Sound only. The caller stops passing time to play_advance. */

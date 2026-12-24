@@ -11,6 +11,8 @@ bool options(int argc, char **argv, Options *o)
             o->replay = true;
         else if (!strcmp(arg, "--night-signal"))
             o->demo = true;
+        else if (!strcmp(arg, "--randomizer"))
+            o->randomizer = true;
         else if (!strcmp(arg, "--menu-tour") && i + 1 < argc)
             o->menus = argv[++i];
         else if (!strcmp(arg, "--temple"))
@@ -102,5 +104,6 @@ bool options(int argc, char **argv, Options *o)
     if (o->rom && (o->demo || o->menus)) return false;
     if (o->demo && o->menus) return false;
     o->app = !o->rom && !o->demo && !o->menus;
+    if (o->randomizer && !o->app) return false;
     return true;
 }

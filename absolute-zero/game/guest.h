@@ -2,6 +2,7 @@
 #define AZ_GUEST_H
 /* MKMSZ as a guest of Byward: what the game's side of a machine consists of.
  * Private to this folder and to the checks that look inside a stage. */
+#include "extension.h"
 #include "pulse.h"
 #include "sound.h"
 #include <byward/lift.h>
@@ -26,8 +27,9 @@ typedef struct {
 
 struct Stage {
     Machine machine; /* first, see stage_of */
-    Hosted host;
-    const uint8_t *rom;
+    const uint8_t *rom;   /* what the game loads from */
+    const uint8_t *clean; /* the owner's image */
+    const Extension *extension;
     SoundSink sink;
     void *context;
     WessBank bank; /* live play only */
@@ -36,6 +38,8 @@ struct Stage {
     Word restore_slot;
     Pulse pulse; /* the host's, not part of the machine */
     bool loop; /* the recovered frame loop owns a host stack */
+    Hosted host; /* last: the extension's state follows it */
+    max_align_t extra[];
 };
 static inline Stage *stage_of(Machine *s)
 {
@@ -43,9 +47,12 @@ static inline Stage *stage_of(Machine *s)
 }
 
 extern const MachineHost mkmsz_host;
-/* The typed bridge (bridge.c): hook values from BRIDGE_HOOK up. */
-enum { SERVICE_HOOK = 1, BRIDGE_HOOK = 2 };
+/* The typed bridge (bridge.c): hook values from BRIDGE_HOOK up. An
+ * extension's own places have EXTENSION_HOOK plus the overlay's place in
+ * extension_banks (stage.c). */
+enum { SERVICE_HOOK = 1, BRIDGE_HOOK = 2, EXTENSION_HOOK = 128 };
 void bridge_bind(Machine *s);
+Word bridge_entry(unsigned index); /* 0 past the last one */
 bool bridge_call(Machine *s, unsigned id);
 bool bridge_claims(unsigned hook, unsigned bank);
 bool sound_service(Machine *s, Word pc, Word *value);

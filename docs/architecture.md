@@ -53,6 +53,8 @@ Everything specific to MKMSZ reaches Byward through one of these:
 | Draw queue as quads in space, scenery beyond the console's screen | [queue.c](../absolute-zero/game/queue.c), [scenery.c](../absolute-zero/game/scenery.c), [visual.c](../absolute-zero/game/visual.c), [stage_draw.cpp](../absolute-zero/app/stage_draw.cpp) |
 | Rhythm of the Rumble Pak | [pulse.c](../absolute-zero/game/pulse.c) |
 | Options | the table in [settings.c](../absolute-zero/app/settings.c) |
+| Modules beside the stock game | [extension.h](../absolute-zero/game/extension.h): an image, guarded patches, hooks and run state |
+| Randomizer and imported fighters | [randomizer/](../absolute-zero/randomizer/), its choices in [choices.c](../absolute-zero/randomizer/choices.c) |
 
 ### Remaining coupling
 

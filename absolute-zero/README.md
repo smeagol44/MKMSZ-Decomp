@@ -13,6 +13,8 @@ from the engine, [Aurora V](../docs/campaigns/aurora/aurora5.md) the
 five-stage reference run and live play, and
 [Aurora VI](../docs/campaigns/aurora/aurora6.md) its picture, widescreen,
 sound and settings, with their limits.
+[randomizer/](randomizer/) is the Randomizer with its imported fighters, a
+module beside the stock game: [Entropy I](../docs/campaigns/entropy/entropy1.md).
 
 Use `--campaign` for the full recording or `--temple` for the old regression with `--verify` or `--replay`. A scripted ROM run
 without a mode retains Aurora II solo behavior. `--duel` runs Aurora III.

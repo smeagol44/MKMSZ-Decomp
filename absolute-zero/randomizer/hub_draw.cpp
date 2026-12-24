@@ -1,0 +1,160 @@
+// The Randomizer's menus, drawn from a const Hub.
+#include "draw.h"
+#include <algorithm>
+#include <cmath>
+#include <string>
+
+namespace {
+constexpr Color ICE = 0x00dff6ff, TEXT = 0xe8f3faff, MUTED = 0x8aa5baff, AMBER = 0xffbf69ff, GREEN = 0x74e8a0ff;
+constexpr float MIDDLE = 640;
+
+Color fade(Color c, float alpha)
+{
+    return (c & 0xffffff00u) | Color(float(c & 255) * std::clamp(alpha, 0.f, 1.f) + .5f);
+}
+
+std::string clip(Canvas &c, std::string s, float size, float width)
+{
+    if (c.measure(s.c_str(), size) <= width) return s;
+    while (!s.empty() && c.measure((s + "...").c_str(), size) > width) s.pop_back();
+    return s + "...";
+}
+
+void chevron(Canvas &c, float x, float y, float side, Color tint)
+{
+    c.line({x + 4 * side, y}, {x - 3 * side, y - 7}, tint, 2);
+    c.line({x + 4 * side, y}, {x - 3 * side, y + 7}, tint, 2);
+}
+
+void footer(Canvas &c, const Front &f, const Hub &h, float a)
+{
+    const bool pad = f.input == INPUT_PAD;
+    const std::string keys[2] = {pad ? f.accept : "Enter", pad ? f.back : "Esc"};
+    const bool map = h.screen == HUB_MAP && h.selected < 0;
+    const char *words[2] = {h.typing ? "Done" : map ? "Enter the stage" : "Select", h.typing ? "Done" : "Back"};
+    float width = 36;
+    for (int i = 0; i < 2; ++i) width += c.measure(keys[i].c_str(), 17, 0, true) + c.measure(words[i], 18) + 26;
+    float x = MIDDLE - width / 2, y = 676;
+    for (int i = 0; i < 2; ++i) {
+        const float key = c.measure(keys[i].c_str(), 17, 0, true);
+        c.outline({x, y - 3}, {x + key + 16, y + 24}, 5, fade(0x8aa5ba80, a), 1);
+        c.text({x + 8, y}, 17, fade(TEXT, a), keys[i].c_str(), 0, 0, true);
+        c.text({x + key + 26, y - .5f}, 18, fade(MUTED, a), words[i]);
+        x += key + 26 + c.measure(words[i], 18) + 36;
+    }
+}
+
+void row(Canvas &c, const Hub &h, int i, float a)
+{
+    char label[40], value[40];
+    hub_row_text(&h, i, label, sizeof label, value, sizeof value);
+    const HubBox b = hub_box(&h, i);
+    const bool on = i == h.selected, open = hub_row_open(&h, i);
+    if (!open) a *= .45f;
+    if (on) {
+        c.box({b.x, b.y}, {b.x + b.w, b.y + b.h}, 6, fade(0x00dff61c, a));
+        c.box({b.x, b.y + 9}, {b.x + 3, b.y + b.h - 9}, 1.5f, fade(ICE, a));
+    }
+    const Color tint = fade(on ? 0xffffffff : 0xb9cddcff, a);
+    const float y = b.y + b.h / 2;
+    if (!*value) {
+        c.text({b.x + b.w / 2, y - 15}, 23, tint, label, .5f, .3f, true);
+        return;
+    }
+    c.text({b.x + 22, y - 14}, 22, tint, label, 0, .3f, true);
+    const float center = b.x + b.w * .75f, half = b.w * .25f - 22;
+    c.text({center, y - 13}, 20, fade(on ? ICE : MUTED, a), clip(c, value, 20, 2 * half - 24).c_str(), .5f);
+    if (on && open && hub_row_steps(&h, i) && !h.typing) {
+        chevron(c, center - half, y, -1, fade(ICE, a));
+        chevron(c, center + half, y, 1, fade(ICE, a));
+    }
+}
+
+void card(Canvas &c, const Hub &h, int stage, float a)
+{
+    const HubBox b = hub_card(stage);
+    const StageCount n = hub_count(&h, stage);
+    const bool on = h.selected == stage - WORLD_STAGES, here = h.run.stage == world_stages[stage].number;
+    c.box({b.x, b.y}, {b.x + b.w, b.y + b.h}, 10, fade(on ? 0x14466ae0 : 0x0f294a90, a));
+    if (on) c.outline({b.x, b.y}, {b.x + b.w, b.y + b.h}, 10, fade(ICE, a), 2);
+    c.text({b.x + 18, b.y + 12}, 25, fade(on ? 0xffffffff : TEXT, a), world_stages[stage].name, 0, .5f, true);
+    if (n.cleared) c.text({b.x + b.w - 18, b.y + 17}, 17, fade(GREEN, a), "Cleared", 1);
+    else if (here) c.text({b.x + b.w - 18, b.y + 17}, 17, fade(MUTED, a), "Last visited", 1);
+    // What has been found, as a bar of one piece for each place.
+    const float width = b.w - 36, step = width / float(std::max(n.places, 1u));
+    for (unsigned i = 0; i < n.places; ++i) {
+        const float x = b.x + 18 + step * float(i);
+        c.box({x, b.y + 54}, {x + step - 2, b.y + 62}, 1.5f, fade(i < n.found ? ICE : 0x8aa5ba40, a));
+    }
+    char text[48];
+    std::snprintf(text, sizeof text, "%u of %u found", n.found, n.places);
+    c.text({b.x + 18, b.y + 74}, 18, fade(TEXT, a), text);
+    if (n.found == n.places) std::snprintf(text, sizeof text, "Nothing left here");
+    else if (n.open) std::snprintf(text, sizeof text, "%u in reach now", n.open);
+    else std::snprintf(text, sizeof text, "Needs a key");
+    c.text({b.x + 18, b.y + 98}, 18, fade(n.found == n.places ? MUTED : n.open ? ICE : AMBER, a), text);
+    for (unsigned i = 0; i < n.all_keys; ++i) {
+        const Point p{b.x + b.w - 24 - 18 * float(n.all_keys - 1 - i), b.y + 86};
+        c.disc(p, 5, fade(i < n.keys ? GREEN : 0x8aa5ba40, a));
+    }
+    if (n.all_keys) c.text({b.x + b.w - 18, b.y + 98}, 15, fade(MUTED, a), "Keys", 1);
+}
+
+void status(Canvas &c, const Hub &h, float a)
+{
+    const unsigned minutes = h.run.steps / 1800;
+    const int lives = h.run.over ? 0 : h.run.lives + 1;
+    char text[200], powers[32] = "";
+    if (h.rules.value[CHOICE_POWERS]) std::snprintf(powers, sizeof powers, "%d of %d powers     ", h.run.powers, POWERS);
+    std::snprintf(text, sizeof text, "%u of %u places     %s%d %s     %d continues     %u:%02u", hub_found(&h),
+                  h.plan.count, powers, lives, lives == 1 ? "life" : "lives", h.run.continues, minutes / 60, minutes % 60);
+    c.text({MIDDLE, 484}, 20, fade(TEXT, a), text, .5f);
+    const char *line = h.run.won ? "This run is finished" : h.run.over ? "This run is over" : nullptr;
+    char need[80];
+    if (!line && h.plan.required_powers > 0) {
+        std::snprintf(need, sizeof need, "The end of Fortress opens with %d of the powers", h.plan.required_powers);
+        line = need;
+    }
+    if (line) c.text({MIDDLE, 514}, 19, fade(h.run.won ? GREEN : h.run.over ? AMBER : MUTED, a), line, .5f);
+}
+}
+
+void draw_hub(Canvas &c, const Hub &h, const Front &f, float screen)
+{
+    const float a = screen * h.shown * h.shown * (3 - 2 * h.shown);
+    static const char *const titles[] = {"RANDOMIZER", "", "NEW RUN", "FIGHTER AND EXTRAS", "REPLACE YOUR RUN?", "PLAY THE STORY"};
+    const bool tall = h.screen == HUB_NEW || h.screen == HUB_EXTRAS;
+    float note = 628;
+    if (h.screen == HUB_MAP) {
+        c.text({MIDDLE, 48}, 28, fade(TEXT, a), "CHOOSE A STAGE", .5f, 8, true);
+        c.text({MIDDLE, 92}, 18, fade(MUTED, a), (std::string("Seed  ") + h.rules.seed).c_str(), .5f, 1);
+        for (int i = 0; i < WORLD_STAGES; ++i) card(c, h, i, a);
+        status(c, h, a);
+        note = 548;
+    } else {
+        c.text({MIDDLE, tall ? 52.f : 160.f}, 28, fade(TEXT, a), titles[h.screen], .5f, 8, true);
+        if (h.screen == HUB_REPLACE)
+            c.text({MIDDLE, 230}, 20, fade(MUTED, a), "You have a run that isn't finished. A new one takes its place.", .5f);
+        if (h.screen == HUB_HOME)
+            c.text({MIDDLE, 206}, 20, fade(MUTED, a), "Eight open stages. Keys, powers and items lie somewhere else each time.", .5f);
+    }
+    const int first = tall ? h.top : 0, last = tall ? std::min(h.top + int(HUB_VISIBLE), h.count) : h.count;
+    for (int i = first; i < last; ++i) {
+        row(c, h, i, a);
+        const HubBox b = hub_box(&h, i);
+        // The heading stays in sight while its rows scroll.
+        const char *section = h.rows[i].section;
+        for (int j = i; !section && i == first && j >= 0 && h.rows[j].item != ROW_BACK; --j) section = h.rows[j].section;
+        if (tall && section) c.text({b.x - 24, b.y + 9}, 19, fade(ICE, a * .8f), section, 1, .5f, true);
+    }
+    if (tall && h.count > HUB_VISIBLE) {
+        const float track = HUB_VISIBLE * 46.f - 4, size = track * HUB_VISIBLE / float(h.count);
+        const float y = 126 + (track - size) * float(h.top) / float(h.count - HUB_VISIBLE);
+        c.box({1002, y}, {1005, y + size}, 1.5f, fade(0x8aa5ba90, a));
+    }
+    if (tall) note = 604;
+    // A message takes the place of the note until something else is said.
+    if (h.notice[0]) c.text({MIDDLE, note}, 19, fade(h.good ? ICE : AMBER, a), clip(c, h.notice, 19, 1200).c_str(), .5f);
+    else c.text({MIDDLE, note}, 19, fade(MUTED, a), hub_note(&h), .5f);
+    footer(c, f, h, a);
+}

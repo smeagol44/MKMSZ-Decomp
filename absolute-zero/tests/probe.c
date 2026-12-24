@@ -1,0 +1,298 @@
+/* Private driver: play a scripted stage with an extension and take pictures
+ * without a window. Never run with media in CI.
+ *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
+ *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...]
+ *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
+ *         [--dump STEP:ADDRESS=WORDS,...] guest memory before the step
+ *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
+ *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
+ *         [--changes STEP] tell each new action of the player from there on
+ *         [--extras turn,attack,specials,jump,run] other controls, with --seed
+ *         [--outfit MODE] a value of the outfit's choice
+ *         [--fighter N] 1 to 4, from --donor FILE, with --seed
+ *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
+ * PAD is a hexadecimal mask as in campaign_pad. */
+#include "cartridge.h"
+#include "extension.h"
+#include "run.h"
+#include "voice.h"
+#include "visual.h"
+#include <byward/lift.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { W = 640, H = 480 };
+
+static uint8_t *load(const char *path, size_t size)
+{
+    FILE *f = fopen(path, "rb");
+    uint8_t *data = malloc(size + 1);
+    if (!f || !data || fread(data, 1, size + 1, f) != size) {
+        fprintf(stderr, "cannot read %s\n", path);
+        exit(1);
+    }
+    fclose(f);
+    return data;
+}
+
+/* On the console's screen. This picture is for looking at positions and
+ * textures. How the game looks is the engine's scene pass. */
+static void triangle(uint8_t *out, const QueueView *q, const SceneQuad *quad, const SceneCorner *a, const SceneCorner *b,
+                     const SceneCorner *c)
+{
+    if (a->z < 1 || b->z < 1 || c->z < 1) return;
+    const float zoom = 2 * q->focal;
+    const float x[] = {W / 2 + zoom * a->x / a->z, W / 2 + zoom * b->x / b->z, W / 2 + zoom * c->x / c->z};
+    const float y[] = {H / 2 + zoom * a->y / a->z, H / 2 + zoom * b->y / b->z, H / 2 + zoom * c->y / c->z};
+    const float area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
+    if (fabsf(area) < 1e-4f) return;
+    int x0 = (int)fmaxf(0, floorf(fminf(x[0], fminf(x[1], x[2])))), x1 = (int)fminf(W - 1, ceilf(fmaxf(x[0], fmaxf(x[1], x[2]))));
+    int y0 = (int)fmaxf(0, floorf(fminf(y[0], fminf(y[1], y[2])))), y1 = (int)fminf(H - 1, ceilf(fmaxf(y[0], fmaxf(y[1], y[2]))));
+    for (int j = y0; j <= y1; ++j)
+        for (int i = x0; i <= x1; ++i) {
+            const float px = (float)i + .5f, py = (float)j + .5f;
+            const float u = ((x[1] - px) * (y[2] - py) - (x[2] - px) * (y[1] - py)) / area;
+            const float v = ((x[2] - px) * (y[0] - py) - (x[0] - px) * (y[2] - py)) / area, w = 1 - u - v;
+            if (u < 0 || v < 0 || w < 0) continue;
+            const int s = (int)fmaxf(quad->left, fminf(quad->right, floorf(u * a->u + v * b->u + w * c->u)));
+            const int t = (int)fmaxf(quad->top, fminf(quad->bottom, floorf(u * a->v + v * b->v + w * c->v)));
+            const uint32_t texel = quad->texture ? q->pixels[t * QUEUE_SIDE + s] : UINT32_MAX;
+            const float alpha = (float)(texel >> 24) * (float)(a->tint >> 24) / 65025.f;
+            if (alpha <= 0) continue;
+            uint8_t *p = out + 3 * (j * W + i);
+            for (int k = 0; k < 3; ++k) {
+                const float shade = u * (float)(a->tint >> 8 * k & 255) + v * (float)(b->tint >> 8 * k & 255) +
+                                    w * (float)(c->tint >> 8 * k & 255);
+                p[k] = (uint8_t)fminf(255, (float)p[k] * (quad->light ? 1 : 1 - alpha) + alpha * (float)(texel >> 8 * k & 255) * shade / 255.f);
+            }
+        }
+}
+
+static void picture(const StageView *v, const char *folder, unsigned step)
+{
+    static uint8_t out[W * H * 3];
+    char name[512];
+    memset(out, 0, sizeof out);
+    for (unsigned i = 0; i < v->queue->count; ++i) {
+        const SceneQuad *q = &v->queue->quads[i];
+        triangle(out, v->queue, q, &q->corner[1], &q->corner[0], &q->corner[3]);
+        triangle(out, v->queue, q, &q->corner[1], &q->corner[3], &q->corner[2]);
+    }
+    snprintf(name, sizeof name, "%s/%06u.ppm", folder, step);
+    FILE *f = fopen(name, "wb");
+    if (!f) return;
+    fprintf(f, "P6 %d %d 255\n", W, H);
+    fwrite(out, 1, sizeof out, f);
+    fclose(f);
+}
+
+static bool listed(const char *list, unsigned step)
+{
+    while (list && *list) {
+        char *end;
+        const unsigned long from = strtoul(list, &end, 10);
+        if (*end == '/') { /* every nth */
+            const unsigned long n = strtoul(end + 1, &end, 10);
+            if (step >= from && n && (step - from) % n == 0) return true;
+        } else if (step == from)
+            return true;
+        list = *end ? end + 1 : end;
+    }
+    return false;
+}
+
+static void poke(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, address, value;
+    int used;
+    while (list && sscanf(list, "%u:%x=%x%n", &at, &address, &value, &used) == 3) {
+        if (at == step) put32(s, address, value);
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
+static void dump(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, address, count;
+    int used;
+    while (list && sscanf(list, "%u:%x=%u%n", &at, &address, &count, &used) == 3) {
+        for (unsigned i = 0; at == step && i < count; ++i)
+            printf("%s%08x%s", i % 8 ? " " : "    ", (unsigned)word_at(s, address + 4 * i), i % 8 == 7 || i + 1 == count ? "\n" : "");
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
+static void start(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, function;
+    int used;
+    while (list && sscanf(list, "%u:%x%n", &at, &function, &used) == 2) {
+        if (at == step) {
+            /* As the stage does it between frames, with an argument of 0. */
+            put32(s, 0x802ece20, 0x80111eac);
+            put32(s, 0x80111eac + 0x6f4, 0);
+            stage_call_idle(s, 0x8002830c, 0x15, function);
+        }
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
+static void visit(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, place;
+    int used;
+    while (list && sscanf(list, "%u:%u%n", &at, &place, &used) == 2) {
+        const Word actor = word_at(s, 0x802e73dc);
+        if (at == step && actor && place < PICKUPS) {
+            const WorldStage *stage = world_stage(places[place].stage);
+            const Word record = 0x802ece30 + places[place].record - stage->overlay_rom;
+            put32(s, actor + 0x2c, word_at(s, record) - 0x1800);
+            put32(s, actor + 0x30, word_at(s, record + 4) - 0x3000);
+            put32(s, actor + 0x34, word_at(s, record + 8));
+        }
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
+static bool option(const char *list, const char *name)
+{
+    const char *at = list ? strstr(list, name) : NULL;
+    return at && (at == list || at[-1] == ',') && (!at[strlen(name)] || at[strlen(name)] == ',');
+}
+
+static void report(const Stage *s, const Plan *plan)
+{
+    const RunState *t = run_state(s);
+    const Progress *run = &t->run;
+    printf("  run: stage %d page %d powers %d sparks %d lives %d continues %d health %d owed %d cleared %x%s%s found", run->stage,
+           run->page, run->powers, run->sparks, run->lives, run->continues, run->health, run->owed_count, run->cleared,
+           run->over ? " over" : "", run->won ? " won" : "");
+    for (unsigned i = 0; i < plan->count; ++i)
+        if (run_has(run, i)) printf(" %u:%s", i, reward_info[plan->at[i]].key);
+    for (int b = 0; b < BOXES; ++b) {
+        printf(" |");
+        for (int i = 0; i < SLOTS; ++i)
+            if (run->box[b][i] != NO_ITEM) printf(" %d", run->box[b][i]);
+    }
+    puts("");
+}
+
+int main(int argc, char **argv)
+{
+    const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
+    unsigned changes = UINT32_MAX;
+    int outfit = 0, fighter = 0, toasty_seen = 0;
+    int doing = -1, facing = -1;
+    const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL, *dumps = NULL;
+    unsigned number = 0, retry = 0;
+    for (int i = 2; i + 1 < argc; i += 2) {
+        if (!strcmp(argv[i], "--image")) image = argv[i + 1];
+        else if (!strcmp(argv[i], "--stage")) number = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--retry")) retry = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--run")) run = argv[i + 1];
+        else if (!strcmp(argv[i], "--shot")) shots = argv[i + 1];
+        else if (!strcmp(argv[i], "--out")) out = argv[i + 1];
+        else if (!strcmp(argv[i], "--state")) states = argv[i + 1];
+        else if (!strcmp(argv[i], "--set")) sets = argv[i + 1];
+        else if (!strcmp(argv[i], "--dump")) dumps = argv[i + 1];
+        else if (!strcmp(argv[i], "--start")) starts = argv[i + 1];
+        else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
+        else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
+        else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
+        else if (!strcmp(argv[i], "--fighter")) fighter = atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--donor")) donor = argv[i + 1];
+        else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
+        else return 2;
+    }
+    if (argc < 2) return 2;
+    uint8_t *rom = load(argv[1], ROM_SIZE), *other = image ? load(image, ROM_SIZE) : NULL;
+    const Extension extension = {.image = other, .image_size = ROM_SIZE};
+    Randomizer *r = NULL;
+    Stage *s;
+    if (seed) {
+        RunOptions o = {.plan = {.powers = !option(options, "experience"), .clears = option(options, "clears"),
+                                 .shuffle_powers = option(options, "order"), .enemies = option(options, "enemies"),
+                                 .required = REQUIRED_STOCK},
+                        .difficulty = 2, .lives = 5, .continues = 3, .keep_health = true, .story = option(options, "story"),
+                        .all_keys = option(options, "keys"), .all_powers = option(options, "powers")};
+        static char text[8192];
+        char error[96];
+        Progress run;
+        seed_from_text(seed, o.plan.seed);
+        const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
+                                    option(extras, "run")},
+                          .outfit = {outfit, 60}, .fighter = fighter, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
+        r = randomizer_open(rom, &o, &x, error, sizeof error);
+        free((void *)(uintptr_t)x.donor);
+        if (!r) return fprintf(stderr, "%s\n", error), 1;
+        plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
+        if (option(options, "spoil")) puts(text);
+        run_new(&o, &run);
+        s = randomizer_play(r, &run, (int)number);
+    } else
+        s = campaign_extend(rom, ROM_SIZE, number, retry, 2, NULL, false, &extension);
+    if (!s || *stage_error(s)) {
+        fprintf(stderr, "open: %s\n", stage_error(s));
+        return 1;
+    }
+    Visual *v = visual_open(s);
+    const LiftStats begin = lift_stats(stage_machine(s));
+    printf("native functions %u of %u\n", begin.live, begin.functions);
+    unsigned step = 0;
+    int result = 0;
+    while (*run && !result) {
+        char *end;
+        unsigned long steps = strtoul(run, &end, 10), pad = strtoul(*end == ':' ? end + 1 : "0", &end, 16);
+        run = *end ? end + 1 : end;
+        while (steps--) {
+            ++step;
+            poke(stage_machine(s), sets, step);
+            dump(stage_machine(s), dumps, step);
+            visit(stage_machine(s), visits, step);
+            start(stage_machine(s), starts, step);
+            if (!stage_step(s, (uint16_t)pad) || !visual_sample(v, s)) {
+                fprintf(stderr, "step %u: %s\n", step, stage_error(s));
+                result = 1;
+                break;
+            }
+            const StageState *t = stage_state(s);
+            int away = -1;
+            if (r && randomizer_toasty(s, &away) && away == 0 && !toasty_seen++) printf("%u toasty\n", step);
+            if (listed(states, step)) {
+                printf("%u stage %d act %x x %d y %d hp %d mana %d xp %d lives %d lock %d", step, t->stage, t->player.action,
+                       t->player.x, t->player.y, t->player.health, t->mana, t->xp, t->lives, t->lock);
+                for (int k = 0; k < t->enemy_count; ++k)
+                    printf(" [%d %d hp %d act %x]", t->enemies[k].kind, t->enemies[k].x, t->enemies[k].health, t->enemies[k].action);
+                puts("");
+                if (r) report(s, randomizer_plan(r));
+            }
+            if (step >= changes) {
+                Machine *m = stage_machine(s);
+                const Word actor = word_at(m, 0x802e73dc);
+                const int left = actor ? (int)(half_at(m, actor + 0x8c) >> 4 & 1) : -1;
+                if (t->player.action != doing || left != facing)
+                    printf("%u pad %lx act %x %s x %d vx %d mana %d\n", step, pad, t->player.action, left ? "<" : ">", t->player.x,
+                           actor ? (int)word_at(m, actor + 0x18) >> 8 : 0, t->mana);
+                doing = t->player.action;
+                facing = left;
+            }
+            if (listed(shots, step)) picture(visual_present(v, 1), out, step);
+        }
+    }
+    const LiftStats stats = lift_stats(stage_machine(s));
+    printf("steps %u calls %llu unproven %llu missing %u\n", step, stats.calls, stats.leftovers, visual_present(v, 1)->misses);
+    visual_close(v);
+    stage_close(s);
+    randomizer_close(r);
+    free(rom);
+    free(other);
+    return result;
+}

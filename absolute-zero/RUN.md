@@ -124,6 +124,59 @@ time, so that a new save can't hide the old ones. Check free space and
 permissions of the folder. A build from before that change does not see newer
 saves.
 
+## Randomizer
+
+**Randomizer** in the main menu opens a second way to play. All eight stages
+are open from the start, and keys, powers and items lie somewhere else in every
+seed. Your normal game and its saves are not touched.
+
+- **New run**: a seed (type one, or keep the one that is offered) and the
+  rules. Everything you need can always be reached.
+- **The stage map** shows what you have found, which keys belong where and how
+  many places are in reach. A run is written to disk as you play. Leave a stage
+  at any time; it starts again when you return, without what you took.
+- **Fighter and extras**: another fighter, colors, other controls, minimap and
+  messages. They can change between stages.
+- **Play the story**: the normal game with those extras, and its own save.
+- **Write a spoiler list** tells where everything is.
+
+Stand at an item and use Interact to take it. In the inventory, Run switches
+pages: four boxes, the keys of this stage and the powers.
+
+### Other fighters
+
+Sektor, Reptile, Rayden and Cyber Smoke come from your own image of **Mortal
+Kombat Trilogy for Nintendo 64, USA Rev. 2** (12 MiB, `.z64`, `.v64` or `.n64`).
+Choose it once under **Fighter and extras**, **Trilogy image**, then pick the
+fighter in the row above. The image is only read. It also brings "Toasty!" and
+other voices for Temple's opening, both of which can be switched off.
+
+Tap directions quickly, one after another. Forward is where he looks. The
+powers page of the inventory shows the same list.
+
+| Fighter | Move | Input |
+|---|---|---|
+| Sektor | Missile | Forward, forward, low punch |
+| | Double missile | Back, back, forward, low punch |
+| | Heat-seeking missile | Forward, down, back, high punch |
+| | Teleport uppercut | Forward, forward, low kick |
+| Reptile | Acid spit | Forward, forward, high punch |
+| | Fast, slow force ball | Forward, forward or back, back, both punches |
+| | Reverse elbow | Back, forward, low kick |
+| | Invisibility | Up, down, high kick |
+| Rayden | Lightning | Down, forward, low punch |
+| | Reverse lightning | Down, back, low punch |
+| | Torpedo | Back, back, forward |
+| | Teleport | Down, up |
+| | Shocker | Hold high punch, then let go |
+| Cyber Smoke | Spear | Back, back, low punch |
+| | Teleport uppercut | Forward, forward, low kick |
+| | Air grab | Guard while both are in the air |
+| | Invisibility | Hold guard: up, up, run |
+
+Files are in the folder below, under `randomizer`: `run.txt`, the run before it,
+`extras.txt` and the spoiler list.
+
 ## Command line
 
 Everything below works without the menus. Use your own path. On Windows

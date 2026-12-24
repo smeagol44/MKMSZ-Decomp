@@ -16,7 +16,8 @@ struct Play {
     Mixer *mixer;
     CampaignSave save;
     char *save_path;
-    bool replay, campaign, resume, offline;
+    PlaySource source;
+    bool replay, campaign, resume, offline, over;
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
 };
@@ -27,7 +28,9 @@ static bool begin(Play *p)
     p->visual = NULL;
     stage_close(p->stage);
     StageMode mode = !p->campaign ? TEMPLE_REGRESSION : p->replay ? CAMPAIGN_REFERENCE : CAMPAIGN_LIVE;
-    p->stage = mode == CAMPAIGN_LIVE
+    p->over = false;
+    p->stage = p->source.open ? p->source.open(p->source.context, &p->save)
+               : mode == CAMPAIGN_LIVE
                    ? campaign_play(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, &p->save, p->resume)
                    : campaign_start(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, mode);
     if (*stage_error(p->stage)) return SDL_SetError("%s", stage_error(p->stage));
@@ -39,8 +42,8 @@ static bool begin(Play *p)
 
 static Mixer *open_mixer(const Play *p, bool offline)
 {
-    return mixer_open(&(MixerConfig){.image = p->rom,
-                                     .size = ROM_SIZE,
+    return mixer_open(&(MixerConfig){.image = p->source.image ? p->source.image : p->rom,
+                                     .size = p->source.image ? p->source.size : ROM_SIZE,
                                      .layout = &mkmsz_sounds,
                                      .hz = TICK_HZ,
                                      .music_tag = MUSIC_TAG,
@@ -77,8 +80,8 @@ Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsig
     return campaign_open(path, NULL, replay, muted, UINT32_MAX, retry, difficulty, false);
 }
 
-Play *campaign_open(const char *path, const char *folder, bool replay, bool muted, unsigned number, unsigned retry,
-                    unsigned difficulty, bool resume)
+static Play *open_game(const char *path, const char *folder, const PlaySource *source, bool replay, bool muted,
+                       unsigned number, unsigned retry, unsigned difficulty, bool resume)
 {
     SDL_IOStream *io = SDL_IOFromFile(path, "rb");
     if (!io) return NULL;
@@ -88,6 +91,7 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
     SDL_CloseIO(io);
     if (!ok) SDL_SetError("Expected a clean 16 MiB MKMSZ USA Rev. 0 big-endian .z64 file");
     if (p) {
+        if (source) p->source = *source;
         p->replay = replay;
         p->campaign = number != UINT32_MAX;
         p->number = p->campaign ? number : 0;
@@ -106,6 +110,17 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
         if (!p->mixer) SDL_Log("Audio disabled: %s", SDL_GetError());
     }
     return p;
+}
+
+Play *campaign_open(const char *path, const char *folder, bool replay, bool muted, unsigned number, unsigned retry,
+                    unsigned difficulty, bool resume)
+{
+    return open_game(path, folder, NULL, replay, muted, number, retry, difficulty, resume);
+}
+
+Play *play_from(const char *path, const char *folder, const PlaySource *source, bool muted)
+{
+    return open_game(path, folder, source, false, muted, 0, 0, 0, false);
 }
 
 void play_close(Play *p)
@@ -136,7 +151,7 @@ bool play_shakes(const Play *p)
 
 bool play_ended(const Play *p)
 {
-    return stage_state(p->stage)->ended;
+    return p->over || stage_state(p->stage)->ended;
 }
 
 /* Sigma V logical actions, before the game's button configuration. These
@@ -211,6 +226,7 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
         }
         if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
             return SDL_SetError("%s", stage_error(p->stage));
+        if (p->source.stepped && !p->source.stepped(p->source.context, p->stage)) p->over = true;
         const StageState *v = stage_state(p->stage);
         if (p->offline && !check_sound(p->mixer, v->step, p->length)) return false;
         if ((v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
@@ -221,6 +237,7 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
     f->stage = visual_present(p->visual, blend ? f->view.alpha : 1);
     f->view.cut = f->stage->cut;
     f->temple = f->stage->scene;
+    f->run = p->source.picture ? p->source.picture(p->source.context, p->stage, blend) : NULL;
     if (p->campaign && p->replay && target == CAMPAIGN_LENGTH) {
         const StageState *v = f->stage->state;
         LiftStats stats = lift_stats(stage_machine(p->stage));

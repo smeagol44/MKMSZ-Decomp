@@ -59,6 +59,7 @@ void front_refresh(Front *f)
         break;
     case SCREEN_MAIN:
         add(f, ITEM_PLAY, "Play");
+        if (f->hub) add(f, ITEM_RANDOMIZER, "Randomizer");
         add(f, ITEM_OPTIONS, "Options");
         add(f, ITEM_EXIT, "Exit");
         break;
@@ -86,11 +87,11 @@ void front_refresh(Front *f)
         add(f, ITEM_RESUME, "Resume");
         add(f, ITEM_CONTROLS, "Controls");
         add(f, ITEM_OPTIONS, "Options");
-        add(f, ITEM_TITLE, "Main menu");
+        add(f, ITEM_TITLE, f->leave_label ? f->leave_label : "Main menu");
         break;
     case SCREEN_LEAVE:
         add(f, ITEM_BACK, "Keep playing");
-        add(f, ITEM_TITLE, "Main menu");
+        add(f, ITEM_TITLE, f->leave_label ? f->leave_label : "Main menu");
         break;
     default:
         if (f->screen < SCREEN_PAGE || f->screen >= SCREEN_BINDS) break;
@@ -142,6 +143,7 @@ void front_open(Front *f, Settings *prefs, const char *saved, bool have_rom, con
     f->accept = "A";
     f->back = "B";
     f->behind = SCREEN_MAIN;
+    f->picker = SCREEN_ROM;
     enter(f, have_rom ? SCREEN_MAIN : SCREEN_ROM);
     say(f, notice, false);
 }
@@ -275,7 +277,8 @@ static void open_parent(Front *f)
 
 void front_browse(Front *f)
 {
-    if (f->screen != SCREEN_ROM) return;
+    if (f->screen != SCREEN_ROM && f->screen != SCREEN_HUB) return;
+    f->picker = f->screen;
     open_folder(f, NULL, NULL);
     go(f, SCREEN_BROWSE);
 }
@@ -287,6 +290,11 @@ void front_offer(Front *f, const char *path)
     if (!copy) return;
     SDL_free(f->path);
     f->path = copy;
+    if (f->screen == SCREEN_HUB || (f->screen == SCREEN_BROWSE && f->picker == SCREEN_HUB)) {
+        f->request = REQUEST_DONOR;
+        if (f->screen == SCREEN_BROWSE) go(f, SCREEN_HUB);
+        return;
+    }
     f->checking = true;
     f->check_frames = 2;
     say(f, NULL, false);
@@ -347,6 +355,19 @@ void front_menu(Front *f)
     enter(f, SCREEN_MAIN);
 }
 
+void front_hub(Front *f)
+{
+    f->behind = SCREEN_MAIN;
+    say(f, NULL, false);
+    enter(f, SCREEN_HUB);
+}
+
+void front_game(Front *f)
+{
+    enter(f, SCREEN_GAME);
+    f->curtain = 1;
+}
+
 /* ---- Input ---- */
 
 static void leave(Front *f)
@@ -358,7 +379,7 @@ static void leave(Front *f)
         break;
     case SCREEN_BROWSE:
         if (f->folder) open_parent(f);
-        else go(f, SCREEN_ROM);
+        else go(f, f->picker);
         break;
     case SCREEN_PLAY: go(f, SCREEN_MAIN); break;
     case SCREEN_OPTIONS:
@@ -432,6 +453,10 @@ static void activate(Front *f)
         break;
     case ITEM_CONTINUE: play(f, true); break;
     case ITEM_NEW: play(f, false); break;
+    case ITEM_RANDOMIZER:
+        say(f, NULL, false);
+        go(f, SCREEN_HUB);
+        break;
     case ITEM_OPTIONS:
         say(f, NULL, false);
         go(f, SCREEN_OPTIONS);
@@ -496,6 +521,11 @@ void front_nav(Front *f, Nav nav)
         return;
     }
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
+    if (f->screen == SCREEN_HUB) {
+        /* The first six are the same. */
+        if (nav <= NAV_BACK) hub_nav(f->hub, (HubNav)nav);
+        return;
+    }
     int count = front_rows(f);
     const Row *row = f->screen != SCREEN_BROWSE && f->count ? &f->rows[f->selected] : NULL;
     switch (nav) {
@@ -523,13 +553,13 @@ Box front_box(const Front *f, int row)
 {
     float y = (float)row;
     switch (f->screen) {
+    case SCREEN_MAIN: return (Box){440, (f->hub ? 424 : 436) + (f->hub ? 48 : 56) * y, 400, f->hub ? 44 : 48};
     case SCREEN_ROM: return (Box){520, 418 + 58 * y + (y > 0 ? 100 : 0), 240, 48};
     case SCREEN_BROWSE: return (Box){240, 170 + 44 * (y - (float)f->top), 800, 42};
     case SCREEN_OPTIONS: return (Box){460, 176 + 58 * y, 360, 48};
     case SCREEN_BINDS: return (Box){280, 124 + 35 * y + (row == BIND_COUNT ? 4 : 0), 720, 34};
     case SCREEN_PAUSE:
     case SCREEN_LEAVE: return (Box){460, 306 + 56 * y, 360, 48};
-    case SCREEN_MAIN:
     case SCREEN_PLAY: return (Box){440, 436 + 56 * y, 400, 48};
     default: { /* a page of settings, closer together the more it has */
         float pitch = SDL_min(54.f, 484.f / (float)SDL_max(f->count, 1));
@@ -549,6 +579,10 @@ void front_point(Front *f, float x, float y, bool click)
         return;
     }
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
+    if (f->screen == SCREEN_HUB) {
+        hub_point(f->hub, x, y, click);
+        return;
+    }
     for (int i = 0; i < front_rows(f); ++i) {
         if (f->screen == SCREEN_BROWSE && (i < f->top || i >= f->top + LIST_VISIBLE)) continue;
         Box b = front_box(f, i);
@@ -566,6 +600,7 @@ void front_point(Front *f, float x, float y, bool click)
 
 void front_wheel(Front *f, int rows)
 {
+    if (f->screen == SCREEN_HUB && !f->leaving) hub_wheel(f->hub, rows);
     if (f->screen != SCREEN_BROWSE || f->leaving || f->checking) return;
     f->top = SDL_clamp(f->top - rows, 0, SDL_max(0, f->entry_count - LIST_VISIBLE));
     f->selected = SDL_clamp(f->selected, f->top, SDL_min(f->top + LIST_VISIBLE, f->entry_count) - 1);
@@ -596,6 +631,7 @@ void front_tick(Front *f, float seconds)
     /* Loading must not eat the splash. */
     float dt = SDL_clamp(seconds, 0.0f, 0.05f);
     f->time += dt;
+    if (f->screen == SCREEN_HUB) hub_tick(f->hub, dt);
     if (f->waiting > 0 && (f->waiting -= dt) <= 0) f->waiting = 0;
     if (f->leaving) {
         f->shown = toward(f->shown, 0, dt / .12f);

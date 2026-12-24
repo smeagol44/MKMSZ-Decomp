@@ -59,6 +59,19 @@ target_include_directories(rules PUBLIC rules)
 target_link_libraries(rules PUBLIC byward_core)
 byward_warnings(rules)
 
+# The Randomizer: plans from seeds, the owner's image with a plan in it, and
+# what happens during play.
+add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
+  randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
+  randomizer/hud.c randomizer/moves.c randomizer/outfit.c
+  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c randomizer/voice.c)
+target_include_directories(randomizer PUBLIC randomizer)
+target_link_libraries(randomizer PUBLIC rules game)
+if(UNIX)
+  target_link_libraries(randomizer PRIVATE m)
+endif()
+byward_warnings(randomizer)
+
 # Private: needs the owner's image at run time. Never run in CI with media.
 add_executable(wess_render tools/wess_render.c)
 target_link_libraries(wess_render PRIVATE game)
@@ -87,6 +100,7 @@ endfunction()
 if(BUILD_TESTING)
   az_program(placement_test SOURCES tests/placement.c LIBRARIES rules)
   az_script(placements placements.py placement_test)
+  az_program(randomizer_test SOURCES tests/randomizer.c LIBRARIES randomizer TEST randomizer)
   add_test(NAME fighter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fighter_test.py")
   az_program(night_signal_test SOURCES tests/night_signal.c app/night_signal.c app/session.c LIBRARIES byward_core
     TEST night_signal)
@@ -127,6 +141,9 @@ if(BUILD_TESTING)
   az_program(stage_paths SOURCES tests/stage_paths.c LIBRARIES game)
   az_program(campaign_trace SOURCES tests/campaign.c LIBRARIES game)
   az_program(campaign_paths SOURCES tests/campaign_paths.c LIBRARIES game)
+  az_program(probe SOURCES tests/probe.c LIBRARIES randomizer)
+  az_program(randomizer_sweep SOURCES tests/randomizer_sweep.c LIBRARIES randomizer)
+  az_program(fighter_compare SOURCES tests/fighter_compare.c LIBRARIES randomizer)
   az_program(live_sounds SOURCES tests/live_sounds.c LIBRARIES game)
   az_program(lift_compare SOURCES tests/lift_compare.c LIBRARIES game)
   az_program(lockstep SOURCES tests/lockstep.c LIBRARIES game)
@@ -140,7 +157,7 @@ endif()
 add_library(app_support STATIC app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
   app/frontend.c app/save_file.c)
 target_include_directories(app_support PUBLIC app game)
-target_link_libraries(app_support PUBLIC byward_desktop)
+target_link_libraries(app_support PUBLIC byward_desktop randomizer)
 byward_warnings(app_support)
 target_link_libraries(wess_render PRIVATE byward_desktop)
 target_compile_definitions(wess_render PRIVATE WESS_WITH_SDL)
@@ -160,14 +177,15 @@ if(BUILD_TESTING)
   az_script(icons icons.py make_icon)
   az_program(frontend_test SOURCES tests/frontend.c app/rom.c LIBRARIES app_support game)
   az_script(frontend frontend.py frontend_test)
-  az_program(shell_test SOURCES tests/shell.c app/shell.c LIBRARIES app_support game)
+  az_program(shell_test SOURCES tests/shell.c app/shell.c randomizer/desk.c LIBRARIES app_support game)
   az_script(shell frontend.py shell_test)
   set_tests_properties(shell PROPERTIES TIMEOUT 120)
   az_program(temple_live SOURCES tests/temple_live.c app/play.c LIBRARIES app_support game)
 endif()
 
 add_executable(absolute-zero app/main.c app/shell.c app/rom.c app/play.c app/training.c app/draw.cpp
-  app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/diagnostics_draw.cpp)
+  app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/diagnostics_draw.cpp
+  randomizer/desk.c randomizer/hub_draw.cpp randomizer/hud_draw.cpp)
 target_link_libraries(absolute-zero PRIVATE app_support game)
 # The program carries its own artwork and fonts, so nothing has to be found
 # at run time. The SVG file is used unmodified.

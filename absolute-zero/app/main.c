@@ -234,6 +234,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
 
 static const char usage[] =
     "absolute-zero                        main menu\n"
+    "absolute-zero --randomizer           straight to the Randomizer's menu\n"
     "absolute-zero --rom MKMSZ.z64        straight into the campaign, without menus\n"
     "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
     "  [--tour] [--replay | --verify]\n"
@@ -265,6 +266,7 @@ static bool application(SDL_Window *window, Renderer *r, Options *o, Profile *pr
 {
     Shell shell;
     shell_open(&shell, window, r, o, profile);
+    if (o->randomizer) shell_randomizer(&shell);
     bool ok = true;
     Play *game;
     while (ok && (game = shell_menu(&shell)) != NULL) {

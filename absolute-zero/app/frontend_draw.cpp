@@ -256,9 +256,9 @@ void binds(Canvas &c, const Front &f, float a)
 void game_menu(Canvas &c, const Front &f, float a)
 {
     bool leaving = f.screen == SCREEN_LEAVE;
-    heading(c, a, 200, leaving ? "MAIN MENU" : "PAUSED");
+    heading(c, a, 200, leaving ? (f.leave_label ? "LEAVE" : "MAIN MENU") : "PAUSED");
     if (leaving)
-        c.text({MIDDLE, 250}, 20, fade(MUTED, a), "Progress since your last save will be lost.", .5f);
+        c.text({MIDDLE, 250}, 20, fade(MUTED, a), f.leave_text ? f.leave_text : "Progress since your last save will be lost.", .5f);
     rows(c, f, a);
     footer(c, f, a, "Select", leaving ? "Back" : "Resume");
 }
@@ -289,9 +289,10 @@ void draw_front_end(Canvas &c, const Front &f)
     case SCREEN_MAIN:
     case SCREEN_PLAY:
         rows(c, f, a);
-        notice(c, f, a, 618);
+        notice(c, f, a, f.hub && f.screen == SCREEN_MAIN ? 630 : 618);
         footer(c, f, a, "Select", f.screen == SCREEN_PLAY ? "Back" : nullptr);
         break;
+    case SCREEN_HUB: draw_hub(c, *f.hub, f, a); break;
     case SCREEN_OPTIONS: options(c, f, a); break;
     case SCREEN_BINDS: binds(c, f, a); break;
     case SCREEN_PAUSE:

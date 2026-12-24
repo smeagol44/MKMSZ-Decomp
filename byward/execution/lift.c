@@ -111,6 +111,7 @@ void lift_bind(Machine *s)
                     /* A service at the entry keeps the first say. */
                     (i == first && s->hooks[i] < BOUNDARY_HOOK);
         if (!clear || excluded(skip, e->name) || (e->waits && !s->threads)) continue;
+        if (s->host->replaced && s->host->replaced(s, e->start, e->end, e->bank)) continue;
         bool guarded = s->hooks[first] && s->hooks[first] != LIFT_HOOK;
         l->live[k] = guarded ? 2 : 1;
         if (!guarded) s->hooks[first] = LIFT_HOOK;

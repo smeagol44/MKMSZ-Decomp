@@ -62,6 +62,11 @@ typedef struct {
     /* Whether a game hook applies in this bank (0: always loaded), so that no
      * recovered function may take its place. NULL: every hook does. */
     bool (*claims)(unsigned hook, unsigned bank);
+    /* Whether the machine holds other instructions at [start, end) of this
+     * bank than the ones recovered C stands for, because the game loads code
+     * of its own there. Such a function stays with the interpreter. NULL:
+     * none does. */
+    bool (*replaced)(Machine *s, Word start, Word end, unsigned bank);
     const LiftModule *lifted; /* recovered C from byward/lift, or NULL */
 } MachineHost;
 
