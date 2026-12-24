@@ -56,7 +56,7 @@ static bool draw(Color *out, const IconPlan *plan, const Fighter *f, const uint8
         }
     for (int i = plan->first; good && i < plan->first + plan->count; ++i) {
         const IconLayer *l = &f->layers[i];
-        Picture p = donor_picture(donor, f->donor, l->kind, l->from, l->pairs);
+        DonorPicture p = donor_picture(donor, f->donor, l->kind, l->from, l->pairs);
         good = p.pixels != NULL;
         for (int y = 0; good && y < p.rows; ++y)
             for (int x = 0; x < p.width; ++x) {

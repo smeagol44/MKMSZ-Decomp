@@ -20,12 +20,12 @@ typedef struct {
     int stride, rows;        /* whole blocks of 4 by 2 for a frame */
     uint32_t own_colors;     /* the address of its palette, or 0 for the fighter's */
     uint8_t *pixels;         /* free() it; NULL when something is wrong */
-} Picture;
+} DonorPicture;
 /* `at` is an offset in the fighter's data, or an address for ART_SHARED,
  * which also says where its table of pairs lies in the image. */
-Picture donor_picture(const uint8_t *rom, unsigned fighter, ArtKind kind, uint32_t at, uint32_t pairs);
+DonorPicture donor_picture(const uint8_t *rom, unsigned fighter, ArtKind kind, uint32_t at, uint32_t pairs);
 /* `part` drawn over `body`, both by their origins. Takes and frees both. */
-Picture picture_over(Picture body, Picture part);
+DonorPicture picture_over(DonorPicture body, DonorPicture part);
 /* A color of the donor (the console's order) as the game keeps them. */
 uint16_t donor_color(const uint8_t *rom, uint32_t palette, unsigned index);
 unsigned donor_colors(const uint8_t *rom, uint32_t palette);

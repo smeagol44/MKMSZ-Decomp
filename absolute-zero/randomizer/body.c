@@ -44,7 +44,7 @@ static int ascending(const void *a, const void *b)
     return (x > y) - (x < y);
 }
 
-static bool recolor(Picture *p, const FighterMap *map)
+static bool recolor(DonorPicture *p, const FighterMap *map)
 {
     const size_t size = (size_t)p->stride * (size_t)p->rows;
     for (size_t i = 0; p->pixels && i < size; ++i) {
@@ -56,10 +56,10 @@ static bool recolor(Picture *p, const FighterMap *map)
 
 static bool pose(Pose *out, const Fighter *f, const FighterFrame *row, const uint8_t *donor)
 {
-    Picture p = donor_picture(donor, f->donor, ART_FRAME, row->body, 0);
+    DonorPicture p = donor_picture(donor, f->donor, ART_FRAME, row->body, 0);
     bool good = recolor(&p, &f->maps[row->map]);
     if (good && row->over) {
-        Picture over = donor_picture(donor, f->donor, ART_FRAME, row->over, 0);
+        DonorPicture over = donor_picture(donor, f->donor, ART_FRAME, row->over, 0);
         good = recolor(&over, &f->maps[row->over_map]);
         p = picture_over(p, over);
         good = good && p.pixels;

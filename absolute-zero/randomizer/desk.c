@@ -1,5 +1,6 @@
 #include "desk.h"
 #include "cartridge.h"
+#include "donor.h"
 #include "save_file.h"
 #include <SDL3/SDL.h>
 #include <byward/files.h>
@@ -76,10 +77,26 @@ static bool load_run(Desk *d)
 
 /* ---- The other image ------------------------------------------------------ */
 
+/* The checked image, or NULL and why not. SDL_free() it. */
+static uint8_t *load_donor(const char *path, const char **problem)
+{
+    SDL_IOStream *io = SDL_IOFromFile(path, "rb");
+    const Sint64 size = io ? SDL_GetIOSize(io) : -1;
+    uint8_t *rom = size == DONOR_SIZE ? SDL_malloc(DONOR_SIZE) : NULL;
+    *problem = "The Mortal Kombat Trilogy image can't be read.";
+    if (io && size >= 0 && size != DONOR_SIZE) *problem = donor_check(NULL, (size_t)size);
+    if (rom && SDL_ReadIO(io, rom, DONOR_SIZE) == DONOR_SIZE) *problem = donor_check(rom, DONOR_SIZE);
+    if (io) SDL_CloseIO(io);
+    if (!*problem) return rom;
+    SDL_free(rom);
+    return NULL;
+}
+
 static const char *donor_problem(const char *path)
 {
-    (void)path;
-    return "Not supported yet.";
+    const char *problem;
+    SDL_free(load_donor(path, &problem));
+    return problem;
 }
 
 void desk_donor(Desk *d, const char *path)
@@ -92,7 +109,7 @@ void desk_donor(Desk *d, const char *path)
     SDL_free(d->donor);
     d->donor = SDL_strdup(path);
     d->hub.have_donor = d->donor != NULL;
-    hub_say(&d->hub, "The image is ready.", true);
+    hub_say(&d->hub, "The image is ready. Pick a fighter in the row above.", true);
     save_extras(d);
 }
 
@@ -108,12 +125,11 @@ void desk_open(Desk *d, const char *folder)
     choices_read(&d->hub.draft, 0, CHOICE_COUNT, text);
     char *seed = line_of(text, "seed"), *donor = line_of(text, "donor");
     if (seed) SDL_strlcpy(d->hub.draft.seed, seed, sizeof d->hub.draft.seed);
-    if (donor && *donor && !donor_problem(donor)) {
+    if (donor && *donor) {
         d->donor = donor;
         donor = NULL;
     }
-    d->hub.have_donor = d->donor != NULL;
-    if (!d->hub.have_donor) d->hub.draft.value[CHOICE_FIGHTER] = 0;
+    if (!d->donor) d->hub.draft.value[CHOICE_FIGHTER] = 0;
     SDL_free(seed);
     SDL_free(donor);
     SDL_free(text);
@@ -139,7 +155,10 @@ void desk_enter(Desk *d)
 {
     const bool good = load_run(d);
     if (d->folder) d->hub.saved = saved_stage(d->folder);
-    hub_say(&d->hub, good ? NULL : "The run's file is damaged and was left as it is. A new run keeps a copy of it.", false);
+    const char *problem = d->donor ? donor_problem(d->donor) : NULL;
+    d->hub.have_donor = d->donor && !problem;
+    if (problem) d->hub.draft.value[CHOICE_FIGHTER] = 0;
+    hub_say(&d->hub, good ? problem : "The run's file is damaged and was left as it is. A new run keeps a copy of it.", false);
     hub_enter(&d->hub);
 }
 
@@ -212,7 +231,19 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     d->story = story;
     d->entered = story ? -1 : world_stages[h->stage].number;
     d->map.stage = -1;
+    uint8_t *donor = NULL;
+    if (x.fighter) {
+        const char *problem = "";
+        donor = d->donor ? load_donor(d->donor, &problem) : NULL;
+        if (!donor) {
+            d->hub.have_donor = false;
+            SDL_SetError("%s", problem);
+            return NULL;
+        }
+        x.donor = donor;
+    }
     d->engine = randomizer_open(d->rom, story ? NULL : &o, &x, error, sizeof error);
+    SDL_free(donor);
     if (!d->engine) {
         SDL_SetError("%s", error);
         return NULL;
@@ -281,7 +312,8 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
         *game = start(d, rom, muted, request == HUB_STORY);
         if (!*game) {
             SDL_Log("Randomizer: %s", SDL_GetError());
-            hub_say(h, "The stage can't be opened.", false);
+            hub_say(h, h->draft.value[CHOICE_FIGHTER] && !h->have_donor ? "The Mortal Kombat Trilogy image is gone. Choose it again under Fighter and extras."
+                                                                       : "The stage can't be opened.", false);
         }
         return true;
     default: return false;

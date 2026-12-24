@@ -146,10 +146,10 @@ static void with_pairs(Stream *s, unsigned kind, const uint8_t *pairs)
 }
 
 /* One picture record: {pixels, height and width, origin, palette}. */
-static Picture part(const uint8_t *rom, uint32_t base, uint32_t record, const uint8_t *pairs, bool whole_blocks)
+static DonorPicture part(const uint8_t *rom, uint32_t base, uint32_t record, const uint8_t *pairs, bool whole_blocks)
 {
     const uint32_t at = base + record, image = (base + word(rom, at)) & 0xffffff, size = word(rom, at + 4), colors = word(rom, at + 12);
-    Picture p = {.width = (int)(size & 0xffff), .height = (int)(size >> 16), .x = signed_half(rom, at + 8), .y = signed_half(rom, at + 10)};
+    DonorPicture p = {.width = (int)(size & 0xffff), .height = (int)(size >> 16), .x = signed_half(rom, at + 8), .y = signed_half(rom, at + 10)};
     const uint32_t head = word(rom, image);
     const unsigned kind = head >> 24 & 0x3f;
     if (!p.width || p.width > WIDEST || !p.height || p.height > WIDEST || image >= DONOR_SIZE) return p;
@@ -179,17 +179,17 @@ static Picture part(const uint8_t *rom, uint32_t base, uint32_t record, const ui
     return p;
 }
 
-Picture picture_over(Picture a, Picture b)
+DonorPicture picture_over(DonorPicture a, DonorPicture b)
 {
     const int left = a.x > b.x ? a.x : b.x, top = a.y > b.y ? a.y : b.y;
     const int right = a.width - a.x > b.width - b.x ? a.width - a.x : b.width - b.x;
     const int bottom = a.height - a.y > b.height - b.y ? a.height - a.y : b.height - b.y;
-    Picture out = {.width = left + right, .height = top + bottom, .x = left, .y = top};
+    DonorPicture out = {.width = left + right, .height = top + bottom, .x = left, .y = top};
     out.stride = (out.width + 3) / 4 * 4;
     out.rows = (out.height + 1) / 2 * 2;
     if (a.pixels && b.pixels && (out.pixels = calloc((size_t)out.stride, (size_t)out.rows)))
         for (int i = 0; i < 2; ++i) {
-            const Picture *p = i ? &b : &a;
+            const DonorPicture *p = i ? &b : &a;
             for (int y = 0; y < p->height; ++y)
                 for (int x = 0; x < p->width; ++x) {
                     const uint8_t pixel = p->pixels[y * p->stride + x];
@@ -201,13 +201,13 @@ Picture picture_over(Picture a, Picture b)
     return out;
 }
 
-Picture donor_picture(const uint8_t *rom, unsigned fighter, ArtKind kind, uint32_t at, uint32_t pairs)
+DonorPicture donor_picture(const uint8_t *rom, unsigned fighter, ArtKind kind, uint32_t at, uint32_t pairs)
 {
     if (kind == ART_SHARED) return part(rom, 0, at, rom + (pairs < DONOR_SIZE - PAIRS ? pairs : 0), false);
     const uint32_t base = word(rom, FIGHTER_DATA + 8 * fighter), own = word(rom, FIGHTER_PAIRS + 8 * fighter);
     const uint8_t *table = rom + (own < DONOR_SIZE - PAIRS ? own : 0);
     if (kind == ART_PART) return part(rom, base, at, table, false);
-    Picture whole = part(rom, base, word(rom, base + at), table, true);
+    DonorPicture whole = part(rom, base, word(rom, base + at), table, true);
     for (unsigned i = 1; i < PARTS && whole.pixels && word(rom, base + at + 4 * i); ++i) {
         whole = picture_over(whole, part(rom, base, word(rom, base + at + 4 * i), table, true));
         whole.own_colors = 0;

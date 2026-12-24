@@ -131,7 +131,7 @@ static void art(Image *image, const Fighter *f, const uint8_t *donor)
 {
     for (size_t i = 0; i < f->art_count; ++i) {
         const FighterArt *a = &f->art[i];
-        Picture p = donor_picture(donor, f->donor, a->kind, a->from, a->pairs);
+        DonorPicture p = donor_picture(donor, f->donor, a->kind, a->from, a->pairs);
         const size_t size = p.pixels ? (size_t)p.stride * (size_t)p.rows : 0;
         for (int y = 0; size && a->mirror && y < p.rows; ++y)
             for (int x = 0; x < p.width / 2; ++x) {
