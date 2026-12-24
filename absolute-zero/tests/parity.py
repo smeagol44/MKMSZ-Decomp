@@ -22,7 +22,8 @@ Compared are, at every step: the line of the state (health, mana, lives, the
 player's action and both fighters' health), and 30 places of the game's actor
 pool with position, speed, clock, flags and kind. Left out are the words that
 hold addresses or numbers of loaded pictures and animations (LEFT_OUT): each
-version builds its own tables. How the pictures compare is in the report.
+version builds its own tables. Both get the Trilogy image, which also brings
+"Toasty!" and the voices, so these extras are the same on both sides.
 """
 import argparse
 import concurrent.futures
@@ -127,9 +128,9 @@ class Side:
 
     def command(self, fighter, tape, stage):
         a = self.a
-        who = ["--fighter", str(NUMBER[fighter]), "--donor", a.mkt] if self.old else \
-              ["--character", os.path.join(a.packages, fighter)]
-        return [a.old if self.old else a.new, a.rom, "--stage", str(stage), "--seed", "abc", "--options", "powers", "--run", tape] + who
+        who = ["--fighter", str(NUMBER[fighter])] if self.old else ["--character", os.path.join(a.packages, fighter)]
+        return [a.old if self.old else a.new, a.rom, "--stage", str(stage), "--seed", "abc", "--options", "powers", "--donor", a.mkt,
+                "--run", tape] + who
 
     def enemy(self, fighter, tape, step):
         """The first enemy's controller. Its place depends on the fighter."""
