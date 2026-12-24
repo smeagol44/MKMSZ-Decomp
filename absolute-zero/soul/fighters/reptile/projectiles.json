@@ -21,8 +21,8 @@
     "art": "acid",
     "speed": 12.79999,
     "at": [-30, -36],
-    "checks": [{"box": [75, 23, 41, 10]}, {"box": [120, 23, 41, 10]}],
-    "strike": {"box": [193, 27, 64, 12], "damage": 15, "blocked_damage": 4, "reaction": "acid"},
+    "checks": [{"box": [75, 84, 41, 10]}, {"box": [120, 84, 41, 10]}],
+    "strike": {"box": [193, 88, 64, 12], "damage": 15, "blocked_damage": 4, "reaction": "acid"},
     "impact": {"at": "enemy", "x": -153, "sound": "acid-hit"}
   }
 }

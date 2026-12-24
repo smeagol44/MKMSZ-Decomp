@@ -563,13 +563,23 @@ static void undo_vanish(Machine *s)
     for (Word i = 0; i < 6; i += 2) PH(a + A_ALPHA + i, 0x80);
     PH(VA(G_EYE_EFFECT), H(VA(G_EYE_EFFECT)) & ~1);
 }
+/* The step that a process belongs to. The game uses the same place for the
+ * actors that it makes, so it has to be noted at once. */
+static const int32_t *own_step(Act *x)
+{
+    enum { OWN = STATE - 1 };
+    Machine *s = x->s;
+    if (!x->at) x->v[OWN] = W(current(s) + C_ARG + 4);
+    return x->cast->book[x->v[OWN]].v;
+}
+
 /* It lasts as long as it is paid for. Points that come in meanwhile are lost,
  * except when they fill the meter. */
 static void vanish_process(Act *x)
 {
     Machine *s = x->s;
     const Word c = player(s);
-    const int32_t *step = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    const int32_t *step = own_step(x);
     switch (x->at) {
     case 0:
         PW(NOTE(N_ICE_LEFT), H(c + C_ICE));
@@ -592,7 +602,7 @@ static void vanish_process(Act *x)
 static void quake_process(Act *x)
 {
     Machine *s = x->s;
-    const int32_t *step = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    const int32_t *step = own_step(x);
     int32_t *v = x->v;
     switch (x->at) {
     case 0:
@@ -651,6 +661,7 @@ static void action(Act *x)
         v[STEP] = m->v[MOVE_PROGRAM];
         v[FOOT] = -1;
     step:
+        if (v[STEP] < 0) goto list_end; /* a list that isn't there */
         p = &book[v[STEP]];
         q = p->v;
         if (p->form == SOUL_NONE) goto list_end;
@@ -925,7 +936,7 @@ enum { FILE_TABLE = 0x104, SHOT_LEVEL_LOW = 0x46 };
         const CastArt *made = (art_); \
         more(x, 0, (Word)made->height); \
         more(x, 1, x->frame + F_TEXTURE_AT); \
-        more(x, 2, in_file(s, made->palette)); \
+        more(x, 2, in_file(s, made->palette) - 4); /* the game goes past a count */ \
         DO(n, F_BUILD, (Word)H(actor(s) + A_KIND), (Word)((Signed)(in_file(s, script) - FILE_TABLE) / 4), (Word)(level), (Word)(art_)->width); \
     } while (0)
 static void unbuild(Act *x)
@@ -940,7 +951,7 @@ static void afterimage_process(Act *x)
     static const uint8_t fields[] = {A_PATH, A_PATH_AT, A_X, A_Y, A_Z};
     Machine *s = x->s;
     int32_t *v = x->v;
-    const int32_t *step = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    const int32_t *step = own_step(x);
     const CastArt *art = &x->cast->art[step[AFTER_ART]];
     switch (x->at) {
     case 0:
@@ -965,7 +976,7 @@ static void held_process(Act *x)
     enum { SHOWN, BUILT, LEFT_STEPS, ACTION, FRAME_NOW, LONGEST = 120 };
     Machine *s = x->s;
     int32_t *v = x->v;
-    const int32_t *step = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    const int32_t *step = own_step(x);
     const CastArt *art = &x->cast->art[step[HOLD_ART]];
     switch (x->at) {
     case 0:
@@ -1363,7 +1374,7 @@ static void blink_process(Act *x)
     enum { ENEMY, ON, WAS_LIT, COUNT };
     Machine *s = x->s;
     int32_t *v = x->v;
-    const int32_t *blink = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    const int32_t *blink = own_step(x);
     switch (x->at) {
     case 0:
         v[ENEMY] = W(current(s) + C_ARG);
