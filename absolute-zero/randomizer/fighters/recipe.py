@@ -13,7 +13,8 @@ too becomes a copy, and `check_own` refuses what is left over.
 
     recipe.py REFERENCE CLEAN.z64 MKT.z64 [fighter ...]
 
-REFERENCE is a checkout of the MKMSZ-Randomizer. Only a developer needs this.
+REFERENCE is a checkout of the MKMSZ-Randomizer. Only a developer needs this,
+and NumPy.
 """
 
 import sys
@@ -32,6 +33,51 @@ OWN = 16  # no run as long as this may be in either game
 
 def be32(data, at):
     return int.from_bytes(data[at : at + 4], "big")
+
+
+class Finder:
+    """Where the first eight bytes of many short runs are in the two games."""
+
+    KEY = 8
+
+    def __init__(self, sources):
+        self.sources = sources  # {name: bytes}
+        self.places = {}
+
+    @staticmethod
+    def keys(data):
+        import numpy as np
+
+        # Every offset, so eight views that start one byte later each.
+        parts = [np.frombuffer(data[i : i + (len(data) - i) // 8 * 8], ">u8").astype(np.uint64) for i in range(8)]
+        out = np.empty(sum(map(len, parts)), np.uint64)
+        for i, part in enumerate(parts):
+            out[i::8][: len(part)] = part
+        return out
+
+    def ask(self, runs):
+        """Look all of them up at once, which is what makes it fast."""
+
+        import numpy as np
+
+        wanted = {int.from_bytes(r[: self.KEY], "big") for r in runs if len(set(r[: self.KEY])) > 1}
+        wanted = np.array(sorted(wanted - self.places.keys()), np.uint64)
+        if not len(wanted):
+            return
+        for key in wanted:
+            self.places[int(key)] = []
+        for name, data in self.sources.items():
+            if len(data) < 16:
+                continue
+            keys = self.keys(data)
+            at = np.minimum(np.searchsorted(wanted, keys), len(wanted) - 1)
+            for i in np.flatnonzero(wanted[at] == keys):
+                self.places[int(keys[i])].append((name, int(i)))
+
+    def find(self, run):
+        for name, at in self.places.get(int.from_bytes(run[: self.KEY], "big"), ()):
+            if self.sources[name][at : at + len(run)] == run:
+                yield name, at
 
 
 class Watch:
@@ -223,7 +269,6 @@ class Recipe:
                 at = self.file.find(data, at + 2)
 
 
-
     # ---- Icons ---------------------------------------------------------------
     def watch_icons(self):
         """Note each canvas: its background, what is drawn on it, and the crop."""
@@ -349,7 +394,7 @@ class Recipe:
         self.tiers = [(at, old) for at, (old, _) in fighter_build.tier_edits(self.clean, self.description.tiers).items()]
         for at, old in self.tiers:  # the player's order of powers decides
             out[at : at + 4] = old.to_bytes(4, "big")
-        return out
+        return bytes(out)
 
     def rest(self, known):
         """Whatever the pictures and colors don't explain."""
@@ -358,48 +403,36 @@ class Recipe:
 
         out, clean = self.target(), self.clean
         bank = sound.MktSoundBank(self.mkt)
-        sources = [("GAME", clean), ("DONOR", self.mkt), ("SOUNDS", bank.ctl)]
+        sources = {("GAME", 0): clean, ("DONOR", 0): self.mkt, ("SOUNDS", 0): bank.ctl}
+        for number in range(len(bank.defs) // 16):  # the notes of each event are packed by themselves
+            try:
+                sources["TRACK", number] = b"".join(row.track for row in bank.tracks(number))
+            except (ValueError, zlib.error):
+                continue
+        self.finder = finder = Finder(sources)
         skip = bytearray(len(clean))
         skip[FILE : FILE + FILE_SIZE] = known
         skip[FILE + TABLE : FILE + self.body_end] = b"\1" * (self.body_end - TABLE)
-        # Tracks are packed one by one; only those that he uses are of interest.
-        tracks = {}
-        for number in range(len(bank.defs) // 16):
-            try:
-                rows = bank.tracks(number)
-            except (ValueError, zlib.error):
-                continue
-            tracks[number] = b"".join(row.track for row in rows)
-        changed = [i for i in range(len(clean)) if out[i] != clean[i] and not skip[i]] if out != clean else []
-        self.filled = [(FILE + TABLE + 0, FILE + FILE_END)]
         # The part for pictures is blank before anything goes into it.
-        blank = lambda i: FILE + self.body_end <= i < FILE + FILE_END
-        changed = [i for i in changed if not (blank(i) and out[i] == 0xFF)]
+        blank = range(FILE + self.body_end, FILE + FILE_END)
+        changed = [i for i in range(len(clean))
+                   if (out[i] != 0xFF if i in blank else out[i] != clean[i]) and not skip[i]]
+        finder.ask([bytes(out[i : i + SHARED]) for i in changed])
         words = set()
         i = 0
         while i < len(changed):
             at = changed[i]
             best = (0, None, 0)
             here = bytes(out[at : at + SHARED])
-            if len(set(here)) > 1:
-                for kind, data in sources + [("TRACK", None)]:
-                    if kind == "TRACK":
-                        found = [(n << 16 | t.find(here), t) for n, t in tracks.items() if here in t]
-                        starts = [(f, t, f & 0xFFFF) for f, t in found[:1]]
-                    else:
-                        starts, p = [], data.find(here)
-                        while p >= 0 and len(starts) < 8:
-                            starts.append((p, data, p))
-                            p = data.find(here, p + 1)
-                    for name, data_, p in starts:
-                        n = SHARED
-                        while p + n < len(data_) and at + n < len(out) and out[at + n] == data_[p + n] and not skip[at + n]:
-                            n += 1
-                        if n > best[0]:
-                            best = (n, kind, name)
-            if best[0] >= SHARED:
-                n, kind, name = best
-                self.copies.append([at, kind, name, n])
+            for name, p in finder.find(here):
+                data, n = sources[name], SHARED
+                while p + n < len(data) and at + n < len(out) and out[at + n] == data[p + n] and not skip[at + n]:
+                    n += 1
+                if n > best[0]:
+                    best = (n, name, p)
+            if best[0]:
+                n, (kind, number), p = best
+                self.copies.append([at, kind, number << 16 | p if kind == "TRACK" else p, n])
                 while i < len(changed) and changed[i] < at + n:
                     i += 1
             else:
@@ -417,12 +450,14 @@ class Recipe:
     def check_own(self):
         """No word run holds what one of the two games has."""
 
+        runs = []
         for at, words in self.words:
             data = b"".join(w.to_bytes(4, "big") for w in words)
-            for i in range(0, len(data) - OWN + 1):
-                part = data[i : i + OWN]
-                if len(set(part)) > 2 and (part in self.clean or part in self.mkt):
-                    raise SystemExit(f"{self.name}: words at 0x{at + i:X} are the games' own: {part.hex()}")
+            runs += [(at + i, data[i : i + OWN]) for i in range(len(data) - OWN + 1)]
+        self.finder.ask([run for _, run in runs])
+        for at, run in runs:
+            if len(set(run)) > 2 and any(self.finder.find(run)):
+                raise SystemExit(f"{self.name}: words at 0x{at:X} are the games' own: {run.hex()}")
 
     # ---- C -------------------------------------------------------------------
     def text(self):
@@ -483,7 +518,7 @@ class Recipe:
             else:
                 help_rows.append('"' + "|".join("/".join(group) for group in spec) + '"')
         table("char *const", "help", help_rows, str)
-        entries = [int(e, 0) for e in d.outfit["entries"]]
+        entries = [int(str(e), 0) for e in d.outfit["entries"]]
         digest = hashlib.sha256(bytes(self.out[FILE : FILE + FILE_SIZE])).digest()[:8]
         tier = [at for at, _ in self.tiers]
         out += [
