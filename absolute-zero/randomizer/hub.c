@@ -146,7 +146,7 @@ static void change(Hub *h, int direction)
     }
     if (row->item != ROW_CHOICE && row->item != ROW_FRESH) return;
     if (!choice_open(&h->draft, (Choice)row->choice)) return;
-    if (row->choice == CHOICE_FIGHTER && !(h->draft.roster && h->draft.roster->ready)) {
+    if (row->choice == CHOICE_FIGHTER && !*h->draft.absent && !(h->draft.roster && h->draft.roster->ready)) {
         hub_say(h, "Nobody else is here yet. Import characters in the next row.", false);
         return;
     }
@@ -166,6 +166,7 @@ static void pick(Hub *h)
         return;
     }
     h->draft.value[CHOICE_FIGHTER] = h->rows[h->selected].choice + 1;
+    *h->draft.absent = 0;
     choices_roster(&h->draft, h->draft.roster); /* closes what doesn't go with him */
     snprintf(text, sizeof text, "You play %s.", m ? m->file.name : "Sub-Zero");
     hub_say(h, text, true);
@@ -408,7 +409,7 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
     if (r->item == ROW_CHOICE || r->item == ROW_FRESH) choice_text(&h->draft, (Choice)r->choice, value, value_size);
     if (r->item == ROW_SEED) snprintf(value, value_size, "%s%s", h->draft.seed, h->typing ? "_" : "");
     if (r->item == ROW_ROSTER) snprintf(value, value_size, "Choose or import");
-    if (r->item == ROW_MEMBER) snprintf(value, value_size, "%s", m && *m->file.error ? "Damaged" : r->choice + 1 == h->draft.value[CHOICE_FIGHTER] ? "In play" : "Choose");
+    if (r->item == ROW_MEMBER) snprintf(value, value_size, "%s", m && *m->file.error ? "Damaged" : r->choice + 1 == h->draft.value[CHOICE_FIGHTER] && !*h->draft.absent ? "In play" : "Choose");
     if (r->item == ROW_IMPORT) snprintf(value, value_size, "Trilogy image or .soul");
     if (r->item == ROW_CONTINUE) snprintf(value, value_size, "%s", h->run.won ? "Finished" : h->run.over ? "Over" : h->rules.seed);
 }

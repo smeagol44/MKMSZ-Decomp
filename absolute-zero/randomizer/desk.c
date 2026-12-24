@@ -2,6 +2,7 @@
 #include "cartridge.h"
 #include "character.h"
 #include "donor.h"
+#include "extract.h"
 #include "save_file.h"
 #include "starter.h"
 #include <SDL3/SDL.h>
@@ -134,7 +135,7 @@ static void look(Desk *d)
     d->roster = kept;
 }
 
-/* What the extras' file says. The fighter in it counts only once he is there. */
+/* What the extras' file says. */
 static void load_extras(Desk *d)
 {
     char *text = load_text(d, file_extras);
@@ -168,6 +169,31 @@ static int import(Desk *d, const char *path, char error[SOUL_REASON])
     SDL_free(donor);
     look(d);
     return count;
+}
+
+static bool from_donor(const char *id)
+{
+    for (unsigned i = 0; extract_id(i); ++i)
+        if (!strcmp(extract_id(i), id)) return true;
+    return false;
+}
+
+/* Why the chosen character can't be played and what helps. False if he can.
+ * `reason`: of an import that failed, or "". */
+static bool tell_absent(const Desk *d, const char *reason, char *text, size_t size)
+{
+    const Choices *c = &d->hub.draft;
+    const char *name = choices_absent(c);
+    if (!name) return false;
+    for (unsigned i = 0; d->roster && i < d->roster->count; ++i) {
+        const SoulEntry *file = &d->roster->member[i].file;
+        if (*file->error && (!strcmp(file->id, c->absent) || !strcmp(file->name, c->absent))) {
+            SDL_snprintf(text, size, "%s is damaged. Repair the package or choose another fighter. %s", name, file->error);
+            return true;
+        }
+    }
+    SDL_snprintf(text, size, "%s isn't installed. Import the character again or choose another fighter. %s", name, reason);
+    return true;
 }
 
 static bool is_package(const char *path)
@@ -270,13 +296,14 @@ void desk_enter(Desk *d)
     const bool good = load_run(d);
     if (d->folder) d->hub.saved = saved_stage(d->folder);
     look(d);
-    /* An image from before there were packages: its fighters are taken once. */
-    if (d->donor && d->characters && !soul_list(d->characters, false, NULL, NULL)) {
-        char error[SOUL_REASON];
-        if (import(d, d->donor, error) > 0) load_extras(d);
-        else SDL_Log("Characters: %s", error);
-    }
-    hub_say(&d->hub, good ? NULL : "The run's file is damaged and was left as it is. A new run keeps a copy of it.", false);
+    /* An image from before there were packages: its fighters are taken once,
+     * and again when the chosen one is missing. The others stay as they are. */
+    char error[SOUL_REASON] = "", text[sizeof d->hub.notice];
+    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || !soul_list(d->characters, false, NULL, NULL)) &&
+        import(d, d->donor, error) < 0)
+        SDL_Log("Characters: %s", error);
+    const bool lost = tell_absent(d, error, text, sizeof text);
+    hub_say(&d->hub, !good ? "The run's file is damaged and was left as it is. A new run keeps a copy of it." : lost ? text : NULL, false);
     hub_enter(&d->hub);
 }
 
@@ -341,6 +368,11 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     Hub *h = &d->hub;
     RunOptions o;
     Extras x;
+    /* Never somebody else in his place without a word. */
+    if (tell_absent(d, "", error, sizeof error)) {
+        SDL_SetError("%s", error);
+        return NULL;
+    }
     if (!load_rom(d, rom)) return NULL;
     close_engine(d);
     choices_run(story ? &h->draft : &h->rules, &o);
@@ -446,7 +478,7 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
         if (!*game) {
             SDL_Log("Randomizer: %s", SDL_GetError());
             /* The reason helps whoever changes a character. */
-            hub_say(h, choices_character(&h->draft) ? SDL_GetError() : "The stage can't be opened.", false);
+            hub_say(h, choices_character(&h->draft) || *h->draft.absent ? SDL_GetError() : "The stage can't be opened.", false);
         }
         return true;
     default: return false;

@@ -213,13 +213,26 @@ static int hub_walk(void)
     CHECK(choices_write(&h.draft, RUN_CHOICES, CHOICE_COUNT, text, sizeof text) < sizeof text && strstr(text, "fighter=zoe\n"));
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, text) && choices_character(&read) == &members[1]);
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=nobody\n") && !choices_character(&read));
+    /* Somebody who isn't there stays chosen, in the file too, until he comes or another one is picked. */
+    CHECK(!strcmp(choices_absent(&read), "nobody") && choices_write(&read, CHOICE_FIGHTER, CHOICE_FIGHTER + 1, text, sizeof text) &&
+          !strcmp(text, "fighter=nobody\n"));
+    choices_roster(&read, &fewer);
+    CHECK(!strcmp(choices_absent(&read), "nobody"));
+    choice_step(&read, CHOICE_FIGHTER, 1);
+    CHECK(!choices_absent(&read) && !choices_character(&read));
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=4\n") && !strcmp(choices_absent(&read), "Cyber Smoke"));
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=ada\n") && choices_absent(&read));
+    choices_roster(&read, &roster);
+    CHECK(!choices_absent(&read) && choices_character(&read) == &members[0]);
     strcpy(members[0].file.id, "sektor");
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=1\n") && choices_character(&read) == &members[0]);
-    /* Another folder: he keeps his place by name, or it is Sub-Zero again. */
+    /* Another folder: he keeps his place by name, or it is absent. */
     hub_roster(&h, &fewer);
     CHECK(h.draft.value[CHOICE_FIGHTER] == 1 && choices_character(&h.draft) == &members[1] && h.selected == 1);
     hub_roster(&h, NULL);
-    CHECK(!h.draft.value[CHOICE_FIGHTER] && h.count == 5);
+    CHECK(!h.draft.value[CHOICE_FIGHTER] && !strcmp(choices_absent(&h.draft), "zoe") && h.count == 5);
+    hub_nav(&h, HUB_UP);
+    hub_nav(&h, HUB_UP);
     hub_nav(&h, HUB_BACK);
     CHECK(h.screen == HUB_EXTRAS && h.rows[h.selected].item == ROW_ROSTER);
     hub_nav(&h, HUB_BACK);

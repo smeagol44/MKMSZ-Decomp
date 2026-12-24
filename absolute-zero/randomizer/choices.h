@@ -23,6 +23,7 @@ typedef struct {
     int value[CHOICE_COUNT];
     char seed[SEED_TEXT + 1]; /* as typed */
     const Roster *roster; /* who can be chosen beside Sub-Zero, or NULL */
+    char absent[SOUL_ID]; /* the chosen one while he can't be played, or "" */
 } Choices;
 
 typedef struct {
@@ -33,10 +34,12 @@ typedef struct {
 extern const ChoiceInfo choice_info[CHOICE_COUNT];
 
 void choices_default(Choices *c); /* without a roster */
-/* The chosen package, or NULL for Sub-Zero. */
+/* The chosen package, or NULL for Sub-Zero and while the chosen one is absent. */
 const RosterMember *choices_character(const Choices *c);
-/* For another roster: the same character if he is there, or else Sub-Zero. The
- * old one is still open. */
+/* The absent one's name as far as it is known, or NULL. */
+const char *choices_absent(const Choices *c);
+/* For another roster: the same character. While he isn't in it he is absent,
+ * and stays chosen until somebody else is. The old roster is still open. */
 void choices_roster(Choices *c, const Roster *roster);
 /* direction 0 goes on to the next value and around. */
 void choice_step(Choices *c, Choice which, int direction);

@@ -1,4 +1,5 @@
 #include "choices.h"
+#include "extract.h"
 #include "voice.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -65,6 +66,14 @@ const RosterMember *choices_character(const Choices *c)
     return v > 0 && v <= highest(c, CHOICE_FIGHTER) ? &c->roster->member[v - 1] : NULL;
 }
 
+const char *choices_absent(const Choices *c)
+{
+    if (!*c->absent) return NULL;
+    for (unsigned i = 0; extract_id(i); ++i)
+        if (!strcmp(extract_id(i), c->absent)) return extract_name(i);
+    return c->absent;
+}
+
 bool choice_open(const Choices *c, Choice which)
 {
     const int *v = c->value;
@@ -84,11 +93,20 @@ static void settle(Choices *c)
     if (!choice_open(c, CHOICE_JUMP)) c->value[CHOICE_JUMP] = 0;
 }
 
+static void want(Choices *c, const char *id)
+{
+    const int at = *id && strcmp(id, sub_zero) ? roster_find(c->roster, id) : -1;
+    c->value[CHOICE_FIGHTER] = at + 1;
+    snprintf(c->absent, sizeof c->absent, "%s", at < 0 && strcmp(id, sub_zero) ? id : "");
+}
+
 void choices_roster(Choices *c, const Roster *roster)
 {
     const RosterMember *before = choices_character(c);
-    c->value[CHOICE_FIGHTER] = before ? roster_find(roster, before->file.id) + 1 : 0;
+    char id[SOUL_ID];
+    snprintf(id, sizeof id, "%s", before ? before->file.id : c->absent);
     c->roster = roster;
+    want(c, id);
     settle(c);
 }
 
@@ -98,6 +116,10 @@ void choice_step(Choices *c, Choice which, int direction)
     const int count = highest(c, which) - i->low + 1;
     int v = c->value[which] - i->low + (direction ? direction : 1);
     if (!choice_open(c, which)) return;
+    if (which == CHOICE_FIGHTER && *c->absent) {
+        *c->absent = 0; /* and Sub-Zero is next */
+        return;
+    }
     if (!direction || count == 2 || which == CHOICE_HUE) v = (v + count) % count;
     c->value[which] = i->low + (v < 0 ? 0 : v >= count ? count - 1 : v);
     settle(c);
@@ -107,7 +129,8 @@ void choice_text(const Choices *c, Choice which, char *text, size_t size)
 {
     const int v = c->value[which];
     const RosterMember *member = choices_character(c);
-    if (which == CHOICE_FIGHTER) snprintf(text, size, "%s", member ? member->file.name : "Sub-Zero");
+    if (which == CHOICE_FIGHTER && *c->absent) snprintf(text, size, "%s (missing)", choices_absent(c));
+    else if (which == CHOICE_FIGHTER) snprintf(text, size, "%s", member ? member->file.name : "Sub-Zero");
     else if (choice_info[which].names) snprintf(text, size, "%s", choice_info[which].names[v]);
     else if (which == CHOICE_HUE) snprintf(text, size, "%d°", v * 10);
     else snprintf(text, size, "%d", v);
@@ -195,7 +218,7 @@ static void write_choices(Out *o, const Choices *c, int from, int to)
 {
     const RosterMember *member = choices_character(c);
     for (int i = from; i < to; ++i)
-        if (i == CHOICE_FIGHTER) line(o, "%s=%s\n", choice_info[i].key, member ? member->file.id : sub_zero);
+        if (i == CHOICE_FIGHTER) line(o, "%s=%s\n", choice_info[i].key, member ? member->file.id : *c->absent ? c->absent : sub_zero);
         else line(o, "%s=%d\n", choice_info[i].key, c->value[i]);
 }
 
@@ -207,13 +230,13 @@ size_t choices_write(const Choices *c, int from, int to, char *text, size_t size
 }
 
 /* In files from before the packages the four fighters had numbers. */
-static int read_fighter(const Choices *c, const char *text)
+static void read_fighter(Choices *c, const char *text)
 {
     static const char *const old[] = {sub_zero, "sektor", "reptile", "rayden", "cyber-smoke"};
     char id[SOUL_ID];
     snprintf(id, sizeof id, "%.*s", (int)strcspn(text, "\r\n"), text);
     if (*id >= '0' && *id <= '4' && !id[1]) snprintf(id, sizeof id, "%s", old[*id - '0']);
-    return roster_find(c->roster, id) + 1;
+    want(c, id);
 }
 
 bool choices_read(Choices *c, int from, int to, const char *text)
@@ -223,7 +246,7 @@ bool choices_read(Choices *c, int from, int to, const char *text)
         long v;
         const char *value = seek(text, choice_info[i].key);
         if (!value) continue;
-        if (i == CHOICE_FIGHTER) c->value[i] = read_fighter(c, value);
+        if (i == CHOICE_FIGHTER) read_fighter(c, value);
         else if (numbers(text, choice_info[i].key, choice_info[i].low, choice_info[i].high, &v, 1)) c->value[i] = (int)v;
         else good = false;
     }
