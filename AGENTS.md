@@ -42,9 +42,9 @@ introducing a project license or GPL dependency.
 The application is Absolute Zero, its engine the Byward Engine and its
 executable `absolute-zero`. Aurora names development campaigns only. Use the
 two official SVGs (`absolute-zero/assets`, `byward/assets`) unmodified, and show
-the Byward mark only on the engine splash. A new option is a row in `absolute-zero/app/settings.c`, which both
-menus share. List every file that a package may hold in
-`absolute-zero/package/contents.py`.
+the Byward mark only on the engine splash. A new option is a row in
+`absolute-zero/app/settings.c`, which both menus share. List every file that a
+package may hold in `absolute-zero/package/contents.py`.
 
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all
@@ -62,8 +62,9 @@ For actor, wait, contact or resource changes run the [private comparisons
 and stress tests](absolute-zero/README.md#optional-comparison-with-the-original-instructions).
 Explain the first divergence before changing expectations.
 [Lifted recovered C](byward/lift/README.md) is generated in the build tree
-from the matching sources. Prefer extending the lifter to hand bridges. Engine variables and CMake
-options start with `BYWARD_`. The old `AURORA_` names are refused.
+from the matching sources. Prefer extending the lifter to hand bridges. Engine
+variables and CMake options start with `BYWARD_`. The old `AURORA_` names are
+refused.
 For stage, engine execution or lifter changes run `lift_compare` with
 `BYWARD_LIFT_VERIFY=strict` for both tapes. Refresh the [campaign
 measurement](tracker/README.md#temple-execution) when its inputs change.
