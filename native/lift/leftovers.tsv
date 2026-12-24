@@ -27,3 +27,6 @@ overlay_fire	fire_scan_player_jets	hits	asm	thread	phase of the damage pulses, n
 overlay_fire	fire_scan_opponent_jets	hits	asm	thread	phase of the damage pulses, never initialized
 global	input_release_button_10	count	>sp-16		incremented in place and never used
 global	input_release_button_11	count	>sp-16		incremented in place and never used
+global	shinnok_turn_to_player	return	$2	0x8000	no side: the last comparison leaves its constant, which means turned to the caller
+global	pad_check_card_flag_clear	return	$2	1	neither 0 nor 1: the comparison leaves its constant
+global	alLoadParam	return	dead		every caller drops the result

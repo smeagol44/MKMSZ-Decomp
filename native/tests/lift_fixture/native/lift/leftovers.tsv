@@ -4,3 +4,4 @@ global	from_stack	phase	sp-24		synthetic
 global	recorded	phase	$17	thread	synthetic
 global	old_word	phase	sp-32	thread	synthetic
 global	publisher	i	>$16		synthetic
+global	returns_constant	return	$2	0x8000	synthetic

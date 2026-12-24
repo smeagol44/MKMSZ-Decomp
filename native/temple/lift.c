@@ -7,7 +7,9 @@
  * reaches a thread switch runs once. The interpreter's result is kept. Memory
  * written by either run, outside the dead stack below the entry SP and saved
  * thread records, return registers and the stage's own state must agree.
- * AURORA_LIFT_VERIFY=strict stops the run at the first difference. */
+ * AURORA_LIFT_VERIFY=strict stops the run at the first difference.
+ * AURORA_LIFT_UNPROVEN=stop ends the run at a place whose exactness nothing
+ * has shown. By default it says so, counts it and goes on. */
 #include "lift_runtime.h"
 #include "context.h"
 #include <stdio.h>
@@ -67,7 +69,7 @@ void lift_bind(Stage *s)
 {
     LiftState *l = &s->lift;
     const char *mode = getenv("AURORA_LIFT"), *verify = getenv("AURORA_LIFT_VERIFY");
-    const char *skip = getenv("AURORA_LIFT_EXCLUDE");
+    const char *skip = getenv("AURORA_LIFT_EXCLUDE"), *unproven = getenv("AURORA_LIFT_UNPROVEN");
     if (!l->live) {
         size_t n = lift_count_total ? lift_count_total : 1;
         l->live = calloc(n, 1);
@@ -80,6 +82,7 @@ void lift_bind(Stage *s)
     }
     l->verify = verify && *verify && strcmp(verify, "0");
     l->strict = verify && !strcmp(verify, "strict");
+    l->stop = l->strict || (unproven && !strcmp(unproven, "stop"));
     if (mode && !strcmp(mode, "off")) return;
     for (unsigned k = 0; k < lift_leftover_total; k++)
         if (lift_leftovers[k].shared && lift_leftovers[k].place + RESIDUE < 8) fail(s, "leftover depth", k);
@@ -325,7 +328,10 @@ void lift_divide_fault(Stage *s)
 }
 
 /* Two things leave a run without a proven result. It says so once for each
- * place, counts them, and a strict comparison stops. */
+ * place and counts them. Play goes on, because the likely harm is one wrong
+ * word in a later thread and the certain harm of stopping is a lost game.
+ * Whatever checks exactness stops or fails: strict comparison, lockstep, the
+ * recorded routes of the player, and any run with AURORA_LIFT_UNPROVEN=stop. */
 static void unproven(Stage *s, const char *where, const char *why)
 {
     LiftState *l = &s->lift;
@@ -337,7 +343,7 @@ static void unproven(Stage *s, const char *where, const char *why)
         snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", where);
         fprintf(stderr, "Aurora: %s %s\n", where, why);
     }
-    if (l->strict) fail(s, where, 0);
+    if (l->stop) fail(s, where, 0);
 }
 
 /* A local read before its first assignment, on a path nobody has traced to

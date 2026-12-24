@@ -295,6 +295,17 @@ static int laid_out(Stage *s)
     const unsigned long long before = s->lift.leftovers;
     s->cpu.r[4] = 1;
     CHECK(call(s, 0x80000680u) == 2 && s->lift.leftovers == before + 1);
+    CHECK(!strncmp(s->lift.leftover[2], "stepper.", 8));
+    /* A run that checks exactness ends there instead. */
+    worker(s, 0x80000bc0u);
+    put32(s, WORKER + 4, STACK);
+    s->lift.stop = true;
+    s->cpu.r[4] = 2;
+    CHECK(call(s, 0x80000680u) == 4 && s->lift.leftovers == before + 1);
+    s->cpu.r[4] = 1;
+    CHECK(call(s, 0x80000680u) == 0xdeadbeefu && s->lift.leftovers == before + 2);
+    CHECK(strstr(s->error, "stepper."));
+    s->lift.stop = false;
     s->process = false;
     s->cpu.r[29] = STACK;
     put32(s, COUNTER, 0);
@@ -320,7 +331,7 @@ int main(void)
     CHECK(s && (s->ram = calloc(1, RAM_SIZE)) != NULL);
     for (unsigned k = 1; k < lift_count_total; k++)
         CHECK(lift_table[k - 1].start <= lift_table[k].start);
-    CHECK(lift_count_total == 58);
+    CHECK(lift_count_total == 61);
     s->hooks[(PLAY - 0x80000000u) / 4] = 1;
     s->hooks[CONTEXT_SAVE / 4] = s->hooks[CONTEXT_SWITCH / 4] = s->hooks[CONTEXT_RESTART / 4] = 1;
     s->hooks[0x9c8 / 4] = s->hooks[0x9d0 / 4] = 1; /* pause points do not block a function */
@@ -334,7 +345,7 @@ int main(void)
     for (unsigned k = 0; k < lift_count_total; k++)
         waiting += lift_table[k].waits;
     CHECK(waiting == 6);
-    CHECK(summary.live == (s->threads ? 58 : 52) && s->hooks[0x100 / 4] == LIFT_HOOK);
+    CHECK(summary.live == (s->threads ? 61 : 55) && s->hooks[0x100 / 4] == LIFT_HOOK);
     s->cpu.r[29] = 0x80100000u;
 
     /* Bit fields and a signed char in a big-endian record at 80003000. */
@@ -399,14 +410,14 @@ int main(void)
     StageLiftFunction fn;
     CHECK(stage_lift_function(s, 34, &fn) && fn.live && fn.start == 0x80000670u);
     CHECK(call(s, 0x80000670u) == 23);
-    CHECK(stage_lift_function(s, 56, &fn) && fn.live && fn.start == 0x802f0000u);
+    CHECK(stage_lift_function(s, 59, &fn) && fn.live && fn.start == 0x802f0000u);
     s->overlay = 0;
-    CHECK(!lift_live(s, 56) && call(s, 0x802f0000u) == 0xbadu);
+    CHECK(!lift_live(s, 59) && call(s, 0x802f0000u) == 0xbadu);
     s->overlay = 0xa0;
-    CHECK(lift_live(s, 56) && call(s, 0x802f0000u) == 77);
+    CHECK(lift_live(s, 59) && call(s, 0x802f0000u) == 77);
 
     s->overlay = 0xa2;
-    CHECK(!lift_live(s, 56) && lift_live(s, 57) && call(s, 0x802f0000u) == 88);
+    CHECK(!lift_live(s, 59) && lift_live(s, 60) && call(s, 0x802f0000u) == 88);
     s->overlay = 0x9c;
     CHECK(call(s, 0x802f0000u) == 0xbadu);
     s->overlay = 0xa0;
@@ -422,9 +433,9 @@ int main(void)
     CHECK(call(s, 0x800007c0u) == 92 && call(s, 0x80000800u) == 83);
     CHECK(used(s, "inherited.phase") == 1 && used(s, "recorded.phase") == 1);
     CHECK(s->lift.leftovers == 0 && call(s, 0x80000840u) == 4 && s->lift.leftovers == 1);
-    s->lift.strict = true;
+    s->lift.stop = true;
     CHECK(call(s, 0x80000840u) == 0xdeadbeefu);
-    s->lift.strict = false;
+    s->lift.stop = false;
     s->lift.incoming = feed;
     CHECK(call(s, 0x80000780u) == 1081 && call(s, 0x800007c0u) == 1092 && call(s, 0x80000800u) == 1083);
     CHECK(reads == 3);
@@ -453,6 +464,23 @@ int main(void)
     CHECK(call(s, 0x80000a40u) == (Word)-1024);
     s->cpu.r[4] = 0x100, s->cpu.r[5] = 1, s->cpu.r[6] = 0, s->cpu.r[7] = 0;
     CHECK(call(s, 0x80000a40u) == 0xdeadbeefu);
+
+    /* A value that no return statement gave. */
+    const unsigned long long unknown = s->lift.leftovers;
+    s->cpu.r[4] = 1;
+    CHECK(call(s, 0x80000d00u) == 5 && call(s, 0x80000d40u) == 5);
+    s->cpu.r[4] = 0;
+    CHECK(call(s, 0x80000d40u) == 0x8000u && s->lift.leftovers == unknown);
+    CHECK(call(s, 0x80000d00u) == 0 && s->lift.leftovers == unknown + 1);
+
+    /* 0x80000081 is nearest to 2^31 + 256. Converted as signed and then
+     * raised by 2^32, as IDO does it, it ends at 2^31. */
+    s->cpu.r[4] = 0x80000081u;
+    call(s, 0x80000d80u);
+    CHECK(s->cpu.f[0] == 0x4f000000u);
+    s->cpu.r[4] = 0x7fffffffu;
+    call(s, 0x80000d80u);
+    CHECK(s->cpu.f[0] == 0x4f000000u);
 
     /* A held function runs its original instructions, however it is reached.
      * They return 6 here and the source says 5. */

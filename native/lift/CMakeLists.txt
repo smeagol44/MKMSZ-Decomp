@@ -53,7 +53,7 @@ if(lift_enabled)
             "${CMAKE_CURRENT_BINARY_DIR}" --report "${CMAKE_CURRENT_BINARY_DIR}/lift-report.tsv"
             --cpp "${lift_cpp}" --cache "${CMAKE_CURRENT_BINARY_DIR}/parsed"
     DEPENDS lift.py assembly.tsv layouts.tsv leftovers.tsv pauses.tsv ${lift_assembly} ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
-            "${root}/config/lift_holds.tsv"
+            "${root}/config/lift_holds.tsv" derive/held.tsv
             ${overlay_symbols}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
   # A custom command drives only targets in its own directory.
@@ -98,6 +98,7 @@ if(BUILD_TESTING)
               "${CMAKE_CURRENT_BINARY_DIR}/fixture" --cpp "${lift_cpp}"
       DEPENDS lift.py "${fixture}/config/functions.tsv" "${fixture}/config/symbols.ld"
               "${fixture}/src/n64/include/fixture.h" "${fixture}/src/n64/resident/fixture.c"
+              "${fixture}/src/n64/resident/fixture_ido.c" "${fixture}/native/lift/leftovers.tsv"
               "${fixture}/src/n64/overlays/temple/fixture_temple.c"
               "${fixture}/src/n64/overlays/wind/fixture_wind.c" VERBATIM)
     add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c"

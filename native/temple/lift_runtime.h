@@ -56,6 +56,11 @@ bool lift_direct(Stage *s, unsigned k);
 Word lift_arg(Stage *s, unsigned slot);
 int32_t lift_f2i(Stage *s, double x);
 uint32_t lift_f2u(Stage *s, double x);
+static inline float lift_u2f(uint32_t x)
+{
+    const float f = (float)(int32_t)x;
+    return (int32_t)x < 0 ? f + 4294967296.0f : f;
+}
 void lift_zero(Stage *s, Word a, Word n);
 Word lift_copy(Stage *s, Word to, Word from, Word n);
 void lift_divide_fault(Stage *s);

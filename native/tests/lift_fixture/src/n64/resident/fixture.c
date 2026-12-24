@@ -274,3 +274,17 @@ void stepper(void)
         func_8007CAF8(driver_80001200, worker_80001300);
     }
 }
+
+/* Both can end without a value. The caller of the original finds what the
+ * code left in the register. Only the second has a row that says what. */
+int unreturned(int n)
+{
+    if (n)
+        return 5;
+}
+
+int returns_constant(int n)
+{
+    if (n)
+        return 5;
+}

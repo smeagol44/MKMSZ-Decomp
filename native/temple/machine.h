@@ -25,7 +25,7 @@ typedef struct {
     LiftWrite *journal;
     uint16_t *expected;
     size_t journal_len, journal_cap;
-    bool journal_on, verify, strict, shadow, mute, interpret, original;
+    bool journal_on, verify, strict, stop, shadow, mute, interpret, original;
     /* Only for native/lift/derive: also run functions natively whose
      * registers and frame nothing vouches for. */
     bool every;

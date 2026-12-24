@@ -63,6 +63,24 @@ class LiftHoldTests(unittest.TestCase):
         self.assertNotRegex(text, r"\w_global_quotient\b", "a held function was emitted")
         self.assertNotIn("quotient", entries)
 
+    def test_a_failed_comparison_denies_native_code_unless_its_cause_is_the_layout(self):
+        """held.tsv is the working list of the derivation. Only a row that says `layout`
+        leaves the function native. Every other kind, a missing one too, keeps it interpreted."""
+        table = self.root / "native/lift/derive/held.tsv"
+        table.parent.mkdir()
+        for kind, native in (("layout", True), ("result", False), ("unknown", False), ("", False)):
+            table.write_text(f"scope\tstart\tkind\treason\nglobal\t{self.row['start']}\t{kind}\tdiffers\n", encoding="utf-8")
+            self.assertEqual(lift(self.root, self.out).returncode, 0)
+            text, entries = self.lifted()
+            self.assertEqual(report(self.out)["quotient"], "lifted" if native else "held: differs")
+            self.assertEqual(("quotient" in entries, "n_global_quotient(" in text), (native, native), kind)
+        # A trace still lifts it, so that its fault can be found.
+        subprocess.run([sys.executable, ROOT / "native/lift/lift.py", self.root, self.out, "--trace", self.out / "points.json"],
+                       check=True, capture_output=True)
+        self.assertIn("quotient", self.lifted()[1])
+        table.write_text("scope\tstart\tkind\treason\nglobal\t80000004\tlayout\tdiffers\n", encoding="utf-8")
+        self.assertNotEqual(lift(self.root, self.out).returncode, 0, "a row that names nothing")
+
     def test_a_native_caller_reaches_a_held_function_through_the_interpreter(self):
         """A call by name has no native body to skip to. lift_fixture runs this case."""
         self.assertEqual(lift(self.root, self.out).returncode, 0)

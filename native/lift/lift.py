@@ -680,6 +680,10 @@ class Lowerer:
             return V(code, t, None, v.pre, v.calls, v.impure, True, v.late)
         raise Unsupported("value")
 
+    def floated(self, v, t):
+        """An operand of type t. The one conversion that a C cast does not repeat."""
+        return self.convert(v, t) if isinstance(t, Flt) and isinstance(v.t, Int) and not v.t.signed and v.t.size == 4 else v
+
     def convert(self, v, t):
         """Convert an rvalue to t with O32 GCC semantics."""
         f = v.t
@@ -689,7 +693,8 @@ class Lowerer:
         need(scalar(f), f"conversion from {f!r}")
         if isinstance(t, Flt):
             if isinstance(f, Int) and not f.signed and f.size == 4:
-                code = f"(({ctype(t)})(double)({v.code}))"
+                # IDO rounds twice: it converts as signed and then adds 2^32.
+                code = f"lift_u2f({v.code})" if self.env.compiler == "ido" and t.size == 4 else f"(({ctype(t)})(double)({v.code}))"
             elif isinstance(f, Int) and f.size == 8:
                 raise Unsupported("64-bit integer to float")
             else:
@@ -843,6 +848,7 @@ class Lowerer:
                 count = f"(({b.code}) & {bits - 1})"
             return f"(({ctype(t)})(({ctype(t)})({a.code}) {op} {count}))", t
         t = common(ta, tb)
+        a, b = self.floated(a, t), self.floated(b, t)
         if op in ("/", "%"):
             if isinstance(t, Int):
                 # The target calls its own 64-bit routine. Its results differ from the
@@ -874,6 +880,7 @@ class Lowerer:
             else:
                 need(arith(a.t) and arith(b.t), "comparison")
                 t = common(a.t, b.t)
+                a, b = self.floated(a, t), self.floated(b, t)
                 code = f"(({ctype(t)})({a.code}) {op} ({ctype(t)})({b.code}))"
             return V(f"((int32_t){code})", S32, None, pre, calls, impure, reads, late)
         code, t = self.arith_op(op, a, b)
@@ -1772,6 +1779,8 @@ class Program:
         for r in self.rows:
             self.by_name.setdefault((r["scope"], r["name"]), r)
         self.holds = self.read_holds(root / "config/lift_holds.tsv")
+        # A trace lifts these too. That is how their fault is found.
+        self.doubts = {} if trace else self.read_doubts(root / "native/lift/derive/held.tsv")
         self.symbols = {}
         for ld in [root / "config/symbols.ld", *sorted((root / "config").glob("overlay_*.ld"))]:
             for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
@@ -1780,10 +1789,14 @@ class Program:
         self.units.update({f"assembly_{p.stem}": p for p in (root / "native/lift/assembly").glob("*.c")})
         self.leftovers = {}
         self.notes, self.shared, self.constants = {}, set(), {}
+        self.unreturned = {}  # what the original returns when no return statement ran
         table = root / "native/lift/leftovers.tsv"
         for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
             if r["variable"] == "-":
                 self.constants.setdefault((r["scope"], r["function"]), {})[int(r["place"][2:])] = int(r["value"], 0)
+                continue
+            if r["variable"] == "return":
+                self.unreturned[r["scope"], r["function"]] = r["place"] if r["place"] == "dead" else int(r["value"], 0)
                 continue
             if r["place"] != "asm":
                 self.notes.setdefault((r["scope"], r["function"]), {})[r["variable"]] = r["place"]
@@ -1971,6 +1984,21 @@ class Program:
             held[r["scope"], r["name"]] = f"held: {r['reason']}"
         return held
 
+    def read_doubts(self, path):
+        """Functions that failed a comparison and whose cause is not shown to lie in
+        the layout alone. Anything but that one kind keeps the function interpreted."""
+        if not path.exists():
+            return {}
+        known = {(r["scope"], r["start"]): r["name"] for r in self.rows}
+        doubts = {}
+        for r in csv.DictReader(path.open(encoding="utf-8"), delimiter="\t"):
+            name = known.get((r["scope"], r["start"]))
+            if not name or not r["reason"]:
+                raise SystemExit(f"{path.name}: {r['start']} does not name a listed function")
+            if r["kind"] != "layout":
+                doubts[r["scope"], name] = f"held: {r['reason']}"
+        return doubts
+
     def lift_all(self):
         candidates = [r for r in self.rows if r["scope"] in BANK and r["status"] == "match"]
         for r in candidates:
@@ -1980,11 +2008,12 @@ class Program:
                 need(unit in self.units, "missing unit")
                 env = self.env(unit, r["compiler"])     # held ones too: their calls still taint callers
                 need(ident not in self.holds, self.holds.get(ident, ""))
+                need(ident not in self.doubts, self.doubts.get(ident, ""))
                 defs = env.defs.get(name, [])
                 need(len(defs) == 1, "definition not unique" if defs else "no definition")
                 low = Lowerer(unit, env, self, name, defs[0], scope)
                 prologue, body = low.lower()
-                self.lifted[ident] = dict(row=r, low=low, prologue=prologue, body=body)
+                self.lifted[ident] = dict(ident=ident, row=r, low=low, prologue=prologue, body=body)
                 self.order.append(ident)
             except Unsupported as e:
                 self.rejected[ident] = str(e)
@@ -2158,7 +2187,7 @@ class Program:
             protos.append(sig + ";")
             enter = beside + self.entry(part, layout)
             body = self.after_declarations(part, text_of(part, part.text), enter)
-            text += [f"/* inlined {part.name} */", sig, "{", body, "}"]
+            text += [f"/* inlined {part.name} */", sig, "{", body, *self.end_of(part, f"{low.name}.{part.name}"), "}"]
         protos += [f"static {ret} b_{tag}(Stage *s, Word fp{params});", f"static {ret} {tag}(Stage *s{params});"]
         text += [f"static {ret} b_{tag}(Stage *s, Word fp{params})", "{"]
         text.append(f"    Word k[{cells}];\n    (void)fp, (void)k;" if not layout else f"    Word k[{cells}] = {{0}};\n    (void)fp;")
@@ -2168,7 +2197,7 @@ class Program:
             head += [f"    lift_incoming_slot(s, @@IN{low.name}.{v}@@, ep);" for v, place, _ in low.reads if place < 0]
         body = text_of(low, info["prologue"] + info["body"])
         text.append(self.after_declarations(low, body, "\n".join(head + [beside + self.entry(low, layout)])))
-        text.append("}")
+        text += [*self.end_of(low, low.name, self.unreturned.get(info["ident"])), "}"]
         text.append(f"static {ret} {tag}(Stage *s{params})\n{{")
         text.append(f"    lift_count(s, {count});" + (f" lift_entered(s, {count});" if self.trace else ""))
         kept = sorted({*low.mirrored.values(), *low.constants} if not layout and not self.trace else
@@ -2194,6 +2223,15 @@ class Program:
             text.append(f"    {ret} result = b_{tag}(s, s->cpu.r[29]{names});{back}\n    return result;")
         text.append("}")
         return protos, "\n".join(text).replace("@@F@@", f"{count}u << 13 | ")
+
+    @staticmethod
+    def end_of(low, name, value=None):
+        """What follows the last statement of a function that returns a value.
+        The compiler drops it where that end can't be reached."""
+        if isinstance(low.ft.ret, Void):
+            return []
+        word = f'lift_leftover(s, "{name}.return")' if value is None else f"{0 if value == 'dead' else value:#x}u"
+        return [f"    return ({ctype(low.ft.ret)}){word};"]
 
     @staticmethod
     def after_declarations(low, body, insert):
@@ -2285,7 +2323,7 @@ class Program:
             low, r = info["low"], info["row"]
             out.append(dict(scope=r["scope"], start=r["start"], end=r["end"], name=r["name"],
                             source=self.fingerprint(info), waits=bool(info.get("waits")),
-                            params=[repr(t) for _, t in low.params], returns=repr(low.ft.ret),
+                            params=[repr(t) for _, t in low.params], returns=repr(VOID if self.unreturned.get(ident) == "dead" else low.ft.ret),
                             pointees=[pointee(t) for _, t in low.params],
                             slots=[(at, n) for at, (_, n) in zip(low.places, low.slots)], size=low.size,
                             points=getattr(low, "names", []), regions=low.regions,
@@ -2356,7 +2394,7 @@ class Layout:
         self.registers = [int(x.split("@")[0]) for x in row["saves"].split()]
         self.saves = [tuple(map(int, x.split("@"))) for x in row["saves"].split() if x[-1] != "?"]
         self.loose = [int(x) for x in (row["loose"] or "").split()]
-        self.cells, self.rules = {}, {}
+        self.cells, self.rules, self.orders = {}, {}, {}
         for site in row["calls"].split():
             point, ra = site.split("=")
             self.rules.setdefault(point, []).append(f"s->cpu.r[31] = 0x{ra}u")
@@ -2373,8 +2411,10 @@ class Layout:
                 at, _, n = to[3:].partition(":")
                 code = f"put{8 * int(n or 4)}(s, fp + {at}u, {value})"
             if guard:
-                cell, test, word = re.fullmatch(r"([\w/]+)(?:([=!<>])(\w+))?", guard).groups()
-                if not test:  # has it been set at all?
+                cell, test, word = re.fullmatch(r"([\w/]+)(?:([=!<>])(\w+)|@[\w/]+)?", guard).groups()
+                if "@" in guard:  # did the first of two points come after the second?
+                    test = f"k[{self.order(*guard.split('@'))}]"
+                elif not test:  # has it been set at all?
                     self.value(cell)
                     test = f"k[{self.cells.setdefault(cell + '?', len(self.cells))}]"
                 elif test in "=!":
@@ -2384,8 +2424,18 @@ class Layout:
                 code = f"({test} ? (void)({code}) : (void)0)"
             self.rules.setdefault(point, []).append(code)
 
+    def order(self, newer, older):
+        """A cell that tells which of two points came last. It is set before
+        the rules at these points apply."""
+        name = f"{newer}@{older}"
+        if name not in self.cells:
+            self.cells[name] = len(self.cells)
+            for point, value in ((newer, 1), (older, 0)):
+                self.orders.setdefault(point, []).append(f"k[{self.cells[name]}] = {value}")
+        return self.cells[name]
+
     def at(self, point):
-        return self.rules.get(point, ())
+        return [*self.orders.get(point, ()), *self.rules.get(point, ())]
 
     def value(self, text):
         """`#80111E10`, `sp+40`, a point or variable with an offset, `op(a,b)`."""

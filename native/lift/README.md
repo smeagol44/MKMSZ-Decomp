@@ -76,12 +76,18 @@ would read an undefined local, so each case needs a rule in
 | `asm` | the source's own `asm` output names the register |
 | `dead` | no path uses the value |
 
+With `return` for the variable, the row says what the original returns when
+no return statement ran. `value` is that constant, and `dead` means that every
+caller drops it. Three functions can end that way. Two of them pass on the
+constant of their last comparison, and their callers act on it. The list is
+complete: `gcc -O0 -Wreturn-type` on a lifted build without these rows names
+exactly these three.
+
 The lifter finds candidates with a flow analysis of each function. A local
 that may be read unassigned and has no row gets a flag. 43 functions have
 one, most because the analysis can't see that two conditions agree. If such a
-read ever happens, the original's word is unknown: the run prints a warning,
-counts it and uses zero, and `lockstep` and strict comparison fail. No run so
-far has had one. Reads of a listed register are counted too, at the point
+read ever happens, the original's word is unknown. [Unproven places](#unproven-places)
+says what follows. No run so far has had one. Reads of a listed register are counted too, at the point
 where the value is really used.
 
 ### What runs natively inside a guest thread
@@ -127,7 +133,8 @@ an address and another value, `s4` the start of a statement, `p0` a parameter,
 `e` the entry, and `b3/x0` the first write in the helper inlined at the fourth
 call. A value names points, locals (`y0`), registers as they are now (`$17`),
 frame addresses (`sp+24`), constants (`#1F`) or an operation on them
-(`add($17,#8)`). `x6?y3=5 $18 #1` applies only if local 3 holds 5, `b4?y3 $18 y3` only once local 3 has a value.
+(`add($17,#8)`). `x6?y3=5 $18 #1` applies only if local 3 holds 5, `b4?y3 $18 y3` only once local 3 has a value,
+and `b4?x4@x6 $18 #0` only if the write `x4` came after the write `x6`.
 
 Renaming anything in the source changes no fingerprint. A real change to the
 function, or to how the lifter lowers it, does. The build then names the
@@ -144,10 +151,12 @@ python3 native/lift/derive/derive.py "$ROM" /tmp/layouts --build build/aurora-li
 
 It runs the original instructions of every function beside a native build
 that reports each point, on generated state ([generate.c](derive/generate.c))
-and during play ([play.c](derive/play.c)). [infer.py](derive/infer.py) then
-looks for rules under which every register and stack word agrees at every call
-in every log. The rows state relations that hold for all of them. They contain
-no recorded game values.
+and during play ([play.c](derive/play.c)). [infer.py](derive/infer.py) looks
+for rules under which every register and stack word agrees at every call. It
+learns from one seed's runs, replays the rules on the runs of four more seeds
+and of the play, adds the runs that refute them, and learns again until no run
+does. The rows state relations that hold for all of them. They contain no
+recorded game values.
 
 That is evidence and not a proof. Four things limit what can go wrong:
 
@@ -155,18 +164,46 @@ That is evidence and not a proof. Four things limit what can go wrong:
 - A rule prefers values that must exist where it applies. A value from a
   branch that may be skipped is a last resort.
 - A place that no log reached carries the rule `? ?`. When play gets there
-  inside a guest thread, the run prints the place and counts it, and strict
-  comparison and `lockstep` fail.
+  inside a guest thread, it is an [unproven place](#unproven-places).
 - `--check` compares every row on state from another seed, and `lockstep`
-  compares whole routes. A function that fails either goes into
-  [held.tsv](derive/held.tsv) with the reason. It gets no row until a
-  change explains the difference. That isn't a ban on native code: without a
-  row it still runs natively [where nothing is left for a thread](#what-runs-natively-inside-a-guest-thread).
-  Only [lift_holds.tsv](../../config/lift_holds.tsv) keeps a function interpreted everywhere.
+  compares whole routes. A function that fails either is
+  [held](#held-functions) until a change explains the difference.
 
 [paired.py](derive/paired.py) runs `lockstep` on 97 routes at once, or on more
 generated ones with `--seeds`. With `--culprits` it replays each difference and
 names the function that owns the word.
+
+### Held functions
+
+A row in [held.tsv](derive/held.tsv) takes a function's layout away. `kind`
+decides whether it may still run natively:
+
+| `kind` | Where the fault lies | Effect |
+|---|---|---|
+| `layout` | only in what the function leaves in saved registers and dead stack words. `derive.py --results` finds the same calls, arguments, memory and result as the original's | runs natively [where nothing is left for a thread](#what-runs-natively-inside-a-guest-thread) |
+| anything else, or empty | in what the function does, or not known | interpreted everywhere, like a row of [lift_holds.tsv](../../config/lift_holds.tsv): no native body exists, so neither a dispatch nor a native caller can reach one |
+
+So a new failure denies native code until someone shows that the layout alone
+is at fault. `lift_holds.tsv` is for open questions about the game itself,
+which no comparison of the two forms can settle.
+
+### Unproven places
+
+Two things can bring a run to a place where nobody has shown what the original
+would leave: a local that is read before anything set it, and a layout's
+`? ?`. Neither has a safe value to fall back on, and the function can't be
+taken back to the interpreter in the middle.
+
+| Run | What happens |
+|---|---|
+| Play | It names the place once on stderr, counts it, uses zero for an unknown value and goes on |
+| `--replay`, `--verify` and `--tour` of the campaign and of Temple | The run goes on to its end and then fails |
+| `lockstep`, `AURORA_LIFT_VERIFY=strict`, `AURORA_LIFT_UNPROVEN=stop` | The run ends at the place |
+
+What play risks by going on: a later thread that reuses the record may read
+one wrong saved register or stack word, in a place where the original reads
+what an earlier thread left. The words that are known to be read that way are
+in `leftovers.tsv`. Everything else that the place computes is compared C.
 
 ## Hand-written assembly
 
@@ -205,6 +242,7 @@ from other lifted code check the same state and fall back to the interpreter.
 |---|---|
 | `AURORA_LIFT=off` | Bind nothing. Every function is interpreted. |
 | `AURORA_THREADS=off` | Interpret the original context switches. Functions that wait are then interpreted too. |
+| `AURORA_LIFT_UNPROVEN=stop` | End the run at the first [unproven place](#unproven-places). The default is to say so and go on. |
 | `AURORA_LIFT_EXCLUDE=a,b` | Keep the named functions interpreted (for bisecting). |
 | `AURORA_LIFT_VERIFY=1` | Compare lifted calls with the original instructions (below). |
 | `AURORA_LIFT_VERIFY=strict` | As above, and stop at the first difference. |
