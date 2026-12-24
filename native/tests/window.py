@@ -1,4 +1,4 @@
-"""Exercise the installed binary. Require actual frames and a GPU capture."""
+"""Exercise the installed binary. Require actual frames, a GPU capture and every menu screen."""
 from pathlib import Path
 import struct
 import subprocess
@@ -9,6 +9,17 @@ from pacing import analyze
 exe = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
+SCREENS = {"rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "options", "controls",
+           "options-again", "splash", "pause", "pause-leave"}
+
+
+def capture(png):
+    data = png.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or min(struct.unpack(">II", data[16:24])) < 360:
+        raise RuntimeError(f"invalid GPU capture: {png.name}")
+    return len(data)
+
+
 for mode in ("overlay", "clean"):
     log, png = out / (mode + ".csv"), out / (mode + ".png")
     args = [str(exe), "--replay", "--fps", "60", "--log", str(log), "--capture", str(png)]
@@ -18,7 +29,16 @@ for mode in ("overlay", "clean"):
         path.unlink(missing_ok=True)
     subprocess.run(args, check=True, timeout=60)
     analyze(log, replay=True)
-    data = png.read_bytes()
-    if data[:8] != b"\x89PNG\r\n\x1a\n" or min(struct.unpack(">II", data[16:24])) < 360:
-        raise RuntimeError("invalid GPU capture")
-    print(mode, len(data), "PNG bytes")
+    print(mode, capture(png), "PNG bytes")
+
+menus = out / "menus"
+menus.mkdir(exist_ok=True)
+for path in menus.glob("*.png"):
+    path.unlink()
+subprocess.run([str(exe), "--menu-tour", str(menus)], check=True, timeout=60)
+screens = sorted(menus.glob("*.png"))
+if {p.stem for p in screens} != SCREENS:
+    raise RuntimeError(f"unexpected menu screens: {[p.stem for p in screens]}")
+if len({p.read_bytes() for p in screens}) != len(SCREENS):
+    raise RuntimeError("two menu screens look the same")
+print("menus", *(f"{p.stem}={capture(p)}" for p in screens))

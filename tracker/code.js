@@ -23,8 +23,8 @@ function ranking() {
       <span class="row"><span>${esc(s.title)} <small>· ${fmt(s.count)}/${fmt(s.maintained)} exact</small></span>
         <b>${percent(s.matched,s.size)}</b></span>${meter(s.matched,s.size,matchColor)}
       <small class="row"><span>${fmt(s.matched)} B matched</span>
-        <span>${fmt(s.left)} B left · ${percent(s.left,remaining,1)}</span></small></button>`
-  ).join("") + "<small>Last column shows share of all remaining bytes.</small>";
+        <span>${fmt(s.left)} B other · ${percent(s.left,remaining,1)}</span></small></button>`
+  ).join("") + "<small>Last column shows share of bytes outside matching C.</small>";
   highlightRank();
 }
 function highlightRank() {

@@ -39,3 +39,29 @@ char *open_save_file(CampaignSave *save, const char *directory)
     save->blocked = !save->present;
     return path;
 }
+
+static uint32_t word(const CampaignSave *save, unsigned at)
+{
+    const uint8_t *b = save->bytes + at;
+    return (uint32_t)b[0] << 24 | (uint32_t)b[1] << 16 | (uint32_t)b[2] << 8 | b[3];
+}
+
+/* SaveFields in src/n64/include/save_buffer.h, in the order that
+ * resume_latest in temple/stage.c uses. */
+const char *saved_stage(const char *folder)
+{
+    static const char *const names[] = {NULL,   "Wind", "Water", "Earth",  "Prison",
+                                        "Fire", NULL,   NULL,    "Bridge", "Fortress"};
+    CampaignSave save;
+    SDL_free(open_save_file(&save, folder));
+    const char *stage = NULL;
+    uint32_t newest = 0;
+    for (unsigned i = 0; save.present && i < 14; ++i) {
+        unsigned record = 0x5c + 0x7c * i;
+        uint32_t sequence = word(&save, record), number = word(&save, record + 4);
+        if (word(&save, 4 + 4 * i) || number >= SDL_arraysize(names) || (stage && sequence <= newest)) continue;
+        stage = names[number];
+        newest = sequence;
+    }
+    return stage;
+}

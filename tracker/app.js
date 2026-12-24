@@ -59,9 +59,32 @@ function caption(icon, name) {
     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[icon]}"/></svg>${name}</div>`;
 }
 
+// The SDK's reproduced count already excludes routines held as matching C.
+// Use the independent census, never the unclaimed remainder, to exclude zeros.
+function decompiled(snapshot) {
+  const {coverage, sdk, census} = snapshot;
+  if (!sdk) return null;
+  const zeros = census.bytes.zero_candidate;
+  const assembly = sdk.game.assembly;
+  const external = sdk.sdk.reproduced;
+  const total = coverage.total - assembly - zeros;
+  const size = coverage.size + external;
+  if (![zeros, assembly, external, total, size].every(n => Number.isSafeInteger(n) && n >= 0)
+      || !total || size > total) return null;
+  // A single outstanding word must never round up to completion.
+  const label = size === total ? "100%" : percent(size,total) === "100.00%" ? "&gt;99.99%" : percent(size,total);
+  return {size, total, label, assembly, zeros, external};
+}
+
 function overview() {
   const {count, size, total:bytes, maintained} = coverage;
-  const left = bytes - size;
+  const progress = decompiled(data);
+  const detail = progress ? [
+    "Matching C + externally reproduced SDK routines, counted once.",
+    fmt(size) + " + " + fmt(progress.external) + " bytes.",
+    "Excludes " + fmt(progress.assembly) + " bytes of maintained assembly and " +
+      fmt(progress.zeros) + " zero-filled bytes."
+  ].join(" ") : "Decompilation evidence unavailable";
   const latest = historyRows.at(-1);
   const build = data.receipts?.build;
   const results = Object.values(build?.results || {});
@@ -74,21 +97,22 @@ function overview() {
     <code>${commit(data.sha)}</code> <time>${date(data.generated)}</time></div>`;
   kpi.innerHTML = `
     <article class="three" id="coverage">
-      ${caption("gauge","Matching coverage")}
+      ${caption("gauge","Decompiled")}
       <div class="gauge">
         <svg viewBox="0 0 160 80" aria-hidden="true">
           <path d="M10 74a70 70 0 0 1 140 0" stroke="#233d51" stroke-width="11" fill="none" stroke-linecap="round"/>
           <path d="M10 74a70 70 0 0 1 140 0" pathLength="100" stroke="#65d9fa" stroke-width="11" fill="none"
-            stroke-dasharray="${ratio(coverage)} 100" stroke-linecap="${size ? 'round' : 'butt'}"/>
+            stroke-dasharray="${progress ? ratio(progress) : 0} 100" stroke-linecap="${progress?.size ? 'round' : 'butt'}"/>
         </svg>
-        <b>${percent(size,bytes)}</b>
+        <b>${progress?.label ?? "—"}</b>
       </div>
-      <small>${fmt(size)} / ${fmt(bytes)} CPU bytes</small>
+      <small><a href="#sdk" title="${detail}">${progress ?
+        fmt(progress.size) + " / " + fmt(progress.total) + " eligible bytes" : "Evidence unavailable"}</a></small>
     </article>
-    <article class="two">${caption("bytes","Remaining")}
-      <div class="value">${fmt(left)} <span>B</span></div>
-      ${meter(left,bytes,"var(--sdk)")}
-      <small>${(left/1024).toFixed(1)} KiB · ${percent(left,bytes)}</small>
+    <article class="two" id="matching-c">${caption("bytes","Matching C")}
+      <div class="value">${percent(size,bytes)}</div>
+      ${meter(size,bytes,"var(--green)")}
+      <small>${fmt(size)} / ${fmt(bytes)} CPU bytes</small>
     </article>
     <article class="two">${caption("code","Exact C functions")}
       <div class="value good">${fmt(count)} <span>/ ${fmt(maintained)}</span></div>

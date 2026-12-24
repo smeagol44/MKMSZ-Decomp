@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Explore Absolute Zero's N64 matching coverage, semantic recovery, scoped functions, engineering checks and platform research.">
+  <meta name="description" content="Explore Absolute Zero's N64 decompilation, matching coverage, semantic recovery, scoped functions, engineering checks and platform research.">
   <title>Absolute Zero · Project tracker</title>
   <link rel="stylesheet" href="./style.css">
   <script defer src="./snapshot.js"></script>
@@ -74,8 +74,8 @@
         <div id="detail" aria-live="polite"></div>
       </article>
       <article class="four" id="rank">
-        <div class="row"><h3>Scope ranking</h3><select id="rank-by" aria-label="Rank scopes by">
-          <option value="ratio">Coverage</option><option value="left">Remaining bytes</option>
+        <div class="row"><h3>Matching C by scope</h3><select id="rank-by" aria-label="Rank scopes by">
+          <option value="ratio">Coverage</option><option value="left">Outside matching C</option>
           <option value="matched">Exact bytes</option><option value="count">Exact functions</option>
           <option value="title">Name</option></select></div>
         <div id="leaders"></div>
@@ -85,7 +85,7 @@
         <div class="scroll"><table aria-label="Functions and unresolved intervals"><thead><tr id="columns"></tr></thead><tbody id="hits"></tbody></table></div>
         <div class="row pagination"><small>End address excluded</small><div><button id="prev">← Prev</button> <span id="pages"></span> <button id="next">Next →</button></div></div>
       </article>
-      <article class="four"><h3>Largest unresolved ranges</h3><p>Each interval may contain several functions, padding or data.</p><div id="ranges"></div></article>
+      <article class="four"><h3>Largest gaps in the function map</h3><p>Each interval may contain several functions, padding or data.</p><div id="ranges"></div></article>
       <article class="four"><div class="row"><h3>Function sizes</h3><div id="size-mode"></div></div><div id="histogram"></div></article>
       <article class="four"><div class="row"><h3>Compilers</h3><div id="compiler-mode"></div></div><div id="compilers"></div></article>
       <article class="four"><div class="row"><h3>Translation units</h3><div id="unit-mode"></div></div>

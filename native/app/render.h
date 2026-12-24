@@ -4,8 +4,10 @@
 #include "visual.h"
 
 /* Only presentation crosses this boundary. No device, backend or OS types. */
+struct Front;
 typedef struct {
     View view;
+    const struct Front *front; /* menus, over the game if there is one */
     const PlayerPose *player;
     const TempleView *temple;
     const StageView *stage;

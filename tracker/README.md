@@ -2,6 +2,16 @@
 
 The [Pages dashboard](https://smeagol44.github.io/MKMSZ-Decomp/) reads a static snapshot of this repository. The README graphics are the fallback. See the [PR checklist](../docs/tracker.md) before changing any input.
 
+## Decompiled
+
+The overview credits matching C plus externally reproduced SDK routine bytes without local C.
+Eligible bytes are mapped CPU bytes less maintained assembly (including startup) and the
+census `zero_candidate` bytes, including library padding. See the
+[SDK audit](../docs/campaigns/omega/18/omega18.md) for the remaining unexplained zero words.
+Only exact equality displays 100%. Missing SDK evidence leaves the gauge unavailable.
+Matching C, scope rankings and matching history keep their original full mapped denominator.
+This measures source recovery independently of native execution and semantic review.
+
 ## Local preview
 
 Use a Git checkout at the repository root with Python 3.11+ and Git. The generator has no third-party dependencies. It reads the reviewed metadata and tracked file names. No game, external SDK, compiler, network access or historical archive is needed.
