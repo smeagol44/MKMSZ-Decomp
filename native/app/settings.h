@@ -36,13 +36,17 @@ typedef struct {
     char *rom;                     /* last accepted image, or NULL */
     char *extra;                   /* lines written by a newer version */
     char *folder;                  /* ends in a separator, or NULL */
+    bool pending;                  /* earlier saves exist but weren't copied */
 } Profile;
 
-/* Folder for saves and settings, to be released with SDL_free. The first
- * call copies the files of the development builds, which stay in place. */
+/* The one folder for saves and settings, to be released with SDL_free. */
 char *data_folder(void);
-bool adopt_files(const char *folder);
+/* Copy the campaign save of the development builds into folder, once. Their
+ * own files are never written. False means that saves exist but could not be
+ * copied: then no game may start, or a new save would hide the earlier ones. */
+bool adopt_save(const char *folder);
 void profile_open(Profile *p, char *folder);
+bool profile_adopt(Profile *p);     /* try a pending copy again */
 bool profile_save(const Profile *p);
 bool profile_remember(Profile *p, const char *rom);
 void profile_close(Profile *p);

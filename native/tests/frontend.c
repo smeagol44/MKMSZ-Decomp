@@ -68,14 +68,34 @@ static void put_word(uint8_t *b, uint32_t v)
     for (int i = 0; i < 4; ++i) b[i] = (uint8_t)(v >> (24 - 8 * i));
 }
 
+static bool same(const char *file, const void *bytes, size_t size)
+{
+    size_t length = 0;
+    void *data = SDL_LoadFile(file, &length);
+    bool equal = data && length == size && !memcmp(data, bytes, size);
+    SDL_free(data);
+    return equal;
+}
+
+static int entries(const char *folder)
+{
+    int count = -1;
+    SDL_free(SDL_GlobDirectory(folder, NULL, 0, &count));
+    return count;
+}
+
+/* The save and preferences of a development build in new/Aurora/. */
 static bool adoption(void)
 {
     uint8_t save[SAVE_SIZE] = {0};
     const uint8_t old[] = {'A', 'U', 'R', '1', 4, 1, 0, 1};
+#define UNTOUCHED                                                                                            \
+    (entries("new/Aurora") == 2 && same("new/Aurora/campaign.sav", save, sizeof save) &&                      \
+     same("new/Aurora/settings.dat", old, sizeof old))
     CHECK(SDL_CreateDirectory("new/Aurora"));
-    CHECK(adopt_files("new/") && !SDL_GetPathInfo("new/campaign.sav", NULL));
+    CHECK(adopt_save(NULL) && adopt_save("new/") && !SDL_GetPathInfo("new/campaign.sav", NULL));
     for (int i = 0; i < 14; ++i) put_word(save + 4 + 4 * i, 1);
-    CHECK(SDL_SaveFile("new/Aurora/campaign.sav", save, sizeof save) && adopt_files("new/"));
+    CHECK(SDL_SaveFile("new/Aurora/campaign.sav", save, sizeof save) && adopt_save("new/"));
     CHECK(!saved_stage("new/"));
     CHECK(SDL_RemovePath("new/campaign.sav"));
 
@@ -88,20 +108,43 @@ static bool adoption(void)
     }
     CHECK(SDL_SaveFile("new/Aurora/campaign.sav", save, sizeof save));
     CHECK(SDL_SaveFile("new/Aurora/settings.dat", old, sizeof old));
-    /* Blocked copies must be reported, not passed over. */
-    CHECK(SDL_CreateDirectory("new/campaign.sav.tmp") && !adopt_files("new/"));
-    CHECK(SDL_RemovePath("new/campaign.sav.tmp") && adopt_files("new/"));
-    const char *stage = saved_stage("new/");
-    CHECK(stage && !strcmp(stage, "Bridge"));
+
+    /* A copy that fails: the old preferences count, nothing is written in
+     * either folder, and the next launch is in the same position. */
+    CHECK(SDL_CreateDirectory("new/campaign.sav.tmp/blocked"));
     Profile p;
-    profile_open(&p, SDL_strdup("new/"));
-    CHECK(p.prefs.cap == 144 && !p.prefs.blend && p.prefs.fullscreen && !p.prefs.overlay);
-    CHECK(profile_save(&p));
+    for (int launch = 0; launch < 2; ++launch) {
+        profile_open(&p, SDL_strdup("new/"));
+        CHECK(p.pending && !strcmp(p.folder, "new/"));
+        CHECK(p.prefs.cap == 144 && !p.prefs.blend && p.prefs.fullscreen && !p.prefs.overlay);
+        CHECK(!profile_save(&p) && !profile_remember(&p, "image.z64") && !profile_adopt(&p) && p.pending);
+        CHECK(!saved_stage("new/") && !SDL_GetPathInfo("new/settings.ini", NULL));
+        CHECK(!SDL_GetPathInfo("new/campaign.sav", NULL) && UNTOUCHED);
+        if (!launch) profile_close(&p);
+    }
+
+    /* Once the cause is gone the same session gets the saves. */
+    CHECK(SDL_RemovePath("new/campaign.sav.tmp/blocked") && SDL_RemovePath("new/campaign.sav.tmp"));
+    CHECK(profile_adopt(&p) && !p.pending && profile_save(&p));
+    const char *stage = saved_stage(p.folder);
+    CHECK(stage && !strcmp(stage, "Bridge") && same("new/campaign.sav", save, sizeof save) && UNTOUCHED);
+
+    /* What the game writes afterwards stays in the new folder. */
+    CampaignSave game;
+    char *path = open_save_file(&game, p.folder);
+    CHECK(path && !strcmp(path, "new/campaign.sav") && game.present && !game.blocked);
+    put_word(game.bytes + 0x60 + 0x7c * 3, 5);
+    CHECK(game.commit(game.context, game.bytes));
+    SDL_free(path);
+    stage = saved_stage(p.folder);
+    CHECK(stage && !strcmp(stage, "Fire") && UNTOUCHED);
     profile_close(&p);
+
     /* Once only. Later changes to the old folder have no effect. */
-    CHECK(SDL_RemovePath("new/campaign.sav") && adopt_files("new/"));
-    CHECK(!SDL_GetPathInfo("new/campaign.sav", NULL) && SDL_GetPathInfo("new/Aurora/campaign.sav", NULL));
+    CHECK(SDL_RemovePath("new/campaign.sav") && adopt_save("new/"));
+    CHECK(!SDL_GetPathInfo("new/campaign.sav", NULL) && UNTOUCHED);
     CHECK(SDL_SaveFile("new/campaign.sav", "short", 5) && !saved_stage("new/"));
+#undef UNTOUCHED
     return true;
 }
 

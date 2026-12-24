@@ -120,7 +120,13 @@ static bool replace_file(const char *path, const void *data, size_t size)
     char *pending = join(path, ".tmp");
     if (!pending) return false;
     bool ok = SDL_SaveFile(pending, data, size) && SDL_RenamePath(pending, path);
-    if (!ok) SDL_RemovePath(pending);
+    if (!ok) {
+        /* Keep the reason, not what the clean-up says. */
+        char why[256];
+        SDL_strlcpy(why, SDL_GetError(), sizeof why);
+        SDL_RemovePath(pending);
+        SDL_SetError("%s", why);
+    }
     SDL_free(pending);
     return ok;
 }
@@ -133,44 +139,45 @@ static bool have(const char *folder, const char *name)
     return found;
 }
 
-/* The development builds kept their files in a folder named Aurora, inside
- * the one used now. Copy them once, before this version writes anything. */
-bool adopt_files(const char *folder)
+char *data_folder(void)
 {
-    static const char *const names[] = {"settings.dat", "campaign.sav"};
-    if (have(folder, "settings.ini") || have(folder, "campaign.sav")) return true;
-    bool ok = true;
-    for (size_t i = 0; ok && i < SDL_arraysize(names); ++i) {
-        char *from = NULL, *to = join(folder, names[i]);
-        size_t size;
-        void *data = NULL;
-        ok = to && SDL_asprintf(&from, "%sAurora/%s", folder, names[i]) >= 0;
-        if (ok && SDL_GetPathInfo(from, NULL)) {
-            data = SDL_LoadFile(from, &size);
-            ok = data && replace_file(to, data, size);
-        }
+    return SDL_GetPrefPath(NULL, "AbsoluteZero");
+}
+
+/* The development builds kept their files in a folder named Aurora, inside
+ * the one used now. It is only ever read. */
+bool adopt_save(const char *folder)
+{
+    if (!folder || have(folder, "settings.ini") || have(folder, "campaign.sav") || !have(folder, "Aurora")) return true;
+    char *old = join(folder, "Aurora"), *from = join(folder, "Aurora/campaign.sav"), *to = join(folder, "campaign.sav");
+    int count = 0;
+    size_t size;
+    /* A folder that can't be listed is a failure, not an empty one. */
+    char **names = old ? SDL_GlobDirectory(old, "campaign.sav", 0, &count) : NULL;
+    bool ok = names && from && to;
+    if (ok && count) {
+        void *data = SDL_LoadFile(from, &size);
+        ok = data && replace_file(to, data, size);
         SDL_free(data);
-        SDL_free(from);
-        SDL_free(to);
     }
+    SDL_free(names);
+    SDL_free(old);
+    SDL_free(from);
+    SDL_free(to);
     return ok;
 }
 
-char *data_folder(void)
+bool profile_adopt(Profile *p)
 {
-    char *folder = SDL_GetPrefPath(NULL, "AbsoluteZero");
-    if (!folder || adopt_files(folder)) return folder;
-    /* Never show a player an empty save list because a copy failed. */
-    SDL_Log("Using the earlier data folder: %s", SDL_GetError());
-    char *old = join(folder, "Aurora/");
-    SDL_free(folder);
-    return old;
+    p->pending = !adopt_save(p->folder);
+    if (p->pending) SDL_Log("The earlier saves weren't copied: %s", SDL_GetError());
+    return !p->pending;
 }
 
 /* The 8-byte preferences of the development builds. */
 static void read_legacy(Profile *p)
 {
-    char *path = join(p->folder, "settings.dat");
+    char *path = join(p->folder, "Aurora/settings.dat");
     size_t size = 0;
     unsigned char *b = path ? SDL_LoadFile(path, &size) : NULL;
     if (b && size == 8 && !memcmp(b, "AUR1", 4) && b[4] < SDL_arraysize(caps) && b[5] < 2 && b[6] < 2 && b[7] < 2) {
@@ -213,6 +220,7 @@ void profile_open(Profile *p, char *folder)
     p->prefs = defaults();
     p->prefs.overlay = false;
     p->folder = folder;
+    profile_adopt(p);
     char *path = folder ? join(folder, "settings.ini") : NULL;
     char *text = path ? SDL_LoadFile(path, NULL) : NULL;
     SDL_free(path);
@@ -234,6 +242,8 @@ void profile_open(Profile *p, char *folder)
 bool profile_save(const Profile *p)
 {
     if (!p->folder) return SDL_SetError("No folder for settings");
+    /* This file also marks the copy as finished. */
+    if (p->pending) return SDL_SetError("The earlier saves have to be copied first");
     char *path = join(p->folder, "settings.ini"), *text = NULL;
     const Settings *s = &p->prefs;
     int size = SDL_asprintf(&text,

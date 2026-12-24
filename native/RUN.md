@@ -96,8 +96,11 @@ experiment. Practice starts share it if you choose Yes. If the file is
 damaged, the menu says so and leaves it alone.
 
 Development builds up to Aurora V kept both in a folder named `Aurora`
-inside this one. The first launch copies them out of it once and does not
-change the originals. A build from before that change does not see newer saves.
+inside this one. The first launch copies the save out of it once and never
+changes the originals. If that fails, Play stays on hold and tries again each
+time, so that a new save can't hide the old ones. Check free space and
+permissions of the folder. A build from before that change does not see newer
+saves.
 
 ## Command line
 

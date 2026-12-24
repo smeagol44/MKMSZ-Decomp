@@ -62,6 +62,9 @@ static void apply_setting(Shell *s, Play *game)
     save(s);
 }
 
+static const char uncopied[] =
+    "Your earlier saves couldn't be copied, so Play is on hold. Check free space and permissions.";
+
 static void remember(Shell *s)
 {
     if (!profile_remember(&s->profile, s->rom)) SDL_Log("The ROM location wasn't saved: %s", SDL_GetError());
@@ -88,6 +91,7 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
         notice[0] = 0;
         remember(s);
     }
+    if (s->rom && s->profile.pending) SDL_strlcpy(notice, uncopied, sizeof notice);
     front_open(&s->front, s->live, saved_stage(s->profile.folder), s->rom != NULL, notice);
     open_pad(&s->devices);
     if (s->devices.pad) s->front.input = INPUT_PAD;
@@ -302,7 +306,7 @@ Request shell_step(Shell *s, Play *game)
 
 static Play *load(Shell *s)
 {
-    Play *game = campaign_open(s->rom, false, s->muted, 0, 0,
+    Play *game = campaign_open(s->rom, s->profile.folder, false, s->muted, 0, 0,
                                s->live->difficulty, s->front.resume);
     if (!game) {
         SDL_Log("Game: %s", SDL_GetError());
@@ -353,6 +357,16 @@ Play *shell_menu(Shell *s)
             break;
         }
         case REQUEST_LOAD:
+            if (s->profile.pending) {
+                /* Offer what was copied before anything new starts. */
+                bool copied = profile_adopt(&s->profile);
+                if (copied) save(s);
+                front_saved(&s->front, copied ? saved_stage(s->profile.folder) : NULL);
+                front_failed(&s->front, SCREEN_MAIN, copied ? "Your earlier saves are here now." : uncopied);
+                s->front.good = copied;
+                s->clock = SDL_GetTicksNS();
+                break;
+            }
             game = load(s);
             if (game) s->front.loaded = true;
             else {

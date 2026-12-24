@@ -3,7 +3,9 @@
 #include "render.h"
 typedef struct Play Play;
 Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty);
-Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, unsigned retry,
+/* folder holds campaign.sav and ends in a separator. Reference runs never
+ * use it. */
+Play *campaign_open(const char *path, const char *folder, bool replay, bool muted, unsigned number, unsigned retry,
                     unsigned difficulty, bool resume);
 bool campaign_verify(const char *path);
 void play_close(Play *game);

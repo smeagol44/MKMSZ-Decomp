@@ -115,7 +115,7 @@ jobs:
           cmake --install out --prefix package
       - name: Pack
         run: |
-          python native/package/appimage.py package out/make_icon Absolute-Zero-x86_64.AppImage
+          python native/package/appimage.py package out/make_icon Absolute-Zero-x86_64.AppImage --source AppImage-runtime-source.tar
           sha256sum Absolute-Zero-x86_64.AppImage | tee -a "$GITHUB_STEP_SUMMARY"
           objdump -T package/absolute-zero package/libSDL3.so.0 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run the packed file itself
@@ -127,7 +127,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Absolute-Zero-Linux-x86_64-AppImage
-          path: Absolute-Zero-x86_64.AppImage
+          path: |
+            Absolute-Zero-x86_64.AppImage
+            AppImage-runtime-source.tar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
@@ -163,7 +165,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y squashfs-tools
-          LD_LIBRARY_PATH="$PWD/package" python native/package/appimage.py package out/make_icon Absolute-Zero-SteamDeck-x86_64.AppImage
+          LD_LIBRARY_PATH="$PWD/package" python native/package/appimage.py package out/make_icon Absolute-Zero-SteamDeck-x86_64.AppImage --source AppImage-runtime-source.tar
           sha256sum Absolute-Zero-SteamDeck-x86_64.AppImage | tee -a "$GITHUB_STEP_SUMMARY"
           objdump -T package/absolute-zero package/libSDL3.so.0 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run the packaged SDK 3 binary with a modern Vulkan provider inside Steam Runtime 4
@@ -189,7 +191,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Absolute-Zero-SteamDeck-x86_64-AppImage
-          path: Absolute-Zero-SteamDeck-x86_64.AppImage
+          path: |
+            Absolute-Zero-SteamDeck-x86_64.AppImage
+            AppImage-runtime-source.tar
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()

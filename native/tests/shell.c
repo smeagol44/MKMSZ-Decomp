@@ -31,20 +31,21 @@ static unsigned acts, done, opened, closed, volume;
 static bool open_fails, resumed, fault;
 static int hard;
 static SDL_Joystick *pad;
-static char rom_seen[64];
+static char rom_seen[64], folder_seen[64];
 
 struct Play {
     int unused;
 };
 static Play stand_in;
 
-Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, unsigned retry, unsigned difficulty,
+Play *campaign_open(const char *path, const char *folder, bool replay, bool muted, unsigned number, unsigned retry, unsigned difficulty,
                     bool resume)
 {
     (void)replay;
     (void)muted;
     if (number || retry) fault = true;
     SDL_strlcpy(rom_seen, path, sizeof rom_seen);
+    SDL_strlcpy(folder_seen, folder, sizeof folder_seen);
     hard = (int)difficulty;
     resumed = resume;
     ++opened;
@@ -120,13 +121,54 @@ static Play *follow(const Act *acts_now, unsigned count)
 }
 #define FOLLOW(...) follow((const Act[]){__VA_ARGS__}, SDL_arraysize(((const Act[]){__VA_ARGS__})))
 
-static void launch(SDL_Window *window, Options *o)
+static void launch_in(const char *folder, SDL_Window *window, Options *o)
 {
     Profile profile;
-    profile_open(&profile, SDL_strdup("./"));
+    profile_open(&profile, SDL_strdup(folder));
     *o = (Options){0};
     o->prefs = profile.prefs;
     shell_open(&shell, window, NULL, o, &profile);
+}
+
+static void launch(SDL_Window *window, Options *o) { launch_in("./", window, o); }
+
+/* Saves of a development build that can't be copied at first. No game may
+ * start, and nothing may be written over or beside the originals. */
+static int earlier_saves(SDL_Window *window)
+{
+    static uint8_t save[SAVE_SIZE];
+    Options o;
+    for (int i = 1; i < 14; ++i) save[4 + 4 * i + 3] = 1;
+    save[0x5c + 3] = 1;
+    save[0x60 + 3] = 3;
+    CHECK(SDL_CreateDirectory("kept/Aurora") && SDL_SaveFile("kept/Aurora/campaign.sav", save, sizeof save));
+    CHECK(SDL_CreateDirectory("kept/campaign.sav.tmp/blocked"));
+    open_fails = false;
+    opened = 0;
+    launch_in("kept/", window, &o);
+    CHECK(!FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
+                  {SCREEN_MAIN, KEY, SDL_SCANCODE_F11, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
+                  {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}));
+    CHECK(!fault && !opened && shell.profile.pending && strstr(shell.front.notice, "on hold"));
+    int count = 0;
+    SDL_free(SDL_GlobDirectory("kept", NULL, 0, &count));
+    CHECK(count == 4); /* Aurora, its save, the obstacle and its folder */
+
+    /* The obstacle goes while the program runs. Play first shows the saves,
+     * then continues from the copy in the folder that the settings use. */
+    CHECK(SDL_RemovePath("kept/campaign.sav.tmp/blocked") && SDL_RemovePath("kept/campaign.sav.tmp"));
+    shell.quit = false;
+    front_menu(&shell.front);
+    CHECK(FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
+                 {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}) == &stand_in);
+    CHECK(!fault && opened == 1 && resumed && !strcmp(folder_seen, "kept/") && !strcmp(shell.profile.folder, "kept/"));
+    size_t size = 0;
+    void *now = SDL_LoadFile("kept/Aurora/campaign.sav", &size);
+    CHECK(now && size == sizeof save && !memcmp(now, save, size));
+    SDL_free(now);
+    CHECK(SDL_GetPathInfo("kept/campaign.sav", NULL) && SDL_GetPathInfo("kept/settings.ini", NULL));
+    shell_close(&shell);
+    return 0;
 }
 
 int main(int argc, char **argv)
@@ -210,9 +252,11 @@ int main(int argc, char **argv)
     CHECK(shell.front.screen == SCREEN_ROM && strstr(shell.front.notice, "unavailable"));
     shell_close(&shell);
 
+    if (earlier_saves(window)) return 1;
+
     SDL_CloseJoystick(pad);
     SDL_DestroyWindow(window);
     SDL_Quit();
-    puts("Pad and keyboard menus, hand-over, pause and relaunch passed");
+    puts("Pad and keyboard menus, hand-over, pause, relaunch and blocked save copy passed");
     return 0;
 }

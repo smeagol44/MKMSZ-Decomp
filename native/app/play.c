@@ -2,7 +2,6 @@
 #include "save_file.h"
 #include "music.h"
 #include "platform.h"
-#include "settings.h"
 #include <SDL3/SDL.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -36,10 +35,10 @@ static bool begin(Play *p)
 
 Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty)
 {
-    return campaign_open(path, replay, muted, UINT32_MAX, retry, difficulty, false);
+    return campaign_open(path, NULL, replay, muted, UINT32_MAX, retry, difficulty, false);
 }
 
-Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, unsigned retry,
+Play *campaign_open(const char *path, const char *folder, bool replay, bool muted, unsigned number, unsigned retry,
                     unsigned difficulty, bool resume)
 {
     SDL_IOStream *io = SDL_IOFromFile(path, "rb");
@@ -54,11 +53,7 @@ Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, 
         p->campaign = number != UINT32_MAX;
         p->number = p->campaign ? number : 0;
         p->resume = resume;
-        if (p->campaign && !replay && ok) {
-            char *dir = data_folder();
-            p->save_path = open_save_file(&p->save, dir);
-            SDL_free(dir);
-        }
+        if (p->campaign && !replay && ok) p->save_path = open_save_file(&p->save, folder);
         p->length = p->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
         p->retry = retry;
         p->difficulty = difficulty;
@@ -242,7 +237,7 @@ static bool verify(const char *path, bool campaign)
     unsigned length = campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
     if (!check_bindings(false, length) || !check_bindings(true, length))
         return SDL_SetError("Input mapping mismatch");
-    Play *p = campaign_open(path, true, true, campaign ? 0 : UINT32_MAX, 0, 2, false);
+    Play *p = campaign_open(path, NULL, true, true, campaign ? 0 : UINT32_MAX, 0, 2, false);
     if (!p) return false;
     p->music = music_open(p->rom, true);
     if (!p->music) {

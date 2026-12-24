@@ -103,8 +103,8 @@ GitHub asks for an account and wraps each one in a ZIP.
 
 | Artifact | Contents | Built on |
 |---|---|---|
-| `Absolute-Zero-Linux-x86_64-AppImage` | one AppImage | Ubuntu 22.04, needs glibc 2.34 |
-| `Absolute-Zero-SteamDeck-x86_64-AppImage` | one AppImage | Steam Linux Runtime 3 SDK, glibc 2.31 |
+| `Absolute-Zero-Linux-x86_64-AppImage` | the AppImage and the source of its runtime | Ubuntu 22.04, needs glibc 2.34 |
+| `Absolute-Zero-SteamDeck-x86_64-AppImage` | the same for Steam Deck | Steam Linux Runtime 3 SDK, glibc 2.31 |
 | `Absolute-Zero-Windows-x64` | the program, ready to extract | Windows Server 2022, ClangCL |
 | `absolute-zero-steamrt3-x64`, `absolute-zero-linux-x64-*` | the same folders as `.tar.gz` | as named |
 
@@ -120,7 +120,9 @@ python3 native/package/appimage.py build/aurora-installed \
 
 The packer downloads the pinned AppImage runtime and checks its digest.
 That small program in front of the package is MIT and contains libfuse
-(LGPL 2.1) and other permissive libraries. It names them itself. Equal inputs give an identical file. The icons are drawn from
+(LGPL 2.1). The packer adds [its notices](package/licenses/AppImage-runtime.txt),
+and `--source AppImage-runtime-source.tar` writes the matching source.
+Publish that file next to every AppImage, as CI does. Equal inputs give an identical file. The icons are drawn from
 [the official mark](assets/Absolute-Zero.svg) during the build.
 
 ## Verify

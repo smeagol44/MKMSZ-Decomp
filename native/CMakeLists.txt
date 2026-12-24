@@ -174,7 +174,7 @@ if(BUILD_TESTING)
   copy_sdl(shell_test)
   add_test(NAME shell COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/frontend.py"
     $<TARGET_FILE:shell_test>)
-  set_tests_properties(shell PROPERTIES TIMEOUT 60)
+  set_tests_properties(shell PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(absolute-zero app/main.c app/shell.c app/rom.c app/play.c app/save_file.c app/music.c app/stacks.c

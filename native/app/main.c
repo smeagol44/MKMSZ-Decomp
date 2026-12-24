@@ -57,6 +57,23 @@ static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const 
     return true;
 }
 
+/* A campaign without the menus. */
+static Play *open_campaign(const char *rom, bool replay, bool muted, unsigned stage, unsigned retry,
+                           unsigned difficulty, bool resume)
+{
+    char *folder = replay ? NULL : data_folder();
+    Play *game = NULL;
+    if (adopt_save(folder)) {
+        game = campaign_open(rom, folder, replay, muted, stage, retry, difficulty, resume);
+    } else {
+        char why[256];
+        SDL_strlcpy(why, SDL_GetError(), sizeof why);
+        SDL_SetError("The saves in %sAurora can't be copied: %s", folder, why);
+    }
+    SDL_free(folder);
+    return game;
+}
+
 /* shell is NULL for command-line launches, which keep their own keys. With
  * it the session can pause, and also ends when the game wants its title. */
 static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *practice, Play **active,
@@ -108,7 +125,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                 } else if (shell_restarts(&e)) continue;
             }
             if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
-                Play *next = campaign_open(e.drop.data, false, o->muted, 0, 0, 2, false);
+                Play *next = open_campaign(e.drop.data, false, o->muted, 0, 0, 2, false);
                 if (!next) {
                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero", SDL_GetError(), window);
                     continue;
@@ -322,7 +339,7 @@ int main(int argc, char **argv)
     }
     Play *level = NULL;
     if (ok && o.temple)
-        level = o.campaign ? campaign_open(o.rom, o.replay, o.muted, o.stage, o.checkpoint, o.difficulty, o.resume)
+        level = o.campaign ? open_campaign(o.rom, o.replay, o.muted, o.stage, o.checkpoint, o.difficulty, o.resume)
                            : play_open(o.rom, o.replay, o.muted, o.checkpoint, o.difficulty);
     Training *game = ok && o.rom && !o.temple ? training_open(o.rom, o.replay, false, o.duel) : NULL;
     if (o.rom && !game && !level) {

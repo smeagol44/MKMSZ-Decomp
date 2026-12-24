@@ -36,10 +36,14 @@ no longer passes the check, the ROM screen returns and says why.
   all read it, so a new option is one row and its effect. Unknown lines in
   the file survive, damaged values fall back to their default.
 * **Saves move by copying.** Files now live in `AbsoluteZero` instead of
-  `AbsoluteZero/Aurora`. The first launch copies `campaign.sav` and the old
-  preferences once and never writes to the originals. If the copy fails the
-  program keeps using the old folder. An older build does not see saves made
-  afterwards. The record format is unchanged.
+  `AbsoluteZero/Aurora`. The first launch copies `campaign.sav` once and
+  reads the old preferences. Nothing ever writes to the old folder. If the
+  copy fails, no game starts and no file is written, because a new save would
+  hide the earlier ones. The main menu says so, and Play tries again and shows
+  the saves once it works. A `--rom` launch stops with the reason. An older
+  build does not see saves made afterwards. The record format is unchanged.
+* **One data folder.** The settings and the game get the same path from one
+  owner. Replays and other reference runs get none.
 * **Two controls differ after a menu launch.** Start pauses, where it used to
   toggle the diagnostics (still on F1). R does not restart, because one key
   press threw away the session. Launches with `--rom` keep both.
@@ -53,8 +57,14 @@ no longer passes the check, the ROM screen returns and says why.
 * **New dependencies.** [NanoSVG](https://github.com/memononen/nanosvg)
   (zlib) draws the official marks at the exact size needed, and
   [Barlow](https://github.com/jpt/barlow) (SIL OFL) is the menu typeface.
-  Both are pinned or vendored and their licenses ship in every package. The
-  AppImage runtime is MIT and contains libfuse (LGPL 2.1).
+  Both are pinned or vendored and their licenses ship in every package.
+* **The AppImage runtime contains libfuse (LGPL 2.1).** It is the unmodified
+  release binary, a separate program in front of the package. Each AppImage
+  carries [its notices](../../../native/package/licenses/AppImage-runtime.txt)
+  and the LGPL text. Next to each one CI publishes
+  `AppImage-runtime-source.tar` with the runtime's source, its libfuse change
+  and build scripts, libfuse and squashfuse, all pinned by digest. Anyone who
+  passes an AppImage on should pass that file on too.
 
 The two SVGs in [native/assets](../../../native/assets) are the supplied
 files, byte for byte. Window icon, Windows `.ico`, AppImage icon and desktop
@@ -87,11 +97,13 @@ from them is in Git.
 | First launch to game, pause, options, return to menu, exit, second launch, image removed | pass, scripted under X11 |
 | AppImage through FUSE: finds the image next to it, copies an older save, continues from it | pass |
 | Damaged save | notice shown, file unchanged |
+| Copy of the earlier save blocked, then possible | no game and no files until it works, then Continue, originals byte-identical |
 
 The new tests need no media. [frontend.c](../../../native/tests/frontend.c)
-drives every screen, the settings file, the migration and the refusals.
+drives every screen, the settings file, the copy of earlier saves with its
+failure and a later save, and the refusals.
 [shell.c](../../../native/tests/shell.c) plays the event loop with a virtual
-gamepad. [icons.py](../../../native/tests/icons.py) reads the icon files.
+gamepad, including a launch whose earlier save can't be copied. [icons.py](../../../native/tests/icons.py) reads the icon files.
 
 ## Limits
 
