@@ -3,8 +3,8 @@
 
     python3 native/package/appimage.py INSTALLED MAKE_ICON OUT.AppImage
 
-INSTALLED is the folder that `cmake --install` wrote. Every file in it must
-be on the list below, so nothing that lies around there can be published.
+INSTALLED is the folder that `cmake --install` wrote. contents.py refuses any
+file that is not on its list, so nothing that lies around can be published.
 """
 import argparse
 import hashlib
@@ -15,13 +15,13 @@ import subprocess
 from tempfile import TemporaryDirectory
 import urllib.request
 
+from contents import check
+
 ROOT = Path(__file__).resolve().parents[1]
 # The static program in front of the file system image. MIT, with its own
 # notices inside. A tagged release, so the digest stays valid.
 RUNTIME = "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64"
 RUNTIME_SHA256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
-FILES = {"absolute-zero", "libSDL3.so.0", "RUN.md", "licenses/SDL.txt", "licenses/ImGui.txt",
-         "licenses/NanoSVG.txt", "licenses/Barlow.txt"}
 NAME = "absolute-zero"
 
 
@@ -33,9 +33,7 @@ def runtime(path):
 
 
 def layout(installed, icon_tool, root):
-    found = {p.relative_to(installed).as_posix() for p in installed.rglob("*") if not p.is_dir()}
-    if found != FILES:
-        raise SystemExit(f"Unexpected package contents: extra {sorted(found - FILES)}, missing {sorted(FILES - found)}")
+    check(installed)
     home, share = root / "usr/lib" / NAME, root / "usr/share"
     shutil.copytree(installed, home)
     (root / "usr/bin").mkdir()

@@ -27,7 +27,7 @@ jobs:
           - {os: ubuntu-24.04, cc: clang}
           - {os: windows-2022, cc: clang-cl}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,7 +53,7 @@ jobs:
           CXX: ${{ matrix.cc == 'gcc' && 'g++' || 'clang++' }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
+          sudo apt-get install -y ninja-build libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libdbus-1-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
           cmake -S native -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DAURORA_LIFT=ON
       - name: Configure Windows
         if: runner.os == 'Windows'
@@ -61,32 +61,78 @@ jobs:
       - run: cmake --build out --config Release --parallel 4
       - run: ctest --test-dir out -C Release -V
       - run: cmake --install out --config Release --prefix package
+      - name: Refuse anything but the listed package files
+        run: python native/package/contents.py package
       - name: Preserve execute permission
         if: runner.os == 'Linux'
         run: |
-          package/aurora --check-audio
-          tar -C package -czf aurora-linux-x64.tar.gz .
+          package/absolute-zero --check-audio
+          tar -C package -czf absolute-zero-linux-x64-${{ matrix.cc }}.tar.gz .
+      # Downloads as a ZIP. The Windows one holds the program itself.
       - uses: actions/upload-artifact@v4
         with:
-          name: aurora-${{ runner.os }}-x64-${{ matrix.cc }}
-          path: ${{ runner.os == 'Linux' && 'aurora-linux-x64.tar.gz' || 'package/' }}
+          name: ${{ runner.os == 'Linux' && format('absolute-zero-linux-x64-{0}', matrix.cc) || 'Absolute-Zero-Windows-x64' }}
+          path: ${{ runner.os == 'Linux' && 'absolute-zero-linux-x64-*.tar.gz' || 'package/' }}
           if-no-files-found: error
       - name: Execute window, Vulkan, HUD and clean replay
         if: runner.os == 'Linux'
-        run: xvfb-run -a python native/tests/window.py package/aurora evidence
+        run: xvfb-run -a python native/tests/window.py package/absolute-zero evidence
       - name: Execute window and both replays on Windows
         if: runner.os == 'Windows'
-        run: python native/tests/window.py package/aurora.exe evidence
+        run: python native/tests/window.py package/absolute-zero.exe evidence
       - name: Record Linux submission intervals at six caps
         if: runner.os == 'Linux'
-        run: xvfb-run -a python native/tests/pacing.py package/aurora --sweep evidence
+        run: xvfb-run -a python native/tests/pacing.py package/absolute-zero --sweep evidence
       - name: Record Windows submission intervals at six caps
         if: runner.os == 'Windows'
-        run: python native/tests/pacing.py package/aurora.exe --sweep evidence
+        run: python native/tests/pacing.py package/absolute-zero.exe --sweep evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: diagnostic-${{ matrix.cc }}
+          path: evidence/
+          if-no-files-found: ignore
+
+  linux-appimage:
+    # The older release keeps the glibc requirement low.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          python -m pip install -r native/lift/requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y ninja-build squashfs-tools libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libdbus-1-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
+          cmake -S native -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DAURORA_LIFT=ON
+          cmake --build out --parallel 4
+          ctest --test-dir out --output-on-failure
+          cmake --install out --prefix package
+      - name: Pack
+        run: |
+          python native/package/appimage.py package out/make_icon Absolute-Zero-x86_64.AppImage
+          sha256sum Absolute-Zero-x86_64.AppImage | tee -a "$GITHUB_STEP_SUMMARY"
+          objdump -T package/absolute-zero package/libSDL3.so.0 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run the packed file itself
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          ./Absolute-Zero-x86_64.AppImage --check-audio
+          xvfb-run -a python native/tests/window.py Absolute-Zero-x86_64.AppImage evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Absolute-Zero-Linux-x86_64-AppImage
+          path: Absolute-Zero-x86_64.AppImage
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostic-linux-appimage
           path: evidence/
           if-no-files-found: ignore
 
@@ -111,8 +157,14 @@ jobs:
             cmake --build out --parallel 4
             ctest --test-dir out -V
             cmake --install out --prefix package
-            package/aurora --check-audio
-            tar -C package -czf aurora-steamrt3-x64.tar.gz .'
+            package/absolute-zero --check-audio
+            tar -C package -czf absolute-zero-steamrt3-x64.tar.gz .'
+      - name: Pack the same files as an AppImage
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools
+          LD_LIBRARY_PATH="$PWD/package" python native/package/appimage.py package out/make_icon Absolute-Zero-SteamDeck-x86_64.AppImage
+          sha256sum Absolute-Zero-SteamDeck-x86_64.AppImage | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run the packaged SDK 3 binary with a modern Vulkan provider inside Steam Runtime 4
         run: |
           # SDK 3's distro lavapipe (20.3) is rejected by SDL_GPU.
@@ -128,14 +180,21 @@ jobs:
             for i in {1..50}; do test ! -S /tmp/.X11-unix/X93 || break; sleep 0.1; done
             test -S /tmp/.X11-unix/X93
             mkdir /tmp/installed
-            tar -C /tmp/installed -xzf aurora-steamrt3-x64.tar.gz
-            timeout 150 python3 -u native/tests/window.py /tmp/installed/aurora evidence
-            timeout 240 python3 -u native/tests/pacing.py /tmp/installed/aurora --sweep evidence'
+            tar -C /tmp/installed -xzf absolute-zero-steamrt3-x64.tar.gz
+            timeout 150 python3 -u native/tests/window.py /tmp/installed/absolute-zero evidence
+            timeout 240 python3 -u native/tests/pacing.py /tmp/installed/absolute-zero --sweep evidence
+            export APPIMAGE_EXTRACT_AND_RUN=1
+            timeout 150 python3 -u native/tests/window.py Absolute-Zero-SteamDeck-x86_64.AppImage evidence/appimage'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Absolute-Zero-SteamDeck-x86_64-AppImage
+          path: Absolute-Zero-SteamDeck-x86_64.AppImage
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: aurora-steamrt3-x64
-          path: aurora-steamrt3-x64.tar.gz
+          name: absolute-zero-steamrt3-x64
+          path: absolute-zero-steamrt3-x64.tar.gz
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
