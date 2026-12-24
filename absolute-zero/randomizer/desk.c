@@ -85,7 +85,10 @@ static uint8_t *load_donor(const char *path, const char **problem)
     uint8_t *rom = size == DONOR_SIZE ? SDL_malloc(DONOR_SIZE) : NULL;
     *problem = "The Mortal Kombat Trilogy image can't be read.";
     if (io && size >= 0 && size != DONOR_SIZE) *problem = donor_check(NULL, (size_t)size);
-    if (rom && SDL_ReadIO(io, rom, DONOR_SIZE) == DONOR_SIZE) *problem = donor_check(rom, DONOR_SIZE);
+    if (rom && SDL_ReadIO(io, rom, DONOR_SIZE) == DONOR_SIZE) {
+        donor_order(rom, DONOR_SIZE);
+        *problem = donor_check(rom, DONOR_SIZE);
+    }
     if (io) SDL_CloseIO(io);
     if (!*problem) return rom;
     SDL_free(rom);

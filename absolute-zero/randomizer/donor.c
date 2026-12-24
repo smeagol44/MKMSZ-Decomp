@@ -27,6 +27,16 @@ static int signed_half(const uint8_t *rom, uint32_t at)
     return n & 0x8000 ? (int)n - 0x10000 : (int)n;
 }
 
+void donor_order(uint8_t *rom, size_t size)
+{
+    const size_t turn = size < 4 ? 0 : rom[0] == 0x37 ? 1 : rom[0] == 0x40 ? 3 : 0;
+    if (!turn || size % 4) return;
+    for (size_t i = 0; i < size; i += 4) {
+        const uint8_t old[4] = {rom[i], rom[i + 1], rom[i + 2], rom[i + 3]};
+        for (size_t k = 0; k < 4; ++k) rom[i + k] = old[k ^ turn];
+    }
+}
+
 const char *donor_check(const uint8_t *rom, size_t size)
 {
     static const uint8_t sum[32] = {0x30, 0xef, 0xdb, 0xe2, 0x66, 0xdd, 0xa8, 0xb8, 0xb1, 0x26, 0x52, 0xa8, 0xd0, 0xa7, 0x1b, 0x3b,
@@ -34,7 +44,6 @@ const char *donor_check(const uint8_t *rom, size_t size)
     uint8_t digest[32];
     Sha sha;
     if (size != DONOR_SIZE) return "This isn't Mortal Kombat Trilogy for the N64 (USA, Rev. 2).";
-    if (rom[0] == 0x37 || rom[0] == 0x40) return "The image has another byte order. Use a .z64 file.";
     sha_init(&sha);
     sha_add(&sha, rom, DONOR_SIZE);
     sha_end(&sha, digest);

@@ -7,6 +7,8 @@
 #include <stdint.h>
 
 enum { DONOR_SIZE = 12 << 20 };
+/* Put the bytes of a .v64 or .n64 image in the order of a .z64 one. */
+void donor_order(uint8_t *rom, size_t size);
 /* Why an image can't be used, or NULL when it is the right one. */
 const char *donor_check(const uint8_t *rom, size_t size);
 

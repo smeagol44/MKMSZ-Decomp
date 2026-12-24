@@ -355,7 +355,7 @@ const char *hub_note(const Hub *h)
     case ROW_NEW: return "Choose a seed and the rules";
     case ROW_STORY: return "The original game with your fighter, controls and display";
     case ROW_EXTRAS: return "Who you play, how it controls and what it shows";
-    case ROW_DONOR: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2, .z64 file";
+    case ROW_DONOR: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2";
     case ROW_LIST: return "Where everything is, as a text file. For when you are stuck";
     default: return "";
     }
