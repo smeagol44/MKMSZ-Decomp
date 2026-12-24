@@ -231,10 +231,12 @@ static void test_bind(void)
     static const SoulField wait[] = {{.name = "steps", .needed = 1, .least = 1, .most = 60}};
     static const SoulField play[] = {{.name = "animation", .kind = SOUL_NAMED, .sort = 3, .needed = 1}, {.name = "at", .kind = SOUL_PART, .place = 1, .part = &point},
         {.name = "then", .kind = SOUL_STEPS, .place = 2}, {.name = "how", .kind = SOUL_CHOICE, .place = 3, .words = "once twice"},
-        {.name = "loud", .kind = SOUL_FLAG, .place = 4, .other = 1}, {.name = "list", .kind = SOUL_MANY, .place = 5, .count = 3, .least = 0, .most = 9}};
-    static const SoulForm steps[] = {{"wait", wait, 1}, {"play", play, 6}};
-    static const char text[] = "[{\"do\": \"play\", \"animation\": \"punch\", \"at\": {\"x\": 1.25}, \"then\": [{\"do\": \"wait\", \"steps\": 4}], \"how\": \"twice\", \"list\": [1, 2, 3], \"note\": \"mine\"},\n"
-                               " {\"do\": \"wait\", \"steps\": 9}]";
+        {.name = "loud", .kind = SOUL_FLAG, .place = 4, .other = 1}, {.name = "list", .kind = SOUL_MANY, .place = 5, .count = 3, .least = 0, .most = 9},
+        {.name = "points", .kind = SOUL_PARTS, .place = 8, .part = &point}, {.name = "speeds", .kind = SOUL_LIST, .place = 9, .most = 99, .scale = 2},
+        {.name = "color", .kind = SOUL_COLOR, .place = 10}};
+    static const SoulForm steps[] = {{"wait", wait, 1}, {"play", play, 9}};
+    static const char text[] = "[{\"do\": \"play\", \"animation\": \"punch\", \"at\": {\"x\": 1.25}, \"then\": [{\"do\": \"wait\", \"steps\": 4}], \"how\": \"twice\", \"list\": [1, 2, 3], \"points\": [{\"x\": 1}, {\"x\": 2, \"y\": 1}], \"color\": \"#010203\", \"note\": \"mine\"},\n"
+                               " {\"do\": \"wait\", \"steps\": 9},\n {\"do\": \"play\", \"animation\": \"punch\", \"speeds\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33.5]}]";
     SoulBook book = {.steps = steps, .steps_count = 2, .find = find, .file = "move.json"};
     JsonFile f = parse(text);
     const int at = soul_steps(&book, f.root);
@@ -242,7 +244,9 @@ static void test_bind(void)
     if (at >= 0) {
         const SoulStep *s = book.step + at;
         CHECK(s[0].form == 1 && s[0].v[0] == 7 && s[0].v[3] == 1 && s[0].v[4] == 1 && s[0].v[5] == 1 && s[0].v[7] == 3);
-        CHECK(s[1].form == 0 && s[1].v[0] == 9 && s[2].form == SOUL_NONE);
+        CHECK(s[1].form == 0 && s[1].v[0] == 9 && s[3].form == SOUL_NONE);
+        CHECK(s[0].v[10] == 0x010203 && s[0].v[9] == SOUL_NONE && book.step[s[0].v[8] + 1].v[0] == 200 && book.step[s[0].v[8] + 2].form == SOUL_NONE);
+        CHECK(soul_list_count(book.step, s[2].v[9]) == 34 && soul_list_at(book.step, s[2].v[9], 30) == 60 && soul_list_at(book.step, s[2].v[9], 33) == 67);
         CHECK(book.step[s[0].v[1]].v[0] == 125 && book.step[s[0].v[1]].v[1] == 3 && book.step[s[0].v[2]].v[0] == 4);
     }
     json_free(&f);

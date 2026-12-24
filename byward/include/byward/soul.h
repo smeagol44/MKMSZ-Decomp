@@ -83,7 +83,10 @@ typedef enum {
     SOUL_NAMED,  /* the name of something in the package, found by the game */
     SOUL_PART,   /* an object of the form `part`: the place of its values */
     SOUL_STEPS,  /* a list of steps: the place of the first; see SoulStep */
-    SOUL_MANY    /* a list of numbers: `count` of them, one value each */
+    SOUL_PARTS,  /* a list of objects of the form `part`, placed like steps */
+    SOUL_MANY,   /* a list of numbers: `count` of them, one value each */
+    SOUL_LIST,   /* a list of any length, read with soul_list */
+    SOUL_COLOR   /* "#rrggbb" as 0xrrggbb */
 } SoulKind;
 typedef struct SoulForm SoulForm;
 typedef struct {
@@ -91,7 +94,7 @@ typedef struct {
     uint8_t kind, place; /* of its value */
     uint8_t needed, count;
     double least, most, scale; /* 0: scale 1 */
-    int other;             /* the value when it isn't there; SOUL_PART and SOUL_STEPS: always SOUL_NONE */
+    int other;             /* the value when it isn't there; for names, parts, steps and lists SOUL_NONE */
     const char *words;     /* SOUL_CHOICE: "one two three" */
     const SoulForm *part;
     int sort;              /* SOUL_NAMED: which names, for the game */
@@ -101,7 +104,7 @@ struct SoulForm {
     const SoulField *fields;
     unsigned count;
 };
-enum { SOUL_VALUES = 20, SOUL_NONE = -1 };
+enum { SOUL_VALUES = 32, SOUL_NONE = -1 };
 /* One step of a move program or one part. A list of steps lies in one piece
  * and ends with `form` SOUL_NONE. */
 typedef struct {
@@ -125,6 +128,9 @@ typedef struct {
 bool soul_bind(SoulBook *book, const Json *object, const SoulForm *form, int32_t values[SOUL_VALUES]);
 /* The place of a list of steps, or SOUL_NONE with `error` set. */
 int soul_steps(SoulBook *book, const Json *list);
+/* How many numbers a SOUL_LIST has, and one of them. */
+unsigned soul_list_count(const SoulStep *step, int32_t place);
+int32_t soul_list_at(const SoulStep *step, int32_t place, unsigned index);
 /* Sets `error` with the file and the line. Returns false. */
 bool soul_complain(SoulBook *book, const Json *where, const char *format, ...);
 /* Reads and parses a JSON file of the package. */

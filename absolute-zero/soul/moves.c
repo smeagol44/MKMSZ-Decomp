@@ -1,0 +1,143 @@
+#include "moves.h"
+#include <string.h>
+
+/* What an actor stores for a speed of one dot in a step, and for a pull of
+ * one dot in a step for each step. */
+#define DOT 2.0
+#define SPEED (65536.0 * 2 / 3)
+#define PULL (SPEED / 2)
+#define HALF 65536.0 /* in half steps, for homing */
+#define FASTEST 40
+
+#define FORM(id, n, list) [id] = {n, list, sizeof list / sizeof *list}
+#define BARE(id, n) [id] = {n, NULL, 0}
+#define ANIMATION(at) {.name = "animation", .kind = SOUL_NAMED, .sort = NAME_ANIMATION, .place = at, .needed = 1}
+#define NAME(n, at, of, need) {.name = n, .kind = SOUL_NAMED, .sort = of, .place = at, .needed = need}
+#define COUNT(n, at, low, high, usual) {.name = n, .place = at, .least = low, .most = high, .other = usual}
+#define NEED(n, at, low, high) {.name = n, .place = at, .needed = 1, .least = low, .most = high}
+#define DOTS(n, at, usual) {.name = n, .place = at, .least = -1000, .most = 1000, .scale = DOT, .other = usual}
+#define RATE(n, at, need) {.name = n, .place = at, .needed = need, .least = -FASTEST, .most = FASTEST, .scale = SPEED}
+#define FALL(n, at, need) {.name = n, .place = at, .needed = need, .least = -FASTEST, .most = FASTEST, .scale = PULL}
+#define PLACE(n, at, need) {.name = n, .kind = SOUL_MANY, .count = 2, .place = at, .needed = need, .least = -1000, .most = 1000, .scale = DOT}
+#define BOX(at) {.name = "box", .kind = SOUL_MANY, .count = 4, .place = at, .needed = 1, .least = -500, .most = 500}
+#define PART(n, at, of, need) {.name = n, .kind = SOUL_PART, .part = &of, .place = at, .needed = need}
+#define PARTS(n, at, of, need) {.name = n, .kind = SOUL_PARTS, .part = &of, .place = at, .needed = need}
+#define STEPS(n, at, need) {.name = n, .kind = SOUL_STEPS, .place = at, .needed = need}
+#define FLAG(n, at, usual) {.name = n, .kind = SOUL_FLAG, .place = at, .other = usual}
+#define COLOR(n, at) {.name = n, .kind = SOUL_COLOR, .place = at, .needed = 1}
+
+static const SoulField strike_fields[] = {BOX(STRIKE_X), NEED("damage", STRIKE_DAMAGE, 0, 250), COUNT("blocked_damage", STRIKE_CHIP, 0, 250, 0),
+    NAME("reaction", STRIKE_REACTION, NAME_REACTION, 1), FLAG("unblockable", STRIKE_GRAB, 0)};
+static const SoulForm strike_form = {"strike", strike_fields, 5};
+static const SoulField foot_fields[] = {NEED("frames", FOOT_CYCLE, 1, 99),
+    {.name = "at", .kind = SOUL_MANY, .count = 2, .place = FOOT_FIRST, .needed = 1, .least = 0, .most = 98},
+    NAME("first", FOOT_LEFT, NAME_SOUND, 1), NAME("second", FOOT_RIGHT, NAME_SOUND, 1)};
+static const SoulForm foot_form = {"footsteps", foot_fields, 4};
+static const SoulField blink_fields[] = {COLOR("color", BLINK_COLOR), NEED("count", BLINK_COUNT, 1, 99), NEED("steps", BLINK_STEPS, 1, 99)};
+static const SoulForm blink_form = {"blink", blink_fields, 3};
+
+static const SoulField begin[] = {FLAG("face", BEGIN_FACE, 1)};
+static const SoulField sound[] = {NAME("sound", SOUND_NAME, NAME_SOUND, 1)};
+static const SoulField animate[] = {ANIMATION(ANIMATE_ANIMATION), COUNT("rate", ANIMATE_RATE, 1, 99, 1), COUNT("quick_rate", ANIMATE_QUICK, 1, 99, 0)};
+static const SoulField start[] = {ANIMATION(ANIMATE_ANIMATION), COUNT("rate", ANIMATE_RATE, 1, 99, 1)};
+static const SoulField show[] = {ANIMATION(SHOW_ANIMATION), COUNT("frame", SHOW_FRAME, 0, 199, 0), PART("footsteps", SHOW_FOOTSTEPS, foot_form, 0)};
+static const SoulField next[] = {COUNT("frames", COUNT_VALUE, 1, 99, 1)};
+static const SoulField finish[] = {NEED("rate", COUNT_VALUE, 1, 99)};
+static const SoulField wait[] = {NEED("steps", COUNT_VALUE, 1, 999)};
+static const SoulField move[] = {RATE("speed", COUNT_VALUE, 1)};
+static const SoulField carry[] = {NEED("steps", CARRY_STEPS, 1, 99), STEPS("every_step", CARRY_EVERY, 0)};
+static const SoulField sink[] = {ANIMATION(SINK_ANIMATION), RATE("speed", SINK_SPEED, 1), FALL("gravity", SINK_GRAVITY, 1)};
+static const SoulField rise[] = {ANIMATION(RISE_ANIMATION), PART("strike", RISE_STRIKE, strike_form, 0), COUNT("strike_from", RISE_FROM, 0, 99, 0)};
+static const SoulField leap[] = {RATE("x", LEAP_X, 0), RATE("y", LEAP_Y, 0), FALL("gravity", LEAP_GRAVITY, 1), COUNT("rate", LEAP_RATE, 0, 12, 13),
+    FLAG("steer", LEAP_STEER, 0), PART("strike", LEAP_STRIKE, strike_form, 0), FALL("gravity_when_blocked", LEAP_BLOCKED, 0)};
+static const SoulField behind[] = {{.name = "distance", .place = COUNT_VALUE, .needed = 1, .least = 1, .most = 300, .scale = DOT}};
+static const SoulField afterimage[] = {NAME("art", AFTER_ART, NAME_ART, 1), NEED("steps", AFTER_STEPS, 1, 99)};
+static const SoulField quake[] = {DOTS("y", QUAKE_Y, 0), NEED("count", QUAKE_COUNT, 1, 99), NEED("steps", QUAKE_STEPS, 1, 99)};
+static const SoulField shake[] = {DOTS("x", SHAKE_X, 0), DOTS("y", SHAKE_Y, 0), NEED("count", SHAKE_COUNT, 1, 99), NEED("steps", SHAKE_STEPS, 1, 99)};
+static const SoulField repeat[] = {NEED("count", REPEAT_COUNT, 1, 999), STEPS("steps", REPEAT_STEPS, 1)};
+static const SoulField strike[] = {PART("strike", TRY_STRIKE, strike_form, 1), NEED("steps", TRY_STEPS, 1, 999), STEPS("every_step", TRY_EVERY, 0),
+    STEPS("hit", TRY_HIT, 0), STEPS("blocked", TRY_BLOCKED, 0)};
+static const SoulField throw[] = {NAME("projectile", THROW_PROJECTILE, NAME_PROJECTILE, 1)};
+static const SoulField hold[] = {NAME("art", HOLD_ART, NAME_ART, 1), ANIMATION(HOLD_ANIMATION), COUNT("from", HOLD_FROM, 0, 99, 0), PLACE("at", HOLD_X, 0)};
+static const SoulField effect[] = {NAME("effect", EFFECT_NAME, NAME_EFFECT, 1), DOTS("y", EFFECT_Y, 0)};
+static const SoulField vanish[] = {NEED("every", VANISH_EVERY, 1, 999), NEED("cost", VANISH_DRAIN, 0, 166)};
+
+static const SoulField knockback[] = {RATE("x", KNOCK_X, 0), RATE("y", KNOCK_Y, 0), FALL("gravity", KNOCK_GRAVITY, 1)};
+static const SoulField stagger[] = {RATE("push", STAGGER_PUSH, 1), PART("blink", STAGGER_BLINK, blink_form, 0)};
+static const SoulField freeze[] = {NEED("steps", FREEZE_STEPS, 1, 999)};
+static const SoulField carried[] = {NEED("steps", CARRIED_STEPS, 1, 99), DOTS("wall", CARRIED_MARGIN, 0), FALL("gravity", CARRIED_GRAVITY, 1)};
+static const SoulField shocked[] = {NEED("steps", SHOCKED_STEPS, 1, 999), NEED("every", SHOCKED_EVERY, 1, 99), PLACE("at", SHOCKED_X, 1),
+    DOTS("sway", SHOCKED_SWAY, 0), FALL("gravity", SHOCKED_GRAVITY, 1), PART("blink", SHOCKED_BLINK, blink_form, 0)};
+static const SoulField reeled[] = {RATE("speed", REELED_SPEED, 1), {.name = "stop", .place = REELED_STOP, .needed = 1, .least = 1, .most = 500, .scale = DOT},
+    NEED("daze", REELED_DAZE, 1, 999), NAME("sound", REELED_SOUND, NAME_SOUND, 0), COUNT("sound_after", REELED_AFTER, 1, 99, 1)};
+
+const SoulForm move_forms[FORMS] = {FORM(DO_BEGIN, "begin", begin), BARE(DO_END, "end"), BARE(DO_FACE, "face"), BARE(DO_TURN, "turn"),
+    BARE(DO_COOLDOWN, "cooldown"), FORM(DO_SOUND, "sound", sound), FORM(DO_ANIMATE, "animate", animate), FORM(DO_START, "start", start),
+    FORM(DO_SHOW, "show", show), FORM(DO_NEXT, "next", next), FORM(DO_FINISH, "finish", finish), FORM(DO_WAIT, "wait", wait),
+    FORM(DO_MOVE, "move", move), BARE(DO_PASS, "pass"), BARE(DO_STOP, "stop"), BARE(DO_HOVER, "hover"), FORM(DO_CARRY, "carry", carry),
+    FORM(DO_SINK, "sink", sink), FORM(DO_RISE, "rise", rise), FORM(DO_LEAP, "leap", leap), FORM(DO_BEHIND, "behind", behind),
+    FORM(DO_AFTERIMAGE, "afterimage", afterimage), FORM(DO_QUAKE, "quake", quake), FORM(DO_SHAKE, "shake", shake),
+    FORM(DO_REPEAT, "repeat", repeat), FORM(DO_STRIKE, "strike", strike), FORM(DO_THROW, "throw", throw), FORM(DO_HOLD, "hold", hold),
+    FORM(DO_EFFECT, "effect", effect), FORM(DO_VANISH, "vanish", vanish), FORM(TO_KNOCKBACK, "knockback", knockback),
+    FORM(TO_STAGGER, "stagger", stagger), FORM(TO_FREEZE_FRAME, "stand", freeze), FORM(TO_CARRIED, "carried", carried),
+    FORM(TO_SHOCKED, "shocked", shocked), FORM(TO_REELED, "reeled", reeled)};
+
+static const SoulField check_fields[] = {BOX(CHECK_X)};
+static const SoulForm check_form = {"checks", check_fields, 1};
+static const SoulField impact_fields[] = {NAME("sound", IMPACT_SOUND, NAME_SOUND, 0), NAME("effect", IMPACT_EFFECT, NAME_EFFECT, 0),
+    {.name = "at", .kind = SOUL_CHOICE, .words = "projectile enemy", .place = IMPACT_AT}, DOTS("x", IMPACT_X, 0), FLAG("follow", IMPACT_FOLLOW, 0)};
+static const SoulForm impact_form = {"impact", impact_fields, 5};
+static const SoulField phase_fields[] = {NEED("half_steps", PHASE_TIME, 1, 999), {.name = "climb", .place = PHASE_CLIMB, .least = -9, .most = 9, .scale = HALF}};
+static const SoulForm phase_form = {"phases", phase_fields, 2};
+static const SoulField homing_fields[] = {PARTS("phases", HOMING_PHASES, phase_form, 0), COUNT("aim", HOMING_AIM, -200, 200, 0),
+    NEED("within", HOMING_WITHIN, 1, 99), {.name = "steer", .place = HOMING_STEER, .needed = 1, .least = 0, .most = 20, .scale = HALF},
+    NEED("speed", HOMING_SPEED, 1, 20), NEED("damping", HOMING_DAMPING, 1, 15), NEED("half_steps", HOMING_TIME, 1, 999),
+    {.name = "start", .place = HOMING_START, .needed = 1, .least = 0, .most = 20, .scale = HALF}, NAME("marker", HOMING_MARKER, NAME_EFFECT, 0),
+    PLACE("marker_at", HOMING_MARKER_X, 0),
+    {.name = "trail_at", .kind = SOUL_MANY, .count = 2 * ART_DIRECTIONS, .place = HOMING_TRAIL, .least = -500, .most = 500, .scale = DOT}};
+static const SoulForm homing_form = {"homing", homing_fields, 11};
+static const SoulField rope_fields[] = {NEED("reach", ROPE_REACH, 1, 500), {.name = "pose", .kind = SOUL_NAMED, .sort = NAME_ANIMATION, .place = ROPE_POSE},
+    COUNT("frame", ROPE_FRAME, 0, 99, 0)};
+static const SoulForm rope_form = {"rope", rope_fields, 3};
+#define SPEEDS(n, at) {.name = n, .kind = SOUL_LIST, .place = at, .least = 0, .most = FASTEST, .scale = SPEED}
+static const SoulField projectile_fields[] = {NAME("art", SHOT_ART, NAME_ART, 1), RATE("speed", SHOT_SPEED, 0), PLACE("at", SHOT_X, 0),
+    {.name = "level", .kind = SOUL_CHOICE, .words = "low body", .place = SHOT_LEVEL}, FLAG("behind", SHOT_BEHIND, 0),
+    NAME("sound", SHOT_SOUND, NAME_SOUND, 0), PART("strike", SHOT_STRIKE, strike_form, 1), PARTS("checks", SHOT_CHECKS, check_form, 0),
+    SPEEDS("speeds", SHOT_SPEEDS), SPEEDS("quick_speeds", SHOT_QUICK), NAME("hum", SHOT_HUM, NAME_SOUND, 0),
+    COUNT("hum_every", SHOT_HUM_EVERY, 1, 99, 3), NAME("trail", SHOT_TRAIL, NAME_EFFECT, 0), DOTS("trail_x", SHOT_TRAIL_X, 0),
+    COUNT("wrap", SHOT_WRAP, 1, 99, 0), PART("impact", SHOT_IMPACT, impact_form, 0), PART("homing", SHOT_HOMING, homing_form, 0),
+    PART("rope", SHOT_ROPE, rope_form, 0)};
+const SoulForm projectile_form = {"projectile", projectile_fields, sizeof projectile_fields / sizeof *projectile_fields};
+
+static const SoulField bounce_fields[] = {RATE("x", BOUNCE_X, 0), RATE("y", BOUNCE_Y, 0), FALL("gravity", BOUNCE_GRAVITY, 1)};
+static const SoulForm bounce_form = {"bounces", bounce_fields, 3};
+static const SoulField grab_fields[] = {NEED("reach_x", GRAB_REACH_X, 1, 200), NEED("reach_y", GRAB_REACH_Y, 1, 200), NEED("height", GRAB_HEIGHT, 1, 200),
+    NEED("enemy_height", GRAB_ENEMY_HEIGHT, 1, 200), NAME("reaching", GRAB_REACHING, NAME_ANIMATION, 1),
+    COUNT("reaching_rate", GRAB_REACHING_RATE, 1, 20, 2), NAME("holding", GRAB_HOLDING, NAME_ANIMATION, 1),
+    COUNT("holding_rate", GRAB_HOLDING_RATE, 1, 20, 2), COUNT("pause", GRAB_PAUSE, 0, 99, 0), FALL("fall", GRAB_DROP_GRAVITY, 1),
+    RATE("slam_x", GRAB_SLAM_X, 0), RATE("slam_y", GRAB_SLAM_Y, 0), FALL("slam_gravity", GRAB_SLAM_GRAVITY, 1),
+    NEED("damage", GRAB_DAMAGE, 0, 250), PARTS("bounces", GRAB_BOUNCES, bounce_form, 1)};
+static const SoulForm grab_form = {"grab", grab_fields, sizeof grab_fields / sizeof *grab_fields};
+static const SoulField burst_fields[] = {NEED("steps", BURST_STEPS, 1, 999), PLACE("first", BURST_X1, 1), PLACE("second", BURST_X2, 1)};
+static const SoulForm burst_form = {"bursts", burst_fields, 3};
+static const SoulField puffs_fields[] = {NAME("effect", PUFFS_EFFECT, NAME_EFFECT, 1), PLACE("at", PUFFS_X, 0), PARTS("bursts", PUFFS_BURSTS, burst_form, 1)};
+const SoulForm puffs_form = {"puffs", puffs_fields, 3};
+
+const char power_words[] = "ice-blast slide directional-ice air-ice-blast ice-clone ice-shatter super-slide freeze-on-contact polar-blast";
+static const SoulField move_fields[] = {COUNT("cost", MOVE_COST, 0, 166, 0),
+    {.name = "power", .kind = SOUL_CHOICE, .words = power_words, .place = MOVE_POWER, .needed = 1}, FLAG("in_air", MOVE_AIR, 0),
+    {.name = "enemy_within", .place = MOVE_RANGE, .least = 1, .most = 1000, .scale = DOT}, COUNT("cooldown", MOVE_COOLDOWN, 1, 6000, 0),
+    COUNT("held", MOVE_HELD, 1, 600, 0), COUNT("own_limit", MOVE_BESIDE, 0, 7, 0), FLAG("again_ends_it", MOVE_AGAIN, 0),
+    STEPS("program", MOVE_PROGRAM, 0), PART("grab", MOVE_GRAB, grab_form, 0)};
+const SoulForm move_form = {"move", move_fields, sizeof move_fields / sizeof *move_fields};
+
+int stock_reaction(const char *name)
+{
+    static const struct {
+        const char *name;
+        int number;
+    } known[] = {{"uppercut", 0x08}, {"launch", 0x0c}, {"hit", 0x10}, {"freeze", 0x2c}};
+    for (size_t i = 0; i < sizeof known / sizeof *known; ++i)
+        if (!strcmp(known[i].name, name)) return known[i].number;
+    return -1;
+}

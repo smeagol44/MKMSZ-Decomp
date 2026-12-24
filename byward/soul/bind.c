@@ -49,6 +49,16 @@ static bool room(SoulBook *book, unsigned more)
     return true;
 }
 
+/* Room for a list of steps or parts. */
+static unsigned empty(SoulBook *book, unsigned n)
+{
+    if (!room(book, n)) return 0;
+    const unsigned first = book->count;
+    book->count += n;
+    for (unsigned i = 0; i < n; ++i) book->step[first + i] = (SoulStep){.form = SOUL_NONE};
+    return first;
+}
+
 static bool field(SoulBook *book, const Json *j, const SoulField *f, int32_t *v)
 {
     switch ((SoulKind)f->kind) {
@@ -65,16 +75,42 @@ static bool field(SoulBook *book, const Json *j, const SoulField *f, int32_t *v)
         *v = book->find(book->context, f->sort, j->text);
         return *v != SOUL_NONE || soul_complain(book, j, "\"%s\": there is no \"%.60s\"", f->name, j->text);
     case SOUL_PART: {
-        if (!room(book, 1)) return false;
-        const unsigned place = book->count++;
+        const unsigned place = empty(book, 1);
         SoulStep s = {.form = SOUL_NONE};
-        book->step[place] = s;
+        if (*book->error) return false;
         if (!soul_bind(book, j, f->part, s.v)) return false;
         book->step[place] = s;
         *v = (int32_t)place;
         return true;
     }
     case SOUL_STEPS: *v = soul_steps(book, j); return *v != SOUL_NONE;
+    case SOUL_PARTS: {
+        if (j->kind != JSON_LIST || !j->count) return soul_complain(book, j, "\"%s\" has to be a list with something in it", f->name);
+        const unsigned first = empty(book, j->count + 1);
+        if (*book->error) return false;
+        unsigned i = first;
+        for (const Json *one = j->first; one; one = one->next, ++i) {
+            SoulStep s = {.form = 0};
+            if (!soul_bind(book, one, f->part, s.v)) return false;
+            book->step[i] = s;
+        }
+        *v = (int32_t)first;
+        return true;
+    }
+    case SOUL_LIST: {
+        if (j->kind != JSON_LIST || !j->count || j->count > 4096) return soul_complain(book, j, "\"%s\" has to be a list of numbers", f->name);
+        const unsigned first = empty(book, j->count / SOUL_VALUES + 1);
+        if (*book->error) return false;
+        unsigned i = 1;
+        book->step[first].v[0] = (int32_t)j->count;
+        for (const Json *one = j->first; one; one = one->next, ++i)
+            if (!number(book, one, f, &book->step[first + i / SOUL_VALUES].v[i % SOUL_VALUES])) return false;
+        *v = (int32_t)first;
+        return true;
+    }
+    case SOUL_COLOR:
+        *v = j->kind == JSON_TEXT ? soul_color(j->text) : -1;
+        return *v >= 0 || soul_complain(book, j, "\"%s\" has to be a color like \"#ff8000\"", f->name);
     case SOUL_MANY: {
         if (j->kind != JSON_LIST || j->count != f->count) return soul_complain(book, j, "\"%s\" has to be a list of %u numbers", f->name, (unsigned)f->count);
         const Json *one = j->first;
@@ -97,7 +133,8 @@ bool soul_bind(SoulBook *book, const Json *object, const SoulForm *form, int32_t
             continue;
         }
         if (f->needed) return soul_complain(book, object, "\"%s\" needs \"%s\"", form->name, f->name);
-        const int other = f->kind == SOUL_PART || f->kind == SOUL_STEPS || f->kind == SOUL_NAMED ? SOUL_NONE : f->other;
+        const bool number = f->kind == SOUL_NUMBER || f->kind == SOUL_FLAG || f->kind == SOUL_CHOICE || f->kind == SOUL_MANY;
+        const int other = number ? f->other : SOUL_NONE;
         for (unsigned k = 0; k < (f->kind == SOUL_MANY ? f->count : 1); ++k) values[f->place + k] = other;
     }
     for (const Json *j = object->first; j; j = j->next) {
@@ -114,10 +151,8 @@ int soul_steps(SoulBook *book, const Json *list)
         soul_complain(book, list, "a list of steps has to come here");
         return SOUL_NONE;
     }
-    if (!room(book, list->count + 1)) return SOUL_NONE;
-    const unsigned first = book->count;
-    book->count += list->count + 1;
-    for (unsigned i = 0; i <= list->count; ++i) book->step[first + i] = (SoulStep){.form = SOUL_NONE};
+    const unsigned first = empty(book, list->count + 1);
+    if (*book->error) return SOUL_NONE;
     const Json *j = list->first;
     for (unsigned i = 0; j; ++i, j = j->next) {
         const char *name = json_text(j, "do", NULL);
@@ -132,6 +167,17 @@ int soul_steps(SoulBook *book, const Json *list)
         book->step[first + i] = s;
     }
     return (int)first;
+}
+
+unsigned soul_list_count(const SoulStep *step, int32_t place)
+{
+    return place < 0 ? 0 : (unsigned)step[place].v[0];
+}
+
+int32_t soul_list_at(const SoulStep *step, int32_t place, unsigned index)
+{
+    ++index;
+    return step[(unsigned)place + index / SOUL_VALUES].v[index % SOUL_VALUES];
 }
 
 int32_t soul_color(const char *text)
