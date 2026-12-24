@@ -43,14 +43,14 @@ too many for a list made by hand.
 
 ## Exact layouts
 
-[layouts.tsv](../../../native/lift/layouts.tsv) holds one row for each of
+[layouts.tsv](../../../absolute-zero/lift/layouts.tsv) holds one row for each of
 1,863 functions. A row gives the original's frame size, where it saves each
 register, the return address of each call, and what every saved register and
 kept stack word holds at every call. The lifter builds the native function
 around that row: its locals sit at the original's offsets in guest memory, and
 registers are set at the points that the row names. A thread record written in
 the middle of such a function has the original's words. The
-[guide](../../../native/lift/README.md#exact-layouts) explains the format.
+[guide](../../../byward/lift/README.md#exact-layouts) explains the format.
 
 **Rows survive renaming.** A row is keyed by scope and address, and a
 fingerprint of the lowered code without its names decides if it still applies.
@@ -58,7 +58,7 @@ Sigma VIII renamed 2,295 functions while this work was open, and 1,789 of 1,858
 rows still applied. The other 69 functions had real changes in their code.
 
 **Rows are derived, not written.**
-[derive.py](../../../native/lift/derive/derive.py) runs each original function
+[derive.py](../../../absolute-zero/lift/derive/derive.py) runs each original function
 beside a traced native build on generated state and during play, and looks for
 rules that hold in every run. A function with anything unexplained gets no row.
 The rules state relations such as "this register holds local 3 shifted right by
@@ -94,11 +94,11 @@ Mark's review of the draft named three.
 `derive.py --results` leaves the layouts out and compares what each function
 does: calls, arguments, memory and result. 31 functions differed there on
 generated state so far, the last two on a new seed for the final version. Each
-was opened, and [all have a cause](../../../native/lift/README.md#where-the-rows-come-from)
+was opened, and [all have a cause](../../../absolute-zero/lift/README.md#where-the-rows-come-from)
 in the generated state or in the comparison. No fault in a native result is
 known.
 
-[held.tsv](../../../native/lift/derive/held.tsv) now has a `kind`. Only `layout`,
+[held.tsv](../../../absolute-zero/lift/held.tsv) now has a `kind`. Only `layout`,
 which needs that evidence, leaves a function native where nothing is left for a
 thread. Any other kind, or none, means that no native body is built, so neither
 dispatch nor a native caller can reach one. `test_lift_holds.py` tests both ways,
@@ -108,7 +108,7 @@ and `lift_fixture` calls a held function from native code. The three rows of
 ### Unproven places
 
 A place that no log reached has no rule. 42 functions still have one or more, 1,214
-places in all. What happens there is [stated](../../../native/lift/README.md#unproven-places)
+places in all. What happens there is [stated](../../../byward/lift/README.md#unproven-places)
 and tested: play names the place once, counts it and goes on, `--verify`,
 `--replay` and `--tour` run to their end and fail, strict comparison and
 `lockstep` stop. **The remaining risk is in play:** a later process that reuses
@@ -179,7 +179,7 @@ its reason.
 | Functions | When | Why |
 |---:|---|---|
 | 14 of 2,374 | always | No native form. Four return a structure, one takes variable arguments, one passes too few arguments since its callee moved into the same file, two have a static local that the lifter can't place, three controller probes read words with no known place, and three are [held](../../../config/lift_holds.tsv) for missing evidence |
-| 7 | where they wait inside a process, or write a word that a new process reads | No layout: [held.tsv](../../../native/lift/derive/held.tsv) has the reason for each |
+| 7 | where they wait inside a process, or write a word that a new process reads | No layout: [held.tsv](../../../absolute-zero/lift/held.tsv) has the reason for each |
 | 26 | at the very end of a process's stack | Their layout gives up a stack word, and a new process may read it there. Most are saved floating-point registers |
 
 No route here ran any of them on the interpreter. Original code without

@@ -2,7 +2,7 @@
 
 [PR 174](https://github.com/smeagol44/MKMSZ-Decomp/pull/174) from
 `7ccbfe4` · [report](aurora3.md) · [ledger](aurora3-calls.tsv) ·
-[build](../../../native/README.md) · [owner checklist](../../../native/RUN.md).
+[build](../../../absolute-zero/README.md) · [owner checklist](../../../absolute-zero/RUN.md).
 Mark reviews independently. Do not merge.
 
 Candidate `b91f965` has the final native tree. Subsequent documentation

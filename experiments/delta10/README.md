@@ -1,7 +1,7 @@
 # Delta X compatibility layer and host checks
 
 Synthetic and isolated host code for [Operation Delta X](../../docs/campaigns/delta/delta10.md).
-Nothing in `src/`, `native/`, `ps1/` or any N64 build includes these files.
+Nothing in `src/`, `byward/`, `absolute-zero/`, `ps1/` or any N64 build includes these files.
 
 | File | Purpose |
 |---|---|

@@ -239,7 +239,7 @@ Fit with Absolute Zero:
   archive format, a libultra surface and a menu system that the evidence
   policy does not need.
 * **ultramodern** runs one host thread per `OSThread` with semaphores, the
-  same mechanism as Aurora's [stacks](../../../native/app/stacks.c). Its data
+  same mechanism as Aurora's [stacks](../../../byward/execution/coroutine.c). Its data
   model is guest addresses into RDRAM for recompiled code; the native
   branch is disabled upstream. Linking it would make the native build
   GPL-3.0, which needs the owner's decision under AGENTS.md.

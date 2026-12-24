@@ -1,6 +1,6 @@
 # Atlas II · Identity
 
-[Play](../../../native/RUN.md) · [Build and package](../../../native/README.md)
+[Play](../../../absolute-zero/RUN.md) · [Build and package](../../../absolute-zero/README.md)
 
 The native program is now the application **Absolute Zero**, built on the
 **Byward Engine**. Aurora stays the name of the development campaigns. The
@@ -31,7 +31,7 @@ no longer passes the check, the ROM screen returns and says why.
 
 ## Decisions to review
 
-* **Same options everywhere.** [One table](../../../native/app/settings.c)
+* **Same options everywhere.** [One table](../../../absolute-zero/app/settings.c)
   describes every option. The main menu, the pause menu and `settings.ini`
   all read it, so a new option is one row and its effect. Unknown lines in
   the file survive, damaged values fall back to their default.
@@ -60,25 +60,25 @@ no longer passes the check, the ROM screen returns and says why.
   Both are pinned or vendored and their licenses ship in every package.
 * **The AppImage runtime contains libfuse (LGPL 2.1).** It is the unmodified
   release binary, a separate program in front of the package. Each AppImage
-  carries [its notices](../../../native/package/licenses/AppImage-runtime.txt)
+  carries [its notices](../../../absolute-zero/package/licenses/AppImage-runtime.txt)
   and the LGPL text. Next to each one CI publishes
   `AppImage-runtime-source.tar` with the runtime's source, its libfuse change
   and build scripts, libfuse and squashfuse, all pinned by digest. Anyone who
   passes an AppImage on should pass that file on too.
 
-The two SVGs in [native/assets](../../../native/assets) are the supplied
+The two SVGs in [native/assets](../../../absolute-zero/assets) are the supplied
 files, byte for byte. Window icon, Windows `.ico`, AppImage icon and desktop
 entry are drawn from the Absolute Zero mark during the build. The Byward
 mark appears on the splash only.
 
 ## Packages
 
-[The native workflow](../../../.github/workflows/aurora.yml) produces an
+[The native workflow](../../../.github/workflows/native.yml) produces an
 AppImage for Linux (built on Ubuntu 22.04), an AppImage for Steam Deck (built
 in the Steam Linux Runtime 3 SDK) and a Windows x64 ZIP that needs no Visual
 C++ runtime. The `.tar.gz` archives remain. Each job starts the packaged
 program, runs Night Signal with its digest and takes a picture of all twelve
-menu screens through the GPU path. [An explicit list](../../../native/package/contents.py)
+menu screens through the GPU path. [An explicit list](../../../absolute-zero/package/contents.py)
 of files stops a build that holds anything else.
 
 ## Verification
@@ -99,11 +99,11 @@ from them is in Git.
 | Damaged save | notice shown, file unchanged |
 | Copy of the earlier save blocked, then possible | no game and no files until it works, then Continue, originals byte-identical |
 
-The new tests need no media. [frontend.c](../../../native/tests/frontend.c)
+The new tests need no media. [frontend.c](../../../absolute-zero/tests/frontend.c)
 drives every screen, the settings file, the copy of earlier saves with its
 failure and a later save, and the refusals.
-[shell.c](../../../native/tests/shell.c) plays the event loop with a virtual
-gamepad, including a launch whose earlier save can't be copied. [icons.py](../../../native/tests/icons.py) reads the icon files.
+[shell.c](../../../absolute-zero/tests/shell.c) plays the event loop with a virtual
+gamepad, including a launch whose earlier save can't be copied. [icons.py](../../../absolute-zero/tests/icons.py) reads the icon files.
 
 ## Limits
 

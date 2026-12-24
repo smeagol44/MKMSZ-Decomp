@@ -1,5 +1,5 @@
 /* Delta X: a deterministic host compatibility layer for the platform routines that
- * recovered N64 code calls. Synthetic and isolated: nothing in src/, native/ or
+ * recovered N64 code calls. Synthetic and isolated: nothing in src/, byward/ or
  * any N64 build includes it, and it is not a scheduler.
  *
  * Every routine keeps its libultra name and argument list, and services.tsv binds

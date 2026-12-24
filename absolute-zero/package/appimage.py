@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack an installed Linux build into an AppImage. Needs mksquashfs.
 
-    python3 native/package/appimage.py INSTALLED MAKE_ICON OUT.AppImage [--source OUT.tar]
+    python3 absolute-zero/package/appimage.py INSTALLED MAKE_ICON OUT.AppImage [--source OUT.tar]
 
 --source also writes the source that the license of libfuse asks for. Publish
 it next to the AppImage. licenses/AppImage-runtime.txt explains it.

@@ -18,10 +18,20 @@ PS1 and host workflows. Submit changes for independent review.
 
 ## Native engineering
 
-Use [native/](native/README.md) for the standalone CMake build and
-[the device checklist](native/RUN.md) for owner verification. Keep the
-C11 simulation, renderer boundary, placement rules and host-only fixtures
-separate from N64 and PS1 builds. Preserve target layout assertions.
+Native code has two owners. [byward/](byward/README.md) is the engine: machine,
+recovered C at run time, clock, renderer, devices, sound driver and lifter.
+[absolute-zero/](absolute-zero/README.md) is the MKMSZ application on top of it.
+The application depends on the engine and never the other way round. Nothing in
+`byward/` may name MKMSZ, its functions or its addresses: the game passes them
+as data or callbacks. The N64 build depends on neither. `python3
+tools/boundaries.py` checks all three and runs in `make test` and CI. Put code
+that a second game could use into the engine, with a test on synthetic data, but
+only once something needs it there. Read
+[the three parts](docs/architecture.md#the-three-parts) before moving a boundary.
+
+Use [the device checklist](absolute-zero/RUN.md) for owner verification. Keep
+placement rules and host-only fixtures separate from N64 and PS1 builds.
+Preserve target layout assertions.
 Check the replay digest, timing oracle and CTest. For GPU or input work,
 execute the installed application and distinguish OS, graphics backend,
 container and physical device results. Never infer display latency from
@@ -31,33 +41,34 @@ introducing a project license or GPL dependency.
 
 The application is Absolute Zero, its engine the Byward Engine and its
 executable `absolute-zero`. Aurora names development campaigns only. Use the
-two SVGs in `native/assets` unmodified, and show the Byward mark only on the
-engine splash. A new option is a row in `native/app/settings.c`, which both
+two official SVGs (`absolute-zero/assets`, `byward/assets`) unmodified, and show
+the Byward mark only on the engine splash. A new option is a row in `absolute-zero/app/settings.c`, which both
 menus share. List every file that a package may hold in
-`native/package/contents.py`.
+`absolute-zero/package/contents.py`.
 
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
-[private tests](native/README.md#campaign-private-regression). Gate all
+[private tests](absolute-zero/README.md#campaign-private-regression). Gate all
 overlay calls and measurements on the loaded bank and PC. Keep the stock
 texture group jobs. Live sound requests share gameplay randomness even
 when muted. Keep the Sigma VI recording on its reference policy and
 preserve the separate shared-randomness comparison. Use temporary storage
 for save tests. Run the installed Linux and Steam builds with `--check-audio`.
-Keep the Sigma V regression and typed projections in `native/player/project.py`.
+Keep the Sigma V regression and typed projections in `absolute-zero/practice/project.py`.
 Preserve guest widths and byte order. With the owner's image read-only,
 run `--rom "$ROM"` with `--campaign`, `--temple`, `--solo` and `--duel` in headless
 `--verify` and windowed `--replay`. For Temple changes run the [full trace,
-five retry comparisons and alternate inputs](native/README.md#temple-private-regression).
+five retry comparisons and alternate inputs](absolute-zero/README.md#temple-private-regression).
 For actor, wait, contact or resource changes run the [private comparisons
-and stress tests](native/README.md#optional-comparison-with-the-original-instructions).
+and stress tests](absolute-zero/README.md#optional-comparison-with-the-original-instructions).
 Explain the first divergence before changing expectations.
-[Lifted recovered C](native/lift/README.md) is generated in the build tree
-from the matching sources. Prefer extending the lifter to hand bridges.
-For stage, runtime or lifter changes run `lift_compare` with
-`AURORA_LIFT_VERIFY=strict` for both tapes. Refresh the [campaign
+[Lifted recovered C](byward/lift/README.md) is generated in the build tree
+from the matching sources. Prefer extending the lifter to hand bridges. Engine variables and CMake
+options start with `BYWARD_`. The old `AURORA_` names are refused.
+For stage, engine execution or lifter changes run `lift_compare` with
+`BYWARD_LIFT_VERIFY=strict` for both tapes. Refresh the [campaign
 measurement](tracker/README.md#temple-execution) when its inputs change.
 When the build says that a layout describes another version of its source,
-run [`derive.py`](native/lift/README.md#where-the-rows-come-from) again.
+run [`derive.py`](absolute-zero/lift/README.md#where-the-rows-come-from) again.
 Keep the media-free CTests and Night Signal window run in CI. Keep images, game
 captures and private runs local. Distinguish projected function entries
 from independent readiness, matching and physical device checks.

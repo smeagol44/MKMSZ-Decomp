@@ -892,7 +892,7 @@ def verified_registry(root):
         widths = [32] if name == "production_selection" else [32, 64]
         reg.append(dict(source=f"Delta VII {name}", widths=widths, units=list(spec["units"]),
                         functions=list(spec["functions"])))
-    comp = root / "native/tests/components.py"
+    comp = root / "tests/host/components/run.py"
     if comp.is_file():
         text = comp.read_text()
         audio = re.findall(r'"(src/n64/[\w/]+\.c)"', text)

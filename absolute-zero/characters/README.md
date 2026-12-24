@@ -3,8 +3,8 @@
 `ventus.json` is an original two-move example. From the repository root:
 
 ```sh
-python3 native/characters/fighter.py native/characters/ventus.json
-python3 native/tests/fighter_test.py
+python3 absolute-zero/characters/fighter.py absolute-zero/characters/ventus.json
+python3 absolute-zero/tests/fighter_test.py
 ```
 
 The [Delta VII container](../../tools/aurora_character.py) owns source

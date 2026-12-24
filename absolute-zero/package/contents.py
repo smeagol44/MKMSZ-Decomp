@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that an installed build holds exactly the files that may be published.
 
-    python3 native/package/contents.py INSTALLED
+    python3 absolute-zero/package/contents.py INSTALLED
 """
 from pathlib import Path
 import sys

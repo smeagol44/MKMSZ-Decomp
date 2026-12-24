@@ -1,12 +1,12 @@
 """Private paired Temple or continuous campaign replay. Only aggregate counts leave the temporary build.
 
-The native run binds the hand bridge, every lifted function (native/lift) and
+The native run binds the hand bridge, every lifted function (byward/lift) and
 the guest threads on host stacks. The control run has none of them. A third run
 compares each lifted call with the original instructions. Since temple-v3 and
 campaign-v2 the record includes the host stacks, the C equivalents of
 hand-written assembly and the original code that is neither recovered nor
 replaced. temple-v4 and campaign-v3 count the functions with an exact layout
-(native/lift/layouts.tsv) and no longer have a fast mode to report."""
+(absolute-zero/lift/layouts.tsv) and no longer have a fast mode to report."""
 import argparse
 import csv
 import hashlib
@@ -49,33 +49,33 @@ def blocks(addresses, gap=0x400):
 
 def measure(rom, detail=None, campaign=False):
     root = Path.cwd()
-    subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "native", "src/n64", "config",
+    subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "byward", "absolute-zero", "src/n64", "config",
                     "docs/campaigns/sigma/sigma5/temple-tape.tsv", "docs/campaigns/sigma/sigma6",
                     "tools/temple_execution.py"], check=True)
     with TemporaryDirectory() as work:
         tmp = Path(work)
-        subprocess.run([sys.executable, "native/player/project.py", work], check=True)
-        subprocess.run([sys.executable, root / "native/temple/index.py", root], cwd=work, check=True)
-        subprocess.run([sys.executable, root / "native/lift/lift.py", root, work, "--report",
-                        tmp / "lift.tsv"], check=True)
+        subprocess.run([sys.executable, "absolute-zero/practice/project.py", work], check=True)
+        subprocess.run([sys.executable, root / "absolute-zero/game/index.py", root], cwd=work, check=True)
+        subprocess.run([sys.executable, root / "byward/lift/lift.py", root, root / "absolute-zero/lift", work,
+                        "--report", tmp / "lift.tsv"], check=True)
         # Observe only actual instruction fetches, after return sentinels and service hooks.
-        machine = patch("native/temple/machine.c", "Word op = big32(s->ram + off)",
-                        'unsigned bank = pc < 0x802ece30 ? 0 : s->overlay - 0x9a; '
-                        'if (bank > 8) fail(s, "unexpected overlay", pc); '
+        machine = patch("byward/execution/machine.c", "Word op = big32(s->ram + off)",
+                        'unsigned bank = pc < 0x802ece30 ? 0 : s->bank - 0x9a; '
+                        'if (bank > 8) machine_fail(s, "unexpected overlay", pc); '
                         "hits[bank][off / 4]++; Word op = big32(s->ram + off)")
         (tmp / "machine.c").write_text("unsigned long long hits[9][0x800000 / 4];\n" + machine)
-        stage = patch("native/temple/stage.c", "bind_projections(s);",
-                      'if (!getenv("PROFILE_NO_BRIDGE")) bind_projections(s);')
+        stage = patch("absolute-zero/game/stage.c", "bridge_bind(s);",
+                      'if (!getenv("PROFILE_NO_BRIDGE")) bridge_bind(s);')
         (tmp / "stage.c").write_text(stage)
-        driver = patch("native/tests/campaign.c" if campaign else "native/tests/stage.c", "stage_close(s);", """
-    fprintf(stderr, "bridge %u %u\\n", s->state.projected, s->state.entries);
-    StageLift lifted = stage_lift(s);
+        driver = patch("absolute-zero/tests/campaign.c" if campaign else "absolute-zero/tests/stage.c", "stage_close(s);", """
+    fprintf(stderr, "bridge %u %u\\n", stage_state(s)->projected, stage_state(s)->entries);
+    LiftStats lifted = lift_stats(stage_machine(s));
     fprintf(stderr, "lift %u %u %llu %llu %llu %llu %llu\\n", lifted.functions, lifted.live, lifted.calls,
             lifted.compared, lifted.mismatches, lifted.switched, lifted.leftovers);
-    StageLiftFunction fn;
-    for (unsigned k = 0; stage_lift_function(s, k, &fn); ++k)
-        if (fn.calls) fprintf(stderr, "native %x%08x %llu\\n", lift_table[k].overlay ?
-                             lift_table[k].overlay - 0x9a : 0, fn.start, fn.calls);
+    LiftFunction fn;
+    for (unsigned k = 0; lift_function(stage_machine(s), k, &fn); ++k)
+        if (fn.calls) fprintf(stderr, "native %x%08x %llu\\n", lift_module.entry[k].bank ?
+                             lift_module.entry[k].bank - 0x9a : 0, fn.start, fn.calls);
     for (unsigned b = 0; b < 9; ++b)
         for (unsigned i = 0; i < RAM_SIZE / 4; ++i)
             if (hits[b][i]) fprintf(stderr, "%x%08x %llu\\n", b, 0x80000000u + 4*i, hits[b][i]);
@@ -87,26 +87,27 @@ def measure(rom, detail=None, campaign=False):
         driver = driver.replace(opening, opening + "\n"
                                 "    if (*stage_error(s)) return 1;\n"
                                 "    stage_listen(s, discard, NULL);")
-        (tmp / "driver.c").write_text("""#include "lift_runtime.h"
+        (tmp / "driver.c").write_text("""#include "sound.h"
+#include <byward/lift.h>
 extern unsigned long long hits[9][RAM_SIZE / 4];
 static void discard(void *ctx, const Sound *event) {}
 """ + driver)
         exe = tmp / "measure"
         subprocess.run(["cc", "-O2", "-std=c11", "-ffp-contract=off", "-fwrapv", "-I", work,
-                        "-Inative/temple", "-Inative/core", "-Inative/player", "-Inative/audio", "-Isrc/n64/include",
+                        "-Iabsolute-zero/game", "-Iabsolute-zero/practice", "-Ibyward/include", "-Isrc/n64/include",
                         tmp / "machine.c", tmp / "stage.c", tmp / "driver.c",
-                        "native/temple/sound.c", "native/temple/bridge.c", "native/temple/lift.c",
-                        "native/temple/context.c", "native/core/fiber.c",
+                        "absolute-zero/game/sound.c", "absolute-zero/game/bridge.c", "byward/execution/lift.c",
+                        "byward/execution/context.c", "byward/execution/fiber.c",
                         tmp / "lifted.c",
-                        "native/player/media.c", "native/player/temple.c", "-lm", "-o", exe], check=True)
+                        "absolute-zero/game/cartridge.c", "absolute-zero/practice/temple.c", "-lm", "-o", exe], check=True)
 
         def run(enabled, compare=False):
-            env = {k: v for k, v in os.environ.items() if not k.startswith(("PROFILE_", "AURORA_"))}
+            env = {k: v for k, v in os.environ.items() if not k.startswith(("PROFILE_", "BYWARD_"))}
             if not enabled:
                 env["PROFILE_NO_BRIDGE"] = "1"
-                env["AURORA_THREADS"] = "off"
+                env["BYWARD_THREADS"] = "off"
             if compare:
-                env["AURORA_LIFT_VERIFY"] = "1"
+                env["BYWARD_LIFT_VERIFY"] = "1"
             result = subprocess.run([exe, rom], capture_output=True, text=True, env=env)
             if result.returncode:
                 raise ValueError(result.stderr[:300])
@@ -135,9 +136,9 @@ static void discard(void *ctx, const Sound *event) {}
         with open("config/functions.tsv") as manifest:
             functions = {identity(row["scope"], row["start"]): row for row in csv.DictReader(manifest, delimiter="\t")
                          if (campaign or row["scope"] in ("global", "overlay_temple")) and row["status"] == "match"}
-        with open("native/lift/assembly.tsv") as manifest:
+        with open("absolute-zero/lift/assembly.tsv") as manifest:
             assembly = {identity(row["scope"], row["start"]) for row in csv.DictReader(manifest, delimiter="\t")}
-        with open("native/lift/layouts.tsv") as manifest:
+        with open("absolute-zero/lift/layouts.tsv") as manifest:
             exact = {identity(row["scope"], row["start"]) for row in csv.DictReader(manifest, delimiter="\t")}
         if mask.bit_length() > len(bindings) or not native <= functions.keys() \
                 or not native_calls.keys() <= functions.keys() | assembly:

@@ -1,7 +1,7 @@
 # Delta XII · Native framework experiments
 
 Isolated tools behind the [Delta XII report](../../docs/campaigns/delta/delta12.md).
-Nothing here is linked into `native/`, the matching build or CI artifacts.
+Nothing here is linked into `byward/` or `absolute-zero/`, the matching build or CI artifacts.
 No external project is vendored: each harness builds against a checkout you
 provide at the pinned revision below.
 
@@ -25,7 +25,7 @@ provide at the pinned revision below.
 | [N64ModernRuntime](https://github.com/N64Recomp/N64ModernRuntime) (ultramodern, librecomp) | `e4342ae0` | **GPL-3.0** | compiled only, for build and coverage measurements; nothing here includes or links it |
 | [mupen64plus-rsp-cxd4](https://github.com/mupen64plus/mupen64plus-rsp-cxd4) | `2a4a3009` | CC0 1.0 | `lle/` |
 | [parallel-rdp-standalone](https://github.com/Themaister/parallel-rdp-standalone) | `388d70f5` | MIT | `lle/` |
-| SDL | 3.4.22, the tarball pinned by `native/CMakeLists.txt` | zlib | `lus/`, `gpu/` |
+| SDL | 3.4.22, the tarball pinned by `absolute-zero/CMakeLists.txt` | zlib | `lus/`, `gpu/` |
 
 `lle/include/m64p_common.h` is an empty stand-in so cxd4 builds without the
 mupen64plus core headers (GPL-2.0). Introducing a GPL dependency needs the

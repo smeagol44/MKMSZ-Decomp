@@ -24,7 +24,7 @@ number below is in [`results.json`](../../../experiments/delta14/results.json).
    higher bucket and is drawn first. Layers 0 and 1 hold the deliberate
    foreground. Aurora IV ignores the layer. It paints every quad
    whose summed depth is below 1,960 after all sprites
-   ([`sdl_gpu.cpp`](../../../native/app/sdl_gpu.cpp), `geometry(true)`).
+   ([`sdl_gpu.cpp`](../../../byward/render/renderer.cpp), `geometry(true)`).
    The floor strip between the camera and the actor plane has a mean depth
    near 300 to 490, so it covers the feet and the lower legs.
 2. **The effect is large and route-wide.** Over all 4,461 steps, scene
@@ -106,7 +106,7 @@ points and a zero area is kept, so nearly edge-on faces survive as slivers.
 
 [`queue_probe`](../../../experiments/delta14/queue_probe.c) runs Temple twice
 in lockstep from the owner's image. One instance keeps Aurora IV's hooks and
-feeds [`visual.c`](../../../native/temple/visual.c) exactly as the
+feeds [`visual.c`](../../../absolute-zero/game/visual.c) exactly as the
 application does. The other re-enables the eight producers that the
 production stage skips, so the recovered code fills the game's buckets; bucket
 emission stays hooked, so the queue can be read after each step. The probe

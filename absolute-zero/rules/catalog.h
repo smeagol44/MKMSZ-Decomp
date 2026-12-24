@@ -1,5 +1,5 @@
-#ifndef AURORA_CATALOG_H
-#define AURORA_CATALOG_H
+#ifndef AZ_CATALOG_H
+#define AZ_CATALOG_H
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

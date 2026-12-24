@@ -1,8 +1,8 @@
 # Aurora I continuation
 
 PR #168, `aurora/native-shell`, base `3496034`. Start with the
-[report](aurora1.md), [reproduction](../../../native/README.md)
-and [owner checklist](../../../native/RUN.md). Mark reviews. Do not merge.
+[report](aurora1.md), [reproduction](../../../absolute-zero/README.md)
+and [owner checklist](../../../absolute-zero/RUN.md). Mark reviews. Do not merge.
 
 The runnable code and [verified packages](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/50967969374)
 are at `bba1421`. CTest, 24 pacing runs and both HUD modes passed.

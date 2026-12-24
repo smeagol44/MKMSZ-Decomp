@@ -213,6 +213,7 @@ class Derivation:
         folder = self.work / "snapshots"
         folder.mkdir(exist_ok=True)
         if not list(folder.iterdir()):
+            play = play or self.program("play", self.work / "plain")
             self.together([[play, f"--snapshot={folder}/{stage}-{retry}-{steps}", self.image, stage, retry, steps]
                            for stage in STAGES for retry in (0, 2) for steps in (400, 1500)])
         return sorted(folder.iterdir())

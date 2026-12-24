@@ -32,6 +32,10 @@ with the interpreter alone), `stage_trace`, `stage_paths`, `campaign_paths`,
 ## State
 
 1. Files moved, no content change. That commit alone does not build.
-2. Code split, builds and tests restored.
-3. Next: tools, CI, tracker and documents that name `native/`; the boundary
-   check; packages; the report.
+2. Code split, builds and tests restored. 23 of 23 CTests, 6 of 6 for the engine
+   alone, and all 17 receipts identical to the baseline.
+3. Tools, CI, tracker docs, handoffs and instructions ported.
+   `tools/boundaries.py` holds. [The report](atlas3.md) and
+   [the architecture](../../architecture.md#the-three-parts) are written.
+4. Next: `make test` and `make verify`, 97 paired routes, the layout tools,
+   tracker receipts, window checks, packages, then one PR for Mark.

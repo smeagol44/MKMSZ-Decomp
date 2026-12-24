@@ -26,7 +26,7 @@ This supports investigating WESS alongside the [matching ledger](../../../config
 and [WESS selectors](../omega/02/omega2-parameters.md). Confirm the loader,
 version interpretation, sample encoding, loop points, output rate and bank
 layout before choosing a decoder. [Aurora I](../aurora/aurora1.md) exercised
-timing and control behavior through an [audio fixture](../../../native/tests/audio.c).
+timing and control behavior through an [audio fixture](../../../tests/host/components/audio.c).
 Actual playback remains unverified here.
 
 ## Timing evidence

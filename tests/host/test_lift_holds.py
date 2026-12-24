@@ -12,11 +12,11 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURE = ROOT / "native/tests/lift_fixture"
+FIXTURE = ROOT / "byward/tests/lift_fixture"
 
 
 def lift(root, out):
-    return subprocess.run([sys.executable, ROOT / "native/lift/lift.py", root, out, "--report", out / "report.tsv"],
+    return subprocess.run([sys.executable, ROOT / "byward/lift/lift.py", root, root / "rules", out, "--report", out / "report.tsv"],
                           capture_output=True, text=True)
 
 
@@ -66,8 +66,7 @@ class LiftHoldTests(unittest.TestCase):
     def test_a_failed_comparison_denies_native_code_unless_its_cause_is_the_layout(self):
         """held.tsv is the working list of the derivation. Only a row that says `layout`
         leaves the function native. Every other kind, a missing one too, keeps it interpreted."""
-        table = self.root / "native/lift/derive/held.tsv"
-        table.parent.mkdir()
+        table = self.root / "rules/held.tsv"
         for kind, native in (("layout", True), ("result", False), ("unknown", False), ("", False)):
             table.write_text(f"scope\tstart\tkind\treason\nglobal\t{self.row['start']}\t{kind}\tdiffers\n", encoding="utf-8")
             self.assertEqual(lift(self.root, self.out).returncode, 0)
@@ -75,14 +74,14 @@ class LiftHoldTests(unittest.TestCase):
             self.assertEqual(report(self.out)["quotient"], "lifted" if native else "held: differs")
             self.assertEqual(("quotient" in entries, "n_global_quotient(" in text), (native, native), kind)
         # A trace still lifts it, so that its fault can be found.
-        subprocess.run([sys.executable, ROOT / "native/lift/lift.py", self.root, self.out, "--trace", self.out / "points.json"],
+        subprocess.run([sys.executable, ROOT / "byward/lift/lift.py", self.root, self.root / "rules", self.out, "--trace", self.out / "points.json"],
                        check=True, capture_output=True)
         self.assertIn("quotient", self.lifted()[1])
         table.write_text("scope\tstart\tkind\treason\nglobal\t80000004\tlayout\tdiffers\n", encoding="utf-8")
         self.assertNotEqual(lift(self.root, self.out).returncode, 0, "a row that names nothing")
 
     def test_a_native_caller_reaches_a_held_function_through_the_interpreter(self):
-        """A call by name has no native body to skip to. lift_fixture runs this case."""
+        """A call by name has no native body to skip to. byward/tests/lift.c runs this case."""
         self.assertEqual(lift(self.root, self.out).returncode, 0)
         text, entries = self.lifted()
         self.assertIn("asks_held", entries)
@@ -119,7 +118,7 @@ class LiftHoldTests(unittest.TestCase):
         for that word would come on top of the native store. Every other word is fine."""
         with (self.root / "config/functions.tsv").open(encoding="utf-8") as f:
             start = next(r["start"] for r in csv.DictReader(f, delimiter="\t") if r["name"] == "from_stack")
-        table = self.root / "native/lift/layouts.tsv"
+        table = self.root / "rules/layouts.tsv"
         text = table.read_text(encoding="utf-8")
         for place, kept in ((16, False), (18, False), (12, True), (20, True)):
             table.write_text(text + f"global\t{start}\t*\t40\t\t\t\ts0 sp+{place}{':2' if place == 18 else ''} #1\t\n", encoding="utf-8")
@@ -135,7 +134,7 @@ class LiftHoldTests(unittest.TestCase):
 
     def test_a_64_bit_division_repeats_the_original_routine(self):
         """The routine and the host's operator disagree for some divisors of 2^32 or
-        more. Such a division never becomes a host operator. lift_fixture and
+        more. Such a division never becomes a host operator. byward/tests/lift.c and
         lift_compare --assembly check the values."""
         source = self.root / "src/n64/resident/fixture.c"
         text = source.read_text()
@@ -148,14 +147,14 @@ class LiftHoldTests(unittest.TestCase):
             source.write_text(text.replace(plain, plain.replace("a / b", f"(int)({division})")))
             self.assertEqual(lift(self.root, self.out).returncode, 0)
             self.assertEqual(report(self.out)["quotient"], "lifted")
-            body = self.lifted()[0].split("n_global_quotient(Stage *s, Word fp", 2)[2].split("\n}\n")[0]
+            body = self.lifted()[0].split("n_global_quotient(Machine *s, Word fp", 2)[2].split("\n}\n")[0]
             self.assertEqual(re.findall(r"lift_[su](?:div|mod)\d+", body), [helper] if helper else [], division)
             self.assertEqual(bool(re.search(r"\) [/%] ", body)), helper is None, division)
 
     def test_a_layout_holds_for_one_version_of_a_function(self):
         """Its rules name points of the lowered code. After a change that moves
         them, the function has no layout until derive.py runs again."""
-        table = self.root / "native/lift/layouts.tsv"
+        table = self.root / "rules/layouts.tsv"
         with table.open(encoding="utf-8") as f:
             row = next(csv.DictReader(f, delimiter="\t"))
         trace = self.out / "points.json"
@@ -169,7 +168,7 @@ class LiftHoldTests(unittest.TestCase):
             return int(exact[1]), "global stepper" in result.stderr
 
         def version():
-            subprocess.run([sys.executable, ROOT / "native/lift/lift.py", self.root, self.out, "--trace", trace],
+            subprocess.run([sys.executable, ROOT / "byward/lift/lift.py", self.root, self.root / "rules", self.out, "--trace", trace],
                            check=True, capture_output=True)
             return next(f["source"] for f in json.loads(trace.read_text()) if f["name"] == "stepper")
 
@@ -185,10 +184,10 @@ class LiftHoldTests(unittest.TestCase):
 
     def test_the_held_functions_are_never_bound(self):
         """The list decides, before anything the lifter can or cannot parse."""
-        spec = importlib.util.spec_from_file_location("lift", ROOT / "native/lift/lift.py")
+        spec = importlib.util.spec_from_file_location("lift", ROOT / "byward/lift/lift.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        program = module.Program(ROOT)
+        program = module.Program(ROOT, ROOT / "absolute-zero/lift")
         held = {("global", "80083694"), ("global", "80084C44"), ("global", "8008E880")}
         program.rows = [r for r in program.rows if (r["scope"], r["start"]) in held]
         self.assertEqual(len(program.rows), len(held))

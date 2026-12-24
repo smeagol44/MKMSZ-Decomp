@@ -287,14 +287,14 @@ function templeExecution(r) {
       r.top.map(t=>[esc(t.name),esc(t.scope)+" "+esc(t.start),fmt(t.fetches),percent(t.fetches,r.interpreted)]))) : "") +
     (whole && r.unrecovered.length ? fold("Interpreted code without recovered C", tableOf(["Address","Fetches","Share"],
       r.unrecovered.map(t=>[esc(t.scope)+" "+esc(t.start)+"–"+esc(t.end),fmt(t.fetches),percent(t.fetches,r.interpreted)]))) : "") +
-    `<p>${source("tools/temple_execution.py","Replay tool")} · ${source(campaign ? "tracker/records/campaign-execution.json" : "tracker/records/temple-execution.json","Measurement")} · ${source("tracker/README.md#temple-execution","Method")}${lifted ? " · " + source("native/lift/README.md","Lifter") : ""}</p>`;
+    `<p>${source("tools/temple_execution.py","Replay tool")} · ${source(campaign ? "tracker/records/campaign-execution.json" : "tracker/records/temple-execution.json","Measurement")} · ${source("tracker/README.md#temple-execution","Method")}${lifted ? " · " + source("byward/lift/README.md","Lifter") : ""}</p>`;
 }
 
 const pc = `<p class="warn">Aurora IV · Temple</p>
   <p>A local USA Rev. 0 image powers the stage from the opening jump to the Wind transition. Recovered C and interpreted game instructions share the original scheduler. Native rendering and WESS output run separately.</p>
   <p>The reference input reached the exit at step 4,381. Five retry starts also matched the lab on sampled state. Solo and duel remain separate practice modes.</p>
   <p>Test controls, sound and latency on devices. Windows now prefers Vulkan. The Direct3D 12 duel crash remains unresolved.</p>
-  <p>${source("docs/campaigns/aurora/aurora4.md","Temple report")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
+  <p>${source("docs/campaigns/aurora/aurora4.md","Temple report")} · ${source("absolute-zero/README.md","Build")} · ${source("absolute-zero/RUN.md","Device checklist")}</p>`;
 const behavior = receipt ? receipt.behavior.map(([name,target,body,method,path])=>
   note(name+" · "+target,body,source(path,method))).join("") : unknown;
 const midway = receipt ? receipt.midway.map(([name,status,body,path])=>

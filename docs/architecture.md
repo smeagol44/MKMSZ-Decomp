@@ -1,9 +1,90 @@
 # Architecture and source ownership
 
-Absolute Zero keeps the N64 matching implementation, PS1 research and
-host experiments in one repository. They have separate inputs and evidence
-standards. Start with the [target selector](targets.md) for builds and the
+This repository holds the N64 matching implementation, a game engine, the PC
+application on top of it, PS1 research and host experiments. They have separate
+inputs and evidence standards. Start with the [target selector](targets.md) for builds and the
 [documentation index](README.md) for reports.
+
+## The three parts
+
+| | [Byward Engine](../byward/README.md) | [Absolute Zero](../absolute-zero/README.md) | Historical decompilation |
+|---|---|---|---|
+| Where | `byward/` | `absolute-zero/` | `src/`, `asm/`, `config/`, the `Makefile`, `tools/`, `tests/`, `experiments/`, `ps1/` |
+| Owns | Execution, clock, rendering, sound driver, devices, files, the lifter | What MKMSZ is to the engine, the application, menus, settings, saves, packages, practice modes, placement rules | The original's matching sources, what is known about them and the proof |
+| Knows MKMSZ | no | yes | yes |
+| Result | libraries and a generator | `absolute-zero` | a byte-identical ROM |
+| Is right when | it does the same as the console code, for any game | the recorded routes and paired runs agree with the original instructions | every byte matches |
+
+Dependencies go in one direction:
+
+```
+absolute-zero ──> byward
+      │              ▲
+      │ rules        │ reads as input
+      ▼              │
+  byward/lift <── src/n64, config
+```
+
+- `absolute-zero/` uses `byward/` through `<byward/...>` headers and its CMake
+  functions. It reads the matching sources only to generate code in the build
+  tree: the lifter for the game, two projections for practice and the sound check.
+- `byward/` includes nothing from outside. The lifter takes the matching tree
+  and the game's rules as arguments.
+- The console build knows neither. Its tools and tests may look at the native
+  parts to measure them, such as `tools/temple_execution.py` for the tracker. The
+  host fixtures in `tests/host/components` compile unmodified matching units
+  and need no engine.
+
+[tools/boundaries.py](../tools/boundaries.py) checks these rules. It also looks
+for the game's name, function names and addresses in the engine's code. It runs
+in `make test`, and CI builds a copy of `byward/` alone.
+
+### What the game tells the engine
+
+Everything specific to MKMSZ reaches Byward through one of these:
+
+| What | Where it is written |
+|---|---|
+| Memory map, stops, services, host state | `mkmsz_host` and `Hosted` in [stage.c](../absolute-zero/game/stage.c) and [guest.h](../absolute-zero/game/guest.h) |
+| Typed C in place of guest routines | [bridge.c](../absolute-zero/game/bridge.c) |
+| Overlay file IDs, thread switches, pauses, unset words, frame layouts | [absolute-zero/lift](../absolute-zero/lift/README.md) |
+| Sound bank location, message format | [sound.c](../absolute-zero/game/sound.c) |
+| 30 Hz, actions and their bindings | [session.h](../absolute-zero/app/session.h), [controls.c](../absolute-zero/app/controls.c) |
+| Draw queues as sprites and quads | [queue.c](../absolute-zero/game/queue.c), [visual.c](../absolute-zero/game/visual.c), [stage_draw.cpp](../absolute-zero/app/stage_draw.cpp) |
+| Options | the table in [settings.c](../absolute-zero/app/settings.c) |
+
+### Remaining coupling
+
+Known, accepted and worth removing only for a reason:
+
+- **One game shaped the engine.** The [known limits](../byward/README.md#known-limits)
+  list what it takes for granted, such as the scheduler's four routines and the
+  driver's voice counts.
+- **The layout tools build the engine's sources.** `absolute-zero/lift/derive`
+  compiles `byward/execution` with instrumentation. The method would fit another
+  game, but the generator's starting state, its thread area and the
+  routes are this game's. Split it when a second game needs it.
+- **Practice reads game data its own way.** `practice/` decodes the banks on host
+  structs, and `game/visual.c` reuses its scenery decoder. It predates the machine
+  and stays as a separate regression.
+- **Checks look inside.** `lockstep`, `lift_compare`, `campaign_paths` and the
+  layout tools use the machine of a stage directly, through `stage_machine` and
+  `guest.h`. The application does not.
+
+### Where later work goes
+
+None of this exists yet. The boundaries were drawn so that it has a place.
+
+| Aim | Place and starting point |
+|---|---|
+| Native archives and asset replacement | Reading and caching archives is the engine's. Which texture, model or sound a key means is the game's. `Canvas::load` already takes a key for each picture. A replacement must not change what the guest reads, so apply it where a snapshot becomes a picture or a sound. |
+| More graphics, audio and input settings | One row in `settings.c` each. The effect belongs in `RendererConfig`, `MixerConfig` or `Bindings`, so rebinding means passing another table. |
+| Randomization, SMRE characters | The game's. Placement in `rules/`, characters in `characters/`. They write guest memory between ticks or through a service, never from the renderer, and keep their own random numbers. |
+| Character, move and stage editors | A second program beside `app/` that links `game` and `byward_desktop` |
+| Local cooperative play | The clock has one player's actions. A second needs its own `Devices` and `Clock`, or a player index in `Input`. The game reads a second controller, but whether its scenes support two players is unresearched. |
+| Rollback networking | Needs a machine that can be copied. With the interpreter alone, `Registers`, RAM and `Hosted` are the whole state. With native code, thread stacks are not in it. Either rebuild them from their records at a tick boundary, which exact layouts bring closer, or resimulate from a checkpoint. |
+| RetroAchievements | Guest RAM is one block at the console's offsets in big-endian order. Read it between ticks. Their N64 memory map and byte order have to be checked, and there is no client code. |
+| Another Midway title | [byward/README.md](../byward/README.md#another-title) |
 
 ## Find a function
 
@@ -36,7 +117,8 @@ cannot establish a signature, a field meaning or an original symbol.
 | [Tools](../tools/) and [probes](../tools/traces/README.md) | Build and audit entry points remain at the tool root. Run domain probes through `python3 tools/run_trace.py NAME`. Keep their imports inert and use package-qualified helper imports. |
 | [Tests](../tests/) and [experiments](../experiments/) | Put discoverable regressions under matching, toolchain, host, research or reporting. Keep BizHawk fixtures separate. Isolate campaign-specific trials and synthetic host fixtures in experiments. |
 | [PS1](../ps1/) | Private media validation, EXE assembly, sector re-encoding, scoped correspondences and [headless analysis](../ps1/ghidra/README.md). Preserve the independent `make ps1-test` suite. |
-| [Native application](../native/README.md) | Project selected resident and overlay definitions into the private build tree. Keep native data readers, process waits, SDL and GPU code outside the N64 build. |
+| [Byward Engine](../byward/README.md) | Everything a recovered game needs from a PC. Nothing about this game. |
+| [Absolute Zero](../absolute-zero/README.md) | The application, and what MKMSZ is to the engine. Generated code goes to the build tree. Keep SDL and GPU code outside the N64 build. |
 | [Documentation](README.md) and [tracker](../tracker/README.md) | Current guidance at the documentation root, reusable engineering and research notes in their own folders, reports under `campaigns/<series>/`. Keep report stems unique for evidence links. Follow the [tracker contract](tracker.md). |
 
 ## Add or move an N64 unit
@@ -75,8 +157,8 @@ headers out of its compilation. The [Delta VI](campaigns/delta/delta6.md) and
 [Delta VII](campaigns/delta/delta7.md) fixtures exercise bounded contracts and
 unmodified production units on the host. Native engineering is an active
 workstream ([current direction](current-approach.md#revision-22-december-2026)):
-[Aurora I](campaigns/aurora/aurora1.md) established the CMake shell in
-[native/](../native/README.md). [Aurora II](campaigns/aurora/aurora2.md)
+[Aurora I](campaigns/aurora/aurora1.md) established the CMake shell,
+now [Absolute Zero](../absolute-zero/README.md) on [Byward](../byward/README.md). [Aurora II](campaigns/aurora/aurora2.md)
 adds a private-media player route. [Aurora III](campaigns/aurora/aurora3.md)
 retains that route and adds an encounter. Night Signal, solo and duel share
 the 30 Hz clock and input queue. Each session runs one simulation.
@@ -91,7 +173,7 @@ initializer because it also starts gameplay processes. Keep the save codec
 in the game and host file operations in the application.
 
 [Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
-menus, splash, options and pause live in `native/app` and only start, hold
+menus, splash, options and pause live in `absolute-zero/app` and only start, hold
 and end a game session. They never write guest memory. Runs with
 `--rom`, `--replay` or `--verify` do not pass through them.
 
@@ -110,15 +192,14 @@ advancing a process.
 The stock stage uses three wait ticks per step. Retain the one-tick
 practice sessions separately for regression.
 
-In a duel the engine thread dispatches recovered controllers. An SDL
-semaphore pair per fighter permits exactly one process stack to run at
-a time. A wait returns ownership to the dispatcher. Replacement restarts
-only the selected stack. The outer mailbox publishes one pose after the
-whole list has run. No SDL type enters the recovered library.
+In a duel each fighter's process and the match itself run on coroutines of
+one thread. A wait returns to the dispatcher. Replacement restarts only the
+selected stack. The match yields one pose after the whole list has run. No
+SDL type enters the practice library.
 
 The session owns the authenticated banks, their palette references and
 the Temple geometry. Each fighter holds another palette reference until
-its stack has stopped. Join both stacks before unlinking actors and
+its stack has stopped. Close both stacks before unlinking actors and
 controllers. Cut interpolation on round changes. The presentation thread
 owns both texture caches and submits the scene through SDL_GPU. Keep
 placement rules and character validation free of platform tables and
@@ -154,19 +235,19 @@ through the generated accessors and a 32-bit target address rather than the
 original structs or a host pointer. A host fixture must report
 the original rejection before it may run a separately labeled experiment
 with opaque types. Restrict that include path to a reviewed, layout-free
-leaf. The [inventory selection test](../native/tests/components.py) gives
+leaf. The [inventory selection test](../tests/host/components/run.py) gives
 the leaf only forward declarations for actors. Field references and
 sizeof on those types are impossible. The other tests see the original
 headers. Never count this variant as an unmodified-header pass. Any
 production header split or assertion move needs separate matching review.
 
-The [player projection](../native/player/project.py) is a separate host
+The [player projection](../absolute-zero/practice/project.py) is a separate host
 implementation path. It selects matching source bodies, adapts target
 operations explicitly and binds named fields to private host types.
 Do not reinterpret target memory as those structs. Retain the original
 source and headers unchanged. Report dynamic entries separately from
 unmodified unit compilation and oracle-based unit verification. The
-[stock comparison](../native/tests/stock.py) checks behavior under
+[stock comparison](../absolute-zero/tests/stock.py) checks behavior under
 declared service assumptions.
 
 ## Evidence and input boundaries

@@ -11,6 +11,7 @@ Read historical results against their tested revision.
 | What counts as matching? | [Reconstruction](engineering/reconstruction.md), [engineering review](engineering.md), [trial procedure](engineering/unit-trials.md) |
 | Why must a file compile alone? | [IDO storage](engineering/ido-bss.md), [register constraints](register-constraints.md), [held boundaries](research/held-boundaries.md) |
 | What does CI check, and when? | [CI reference](engineering/ci.md) |
+| How is the PC version built? | [Byward Engine](../byward/README.md), [Absolute Zero](../absolute-zero/README.md), [who depends on whom](architecture.md#the-three-parts) |
 | How is evidence recorded? | [Semantic review](semantics.md), [tracker contract](tracker.md), [milestones](progress-history.tsv) |
 | What do we know about other engines? | [Source register](research/sources.md), [Midway](research/midway.md), [archives](research/midway-archive.md), [contracts](research/midway-contracts.md), [ports](research/ports.md) |
 | Where are runtime results? | [Runtime notes](research/runtime.md), [probe catalog](../tools/traces/README.md), [PS1 research](../ps1/README.md) |
@@ -20,6 +21,9 @@ Read historical results against their tested revision.
 Reports and their supporting investigations live together. Filenames retain
 their campaign prefixes so a repository search for an older citation still
 works. Run commands from the repository root unless a report says otherwise.
+Reports before Atlas III call the PC code `native/` and its options `AURORA_*`.
+Their links lead to where each file is now, and [this table](campaigns/atlas/atlas3.md#where-everything-went)
+translates their commands.
 
 | Series | Starting points |
 |---|---|
@@ -30,11 +34,11 @@ works. Run commands from the repository root unless a report says otherwise.
 | Omega XVI | [The last seven overlay functions](campaigns/omega/16/omega16.md) |
 | Omega XVII | [Endgame](campaigns/omega/17/omega17.md) · [Audio](campaigns/omega/17/omega17-audio.md) · [Game functions](campaigns/omega/17/omega17-game.md) · [Library](campaigns/omega/17/omega17-library.md) · [Empty entries and zeros](campaigns/omega/17/omega17-entries.md) |
 | Omega XVIII | [The Nintendo library from external sources](campaigns/omega/18/omega18.md) |
-| Aurora | [I, first native foundations](campaigns/aurora/aurora1.md) · [II, first native execution](campaigns/aurora/aurora2.md) · [III, interacting fighters](campaigns/aurora/aurora3.md) · [IV, Temple](campaigns/aurora/aurora4.md) · [V, Beyond Temple](campaigns/aurora/aurora5.md) · [Build and test](../native/README.md) |
-| Atlas | [I, source organization and verification](campaigns/atlas/atlas1.md) · [II, application identity and packages](campaigns/atlas/atlas2.md) |
+| Aurora | [I, first native foundations](campaigns/aurora/aurora1.md) · [II, first native execution](campaigns/aurora/aurora2.md) · [III, interacting fighters](campaigns/aurora/aurora3.md) · [IV, Temple](campaigns/aurora/aurora4.md) · [V, Beyond Temple](campaigns/aurora/aurora5.md) · [Build and test](../absolute-zero/README.md) |
+| Atlas | [I, source organization and verification](campaigns/atlas/atlas1.md) · [II, application identity and packages](campaigns/atlas/atlas2.md) · [III, engine separation](campaigns/atlas/atlas3.md) |
 | Sigma | [Enemy decisions](campaigns/sigma/sigma.md) · [II, character systems](campaigns/sigma/sigma2.md) · [Character catalog](campaigns/sigma/sigma2-catalog.md) · [III, Fire reference overlay](campaigns/sigma/sigma3.md) · [Fire catalog](campaigns/sigma/sigma3-fire-catalog.md) · [IV, combat and animation fidelity](campaigns/sigma/sigma4.md) · [V, Temple start to finish](campaigns/sigma/sigma5.md) · [Temple catalog](campaigns/sigma/sigma5-temple-catalog.md) · [VI, beyond Temple](campaigns/sigma/sigma6.md) · [VII, front end and full review coverage](campaigns/sigma/sigma7.md) · [VIII, names and readable source](campaigns/sigma/sigma8.md) |
 | Delta | [Dispatch](campaigns/delta/delta-dispatch.md) · [II](campaigns/delta/delta2.md) · [III](campaigns/delta/delta3.md) · [IV](campaigns/delta/delta4.md) · [V](campaigns/delta/delta5.md) · [VI](campaigns/delta/delta6.md) · [VII](campaigns/delta/delta7.md) · [VIII](campaigns/delta/delta8.md) · [IX](campaigns/delta/delta9.md) · [X](campaigns/delta/delta10.md) · [XI, CI acceleration](campaigns/delta/delta11.md) · [XII, native frameworks](campaigns/delta/delta12.md) · [XIII, native audio](campaigns/delta/delta13.md) · [XIV, visual fidelity](campaigns/delta/delta14.md) |
 | Prism | [PS1 foundations](campaigns/prism/prism1.md) · [Time and motion](campaigns/prism/prism2.md) · [Runtime procedure](campaigns/prism/prism2-runtime.md) · [Shared engine and platform seams](campaigns/prism/prism3.md) |
 | Echo | [I, native audio research and handoff](campaigns/echo/echo1.md) · [Sagat’s report](campaigns/echo/echo1-original.md) · [Timing tests](../experiments/echo1/README.md) |
-| Prometheus | [I, lifted recovered C in the native runtime](campaigns/prometheus/prometheus1.md) · [II, breaking free](campaigns/prometheus/prometheus2.md) · [III, independence](campaigns/prometheus/prometheus3.md) · [Lifter](../native/lift/README.md) |
+| Prometheus | [I, lifted recovered C in the native runtime](campaigns/prometheus/prometheus1.md) · [II, breaking free](campaigns/prometheus/prometheus2.md) · [III, independence](campaigns/prometheus/prometheus3.md) · [Lifter](../byward/lift/README.md) |
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |

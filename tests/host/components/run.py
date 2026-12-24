@@ -1,4 +1,4 @@
-"""Execute the hosted Delta and Aurora component contracts on x64."""
+"""Compile and execute the Delta and audio component contracts on an x64 host."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -6,7 +6,7 @@ import sys
 import tempfile
 import struct
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 import delta6
 import delta7
@@ -45,7 +45,7 @@ def run(cc, tmp):
              ["-std=c11", "-O2", "-msse2", "-ffp-contract=off", "-fno-math-errno"])
     print(cc, *flags, flush=True)
     probes = {**delta6.FIXTURE_SET, **delta7.FIXTURE_SET,
-              "audio": (["native/tests/audio.c", *AUDIO_UNITS], audio)}
+              "audio": (["tests/host/components/audio.c", *AUDIO_UNITS], audio)}
     for name, (sources, oracle, *_) in probes.items():
         exe = tmp / (name + ".exe")
         include = ["-I" + str(ROOT / path) for path in ("experiments/delta6", "src/n64/include")]
@@ -58,7 +58,7 @@ def run(cc, tmp):
                                     capture_output=True, text=True)
             if not result.returncode or "check_actor" not in result.stdout + result.stderr:
                 raise RuntimeError("expected target size rejection: " + result.stderr)
-            include.insert(0, "-I" + str(ROOT / "native/tests/opaque"))
+            include.insert(0, "-I" + str(ROOT / "tests/host/components/opaque"))
             print("selection: target rejected, checking opaque-header variant only")
         output = ["/Fe:" + str(exe)] if windows else ["-o", str(exe), "-lm"]
         subprocess.run([cc, *flags, *include, *paths, *output], cwd=tmp, check=True)

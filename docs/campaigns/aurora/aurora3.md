@@ -1,7 +1,7 @@
 # Aurora III · Bringing the engine to life
 
 22 December 2026 · [PR 174](https://github.com/smeagol44/MKMSZ-Decomp/pull/174) ·
-[Build](../../../native/README.md) · [Launch and device checks](../../../native/RUN.md) ·
+[Build](../../../absolute-zero/README.md) · [Launch and device checks](../../../absolute-zero/RUN.md) ·
 [Call ledger](aurora3-calls.tsv)
 
 A live ROM launch now starts a sparring match against a staff fighter
@@ -18,7 +18,7 @@ Base `7ccbfe4` includes [Prism III](../prism/prism3.md) and
 [Delta IX](../delta/delta9.md). Code and package candidate
 [`b91f965`](https://github.com/smeagol44/MKMSZ-Decomp/commit/b91f9658289ddd99dfa9e0d8385de72ff15af02b)
 has native tree `8bb153438db76571e834164ddc3db929ee15e67a`.
-The [projection](../../../native/player/project.py) selects matching
+The [projection](../../../absolute-zero/practice/project.py) selects matching
 global definitions in this checkout and emits build-local C. It keeps
 the target sources and period toolchain independent. Use the
 [character tables](../sigma/sigma2-catalog.md), [collision study](../omega/13/omega13-collision.md),
@@ -44,8 +44,8 @@ matching credit or count of independently verified translation units.
 | Lifetime | Six actor allocations, insertions and removals. Six controller removals. Eight palette acquisitions and releases, two uploads and two final frees. | Eight host actor slots, authenticated banks, converted colors, host texture storage and the session reference per bank. |
 | Presentation | Local Temple geometry, descriptor binding and 446 calls to 80065E00 across the two banks | Midpoint camera, draw order, sprite placement, palette transparency, HUD and GPU submission. |
 
-The [encounter](../../../native/player/encounter.inc) runs on the
-existing simulation worker. The dispatcher owns time. Two [SDL threads](../../../native/app/stacks.c)
+The [encounter](../../../absolute-zero/practice/encounter.inc) runs on the
+existing simulation worker. The dispatcher owns time. Two [SDL threads](../../../byward/execution/coroutine.c)
 serve as suspended C stacks. A resume blocks the dispatcher until that
 process yields. A replacement resets the next entry and unwinds on its
 own thread. No jump crosses threads. Tick zero primes the list, then the
@@ -74,7 +74,7 @@ or RT64 compatibility claim follows from this sprite and mesh renderer.
 
 ## Behavioral checks
 
-Use the [private commands](../../../native/README.md#optional-comparison-with-the-original-instructions)
+Use the [private commands](../../../absolute-zero/README.md#optional-comparison-with-the-original-instructions)
 with an owner-supplied, read-only USA Rev. 0 image. No private image,
 capture, or extracted resource belongs in CI or a package.
 
@@ -88,7 +88,7 @@ capture, or extracted resource belongs in CI or a package.
   received twelve, and each side blocked once. Both sides won one round.
   Four actors had retired by the last snapshot. Shutdown retired two more.
   The event verifier and window replay use different input injection paths.
-* [Stress driver](../../../native/tests/encounter.c) exercised 20,000 ticks
+* [Stress driver](../../../absolute-zero/tests/encounter.c) exercised 20,000 ticks
   per input sequence, decoding both poses every tick. The repeated movement
   tape and seeds 2, 3 and 1234 ended at `9b7b670f`, `2ea3c4b3`,
   `0596d374` and `6ce15d64` under sanitizers. Early failures exposed an
@@ -98,7 +98,7 @@ capture, or extracted resource belongs in CI or a package.
 
 ### A bounded check against 8002BADC
 
-[contacts.py](../../../native/tests/contacts.py) feeds native positions,
+[contacts.py](../../../absolute-zero/tests/contacts.py) feeds native positions,
 bounds, inputs, action and target health into a MIPS guest for each strike.
 It executes the original dispatcher including the hull and damage code
 and intercepts process installation to check the recipient. The lane has
@@ -167,7 +167,7 @@ The environment could not start a local X server. Local graphics runs
 used offscreen Vulkan. CI tested media-free windows and synthetic
 encounters, including Windows and the Steam Runtime container.
 
-The [owner checklist](../../../native/RUN.md) covers the remaining
+The [owner checklist](../../../absolute-zero/RUN.md) covers the remaining
 tests. Confirm the Linux movement feel again, Windows with local
 media, actual Deck controls and suspend, focus, hotplug, fullscreen,
 GPU presentation and physical latency. The Linux owner result at intake

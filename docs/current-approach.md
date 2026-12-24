@@ -136,7 +136,7 @@ combat reactions, enemy decisions and level events in the playable stage.
 The remaining guest instructions run in a bounded interpreter. Replace
 groups with projected C only as independent instruction comparisons support
 them. Keep live input, a stable 30 Hz simulation and the presentation and
-sound clocks separate. Preserve [the local tests](../native/README.md#temple-private-regression)
+sound clocks separate. Preserve [the local tests](../absolute-zero/README.md#temple-private-regression)
 and extend them to new routes before expanding the stage boundary.
 The original N64 build and native readiness work retain separate acceptance tests.
 

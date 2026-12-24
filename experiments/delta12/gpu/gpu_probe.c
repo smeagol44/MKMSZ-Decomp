@@ -1,7 +1,7 @@
 /* Delta XII: SDL_GPU backend probe.
  *
  * For each GPU driver that this SDL build contains, create a device with the
- * same shader formats as native/app/sdl_gpu.cpp, claim a window, clear and
+ * same shader formats as byward/render/renderer.cpp, claim a window, clear and
  * present a few frames, and report what succeeded. It answers "which backend
  * would Aurora get, and does each one work on this machine" without changing
  * the production renderer. No game data is read.

@@ -9,7 +9,7 @@ The remaining stage instructions run from your own image through a small
 C interpreter. No recorded poses, AI script or forced progression drive a
 live game.
 
-[Build](../../../native/README.md) · [Controls and walkthrough](../../../native/RUN.md) ·
+[Build](../../../absolute-zero/README.md) · [Controls and walkthrough](../../../absolute-zero/RUN.md) ·
 [Reference route](../sigma/sigma5.md) · [Review](https://github.com/smeagol44/MKMSZ-Decomp/pull/183)
 
 ## Play
@@ -39,12 +39,12 @@ a driver crash. The underlying D3D12 fault is unresolved.
 
 | Responsibility | Execution and evidence |
 |---|---|
-| Frame and process scheduling | [Stage](../../../native/temple/stage.c) starts at the Sigma V boundary, seeds the pools and RNG and launches the stage process. The original dispatcher, waits, linked controllers, replacement, stack switches and teardown run in the guest address space. The host services the retrace wait at 80014280 with 80015950. |
-| Gameplay | Original controller and overlay paths handle input, action dispatch, enemy decisions, collision and floor state, damage, reactions, animation, switches, gates, pillars, pickups, XP, retry and boss progression. A subset of calls crosses the [typed bridge](../../../native/temple/bridge.c). The duel policy and flat practice floor are absent here. |
+| Frame and process scheduling | [Stage](../../../absolute-zero/game/stage.c) starts at the Sigma V boundary, seeds the pools and RNG and launches the stage process. The original dispatcher, waits, linked controllers, replacement, stack switches and teardown run in the guest address space. The host services the retrace wait at 80014280 with 80015950. |
+| Gameplay | Original controller and overlay paths handle input, action dispatch, enemy decisions, collision and floor state, damage, reactions, animation, switches, gates, pillars, pickups, XP, retry and boss progression. A subset of calls crosses the [typed bridge](../../../absolute-zero/game/bridge.c). The duel policy and flat practice floor are absent here. |
 | Memory and I/O | The game allocates from its own pools and loads its overlay. The host supplies checked memory spans, synchronous local file transfers, pad reads and selected services in place of device I/O, drawing and console sound. Held input comes from SDL, or from the reference tape only when explicitly replaying or testing. |
-| Scene | [Snapshots](../../../native/temple/visual.c) feed the [mesh and texture reader](../../../native/player/temple.c) and [SDL_GPU presenter](../../../native/app/sdl_gpu.cpp). Camera, actor, layer and moving object values come from live memory. |
+| Scene | [Snapshots](../../../absolute-zero/game/visual.c) feed the [mesh and texture reader](../../../absolute-zero/practice/temple.c) and [SDL_GPU presenter](../../../byward/render/renderer.cpp). Camera, actor, layer and moving object values come from live memory. |
 | Inventory | The guest menu job runs, including its power-tier update and item consumption. The host observes the arguments at 800728B0, copies bounded captions from local memory and draws the panel. Controller Pak probes and rumble are suppressed. |
-| Sound | The game's constructors produce sound requests. [Message capture](../../../native/temple/sound.c) copies values including tag, bend, level and pan into the [native output path](../../../native/app/music.c). The WESS sequencer, VADPCM decoding and host synth run locally. |
+| Sound | The game's constructors produce sound requests. [Message capture](../../../absolute-zero/game/sound.c) copies values including tag, bend, level and pan into the [native output path](../../../byward/audio/mixer.c). The WESS sequencer, VADPCM decoding and host synth run locally. |
 
 ### Why keep an interpreter?
 
@@ -52,7 +52,7 @@ a driver crash. The underlying D3D12 fault is unresolved.
 resident entries on one route, including calls that suspend on process
 stacks. A handwritten substitute for each continuation would put the
 enemy, collision, clock and resource contracts back in host code. The
-[interpreter](../../../native/temple/machine.c) keeps these interactions
+[interpreter](../../../byward/execution/machine.c) keeps these interactions
 together while individual functions move to readable C. It covers a
 subset of user-mode instructions with delay slots, big-endian access to
 8 MiB of private RAM, instruction budgets and explicit failure on unknown
@@ -60,7 +60,7 @@ operations. It generates no executable code. It is specific to the checked
 revision and service boundary. It does not boot a console or model an
 entire machine. The installed executable has no Python or Unicorn dependency.
 
-[Projection](../../../native/player/project.py) selects **23** maintained
+[Projection](../../../absolute-zero/practice/project.py) selects **23** maintained
 definitions for the gameplay bridge. Its generated address list and C
 bodies stay in the build directory. The adapter reads the fields each
 function uses, supplies native locals and writes back specific results.
@@ -102,7 +102,7 @@ and Delta XII graphics experiment leave live display lists unverified.
 ### Audio boundary
 
 [Delta XIII](../delta/delta13.md) and [Echo I](../echo/echo1.md) underpin
-the [WESS library](../../../native/audio/README.md). Predecode waveforms
+the [WESS library](../../../byward/audio/README.md). Predecode waveforms
 before starting SDL output. The simulation publishes value copies to a
 bounded queue. The output clock consumes 184-frame stereo blocks at
 22,047 Hz with a four-block lead. Stops, tag updates and master gains
@@ -127,7 +127,7 @@ a restart. Two short 60 FPS probes (about 500 steps) on the same host
 went from 56 late commands with an 18-block maximum to three with a
 one-block maximum. These measurements include host scheduling noise.
 
-The [media-free callback test](../../../native/tests/music.c) compares
+The [media-free callback test](../../../byward/tests/mixer.c) compares
 1,104 stereo frames from six linear blocks with a real unbound SDL
 stream read in chunks of 1, 197, 71, 2, 400 and 433 frames, interspersed
 with two zero requests. PCM matched exactly. Empty requests changed
@@ -175,15 +175,15 @@ below supersedes that build.
   kind, coordinates, HP and action. This is a shared starting setup and
   service model. The comparison excludes full RAM, camera pixels, sound
   samples and unsampled register state.
-* [Replay](../../../native/app/play.c) verified 4,317 active player steps,
+* [Replay](../../../absolute-zero/app/play.c) verified 4,317 active player steps,
   4,054 sprite decodes, zero misses, stage 1 at **4,381**, final digest
   **`b1087c80`** at 4,461. The live game stops at the first handoff.
-  [Live input test](../../../native/tests/temple_live.c) sent virtual
+  [Live input test](../../../absolute-zero/tests/temple_live.c) sent virtual
   keyboard or gamepad transitions through normal event routing at
   simulated 60, 120, 144 and 240 Hz. Each produced **`2c02fb00`** at
   4,381, zero late inputs and a successful low-punch restart. These are
   simulated presentation schedules.
-* [Alternate inputs](../../../native/tests/stage_paths.c) exercised 12
+* [Alternate inputs](../../../absolute-zero/tests/stage_paths.c) exercised 12
   fixed or seeded paths from all six selectors, plus the first 1,800
   steps on each difficulty. The idle boss run retried twice and reached
   game over at 5,686. Three branches from step 2,308 (XP 110, tier 1)
@@ -254,7 +254,7 @@ event. Keep game media and captures private.
 
 ### Reproduce
 
-Follow the [build prerequisites and presets](../../../native/README.md#build).
+Follow the [build prerequisites and presets](../../../absolute-zero/README.md#build).
 Set `ROM` to your own clean image, `ULTRA` to the project SDK checkout and
 use the project's Python environment for the independent lab. For the
 overlay comparison use a compiler with a working 32-bit environment.
@@ -278,7 +278,7 @@ make n64-check ROM="$ROM" ULTRA="$ULTRA" PREVIOUS="$PREVIOUS"
 ```
 
 The native build
-itself needs neither SDK nor N64 build. Run the [practice comparisons](../../../native/README.md#optional-comparison-with-the-original-instructions)
+itself needs neither SDK nor N64 build. Run the [practice comparisons](../../../absolute-zero/README.md#optional-comparison-with-the-original-instructions)
 separately.
 
 ## Recommended sequence

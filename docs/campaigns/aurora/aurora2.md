@@ -1,9 +1,9 @@
 # Operation Aurora II · First native execution
 
 [PR #171](https://github.com/smeagol44/MKMSZ-Decomp/pull/171) builds on
-merged `3c0c3a9`. [Build](../../../native/README.md) or extract the
+merged `3c0c3a9`. [Build](../../../absolute-zero/README.md) or extract the
 [owner packages](#tested-packages), then follow the
-[controls and test route](../../../native/RUN.md). Use your own clean
+[controls and test route](../../../absolute-zero/RUN.md). Use your own clean
 USA Rev. 0 big-endian image.
 
 ```sh
@@ -27,7 +27,7 @@ showed how to check a bounded execution against stock instructions.
 The resident player offered direct feedback on many interacting functions
 without first having to boot an overlay, task scheduler or audio system.
 
-1. [Read](../../../native/player/media.c) a single 16 MiB snapshot,
+1. [Read](../../../absolute-zero/practice/media.c) a single 16 MiB snapshot,
    authenticate its length and SHA-256, then convert selected big-endian
    tables to owned values. File 87 supplies kind 4's streams, descriptors,
    image models and palette. The movement, input, strike and dispatch
@@ -35,15 +35,15 @@ without first having to boot an overlay, task scheduler or audio system.
    the scene, tile references, texture bank and collision records. All
    file numbers here are hexadecimal. The source snapshot is released
    before play. No extracted files, screenshots or media caches are written.
-2. [Route](../../../native/app/platform.c) time-stamped keys and pad input
+2. [Route](../../../byward/platform/devices.c) time-stamped keys and pad input
    into the 30 Hz tick queue. A separate edge mask preserves a tap released
    within one tick. Input history selects a request via the active map.
-   The [player](../../../native/player/engine.c) executes the recovered
+   The [player](../../../absolute-zero/practice/player.c) executes the recovered
    [8,480-byte dispatcher](../../../src/n64/resident/combat/player_dispatch.c)
    and its callees until a wait or process transfer. Ordinary waits suspend
    the C stack on one SDL worker. Two semaphores exchange a copied pose
    and the next input. A restart unwinds only that worker's stack. The
-   [main thread](../../../native/app/training.c) alone owns events,
+   [main thread](../../../absolute-zero/app/training.c) alone owns events,
    decoding visible frames, camera selection and rendering.
 3. Advance motion, resolve two real block records and hand control back
    to the waiting process. Select animation frames through the bounded
@@ -51,12 +51,12 @@ without first having to boot an overlay, task scheduler or audio system.
    whenever the image changes. Presentation can interpolate X and Y.
    The pose, flip bits and attack state remain discrete. The Night Signal
    integrator never advances the fighter.
-4. [Build Temple](../../../native/player/temple.c) from 331 object records,
+4. [Build Temple](../../../absolute-zero/practice/temple.c) from 331 object records,
    2,602 unique source faces and 5,283 four-corner lighting records.
    Resolve mesh and lighting sharing separately, index vertices, expand
    indexed texture and palette pairs into a disposable atlas, select the
    camera leaf and project its objects. Cache a view until its integer
-   camera position changes. [SDL_GPU](../../../native/app/sdl_gpu.cpp)
+   camera position changes. [SDL_GPU](../../../byward/render/renderer.cpp)
    uploads the atlas once, updates the player texture and submits textured
    triangles through the existing ImGui backend. F1 hides diagnostic
    panels without removing the world.
@@ -87,8 +87,8 @@ projection counts in a window vary with the camera samples presented.
 
 ### Projection and service boundary
 
-[CMake](../../../native/player/CMakeLists.txt) runs
-[project.py](../../../native/player/project.py) at configure time. It
+[CMake](../../../absolute-zero/CMakeLists.txt) runs
+[project.py](../../../absolute-zero/practice/project.py) at configure time. It
 reads named definitions from the checked-out matching sources and builds
 a static C11 library from private includes. Inspect `player/generated/`
 inside the build directory. Changes to inputs trigger reconfiguration.
@@ -98,7 +98,7 @@ review of the text adaptations and a fresh behavioral comparison.
 The host removes register placement and scheduling barriers, checks the
 25-entry jump vector and maps it to a standard switch, separates selectors
 and callbacks from pointer scratch words and resolves move addresses to
-named functions. [Host fields](../../../native/player/host.h) have explicit
+named functions. [Host fields](../../../absolute-zero/practice/host.h) have explicit
 value and pointer ownership. The native types never overlay o32 memory.
 No target header assertions changed. Unused scheduling locals and some
 compiler flow warnings persist in projected C. In particular, the stock
@@ -116,7 +116,7 @@ authenticated image may reach this decoder in the application.
 
 ## Behavioral evidence
 
-The [31-second route](../../../native/player/route.h) covers walking,
+The [31-second route](../../../absolute-zero/practice/route.h) covers walking,
 backpedaling, turning, running, jumps, standing and crouching guard,
 attacks from multiple stances and an airborne left-wall collision.
 `--verify` drives the live input mapper with timestamped keyboard and pad
@@ -126,8 +126,8 @@ Both require the final stance at X = −1102, Y = 0, trace `f33831c0`,
 regression check. It cannot establish console agreement by itself.
 
 **Independent instruction comparison.** At `f388861`, the optional
-[stock test](../../../native/tests/stock.py) feeds the authenticated
-image to [player_trace](../../../native/tests/poses.c) through a private
+[stock test](../../../absolute-zero/tests/stock.py) feeds the authenticated
+image to [player_trace](../../../absolute-zero/tests/poses.c) through a private
 pipe. A bounded Unicorn guest runs original instructions, including the
 dispatcher, animation VM, descriptor logic and wall handling. It receives
 the next button mask only. It never receives the native pose as input.
@@ -142,7 +142,7 @@ dimensions, strike queries and contacts. Removing the guest floor refresh
 leaves a jump sentinel in place and diverges at tick 158. The test requires
 that divergence. This is one scenario, with no full console boot, real
 task scheduling, pixel or audio equivalence claim. The application does
-not link Unicorn. See the [exact command](../../../native/README.md#optional-comparison-with-the-original-instructions).
+not link Unicorn. See the [exact command](../../../absolute-zero/README.md#optional-comparison-with-the-original-instructions).
 
 **Other checks on Linux x86-64.** Seven CTests passed under GCC and
 Clang with ASan/UBSan, leak detection off for the sanitizer run. They
@@ -193,7 +193,7 @@ on Linux, Windows x64 and the Steam Runtime path. The SDK 3 build uses
 Runtime 4 for the window test. **Outstanding** are Windows execution
 with a local ROM, physical Linux displays and controllers, Steam Deck
 Desktop/Gaming Mode, Steam Input, sleep/resume and hardware latency.
-Follow [RUN.md](../../../native/RUN.md) and report observations without
+Follow [RUN.md](../../../absolute-zero/RUN.md) and report observations without
 uploading game content.
 
 ## Architecture decision and next work

@@ -499,7 +499,7 @@ static void before_access(Machine *s, Word pc)
                                           [49] = 3, [53] = 7, [57] = 3, [61] = 7};
     const Word op = instruction(s, pc), kind = op >> 26, base = op >> 21 & 31;
     const Word a = s->cpu.r[base] + (Word)(int16_t)op, index = (pc - f->start) / 4;
-    if (a & alignment[kind]) fail(s, "address", a); /* the console raises an exception */
+    if (a & alignment[kind]) machine_fail(s, "address", a); /* the console raises an exception */
     if (base == 29) return;
     /* A stray pointer into its own code. */
     if (kind >= 32 && (a & 0x1fffffff) - (f->start & 0x1fffffff) < f->end - f->start) stop(s, TOO_LONG);

@@ -40,7 +40,7 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 
 ### Aurora V · continuous campaign
 
-[Build and play](../native/RUN.md) with a private USA Rev. 0 image.
+[Build and play](../absolute-zero/RUN.md) with a private USA Rev. 0 image.
 [Aurora V](campaigns/aurora/aurora5.md) clears five stages on the independent
 [Sigma VI](campaigns/sigma/sigma6.md) input route. Expect `7dc16d36` after
 37,376 steps at Prison. Keep live shared sound randomness separate from
@@ -49,8 +49,8 @@ slot lifetimes and the DMA owner of 802ECE30. The stock bucket order
 includes sprites, floors, panels and HUD. Resume uses the original save
 jobs and a local file. The 70 placed starts do not prove later clears.
 
-Run the [campaign checks](../native/README.md#campaign-private-regression)
-and [Temple retries](../native/README.md#temple-private-regression) when
+Run the [campaign checks](../absolute-zero/README.md#campaign-private-regression)
+and [Temple retries](../absolute-zero/README.md#temple-private-regression) when
 replacing calls. Use strict lift verification on both. Look for register
 inputs hidden from C such as Wind's rope index, check half-word aliases
 and search projections before renaming. Keep Temple exit 4,381 and
@@ -65,22 +65,32 @@ elsewhere has a list with reasons. **The interpreter stays** as the reference th
 every comparison runs against.
 
 A function that can wait inside a process needs a row in
-[layouts.tsv](../native/lift/README.md#exact-layouts). **Renaming is safe.** A row
+[layouts.tsv](../byward/lift/README.md#exact-layouts). **Renaming is safe.** A row
 depends on the function's address and on its lowered code without names. If a
 build says that a layout describes another version of its source, the function
 is interpreted until you run
-[`derive.py --stale`](../native/lift/README.md#where-the-rows-come-from) with
+[`derive.py --stale`](../absolute-zero/lift/README.md#where-the-rows-come-from) with
 the image. After that run `derive.py --refine` on two seeds that nobody used,
 then `paired.py`, which runs 97 routes on two complete machines. **Only the paired
 runs decide.** **Never add a row by hand**, never replace an unset word with a
 recorded value, and give each row of
-[held.tsv](../native/lift/README.md#held-functions) the kind that its evidence supports.
+[held.tsv](../byward/lift/README.md#held-functions) the kind that its evidence supports.
 
 [Sigma IV](campaigns/sigma/sigma4.md) established three wait ticks per
 step. Temple runs the stock waits and reactions together. Practice
 still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
-`a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
+`a7755c63` and the [separate comparisons](../absolute-zero/README.md#optional-comparison-with-the-original-instructions).
 The D3D12 failure remains open.
+
+### Atlas III · engine and application
+
+[Atlas III](campaigns/atlas/atlas3.md) split the PC code. [byward/](../byward/README.md)
+is the engine and names nothing of this game, [absolute-zero/](../absolute-zero/README.md)
+is the application. **The dependency goes one way**, and `python3
+tools/boundaries.py` fails on anything else. `native/` is gone, `AURORA_*`
+options and variables are now `BYWARD_*`, and old ones are refused. A
+[table](campaigns/atlas/atlas3.md#where-everything-went) translates older notes.
+The behavior is that of `5c42a8c`. Gameplay fidelity is Aurora VI's.
 
 ### Sigma VIII · names and readable source
 

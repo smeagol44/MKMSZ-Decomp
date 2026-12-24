@@ -1,7 +1,7 @@
 # Aurora V · Continuation
 
 PR #188, branch `aurora/beyond-temple` on `cf7abb3`. One review for
-Mark. Leave unmerged. [Report](aurora5.md) and [reproduction](../../../native/README.md).
+Mark. Leave unmerged. [Report](aurora5.md) and [reproduction](../../../absolute-zero/README.md).
 
 - `dffaf5a` audio driver gates, `a8a398c` campaign and overlay-aware
   C execution, `80bac85` draw queues, `83501a1` paired measurement,

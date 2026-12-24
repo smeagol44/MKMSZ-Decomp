@@ -57,7 +57,7 @@ with synthetic requirements and rewards. With a trusted MKMSZ-Randomizer
 checkout at `6c86468`, also run the following from the repository root.
 
 ```sh
-python3 native/tests/placements.py build/aurora/placement_test --randomizer ../MKMSZ-Randomizer
+python3 absolute-zero/tests/placements.py build/absolute-zero/linux-gcc/placement_test --randomizer ../MKMSZ-Randomizer
 ```
 
 The optional import uses only the local reference's logical model. It
