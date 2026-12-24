@@ -76,3 +76,43 @@ their text and commands. Only their links were led to the new places.
 An old option or variable stops the configuration or the run with its new
 name. A comparison that silently ignored `AURORA_LIFT=off` would have proved
 nothing.
+
+## Verification
+
+The baseline is `5c42a8c`, built and run on the same machine before anything
+moved. Private runs used the owner's image, read-only. Nothing from them is in
+Git.
+
+| Check | Result |
+|---|---|
+| CTest: engine alone, whole application, application without SDL and lifting | 6 of 6, 23 of 23, 16 of 16 pass |
+| 17 private receipts: `--campaign`, `--temple`, `--duel`, `--solo` with `--verify`, `campaign_trace` in three forms, `campaign_paths`, `stage_trace`, `stage_paths`, `temple_live`, `encounter_test`, `lift_compare` in three forms, `lockstep` on two routes | every byte of output as before |
+| Pictures through the GPU path: 12 menu screens, 60 of the campaign, 30 of Temple, 35 of the seven other stages in live play, 39 of practice and Night Signal, most of them between two ticks | identical files |
+| `paired.py`: 97 routes on two complete machines, original instructions against native code | 97 of 97 match, 315,337 steps, no recovered function interpreted |
+| Interpreted instructions on the campaign and on Temple ([record](../../../tracker/records/campaign-execution.json)) | 0 and 0, every other count as before |
+| `derive.py --check 7`, old and new tool on the same state | @DERIVE@ |
+| Sound bank, decoder and loop states (`wess_render --verify`) | 0 failures |
+| Stock comparison of practice: 931 poses, 8,214 strikes | all agree |
+| Host contracts of matching units, with GCC, Clang and ClangCL | pass |
+| `make test` | pass |
+| `make verify` | three identical ROMs. `src/`, `asm/` and `config/` have no change |
+| Packages in CI: Linux AppImage, Steam Deck AppImage, Windows x64 | built, started, window and menu tour checked, contents as listed |
+
+Two faults of the old layout came out on the way. `derive.py --check` could not
+start in an empty work folder, since it asked for snapshots without the program
+that takes them. The measurement for the tracker trusted that one call bound both
+the bridge and the lifter. Its control run failed when they became two, as it
+should, and now removes both.
+
+## Limits
+
+* As in Atlas II the window ran on software Vulkan here and on what CI runners
+  offer. No GPU, gamepad, sound device or Steam Deck was used for this change.
+* The engine has had one game. What it takes for granted because of that is in
+  its [known limits](../../../byward/README.md#known-limits), and what still
+  ties the parts together in [Remaining coupling](../../architecture.md#remaining-coupling).
+* Archives, asset replacement, editors, cooperative play, rollback and
+  achievements have a [place](../../architecture.md#where-later-work-goes), not an
+  implementation.
+* Branches that predate this one need their `native/` paths mapped with the table
+  above. Git follows most files as renames.

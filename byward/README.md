@@ -21,7 +21,7 @@ outside the repository.
 | `byward_desktop` | [render/](render/) | One SDL_GPU window that draws a `Canvas`, SVG artwork, the diagnostics panel, captures | [renderer.h](include/byward/renderer.h), [canvas.h](include/byward/canvas.h), [artwork.h](include/byward/artwork.h) |
 | | [platform/](platform/) | Keyboard and gamepad bindings, frame caps and meters, files that are replaced in one step | [devices.h](include/byward/devices.h), [pacing.h](include/byward/pacing.h), [files.h](include/byward/files.h) |
 | | [audio/mixer.c](audio/mixer.c) | Sound output in step with the simulation | [mixer.h](include/byward/mixer.h) |
-| `lift_module` | [lift/](lift/README.md) | The generator that turns matching C into native code | [lift.h](include/byward/lift.h) |
+| made by `byward_lift()` | [lift/](lift/README.md) | The generator that turns matching C into native code | [lift.h](include/byward/lift.h) |
 
 `byward_core` and `byward_audio` are C11 without dependencies.
 `byward_desktop` adds C++17, SDL3, Dear ImGui and NanoSVG at

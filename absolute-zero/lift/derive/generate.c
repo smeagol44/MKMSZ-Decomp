@@ -1344,11 +1344,14 @@ int main(int argc, char **argv)
         memcpy(low_memory[i], snapshot[i].ram, LOW_MEMORY);
         memset(snapshot[i].ram, 0, LOW_MEMORY);
     }
-    /* The game's memory map with this file's service and nothing else. */
+    /* The game's memory map with this file's service. A call ends where the
+     * host takes over from the frame loop, so nothing after that is judged. */
     static MachineHost host;
     host.map = mkmsz_host.map;
+    host.stops = mkmsz_host.stops;
     host.service = service;
-    Machine *s = calloc(1, sizeof *s);
+    Stage *stage = calloc(1, sizeof *stage);
+    Machine *s = &stage->machine;
     s->host = &host;
     s->lift.module = &lift_module;
     logs[0] = malloc(4 * (size_t)LOG_WORDS + 64);
