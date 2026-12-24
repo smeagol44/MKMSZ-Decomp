@@ -178,9 +178,11 @@ static bool put_entry(Front *f, const char *name, const char *path, bool folder)
     return true;
 }
 
-static bool cartridge(const char *name)
+/* A cartridge's image or, for the Randomizer, a character. */
+static bool wanted(const Front *f, const char *name)
 {
     const char *dot = strrchr(name, '.');
+    if (dot && f->picker == SCREEN_HUB && !SDL_strcasecmp(dot, SOUL_ENDING)) return true;
     return dot && (!SDL_strcasecmp(dot, ".z64") || !SDL_strcasecmp(dot, ".n64") || !SDL_strcasecmp(dot, ".v64"));
 }
 
@@ -189,7 +191,7 @@ static SDL_EnumerationResult SDLCALL found(void *data, const char *folder, const
     char *path = NULL;
     SDL_PathInfo info;
     if (*name == '.' || SDL_asprintf(&path, "%s%s", folder, name) < 0) return SDL_ENUM_CONTINUE;
-    if (SDL_GetPathInfo(path, &info) && (info.type == SDL_PATHTYPE_DIRECTORY || cartridge(name)))
+    if (SDL_GetPathInfo(path, &info) && (info.type == SDL_PATHTYPE_DIRECTORY || wanted(data, name)))
         put_entry(data, name, path, info.type == SDL_PATHTYPE_DIRECTORY);
     SDL_free(path);
     return SDL_ENUM_CONTINUE;
@@ -291,7 +293,7 @@ void front_offer(Front *f, const char *path)
     SDL_free(f->path);
     f->path = copy;
     if (f->screen == SCREEN_HUB || (f->screen == SCREEN_BROWSE && f->picker == SCREEN_HUB)) {
-        f->request = REQUEST_DONOR;
+        f->request = REQUEST_IMPORT;
         if (f->screen == SCREEN_BROWSE) go(f, SCREEN_HUB);
         return;
     }

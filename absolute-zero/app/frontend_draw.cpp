@@ -197,7 +197,7 @@ void browse(Canvas &c, const Front &f, float a)
         c.box({1043, y}, {1046, y + size}, 1.5f, fade(0x8aa5ba90, a));
     }
     if (f.folder && f.entry_count == 1 && !f.notice[0])
-        c.text({MIDDLE, 330}, 20, fade(MUTED, a), "No folders or .z64 files here", .5f);
+        c.text({MIDDLE, 330}, 20, fade(MUTED, a), f.picker == SCREEN_HUB ? "No folders, .z64 or .soul files here" : "No folders or .z64 files here", .5f);
     notice(c, f, a, 604);
     footer(c, f, a, "Open", "Back");
 }

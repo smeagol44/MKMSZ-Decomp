@@ -91,7 +91,7 @@ add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/im
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
   randomizer/hud.c randomizer/moves.c randomizer/outfit.c
   randomizer/donor.c randomizer/toasty.c randomizer/voice.c
-  soul/extract.c soul/forms.c soul/act.c soul/character.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
+  soul/extract.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
 target_include_directories(randomizer PUBLIC randomizer soul)
 az_templates(randomizer sektor reptile rayden cyber-smoke)
 target_link_libraries(randomizer PUBLIC rules game byward_soul)
@@ -174,7 +174,7 @@ if(BUILD_TESTING)
   az_program(campaign_paths SOURCES tests/campaign_paths.c LIBRARIES game)
   az_program(probe SOURCES tests/probe.c LIBRARIES randomizer)
   az_program(randomizer_sweep SOURCES tests/randomizer_sweep.c LIBRARIES randomizer)
-  az_program(fighter_compare SOURCES tests/fighter_compare.c LIBRARIES randomizer)
+  az_program(voice_compare SOURCES tests/voice_compare.c LIBRARIES randomizer)
   az_program(live_sounds SOURCES tests/live_sounds.c LIBRARIES game)
   az_program(lift_compare SOURCES tests/lift_compare.c LIBRARIES game)
   az_program(lockstep SOURCES tests/lockstep.c LIBRARIES game)

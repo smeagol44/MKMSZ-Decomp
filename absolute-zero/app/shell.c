@@ -27,9 +27,10 @@ static void open_dialog(Shell *s)
         return;
     }
     static const SDL_DialogFileFilter filters[] = {{"Nintendo 64 image", "z64;Z64;n64;v64"}, {"All files", "*"}};
+    static const SDL_DialogFileFilter characters[] = {{"Nintendo 64 image or character", "z64;Z64;n64;v64;soul"}, {"All files", "*"}};
     if (s->dialog) return;
     s->dialog = true;
-    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, filters, SDL_arraysize(filters), NULL, false);
+    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, s->front.screen == SCREEN_HUB ? characters : filters, SDL_arraysize(filters), NULL, false);
 }
 
 static void save(Shell *s)
@@ -399,7 +400,7 @@ static bool serve(Shell *s, Play **game)
 {
     const HubRequest wanted = hub_take(&s->desk.hub);
     if (wanted == HUB_CLOSE) front_menu(&s->front);
-    else if (wanted == HUB_DONOR) open_dialog(s);
+    else if (wanted == HUB_IMPORT) open_dialog(s);
     else if (desk_serve(&s->desk, wanted, s->rom, s->muted, game)) {
         s->clock = SDL_GetTicksNS();
         if (!*game) return false;
@@ -493,7 +494,7 @@ Play *shell_menu(Shell *s)
             }
             s->clock = SDL_GetTicksNS();
             break;
-        case REQUEST_DONOR: desk_donor(&s->desk, s->front.path); break;
+        case REQUEST_IMPORT: desk_import(&s->desk, s->front.path); break;
         case REQUEST_START:
             close_pad(&s->devices);
             s->held = -1;

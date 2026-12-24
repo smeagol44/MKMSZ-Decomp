@@ -196,7 +196,7 @@ static bool walk(const char *root, const char *below, bool deep, SoulVisit visit
         }
         const int what = kind(path);
         if (what == 2 && deep) good = walk(root, name, deep, visit, context, depth + 1);
-        if (what) visit(context, name, what == 2);
+        if (what && visit) visit(context, name, what == 2);
     }
     close_folder(&f);
     return good;

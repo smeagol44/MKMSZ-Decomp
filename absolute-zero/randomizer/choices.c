@@ -10,7 +10,7 @@ static const char *const levels[] = {"Very easy", "Easy", "Medium", "Hard", "Ver
 static const char *const needs[] = {"As in the game", "None", "1 power", "2 powers", "3 powers", "4 powers", "5 powers",
                                     "6 powers", "7 powers", "8 powers", "9 powers", "By seed"};
 static const char *const reach[] = {"Everything", "The end"};
-static const char *const fighters[FIGHTERS] = {"Sub-Zero", "Sektor", "Reptile", "Rayden", "Cyber Smoke"};
+static const char sub_zero[] = "sub-zero";
 static const char *const outfits[] = {"Own colors", "Red",  "Green",   "Purple",  "Orange",   "Yellow",
                                       "Cyan",       "Pink", "By seed", "Rainbow", "Any color"};
 static const char *const turns[] = {"Turn button", "Automatic"}, *const styles[] = {"Classic", "Modern"};
@@ -32,7 +32,7 @@ const ChoiceInfo choice_info[CHOICE_COUNT] = {
     [CHOICE_ALL_KEYS] = {"all_keys", "All keys", "Every door opens from the start", "For trying things out", 0, 1, 0, off_on},
     [CHOICE_ALL_POWERS] = {"all_powers", "All powers", "Every power from the start", NULL, 0, 1, 0, off_on},
 
-    [CHOICE_FIGHTER] = {"fighter", "Fighter", "Others come from your own Mortal Kombat Trilogy image", "Fighter", 0, FIGHTERS - 1, 0, fighters},
+    [CHOICE_FIGHTER] = {"fighter", "Fighter", "Who you play. More of them under Characters", "Fighter", 0, 0, 0, NULL},
     [CHOICE_OUTFIT] = {"outfit", "Outfit", "Color of the clothing", NULL, 0, OUTFIT_HUE, 0, outfits},
     [CHOICE_HUE] = {"hue", "Color", "Around the color wheel, from red over green and blue", NULL, 0, 35, 20, NULL},
     [CHOICE_TURN] = {"turn", "Turning", "Automatic: face the way you walk, and hold Turn to walk backwards", "Controls", 0, 1, 0, turns},
@@ -54,6 +54,17 @@ void choices_default(Choices *c)
     for (int i = 0; i < CHOICE_COUNT; ++i) c->value[i] = choice_info[i].normal;
 }
 
+static int highest(const Choices *c, Choice which)
+{
+    return which == CHOICE_FIGHTER ? c->roster ? (int)c->roster->ready : 0 : choice_info[which].high;
+}
+
+const RosterMember *choices_character(const Choices *c)
+{
+    const int v = c->value[CHOICE_FIGHTER];
+    return v > 0 && v <= highest(c, CHOICE_FIGHTER) ? &c->roster->member[v - 1] : NULL;
+}
+
 bool choice_open(const Choices *c, Choice which)
 {
     const int *v = c->value;
@@ -73,10 +84,18 @@ static void settle(Choices *c)
     if (!choice_open(c, CHOICE_JUMP)) c->value[CHOICE_JUMP] = 0;
 }
 
+void choices_roster(Choices *c, const Roster *roster)
+{
+    const RosterMember *before = choices_character(c);
+    c->value[CHOICE_FIGHTER] = before ? roster_find(roster, before->file.id) + 1 : 0;
+    c->roster = roster;
+    settle(c);
+}
+
 void choice_step(Choices *c, Choice which, int direction)
 {
     const ChoiceInfo *i = &choice_info[which];
-    const int count = i->high - i->low + 1;
+    const int count = highest(c, which) - i->low + 1;
     int v = c->value[which] - i->low + (direction ? direction : 1);
     if (!choice_open(c, which)) return;
     if (!direction || count == 2 || which == CHOICE_HUE) v = (v + count) % count;
@@ -87,7 +106,9 @@ void choice_step(Choices *c, Choice which, int direction)
 void choice_text(const Choices *c, Choice which, char *text, size_t size)
 {
     const int v = c->value[which];
-    if (choice_info[which].names) snprintf(text, size, "%s", choice_info[which].names[v]);
+    const RosterMember *member = choices_character(c);
+    if (which == CHOICE_FIGHTER) snprintf(text, size, "%s", member ? member->file.name : "Sub-Zero");
+    else if (choice_info[which].names) snprintf(text, size, "%s", choice_info[which].names[v]);
     else if (which == CHOICE_HUE) snprintf(text, size, "%d°", v * 10);
     else snprintf(text, size, "%d", v);
 }
@@ -172,7 +193,10 @@ static bool numbers(const char *text, const char *key, long low, long high, long
 
 static void write_choices(Out *o, const Choices *c, int from, int to)
 {
-    for (int i = from; i < to; ++i) line(o, "%s=%d\n", choice_info[i].key, c->value[i]);
+    const RosterMember *member = choices_character(c);
+    for (int i = from; i < to; ++i)
+        if (i == CHOICE_FIGHTER) line(o, "%s=%s\n", choice_info[i].key, member ? member->file.id : sub_zero);
+        else line(o, "%s=%d\n", choice_info[i].key, c->value[i]);
 }
 
 size_t choices_write(const Choices *c, int from, int to, char *text, size_t size)
@@ -182,13 +206,25 @@ size_t choices_write(const Choices *c, int from, int to, char *text, size_t size
     return o.length;
 }
 
+/* In files from before the packages the four fighters had numbers. */
+static int read_fighter(const Choices *c, const char *text)
+{
+    static const char *const old[] = {sub_zero, "sektor", "reptile", "rayden", "cyber-smoke"};
+    char id[SOUL_ID];
+    snprintf(id, sizeof id, "%.*s", (int)strcspn(text, "\r\n"), text);
+    if (*id >= '0' && *id <= '4' && !id[1]) snprintf(id, sizeof id, "%s", old[*id - '0']);
+    return roster_find(c->roster, id) + 1;
+}
+
 bool choices_read(Choices *c, int from, int to, const char *text)
 {
     bool good = true;
     for (int i = from; i < to; ++i) {
         long v;
-        if (!seek(text, choice_info[i].key)) continue;
-        if (numbers(text, choice_info[i].key, choice_info[i].low, choice_info[i].high, &v, 1)) c->value[i] = (int)v;
+        const char *value = seek(text, choice_info[i].key);
+        if (!value) continue;
+        if (i == CHOICE_FIGHTER) c->value[i] = read_fighter(c, value);
+        else if (numbers(text, choice_info[i].key, choice_info[i].low, choice_info[i].high, &v, 1)) c->value[i] = (int)v;
         else good = false;
     }
     settle(c);

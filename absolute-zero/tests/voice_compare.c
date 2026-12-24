@@ -1,8 +1,8 @@
-/* Private driver: each imported fighter and voice against what the Python
- * reference makes (fighters/recipe.py --images FOLDER). Never run with media in CI.
- *   fighter_compare CLEAN MKT FOLDER */
+/* Private driver: "Toasty!" and each voice against what the Python reference
+ * makes (voice_images.py). Never run with media in CI.
+ *   voice_compare CLEAN MKT FOLDER */
 #include "cartridge.h"
-#include "fighter.h"
+#include "donor.h"
 #include "voice.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,22 +35,11 @@ static bool differ(const Image *image, const uint8_t *want, const char *name)
 
 int main(int argc, char **argv)
 {
-    static const char *const names[IMPORTS] = {"sektor", "reptile", "rayden", "cyber-smoke"};
     if (argc != 4) return 2;
     uint8_t *clean = load(argv[1], ROM_SIZE), *donor = load(argv[2], DONOR_SIZE);
     const char *problem = donor_check(donor, DONOR_SIZE);
     int bad = problem != NULL;
     if (problem) puts(problem);
-    for (unsigned i = 0; i < IMPORTS; ++i) {
-        char path[1024];
-        snprintf(path, sizeof path, "%s/%s.z64", argv[3], names[i]);
-        uint8_t *want = load(path, ROM_SIZE);
-        Image image = image_open(clean);
-        image_fighter(&image, fighter_import(i), clean, donor);
-        bad |= differ(&image, want, names[i]);
-        free(image.data);
-        free(want);
-    }
     for (int voice = 0; voice < VOICES; ++voice) {
         char path[1024], name[16];
         snprintf(name, sizeof name, "voice-%d", voice);

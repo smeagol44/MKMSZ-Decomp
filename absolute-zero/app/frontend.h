@@ -27,7 +27,7 @@ typedef enum { NAV_UP, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_ACCEPT, NAV_BACK, NAV_
 typedef enum {
     REQUEST_NONE,
     REQUEST_DIALOG,  /* open the system's file dialog */
-    REQUEST_DONOR,   /* Front.path is offered to the Randomizer */
+    REQUEST_IMPORT,  /* Front.path is offered to the Randomizer */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
     REQUEST_CONTROLS, /* keys or buttons were assigned, or all of a page reset */

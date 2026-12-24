@@ -16,7 +16,8 @@
 uint8_t *soul_load(const char *path, size_t most, size_t *size); /* free() it */
 bool soul_save(const char *path, const void *data, size_t size);
 bool soul_folder(const char *path); /* make it, and the folders above */
-/* Every file below a folder, by its path from there with / between parts. */
+/* Every file below a folder, by its path from there with / between parts.
+ * False if it can't be read. `visit` may be NULL. */
 typedef void (*SoulVisit)(void *context, const char *name, bool folder);
 bool soul_list(const char *path, bool deep, SoulVisit visit, void *context);
 /* A folder with everything in it. Refuses one without a manifest. */

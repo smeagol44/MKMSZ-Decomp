@@ -183,16 +183,45 @@ static int hub_walk(void)
     CHECK(h.selected == 0 && h.rows[0].item == ROW_EXTRAS);
     hub_nav(&h, HUB_ACCEPT);
     CHECK(h.screen == HUB_EXTRAS);
-    /* No other fighter without the other image. */
+    /* Nobody else before a character is installed. */
     hub_nav(&h, HUB_RIGHT);
     CHECK(!h.draft.value[CHOICE_FIGHTER] && *h.notice);
-    h.have_donor = true;
+    static RosterMember members[3] = {{.file = {.id = "ada", .name = "Ada"}}, {.file = {.id = "zoe", .name = "Zoe"}},
+                                      {.file = {.name = "broken", .error = "no manifest"}}};
+    const Roster roster = {members, 3, 2}, fewer = {members + 1, 2, 1};
+    hub_roster(&h, &roster);
     h.draft.value[CHOICE_ATTACK] = h.draft.value[CHOICE_SPECIALS] = 1;
     choice_step(&h.draft, CHOICE_JUMP, 1);
     CHECK(h.draft.value[CHOICE_JUMP]);
     hub_nav(&h, HUB_RIGHT);
     CHECK(h.draft.value[CHOICE_FIGHTER] == 1 && !h.draft.value[CHOICE_SPECIALS] && !h.draft.value[CHOICE_JUMP]);
     CHECK(hub_take(&h) == HUB_SAVE);
+    /* The characters' own screen: Sub-Zero, two and a damaged one. */
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_ROSTER && hub_take(&h) == HUB_LOOK && hub_member(&h, h.selected) == &members[0]);
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(hub_take(&h) == HUB_SAVE && choices_character(&h.draft) == &members[1]);
+    hub_nav(&h, HUB_DOWN);
+    CHECK(!hub_row_open(&h, h.selected));
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(!hub_take(&h) && !h.good && *h.notice && choices_character(&h.draft) == &members[1]);
+    /* The files name him, also with the numbers of older ones. */
+    char text[2048];
+    Choices read = {.roster = &roster};
+    CHECK(choices_write(&h.draft, RUN_CHOICES, CHOICE_COUNT, text, sizeof text) < sizeof text && strstr(text, "fighter=zoe\n"));
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, text) && choices_character(&read) == &members[1]);
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=nobody\n") && !choices_character(&read));
+    strcpy(members[0].file.id, "sektor");
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=1\n") && choices_character(&read) == &members[0]);
+    /* Another folder: he keeps his place by name, or it is Sub-Zero again. */
+    hub_roster(&h, &fewer);
+    CHECK(h.draft.value[CHOICE_FIGHTER] == 1 && choices_character(&h.draft) == &members[1] && h.selected == 1);
+    hub_roster(&h, NULL);
+    CHECK(!h.draft.value[CHOICE_FIGHTER] && h.count == 4);
+    hub_nav(&h, HUB_BACK);
+    CHECK(h.screen == HUB_EXTRAS && h.rows[h.selected].item == ROW_ROSTER);
     hub_nav(&h, HUB_BACK);
     CHECK(h.screen == HUB_MAP);
     hub_nav(&h, HUB_BACK);

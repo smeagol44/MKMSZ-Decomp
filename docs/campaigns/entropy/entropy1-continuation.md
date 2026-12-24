@@ -16,8 +16,8 @@ Only after a change in the reference. It needs NumPy, both images and a checkout
 of MKMSZ-Randomizer. Keep `FOLDER` private and outside the repository.
 
 ```sh
-python3 absolute-zero/soul/fighters/recipe.py --images FOLDER REFERENCE MKMSZ.z64 MKT.z64
-build/absolute-zero/linux-gcc/fighter_compare MKMSZ.z64 MKT.z64 FOLDER
+python3 absolute-zero/tests/voice_images.py REFERENCE/src MKMSZ.z64 MKT.z64 FOLDER
+build/absolute-zero/linux-gcc/voice_compare MKMSZ.z64 MKT.z64 FOLDER
 ```
 
 The second line builds each fighter and voice with the C importer and has to

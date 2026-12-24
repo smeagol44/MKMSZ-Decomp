@@ -10,6 +10,8 @@
 typedef struct Desk {
     Hub hub;
     char *folder;        /* randomizer/ in the data folder, or NULL */
+    char *characters;    /* characters/ there, without the last separator */
+    Roster *roster;          /* what is installed */
     uint8_t *rom;        /* the clean image, once it is needed */
     Randomizer *engine;  /* of the game that was opened last */
     char *donor;         /* path of the other image */
@@ -28,9 +30,11 @@ void desk_close(Desk *d);
 /* Read and check the files again and show the hub. */
 void desk_enter(Desk *d);
 /* What the hub asked for: true if that opens a game, which is NULL after a
- * failure. The application answers HUB_CLOSE and HUB_DONOR itself. */
+ * failure. The application answers HUB_CLOSE and HUB_IMPORT itself. */
 bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play **game);
-void desk_donor(Desk *d, const char *path);
+/* The player chose a file or a folder for HUB_IMPORT: the other image, or a
+ * character. */
+void desk_import(Desk *d, const char *path);
 /* The game is closed, as after an error if problem says so. */
 void desk_return(Desk *d, const char *problem);
 /* For the question whether to leave a game. */
