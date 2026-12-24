@@ -520,8 +520,15 @@ static void offer_keys(Machine *s)
     }
 }
 
+static void dress(Machine *s)
+{
+    const Randomizer *r = of(s);
+    if (r->extras.outfit.mode == OUTFIT_RAINBOW) outfit_step(s, &r->image, &subzero_clothes);
+}
+
 static void stepped(Machine *s)
 {
+    dress(s);
     RunState *t = state(s);
     Progress *run = &t->run;
     const Randomizer *r = of(s);
@@ -576,6 +583,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             reason = "no memory";
             if (r->image.data) {
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
+                image_outfit(&r->image, &r->extras.outfit, &subzero_clothes);
                 reason = r->image.error;
             }
         }
@@ -584,7 +592,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             memcpy(r->hooks, hooks, first * sizeof *hooks);
             const unsigned count = first + moves_hooks(&r->extras.moves, r->hooks + first);
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .service = tale_service};
+                                       .hook_count = count, .service = tale_service, .stepped = dress};
             if (!options) return r;
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
                                        .hook_count = count, .state_size = sizeof(RunState),

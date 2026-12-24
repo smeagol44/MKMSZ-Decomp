@@ -17,7 +17,7 @@ typedef enum {
     CHOICE_MAP, CHOICE_NEWS, CHOICE_TOASTY, CHOICE_AFTER, CHOICE_STORY,
     CHOICE_COUNT
 } Choice;
-enum { FIGHTERS = 5, OUTFIT_OWN = 0, OUTFIT_SEED = 8, OUTFIT_RAINBOW, OUTFIT_HUE, SEED_TEXT = 24 };
+enum { FIGHTERS = 5, SEED_TEXT = 24 };
 typedef struct {
     int value[CHOICE_COUNT];
     char seed[SEED_TEXT + 1]; /* as typed */

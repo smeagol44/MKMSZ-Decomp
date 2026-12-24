@@ -352,7 +352,7 @@ const char *hub_note(const Hub *h)
     case ROW_CHOICE: return choice_info[h->rows[h->selected].choice].note;
     case ROW_FRESH: return "Has its own save, beside the one of the main menu";
     case ROW_SEED: return h->typing ? "Type any text. The same text gives the same run" : "Left and right: another one. Enter: type your own";
-    case ROW_NEW: return "Keys, powers and items lie somewhere else each time";
+    case ROW_NEW: return "Choose a seed and the rules";
     case ROW_STORY: return "The original game with your fighter, controls and display";
     case ROW_EXTRAS: return "Who you play, how it controls and what it shows";
     case ROW_DONOR: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2, .z64 file";

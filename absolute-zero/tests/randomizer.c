@@ -199,6 +199,28 @@ static int hub_walk(void)
     return 0;
 }
 
+/* Every seventh color in every outfit, digested as the reference's own code
+ * makes them (patches/palette.py and fighter_import/outfit.py). */
+static int outfits(void)
+{
+    static const uint32_t digests[] = {[OWN_SUBZERO] = 0xa9dff2cd, [OWN_RED] = 0x85913a22, [OWN_GREEN] = 0xa22f99a6, [OWN_BLUE] = 0xfac3a5e};
+    static const int modes[] = {1, 2, 3, 4, 5, 6, 7, OUTFIT_HUE};
+    for (int own = 0; own < 4; ++own) {
+        uint32_t digest = 0x811c9dc5;
+        for (int m = 0; m < 8; ++m)
+            for (unsigned c = 0; c < 65536; c += 7) {
+                const Outfit outfit = {modes[m], 200};
+                const uint16_t now = outfit_color(&outfit, (OwnColor)own, (uint16_t)c);
+                digest = (digest ^ now >> 8) * 0x01000193;
+                digest = (digest ^ (now & 255)) * 0x01000193;
+            }
+        CHECK(digest == digests[own]);
+    }
+    const double hue = outfit_seed_hue("0123456789ABCDEF");
+    CHECK(hue > 326.164571683 && hue < 326.164571684);
+    return 0;
+}
+
 static int write_image(const char *rom, unsigned options, unsigned number, const char *out)
 {
     FILE *f = fopen(rom, "rb");
@@ -264,7 +286,7 @@ int main(int argc, char **argv)
     CHECK(strlen(seed) == SEED_LENGTH && strspn(seed, "0123456789ABCDEF") == SEED_LENGTH);
     CHECK(clear_place(9) < 0 && places[clear_place(4)].stage == 4);
     for (int i = 0; i < REWARDS; ++i) CHECK(reward_info[i].item < 0 || reward_of_item(reward_info[i].item) == (Reward)i);
-    if (run_files() || hub_walk()) return 1;
+    if (run_files() || hub_walk() || outfits()) return 1;
     puts("randomizer: seeds as in the reference");
     return 0;
 }

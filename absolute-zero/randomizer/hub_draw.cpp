@@ -122,7 +122,7 @@ void draw_hub(Canvas &c, const Hub &h, const Front &f, float screen)
     const float a = screen * h.shown * h.shown * (3 - 2 * h.shown);
     static const char *const titles[] = {"RANDOMIZER", "", "NEW RUN", "FIGHTER AND EXTRAS", "REPLACE YOUR RUN?", "PLAY THE STORY"};
     const bool tall = h.screen == HUB_NEW || h.screen == HUB_EXTRAS;
-    float note = 650;
+    float note = 628;
     if (h.screen == HUB_MAP) {
         c.text({MIDDLE, 48}, 28, fade(TEXT, a), "CHOOSE A STAGE", .5f, 8, true);
         c.text({MIDDLE, 92}, 18, fade(MUTED, a), (std::string("Seed  ") + h.rules.seed).c_str(), .5f, 1);

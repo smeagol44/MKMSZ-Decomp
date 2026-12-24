@@ -114,7 +114,13 @@ void choices_extras(const Choices *c, Extras *x)
 {
     const int *v = c->value;
     *x = (Extras){.moves = {v[CHOICE_TURN] != 0, v[CHOICE_ATTACK] != 0, v[CHOICE_SPECIALS] != 0, v[CHOICE_JUMP] != 0,
-                            v[CHOICE_RUN] != 0}};
+                            v[CHOICE_RUN] != 0},
+                   .outfit = {.mode = v[CHOICE_OUTFIT], .hue = v[CHOICE_HUE] * 10.}};
+    if (x->outfit.mode == OUTFIT_SEED) {
+        char seed[SEED_LENGTH + 1];
+        seed_from_text(c->seed, seed);
+        x->outfit.hue = outfit_seed_hue(seed);
+    }
 }
 
 /* ---- Files ---------------------------------------------------------------- */

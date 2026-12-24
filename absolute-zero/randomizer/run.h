@@ -6,6 +6,7 @@
  * keeps the Progress, starts any stage from it and stores it. */
 #include "image.h"
 #include "moves.h"
+#include "outfit.h"
 #include "stage.h"
 
 enum { BOXES = 4, SLOTS = 10, KEY_PAGE = 0, SPARKS = 3, NEWS = 8, NO_ITEM = -1 };
@@ -57,6 +58,7 @@ typedef struct Randomizer Randomizer;
 /* What the player changes beside the run, or beside the game as it is. */
 typedef struct {
     Moves moves;
+    Outfit outfit;
 } Extras;
 /* `rom` is the clean image, which the caller keeps. Without options there is
  * no run, only the extras. NULL and a reason in `error` if the options don't

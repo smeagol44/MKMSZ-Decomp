@@ -5,6 +5,9 @@
  *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
  *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
  *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
+ *         [--changes STEP] tell each new action of the player from there on
+ *         [--extras turn,attack,specials,jump,run] other controls, with --seed
+ *         [--outfit MODE] a value of the outfit's choice
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
  * PAD is a hexadecimal mask as in campaign_pad. */
 #include "cartridge.h"
@@ -161,7 +164,10 @@ static void report(const Stage *s, const Plan *plan)
 
 int main(int argc, char **argv)
 {
-    const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL;
+    const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL, *extras = NULL;
+    unsigned changes = UINT32_MAX;
+    int outfit = 0;
+    int doing = -1, facing = -1;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL;
     unsigned number = 0, retry = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
@@ -176,6 +182,9 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--start")) starts = argv[i + 1];
         else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
         else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
+        else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
+        else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
         else return 2;
     }
@@ -194,7 +203,10 @@ int main(int argc, char **argv)
         char error[96];
         Progress run;
         seed_from_text(seed, o.plan.seed);
-        r = randomizer_open(rom, &o, NULL, error, sizeof error);
+        const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
+                                    option(extras, "run")},
+                          .outfit = {outfit, 60}};
+        r = randomizer_open(rom, &o, &x, error, sizeof error);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
         plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
         if (option(options, "spoil")) puts(text);
@@ -233,6 +245,16 @@ int main(int argc, char **argv)
                     printf(" [%d %d hp %d act %x]", t->enemies[k].kind, t->enemies[k].x, t->enemies[k].health, t->enemies[k].action);
                 puts("");
                 if (r) report(s, randomizer_plan(r));
+            }
+            if (step >= changes) {
+                Machine *m = stage_machine(s);
+                const Word actor = word_at(m, 0x802e73dc);
+                const int left = actor ? (int)(half_at(m, actor + 0x8c) >> 4 & 1) : -1;
+                if (t->player.action != doing || left != facing)
+                    printf("%u pad %lx act %x %s x %d vx %d mana %d\n", step, pad, t->player.action, left ? "<" : ">", t->player.x,
+                           actor ? (int)word_at(m, actor + 0x18) >> 8 : 0, t->mana);
+                doing = t->player.action;
+                facing = left;
             }
             if (listed(shots, step)) picture(visual_present(v, 1), out, step);
         }
