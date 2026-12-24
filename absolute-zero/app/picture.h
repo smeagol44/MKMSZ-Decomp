@@ -1,6 +1,7 @@
 #ifndef AZ_PICTURE_H
 #define AZ_PICTURE_H
 #include "session.h"
+#include "settings.h"
 #include "visual.h"
 #include <byward/pacing.h>
 #include <byward/renderer.h>
@@ -11,6 +12,8 @@ struct Front;
 typedef struct {
     View view;
     const struct Front *front; /* menus, over the game if there is one */
+    const Settings *look;      /* NULL for the standard ones */
+    Shape shape;               /* of the picture with that look, now */
     const PlayerPose *player;
     const TempleView *temple;
     const StageView *stage;

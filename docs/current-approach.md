@@ -150,3 +150,12 @@ at the host boundary. Prioritize a live-policy route, the last three
 stages and the most frequently interpreted scene and process calls.
 Repeat the [paired measurement](../tracker/README.md#temple-execution)
 when changing those boundaries.
+
+### Aurora VI · presentation
+
+[Aurora VI](campaigns/aurora/aurora6.md) derives everything new from the
+state after a step: quads in space, scenery beyond 320 pixels, vibration.
+None of it writes to the machine or takes part in a decision, so recordings
+and digests hold under every option. Keep the *Original* picture as it is and
+compare against it. A sound request goes through the driver's queue as on the
+console. Never answer whether a sound plays from the audio device.

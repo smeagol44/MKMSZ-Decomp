@@ -83,17 +83,18 @@ void rows(Canvas &c, const Front &f, float a)
         Box b = front_box(&f, i);
         bool on = i == f.selected;
         Color tint = fade(on ? 0xffffffff : 0xb9cddcff, a);
+        float middle = b.y + b.h / 2;
         if (!wide) {
-            c.text({MIDDLE, b.y + 9}, 25, tint, row.label, .5f, .5f, true);
+            c.text({MIDDLE, middle - 15}, 25, tint, row.label, .5f, .5f, true);
             continue;
         }
-        c.text({b.x + 22, b.y + 11}, 23, tint, row.label, 0, .3f, true);
+        c.text({b.x + 22, middle - 13}, 23, tint, row.label, 0, .3f, true);
         if (!row.value[0]) continue;
         float center = b.x + b.w * .75f, half = b.w * .25f - 22;
-        c.text({center, b.y + 12}, 21, fade(on ? ICE : MUTED, a), row.value, .5f);
+        c.text({center, middle - 12}, 21, fade(on ? ICE : MUTED, a), row.value, .5f);
         if (on && row.steps) {
-            chevron(c, center - half, b.y + 24, -1, fade(ICE, a));
-            chevron(c, center + half, b.y + 24, 1, fade(ICE, a));
+            chevron(c, center - half, middle, -1, fade(ICE, a));
+            chevron(c, center + half, middle, 1, fade(ICE, a));
         }
     }
 }
@@ -205,40 +206,51 @@ void options(Canvas &c, const Front &f, float a)
 {
     heading(c, a, 72, "OPTIONS");
     rows(c, f, a);
-    const Row &row = f.rows[f.selected];
-    if (row.item == ITEM_SETTING) c.text({MIDDLE, 606}, 20, fade(MUTED, a), setting_note(row.setting), .5f);
-    footer(c, f, a, "Change", "Back");
+    footer(c, f, a, "Select", "Back");
 }
 
-// The bindings in app/platform.c and app/shell.c.
-void controls(Canvas &c, const Front &f, float a)
+void page(Canvas &c, const Front &f, float a)
 {
-    static const char *const lines[][3] = {
-        {"Move, crouch, jump", "Arrows", "Left stick, D-pad"},
-        {"Run", "Left Shift", "LB"},
-        {"Turn around", "C", "LT"},
-        {"Block", "Space", "RB"},
-        {"High punch, low punch", "A, Z", "X, A"},
-        {"High kick, low kick", "S, X", "Y, B"},
-        {"Use item, interact, confirm", "D", "RT"},
-        {"Inventory", "I", "Back"},
-        {"Pause", "Esc", "Start"},
-    };
-    heading(c, a, 72, "CONTROLS");
-    c.box({250, 122}, {1030, 572}, 10, fade(0x0f294a70, a));
-    bool pad = f.input == INPUT_PAD;
-    c.text({690, 138}, 19, fade(pad ? MUTED : ICE, a), "Keyboard", 0, 0, true);
-    c.text({850, 138}, 19, fade(pad ? ICE : MUTED, a), "Gamepad", 0, 0, true);
-    float y = 174;
-    for (auto &line : lines) {
-        c.box({274, y - 5}, {1006, y - 4}, 0, fade(0x8aa5ba28, a));
-        c.text({282, y + 6}, 21, fade(TEXT, a), line[0]);
-        c.text({690, y + 6}, 21, fade(pad ? MUTED : 0xffffffff, a), line[1]);
-        c.text({850, y + 6}, 21, fade(pad ? 0xffffffff : MUTED, a), line[2]);
-        y += 43;
-    }
+    static const char *const names[PAGE_COUNT] = {"VIDEO", "AUDIO", "CONTROLS", "GAME"};
+    heading(c, a, 62, names[f.screen - SCREEN_PAGE]);
     rows(c, f, a);
-    footer(c, f, a, nullptr, "Back");
+    const Row &row = f.rows[f.selected];
+    if (f.notice[0]) notice(c, f, a, 622);
+    else if (row.item == ITEM_SETTING)
+        c.text({MIDDLE, 622}, 20, fade(MUTED, a), setting_note(f.prefs, row.setting), .5f);
+    footer(c, f, a, row.item == ITEM_SETTING ? "Change" : "Select", "Back");
+}
+
+void binds(Canvas &c, const Front &f, float a)
+{
+    constexpr float KEY = 690, BUTTON = 880;
+    bool pad = f.input == INPUT_PAD;
+    heading(c, a, 40, "KEYS AND BUTTONS");
+    c.text({KEY, 98}, 19, fade(pad ? MUTED : ICE, a), "Keyboard", .5f, 0, true);
+    c.text({BUTTON, 98}, 19, fade(pad ? ICE : MUTED, a), "Gamepad", .5f, 0, true);
+    marker(c, f, a, true);
+    for (int i = 0; i < f.count; ++i) {
+        const Row &row = f.rows[i];
+        Box b = front_box(&f, i);
+        bool on = i == f.selected;
+        Color tint = fade(on ? 0xffffffff : 0xb9cddcff, a);
+        if (row.item != ITEM_BIND) {
+            c.text({MIDDLE, b.y + 5}, 21, tint, row.label, .5f, .3f, true);
+            continue;
+        }
+        c.text({b.x + 22, b.y + 5}, 21, tint, row.label);
+        if (on && f.waiting > 0) {
+            // It brightens and dims while it waits.
+            float beat = .8f + .2f * std::sin(float(f.time) * 6);
+            c.text({(KEY + BUTTON) / 2, b.y + 6}, 20, fade(ICE, a * beat), "Press a key or a button", .5f);
+            continue;
+        }
+        c.text({KEY, b.y + 6}, 20, fade(pad ? MUTED : 0xe8f3faff, a), row.value, .5f);
+        c.text({BUTTON, b.y + 6}, 20, fade(pad ? 0xe8f3faff : MUTED, a), row.button, .5f);
+    }
+    notice(c, f, a, 634);
+    if (!f.notice[0]) c.text({MIDDLE, 634}, 18, fade(MUTED, a), "The left stick also moves. Esc and Start open the menu", .5f);
+    footer(c, f, a, "Assign", "Back");
 }
 
 void game_menu(Canvas &c, const Front &f, float a)
@@ -261,7 +273,8 @@ void draw_front_end(Canvas &c, const Front &f)
     // Ease the content in. It settles upwards by a few points.
     float a = f.shown * f.shown * (3 - 2 * f.shown);
     bool paused = f.behind == SCREEN_PAUSE;
-    if (paused) c.cover(0x02060ec4, 0x02060edc);
+    // The picture settings can be judged on the game behind them.
+    if (paused) c.cover(f.screen == SCREEN_PAGE + PAGE_VIDEO ? 0x02060e90 : 0x02060ec4, 0x02060edc);
     else {
         c.cover(0x000000ff, 0x000000ff);
         backdrop(c, f);
@@ -280,10 +293,12 @@ void draw_front_end(Canvas &c, const Front &f)
         footer(c, f, a, "Select", f.screen == SCREEN_PLAY ? "Back" : nullptr);
         break;
     case SCREEN_OPTIONS: options(c, f, a); break;
-    case SCREEN_CONTROLS: controls(c, f, a); break;
+    case SCREEN_BINDS: binds(c, f, a); break;
     case SCREEN_PAUSE:
     case SCREEN_LEAVE: game_menu(c, f, a); break;
     case SCREEN_SPLASH: c.mark(byward_mark, {MIDDLE, 360}, 232, f.splash); break;
-    default: break;
+    default:
+        if (f.screen > SCREEN_OPTIONS && f.screen < SCREEN_BINDS) page(c, f, a);
+        break;
     }
 }

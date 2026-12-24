@@ -17,27 +17,74 @@ void close_pad(Devices *d)
     SDL_zero(d->axes);
 }
 
+static bool bound(const Bindings *map, int pad, unsigned *action)
+{
+    for (size_t i = 0; i < map->buttons; ++i)
+        if (map->button[i].pad == pad) {
+            *action = map->button[i].action;
+            return true;
+        }
+    return false;
+}
+
+static int trigger(int axis)
+{
+    return axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? PAD_LEFT_TRIGGER
+           : axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER ? PAD_RIGHT_TRIGGER : PAD_NONE;
+}
+
+/* Hysteresis so that small pressure changes don't retrigger. */
+static bool pulled(Devices *d, int i, int value, bool *down)
+{
+    *down = value > (d->axes[i] ? 10000 : 16000);
+    if (*down == (d->axes[i] != 0)) return false;
+    d->axes[i] = *down;
+    return true;
+}
+
 static bool axis(Devices *d, Clock *c, uint64_t ns, int i, int value)
 {
-    if (i == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || i == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
-        unsigned action = i == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? d->map->left_trigger : d->map->right_trigger;
-        if (!action) return true;
-        /* Match the stick's hysteresis so small pressure changes don't retrigger. */
-        bool down = value > (d->axes[i] ? 10000 : 16000);
-        if (down == d->axes[i]) return true;
-        d->axes[i] = down;
-        return clock_input(c, (Input){ns, PAD, action, down});
+    if (trigger(i) != PAD_NONE) {
+        bool down;
+        unsigned action;
+        return !pulled(d, i, value, &down) || !bound(d->map, trigger(i), &action) ||
+               clock_input(c, (Input){ns, PAD, action, down});
     }
     if (i != SDL_GAMEPAD_AXIS_LEFTX && i != SDL_GAMEPAD_AXIS_LEFTY) return true;
+    /* Released at five eighths of where it engages. */
+    int on = (int)(d->map->stick ? d->map->stick : 50) * 320, off = on * 5 / 8;
     int old = d->axes[i];
-    int direction = value > 16000 ? 1 : value < -16000 ? -1 :
-                    (value * old > 10000 ? old : 0);
+    int direction = value > on ? 1 : value < -on ? -1 : (value * old > off ? old : 0);
     if (old == direction) return true;
     unsigned negative = i ? d->map->up : d->map->left, positive = i ? d->map->down : d->map->right;
     d->axes[i] = direction;
     if (old && !clock_input(c, (Input){ns, STICK, old < 0 ? negative : positive, false}))
         return false;
     return !direction || clock_input(c, (Input){ns, STICK, direction < 0 ? negative : positive, true});
+}
+
+int pressed_input(Devices *d, const SDL_Event *e, Source *kind)
+{
+    SDL_JoystickID id = d->pad ? SDL_GetGamepadID(d->pad) : 0;
+    bool down;
+    *kind = PAD;
+    if (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat) {
+        *kind = KEYS;
+        return (int)e->key.scancode;
+    }
+    if (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && id == e->gbutton.which) return e->gbutton.button;
+    if (e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION && id == e->gaxis.which && trigger(e->gaxis.axis) != PAD_NONE &&
+        pulled(d, e->gaxis.axis, e->gaxis.value, &down) && down)
+        return trigger(e->gaxis.axis);
+    return PAD_NONE;
+}
+
+void shake_pad(Devices *d, float strength)
+{
+    if (!d->pad) return;
+    Uint16 force = (Uint16)(SDL_clamp(strength, 0.0f, 1.0f) * 65535);
+    /* Pads without motors refuse. That needs no report. */
+    SDL_RumbleGamepad(d->pad, force, (Uint16)(force / 2), force ? 1000 : 0);
 }
 
 bool route_input(Devices *d, const SDL_Event *e, Clock *c)

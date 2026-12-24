@@ -35,6 +35,8 @@ jobs:
           python-version: '3.12'
       - name: Check who may depend on whom
         run: python tools/boundaries.py
+      - name: Check that the compiled shaders belong to their source
+        run: python byward/render/shaders/build.py --check
       - name: Build and test a copy outside the repository
         run: |
           python -m pip install -r byward/lift/requirements.txt

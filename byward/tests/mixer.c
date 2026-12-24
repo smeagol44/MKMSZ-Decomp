@@ -31,6 +31,7 @@ static bool check(Mixer *m)
     SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
     m->stream = SDL_CreateAudioStream(&spec, &spec);
     CHECK(m->stream && mixer_reset(m));
+    mixer_levels(m, (MixerLevels){100, 100, 100, false});
     /* Six reference blocks. Use nonzero stereo to detect skipped or
      * duplicated samples across boundaries. */
     int16_t linear[6 * BLOCK * 2], split[6 * BLOCK * 2];
@@ -89,7 +90,7 @@ static bool check(Mixer *m)
     gain.step++;
     gain.params.level = 42;
     mixer_post(m, &gain);
-    CHECK(m->retimed == prior + 2 && m->trim == audio_tick(m, gain.step));
+    CHECK(m->retimed == prior + 2 && m->trim == sound_tick(gain.step, m->hz));
     for (int i = 0; i < LEAD; i++)
         render_block(m, split);
     CHECK(m->seq.master_music == 127);

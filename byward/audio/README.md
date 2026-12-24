@@ -13,12 +13,18 @@ mixer for the host's output device on top. No cartridge data is compiled in.
 | [numerics.c](numerics.c) | The driver's arithmetic, bit for bit |
 | [synth.c](synth.c) | Host renderer in place of libultra's synthesizer and the RSP |
 | [wav.c](wav.c) | WAV writer that never replaces an existing file |
+| [sound.c](sound.c), [sound.h](../include/byward/sound.h) | A game's request by value, and its translation for the sequencer |
 | [mixer.c](mixer.c), [mixer.h](../include/byward/mixer.h) | Queue from the simulation to the audio device, or to a drain without one. Part of `byward_desktop` |
 
 The numbers in the comments are the addresses of the routines in Mortal Kombat
 Mythologies: Sub-Zero. The bank reader is not a validated parser for arbitrary
 files. Check an image by its digest first. The layout checks catch mistakes,
 not hostile input.
+
+A game may ask whether a sound still plays before it starts a loop again.
+`wess_event_status` and `wess_tag_status` answer as the driver does. Run a
+second sequencer without a synthesizer inside the simulation for that, fed
+with the same requests, so that the answers never depend on a sound device.
 
 `byward_wess_audio` and `byward_mixer` test it on a synthetic image.
 Absolute Zero compares the arithmetic with
@@ -30,7 +36,8 @@ synthesizer calls with [the stock driver](../../absolute-zero/README.md#sound).
 * `wess_synth_apply` decodes a waveform the first time it starts, which
   allocates. Call `wess_synth_prepare` before any real-time use, as the mixer
   does.
-* The driver's pause, resume and full console queue remain open.
+* The console queues of the driver hold more requests than the 64 kept here.
+  A request beyond them is counted in `lost`, not kept.
 * The renderer reproduces the stock parameter handling but not the RSP's
   four-tap resampling filter or its envelope rounding. Its gain has not been
   compared with an emulator capture.

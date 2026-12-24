@@ -34,17 +34,32 @@ static void save(Shell *s)
 
 void shell_keep(Shell *s, const Settings *before)
 {
-    const struct {
-        Setting which;
-        bool changed;
-    } keys[] = {{SETTING_FULLSCREEN, before->fullscreen != s->live->fullscreen},
-                {SETTING_FRAME_RATE, before->cap != s->live->cap},
-                {SETTING_SMOOTH_MOTION, before->blend != s->live->blend}};
-    for (size_t i = 0; i < SDL_arraysize(keys); ++i) {
-        if (!keys[i].changed) continue;
-        setting_copy(&s->profile.prefs, s->live, keys[i].which);
-        save(s);
+    bool changed = false;
+    for (int i = 0; i < SETTING_COUNT; ++i) {
+        if (setting_equal(before, s->live, (Setting)i)) continue;
+        setting_copy(&s->profile.prefs, s->live, (Setting)i);
+        changed = true;
     }
+    if (changed) save(s);
+}
+
+static void set_levels(const Shell *s, Play *game)
+{
+    const Settings *p = s->live;
+    const bool silent = s->away && p->background_sound;
+    if (game) play_levels(game, (MixerLevels){silent ? 0 : p->volume, p->music, p->effects, p->mono != 0});
+}
+
+static void set_controls(Shell *s)
+{
+    control_map(&s->keys, &s->live->controls, s->live->stick);
+}
+
+void shell_focus(Shell *s, Play *game, const SDL_Event *e)
+{
+    if (e->type != SDL_EVENT_WINDOW_FOCUS_LOST && e->type != SDL_EVENT_WINDOW_FOCUS_GAINED) return;
+    s->away = e->type == SDL_EVENT_WINDOW_FOCUS_LOST;
+    set_levels(s, game);
 }
 
 static void apply_setting(Shell *s, Play *game)
@@ -56,7 +71,9 @@ static void apply_setting(Shell *s, Play *game)
         front_refresh(&s->front);
         return;
     }
-    if (which == SETTING_VOLUME && game) play_volume(game, s->live->volume);
+    set_levels(s, game);
+    set_controls(s);
+    renderer_sync(s->renderer, s->live->sync != 0);
     setting_copy(&s->profile.prefs, s->live, which);
     save(s);
 }
@@ -79,6 +96,7 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
     s->live = &o->prefs;
     s->muted = o->muted;
     s->held = -1;
+    set_controls(s);
     if (!chosen) chosen = SDL_RegisterEvents(1);
 
     /* The remembered image first, then one next to the program. */
@@ -177,6 +195,23 @@ static void pad_event(Shell *s, const SDL_Event *e)
     }
 }
 
+/* The next key or button is for a row of the assignment. Whatever else
+ * happens takes its usual way. */
+static bool assign(Shell *s, const SDL_Event *e)
+{
+    Source kind;
+    const int code = pressed_input(&s->devices, e, &kind);
+    if (code == PAD_NONE) return e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION;
+    if (kind == KEYS) {
+        s->front.input = INPUT_KEYBOARD;
+        front_assign(&s->front, false, code == SDL_SCANCODE_ESCAPE ? SDL_SCANCODE_UNKNOWN : code);
+    } else {
+        use_pad(s);
+        front_assign(&s->front, true, code == SDL_GAMEPAD_BUTTON_START ? PAD_NONE : code);
+    }
+    return true;
+}
+
 static void key_event(Shell *s, const SDL_KeyboardEvent *key)
 {
     int nav;
@@ -224,6 +259,7 @@ void shell_event(Shell *s, const SDL_Event *e)
         SDL_free(e->user.data1);
         return;
     }
+    if (s->front.waiting > 0 && assign(s, e)) return;
     switch (e->type) {
     case SDL_EVENT_KEY_DOWN: key_event(s, &e->key); break;
     case SDL_EVENT_MOUSE_MOTION:
@@ -247,8 +283,9 @@ void shell_event(Shell *s, const SDL_Event *e)
 
 /* ---- During a game ---- */
 
-bool shell_pauses(const SDL_Event *e)
+bool shell_pauses(Shell *s, const SDL_Event *e)
 {
+    if (e->type == SDL_EVENT_WINDOW_FOCUS_LOST && s->live->background_pause) return true;
     return (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat && e->key.scancode == SDL_SCANCODE_ESCAPE) ||
            (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e->gbutton.button == SDL_GAMEPAD_BUTTON_START);
 }
@@ -289,6 +326,10 @@ static Request step(Shell *s)
         front_nav(&s->front, (Nav)s->held);
     }
     Request pressed = front_take(&s->front);
+    if (s->front.pad != s->devices.pad) {
+        s->front.pad = s->devices.pad;
+        front_refresh(&s->front);
+    }
     front_tick(&s->front, (float)(now - s->clock) / 1e9f);
     s->clock = now;
     return pressed ? pressed : front_take(&s->front);
@@ -298,6 +339,13 @@ Request shell_step(Shell *s, Play *game)
 {
     Request r = step(s);
     if (r == REQUEST_SETTING) apply_setting(s, game);
+    if (r == REQUEST_CONTROLS) {
+        set_controls(s);
+        s->profile.prefs.controls = s->live->controls;
+        for (int i = 0; i < SETTING_COUNT; ++i)
+            if (setting_page((Setting)i) == PAGE_CONTROLS) setting_copy(&s->profile.prefs, s->live, (Setting)i);
+        save(s);
+    }
     return r;
 }
 
@@ -311,7 +359,7 @@ static Play *load(Shell *s)
         SDL_Log("Game: %s", SDL_GetError());
         return NULL;
     }
-    play_volume(game, s->live->volume);
+    set_levels(s, game);
     return game;
 }
 
@@ -329,6 +377,7 @@ Play *shell_menu(Shell *s)
                 play_close(game);
                 return NULL;
             }
+            shell_focus(s, NULL, &e);
             shell_event(s, &e);
         }
         uint64_t began = SDL_GetTicksNS();
@@ -421,16 +470,21 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
 {
     static const struct {
         const char *name;
-        Nav moves[4];
+        Nav moves[6];
         int count;
         float seconds;
     } stops[] = {
         {"main", {0}, 0, 2},
         {"play", {NAV_ACCEPT}, 1, 1},
         {"options", {NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 3, 1},
-        {"controls", {NAV_UP, NAV_UP, NAV_UP, NAV_ACCEPT}, 4, 1},
-        {"options-again", {NAV_BACK, NAV_DOWN, NAV_DOWN, NAV_RIGHT}, 4, 1},
-        {"splash", {NAV_BACK, NAV_UP, NAV_ACCEPT, NAV_ACCEPT}, 4, 1.8f},
+        {"video", {NAV_ACCEPT, NAV_DOWN, NAV_DOWN}, 3, 1},
+        {"video-textures", {NAV_DOWN, NAV_DOWN, NAV_DOWN}, 3, 1},
+        {"audio", {NAV_BACK, NAV_DOWN, NAV_ACCEPT, NAV_LEFT}, 4, 1},
+        {"controls", {NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 3, 1},
+        {"binds", {NAV_ACCEPT, NAV_DOWN}, 2, 1},
+        {"binds-waiting", {NAV_ACCEPT}, 1, .3f},
+        {"game", {NAV_BACK, NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 5, 1},
+        {"splash", {NAV_BACK, NAV_BACK, NAV_UP, NAV_ACCEPT, NAV_ACCEPT}, 5, 1.8f},
     };
     (void)window;
     if (!SDL_CreateDirectory(folder)) return false;

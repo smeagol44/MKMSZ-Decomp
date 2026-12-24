@@ -29,6 +29,7 @@ class BoundaryTests(unittest.TestCase):
         allowed = {
             "byward/audio/x.c": "/* wess_tick_service, 80085B6C in MKMSZ */\n#include <byward/wess.h>\n",
             "absolute-zero/game/y.c": "#include <byward/machine.h>\nenum { START = 0x8002e1fc };\n",
+            "absolute-zero/lift/derive/z.py": 'SOURCES = ["byward/audio/sequencer.c"]\n',
         }
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

@@ -49,7 +49,7 @@ static void install(Machine *s)
      * The host supplies file operations below the original save wrappers. */
     const Word hooks[] = {FRAME,  FRAME_SKIPPED, SPIN,    0x28610, 0x65d64, 0x65ce0, 0x707b4, 0x8e910, 0x1b928,
                           0xa48,  0x1b53c, 0x64930, 0x7077c, 0x70784, 0x707c4, 0x707dc, 0x8d4,   0x8dc,
-                          0x19c8, 0x19f0,  0x1ec20, 0xe000,  0x8ea30, 0x8e980, 0x1f0c,  0x3c5cc, 0x728b0};
+                          0x19c8, 0x19f0,  0x1ec20, 0x8ea30, 0x8e980, 0x1f0c,  0x3c5cc, 0x728b0};
     for (unsigned i = 0; i < COUNT(hooks); ++i)
         s->hooks[hooks[i] / 4] = SERVICE_HOOK;
     /* IV's differential retains its original renderer boundary. Campaign
@@ -57,10 +57,12 @@ static void install(Machine *s)
      * This includes gameplay processes launched by texture groups. */
     if (mode != TEMPLE_REGRESSION) s->hooks[TITLE / 4] = SERVICE_HOOK;
     if (mode == CAMPAIGN_LIVE) {
-        const Word storage[] = {0x3c2a0, 0x1890, 0x1934, 0x1d08, 0x1ed8, 0x78a18};
+        const Word storage[] = {0x3c2a0, 0x1890, 0x1934, 0x1d08, 0x1ed8, 0x78a18, 0x1f8c};
         for (unsigned i = 0; i < COUNT(storage); ++i)
             s->hooks[storage[i] / 4] = SERVICE_HOOK;
     }
+    /* The tapes were recorded without story pages and credits. */
+    if (mode != CAMPAIGN_LIVE) s->hooks[0xe000 / 4] = SERVICE_HOOK;
     if (mode == TEMPLE_REGRESSION) {
         const Word legacy[] = {0x1ca68, 0x1b57c, 0x322c,  0x1d1bc, 0x1d7f0, 0x1d6ec, 0x1dc00, 0x1a8e0,
                                0x1aae8, 0x24f74, 0x1eae4, 0x1ebb8, 0x1ca88, 0x1d520, 0x1d474, 0x1d3f0,
@@ -99,7 +101,7 @@ static bool host_service(Machine *s, Word pc)
     Word *r = s->cpu.r, value = 0;
     unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
     if (hook >= BRIDGE_HOOK && hook < CONTEXT_HOOK) return bridge_call(s, hook - BRIDGE_HOOK);
-    if (pc >= 0x800649f8 && stage->sink && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
+    if (pc >= 0x800649f8 && (stage->sink || stage->mode == CAMPAIGN_LIVE) && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
         if (!sound_service(s, pc, &value)) return false;
         r[2] = value;
         return true;
@@ -143,6 +145,18 @@ static bool host_service(Machine *s, Word pc)
         }
         break;
     }
+    case 0x80001f8c: {
+        /* pad_schedule_pulses, which does nothing without a pak. */
+        const Word sp = r[29];
+        const Rhythm rhythm = {(int16_t)r[4], (int16_t)r[5], (int16_t)r[6], (int16_t)r[7],
+                               (uint16_t)word_at(s, sp + 16), (uint16_t)word_at(s, sp + 20),
+                               (int16_t)word_at(s, sp + 24), (int16_t)word_at(s, sp + 28)};
+        if (!s->lift.mute && !half_at(s, 0x8009aff6)) pulse_start(&stage->pulse, &rhythm);
+        return true;
+    }
+    case 0x80001f0c:
+        if (!s->lift.mute) stage->pulse.running = stage->pulse.on = false;
+        break;
     case 0x800728b0:
         /* Observe the arguments to draw_inventory_panel. The selection,
          * item dispatch and consumption still belong to the menu job. */
@@ -362,6 +376,9 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
         call_with(s, 0x80002dc8, 0x80500000, 0);
         call_with(s, 0x8001d7f0, 0, 0);
     }
+    /* arena_hard_reset, as before the title. The first story page is
+     * loaded into the arena before any stage sets it up. */
+    if (stage->mode == CAMPAIGN_LIVE) call(s, 0x800663e0);
     put16(s, 0x802c18f8, retry);
     put16(s, 0x802ece18, 2);
     put16(s, 0x802ece2a, 4);
@@ -374,7 +391,7 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
     if (number) {
         /* Practice starts use experience at the recorded handoff. For
          * unplayed stages retain the last observed value (Prison). */
-        static const unsigned xp[] = {0, 199, 631, 318, 1589, 1054, 0, 0, 1589, 1589};
+        static const unsigned xp[] = {0, 199, 631, 318, 1589, 1054, 0, 0, 1589, 1589, 0, 1589};
         put32(s, 0x8011200c, xp[number]);
         put8(s, 0x80291c0c, 1);
     }
@@ -391,9 +408,10 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
  * A cold boss load would branch into absent Wind or Fortress code. */
 static void place(Machine *s, unsigned retry)
 {
-    StageState *state = &stage_of(s)->host.state;
-    for (unsigned i = 0; i < 400 && (state->lock || state->player.action != 0x303); ++i)
-        if (!stage_step(stage_of(s), 0)) return;
+    Stage *stage = stage_of(s);
+    StageState *state = &stage->host.state;
+    for (unsigned i = 0; i < 400 && (state->lock || state->player.action != 0x303); i += !stage_reading(stage))
+        if (!stage_step(stage, stage_reading(stage) && state->step % 4 < 2 ? 2 : 0)) return; /* turn the pages */
     if (setjmp(s->trap)) return;
     if (state->lock || state->player.action != 0x303) machine_fail(s, "checkpoint entry", retry);
     s->budget = STEP_BUDGET;
@@ -418,8 +436,8 @@ Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned dif
 static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsigned retry,
                          unsigned difficulty, StageMode mode, CampaignSave *save, bool resume)
 {
-    static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9};
-    if (number >= COUNT(limits) || !limits[number] || retry > limits[number] || difficulty > 4 ||
+    static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9, 0, 0};
+    if (number >= COUNT(limits) || (!limits[number] && number != ENDING) || retry > limits[number] || difficulty > 4 ||
         !cartridge_authentic(rom, size))
         return NULL;
     Stage *s = calloc(1, sizeof(*s));
@@ -427,7 +445,8 @@ static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsig
     s->rom = rom;
     s->mode = mode;
     s->save = save;
-    if (!machine_open(&s->machine, &mkmsz_host, &s->host, sizeof(s->host))) {
+    if (!sound_open(s, size) || !machine_open(&s->machine, &mkmsz_host, &s->host, sizeof(s->host))) {
+        wess_bank_free(&s->bank);
         free(s);
         return NULL;
     }
@@ -452,6 +471,7 @@ void stage_close(Stage *s)
 {
     if (!s) return;
     machine_close(&s->machine);
+    wess_bank_free(&s->bank);
     free(s);
 }
 const StageState *stage_state(const Stage *s)
@@ -462,6 +482,16 @@ const char *stage_error(const Stage *s)
 {
     return s ? s->machine.error : "Cannot load clean USA Rev 0 ROM";
 }
+bool stage_shakes(const Stage *s)
+{
+    return s->pulse.on;
+}
+
+bool stage_reading(Stage *stage)
+{
+    return word_at(&stage->machine, 0x8009f6c0) != 0;
+}
+
 Machine *stage_machine(Stage *s)
 {
     return &s->machine;
@@ -503,6 +533,7 @@ bool stage_step(Stage *stage, uint16_t p)
         ++host->state.step;
         return true;
     }
+    pulse_step(&stage->pulse);
     s->step = host->state.step + 1;
     s->budget = STEP_BUDGET;
     host->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);
@@ -537,6 +568,7 @@ bool stage_step(Stage *stage, uint16_t p)
     }
     if (at != FRAME && at != FRAME_SKIPPED) machine_fail(s, "frame return", at);
     sample(s);
+    sound_step(stage);
     ++host->state.step;
     return true;
 }

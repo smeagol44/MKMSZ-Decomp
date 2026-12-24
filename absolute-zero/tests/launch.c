@@ -52,6 +52,14 @@ int main(void)
     CHECK(select_mode(script, &o) && o.demo && !o.app && o.replay);
     CHECK(select_mode(live, &o) && !o.app && !o.demo);
     CHECK(!select_mode(mixed, &o));
+    char *tried[] = {"absolute-zero", "--rom", "image", "--set", "aspect=0", "--set", "key.run=Q", NULL};
+    CHECK(select_mode(tried, &o) && o.prefs.aspect == ASPECT_ORIGINAL && o.prefs.controls.key[BIND_RUN] == SDL_SCANCODE_Q);
+    char *picture[] = {"absolute-zero", "--rom", "image", "--stage", "fire", "--at", "400", "--capture", "x.png", NULL};
+    CHECK(select_mode(picture, &o) && o.at == 400 && o.muted && !o.app);
+    picture[5] = "--checkpoint", picture[6] = "1";
+    CHECK(!select_mode(picture, &o));
+    tried[4] = "aspekt=0";
+    CHECK(!select_mode(tried, &o));
 
     CampaignSave file;
     uint8_t bytes[SAVE_SIZE];

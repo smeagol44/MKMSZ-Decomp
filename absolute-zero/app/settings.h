@@ -1,37 +1,78 @@
 #ifndef AZ_SETTINGS_H
 #define AZ_SETTINGS_H
-#include <SDL3/SDL.h>
+#include "controls.h"
 
+/* Whatever the player can set. Each unsigned holds the value itself, as in
+ * the file: percent, frames per second, or the number of a choice below. */
 typedef struct {
-    unsigned cap;                  /* 0 = uncapped */
-    bool overlay, blend, fullscreen;
-    unsigned volume, difficulty;   /* percent, 0 to 4 */
+    unsigned fullscreen, aspect, hud, resolution, scaling, filter, samples, cap, sync, blend;
+    unsigned volume, music, effects, mono, background_sound;
+    unsigned stick, rumble;
+    unsigned difficulty, background_pause;
+    Controls controls;
+    bool overlay; /* diagnostics, never saved */
 } Settings;
 
-/* One description per player-facing setting. The main menu, the pause menu
- * and the settings file all go through these functions, so a new option is
- * one row in settings.c. Diagnostics (Settings.overlay) are never saved. */
+enum { ASPECT_ORIGINAL, ASPECT_WIDE, ASPECT_WINDOW };
+enum { HUD_CENTER, HUD_EDGES };
+/* In the order of SceneFilter and SceneScaling of byward/scene.h. */
+enum { FILTER_ORIGINAL, FILTER_SHARP, FILTER_SMOOTH, FILTER_PIXELS };
+enum { SCALING_PIXELS, SCALING_SMOOTH, SCALING_SHARP };
+enum { PICTURE_ORIGINAL, PICTURE_ENHANCED, PICTURE_CUSTOM };
+
+/* One description per setting. The menus, before and during a game, and the
+ * settings file all go through these functions, so a new option is a member
+ * above, a name here and a row in settings.c. */
 typedef enum {
+    SETTING_PICTURE, /* several of those below at once, not saved itself */
     SETTING_FULLSCREEN,
+    SETTING_ASPECT,
+    SETTING_HUD,
+    SETTING_RESOLUTION,
+    SETTING_SCALING,
+    SETTING_FILTER,
+    SETTING_SAMPLES,
     SETTING_FRAME_RATE,
+    SETTING_SYNC,
     SETTING_SMOOTH_MOTION,
     SETTING_VOLUME,
+    SETTING_MUSIC,
+    SETTING_EFFECTS,
+    SETTING_SPEAKERS,
+    SETTING_BACKGROUND_SOUND,
+    SETTING_STICK,
+    SETTING_RUMBLE,
     SETTING_DIFFICULTY,
+    SETTING_BACKGROUND_PAUSE,
     SETTING_COUNT
 } Setting;
+typedef enum { PAGE_VIDEO, PAGE_AUDIO, PAGE_CONTROLS, PAGE_GAME, PAGE_COUNT } Page;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 Settings defaults(void);
 bool parse_cap(const char *text, unsigned *value);
 unsigned next_cap(unsigned cap);
 const char *setting_label(Setting which);
-#ifdef __cplusplus
-extern "C"
-#endif
-const char *setting_note(Setting which);
+Page setting_page(Setting which);
+const char *setting_note(const Settings *s, Setting which);
 void setting_text(const Settings *s, Setting which, char *text, size_t size);
 /* direction is -1 or 1, or 0 for the next choice and back to the first. */
 void setting_step(Settings *s, Setting which, int direction);
 void setting_copy(Settings *to, const Settings *from, Setting which);
+bool setting_equal(const Settings *a, const Settings *b, Setting which);
+/* "key=value" as in the file. False if there is no such key. A value out of
+ * range changes nothing. */
+bool setting_read(Settings *s, const char *line);
+
+/* The part of a window that shows the game, in the window's own units, and
+ * how far it reaches to both sides of the middle where the original reaches
+ * 160 and its height is 240. */
+typedef struct {
+    float left, top, width, height, reach;
+} Shape;
+Shape picture_shape(const Settings *s, float window_width, float window_height);
 
 /* The interactive application's state between launches. */
 typedef struct {
@@ -53,4 +94,7 @@ bool profile_adopt(Profile *p);     /* try a pending copy again */
 bool profile_save(const Profile *p);
 bool profile_remember(Profile *p, const char *rom);
 void profile_close(Profile *p);
+#ifdef __cplusplus
+}
+#endif
 #endif

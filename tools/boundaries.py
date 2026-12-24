@@ -7,8 +7,8 @@
    include lies inside it, and no line outside a comment names the game, one of
    its matched functions or an address in its memory.
 2. absolute-zero/ uses the engine through <byward/...> headers and
-   byward/cmake. The layout tools also compile the engine's execution/ sources,
-   with instrumentation, and the lifter is a program of its own.
+   byward/cmake. The layout tools also compile the engine's execution/ and
+   audio/ sources, with instrumentation, and the lifter is a program of its own.
 3. The console build knows neither: src/, asm/, config/, ps1/ and the Makefile.
 
 docs/architecture.md gives the reasons. Prints each breach and exits with 1."""
@@ -87,7 +87,10 @@ def breaches(root=ROOT):
                 report(path, text, m.start(), f"no public header {m[2]}")
             if m[1] and "byward/" in m[1]:
                 report(path, text, m.start(), "reaches into the engine instead of <byward/...>")
+        layouts = path.is_relative_to(root / "absolute-zero/lift/derive")
         for m in re.finditer(r"byward/(audio|render|platform|simulation|tests)/", text):
+            if layouts and m[1] == "audio":
+                continue
             report(path, text, m.start(), f"uses {m[0]} instead of the engine's interface")
     for folder in ("src", "asm", "config", "ps1", "Makefile"):
         for path in tracked(folder, root):

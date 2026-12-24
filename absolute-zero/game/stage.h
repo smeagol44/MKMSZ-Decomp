@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+enum { STAGE_HZ = 30 }; /* steps per second of the original frame loop */
 enum { TAPE_LENGTH = 4461, CAMPAIGN_LENGTH = 37376, STAGE_EXIT = 4381, MAX_ENEMIES = 4 };
 typedef struct Stage Stage;
 struct Machine;
@@ -35,6 +36,8 @@ Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned
                       StageMode mode);
 /* Local 0x800-byte game save, not a whole Controller Pak. The caller
  * owns this storage until the campaign is closed. Only live play writes. */
+/* The story's end and the credits, in the place of a stage. */
+enum { ENDING = 11 };
 enum { SAVE_SIZE = 0x800 };
 typedef struct {
     uint8_t bytes[SAVE_SIZE];
@@ -50,6 +53,10 @@ const char *stage_error(const Stage *s);
 const StageState *stage_state(const Stage *s);
 bool stage_step(Stage *s, uint16_t actions);
 uint16_t stage_pad(unsigned step);
+/* Whether a Rumble Pak would run its motor now. Only live play knows. */
+bool stage_shakes(const Stage *s);
+/* True while the pages of the story or the credits show. */
+bool stage_reading(Stage *stage);
 
 /* The guest machine inside, for byward/lift.h's statistics and for checks. */
 struct Machine *stage_machine(Stage *s);

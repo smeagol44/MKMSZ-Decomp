@@ -16,7 +16,7 @@
     } while (0)
 
 /* What to press, each once the front end has settled on its screen. */
-typedef enum { KEY, BUTTON, STICK_DOWN, DROP } Kind;
+typedef enum { KEY, BUTTON, STICK_DOWN, TRIGGER, DROP } Kind;
 typedef struct {
     Screen on;
     Kind kind;
@@ -52,9 +52,10 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
 }
 void play_close(Play *p) { closed += p != NULL; }
 void play_pause(Play *p, bool pause) { (void)p; (void)pause; }
-void play_volume(Play *p, unsigned percent) { (void)p; volume = percent; }
+void play_levels(Play *p, MixerLevels levels) { (void)p; volume = levels.master; }
 void draw_frame(Canvas *canvas, const void *frame) { (void)canvas; (void)frame; }
 void renderer_event(const SDL_Event *e) { (void)e; }
+void renderer_sync(Renderer *r, bool sync) { (void)r; (void)sync; }
 char *rom_nearby(void) { return NULL; }
 const char *rom_problem(const char *path) { return strstr(path, "good") ? NULL : "Not this one."; }
 
@@ -85,6 +86,7 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
     if (pressed) {
         for (int i = 0; i < SDL_GAMEPAD_BUTTON_COUNT; ++i) SDL_SetJoystickVirtualButton(pad, i, false);
         SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, 0);
+        SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, 0);
         pressed = false;
         return PRESENT_OK;
     }
@@ -103,7 +105,8 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
     if (a->kind == KEY) push_key((SDL_Scancode)a->value);
     if (a->kind == BUTTON) SDL_SetJoystickVirtualButton(pad, a->value, true);
     if (a->kind == STICK_DOWN) SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFTY, 32000);
-    pressed = a->kind == BUTTON || a->kind == STICK_DOWN;
+    if (a->kind == TRIGGER) SDL_SetJoystickVirtualAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX);
+    pressed = a->kind == BUTTON || a->kind == STICK_DOWN || a->kind == TRIGGER;
     if (a->kind == DROP) {
         SDL_Event e = {0};
         e.type = SDL_EVENT_DROP_FILE;
@@ -205,21 +208,47 @@ int main(int argc, char **argv)
     launch(window, &o);
     CHECK(FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
-                 {SCREEN_OPTIONS, STICK_DOWN, 0, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
-                 {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_LEFT, NULL},
+                 {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
+                 {SCREEN_PAGE + PAGE_AUDIO, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_LEFT, NULL},
+                 {SCREEN_PAGE + PAGE_AUDIO, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
+                 /* Assign the left trigger, then the space bar, to the run row. */
+                 {SCREEN_OPTIONS, STICK_DOWN, 0, NULL}, {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
+                 {SCREEN_CONTROLS, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_BINDS, STICK_DOWN, 0, NULL},
+                 {SCREEN_BINDS, STICK_DOWN, 0, NULL}, {SCREEN_BINDS, STICK_DOWN, 0, NULL},
+                 {SCREEN_BINDS, STICK_DOWN, 0, NULL}, {SCREEN_BINDS, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
+                 {SCREEN_BINDS, TRIGGER, 0, NULL}, {SCREEN_BINDS, KEY, SDL_SCANCODE_RETURN, NULL},
+                 {SCREEN_BINDS, KEY, SDL_SCANCODE_SPACE, NULL}, {SCREEN_BINDS, KEY, SDL_SCANCODE_ESCAPE, NULL},
+                 {SCREEN_CONTROLS, KEY, SDL_SCANCODE_ESCAPE, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_START, NULL}) == &stand_in);
     CHECK(!fault && opened == 1 && !resumed && hard == 2 && volume == 90 && !strcmp(rom_seen, "good.z64"));
     CHECK(shell.front.input == INPUT_PAD);
+    const Controls *mine = &o.prefs.controls;
+    CHECK(mine->pad[BIND_RUN] == PAD_LEFT_TRIGGER && mine->pad[BIND_TURN] == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
+    CHECK(mine->key[BIND_RUN] == SDL_SCANCODE_SPACE && mine->key[BIND_BLOCK] == SDL_SCANCODE_LSHIFT);
+    CHECK(shell.keys.button[BIND_RUN].pad == PAD_LEFT_TRIGGER && shell.keys.button[BIND_RUN].key == SDL_SCANCODE_SPACE);
 
     /* Pausing takes Start or Escape. The one-touch restart stays out. */
     SDL_Event e = {0};
     e.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
     e.gbutton.button = SDL_GAMEPAD_BUTTON_START;
-    CHECK(shell_pauses(&e) && !shell_restarts(&e));
+    CHECK(shell_pauses(&shell, &e) && !shell_restarts(&e));
     e.gbutton.button = SDL_GAMEPAD_BUTTON_MISC1;
-    CHECK(!shell_pauses(&e) && shell_restarts(&e));
+    CHECK(!shell_pauses(&shell, &e) && shell_restarts(&e));
+    /* The game goes quiet in the background if asked to, and pauses unless
+     * asked not to. */
+    e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
+    CHECK(shell_pauses(&shell, &e));
+    o.prefs.background_pause = 0;
+    o.prefs.background_sound = 1;
+    CHECK(!shell_pauses(&shell, &e));
+    shell_focus(&shell, &stand_in, &e);
+    CHECK(volume == 0);
+    e.type = SDL_EVENT_WINDOW_FOCUS_GAINED;
+    shell_focus(&shell, &stand_in, &e);
+    CHECK(volume == 90);
+    o.prefs.background_pause = 1;
     shell_pause(&shell, &stand_in, true);
     CHECK(shell_step(&shell, &stand_in) == REQUEST_NONE);
     SDL_Delay(300);
@@ -242,7 +271,7 @@ int main(int argc, char **argv)
 
     /* Second launch: straight to the menu, settings kept. */
     launch(window, &o);
-    CHECK(shell.front.screen == SCREEN_MAIN && o.prefs.volume == 90);
+    CHECK(shell.front.screen == SCREEN_MAIN && o.prefs.volume == 90 && o.prefs.controls.key[BIND_RUN] == SDL_SCANCODE_SPACE);
     open_fails = true;
     CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL},
                   {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}));

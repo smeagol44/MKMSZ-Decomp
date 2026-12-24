@@ -12,6 +12,13 @@ engine_test(wess_audio byward_audio "${CMAKE_CURRENT_BINARY_DIR}/wess_audio_test
 if(BYWARD_DESKTOP)
   engine_test(mixer byward_desktop)
   byward_copy_sdl(byward_mixer_test)
+  # Skipped where there is no Vulkan or Direct3D 12 driver at all.
+  add_executable(byward_scene_test scene.cpp)
+  target_link_libraries(byward_scene_test PRIVATE byward_desktop)
+  byward_warnings(byward_scene_test)
+  byward_copy_sdl(byward_scene_test)
+  add_test(NAME byward_scene COMMAND byward_scene_test)
+  set_tests_properties(byward_scene PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 
 # Synthetic recovered C through the lifter, against hand-written originals.

@@ -12,7 +12,13 @@
 
 static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
 static int16_t be16(const uint8_t *p) { return (int16_t)(uint16_t)(p[0] << 8 | p[1]); }
+static void put32(uint8_t *p, uint32_t v) { for (int i = 0; i < 4; i++) p[i] = (uint8_t)(v >> (24 - 8 * i)); }
 static size_t align8(size_t x) { return (x + 7) & ~(size_t)7; }
+
+enum {
+    TRACK_ENTRY = 12, /* pointers to the header, the labels and the stream */
+    MEMORY_END = 8    /* zeros after the last event, and again for the operands of a command there */
+};
 
 static int fail(char *error, size_t length, const char *message, unsigned long value)
 {
@@ -108,49 +114,62 @@ int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, const Wess
     size_t entries = end + 0x20, payload = entries + table;
     if (table != 16u * (uint32_t)bank->event_count || payload > size)
         return wess_bank_free(bank), fail(error, length, "event table size", table);
-    size_t labels = 0, tracks = 0;
+    /* wess_read_event, 800880EC: a table of three pointers for each track,
+     * aligned to eight bytes, then the tracks with their labels. */
+    size_t labels = 0, tracks = 0, memory_size = 0;
     for (int e = 0; e < bank->event_count; e++) {
         const uint8_t *row = image + entries + 16 * e;
+        const size_t p = payload + be32(row + 8), length_of = be32(row + 4);
+        if (p > size || length_of > size - p) return wess_bank_free(bank), fail(error, length, "event extent", p);
         tracks += (uint16_t)be16(row);
-        size_t p = payload + be32(row + 8);
-        for (int t = 0; t < (uint16_t)be16(row); t++) {
-            if (p + 20 > size) return wess_bank_free(bank), fail(error, length, "track header", p);
-            int16_t count = be16(image + p + 14);
-            if (count < 0) return wess_bank_free(bank), fail(error, length, "label count", p);
-            labels += (size_t)count;
-            p += 20 + 4 * (size_t)count + be32(image + p + 16);
-        }
+        memory_size = align8(memory_size + TRACK_ENTRY * (size_t)(uint16_t)be16(row)) + length_of;
     }
-    bank->events = calloc((size_t)bank->event_count, sizeof *bank->events);
+    bank->events = calloc((size_t)bank->event_count + 1u, sizeof *bank->events);
     WessTrackData *track_store = calloc(tracks ? tracks : 1, sizeof *track_store);
-    bank->label_store = calloc(labels ? labels : 1, sizeof *bank->label_store);
-    if (!bank->events || !track_store || !bank->label_store) { free(track_store); goto memory; }
-    size_t label_cursor = 0, sample_end = 0;
+    bank->memory = calloc(memory_size + 2 * MEMORY_END, 1);
+    bank->memory_size = memory_size + MEMORY_END;
+    if (!bank->events || !track_store || !bank->memory) { free(track_store); goto memory; }
+    bank->events[0].tracks = track_store; /* wess_bank_free finds them here */
+    uint8_t *const loaded = bank->memory;
+    size_t cursor = 0, sample_end = 0;
     for (int e = 0; e < bank->event_count; e++) {
         const uint8_t *row = image + entries + 16 * e;
         WessEvent *event = &bank->events[e];
         event->track_count = (uint16_t)be16(row);
         event->tracks = track_store;
-        size_t p = payload + be32(row + 8), stop = p + be32(row + 4);
-        for (int t = 0; t < event->track_count; t++, track_store++) {
-            const uint8_t *h = image + p;
+        uint8_t *entry = loaded + cursor;
+        size_t p = align8(cursor + TRACK_ENTRY * (size_t)event->track_count);
+        const size_t stop = p + be32(row + 4);
+        cursor = stop;
+        memcpy(loaded + p, image + payload + be32(row + 8), stop - p);
+        for (int t = 0; t < event->track_count; t++, track_store++, entry += TRACK_ENTRY) {
+            const uint8_t *h = loaded + p;
             WessTrackData *d = track_store;
+            if (p + 20 > stop) return wess_bank_free(bank), fail(error, length, "track header", p);
             d->kind = h[0]; d->control15 = h[1]; d->patch = be16(h + 2); d->pitch_bend = be16(h + 4);
             d->level = h[6]; d->pan = h[7]; d->field8 = h[8]; d->mask = h[9];
             d->pulses_per_beat = be16(h + 10); d->tempo = be16(h + 12); d->label_count = be16(h + 14);
             d->length = be32(h + 16);
-            uint32_t *l = bank->label_store + label_cursor;
-            for (int i = 0; i < d->label_count; i++) {
-                l[i] = be32(h + 20 + 4 * i);
-                if (l[i] >= d->length)
-                    return wess_bank_free(bank), fail(error, length, "label target", p);
-            }
-            d->labels = l;
-            label_cursor += (size_t)d->label_count;
-            d->stream = h + 20 + 4 * d->label_count;
-            p += 20 + 4 * (size_t)d->label_count + d->length;
-            if (p > stop || !d->length || d->patch < 0 || d->patch >= bank->patch_count)
+            const size_t stream = p + 20 + 4 * (size_t)(d->label_count < 0 ? 0 : d->label_count);
+            if (d->label_count < 0 || stream > stop || !d->length || d->length > stop - stream || d->patch < 0 ||
+                d->patch >= bank->patch_count)
                 return wess_bank_free(bank), fail(error, length, "track extent", p);
+            put32(entry, layout->events + (uint32_t)p);
+            put32(entry + 4, layout->events + (uint32_t)p + 20);
+            put32(entry + 8, layout->events + (uint32_t)stream);
+            labels += (size_t)d->label_count;
+            d->stream = loaded + stream;
+            p = stream + d->length;
+        }
+    }
+    bank->label_store = calloc(labels ? labels : 1, sizeof *bank->label_store);
+    if (!bank->label_store) goto memory;
+    uint32_t *l = bank->label_store;
+    for (WessTrackData *d = bank->events[0].tracks; tracks--; l += d->label_count, d++) {
+        d->labels = l;
+        for (int i = 0; i < d->label_count; i++) {
+            l[i] = be32(d->stream - 4 * (d->label_count - i));
+            if (l[i] >= d->length) return wess_bank_free(bank), fail(error, length, "label target", l[i]);
         }
     }
     for (int i = 0; i < bank->wave_count; i++)
@@ -183,6 +202,6 @@ void wess_bank_free(WessBank *bank)
     free(bank->patches); free(bank->subpatches); free(bank->waves);
     free(bank->loops); free(bank->books);
     if (bank->events) free(bank->events[0].tracks);
-    free(bank->events); free(bank->label_store); free(bank->sfx);
+    free(bank->events); free(bank->label_store); free(bank->memory); free(bank->sfx);
     memset(bank, 0, sizeof *bank);
 }

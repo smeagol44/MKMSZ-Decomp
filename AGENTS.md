@@ -46,6 +46,10 @@ the Byward mark only on the engine splash. A new option is a row in
 `absolute-zero/app/settings.c`, which both menus share. List every file that a
 package may hold in `absolute-zero/package/contents.py`.
 
+Presentation reads the state after a step and changes nothing in it. See
+[Aurora VI](docs/campaigns/aurora/aurora6.md) before you touch the picture,
+widescreen, sound requests or story pages.
+
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all
 overlay calls and measurements on the loaded bank and PC. Keep the stock

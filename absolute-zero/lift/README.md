@@ -96,7 +96,7 @@ native code:
 | A stack address is used as a number | `special_polar_blast`, `water_draw_spiral` |
 | The result is a NaN, and only its payload differs | `_doModFunc` |
 
-[paired.py](derive/paired.py) runs `lockstep` on 97 routes at once, or on more
+[paired.py](derive/paired.py) runs `lockstep` on 116 routes at once, or on more
 generated ones with `--seeds`. With `--culprits` it replays each difference and
 names the function that owns the word. The summary also lists every recovered
 function that the interpreter had to run in the native machine.

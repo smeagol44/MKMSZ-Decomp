@@ -1,6 +1,6 @@
 #include "draw.h"
 
-const RendererConfig renderer_config = {font_regular, font_medium, {0.02f, 0.05f, 0.12f, 1}};
+const RendererConfig renderer_config = {font_regular, font_medium, {0.02f, 0.05f, 0.12f, 1}, false};
 
 void load_scenery(Canvas &c, const TempleView &temple)
 {
@@ -17,7 +17,7 @@ void draw_frame(Canvas *canvas, const void *data)
 {
     auto &c = *canvas;
     auto &f = *static_cast<const Frame *>(data);
-    if (f.stage) draw_stage(c, *f.stage);
+    if (f.stage) draw_stage(c, *f.stage, f.look ? *f.look : defaults());
     else if (f.player) draw_practice(c, f);
     else if (!f.front) draw_night_signal(c, f.view);
     if (f.front) draw_front_end(c, *f.front);
