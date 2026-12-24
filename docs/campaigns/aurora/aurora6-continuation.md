@@ -28,6 +28,12 @@ With the story pages: `lockstep --shared --stage=0`, `--entered --stage=3`
 and `--entered --stage=4` agree.
 
 Open
+- Seen by Sagat in Fire with the Aurora V build, one to three frames,
+  reproduction unknown: a band of green and orange across the whole
+  picture while a potion shows below the bars. Hypothesis: the potion's
+  quad with wrong corners for a step. Not checked in the new renderer.
+- Polar Blast also left its sound looping while charging. The general fix
+  should cover it, but no check plays that power yet.
 - `lockstep --shared --stage=11` differs in the credits (step 9926):
   `panel_fade_in` has two unproven places (s5, b1) in `layouts.tsv`. The
   route is in `derive.py` already and has not been run. Use `--stale`, then
