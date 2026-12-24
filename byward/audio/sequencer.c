@@ -21,9 +21,9 @@ static const uint8_t command_length[OP_COUNT] = {
 static void emit(WessSequencer *seq, WessOp op) { if (seq->sink) seq->sink(seq->context, seq->tick, &op); }
 
 /* A stream that ends inside a delta waits forever instead of running on. */
-static const uint8_t *decode_delta(const WessTrack *t, const uint8_t *p, uint32_t *delta)
+static const uint8_t *decode_delta(const WessBank *bank, const uint8_t *p, uint32_t *delta)
 {
-    const uint8_t *end = t->data->stream + t->data->length;
+    const uint8_t *end = bank->memory + bank->memory_size;
     const size_t used = p < end ? wess_delta(p, (size_t)(end - p), delta) : 0;
     if (used) return p + used;
     *delta = 0xFFFFFFFFu;
@@ -53,7 +53,7 @@ static void stop_track(WessSequencer *seq, WessTrack *t)
     WessSlot *slot = &seq->slots[t->slot];
     if (!t->stopped) {
         t->stopped = 1;
-        if (!--slot->running) { /* status cleared */ }
+        if (!--slot->running) slot->playing = 0;
     }
     if (!t->reserved) {
         for (int i = 0; i < WESS_SLOT_TRACKS; i++)
@@ -101,7 +101,8 @@ static void start_voice(WessSequencer *seq, WessVoice *v)
     emit(seq, (WessOp){.kind = WESS_OP_ALLOCATE, .voice = v->index, .value = v->priority < 128 ? v->priority : 127});
     emit(seq, (WessOp){.kind = WESS_OP_START, .voice = v->index, .wave = v->wave,
                        .rate = wess_pitch_ratio(voice_cents(seq, v, t)), .level = (uint16_t)volume,
-                       .pan = pan, .control15 = t->control15, .usec = v->subpatch->attack_ms * 1000});
+                       .pan = pan, .control15 = t->control15, .usec = v->subpatch->attack_ms * 1000,
+                       .kind_of_track = t->kind});
 }
 
 /* wess_bind_voice, 80087614 */
@@ -233,17 +234,36 @@ static void change_control15(WessSequencer *seq, WessTrack *t) /* 800874B8 */
     }
 }
 
-/* wess_stop_voiced_track and wess_mute_track_voices, 80086A9C and 80086B34 */
-static void stop_voiced_track(WessSequencer *seq, WessTrack *t)
+/* wess_mute_track_voices, 80086B34, with wess_capture_note */
+static void mute_voices(WessSequencer *seq, const WessTrack *t)
 {
     int remaining = t->voiceCount;
     for (int i = 0; remaining && i < WESS_VOICES; i++) {
         WessVoice *v = &seq->voices[i];
-        if (v->active && v->track == t->index) { ramp_off(seq, v, seq->mute_ms); remaining--; }
+        if (!v->active || v->track != t->index) continue;
+        if (seq->capturing && !v->releasing && !v->pendingRelease && seq->noteCount < WESS_VOICES) {
+            WessNote *n = &seq->notes[seq->noteCount++];
+            memset(n, 0, sizeof *n);
+            n->event = seq->slots[t->slot].event;
+            n->track = t->index;
+            n->key = v->key;
+            n->velocity = v->velocity;
+            n->subpatch = v->subpatch;
+        }
+        ramp_off(seq, v, seq->mute_ms);
+        remaining--;
     }
+}
+
+/* wess_stop_voiced_track, 80086A9C. A track that already fades out starts
+ * over, and its slot counts down once more, as in the original. */
+static void stop_voiced_track(WessSequencer *seq, WessTrack *t)
+{
+    WessSlot *slot = &seq->slots[t->slot];
+    mute_voices(seq, t);
     if (t->voiceCount) {
         t->stopped = 1;
-        seq->slots[t->slot].running--;
+        if (!--slot->running) slot->playing = 0;
     } else {
         stop_track(seq, t);
     }
@@ -285,11 +305,11 @@ static void jump(WessTrack *t, int16_t label, int call)
     t->skipAdvance = 1;
 }
 
-static void track_return(WessTrack *t)
+static void track_return(const WessBank *bank, WessTrack *t)
 {
     WessTrack *x = t;
     if (!x->depth) return;
-    t->command = decode_delta(t, x->returns[--x->depth], &t->delta);
+    t->command = decode_delta(bank, x->returns[--x->depth], &t->delta);
     t->delta = 0;
     t->skipAdvance = 1;
 }
@@ -313,14 +333,14 @@ static void slot_tempo(WessSequencer *s, WessTrack *c, const WessTrack *t)
 { (void)s; c->tempo = operand16(t, 1); c->step = wess_track_step(120, c->pulsesPerBeat, c->tempo); }
 static void slot_call(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)s; jump(c, operand16(t, 1), 1); }
 static void slot_jump(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)s; jump(c, operand16(t, 1), 0); }
-static void slot_return(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)s; (void)t; track_return(c); }
+static void slot_return(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)t; track_return(s->bank, c); }
 static void slot_stop(WessSequencer *s, WessTrack *c, const WessTrack *t) { (void)t; if (c->active && !c->stopped) stop_voiced_track(s, c); }
 
 static void end_track(WessSequencer *seq, WessTrack *t) /* 80085B6C */
 {
     if (t->loop && t->position >= 16) {
         t->skipAdvance = 1;
-        t->command = decode_delta(t, t->data->stream, &t->delta);
+        t->command = decode_delta(seq->bank, t->data->stream, &t->delta);
     } else {
         stop_voiced_track(seq, t);
         if (t->reserved) t->skipAdvance = 1;
@@ -362,7 +382,7 @@ static void dispatch(WessSequencer *seq, WessTrack *t, int op)
     case 30: slot_tempo(seq, t, t); break;
     case 31: jump(t, operand16(t, 1), 1); break;
     case 32: jump(t, operand16(t, 1), 0); break;
-    case 33: track_return(t); break;
+    case 33: track_return(seq->bank, t); break;
     case 34: end_track(seq, t); break;
     default: break; /* 8, 10, 11, 16, 19 marker (held in assembly), 35 */
     }
@@ -384,15 +404,15 @@ static void advance_tracks(WessSequencer *seq) /* wess_advance_tracks, 80085C8C 
             } else {
                 while (t->elapsed >= t->delta && t->active && !t->stopped) {
                     t->elapsed -= t->delta;
-                    const uint8_t *end = t->data->stream + t->data->length;
-                    int op = t->command < end ? *t->command : OP_END_SEQUENCE;
+                    /* Not the end of the stream: see WessBank.memory. */
+                    int op = t->command < seq->bank->memory + seq->bank->memory_size ? *t->command : OP_END_SEQUENCE;
                     if (op >= OP_PATCH && op < OP_MARKER) {
                         dispatch(seq, t, op);
-                        t->command = decode_delta(t, t->command + command_length[op], &t->delta);
+                        t->command = decode_delta(seq->bank, t->command + command_length[op], &t->delta);
                     } else if (op >= OP_MARKER && op < OP_COUNT) {
                         dispatch(seq, t, op);
                         if (t->active && !t->skipAdvance)
-                            t->command = decode_delta(t, t->command + command_length[op], &t->delta);
+                            t->command = decode_delta(seq->bank, t->command + command_length[op], &t->delta);
                         else
                             t->skipAdvance = 0;
                     } else {
@@ -474,7 +494,7 @@ int wess_play_with_params(WessSequencer *seq, int event, int tag, const WessTrac
         t->step = wess_track_step(120, t->pulsesPerBeat, t->tempo);
         t->data = d;
         /* wess_bind_stream, 8007EBD8 */
-        t->command = decode_delta(t, d->stream, &t->delta);
+        t->command = decode_delta(seq->bank, d->stream, &t->delta);
         slot->running++;
         slot->trackCount++;
         seq->activeTracks++;
@@ -485,15 +505,221 @@ int wess_play_with_params(WessSequencer *seq, int event, int tag, const WessTrac
     if (!assigned) return 0;
     slot->event = (int16_t)event;
     slot->tag = tag;
+    slot->playing = 1;
     slot->active = 1;
     seq->activeSlots++;
     return s + 1;
 }
 
-void wess_stop_all(WessSequencer *seq)
+/* ---- Requests ---- */
+
+static bool selects(const WessSlot *slot, WessRequestKind kind, int id)
 {
-    for (int i = 0; i < WESS_TRACKS; i++)
-        if (seq->tracks[i].active && !seq->tracks[i].stopped) stop_voiced_track(seq, &seq->tracks[i]);
+    switch (kind) {
+    case WESS_STOP_EVENT:
+    case WESS_PAUSE_EVENT:
+    case WESS_RESUME_EVENT: return slot->event == id;
+    case WESS_STOP_TAG:
+    case WESS_UPDATE_TAG: return slot->tag == id;
+    default: return true;
+    }
+}
+
+static bool has_event(const WessSequencer *seq, int event)
+{
+    return event >= 0 && event < seq->bank->event_count && seq->bank->events[event].track_count;
+}
+
+/* The wess_queue_* routines. A slot is marked now, so that a sound started
+ * after the request isn't touched by it. */
+void wess_request(WessSequencer *seq, WessRequestKind kind, int id, const WessTrackParams *params)
+{
+    if ((kind == WESS_STOP_EVENT || kind == WESS_PAUSE_EVENT || kind == WESS_RESUME_EVENT) && !has_event(seq, id)) return;
+    for (int i = 0; i < WESS_SLOTS; i++) {
+        WessSlot *slot = &seq->slots[i];
+        if (!slot->active || !selects(slot, kind, id)) continue;
+        switch (kind) {
+        case WESS_STOP_ALL:
+        case WESS_STOP_EVENT:
+        case WESS_STOP_TAG:
+            slot->stopPending = 1;
+            slot->pausePending = slot->resumePending = 0;
+            break;
+        case WESS_PAUSE_ALL:
+        case WESS_PAUSE_EVENT: slot->pausePending = 1; break;
+        case WESS_RESUME_ALL:
+        case WESS_RESUME_EVENT: slot->resumePending = 1; break;
+        default: break;
+        }
+    }
+    if (seq->waiting == WESS_REQUESTS) {
+        seq->lost++;
+        return;
+    }
+    /* Field by field: states are compared as bytes, padding included. */
+    WessRequest *r = &seq->requests[seq->waiting++];
+    memset(r, 0, sizeof *r);
+    r->kind = kind;
+    r->id = id;
+    if (!params) return;
+    r->params.flags = params->flags;
+    r->params.level = params->level;
+    r->params.pan = params->pan;
+    r->params.patch = params->patch;
+    r->params.pitch_bend = params->pitch_bend;
+    r->params.selector = params->selector;
+    r->params.control15 = params->control15;
+    r->params.tempo = params->tempo;
+    r->params.offset = params->offset;
+}
+
+/* wess_pause_track and wess_resume_track */
+static void pause_track(WessSequencer *seq, WessTrack *t)
+{
+    WessSlot *slot = &seq->slots[t->slot];
+    if (t->stopped) return;
+    t->deferCleanup = 1;
+    t->stopped = 1;
+    if (!--slot->running) slot->playing = 0;
+}
+
+static void resume_track(WessSequencer *seq, WessTrack *t)
+{
+    WessSlot *slot = &seq->slots[t->slot];
+    if (!t->stopped) return;
+    t->deferCleanup = 0;
+    t->stopped = 0;
+    if (++slot->running) slot->playing = 1;
+}
+
+/* wess_replay_captured_notes */
+static void replay_notes(WessSequencer *seq, WessTrack *t)
+{
+    for (int i = 0; i < seq->noteCount; i++) {
+        WessNote *n = &seq->notes[i];
+        if (n->track != t->index || n->event != seq->slots[t->slot].event || !n->subpatch) continue;
+        select_voice(seq, t, n->subpatch, n->key, n->velocity);
+        n->subpatch = NULL;
+    }
+}
+
+/* Run one of the driver's own commands with operands from the caller, as
+ * wess_update_track_params does. The stream does not advance. */
+static void command(WessSequencer *seq, WessTrack *t, void (*fn)(WessSequencer *, WessTrack *), int first, int second)
+{
+    const uint8_t *saved = t->command, operands[3] = {0, (uint8_t)first, (uint8_t)second};
+    t->command = operands;
+    fn(seq, t);
+    t->command = saved;
+}
+
+static void update_track(WessSequencer *seq, WessTrack *t, const WessTrackParams *p)
+{
+    if (p->flags & WESS_PARAM_LEVEL) command(seq, t, change_level, p->level, 0);
+    if (p->flags & WESS_PARAM_PAN) command(seq, t, change_pan, p->pan, 0);
+    if ((p->flags & WESS_PARAM_PATCH) && p->patch >= 0 && p->patch < seq->bank->patch_count) t->patch = p->patch;
+    if (p->flags & WESS_PARAM_BEND) command(seq, t, change_pitch, p->pitch_bend & 0xFF, (uint16_t)p->pitch_bend >> 8);
+    if (p->flags & WESS_PARAM_SELECTOR) t->deferCleanup = p->selector < 8 && (t->mask >> p->selector & 1);
+    if (p->flags & WESS_PARAM_TEMPO) {
+        t->tempo = (int16_t)p->tempo;
+        t->step = wess_track_step(120, t->pulsesPerBeat, t->tempo);
+    }
+    if (p->flags & WESS_PARAM_LIMIT) {
+        t->limit = t->position + p->offset;
+        t->hasLimit = 1;
+    }
+    if (p->flags & WESS_PARAM_LOOP) t->loop = 1;
+}
+
+/* wess_apply_sfx_level and wess_apply_music_level */
+static void relevel(WessSequencer *seq, WessTrack *t, int kind)
+{
+    if (t->kind != kind) return;
+    uint8_t level = t->level;
+    t->level = 0;
+    command(seq, t, change_level, level, 0);
+}
+
+/* The wess_apply_* routines, slot by slot. */
+static void apply(WessSequencer *seq, const WessRequest *r)
+{
+    if (r->kind == WESS_EFFECT_LEVEL) seq->master_sfx = r->params.level;
+    if (r->kind == WESS_MUSIC_LEVEL) seq->master_music = r->params.level;
+    if (r->kind == WESS_PAUSE_ALL) {
+        seq->capturing = true;
+        seq->noteCount = 0;
+    }
+    for (int i = 0; i < WESS_SLOTS; i++) {
+        WessSlot *slot = &seq->slots[i];
+        if (!slot->active || !selects(slot, r->kind, r->id)) continue;
+        switch (r->kind) {
+        case WESS_STOP_ALL:
+        case WESS_STOP_EVENT:
+        case WESS_STOP_TAG:
+            if (!slot->stopPending) continue;
+            slot->stopPending = 0;
+            break;
+        case WESS_PAUSE_ALL:
+        case WESS_PAUSE_EVENT:
+            if (!slot->pausePending) continue;
+            slot->pausePending = 0;
+            break;
+        case WESS_RESUME_ALL:
+        case WESS_RESUME_EVENT:
+            if (!slot->resumePending) continue;
+            slot->resumePending = 0;
+            break;
+        default: break;
+        }
+        for (int j = 0, left = slot->trackCount; left && j < WESS_SLOT_TRACKS; j++) {
+            if (slot->indices[j] == 0xFF) continue;
+            WessTrack *t = &seq->tracks[slot->indices[j]];
+            left--;
+            switch (r->kind) {
+            case WESS_STOP_ALL:
+            case WESS_STOP_EVENT:
+            case WESS_STOP_TAG: stop_voiced_track(seq, t); break;
+            case WESS_PAUSE_ALL:
+                mute_voices(seq, t);
+                pause_track(seq, t);
+                break;
+            case WESS_PAUSE_EVENT:
+                pause_track(seq, t);
+                mute_voices(seq, t);
+                break;
+            case WESS_RESUME_ALL:
+                resume_track(seq, t);
+                replay_notes(seq, t);
+                break;
+            case WESS_RESUME_EVENT: resume_track(seq, t); break;
+            case WESS_UPDATE_TAG: update_track(seq, t, &r->params); break;
+            case WESS_EFFECT_LEVEL: relevel(seq, t, WESS_EFFECT); break;
+            case WESS_MUSIC_LEVEL: relevel(seq, t, WESS_MUSIC); break;
+            }
+        }
+    }
+    seq->capturing = false;
+}
+
+/* The last matching slot decides, as in the original loops. */
+static int status(const WessSequencer *seq, WessRequestKind by, int id)
+{
+    int result = 1;
+    for (int i = 0; i < WESS_SLOTS; i++) {
+        const WessSlot *slot = &seq->slots[i];
+        if (slot->active && selects(slot, by, id)) result = slot->playing ? 3 : 2;
+    }
+    return result;
+}
+
+int wess_event_status(const WessSequencer *seq, int event)
+{
+    return has_event(seq, event) ? status(seq, WESS_STOP_EVENT, event) : 0;
+}
+
+int wess_tag_status(const WessSequencer *seq, int tag)
+{
+    return status(seq, WESS_STOP_TAG, tag);
 }
 
 void wess_tick(WessSequencer *seq) /* wess_tick_service, 80083D38 */
@@ -502,47 +728,10 @@ void wess_tick(WessSequencer *seq) /* wess_tick_service, 80083D38 */
     seq->fraction += 0x85555;
     seq->elapsed_ms += seq->fraction >> 16;
     seq->fraction &= 0xFFFF;
+    for (unsigned i = 0; i < seq->waiting; i++) apply(seq, &seq->requests[i]); /* wess_drain_queue */
+    seq->waiting = 0;
     advance_tracks(seq);
     seq->tick++;
 }
 
 int wess_busy(const WessSequencer *seq) { return seq->activeTracks || seq->activeVoices; }
-
-/* Temple uses both stop by event and stop by tag. The existing release
- * path retains voices until the envelope finishes. */
-void wess_stop_selected(WessSequencer *seq, int id, int by_tag)
-{
-    for (int i = 0; i < WESS_TRACKS; i++) {
-        WessTrack *t = &seq->tracks[i];
-        if (!t->active || t->stopped) continue;
-        WessSlot *slot = &seq->slots[t->slot];
-        if ((by_tag ? slot->tag : slot->event) == id) stop_voiced_track(seq, t);
-    }
-}
-
-/* Only the level, pan and bend mask observed in Temple. As in the stock
- * control handlers, do not advance the sequence stream for an update. */
-void wess_update_tag(WessSequencer *seq, int tag, const WessTrackParams *params)
-{
-    for (int i = 0; i < WESS_TRACKS; i++) {
-        WessTrack *t = &seq->tracks[i];
-        if (!t->active || t->stopped || seq->slots[t->slot].tag != tag) continue;
-        const uint8_t *saved = t->command;
-        uint8_t cmd[3] = {0};
-        t->command = cmd;
-        if (params->flags & WESS_PARAM_LEVEL) {
-            cmd[1] = params->level;
-            change_level(seq, t);
-        }
-        if (params->flags & WESS_PARAM_PAN) {
-            cmd[1] = params->pan;
-            change_pan(seq, t);
-        }
-        if (params->flags & WESS_PARAM_BEND) {
-            cmd[1] = (uint8_t)params->pitch_bend;
-            cmd[2] = (uint8_t)((uint16_t)params->pitch_bend >> 8);
-            change_pitch(seq, t);
-        }
-        t->command = saved;
-    }
-}

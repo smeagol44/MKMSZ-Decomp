@@ -52,7 +52,7 @@ Play *campaign_open(const char *path, const char *folder, bool replay, bool mute
 }
 void play_close(Play *p) { closed += p != NULL; }
 void play_pause(Play *p, bool pause) { (void)p; (void)pause; }
-void play_volume(Play *p, unsigned percent) { (void)p; volume = percent; }
+void play_levels(Play *p, MixerLevels levels) { (void)p; volume = levels.master; }
 void draw_frame(Canvas *canvas, const void *frame) { (void)canvas; (void)frame; }
 void renderer_event(const SDL_Event *e) { (void)e; }
 char *rom_nearby(void) { return NULL; }

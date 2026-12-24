@@ -99,7 +99,7 @@ static bool host_service(Machine *s, Word pc)
     Word *r = s->cpu.r, value = 0;
     unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
     if (hook >= BRIDGE_HOOK && hook < CONTEXT_HOOK) return bridge_call(s, hook - BRIDGE_HOOK);
-    if (pc >= 0x800649f8 && stage->sink && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
+    if (pc >= 0x800649f8 && (stage->sink || stage->mode == CAMPAIGN_LIVE) && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
         if (!sound_service(s, pc, &value)) return false;
         r[2] = value;
         return true;
@@ -427,7 +427,8 @@ static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsig
     s->rom = rom;
     s->mode = mode;
     s->save = save;
-    if (!machine_open(&s->machine, &mkmsz_host, &s->host, sizeof(s->host))) {
+    if (!sound_open(s, size) || !machine_open(&s->machine, &mkmsz_host, &s->host, sizeof(s->host))) {
+        wess_bank_free(&s->bank);
         free(s);
         return NULL;
     }
@@ -452,6 +453,7 @@ void stage_close(Stage *s)
 {
     if (!s) return;
     machine_close(&s->machine);
+    wess_bank_free(&s->bank);
     free(s);
 }
 const StageState *stage_state(const Stage *s)
@@ -537,6 +539,7 @@ bool stage_step(Stage *stage, uint16_t p)
     }
     if (at != FRAME && at != FRAME_SKIPPED) machine_fail(s, "frame return", at);
     sample(s);
+    sound_step(stage);
     ++host->state.step;
     return true;
 }

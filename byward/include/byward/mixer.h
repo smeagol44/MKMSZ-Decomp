@@ -1,7 +1,7 @@
 #ifndef BYWARD_MIXER_H
 #define BYWARD_MIXER_H
 #include <stdbool.h>
-#include <byward/wess.h>
+#include <byward/sound.h>
 
 /* Plays what a simulation asks for on the output device.
  *
@@ -9,23 +9,6 @@
  * carry the bytes that were live when they were posted, never pointers into
  * the machine. A command of step N sounds a fixed lead after that step,
  * however unevenly the host ran. */
-typedef enum {
-    SOUND_PLAY,
-    SOUND_STOP,
-    SOUND_ALL,
-    SOUND_TAG,
-    SOUND_UPDATE,
-    SOUND_MUSIC_GAIN,
-    SOUND_EFFECT_GAIN
-} SoundKind;
-typedef struct {
-    SoundKind kind;
-    unsigned step;
-    int event, tag;
-    WessTrackParams params;
-} Sound;
-typedef void (*SoundSink)(void *context, const Sound *sound);
-
 typedef struct {
     const uint8_t *image; /* kept by the caller while the mixer is open */
     size_t size;
@@ -37,9 +20,11 @@ typedef struct {
 typedef struct Mixer Mixer;
 Mixer *mixer_open(const MixerConfig *config);
 void mixer_close(Mixer *m);
-/* The four below accept NULL, a mixer that could not be opened. */
+/* All below accept NULL, a mixer that could not be opened. */
 void mixer_pause(Mixer *m, bool pause);
-void mixer_volume(Mixer *m, unsigned percent);
+/* The player's own levels in percent, on top of the game's. */
+typedef struct { unsigned master, music, effects; bool mono; } MixerLevels;
+void mixer_levels(Mixer *m, MixerLevels levels);
 /* Silence everything and start again at step zero. */
 bool mixer_reset(Mixer *m);
 /* Offline only: render up to `step`, or with `finish` until every command
@@ -54,6 +39,7 @@ typedef struct {
      * worst. Jumps of the output clock, and the largest. */
     unsigned dropped, delayed, worst, retimed, trim;
     unsigned pending;
+    unsigned playing; /* sounds in the driver's slots at the last block */
     bool failed;
 } MixerStats;
 MixerStats mixer_stats(Mixer *m);

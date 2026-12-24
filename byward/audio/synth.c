@@ -18,6 +18,7 @@ int wess_synth_init(WessSynth *synth, const WessBank *bank, int output_rate)
     synth->bank = bank;
     synth->output_rate = output_rate;
     synth->tick_samples = wess_samples_for_usec(output_rate, WESS_TICK_USEC);
+    synth->effect_gain = synth->music_gain = 1;
     synth->pcm = calloc((size_t)bank->wave_count, sizeof *synth->pcm);
     synth->pcm_length = calloc((size_t)bank->wave_count, sizeof *synth->pcm_length);
     return synth->pcm && synth->pcm_length;
@@ -80,6 +81,7 @@ void wess_synth_apply(WessSynth *synth, const WessOp *op)
         memset(v, 0, sizeof *v);
         v->active = pcm != NULL;
         v->wave = op->wave;
+        v->music = op->kind_of_track == WESS_MUSIC;
         v->pcm = pcm;
         v->length = length;
         v->loop_start = v->loop_end = 0;
@@ -172,7 +174,7 @@ void wess_synth_render(WessSynth *synth, float *out, int frames)
         uint32_t pitch = (uint32_t)(int)(rate * 32768.0f);
         double factorA = ((int)((unsigned)v->wholeA << 16) + (double)(uint16_t)v->fractionA) / 65536.0;
         double factorB = ((int)((unsigned)v->wholeB << 16) + (double)(uint16_t)v->fractionB) / 65536.0;
-        float dry = v->mixA / 32768.0f; /* no auxiliary effect: the wet send is discarded */
+        float dry = v->mixA / 32768.0f * (v->music ? synth->music_gain : synth->effect_gain); /* no auxiliary effect: the wet send is discarded */
         for (int f = 0; f < frames; f++) {
             int groups = ((v->ramp_samples + f) >> 3) + 1;
             float gainA = ramp_gain(v->levelA, v->targetA, factorA, groups) / 32768.0f;

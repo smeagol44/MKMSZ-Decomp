@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+enum { STAGE_HZ = 30 }; /* steps per second of the original frame loop */
 enum { TAPE_LENGTH = 4461, CAMPAIGN_LENGTH = 37376, STAGE_EXIT = 4381, MAX_ENEMIES = 4 };
 typedef struct Stage Stage;
 struct Machine;

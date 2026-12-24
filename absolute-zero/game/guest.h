@@ -18,6 +18,9 @@ typedef struct {
     Word sound_seed[3];
     Word pad;
     bool live, armed;
+    /* The sounds of live play as the driver would know them, without a
+     * synthesizer. It points only into the stage's own bank. */
+    WessSequencer sounds;
 } Hosted;
 
 struct Stage {
@@ -26,6 +29,7 @@ struct Stage {
     const uint8_t *rom;
     SoundSink sink;
     void *context;
+    WessBank bank; /* live play only */
     StageMode mode;
     CampaignSave *save;
     Word restore_slot;
@@ -43,4 +47,7 @@ void bridge_bind(Machine *s);
 bool bridge_call(Machine *s, unsigned id);
 bool bridge_claims(unsigned hook, unsigned bank);
 bool sound_service(Machine *s, Word pc, Word *value);
+bool sound_open(Stage *stage, size_t size);
+/* Let the driver run for the step that ends. */
+void sound_step(Stage *stage);
 #endif

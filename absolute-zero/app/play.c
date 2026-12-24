@@ -122,9 +122,9 @@ void play_pause(Play *p, bool pause)
     mixer_pause(p->mixer, pause);
 }
 
-void play_volume(Play *p, unsigned percent)
+void play_levels(Play *p, MixerLevels levels)
 {
-    mixer_volume(p->mixer, percent);
+    mixer_levels(p->mixer, levels);
 }
 
 bool play_ended(const Play *p)

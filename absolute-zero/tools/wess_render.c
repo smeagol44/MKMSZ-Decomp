@@ -6,6 +6,7 @@
  *   wess_render --rom IMAGE --event 1 --trace [--ticks 600]
  *   wess_render --rom IMAGE --sfx 12 --pan 40 --wav hit.wav  (gameplay sound descriptor)
  *   wess_render --rom IMAGE --event 1 --play          (SDL3 builds only)
+ *   wess_render --rom IMAGE --script FILE             (requests over time, for the stock oracle)
  *
  * Only the clean USA Rev. 0 big-endian image is accepted, checked by its
  * SHA-256. The image is opened read-only and a WAV file is never written
@@ -59,6 +60,43 @@ static uint8_t *read_file(const char *path, size_t *size)
     return data;
 }
 
+/* One request per line, as trace_native_audio.py --scripts writes them. */
+static int run_script(WessSequencer *seq, const char *path)
+{
+    FILE *f = fopen(path, "r");
+    if (!f) return 0;
+    char line[128], name[16];
+    while (fgets(line, sizeof line, f)) {
+        int a = 0, b = 0, level = 0, pan = 0, bend = 0;
+        if (sscanf(line, "%15s %d %d %d %d %d", name, &a, &b, &level, &pan, &bend) < 1) continue;
+        WessTrackParams p = {0};
+        p.level = (uint8_t)a;
+        if (!strcmp(name, "tick")) while (a--) wess_tick(seq);
+        else if (!strcmp(name, "play")) wess_play(seq, a, b);
+        else if (!strcmp(name, "stop")) wess_request(seq, WESS_STOP_EVENT, a, NULL);
+        else if (!strcmp(name, "stoptag")) wess_request(seq, WESS_STOP_TAG, a, NULL);
+        else if (!strcmp(name, "stopall")) wess_request(seq, WESS_STOP_ALL, 0, NULL);
+        else if (!strcmp(name, "pause")) wess_request(seq, WESS_PAUSE_EVENT, a, NULL);
+        else if (!strcmp(name, "resume")) wess_request(seq, WESS_RESUME_EVENT, a, NULL);
+        else if (!strcmp(name, "pauseall")) wess_request(seq, WESS_PAUSE_ALL, 0, NULL);
+        else if (!strcmp(name, "resumeall")) wess_request(seq, WESS_RESUME_ALL, 0, NULL);
+        else if (!strcmp(name, "effects")) wess_request(seq, WESS_EFFECT_LEVEL, 0, &p);
+        else if (!strcmp(name, "music")) wess_request(seq, WESS_MUSIC_LEVEL, 0, &p);
+        else if (!strcmp(name, "stereo")) seq->stereo = a != 0;
+        else if (!strcmp(name, "update")) {
+            p.flags = (unsigned)b;
+            p.level = (uint8_t)level;
+            p.pan = (uint8_t)pan;
+            p.pitch_bend = (int16_t)bend;
+            wess_request(seq, WESS_UPDATE_TAG, a, &p);
+        } else if (!strcmp(name, "status")) printf("event %d %d\n", a, wess_event_status(seq, a));
+        else if (!strcmp(name, "tagged")) printf("tag %d %d\n", a, wess_tag_status(seq, a));
+        else { fclose(f); return 0; }
+    }
+    fclose(f);
+    return !seq->lost;
+}
+
 static int verify(const WessBank *bank)
 {
     long samples = 0;
@@ -93,7 +131,7 @@ static int verify(const WessBank *bank)
 
 int main(int argc, char **argv)
 {
-    const char *rom = NULL, *wav = NULL;
+    const char *rom = NULL, *wav = NULL, *script = NULL;
     int events[16], sfx[16], event_count = 0, sfx_count = 0, pan = 64, list = 0, check = 0, trace = 0, play = 0;
     double seconds = 0;
     int ticks = 0;
@@ -105,6 +143,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--pan") && i + 1 < argc) pan = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--seconds") && i + 1 < argc) seconds = atof(argv[++i]);
         else if (!strcmp(argv[i], "--ticks") && i + 1 < argc) ticks = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--script") && i + 1 < argc) script = argv[++i];
         else if (!strcmp(argv[i], "--list")) list = 1;
         else if (!strcmp(argv[i], "--verify")) check = 1;
         else if (!strcmp(argv[i], "--trace")) trace = 1;
@@ -136,6 +175,12 @@ int main(int argc, char **argv)
         }
     }
     if (check) status |= !verify(&bank);
+    if (script) {
+        Sink s = {NULL, 1};
+        WessSequencer seq;
+        wess_sequencer_init(&seq, &bank, sink, &s);
+        if (!run_script(&seq, script)) { fprintf(stderr, "cannot run %s\n", script); status = 1; }
+    }
     if (event_count || sfx_count) {
         WessSynth synth;
         WessSequencer seq;

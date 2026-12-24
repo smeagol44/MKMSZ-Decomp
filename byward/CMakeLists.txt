@@ -17,7 +17,7 @@ add_library(byward_core STATIC execution/machine.c execution/context.c execution
   execution/coroutine.c simulation/clock.c)
 target_include_directories(byward_core PUBLIC include)
 add_library(byward_audio STATIC audio/bank.c audio/vadpcm.c audio/sequencer.c audio/synth.c audio/numerics.c
-  audio/wav.c)
+  audio/sound.c audio/wav.c)
 target_include_directories(byward_audio PUBLIC include)
 if(NOT WIN32)
   target_link_libraries(byward_core PUBLIC m)

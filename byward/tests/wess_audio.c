@@ -31,7 +31,7 @@ static void sink(void *context, unsigned tick, const WessOp *op)
     if (live) wess_synth_apply(live, op);
 }
 
-static const WessLayout layout = {0x7C80, 0x9000, 0x8800, 0x8A00, 1};
+static const WessLayout layout = {0x7C80, 0x9000, 0x8800, 0x8A00, 1, 0x80100000};
 static uint8_t *image_with_event(size_t *size, int16_t loop_state[16])
 {
     *size = 0x9000 + 32;
@@ -146,14 +146,44 @@ int main(int argc, char **argv)
     const uint8_t *cursor = seq.tracks[0].command;
     WessTrackParams change = {.flags = WESS_PARAM_LEVEL | WESS_PARAM_PAN | WESS_PARAM_BEND,
                               .level = 73, .pan = 37, .pitch_bend = -119};
-    wess_update_tag(&seq, 3, &change);
-    CHECK(seq.tracks[0].command == cursor && seq.tracks[0].level == 73);
+    wess_request(&seq, WESS_UPDATE_TAG, 3, &change);
+    CHECK(seq.tracks[0].level != 73);
+    wess_tick(&seq);
+    CHECK(seq.tracks[0].command != cursor && seq.tracks[0].level == 73);
     CHECK(seq.tracks[0].pan == 37 && seq.tracks[0].pitchBend == -119);
     CHECK(seq.tracks[1].pan != 37 && seq.tracks[1].pitchBend != -119);
-    wess_stop_selected(&seq, 3, 1);
-    CHECK(!seq.tracks[0].active && seq.tracks[1].active);
-    wess_stop_selected(&seq, 0, 0);
-    CHECK(!wess_busy(&seq));
+    /* A stop waits for the next tick, spares what starts after it, and lets
+     * the voice fade out. The game can ask how far that is. */
+    CHECK(wess_event_status(&seq, 0) == 3 && wess_event_status(&seq, 1) == 0 && wess_tag_status(&seq, 9) == 1);
+    wess_request(&seq, WESS_STOP_TAG, 3, NULL);
+    CHECK(wess_tag_status(&seq, 3) == 3);
+    CHECK(wess_play(&seq, 0, 3) == 3);
+    wess_tick(&seq);
+    CHECK(seq.tracks[0].stopped && !seq.tracks[1].stopped && !seq.tracks[2].stopped);
+    CHECK(wess_tag_status(&seq, 3) == 3 && wess_tag_status(&seq, 10) == 3);
+    wess_request(&seq, WESS_STOP_EVENT, 0, NULL);
+    wess_tick(&seq);
+    CHECK(wess_event_status(&seq, 0) == 2);
+    for (ticks = 0; ticks < 60; ticks++) wess_tick(&seq);
+    CHECK(!wess_busy(&seq) && wess_event_status(&seq, 0) == 1 && wess_tag_status(&seq, 3) == 1);
+
+    /* A pause releases the voices and keeps the place in the stream. The
+     * notes it cut off start again on resuming. Start afresh: the second
+     * stop above left the first slot's count of running tracks short, which
+     * the original never repairs either. */
+    wess_sequencer_init(&seq, &bank, sink, NULL);
+    CHECK(wess_play(&seq, 0, 5));
+    wess_tick(&seq);
+    CHECK(seq.activeVoices == 1);
+    cursor = seq.tracks[0].command;
+    wess_request(&seq, WESS_PAUSE_ALL, 0, NULL);
+    for (ticks = 0; ticks < 120; ticks++) wess_tick(&seq);
+    CHECK(wess_tag_status(&seq, 5) == 2 && !seq.activeVoices && seq.tracks[0].command == cursor);
+    wess_request(&seq, WESS_RESUME_ALL, 0, NULL);
+    wess_tick(&seq);
+    CHECK(wess_tag_status(&seq, 5) == 3 && seq.activeVoices == 1);
+    for (ticks = 0; ticks < 120; ticks++) wess_tick(&seq);
+    CHECK(!wess_busy(&seq) && !seq.lost);
 
     /* Output contract: the writer refuses an existing file and leaves it intact. */
     const char *path = argc > 1 ? argv[1] : "wess_audio_test.wav";

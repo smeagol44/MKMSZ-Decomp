@@ -47,6 +47,11 @@ void shell_keep(Shell *s, const Settings *before)
     }
 }
 
+static void set_levels(const Shell *s, Play *game)
+{
+    if (game) play_levels(game, (MixerLevels){s->live->volume, 100, 100, false});
+}
+
 static void apply_setting(Shell *s, Play *game)
 {
     Setting which = s->front.setting;
@@ -56,7 +61,7 @@ static void apply_setting(Shell *s, Play *game)
         front_refresh(&s->front);
         return;
     }
-    if (which == SETTING_VOLUME && game) play_volume(game, s->live->volume);
+    if (which == SETTING_VOLUME) set_levels(s, game);
     setting_copy(&s->profile.prefs, s->live, which);
     save(s);
 }
@@ -311,7 +316,7 @@ static Play *load(Shell *s)
         SDL_Log("Game: %s", SDL_GetError());
         return NULL;
     }
-    play_volume(game, s->live->volume);
+    set_levels(s, game);
     return game;
 }
 
