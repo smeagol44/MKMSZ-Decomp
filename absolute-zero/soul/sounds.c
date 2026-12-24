@@ -97,7 +97,7 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
         whole(wave, at - SAMPLES);
         whole(wave + 4, 2 * (uint32_t)s->count);
         wave[8] = 1; /* plain samples */
-        whole(wave + 12, (uint32_t)(int32_t)(1200 * log2((double)s->rate / CENTER_RATE)));
+        whole(wave + 12, (uint32_t)(int32_t)lround(1200 * log2((double)s->rate / CENTER_RATE)));
         whole(wave + 16, ~0u);
         at = (at + 2 * (Word)s->count + 15) & ~15u;
     }

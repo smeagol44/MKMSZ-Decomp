@@ -150,6 +150,8 @@ if(BUILD_TESTING)
   target_include_directories(temple_test PRIVATE practice game "${projected}" "${n64}/include")
   az_program(pulse_test SOURCES tests/pulse.c LIBRARIES game TEST pulse)
   az_program(bridge_test SOURCES tests/bridge.c LIBRARIES game TEST bridge)
+  az_program(queue_test SOURCES tests/queue.c LIBRARIES game TEST queue)
+  set_tests_properties(queue PROPERTIES TIMEOUT 15)
 
   # The engine's sound arithmetic against the matched bodies.
   execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/project_audio.py" "${projected}/audio"
