@@ -91,9 +91,12 @@ enum {
     N_POOL,                       /* 4 words for each texture that effects keep */
     POOL = 8, NOTES = N_POOL + 4 * POOL
 };
-_Static_assert(4 * NOTES <= ACT_NOTES, "the notes have to fit");
+_Static_assert(4 * NOTES <= ACT_CODE, "the notes have to fit");
 enum { HELD_NONE, HELD_SHOWN, HELD_LET_GO };
 
+/* The instructions that all processes share, beside act.h's. */
+enum { ACT_LEAVE = ACT_CODE + 0x40, ACT_NEXT = ACT_CODE + 0x58 };
+enum { FIRST_TRANSFER = 3 }; /* in the game's table of actions */
 enum { STATE = 32, F_OUT = 0x10, F_TEXTURE_AT = 0x20, F_LEFT = 0x24, F_RIGHT = 0x28, F_STATE = 0x30, F_AT = 0xb0, F_WHO = 0xb4, F_TAIL = 0xb8, F_BACK = 0xbc, FRAME = 0xc0 };
 typedef struct {
     Machine *s;
@@ -130,15 +133,21 @@ static Word player_actor(Machine *s)
     return (Word)W(player(s) + C_ACTOR);
 }
 
-/* Calls that never wait. They have a stack of their own, since the ones of
- * the game's processes are small. */
+/* Calls that never wait. They have a stack of their own among the host's
+ * (stage.c), since the ones of the game's processes are small. */
+enum { CALL_STACK = 0x7f0000 };
 static int32_t call(Machine *s, Word f, Word a, Word b, Word c, Word d)
 {
-    const Word sp = s->cpu.r[29], own = sp & 0x1fffffff;
-    if (own < CAST_END || own > CAST_STACK) s->cpu.r[29] = VA(CAST_STACK);
+    const Word sp = s->cpu.r[29];
+    if (sp <= VA(CALL_STACK - 0x10000) || sp > VA(CALL_STACK)) s->cpu.r[29] = VA(CALL_STACK);
     const int32_t result = (int32_t)stage_call(s, VA(f), a, b, c, d);
     s->cpu.r[29] = sp;
     return result;
+}
+/* What the next call finds as its fifth argument. */
+static void fifth(Machine *s, Word value)
+{
+    put32(s, VA(CALL_STACK) - 64 + 0x10, value);
 }
 #define CALL(f, ...) call(s, f, (Word[4]){__VA_ARGS__}[0], (Word[4]){__VA_ARGS__}[1], (Word[4]){__VA_ARGS__}[2], (Word[4]){__VA_ARGS__}[3])
 
@@ -169,7 +178,7 @@ static void more(Act *x, int n, Word value)
 static void leave(Act *x, Word to)
 {
     put32(x->s, x->frame + F_TAIL, to ? to : word_at(x->s, x->frame + F_BACK));
-    x->to = VA(CAST_AT + ACT_CODE + 0x20);
+    x->to = VA(CAST_AT + ACT_LEAVE);
 }
 
 /* ---- Small things ------------------------------------------------------- */
@@ -479,7 +488,7 @@ static void behind(Machine *s, Word frame, int distance)
     const Word a = actor(s), c = current(s), enemy = enemy_within(s, RANGE);
     if (!enemy) return;
     const Word nearest = (Word)W(enemy + A_Y);
-    const int32_t enemy_floor = W(W(c + C_ENEMY) ? CALL(F_NEAREST, 0) + C_GROUND : c + C_GROUND);
+    const int32_t enemy_floor = W(W(c + C_ENEMY) ? (Word)CALL(F_NEAREST, 0) + C_GROUND : (Word)c + C_GROUND);
     CALL(F_FACE, a);
     const bool left = W(enemy + A_X) < W(a + A_X);
     int32_t y = (int32_t)nearest;
@@ -899,5 +908,1087 @@ static void action(Act *x)
         PW(current(s) + C_CALLBACK, VA(F_CONTROL));
         CALL(F_INSTALL, current(s), VA(F_CONTROL));
         for (;;) DO(14, F_SWITCH, current(s) + 8);
+    }
+}
+
+/* ---- Pictures of his own -------------------------------------------------- */
+
+/* Where something lies, seen from the fighter's file. */
+static Word in_file(Machine *s, Word at)
+{
+    return at & 0x80000000u ? at - (Word)W(VA(G_FILE)) : at;
+}
+enum { FILE_TABLE = 0x104, SHOT_LEVEL_LOW = 0x46 };
+/* The game makes an actor for the current process from one of the pictures. */
+#define BUILD(n, art_, script, level) \
+    do { \
+        const CastArt *made = (art_); \
+        more(x, 0, (Word)made->height); \
+        more(x, 1, x->frame + F_TEXTURE_AT); \
+        more(x, 2, in_file(s, made->palette)); \
+        DO(n, F_BUILD, (Word)H(actor(s) + A_KIND), (Word)((Signed)(in_file(s, script) - FILE_TABLE) / 4), (Word)(level), (Word)(art_)->width); \
+    } while (0)
+static void unbuild(Act *x)
+{
+    Machine *s = x->s;
+    CALL(F_REMOVE, actor(s), VA(G_ACTORS));
+    CALL(F_TEXTURE_FREE, (Word)W(x->frame + F_TEXTURE_AT));
+}
+
+static void afterimage_process(Act *x)
+{
+    static const uint8_t fields[] = {A_PATH, A_PATH_AT, A_X, A_Y, A_Z};
+    Machine *s = x->s;
+    int32_t *v = x->v;
+    const int32_t *step = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    const CastArt *art = &x->cast->art[step[AFTER_ART]];
+    switch (x->at) {
+    case 0:
+        BUILD(1, art, art->entry, W(actor(s) + A_LEVEL));
+        for (Word i = 0; i < 5; ++i) PW(actor(s) + fields[i], W(NOTE(N_AFTER + i)));
+        PH(actor(s) + A_FLAGS, (H(actor(s) + A_FLAGS) & ~LEFT) | (W(NOTE(N_AFTER + 5)) & LEFT));
+        set_cursor(s, art->flight);
+        for (v[0] = step[AFTER_STEPS]; v[0]; --v[0]) {
+            advance(s);
+            SLEEP(2, 1);
+        }
+        unbuild(x);
+        GONE(3);
+    }
+}
+
+/* What he holds follows his animation: it shows the picture that belongs to
+ * the frame on the screen and goes when the animation is over or the move
+ * asks for it. */
+static void held_process(Act *x)
+{
+    enum { SHOWN, BUILT, LEFT_STEPS, ACTION, FRAME_NOW, LONGEST = 120 };
+    Machine *s = x->s;
+    int32_t *v = x->v;
+    const int32_t *step = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    const CastArt *art = &x->cast->art[step[HOLD_ART]];
+    switch (x->at) {
+    case 0:
+        v[SHOWN] = -1;
+        v[ACTION] = H(player(s) + C_ACTION);
+        for (v[LEFT_STEPS] = LONGEST; v[LEFT_STEPS]; --v[LEFT_STEPS]) {
+            if (W(NOTE(N_HELD)) == HELD_LET_GO || H(player(s) + C_STATE) & 4 || H(player(s) + C_ACTION) != v[ACTION]) break;
+            {
+                Word at = x->cast->animation[step[HOLD_ANIMATION]].at;
+                if (!(at & 0x80000000u)) at += (Word)W(player_actor(s) + A_FILE);
+                v[FRAME_NOW] = ((Signed)((Word)W(player(s) + C_CURSOR) - at) >> 2) - 1;
+            }
+            if (v[FRAME_NOW] >= step[HOLD_FROM] && v[FRAME_NOW] < step[HOLD_FROM] + art->held_frames && v[FRAME_NOW] != v[SHOWN]) {
+                v[SHOWN] = v[FRAME_NOW];
+                if (!v[BUILT]) {
+                    BUILD(1, art, art->entry, SHOT_LEVEL_LOW);
+                    CALL(F_OFFSET, actor(s), (Word)step[HOLD_X], (Word)step[HOLD_Y]);
+                    drawn_here(s, actor(s));
+                    v[BUILT] = 1;
+                    PW(NOTE(N_HELD), HELD_SHOWN);
+                }
+                show(s, art->held + 4 * (Word)(v[SHOWN] - step[HOLD_FROM]));
+            }
+            SLEEP(2, 1);
+        }
+        if (v[BUILT]) unbuild(x);
+        PW(NOTE(N_HELD), HELD_NONE);
+        GONE(3);
+    }
+}
+
+/* ---- Projectiles ---------------------------------------------------------- */
+
+/* The camera's view of a place: to the right of the middle, or how far. */
+static int32_t seen_at(Machine *s, Word a, Word row)
+{
+    int32_t sum = 0;
+    for (Word i = 0; i < 3; ++i) {
+        const int32_t place = (W(a + A_X + 4 * i) >> 8) + W(VA(G_CAMERA) + 0x14 + 4 * i);
+        sum = (int32_t)((Word)sum + (Word)place * (Word)SH(VA(G_CAMERA) + 6 * row + 2 * i));
+    }
+    return sum >> 12;
+}
+/* From one side of the screen to the other, as far away. */
+static void mirror(Machine *s, Word a)
+{
+    const int32_t x = seen_at(s, a, 0);
+    for (Word i = 0; i < 3; ++i) PW(a + A_X + 4 * i, W(a + A_X + 4 * i) - ((x * SH(VA(G_CAMERA) + 2 * i)) >> 3));
+}
+
+/* The enemies are three processes of the game. */
+enum { FIRST_ENEMY = 2, LAST_ENEMY = 4, HUNT_RANGE = 592 };
+static bool present(Machine *s, Word enemy)
+{
+    for (Word class = FIRST_ENEMY; class <= LAST_ENEMY; ++class)
+        if ((Word)CALL(F_FIND, class, 0xffff) == enemy) return true;
+    return false;
+}
+/* The same one as long as it lives, or else the nearest. */
+static Word hunted(Machine *s, Word now)
+{
+    if (now && present(s, now) && H(now + C_HEALTH) && W(now + C_ACTOR)) return now;
+    const Word c = player(s), a = c ? (Word)W(c + C_ACTOR) : 0;
+    Word best = 0;
+    int32_t nearest = 0x7fff0000;
+    for (Word class = FIRST_ENEMY; a && class <= LAST_ENEMY; ++class) {
+        const Word enemy = (Word)CALL(F_FIND, class, 0xffff), on = enemy && H(enemy + C_HEALTH) ? (Word)W(enemy + C_ACTOR) : 0;
+        if (!on || W(on + A_PATH) != W(a + A_PATH)) continue;
+        int32_t dy = W(on + A_Y) - W(a + A_Y), dx = W(on + A_X) - W(a + A_X);
+        if (dy < 0) dy = -dy;
+        if (dx < 0) dx = -dx;
+        if (dy > HUNT_RANGE << 8 || dx > HUNT_RANGE << 8 || dx >= nearest) continue;
+        nearest = dx;
+        best = enemy;
+    }
+    return best;
+}
+static int32_t away(int32_t x, int32_t y)
+{
+    if (x < 0) x = -x;
+    if (y < 0) y = -y;
+    return x > y ? x + (y >> 1) : y + (x >> 1);
+}
+/* 0: up, 3: level, and 4 more downward. */
+static int direction(int32_t x, int32_t y)
+{
+    const uint32_t across = (uint32_t)(x < 0 ? -x : x), up = (uint32_t)(y < 0 ? -y : y);
+    const int n = up >= across * 7 >> 1 ? 0 : up >= across ? 1 : up * 7 >> 1 >= across ? 2 : 3;
+    return n + (y > 0 ? 4 : 0);
+}
+
+/* The rope between his hand and its end: how much of it shows, in dots. */
+static int32_t rope_length(Machine *s, Word end, Word hand, Word field)
+{
+    int32_t d = W(end + field) - W(hand + field);
+    if (H(end + A_FLAGS) & LEFT) d = -d;
+    return d < 0 ? 0 : d >> 9;
+}
+static Word rope_hand(Machine *s)
+{
+    const Word c = player(s);
+    if (!c || !H(c + C_HEALTH) || H(c + C_STATE) & 4) return 0;
+    const Word a = (Word)W(c + C_ACTOR);
+    return a && a == (Word)W(NOTE(N_ROPE_OWNER)) ? a : 0;
+}
+static bool rope_clip(Machine *s, int reach, int least)
+{
+    const Word hand = rope_hand(s);
+    if (!hand) return false;
+    int32_t length = rope_length(s, actor(s), hand, A_X);
+    if (length >= reach) return false;
+    if (least < reach && length < least) length = least;
+    PH(actor(s) + A_CLIP, length);
+    return true;
+}
+/* While the game is paused, both ends stay where they were drawn. */
+static void rope_drawn(Machine *s, Word a)
+{
+    if (!(W(a + A_RENDER) & ROPE_CLIP) || SH(VA(G_STATE)) != 3 || H(a + A_CLASS) != SHOT_CLASS || a != (Word)W(NOTE(N_ROPE_DRAWN))) return;
+    const Word c = player(s), hand = c ? (Word)W(c + C_ACTOR) : 0;
+    if (!hand || hand != (Word)W(NOTE(N_ROPE_OWNER))) return;
+    const int32_t length = rope_length(s, a, hand, A_DRAWN), width = H(a + A_WIDTH);
+    PH(a + A_CLIP, length > width ? width : length);
+}
+
+static bool shot_hits(Act *x, int32_t record)
+{
+    Machine *s = x->s;
+    const Word usual = (Word)W(VA(G_PLAYER_ACTOR));
+    PW(current(s) + C_RECORD, record);
+    /* The game looks for enemies ahead of the player. After it came in from
+     * the other side of the screen, they are ahead of the projectile. */
+    const bool wraps = x->cast->shot[x->who][SHOT_WRAP] != 0;
+    if (wraps) PW(VA(G_PLAYER_ACTOR), actor(s));
+    const bool hit = strike(x, (Word)record, NULL);
+    if (wraps) PW(VA(G_PLAYER_ACTOR), usual);
+    return hit;
+}
+static void shot_trail(Act *x, int dx, int dy)
+{
+    Machine *s = x->s;
+    static const uint8_t fields[] = {A_X, A_Y, A_Z, A_PATH_AT};
+    const Word a = actor(s);
+    Word was[4];
+    for (int i = 0; i < 4; ++i) was[i] = (Word)W(a + fields[i]);
+    for (Word i = 0; i < 12; i += 4) PW(a + A_X + i, W(a + A_DRAWN + i));
+    CALL(F_OFFSET, a, (Word)dx, (Word)dy);
+    effect(x, a, x->cast->shot[x->who][SHOT_TRAIL], 0, 0, H(a + A_LAYER) + 1, ACT_EFFECT, 0);
+    for (int i = 0; i < 4; ++i) PW(a + fields[i], was[i]);
+}
+
+/* One of the two half steps of the hunt. True when it is there. */
+static bool hunt(Machine *s, const int32_t *h, Word target, int32_t *vx, int32_t *vy, int32_t sum_x, int32_t sum_y)
+{
+    const Word on = target ? (Word)W(target + C_ACTOR) : 0;
+    if (!on) return false;
+    int32_t dx = ((W(on + A_X) - W(actor(s) + A_X)) >> 9) - ((sum_x - *vx) >> 16);
+    int32_t dy = ((W(on + A_Y) - W(actor(s) + A_Y)) >> 9) - ((sum_y - *vy) >> 16) + h[HOMING_AIM];
+    if (away(dx, dy) < h[HOMING_WITHIN]) return true;
+    dx = (int32_t)((Word)dx * (Word)h[HOMING_STEER]);
+    dy = (int32_t)((Word)dy * (Word)h[HOMING_STEER]);
+    int32_t n = away(dx, dy) >> 16;
+    if (!n) n = 1;
+    *vx += dx / n - (*vx >> h[HOMING_DAMPING]);
+    *vy += dy / n - (*vy >> h[HOMING_DAMPING]);
+    n = away(*vx, *vy) >> 16;
+    if (!n) n = 1;
+    *vx = *vx / n * h[HOMING_SPEED];
+    *vy = *vy / n * h[HOMING_SPEED];
+    return false;
+}
+
+static void shot_process(Act *x)
+{
+    enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS };
+    enum { WRAP_ARMED = 0x100, WRAP_MARGIN = 40, SCREEN_HALF = 160, OUTSIDE = 200, PULL_LONGEST = 40 };
+    static const uint8_t follows[] = {A_PATH_AT, A_X, A_Y, A_Z};
+    Machine *s = x->s;
+    int32_t *v = x->v;
+    const SoulStep *book = x->cast->book;
+    const int32_t *shot = x->cast->shot[x->who];
+    const CastArt *art = &x->cast->art[shot[SHOT_ART]];
+    const int32_t *h = shot[SHOT_HOMING] < 0 ? NULL : book[shot[SHOT_HOMING]].v;
+    const int32_t *rope = shot[SHOT_ROPE] < 0 ? NULL : book[shot[SHOT_ROPE]].v;
+    const int32_t *impact = shot[SHOT_IMPACT] < 0 ? NULL : book[shot[SHOT_IMPACT]].v;
+    const int32_t record = book[shot[SHOT_STRIKE]].v[STRIKE_PLACE];
+    switch (x->at) {
+    case 0:
+        /* Until the picture is built, the process has its owner's actor. */
+        v[MOVE] = W(current(s) + C_ARG + 4);
+        PW(NOTE(N_ALIVE + v[MOVE]), 1);
+        if (rope) {
+            PW(NOTE(N_ROPE_OWNER), actor(s));
+            PW(NOTE(N_ROPE_ENEMY), 0);
+        }
+        v[OWNER_LAYER] = H(actor(s) + A_LAYER);
+        v[OWNER_PRIORITY] = H(actor(s) + A_PRIORITY);
+        BUILD(1, art, art->entry, shot[SHOT_LEVEL] == LEVEL_BODY ? W(actor(s) + A_LEVEL) : SHOT_LEVEL_LOW);
+        PH(actor(s) + A_CLASS, SHOT_CLASS);
+        if (rope) {
+            PW(actor(s) + A_RENDER, W(actor(s) + A_RENDER) | ROPE_CLIP);
+            PH(actor(s) + A_CLIP, 0);
+            PW(NOTE(N_ROPE_DRAWN), actor(s));
+        }
+        if (shot[SHOT_BEHIND]) {
+            PH(actor(s) + A_LAYER, v[OWNER_LAYER] + 1);
+            PH(actor(s) + A_PRIORITY, v[OWNER_PRIORITY]);
+        }
+        CALL(F_OFFSET, actor(s), (Word)shot[SHOT_X], (Word)shot[SHOT_Y]);
+        drawn_here(s, actor(s));
+        play(x, shot[SHOT_SOUND]);
+        v[SPEEDS] = shot[SHOT_QUICK] >= 0 && enemy_reacting(s) ? shot[SHOT_QUICK] : shot[SHOT_SPEEDS];
+        set_cursor(s, art->flight);
+        /* The first frames stay where they are and may hit close by. */
+        for (v[COUNT] = shot[SHOT_CHECKS]; v[COUNT] >= 0 && book[v[COUNT]].form != SOUL_NONE; ++v[COUNT]) {
+            advance(s);
+            SLEEP(2, 2);
+            if (shot_hits(x, book[v[COUNT]].v[STRIKE_PLACE])) goto contact;
+        }
+        v[WRAPS] = WRAP_ARMED;
+        v[LAST_X] = 0x7fff;
+        v[COUNT] = 0;
+        if (h) goto homing;
+
+        for (;;) {
+            {
+                int32_t speed = shot[SHOT_SPEED];
+                const unsigned known = soul_list_count(book, v[SPEEDS]);
+                if (known) speed = soul_list_at(book, v[SPEEDS], (unsigned)v[SPEED]);
+                if ((unsigned)v[SPEED] + 1 < known) ++v[SPEED];
+                PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -speed : speed);
+            }
+            if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, shot[SHOT_TRAIL_X], 0);
+            if (shot[SHOT_HUM] >= 0 && ++v[COUNT] >= shot[SHOT_HUM_EVERY]) {
+                v[COUNT] = 0;
+                play(x, shot[SHOT_HUM]);
+            }
+            if (rope && !rope_clip(s, rope[ROPE_REACH], 0)) goto done;
+            if ((!rope || H(actor(s) + A_CLIP)) && shot_hits(x, record)) goto contact;
+            advance(s);
+            SLEEP(3, 1);
+            if (shot[SHOT_WRAP] && v[WRAPS]) {
+                if (v[WRAPS] != WRAP_ARMED) {
+                    --v[WRAPS];
+                    continue;
+                }
+                int32_t across = seen_at(s, actor(s), 0);
+                if (across < 0) across = -across;
+                const bool outward = across > v[LAST_X];
+                v[LAST_X] = across;
+                const int32_t focal = W(VA(G_FOCAL));
+                if (!outward || !focal || across <= seen_at(s, actor(s), 2) * SCREEN_HALF / focal + WRAP_MARGIN) continue;
+                mirror(s, actor(s));
+                v[WRAPS] = shot[SHOT_WRAP];
+                continue;
+            }
+            if (CALL(F_OUTSIDE, actor(s), OUTSIDE)) goto done;
+        }
+
+    homing:
+        v[VX] = W(current(s) + C_FACING) == LEFT ? -h[HOMING_START] : h[HOMING_START];
+        v[PHASE] = h[HOMING_PHASES];
+        if (v[PHASE] >= 0) v[LEFT_HALF] = book[v[PHASE]].v[PHASE_TIME];
+        v[FACES] = 3;
+        v[HUNT] = h[HOMING_TIME];
+        v[TARGET] = (int32_t)hunted(s, 0);
+        PW(NOTE(N_TARGET), v[TARGET]);
+        if (v[TARGET] && W((Word)v[TARGET] + C_ACTOR)) effect(x, (Word)W((Word)v[TARGET] + C_ACTOR), h[HOMING_MARKER], 0, 0, FRONT, ACT_MARKER, x->who);
+        for (;;) {
+            int32_t sum_x = 0, sum_y = 0;
+            bool there = false;
+            PW(NOTE(N_BEAT), W(NOTE(N_BEAT)) + 1);
+            v[TARGET] = (int32_t)hunted(s, (Word)v[TARGET]);
+            PW(NOTE(N_TARGET), v[TARGET]);
+            for (int half = 0; half < 2 && !there; ++half) {
+                sum_x += v[VX];
+                sum_y += v[VY];
+                if (v[PHASE] >= 0 && book[v[PHASE]].form != SOUL_NONE) {
+                    v[VY] -= book[v[PHASE]].v[PHASE_CLIMB];
+                    if (!--v[LEFT_HALF]) v[LEFT_HALF] = book[++v[PHASE]].v[PHASE_TIME];
+                    continue;
+                }
+                if (--v[HUNT] <= 0) goto burst;
+                there = hunt(s, h, (Word)v[TARGET], &v[VX], &v[VY], sum_x, sum_y);
+            }
+            if (there) {
+                const Word on = (Word)W((Word)v[TARGET] + C_ACTOR), a = actor(s);
+                PW(a + A_X, W(on + A_X));
+                PW(a + A_Y, W(on + A_Y) + h[HOMING_AIM] * 512);
+                PW(a + A_XSPEED, 0);
+                PW(a + A_YSPEED, 0);
+                goto burst;
+            }
+            PW(actor(s) + A_XSPEED, sum_x * 2 / 3);
+            PW(actor(s) + A_YSPEED, sum_y * 2 / 3);
+            if (direction(v[VX], v[VY]) != v[FACES]) {
+                v[FACES] = direction(v[VX], v[VY]);
+                set_cursor(s, art->direction[v[FACES]]);
+            }
+            if ((v[VX] < 0 ? LEFT : 0) != (H(actor(s) + A_FLAGS) & LEFT)) CALL(F_FLIP, actor(s));
+            if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, h[HOMING_TRAIL + 2 * v[FACES]], h[HOMING_TRAIL + 2 * v[FACES] + 1]);
+            if (shot_hits(x, record)) goto contact;
+            advance(s);
+            SLEEP(4, 1);
+        }
+    burst:
+        shot_hits(x, record);
+
+    contact:
+        if (rope) goto reel;
+        if (impact) {
+            play(x, impact[IMPACT_SOUND]);
+            effect(x, actor(s), impact[IMPACT_EFFECT], 0, 0, FRONT, ACT_EFFECT, 0);
+        }
+        if (!art->impact_steps) goto done;
+        PW(actor(s) + A_XSPEED, 0);
+        if (impact && impact[IMPACT_AT] == AT_ENEMY) {
+            /* On the one that was hit, turned to the player. */
+            static const uint8_t place[] = {A_PATH, A_PATH_AT, A_X, A_Z};
+            const Word enemy = (Word)W(player(s) + C_ENEMY), on = enemy ? (Word)W(enemy + C_ACTOR) : 0, a = actor(s);
+            if (on) {
+                for (int i = 0; i < 4; ++i) PW(a + place[i], W(on + place[i]));
+                if (impact[IMPACT_FOLLOW]) {
+                    v[ENEMY] = (int32_t)enemy;
+                    v[ENEMY_ACTOR] = (int32_t)on;
+                }
+                PH(a + A_FLAGS, H(a + A_FLAGS) ^ LEFT);
+                CALL(F_OFFSET, a, (Word)impact[IMPACT_X], 0);
+            }
+        }
+        set_cursor(s, art->impact);
+        for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) v[KEPT + i] = W(actor(s) + follows[i]) - W((Word)v[ENEMY_ACTOR] + follows[i]);
+        for (v[COUNT] = art->impact_steps; v[COUNT]; --v[COUNT]) {
+            if (v[ENEMY_ACTOR] && W((Word)v[ENEMY] + C_ACTOR) != v[ENEMY_ACTOR]) v[ENEMY_ACTOR] = 0;
+            for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) PW(actor(s) + follows[i], W((Word)v[ENEMY_ACTOR] + follows[i]) + v[KEPT + i]);
+            advance(s);
+            SLEEP(5, 1);
+        }
+        goto done;
+
+    reel:
+        /* The end of the rope stays with the enemy whose reaction it is. */
+        PW(actor(s) + A_XSPEED, 0);
+        {
+            const Word enemy = rope_hand(s) ? (Word)W(player(s) + C_ENEMY) : 0;
+            if (!enemy || (Word)W(enemy + C_START) != act_start(ACT_REACTION, (unsigned)(book[shot[SHOT_STRIKE]].v[STRIKE_REACTION] - OWN_REACTION))) goto done;
+            v[CLASS] = H(enemy + C_CLASS);
+            if (v[CLASS] < FIRST_ENEMY || v[CLASS] > LAST_ENEMY) goto done;
+            v[ENEMY] = (int32_t)enemy;
+        }
+        PW(NOTE(N_ROPE_ENEMY), v[ENEMY]);
+        if (art->tension_steps) {
+            PW(NOTE(N_ROPE_TENSION), art->tension_steps);
+            set_cursor(s, art->tension);
+        }
+        for (v[COUNT] = PULL_LONGEST + 2 + art->tension_steps; v[COUNT]; --v[COUNT]) {
+            static const uint8_t place[] = {A_PATH, A_PATH_AT, A_X, A_Z};
+            const Word enemy = (Word)v[ENEMY];
+            if ((Word)CALL(F_FIND, (Word)v[CLASS], 0xffff) != enemy || (Word)W(NOTE(N_ROPE_ENEMY)) != enemy) break;
+            if (H(enemy + C_ACTION) != ROPE_ACTION &&
+                (Word)W(enemy + C_START) != act_start(ACT_REACTION, (unsigned)(book[shot[SHOT_STRIKE]].v[STRIKE_REACTION] - OWN_REACTION)))
+                break;
+            const Word on = (Word)W(enemy + C_ACTOR);
+            if (!on) break;
+            for (int i = 0; i < 4; ++i) PW(actor(s) + place[i], W(on + place[i]));
+            if (!rope_clip(s, rope[ROPE_REACH], art->tension_width)) break;
+            advance(s);
+            SLEEP(6, 1);
+            if (W(NOTE(N_ROPE_TENSION))) PW(NOTE(N_ROPE_TENSION), W(NOTE(N_ROPE_TENSION)) - 1);
+        }
+
+    done:
+        if (rope) {
+            PW(NOTE(N_ROPE_DRAWN), 0);
+            PW(NOTE(N_ROPE_OWNER), 0);
+            PW(NOTE(N_ROPE_ENEMY), 0);
+        }
+        if (h) PW(NOTE(N_TARGET), 0);
+        unbuild(x);
+        if (rope) PW(NOTE(N_ROPE_PENDING), 0);
+        PW(NOTE(N_ALIVE + v[MOVE]), 0);
+        GONE(7);
+    }
+}
+
+/* ---- What happens to the enemy --------------------------------------------- */
+
+enum { FACE_COLOR = 0x80808080 };
+static void tint(Machine *s, Word a, uint32_t rgb)
+{
+    for (Word i = 0; i < 3; ++i) PW(a + A_COLORS + 4 * i, (rgb >> (16 - 8 * i) & 0xff) * 0x01010101u);
+}
+static void blink_process(Act *x)
+{
+    enum { ENEMY, ON, WAS_LIT, COUNT };
+    Machine *s = x->s;
+    int32_t *v = x->v;
+    const int32_t *blink = x->cast->book[W(current(s) + C_ARG + 4)].v;
+    switch (x->at) {
+    case 0:
+        v[ENEMY] = W(current(s) + C_ARG);
+        v[ON] = W((Word)v[ENEMY] + C_ACTOR);
+        v[WAS_LIT] = H((Word)v[ON] + A_FLAGS) & LIT;
+        for (v[COUNT] = 0; v[COUNT] <= blink[BLINK_COUNT]; ++v[COUNT]) {
+            const Word a = (Word)v[ON];
+            if (W((Word)v[ENEMY] + C_ACTOR) != v[ON]) break;
+            if (v[COUNT] & 1 || v[COUNT] == blink[BLINK_COUNT]) {
+                if (!v[WAS_LIT]) tint(s, a, 0x808080);
+                PH(a + A_FLAGS, H(a + A_FLAGS) | v[WAS_LIT]);
+            } else {
+                PH(a + A_FLAGS, H(a + A_FLAGS) & ~LIT);
+                tint(s, a, (uint32_t)blink[BLINK_COLOR]);
+            }
+            if (v[COUNT] == blink[BLINK_COUNT]) break;
+            SLEEP(1, blink[BLINK_STEPS]);
+        }
+        GONE(2);
+    }
+}
+static void start_blink(Act *x, int32_t part)
+{
+    Machine *s = x->s;
+    const Word c = part < 0 ? 0 : create(x, EFFECT_CLASS, ACT_BLINK, 0);
+    if (!c) return;
+    PW(c + C_ARG, current(s));
+    PW(c + C_ARG + 4, part);
+}
+/* Some enemies keep a part of their animations in a file of their own, and
+ * the ones that all share only in the other. */
+static void whole_file(Machine *s)
+{
+    CALL(F_MONK, actor(s));
+    CALL(F_FULL_FILE, actor(s));
+}
+static void pose(Machine *s, Word root)
+{
+    const Word file = (Word)W(actor(s) + A_FILE);
+    PW(current(s) + C_CURSOR, file + (Word)W(file + 4 * root));
+}
+/* A pose that some files lack. */
+static void rope_pose(Machine *s, bool last)
+{
+    const Word file = (Word)W(actor(s) + A_FILE);
+    if (!file || W(file + 4 * 0x20) <= 0) return;
+    pose(s, 0x20);
+    if (last) CALL(F_SELECT_LAST, 0);
+    advance(s);
+}
+static void held_in_air(Machine *s, Word a, int32_t y)
+{
+    PW(a + A_Y, y);
+    PW(a + A_DRAWN + 4, y); /* it was moved there and didn't fall */
+    PW(a + A_GRAVITY, 0);
+    PW(a + A_YSPEED, 0);
+    PH(current(s) + C_AIRBORNE, H(current(s) + C_AIRBORNE) + 1);
+}
+
+static void reaction(Act *x)
+{
+    enum { X, Y, GRAVITY, DISTANCE, COUNT, GAP, STALLED, SOUND_IN, SPEED };
+    enum { FALL_POSE = 0x1e, HIT_POSE = 0x20, NEAR_WALL = 16, STALLS = 3, PULL_LONGEST = 40 };
+    Machine *s = x->s;
+    int32_t *v = x->v;
+    const SoulStep *r = &x->cast->book[x->cast->reaction[x->who]];
+    switch (x->at) {
+    case 0:
+        if (r->form == TO_STAGGER) goto stagger;
+        if (r->form == TO_FREEZE_FRAME) goto stand;
+        if (r->form == TO_CARRIED) goto carried;
+        if (r->form == TO_SHOCKED) goto shocked;
+        if (r->form == TO_REELED) goto reeled;
+        v[X] = r->v[KNOCK_X];
+        v[Y] = r->v[KNOCK_Y];
+        v[GRAVITY] = r->v[KNOCK_GRAVITY];
+
+    fall:
+        /* As the game's reaction_metal_launch_toward, with its own speeds. */
+        whole_file(s);
+        {
+            const Word pan = (Word)(Signed)(int8_t)CALL(F_PAN, 0), c = current(s), a = actor(s);
+            fifth(s, (Word)H(a + A_KIND));
+            CALL(F_PLAY_RANDOM_KIND, 6, 2, 0, pan);
+            PW(c + C_CURSOR, CALL(F_SIDE, c));
+            PW(c + 0x714, W(a + A_X));
+            PW(c + 0x718, W(a + A_Y));
+            PW(c + C_ARG, W(a + A_Z));
+            CALL(F_CREATE, PICTURE_CLASS, VA(F_BLOOD));
+        }
+        DO(1, F_REACT, 0, 0, 1, 0);
+        PW(current(s) + C_EACH_STEP, 0);
+        more(x, 0, 5);
+        more(x, 1, FALL_POSE);
+        DO(2, F_JUMP, actor(s), (Word)v[X], (Word)v[Y], (Word)v[GRAVITY]);
+        DO(3, F_LAND, 0);
+        leave(x, 0);
+        return;
+
+    stagger:
+        /* As its reaction_delayed_stumble, without the delay. */
+        start_blink(x, r->v[STAGGER_BLINK]);
+        {
+            const Word pan = (Word)(Signed)(int8_t)CALL(F_PAN, 0), kind = (Word)H(actor(s) + A_KIND);
+            if (W(VA(G_STAGE)) == 8) CALL(F_PLAY_KIND, 16, 0, pan, kind);
+            else {
+                fifth(s, kind);
+                CALL(F_PLAY_RANDOM_KIND, 4, 2, 0, pan);
+            }
+        }
+        DO(4, F_REACT, 0, VA(F_FALL_DOWN), 0, 0);
+        PW(current(s) + C_ARG, H(actor(s) + A_FLAGS) & LEFT ? r->v[STAGGER_PUSH] : -r->v[STAGGER_PUSH]);
+        CALL(F_MONK, actor(s));
+        CALL(F_SPEED, actor(s), (Word)W(current(s) + C_ARG));
+        DO(5, F_PLAY_PRIMARY, 6, HIT_POSE);
+        DO(6, F_EXIT, actor(s));
+        leave(x, 0);
+        return;
+
+    stand:
+        DO(7, F_QUAKE_ONE, 0);
+        DO(8, F_REACT, 0, VA(F_FALLING), 0, 0);
+        halt(s);
+        PW(actor(s) + A_RENDER, W(actor(s) + A_RENDER) | 4);
+        for (v[COUNT] = r->v[FREEZE_STEPS]; v[COUNT]; --v[COUNT]) SLEEP(9, 1);
+        DO(10, F_EXIT, actor(s));
+        leave(x, 0);
+        return;
+
+    carried:
+        /* As long as the player's `carry` goes on and there is no wall. */
+        whole_file(s);
+        halt(s);
+        pose(s, FALL_POSE);
+        advance(s);
+        v[DISTANCE] = W(actor(s) + A_X) - W(player_actor(s) + A_X);
+        for (v[COUNT] = r->v[CARRIED_STEPS]; W(NOTE(N_CARRY)) && v[COUNT]; --v[COUNT]) {
+            CALL(F_ROOM, actor(s), x->frame + F_LEFT, x->frame + F_RIGHT);
+            if (W(x->frame + (H(player_actor(s) + A_FLAGS) & LEFT ? F_LEFT : F_RIGHT)) < r->v[CARRIED_MARGIN]) break;
+            PW(actor(s) + A_X, W(player_actor(s) + A_X) + v[DISTANCE]);
+            held_in_air(s, actor(s), W(actor(s) + A_Y));
+            SLEEP(11, 1);
+        }
+        PW(NOTE(N_CARRY), 0);
+        v[X] = v[Y] = 0;
+        v[GRAVITY] = r->v[CARRIED_GRAVITY];
+        goto fall;
+
+    shocked:
+        whole_file(s);
+        halt(s);
+        pose(s, HIT_POSE);
+        advance(s);
+        start_blink(x, r->v[SHOCKED_BLINK]);
+        if (!((H(player_actor(s) + A_FLAGS) ^ H(actor(s) + A_FLAGS)) & LEFT)) CALL(F_FLIP, actor(s));
+        for (v[COUNT] = r->v[SHOCKED_STEPS]; v[COUNT]; --v[COUNT]) {
+            const Word him = player_actor(s);
+            const int32_t ahead = r->v[SHOCKED_X] * 256;
+            PW(actor(s) + A_X, W(him + A_X) + (H(him + A_FLAGS) & LEFT ? -ahead : ahead));
+            v[Y] = W(him + A_Y) + r->v[SHOCKED_Y] * 256;
+            held_in_air(s, actor(s), v[Y] + (v[COUNT] / r->v[SHOCKED_EVERY] & 1) * r->v[SHOCKED_SWAY] * 256);
+            SLEEP(12, 1);
+        }
+        PW(actor(s) + A_Y, v[Y]);
+        PW(actor(s) + A_DRAWN + 4, v[Y]);
+        v[X] = v[Y] = 0;
+        v[GRAVITY] = r->v[SHOCKED_GRAVITY];
+        goto fall;
+
+    reeled:
+        if ((Word)W(NOTE(N_ROPE_ENEMY)) != current(s) || !H(current(s) + C_HEALTH) || H(current(s) + C_AIRBORNE)) goto free;
+        PH(current(s) + C_ACTION, ROPE_ACTION);
+        whole_file(s);
+        halt(s);
+        rope_pose(s, false);
+        v[GAP] = 0x7fffffff;
+        v[STALLED] = STALLS;
+        v[SOUND_IN] = r->v[REELED_SOUND] < 0 ? 0 : r->v[REELED_AFTER];
+        for (v[COUNT] = PULL_LONGEST; v[COUNT];) {
+            const Word hand = (Word)W(NOTE(N_ROPE_ENEMY)) == current(s) ? rope_hand(s) : 0;
+            if (!hand || W(hand + A_PATH) != W(actor(s) + A_PATH)) goto free;
+            if (W(NOTE(N_ROPE_TENSION))) {
+                SLEEP(13, 1);
+                continue;
+            }
+            const int32_t d = W(hand + A_X) - W(actor(s) + A_X), gap = d < 0 ? -d : d;
+            if (gap <= r->v[REELED_STOP] * 256) break;
+            if (gap < v[GAP]) v[STALLED] = STALLS;
+            else if (!--v[STALLED]) break;
+            v[GAP] = gap;
+            CALL(F_ROOM, actor(s), x->frame + F_LEFT, x->frame + F_RIGHT);
+            if (W(x->frame + (d < 0 ? F_LEFT : F_RIGHT)) < NEAR_WALL) break;
+            CALL(F_SPEED, actor(s), (Word)(d < 0 ? -r->v[REELED_SPEED] : r->v[REELED_SPEED]));
+            SLEEP(14, 1);
+            if (v[SOUND_IN] && !--v[SOUND_IN]) {
+                if ((Word)W(NOTE(N_ROPE_ENEMY)) != current(s)) goto free;
+                play(x, r->v[REELED_SOUND]);
+            }
+            --v[COUNT];
+        }
+        PW(NOTE(N_ROPE_ENEMY), 0);
+        halt(s);
+        rope_pose(s, true);
+        PW(NOTE(N_ROPE_PENDING), 0); /* the player is free as the daze begins */
+        for (v[COUNT] = r->v[REELED_DAZE]; v[COUNT]; --v[COUNT]) SLEEP(15, 1);
+    free:
+        if ((Word)W(NOTE(N_ROPE_ENEMY)) == current(s)) PW(NOTE(N_ROPE_ENEMY), 0);
+        if (H(current(s) + C_ACTION) == ROPE_ACTION) PH(current(s) + C_ACTION, 0);
+        s->cpu.r[4] = actor(s);
+        leave(x, VA(F_EXIT));
+    }
+}
+
+/* ---- A throw in the air ------------------------------------------------------ */
+
+enum { GRAB_ROOT = 0x26, FALL_RATE = 0xfff, LAND_RATE = 5, LAND_POSE = 0x1e };
+static const int32_t *grab_of(const Cast *cast)
+{
+    return cast->book[cast->move[cast->grab].v[MOVE_GRAB]].v;
+}
+static bool in_the_air(Machine *s, Word c, Word a, int32_t height)
+{
+    return H(c + C_AIRBORNE) && !H(c + C_HANGING) && !W(a + A_PATH) && W(c + C_GROUND) < NO_FLOOR && W(c + C_GROUND) - W(a + A_Y) >= height * 512;
+}
+/* The nearest enemy whom he can take now. */
+static Word in_reach(Machine *s, const Cast *cast, Word c)
+{
+    const int32_t *g = grab_of(cast);
+    if (!H(c + C_HEALTH) || H(c + C_STATE) & 0x1c || H(VA(G_LOCK))) return 0;
+    const Word a = (Word)W(c + C_ACTOR);
+    if (!a || !in_the_air(s, c, a, g[GRAB_HEIGHT])) return 0;
+    int32_t nearest = g[GRAB_REACH_X] * 512;
+    Word best = 0;
+    for (Word class = FIRST_ENEMY; class < LAST_ENEMY; ++class) {
+        const Word enemy = (Word)CALL(F_FIND, class, 0xffff);
+        if (!enemy || !H(enemy + C_HEALTH) || H(enemy + C_STATE) & 0x18 || H(enemy + C_ACTION) == HELD_ACTION) continue;
+        const Word on = (Word)W(enemy + C_ACTOR);
+        if (!on || !in_the_air(s, enemy, on, g[GRAB_ENEMY_HEIGHT])) continue;
+        const int32_t depth = W(a + A_Z) - W(on + A_Z);
+        if ((depth < 0 ? -depth : depth) >= 0x2000) continue;
+        const Word kind = (Word)H(on + A_KIND), root = kind < GRAB_KINDS ? cast->grab_roots[kind] : 0;
+        if (!root) continue;
+        Word file = (Word)W(on + A_FILE);
+        if (kind == 2) { /* he lets his staff go, which takes a process */
+            file = (Word)W(VA(G_MONK_FILE));
+            if (!W(VA(G_FREE_CONTROLLERS))) continue;
+        }
+        if (!file || (Word)W(file + 4 * GRAB_ROOT) != root) continue;
+        int32_t dy = W(a + A_Y) - W(on + A_Y), dx = W(a + A_X) - W(on + A_X);
+        if (dy < 0) dy = -dy;
+        if (dx < 0) dx = -dx;
+        if (dy >= g[GRAB_REACH_Y] * 512 || dx >= nearest) continue;
+        nearest = dx;
+        best = enemy;
+    }
+    return best;
+}
+/* How long a frame shows, when each has `rate` half steps. */
+static int frame_steps(int frame, int rate)
+{
+    return ((frame + 1) * rate + 1) / 2 - (frame * rate + 1) / 2;
+}
+static int32_t grab_time(const Cast *cast)
+{
+    const int32_t *g = grab_of(cast);
+    return (cast->animation[g[GRAB_REACHING]].frames * g[GRAB_REACHING_RATE] + 1) / 2 +
+           (cast->animation[g[GRAB_HOLDING]].frames * g[GRAB_HOLDING_RATE] + 1) / 2 + g[GRAB_PAUSE] + 8;
+}
+/* A function of the game for another process than the current one. */
+static void call_as(Machine *s, Word c, Word f, Word a)
+{
+    const Word now = current(s);
+    PW(VA(G_CURRENT), c);
+    CALL(f, a);
+    PW(VA(G_CURRENT), now);
+}
+static void enemy_step(Machine *s, Word enemy)
+{
+    if (W(W(enemy + C_CURSOR))) call_as(s, enemy, F_ADVANCE, (Word)W(enemy + C_ACTOR));
+}
+
+static void grab_process(Act *x)
+{
+    enum { ENEMY, ON, CLASS, PART, AT, COUNT };
+    Machine *s = x->s;
+    int32_t *v = x->v;
+    const int32_t *g = grab_of(x->cast);
+    switch (x->at) {
+    case 0:
+        v[ENEMY] = (int32_t)in_reach(s, x->cast, current(s));
+        if (!v[ENEMY]) goto falls;
+        {
+            const Word c = current(s), a = actor(s), enemy = (Word)v[ENEMY], on = (Word)W(enemy + C_ACTOR);
+            v[ON] = (int32_t)on;
+            v[CLASS] = H(enemy + C_CLASS);
+            if (H(on + A_KIND) == 2) call_as(s, enemy, F_MONK, on);
+            PW(c + C_ENEMY, enemy);
+            PW(c + C_PARENT, on);
+            PW(enemy + C_ENEMY, c);
+            PW(enemy + C_PARENT, a);
+            const int faces = W(on + A_X) < W(a + A_X) ? LEFT : 0;
+            if ((H(a + A_FLAGS) & LEFT) != faces) CALL(F_FLIP, a);
+            if ((H(on + A_FLAGS) & LEFT) == faces) CALL(F_FLIP, on);
+            CALL(F_INPUT, a, VA(BUSY_INPUT));
+            PH(VA(G_LOCK), 1);
+            CALL(F_STOP, a);
+            PH(c + C_STATE, H(c + C_STATE) | 0x10);
+            PH(c + C_ACTION, HELD_ACTION);
+            CALL(F_STOP, on);
+            PH(enemy + C_STATE, H(enemy + C_STATE) | 4);
+            PH(enemy + C_ACTION, HELD_ACTION);
+            PW(on + A_RENDER, W(on + A_RENDER) | 0x100);
+            CALL(F_INSTALL, enemy, act_start(ACT_GRABBED, 0));
+            const Word file = (Word)W(on + A_FILE);
+            PW(enemy + C_CURSOR, file + (Word)W(file + 4 * GRAB_ROOT));
+            enemy_step(s, enemy);
+        }
+        for (v[PART] = 0; v[PART] < 2; ++v[PART]) {
+            if (v[PART])
+                for (v[COUNT] = g[GRAB_PAUSE]; v[COUNT]; --v[COUNT]) SLEEP(1, 1);
+            set_cursor(s, x->cast->animation[g[v[PART] ? GRAB_HOLDING : GRAB_REACHING]].at);
+            for (v[AT] = 0; v[AT] < x->cast->animation[g[v[PART] ? GRAB_HOLDING : GRAB_REACHING]].frames; ++v[AT]) {
+                if ((Word)CALL(F_FIND, (Word)v[CLASS], 0xffff) != (Word)v[ENEMY] || W((Word)v[ENEMY] + C_ACTOR) != v[ON] ||
+                    H((Word)v[ENEMY] + C_ACTION) != HELD_ACTION || !H((Word)v[ENEMY] + C_HEALTH))
+                    goto falls;
+                advance(s);
+                if (v[PART]) enemy_step(s, (Word)v[ENEMY]);
+                for (v[COUNT] = frame_steps(v[AT], g[v[PART] ? GRAB_HOLDING_RATE : GRAB_REACHING_RATE]); v[COUNT]; --v[COUNT]) SLEEP(2, 1);
+            }
+        }
+        if ((Word)CALL(F_FIND, (Word)v[CLASS], 0xffff) != (Word)v[ENEMY] || W((Word)v[ENEMY] + C_ACTOR) != v[ON] ||
+            H((Word)v[ENEMY] + C_ACTION) != HELD_ACTION || !H((Word)v[ENEMY] + C_HEALTH))
+            goto falls;
+        CALL(F_INSTALL, (Word)v[ENEMY], act_start(ACT_RELEASED, 0));
+        for (v[COUNT] = g[GRAB_AFTER]; v[COUNT]; --v[COUNT]) SLEEP(3, 1);
+    falls:
+        PH(current(s) + C_ACTION, FALL_ACTION);
+        PW(current(s) + C_EACH_STEP, 0);
+        more(x, 0, FALL_RATE);
+        more(x, 1, (Word)-1);
+        DO(4, F_JUMP, actor(s), 0, 0, (Word)g[GRAB_DROP_GRAVITY]);
+        DO(5, F_EXIT, actor(s));
+        PW(current(s) + C_CALLBACK, VA(F_CONTROL));
+        CALL(F_INSTALL, current(s), VA(F_CONTROL));
+        for (;;) DO(6, F_SWITCH, current(s) + 8);
+    }
+}
+
+static const SoulStep *bounce_of(const Act *x, int n)
+{
+    return &x->cast->book[grab_of(x->cast)[GRAB_BOUNCES] + n];
+}
+static void grabbed_process(Act *x, bool released)
+{
+    enum { COUNT, HIM };
+    Machine *s = x->s;
+    int32_t *v = x->v;
+    const int32_t *g = grab_of(x->cast);
+    const SoulStep *bounce;
+    switch (x->at) {
+    case 0:
+        if (!released) {
+            v[HIM] = W(current(s) + C_ENEMY);
+            for (v[COUNT] = grab_time(x->cast); v[COUNT]; --v[COUNT]) {
+                const Word him = (Word)v[HIM];
+                if (!player(s) || player(s) != him || (Word)W(him + C_ENEMY) != current(s) || W(him + C_ACTOR) != W(current(s) + C_PARENT) ||
+                    H(him + C_ACTION) != HELD_ACTION)
+                    break;
+                SLEEP(1, 1);
+            }
+        }
+        PW(actor(s) + A_NO_FLOOR, 0);
+        PW(actor(s) + A_RENDER, W(actor(s) + A_RENDER) & ~0x100);
+        PH(current(s) + C_ACTION, FALL_ACTION);
+        PW(current(s) + C_EACH_STEP, 0);
+        more(x, 0, FALL_RATE);
+        more(x, 1, (Word)-1);
+        if (!released) {
+            DO(2, F_JUMP, actor(s), 0, 0, (Word)bounce_of(x, 0)->v[BOUNCE_GRAVITY]);
+            goto out;
+        }
+        DO(3, F_JUMP, actor(s), (Word)g[GRAB_SLAM_X], (Word)g[GRAB_SLAM_Y], (Word)g[GRAB_SLAM_GRAVITY]);
+        DO(4, F_IMPACT, 0);
+        CALL(F_EXPERIENCE, current(s), 12); /* as for the usual throw */
+        PH(x->frame + F_LEFT, g[GRAB_DAMAGE]);
+        CALL(F_DAMAGE, current(s), x->frame + F_LEFT);
+        for (v[COUNT] = 0; bounce_of(x, v[COUNT])->form != SOUL_NONE; ++v[COUNT]) {
+            bounce = bounce_of(x, v[COUNT]);
+            PW(current(s) + C_EACH_STEP, 0);
+            more(x, 0, LAND_RATE);
+            more(x, 1, LAND_POSE);
+            DO(5, F_JUMP, actor(s), (Word)bounce->v[BOUNCE_X], (Word)bounce->v[BOUNCE_Y], (Word)bounce->v[BOUNCE_GRAVITY]);
+        }
+    out:
+        DO(6, F_EXIT, actor(s));
+        for (;;) SLEEP(7, 1);
+    }
+}
+
+/* ---- Cryo Overdrive --------------------------------------------------------- */
+
+enum { PULSE_STALE = 16, PULSE_SOUND = 0x3b, FREEZE = 0x2c, BLOCK_AND_RUN = 0xc, REFUSED = 0x4000, ALLOWED = 0x8000 };
+static bool pulsing(Machine *s)
+{
+    return W(NOTE(N_PULSE_LEFT)) > 0 && W(VA(G_PAUSED_CLOCK)) - W(NOTE(N_PULSE_BEAT)) < PULSE_STALE;
+}
+static void pulse_begin(Act *x)
+{
+    Machine *s = x->s;
+    const Word c = player(s);
+    if (pulsing(s) || !c || H(c + C_ICE) < ICE_FULL) return;
+    PH(c + C_ICE, 0);
+    PW(NOTE(N_PULSE_LEFT), x->cast->overdrive.time);
+    PW(NOTE(N_PULSE_BEAT), W(VA(G_PAUSED_CLOCK)));
+    PW(NOTE(N_PULSE_AT), 0);
+    create(x, PULSE_CLASS, ACT_PULSE, 0);
+    CALL(F_PLAY, PULSE_SOUND, 0, (Word)(Signed)(int8_t)CALL(F_PAN, 0));
+}
+static void pulse_process(Act *x)
+{
+    Machine *s = x->s;
+    const unsigned colors = x->cast->overdrive.colors, fade = (unsigned)x->cast->overdrive.fade;
+    switch (x->at) {
+    case 0:
+        for (;;) {
+            const int32_t now = W(VA(G_PAUSED_CLOCK)), passed = now - W(NOTE(N_PULSE_BEAT)), left = W(NOTE(N_PULSE_LEFT)) - (passed < 0 || passed >= PULSE_STALE ? 0 : passed);
+            const Word him = player(s) ? player_actor(s) : 0;
+            PW(NOTE(N_PULSE_BEAT), now);
+            PW(NOTE(N_PULSE_LEFT), left > 0 ? left : 0);
+            if (left <= 0 && him) {
+                PH(him + A_FLAGS, H(him + A_FLAGS) | LIT);
+                tint(s, him, 0x808080);
+            }
+            if (left <= 0 || !him) break;
+            const unsigned at = (unsigned)W(NOTE(N_PULSE_AT)) % (colors * fade), t = at % fade;
+            const uint32_t from = x->cast->overdrive.color[at / fade], to = x->cast->overdrive.color[(at / fade + 1) % colors];
+            uint32_t rgb = 0;
+            for (int i = 16; i >= 0; i -= 8) rgb |= ((from >> i & 0xff) * (fade - t) * 2 + (to >> i & 0xff) * t * 2 + fade) / (2 * fade) << i;
+            PH(him + A_FLAGS, H(him + A_FLAGS) & ~LIT);
+            tint(s, him, rgb);
+            PW(NOTE(N_PULSE_AT), (at + 1) % (colors * fade));
+            SLEEP(1, 1);
+        }
+        GONE(2);
+    }
+}
+
+/* ---- Beside the player -------------------------------------------------------- */
+
+/* Smoke around him, from time to time. The scheduler has just finished. */
+static void puff(Machine *s, const Cast *cast)
+{
+    Act act = {.s = s, .cast = cast};
+    if (H(VA(G_STATE)) >= 2 || H(VA(G_STAGE_STATE)) != 2) return;
+    const Word c = player(s);
+    if (!c || !H(c + C_HEALTH) || H(c + C_SEEN) & STEALTH) return;
+    const Word a = (Word)W(c + C_ACTOR), file = (Word)W(VA(G_FILE));
+    if (!a || a != (Word)W(VA(G_PLAYER_ACTOR)) || H(a + A_KIND) != PLAYER_KIND || !file || file != (Word)W(a + A_FILE)) return;
+    if (W(NOTE(N_PUFF_WAIT))) {
+        PW(NOTE(N_PUFF_WAIT), W(NOTE(N_PUFF_WAIT)) - 1);
+        return;
+    }
+    const SoulStep *bursts = &cast->book[cast->puffs[PUFFS_BURSTS]], *burst = &bursts[W(NOTE(N_PUFF_BURST))];
+    PW(NOTE(N_PUFF_WAIT), burst->v[BURST_STEPS] - 1);
+    PW(NOTE(N_PUFF_BURST), burst[1].form == SOUL_NONE ? 0 : W(NOTE(N_PUFF_BURST)) + 1);
+    /* Only when none of the last ones is left, so that the textures come back
+     * in the right order. The menu has another list of processes. */
+    bool here = false;
+    int most = 64;
+    for (Word at = (Word)W(VA(G_CONTROLLERS)); at; at = (Word)W(at)) {
+        if (!most--) return;
+        here |= at == c;
+        if (H(at + C_CLASS) == EFFECT_CLASS && W(at + 0x700) == cast->puffs[PUFFS_EFFECT] + 1) return;
+    }
+    if (!here) return;
+    /* No process runs now, and a new one goes behind the current one. */
+    PW(VA(G_CURRENT), VA(G_CONTROLLERS));
+    for (int i = 0; i < 4; i += 2)
+        effect(&act, a, cast->puffs[PUFFS_EFFECT], burst->v[BURST_X1 + i] + cast->puffs[PUFFS_X], burst->v[BURST_Y1 + i] + cast->puffs[PUFFS_Y], FRONT, ACT_EFFECT, 0);
+    PW(VA(G_CURRENT), 0);
+}
+
+enum { HIT_SEAM = 0x2df14, THROW_REACHES = 0x5bcd4, THROW_THROWS = 0x5bdc8, THROW_RELEASES = 0x5bdf8, ROPE_DRAW = 0x188c8, SCHEDULED = 0x131ac };
+
+/* ---- Between two calls --------------------------------------------------------- */
+
+static void act_next(Machine *s, const Cast *cast)
+{
+    Act act = {.s = s, .cast = cast, .frame = s->cpu.r[29], .result = (int32_t)s->cpu.r[2]}, *x = &act;
+    const Word given[4] = {s->cpu.r[4], s->cpu.r[5], s->cpu.r[6], s->cpu.r[7]};
+    const Word who = word_at(s, x->frame + F_WHO);
+    const ActKind kind = (ActKind)(who / ACT_EACH);
+    x->who = (int)(who % ACT_EACH);
+    x->at = (int)word_at(s, x->frame + F_AT);
+    for (Word i = 0; x->at && i < STATE; ++i) x->v[i] = (int32_t)word_at(s, x->frame + F_STATE + 4 * i);
+    if (kind == ACT_MOVE) action(x);
+    else if (kind == ACT_TEST) {
+        const CastCommand *c = &cast->command[x->who];
+        if (((Word)H(VA(G_HELD)) & c->held) != c->held) { /* the lines after it */
+            s->cpu.r[4] = c->next;
+            leave(x, VA(F_PARSE));
+        } else {
+            x->who = c->move;
+            x->result = allowed(x) ? ALLOWED : REFUSED;
+            leave(x, 0);
+        }
+    } else if (kind == ACT_TRANSFER) {
+        s->cpu.r[4] = FIRST_TRANSFER + (Word)x->who;
+        leave(x, VA(F_TRANSFER));
+    } else if (kind == ACT_SHOT) shot_process(x);
+    else if (kind == ACT_REACTION) reaction(x);
+    else if (kind == ACT_EFFECT || kind == ACT_MARKER) effect_process(x, kind == ACT_MARKER);
+    else if (kind == ACT_HELD) held_process(x);
+    else if (kind == ACT_BLINK) blink_process(x);
+    else if (kind == ACT_VANISH) vanish_process(x);
+    else if (kind == ACT_AFTERIMAGE) afterimage_process(x);
+    else if (kind == ACT_QUAKE) quake_process(x);
+    else if (kind == ACT_JUMP) jump_step(x);
+    else if (kind == ACT_PULSE) pulse_process(x);
+    else if (kind == ACT_PULSE_TEST) {
+        /* It never becomes an action, so the game goes on as before. */
+        pulse_begin(x);
+        x->result = REFUSED;
+        leave(x, 0);
+    } else if (kind == ACT_RUN || kind == ACT_STICK || kind == ACT_LETGO) {
+        const Word table = kind == ACT_RUN ? cast->run_table : kind == ACT_STICK ? cast->stick_table : cast->release_table;
+        s->cpu.r[4] = table;
+        leave(x, kind != ACT_RUN || (H(VA(G_HELD)) & BLOCK_AND_RUN) == BLOCK_AND_RUN ? VA(F_PARSE) : 0);
+    } else if (kind == ACT_PUNCH) {
+        PW(NOTE(N_PUNCH), clock(s));
+        for (int i = 0; i < 4; ++i) s->cpu.r[4 + i] = given[i];
+        leave(x, VA(F_STOCK_PUNCH));
+    } else if (kind == ACT_BLOCK) {
+        const Word c = (Word)W(current(s) + C_JUMP_OWNER);
+        const bool his = c && c == player(s) && CALL(F_TIER, (Word)W(VA(G_EXPERIENCE))) >= SH(VA(cast->move[cast->grab].gate) + 2) && in_reach(s, cast, c);
+        for (int i = 0; i < 4; ++i) s->cpu.r[4 + i] = given[i];
+        if (his) {
+            s->cpu.r[4] = 1;
+            s->cpu.r[5] = act_start(ACT_GRAB, 0);
+        }
+        leave(x, his ? VA(F_INPUT_TRANSFER) : VA(F_STOCK_BLOCK));
+    } else if (kind == ACT_GRAB) grab_process(x);
+    else grabbed_process(x, kind == ACT_RELEASED);
+    for (Word i = 0; i < STATE; ++i) put32(s, x->frame + F_STATE + 4 * i, (Word)x->v[i]);
+    put32(s, x->frame + F_AT, (Word)x->at);
+    s->cpu.r[2] = (Word)x->result;
+    s->cpu.r[25] = x->to;
+}
+
+/* ---- Hooks ------------------------------------------------------------------------ */
+
+unsigned act_hooks(const Cast *cast, ExtensionHook *hooks)
+{
+    const struct {
+        Word pc;
+        bool wanted;
+    } all[ACT_HOOKS] = {{CAST_AT + ACT_NEXT, true}, {HIT_SEAM, cast->overdrive.colors != 0}, {SCHEDULED, cast->puffing},
+                        {ROPE_DRAW, true}, {THROW_REACHES, cast->throw_sound[0] >= 0}, {THROW_THROWS, cast->throw_sound[1] >= 0},
+                        {THROW_RELEASES, cast->throw_sound[2] >= 0}};
+    unsigned n = 0;
+    bool ropes = false;
+    for (unsigned i = 0; i < cast->shots; ++i) ropes |= cast->shot[i][SHOT_ROPE] >= 0;
+    for (unsigned i = 0; i < ACT_HOOKS; ++i)
+        if (all[i].wanted && (all[i].pc != ROPE_DRAW || ropes)) hooks[n++] = (ExtensionHook){VA(all[i].pc), 0};
+    return n;
+}
+
+bool act_service(Machine *s, Word pc, const Cast *cast)
+{
+    const Word at = pc - 0x80000000u;
+    if (at == CAST_AT + ACT_NEXT) {
+        act_next(s, cast);
+        return true;
+    }
+    if (at == HIT_SEAM) {
+        /* The strike's reaction has just been read, and its damage waits in
+         * the caller's frame. */
+        if (pulsing(s) && s->cpu.r[30] != player(s)) {
+            s->cpu.r[2] = FREEZE << 8 | (s->cpu.r[2] & 0xff);
+            put16(s, s->cpu.r[29] + 0x36, 0);
+        }
+    } else if (at == SCHEDULED)
+        puff(s, cast);
+    else if (at == ROPE_DRAW)
+        rope_drawn(s, s->cpu.r[17]);
+    else {
+        const int stage = at == THROW_REACHES ? 0 : at == THROW_THROWS ? 1 : 2;
+        Act act = {.s = s, .cast = cast};
+        if (player(s) == (stage == 1 ? s->cpu.r[16] : current(s))) play(&act, cast->throw_sound[stage]);
+    }
+    return false;
+}
+
+/* ---- Instructions ---------------------------------------------------------------- */
+
+Word act_start(ActKind kind, unsigned index)
+{
+    return (Word)CAST_VA + ACT_STARTS + 8 * (kind * ACT_EACH + index);
+}
+
+static void store(uint8_t *p, Word word)
+{
+    for (int i = 0; i < 4; ++i) p[i] = (uint8_t)(word >> (24 - 8 * i));
+}
+
+void act_code(uint8_t out[ACT_SIZE])
+{
+    enum { ENTRY = ACT_CODE };
+    /* t9: which start this was, and later where to go. */
+    const Word code[] = {
+        0x27bd0000 | (-FRAME & 0xffff),                    /* addiu sp, sp, -FRAME */
+        0xafbf0000 | F_BACK, 0xafb90000 | F_WHO,           /* sw ra; sw t9 */
+        0xafa00000 | F_AT,                                 /* sw zero */
+        0x0c000000 | ((CAST_AT + ACT_NEXT) >> 2), 0,           /* jal next */
+        0x0320f809, 0,                                     /* jalr t9 */
+        0x08000000 | ((CAST_AT + ENTRY + 0x10) >> 2), 0,   /* j to the call of next */
+        0, 0, 0, 0, 0, 0,
+        0x8fb90000 | F_TAIL, 0x8fbf0000 | F_BACK,          /* lw t9; lw ra */
+        0x03200008, 0x27bd0000 | FRAME, 0, 0,              /* jr t9; addiu sp, sp, FRAME */
+        0x03e00008, 0                                      /* next: act_service is there first */
+    };
+    memset(out, 0, ACT_SIZE);
+    for (size_t i = 0; i < sizeof code / sizeof *code; ++i) store(out + ACT_CODE + 4 * i, code[i]);
+    for (Word i = 0; i < ACTS * ACT_EACH; ++i) {
+        store(out + ACT_STARTS + 8 * i, 0x08000000 | (CAST_AT + ENTRY) >> 2); /* j entry */
+        store(out + ACT_STARTS + 8 * i + 4, 0x24190000 | i);                  /* addiu t9, zero, i */
     }
 }
