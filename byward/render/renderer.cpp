@@ -1,6 +1,7 @@
 #include <byward/artwork.h>
 #include <byward/canvas.h>
 #include <byward/renderer.h>
+#include "scene.hpp"
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlgpu3.h>
@@ -25,6 +26,7 @@ struct Renderer {
         int w, h;
     };
     std::vector<Mark> marks;
+    ScenePass scenes;
     SDL_Window *window;
     SDL_GPUDevice *device;
     SDL_GPUTextureFormat format;
@@ -45,6 +47,7 @@ void renderer_close(Renderer *r)
     }
     for (auto &mark : r->marks)
         if (mark.texture) SDL_ReleaseGPUTexture(r->device, mark.texture);
+    if (r->device) r->scenes.close(r->device);
     if (r->backend) ImGui_ImplSDLGPU3_Shutdown();
     if (r->platform) ImGui_ImplSDL3_Shutdown();
     if (ImGui::GetCurrentContext()) ImGui::DestroyContext();
@@ -241,6 +244,8 @@ struct Painter final : Canvas {
         auto &io = ImGui::GetPlatformIO();
         list->AddCallback(on ? io.DrawCallback_SetSamplerNearest : io.DrawCallback_SetSamplerLinear, nullptr);
     }
+    void scene(unsigned slot, Point a, Point b, const SceneLook &look, const SceneQuad *quads,
+               std::size_t count) override;
     Point window() const override { return {size.x, size.y}; }
     const char *backend() const override { return r.name.c_str(); }
     void panel(const char *id, Point at, Point pivot, const std::vector<PanelLine> &lines) override;
@@ -302,6 +307,21 @@ void Painter::load(unsigned index, uint64_t key, const uint32_t *pixels, int sid
     slot.w = w;
     slot.h = h;
     if (!slot.filled) failed = true;
+}
+
+// In whole pixels of the window, so that showing it changes nothing.
+void Painter::scene(unsigned slot, Point a, Point b, const SceneLook &look, const SceneQuad *quads, std::size_t count)
+{
+    const float density = std::max(1.f, ImGui::GetIO().DisplayFramebufferScale.y);
+    const auto from = xy(a), to = xy(b);
+    const float left = std::round(from.x*density), top = std::round(from.y*density);
+    const int w = int(std::round(to.x*density) - left), h = int(std::round(to.y*density) - top);
+    if (w < 1 || h < 1) return;
+    auto picture = r.scenes.draw(r.device, cmd, r.slots[slot].texture, look, quads, count, w, h);
+    if (!picture) { failed = true; return; }
+    crisp(true);
+    list->AddImage(handle(picture), {left/density, top/density}, {(left + w)/density, (top + h)/density});
+    crisp(false);
 }
 
 // Drawn from the vector file whenever the size on screen changes, so one
@@ -399,11 +419,13 @@ struct Capture {
         return texture && buffer;
     }
     void record(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *window) {
-        SDL_GPUBlitInfo blit{};
-        blit.source = {texture,0,0,0,0,w,h};
-        blit.destination = {window,0,0,0,0,w,h};
-        blit.load_op = SDL_GPU_LOADOP_DONT_CARE;
-        SDL_BlitGPUTexture(cmd, &blit);
+        if (window) {
+            SDL_GPUBlitInfo blit{};
+            blit.source = {texture,0,0,0,0,w,h};
+            blit.destination = {window,0,0,0,0,w,h};
+            blit.load_op = SDL_GPU_LOADOP_DONT_CARE;
+            SDL_BlitGPUTexture(cmd, &blit);
+        }
         SDL_GPUTextureRegion source{texture,0,0,0,0,0,w,h,1};
         SDL_GPUTextureTransferInfo target{buffer,0,stride,h};
         auto copy = SDL_BeginGPUCopyPass(cmd);
@@ -428,13 +450,20 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
     if (SDL_GetWindowFlags(r->window) & SDL_WINDOW_MINIMIZED) return PRESENT_SKIPPED;
     auto cmd = SDL_AcquireGPUCommandBuffer(r->device);
     if (!cmd) return PRESENT_FAILED;
-    Uint32 w, h;
-    SDL_GPUTexture *swap;
-    if (!SDL_WaitAndAcquireGPUSwapchainTexture(cmd, r->window, &swap, &w, &h)) {
+    Uint32 w = 0, h = 0;
+    SDL_GPUTexture *swap = nullptr;
+    // A hidden window has nothing to show, but its picture can be saved.
+    const bool hidden = capture && (SDL_GetWindowFlags(r->window) & SDL_WINDOW_HIDDEN);
+    if (hidden) {
+        int across = 0, down = 0;
+        SDL_GetWindowSizeInPixels(r->window, &across, &down);
+        w = Uint32(across);
+        h = Uint32(down);
+    } else if (!SDL_WaitAndAcquireGPUSwapchainTexture(cmd, r->window, &swap, &w, &h)) {
         SDL_CancelGPUCommandBuffer(cmd);
         return PRESENT_FAILED;
     }
-    if (!swap) return SDL_SubmitGPUCommandBuffer(cmd) ? PRESENT_SKIPPED : PRESENT_FAILED;
+    if (!swap && !hidden) return SDL_SubmitGPUCommandBuffer(cmd) ? PRESENT_SKIPPED : PRESENT_FAILED;
     Capture shot(r->device);
     if (capture && !shot.prepare(r->format,w,h)) {
         SDL_SubmitGPUCommandBuffer(cmd);

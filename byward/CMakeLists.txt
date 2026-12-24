@@ -31,7 +31,7 @@ if(BYWARD_DESKTOP)
   set(CMAKE_CXX_STANDARD 17)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
   include(cmake/Dependencies.cmake)
-  add_library(byward_desktop STATIC render/renderer.cpp render/artwork.c platform/devices.c platform/files.c
+  add_library(byward_desktop STATIC render/renderer.cpp render/scene.cpp render/artwork.c platform/devices.c platform/files.c
     platform/pacing.c audio/mixer.c)
   byward_embed(byward_desktop byward_mark=assets/Byward-Master.svg)
   target_include_directories(byward_desktop PRIVATE "${BYWARD_NANOSVG_SOURCE}/src")

@@ -6,7 +6,8 @@
 from pathlib import Path
 import sys
 
-COMMON = {"RUN.md", "licenses/SDL.txt", "licenses/ImGui.txt", "licenses/NanoSVG.txt", "licenses/Barlow.txt"}
+COMMON = {"RUN.md", "licenses/SDL.txt", "licenses/ImGui.txt", "licenses/NanoSVG.txt", "licenses/RT64.txt",
+          "licenses/Barlow.txt"}
 LINUX = COMMON | {"absolute-zero", "libSDL3.so.0"}
 WINDOWS = COMMON | {"absolute-zero.exe", "SDL3.dll"}
 

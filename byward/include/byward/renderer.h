@@ -29,7 +29,7 @@ void renderer_sync(Renderer *renderer, bool sync);
 void renderer_event(const SDL_Event *event);
 void renderer_close(Renderer *renderer);
 /* Draw and show one frame. capture, if any, names a PNG file that receives
- * the same pixels. */
+ * the same pixels, also from a hidden window. */
 Present present(Renderer *renderer, Picture draw, const void *frame, const char *capture);
 #ifdef __cplusplus
 }

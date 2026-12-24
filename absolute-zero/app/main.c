@@ -148,8 +148,12 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
             f.front = &shell->front;
         }
+        if (o->at) {
+            now = clock_ns(clock, o->at);
+            done = true;
+        }
         if (o->tour) now = clock_ns(clock, clock->tick + 15);
-        if (o->replay && now >= end) {
+        if (o->replay && !o->at && now >= end) {
             now = end;
             done = true;
         }
@@ -177,7 +181,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         f.cap = p->cap;
         f.pad = d.pad != NULL;
         f.look = p;
-        const char *shot = now >= 800000000 ? o->capture : NULL;
+        const char *shot = now >= 800000000 || o->at ? o->capture : NULL;
         Present result = present(renderer, draw_frame, &f, shot);
         if (result == PRESENT_FAILED) { ok = false; break; }
         if (result == PRESENT_SKIPPED) {
@@ -205,7 +209,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
            " digest=%08" PRIx32 "\n", f.frames,
            last > first ? (double)(f.frames-1)*SECOND_NS/(last-first) : 0.0,
            clock->tick, clock->late, run.digest);
-    if (game && o->replay && ok && (clock->tick != clock_ticks(clock, end) || f.frames < 2))
+    if (game && o->replay && !o->at && ok && (clock->tick != clock_ticks(clock, end) || f.frames < 2))
         return SDL_SetError("Incomplete player replay");
     if (!game && ok && o->replay && (clock->tick != 90 || clock->consumed != REPLAY_COUNT ||
         run.digest != REPLAY_DIGEST || clock->late || f.frames < 2 || o->capture))
@@ -219,11 +223,13 @@ static const char usage[] =
     "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
     "  [--tour] [--replay | --verify]\n"
     "either: [--fps 0|30|60|90|120|144|165|240|360] [--gpu vulkan|d3d12|auto] [--mute] [--compact]\n"
-    "  [--no-overlay] [--latest]\n"
+    "  [--no-overlay] [--latest] [--set KEY=VALUE]...\n"
     "\nFor development\n"
     "  --night-signal                     timing demo without game data\n"
     "  --replay [--log FILE.csv] [--capture FILE.png]\n"
     "                                     the demo's scripted run\n"
+    "  --rom FILE [--stage NAME ... | --replay [--temple]] --at STEP --capture FILE.png\n"
+    "                                     a picture of one step\n"
     "  --menu-tour FOLDER                 write a picture of every menu\n"
     "  --check-audio                      list the audio drivers\n"
     "--temple selects the Aurora IV regression (checkpoints 0-5).\n";
@@ -322,6 +328,7 @@ int main(int argc, char **argv)
     }
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
+    if (o.at) flags = SDL_WINDOW_HIDDEN;
     const char *title = game ? "Absolute Zero  /  Practice" : o.demo ? "Absolute Zero  /  Night Signal" : "Absolute Zero";
     SDL_Window *window = ok ? SDL_CreateWindow(title, o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
     if (window) {

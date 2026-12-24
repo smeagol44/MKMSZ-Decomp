@@ -1,22 +1,17 @@
 #ifndef AZ_QUEUE_H
 #define AZ_QUEUE_H
 #include "stage.h"
+#include <byward/scene.h>
 
 /* No guest pointers cross the presentation boundary. The atlas belongs to
  * the simulation sample and survives all presentations of that sample. */
 enum { QUEUE_SIDE = 2048, QUEUE_LIMIT = 1000 };
 typedef struct {
-    float x, y, u, v;
-    uint32_t tint;
-} QueueVertex;
-typedef struct {
-    QueueVertex vertex[4];
-} QueueQuad;
-typedef struct {
     const uint32_t *pixels;
     unsigned rows, count, textures, missing, interpolated;
     bool cut;
-    QueueQuad quads[QUEUE_LIMIT];
+    float focal; /* the console shows 160 x 120 units around the middle at this distance */
+    SceneQuad quads[QUEUE_LIMIT];
 } QueueView;
 typedef struct Queue Queue;
 Queue *queue_open(void);

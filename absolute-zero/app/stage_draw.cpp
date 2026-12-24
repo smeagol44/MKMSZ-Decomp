@@ -6,21 +6,13 @@ namespace {
 constexpr Color WHITE = 0xf1f3edff, ICE = 0x7edef7ff, AMBER = 0xffbc56ff, PANEL = 0x080a0eda;
 
 // The simulation already chose the order, including any foreground walls.
-// Keep screen panels and culled world geometry in the same 320x240 aperture.
-void campaign(Canvas &c, const StageView &view)
+void campaign(Canvas &c, const StageView &view, const Settings &look)
 {
     const auto &queue = *view.queue;
     if (!queue.count) return;
     c.load(ATLAS, view.state->step, queue.pixels, QUEUE_SIDE, QUEUE_SIDE, QUEUE_SIDE, int(queue.rows));
-    static std::vector<Corner> corners;
-    corners.clear();
-    for (unsigned i=0; i<queue.count; ++i)
-        for (auto &p : queue.quads[i].vertex) corners.push_back({{640+3*p.x,360+3*p.y},p.u,p.v,p.tint});
-    c.clip({160,0},{1120,720});
-    c.crisp(true);
-    c.quads(ATLAS,corners);
-    c.crisp(false);
-    c.unclip();
+    const SceneLook scene{160, 120, queue.focal, look.resolution*240, look.samples, SceneFilter(look.filter), SceneScaling(look.scaling)};
+    c.scene(ATLAS, {160,0}, {1120,720}, scene, queue.quads, queue.count);
 }
 
 void inventory(Canvas &c, const StageState &s)
@@ -122,14 +114,14 @@ void temple(Canvas &c, const StageView &v)
 }
 }
 
-void draw_stage(Canvas &c, const StageView &v)
+void draw_stage(Canvas &c, const StageView &v, const Settings &look)
 {
     const auto &s = *v.state;
     c.wash({0,0},{1280,720},0x000000ff,0x000000ff);
     if (s.ended) {
         c.label({640,315},36,WHITE,"GAME OVER");
         c.label({640,394},20,ICE,"R OR LOW PUNCH   RESTART     /     ESC   QUIT");
-    } else if (v.queue) campaign(c,v);
+    } else if (v.queue) campaign(c,v,look);
     else if (v.scene) temple(c,v);
     else {
         c.label({640,288},24,AMBER,"ABSOLUTE ZERO   /   I");

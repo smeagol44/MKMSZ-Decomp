@@ -5,7 +5,7 @@
 #include <byward/canvas.h>
 
 // The parts of a picture. draw_frame in draw.cpp chooses among them.
-void draw_stage(Canvas &canvas, const StageView &view);
+void draw_stage(Canvas &canvas, const StageView &view, const Settings &look);
 void draw_practice(Canvas &canvas, const Frame &frame);
 void draw_night_signal(Canvas &canvas, const View &view);
 void draw_front_end(Canvas &canvas, const Front &front);

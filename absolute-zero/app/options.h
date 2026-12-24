@@ -4,7 +4,7 @@
 
 typedef struct {
     Settings prefs;
-    unsigned checkpoint, difficulty, stage;
+    unsigned checkpoint, difficulty, stage, at;
     const char *log, *capture, *rom, *gpu, *menus;
     bool replay, compact, verify, duel, solo, temple, muted, campaign, tour, resume, demo, app;
 } Options;

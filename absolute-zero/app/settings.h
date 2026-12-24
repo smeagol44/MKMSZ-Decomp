@@ -5,7 +5,7 @@
 /* Whatever the player can set. Each unsigned holds the value itself, as in
  * the file: percent, frames per second, or the number of a choice below. */
 typedef struct {
-    unsigned fullscreen, aspect, hud, resolution, filter, samples, cap, sync, blend;
+    unsigned fullscreen, aspect, hud, resolution, scaling, filter, samples, cap, sync, blend;
     unsigned volume, music, effects, mono, background_sound;
     unsigned stick, rumble;
     unsigned difficulty, background_pause;
@@ -15,7 +15,9 @@ typedef struct {
 
 enum { ASPECT_ORIGINAL, ASPECT_WIDE, ASPECT_WINDOW };
 enum { HUD_CENTER, HUD_EDGES };
+/* In the order of SceneFilter and SceneScaling of byward/scene.h. */
 enum { FILTER_ORIGINAL, FILTER_SHARP, FILTER_SMOOTH, FILTER_PIXELS };
+enum { SCALING_PIXELS, SCALING_SMOOTH, SCALING_SHARP };
 enum { PICTURE_ORIGINAL, PICTURE_ENHANCED, PICTURE_CUSTOM };
 
 /* One description per setting. The menus, before and during a game, and the
@@ -27,6 +29,7 @@ typedef enum {
     SETTING_ASPECT,
     SETTING_HUD,
     SETTING_RESOLUTION,
+    SETTING_SCALING,
     SETTING_FILTER,
     SETTING_SAMPLES,
     SETTING_FRAME_RATE,
@@ -45,14 +48,14 @@ typedef enum {
 } Setting;
 typedef enum { PAGE_VIDEO, PAGE_AUDIO, PAGE_CONTROLS, PAGE_GAME, PAGE_COUNT } Page;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 Settings defaults(void);
 bool parse_cap(const char *text, unsigned *value);
 unsigned next_cap(unsigned cap);
 const char *setting_label(Setting which);
 Page setting_page(Setting which);
-#ifdef __cplusplus
-extern "C"
-#endif
 const char *setting_note(const Settings *s, Setting which);
 void setting_text(const Settings *s, Setting which, char *text, size_t size);
 /* direction is -1 or 1, or 0 for the next choice and back to the first. */
@@ -83,4 +86,7 @@ bool profile_adopt(Profile *p);     /* try a pending copy again */
 bool profile_save(const Profile *p);
 bool profile_remember(Profile *p, const char *rom);
 void profile_close(Profile *p);
+#ifdef __cplusplus
+}
+#endif
 #endif

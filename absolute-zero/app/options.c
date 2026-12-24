@@ -1,4 +1,5 @@
 #include "options.h"
+#include "stage.h"
 #include <string.h>
 
 bool options(int argc, char **argv, Options *o)
@@ -71,7 +72,11 @@ bool options(int argc, char **argv, Options *o)
             o->log = argv[++i];
         else if (!strcmp(arg, "--capture") && i + 1 < argc)
             o->capture = argv[++i];
-        else if (!strcmp(arg, "--set") && i + 1 < argc) {
+        else if (!strcmp(arg, "--at") && i + 1 < argc) {
+            char *end;
+            o->at = (unsigned)SDL_strtoul(argv[++i], &end, 10);
+            if (!o->at || *end) return false;
+        } else if (!strcmp(arg, "--set") && i + 1 < argc) {
             if (!setting_read(&o->prefs, argv[++i])) return false;
         } else if (!strcmp(arg, "--fps") && i + 1 < argc && parse_cap(argv[i + 1], &o->prefs.cap))
             ++i;
@@ -87,7 +92,10 @@ bool options(int argc, char **argv, Options *o)
     if (o->campaign) o->temple = true;
     if ((o->verify || o->solo || o->duel || o->temple) && !o->rom) return false;
     if (o->solo + o->duel + o->temple > 1) return false;
-    if (o->rom && (o->log || o->capture)) return false;
+    if (o->rom && (o->log || (o->capture && !o->at))) return false;
+    if (o->at && (!o->temple || !o->capture || o->verify || o->tour || (o->replay && o->at > (o->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH))))
+        return false;
+    if (o->at) o->muted = true;
     if (o->log && o->capture && !strcmp(o->log, o->capture)) return false;
     /* The scripted replay and its records have always meant Night Signal. */
     if (!o->rom && (o->replay || o->log || o->capture)) o->demo = true;
