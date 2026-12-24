@@ -4,6 +4,7 @@
  * image that a seed makes of the owner's, which has to stay private. */
 #include "cartridge.h"
 #include "choices.h"
+#include "donor.h"
 #include "hub.h"
 #include "map.h"
 #include <byward/sha256.h>
@@ -199,6 +200,18 @@ static int hub_walk(void)
     return 0;
 }
 
+/* The three byte orders of an image. */
+static int byte_orders(void)
+{
+    static const uint8_t straight[8] = {0x80, 0x37, 0x12, 0x40, 1, 2, 3, 4};
+    uint8_t rom[3][8] = {{0x80, 0x37, 0x12, 0x40, 1, 2, 3, 4}, {0x37, 0x80, 0x40, 0x12, 2, 1, 4, 3}, {0x40, 0x12, 0x37, 0x80, 4, 3, 2, 1}};
+    for (int i = 0; i < 3; ++i) {
+        donor_order(rom[i], 8);
+        CHECK(!memcmp(rom[i], straight, 8));
+    }
+    return 0;
+}
+
 /* Every seventh color in every outfit, digested as the reference's own code
  * makes them (patches/palette.py and fighter_import/outfit.py). */
 static int outfits(void)
@@ -286,7 +299,7 @@ int main(int argc, char **argv)
     CHECK(strlen(seed) == SEED_LENGTH && strspn(seed, "0123456789ABCDEF") == SEED_LENGTH);
     CHECK(clear_place(9) < 0 && places[clear_place(4)].stage == 4);
     for (int i = 0; i < REWARDS; ++i) CHECK(reward_info[i].item < 0 || reward_of_item(reward_info[i].item) == (Reward)i);
-    if (run_files() || hub_walk() || outfits()) return 1;
+    if (run_files() || hub_walk() || outfits() || byte_orders()) return 1;
     puts("randomizer: seeds as in the reference");
     return 0;
 }

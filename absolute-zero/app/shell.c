@@ -546,6 +546,30 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     front_nav(&front, NAV_ACCEPT);
     SHOT("pause-leave", 1);
     front_close(&front);
+
+    /* The Randomizer: a new run, its map and the extras. */
+    Hub hub;
+    RunOptions rules;
+    hub_open(&hub);
+    SDL_strlcpy(hub.draft.seed, "0123456789ABCDEF", sizeof hub.draft.seed);
+    front_open(&front, &prefs, NULL, true, NULL);
+    front.hub = &hub;
+    front_hub(&front);
+    hub_enter(&hub);
+    SHOT("randomizer", 1);
+    hub_nav(&hub, HUB_ACCEPT);
+    SHOT("randomizer-new", 1);
+    choices_run(&hub.draft, &rules);
+    hub.rules = hub.draft;
+    hub.have_run = plan_make(&rules.plan, &hub.plan);
+    run_new(&rules, &hub.run);
+    hub_enter(&hub);
+    ok = ok && hub.have_run;
+    SHOT("randomizer-map", 1);
+    for (int i = 0; i < 2; ++i) hub_nav(&hub, HUB_DOWN);
+    hub_nav(&hub, HUB_ACCEPT);
+    SHOT("randomizer-extras", 1);
+    front_close(&front);
 #undef SHOT
     return ok;
 }

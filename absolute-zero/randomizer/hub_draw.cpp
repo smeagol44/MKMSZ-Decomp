@@ -103,9 +103,11 @@ void card(Canvas &c, const Hub &h, int stage, float a)
 void status(Canvas &c, const Hub &h, float a)
 {
     const unsigned minutes = h.run.steps / 1800;
-    char text[200];
-    std::snprintf(text, sizeof text, "%u of %u places     %d of %d powers     %d lives     %d continues     %u:%02u", hub_found(&h),
-                  h.plan.count, h.run.powers, POWERS, h.run.lives + 1, h.run.continues, minutes / 60, minutes % 60);
+    const int lives = h.run.over ? 0 : h.run.lives + 1;
+    char text[200], powers[32] = "";
+    if (h.rules.value[CHOICE_POWERS]) std::snprintf(powers, sizeof powers, "%d of %d powers     ", h.run.powers, POWERS);
+    std::snprintf(text, sizeof text, "%u of %u places     %s%d %s     %d continues     %u:%02u", hub_found(&h),
+                  h.plan.count, powers, lives, lives == 1 ? "life" : "lives", h.run.continues, minutes / 60, minutes % 60);
     c.text({MIDDLE, 484}, 20, fade(TEXT, a), text, .5f);
     const char *line = h.run.won ? "This run is finished" : h.run.over ? "This run is over" : nullptr;
     char need[80];

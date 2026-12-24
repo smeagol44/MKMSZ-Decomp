@@ -22,6 +22,7 @@ typedef struct RunPicture {
     unsigned page;
     bool filled[BOXES + 1];
     char items[SLOTS][24];
+    bool finds_powers;   /* they are among the things to find */
     unsigned powers, sparks;
     char stage[16];
     unsigned found, places;

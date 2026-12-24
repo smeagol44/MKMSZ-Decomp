@@ -17,6 +17,7 @@ typedef struct Desk {
     RunPicture picture;
     bool story;          /* the open game has no run */
     int entered;         /* its stage */
+    bool cleared;        /* before it was entered */
     uint32_t kept;       /* steps when the run was last written */
     Progress written;
 } Desk;

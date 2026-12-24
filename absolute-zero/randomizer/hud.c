@@ -63,6 +63,7 @@ void hud_take(RunPicture *p, const Stage *stage, const Plan *plan, const uint8_t
     p->sparks = t->run.sparks;
     snprintf(p->stage, sizeof p->stage, "%s", w->name);
     for (unsigned i = 0; i < plan->count; ++i) {
+        p->finds_powers |= plan->at[i] == POWER;
         if (places[i].stage != s->stage) continue;
         ++p->places;
         p->found += run_has(&t->run, i);

@@ -72,8 +72,8 @@ void items(Canvas &c, const RunPicture &p)
     }
     if (!any) c.text({LEFT, y}, 16, MUTED, "Empty");
 
-    heading(c, LEFT, 520, "POWERS");
-    for (unsigned i = 0; i < POWERS; ++i) {
+    if (p.finds_powers) heading(c, LEFT, 520, "POWERS");
+    for (unsigned i = 0; p.finds_powers && i < POWERS; ++i) {
         const float x = LEFT + 15.2f * float(i);
         c.box({x, 554}, {x + 12, 566}, 2, i < p.powers ? ICE : 0x8aa5ba40);
     }

@@ -251,6 +251,7 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     if (!story) {
         d->written = h->run;
         d->kept = h->run.steps;
+        d->cleared = h->run.cleared >> h->stage & 1;
     }
     size_t size;
     const uint8_t *image = randomizer_image(d->engine, &size);
@@ -330,12 +331,19 @@ void desk_return(Desk *d, const char *problem)
         if (problem) hub_say(h, problem, false);
         return;
     }
+    /* The game was on its way to the next stage. */
+    if (!h->draft.value[CHOICE_AFTER]) h->run.stage = (int8_t)d->entered;
     if (memcmp(&h->run, &d->written, sizeof h->run) && !save_run(d, &h->run) && !problem) problem = "The run can't be saved. Check free space and permissions.";
     hub_enter(h);
     if (problem) hub_say(h, problem, false);
-    else if (h->run.won) hub_say(h, "You have finished this run.", true);
-    else if (h->run.over) hub_say(h, "Game over. This run has ended.", false);
-    else hub_say(h, "Your run is saved.", true);
+    else if (h->run.won || h->run.over) hub_say(h, NULL, true); /* the map tells */
+    else if (h->run.cleared >> h->stage & 1 && !d->cleared) {
+        const int place = clear_place(d->entered);
+        char text[160], reward[80] = "";
+        if (place >= 0 && (unsigned)place < h->plan.count) reward_text(&h->plan, (Reward)h->plan.at[place], (unsigned)h->run.powers, reward, sizeof reward);
+        SDL_snprintf(text, sizeof text, "%s cleared%s%s", world_stages[h->stage].name, *reward ? ":  " : ".", reward);
+        hub_say(h, text, true);
+    } else hub_say(h, "Your run is saved.", true);
 }
 
 const char *desk_leaving(const Desk *d)
