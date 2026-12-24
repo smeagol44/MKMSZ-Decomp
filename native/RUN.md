@@ -14,7 +14,7 @@ textures or other game media are included.
 | Windows x64 | `Absolute-Zero-Windows-x64.zip` | Extract the whole archive, then open `absolute-zero.exe` |
 | Fallback for Linux and Deck | `absolute-zero-*.tar.gz` | Extract to a writable folder and run `absolute-zero` there. Keep the SDL library next to it |
 
-A Vulkan driver is required on Linux. The Linux AppImage needs glibc 2.35 or
+A Vulkan driver is required on Linux. The Linux AppImage needs glibc 2.34 or
 newer and the Steam Deck one 2.31, so try the latter on an older system.
 Where FUSE is missing, start an AppImage with `--appimage-extract-and-run`.
 The Windows program is not signed, so SmartScreen may ask first.

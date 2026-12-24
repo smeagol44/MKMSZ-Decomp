@@ -103,7 +103,7 @@ GitHub asks for an account and wraps each one in a ZIP.
 
 | Artifact | Contents | Built on |
 |---|---|---|
-| `Absolute-Zero-Linux-x86_64-AppImage` | one AppImage | Ubuntu 22.04, glibc 2.35 |
+| `Absolute-Zero-Linux-x86_64-AppImage` | one AppImage | Ubuntu 22.04, needs glibc 2.34 |
 | `Absolute-Zero-SteamDeck-x86_64-AppImage` | one AppImage | Steam Linux Runtime 3 SDK, glibc 2.31 |
 | `Absolute-Zero-Windows-x64` | the program, ready to extract | Windows Server 2022, ClangCL |
 | `absolute-zero-steamrt3-x64`, `absolute-zero-linux-x64-*` | the same folders as `.tar.gz` | as named |
