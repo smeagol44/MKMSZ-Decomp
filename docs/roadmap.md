@@ -16,7 +16,13 @@ priorities further down stay open and keep their rules.
 
 ### After the five-stage reference clear
 
+The owner reports a full 100% playthrough of Aurora V by Sagat, so all
+eight stages can be finished in live play. No route of it is recorded here.
+[Atlas II](campaigns/atlas/atlas2.md) turned the program into the packaged
+application Absolute Zero. Separating the Byward Engine is Atlas III.
+
 1. Run the [device checklist](../native/RUN.md) on Linux, Windows and Deck.
+   Start from the packages, and try the menus with a physical gamepad.
    Check real sound, floor overlap, inventory, checkpoint loads, save and
    resume and camera cuts at high refresh. Exercise Windows Vulkan and the
    open D3D12 duel case separately. Keep the owner-tested solo regression.

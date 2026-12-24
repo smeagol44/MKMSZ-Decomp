@@ -1,0 +1,545 @@
+#include "frontend.h"
+#include <math.h>
+#include <string.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
+/* Splash clock, in seconds. The game loads once the logo stands still. */
+#define SPLASH_IN 0.9
+#define SPLASH_HOLD 2.4
+#define SPLASH_OUT 3.2
+#define SPLASH_END 3.45
+
+static void add(Front *f, Item item, const char *label)
+{
+    f->rows[f->count++] = (Row){.item = item, .label = label};
+}
+
+static void add_setting(Front *f, Item item, const char *label, Setting which)
+{
+    Row *row = &f->rows[f->count];
+    add(f, item, label);
+    row->setting = which;
+    row->steps = true;
+    setting_text(f->prefs, which, row->value, sizeof row->value);
+}
+
+void front_refresh(Front *f)
+{
+    f->count = 0;
+    switch (f->screen) {
+    case SCREEN_ROM:
+        add(f, ITEM_BROWSE, "Browse");
+        if (f->first) add(f, ITEM_EXIT, "Exit");
+        else add(f, ITEM_BACK, "Back");
+        break;
+    case SCREEN_MAIN:
+        add(f, ITEM_PLAY, "Play");
+        add(f, ITEM_OPTIONS, "Options");
+        add(f, ITEM_EXIT, "Exit");
+        break;
+    case SCREEN_PLAY:
+        add(f, ITEM_CONTINUE, "Continue");
+        SDL_strlcpy(f->rows[0].value, f->saved ? f->saved : "", sizeof f->rows[0].value);
+        add_setting(f, ITEM_NEW, "New game", SETTING_DIFFICULTY);
+        add(f, ITEM_BACK, "Back");
+        break;
+    case SCREEN_OPTIONS:
+        for (int i = 0; i < SETTING_COUNT; ++i) {
+            /* The running game was started with its difficulty. */
+            if (i == SETTING_DIFFICULTY && f->behind == SCREEN_PAUSE) continue;
+            add_setting(f, ITEM_SETTING, setting_label((Setting)i), (Setting)i);
+        }
+        if (f->behind != SCREEN_PAUSE) {
+            add(f, ITEM_CONTROLS, "Controls");
+            add(f, ITEM_ROM, "Change ROM");
+        }
+        add(f, ITEM_BACK, "Back");
+        break;
+    case SCREEN_PAUSE:
+        add(f, ITEM_RESUME, "Resume");
+        add(f, ITEM_CONTROLS, "Controls");
+        add(f, ITEM_OPTIONS, "Options");
+        add(f, ITEM_TITLE, "Main menu");
+        break;
+    case SCREEN_CONTROLS: add(f, ITEM_BACK, "Back"); break;
+    case SCREEN_LEAVE:
+        add(f, ITEM_BACK, "Keep playing");
+        add(f, ITEM_TITLE, "Main menu");
+        break;
+    default: break;
+    }
+}
+
+int front_rows(const Front *f)
+{
+    return f->screen == SCREEN_BROWSE ? f->entry_count : f->count;
+}
+
+static void enter(Front *f, Screen screen)
+{
+    f->screen = f->next = screen;
+    f->leaving = false;
+    f->shown = 0;
+    if (screen == SCREEN_SPLASH) {
+        f->splash_time = 0;
+        f->asked = f->loaded = false;
+    }
+    if (screen != SCREEN_BROWSE) f->selected = f->last[screen];
+    front_refresh(f);
+    if (f->selected >= front_rows(f)) f->selected = 0;
+    f->marker = (float)f->selected;
+}
+
+static void go(Front *f, Screen screen)
+{
+    f->last[f->screen] = f->selected;
+    f->next = screen;
+    f->leaving = true;
+}
+
+static void say(Front *f, const char *text, bool good)
+{
+    SDL_strlcpy(f->notice, text ? text : "", sizeof f->notice);
+    f->good = good;
+}
+
+void front_open(Front *f, Settings *prefs, const char *saved, bool have_rom, const char *notice)
+{
+    *f = (Front){0};
+    f->prefs = prefs;
+    f->saved = saved;
+    f->first = !have_rom;
+    f->accept = "A";
+    f->back = "B";
+    f->behind = SCREEN_MAIN;
+    enter(f, have_rom ? SCREEN_MAIN : SCREEN_ROM);
+    say(f, notice, false);
+}
+
+static void forget_entries(Front *f)
+{
+    for (int i = 0; i < f->entry_count; ++i) {
+        SDL_free(f->entries[i].name);
+        SDL_free(f->entries[i].path);
+    }
+    SDL_free(f->entries);
+    f->entries = NULL;
+    f->entry_count = 0;
+}
+
+void front_close(Front *f)
+{
+    forget_entries(f);
+    SDL_free(f->folder);
+    SDL_free(f->path);
+    *f = (Front){0};
+}
+
+/* ---- Built-in file list ---- */
+
+static bool put_entry(Front *f, const char *name, const char *path, bool folder)
+{
+    Entry *grown = SDL_realloc(f->entries, sizeof(Entry) * (size_t)(f->entry_count + 1));
+    if (!grown) return false;
+    f->entries = grown;
+    f->entries[f->entry_count++] = (Entry){SDL_strdup(name), path ? SDL_strdup(path) : NULL, folder};
+    return true;
+}
+
+static bool cartridge(const char *name)
+{
+    const char *dot = strrchr(name, '.');
+    return dot && (!SDL_strcasecmp(dot, ".z64") || !SDL_strcasecmp(dot, ".n64") || !SDL_strcasecmp(dot, ".v64"));
+}
+
+static SDL_EnumerationResult SDLCALL found(void *data, const char *folder, const char *name)
+{
+    char *path = NULL;
+    SDL_PathInfo info;
+    if (*name == '.' || SDL_asprintf(&path, "%s%s", folder, name) < 0) return SDL_ENUM_CONTINUE;
+    if (SDL_GetPathInfo(path, &info) && (info.type == SDL_PATHTYPE_DIRECTORY || cartridge(name)))
+        put_entry(data, name, path, info.type == SDL_PATHTYPE_DIRECTORY);
+    SDL_free(path);
+    return SDL_ENUM_CONTINUE;
+}
+
+static int SDLCALL order(const void *a, const void *b)
+{
+    const Entry *p = a, *q = b;
+    /* Images first: they are what the player is looking for. */
+    if (p->folder != q->folder) return p->folder ? 1 : -1;
+    return SDL_strcasecmp(p->name, q->name);
+}
+
+static void list_places(Front *f)
+{
+    static const struct {
+        SDL_Folder which;
+        const char *name;
+    } known[] = {{SDL_FOLDER_DOWNLOADS, "Downloads"},
+                 {SDL_FOLDER_DOCUMENTS, "Documents"},
+                 {SDL_FOLDER_DESKTOP, "Desktop"},
+                 {SDL_FOLDER_HOME, "Home"}};
+    for (size_t i = 0; i < SDL_arraysize(known); ++i) {
+        const char *path = SDL_GetUserFolder(known[i].which);
+        if (path && SDL_GetPathInfo(path, NULL)) put_entry(f, known[i].name, path, true);
+    }
+#ifdef _WIN32
+    DWORD drives = GetLogicalDrives();
+    for (char letter = 'A'; letter <= 'Z'; ++letter) {
+        char path[] = {letter, ':', '\\', 0}, name[] = "Drive ?";
+        name[6] = letter;
+        if (drives & (1u << (letter - 'A'))) put_entry(f, name, path, true);
+    }
+#else
+    if (SDL_GetPathInfo("/run/media", NULL)) put_entry(f, "Removable drives", "/run/media", true);
+    else if (SDL_GetPathInfo("/media", NULL)) put_entry(f, "Removable drives", "/media", true);
+    put_entry(f, "Computer", "/", true);
+#endif
+}
+
+/* Show a folder, or the list of places for NULL. came_from is reselected. */
+static void open_folder(Front *f, const char *folder, const char *came_from)
+{
+    char *path = folder ? SDL_strdup(folder) : NULL, *from = came_from ? SDL_strdup(came_from) : NULL;
+    forget_entries(f);
+    say(f, NULL, false);
+    if (path) {
+        if (!SDL_EnumerateDirectory(path, found, f)) say(f, "This folder can't be opened.", false);
+        if (f->entry_count) SDL_qsort(f->entries, (size_t)f->entry_count, sizeof(Entry), order);
+        put_entry(f, "Up one level", NULL, true);
+        /* Keep the way out on top of the list. */
+        Entry up = f->entries[f->entry_count - 1];
+        memmove(f->entries + 1, f->entries, sizeof(Entry) * (size_t)(f->entry_count - 1));
+        f->entries[0] = up;
+    } else list_places(f);
+    f->selected = path && f->entry_count > 1 ? 1 : 0;
+    for (int i = 0; from && i < f->entry_count; ++i)
+        if (f->entries[i].path && !strcmp(f->entries[i].path, from)) f->selected = i;
+    f->top = SDL_max(0, f->selected - LIST_VISIBLE + 1);
+    f->marker = (float)f->selected;
+    SDL_free(f->folder);
+    f->folder = path;
+    SDL_free(from);
+}
+
+static void open_parent(Front *f)
+{
+    char *up = SDL_strdup(f->folder);
+    size_t n = up ? strlen(up) : 0;
+    while (n && (up[n - 1] == '/' || up[n - 1] == '\\')) up[--n] = 0;
+    char *from = n ? SDL_strdup(up) : NULL;
+    while (n && up[n - 1] != '/' && up[n - 1] != '\\') up[--n] = 0;
+    /* A user folder or a drive has the list of places above it. */
+    bool place = !n;
+    for (int i = 0; !place && i < SDL_FOLDER_COUNT; ++i) {
+        const char *known = SDL_GetUserFolder((SDL_Folder)i);
+        size_t length = known ? strlen(known) : 0;
+        while (length && (known[length - 1] == '/' || known[length - 1] == '\\')) --length;
+        place = from && length && length == strlen(from) && !strncmp(known, from, length);
+    }
+    open_folder(f, place ? NULL : up, from);
+    SDL_free(from);
+    SDL_free(up);
+}
+
+void front_browse(Front *f)
+{
+    if (f->screen != SCREEN_ROM) return;
+    open_folder(f, NULL, NULL);
+    go(f, SCREEN_BROWSE);
+}
+
+void front_offer(Front *f, const char *path)
+{
+    if (f->checking || f->screen >= SCREEN_PAUSE) return;
+    char *copy = SDL_strdup(path);
+    if (!copy) return;
+    SDL_free(f->path);
+    f->path = copy;
+    f->checking = true;
+    f->check_frames = 2;
+    say(f, NULL, false);
+}
+
+static const char *base_name(const char *path)
+{
+    const char *name = path;
+    for (; *path; ++path)
+        if (*path == '/' || *path == '\\') name = path + 1;
+    return name;
+}
+
+void front_checked(Front *f, const char *problem)
+{
+    f->checking = false;
+    if (!problem) {
+        bool changed = !f->first;
+        f->first = false;
+        f->last[SCREEN_MAIN] = 0;
+        say(f, changed ? "ROM changed." : NULL, true);
+        go(f, SCREEN_MAIN);
+        return;
+    }
+    char text[sizeof f->notice];
+    SDL_snprintf(text, sizeof text, "%.60s:  %s", base_name(f->path), problem);
+    say(f, text, false);
+    if (f->screen != SCREEN_ROM && f->screen != SCREEN_BROWSE) go(f, SCREEN_ROM);
+}
+
+void front_failed(Front *f, Screen screen, const char *problem)
+{
+    say(f, problem, false);
+    f->first = screen == SCREEN_ROM;
+    f->last[screen] = 0;
+    enter(f, screen);
+}
+
+void front_saved(Front *f, const char *saved)
+{
+    f->saved = saved;
+    front_refresh(f);
+}
+
+void front_pause(Front *f)
+{
+    f->last[SCREEN_PAUSE] = f->last[SCREEN_LEAVE] = 0;
+    f->behind = SCREEN_PAUSE;
+    say(f, NULL, false);
+    enter(f, SCREEN_PAUSE);
+}
+
+void front_menu(Front *f)
+{
+    f->behind = SCREEN_MAIN;
+    f->last[SCREEN_MAIN] = f->last[SCREEN_PLAY] = f->last[SCREEN_OPTIONS] = 0;
+    say(f, NULL, false);
+    enter(f, SCREEN_MAIN);
+}
+
+/* ---- Input ---- */
+
+static void leave(Front *f)
+{
+    switch (f->screen) {
+    case SCREEN_ROM:
+        if (f->first) f->request = REQUEST_EXIT;
+        else go(f, SCREEN_OPTIONS);
+        break;
+    case SCREEN_BROWSE:
+        if (f->folder) open_parent(f);
+        else go(f, SCREEN_ROM);
+        break;
+    case SCREEN_PLAY: go(f, SCREEN_MAIN); break;
+    case SCREEN_OPTIONS:
+        f->last[SCREEN_OPTIONS] = 0;
+        f->selected = 0;
+        go(f, f->behind);
+        break;
+    case SCREEN_CONTROLS: go(f, f->reader); break;
+    case SCREEN_PAUSE: f->request = REQUEST_RESUME; break;
+    case SCREEN_LEAVE: go(f, SCREEN_PAUSE); break;
+    default: break;
+    }
+}
+
+static void change(Front *f, const Row *row, int direction)
+{
+    f->setting = row->setting;
+    setting_step(f->prefs, row->setting, direction);
+    f->request = REQUEST_SETTING;
+    front_refresh(f);
+}
+
+static void play(Front *f, bool resume)
+{
+    f->resume = resume;
+    go(f, SCREEN_SPLASH);
+}
+
+static void activate(Front *f)
+{
+    if (f->screen == SCREEN_BROWSE) {
+        if (!f->entry_count) return;
+        const Entry *e = &f->entries[f->selected];
+        if (!e->path) leave(f);
+        else if (e->folder) open_folder(f, e->path, NULL);
+        else front_offer(f, e->path);
+        return;
+    }
+    if (!f->count) return;
+    const Row *row = &f->rows[f->selected];
+    switch (row->item) {
+    case ITEM_BROWSE:
+        /* A system dialog can't be used with a pad. */
+        if (f->input == INPUT_PAD) front_browse(f);
+        else f->request = REQUEST_DIALOG;
+        break;
+    case ITEM_EXIT: f->request = REQUEST_EXIT; break;
+    case ITEM_PLAY:
+        say(f, NULL, false);
+        if (f->saved) {
+            f->last[SCREEN_PLAY] = 0;
+            go(f, SCREEN_PLAY);
+        } else play(f, false);
+        break;
+    case ITEM_CONTINUE: play(f, true); break;
+    case ITEM_NEW: play(f, false); break;
+    case ITEM_OPTIONS:
+        say(f, NULL, false);
+        go(f, SCREEN_OPTIONS);
+        break;
+    case ITEM_CONTROLS:
+        f->reader = f->screen;
+        go(f, SCREEN_CONTROLS);
+        break;
+    case ITEM_SETTING: change(f, row, 0); break;
+    case ITEM_ROM: go(f, SCREEN_ROM); break;
+    case ITEM_BACK: leave(f); break;
+    case ITEM_RESUME: f->request = REQUEST_RESUME; break;
+    case ITEM_TITLE:
+        if (f->screen == SCREEN_LEAVE) f->request = REQUEST_TITLE;
+        else go(f, SCREEN_LEAVE);
+        break;
+    }
+}
+
+static void choose(Front *f, int row)
+{
+    f->selected = SDL_clamp(row, 0, SDL_max(front_rows(f) - 1, 0));
+    if (f->screen != SCREEN_BROWSE) return;
+    if (f->selected < f->top) f->top = f->selected;
+    if (f->selected >= f->top + LIST_VISIBLE) f->top = f->selected - LIST_VISIBLE + 1;
+}
+
+void front_nav(Front *f, Nav nav)
+{
+    if (f->screen == SCREEN_SPLASH) {
+        /* Skip, but never past the loading or out of the fade. */
+        if (nav >= NAV_ACCEPT && f->loaded && f->splash_time < SPLASH_HOLD) f->splash_time = SPLASH_HOLD;
+        return;
+    }
+    if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
+    int count = front_rows(f);
+    const Row *row = f->screen != SCREEN_BROWSE && f->count ? &f->rows[f->selected] : NULL;
+    switch (nav) {
+    case NAV_UP:
+    case NAV_DOWN: {
+        int to = f->selected + (nav == NAV_UP ? -1 : 1);
+        if (f->screen != SCREEN_BROWSE && count) to = (to + count) % count;
+        choose(f, to);
+        break;
+    }
+    case NAV_LEFT:
+    case NAV_RIGHT:
+        if (row && row->steps) change(f, row, nav == NAV_LEFT ? -1 : 1);
+        else if (f->screen == SCREEN_BROWSE) choose(f, f->selected + (nav == NAV_LEFT ? -LIST_VISIBLE : LIST_VISIBLE));
+        break;
+    case NAV_ACCEPT: activate(f); break;
+    case NAV_BACK: leave(f); break;
+    case NAV_MENU:
+        if (f->behind == SCREEN_PAUSE) f->request = REQUEST_RESUME;
+        break;
+    }
+}
+
+Box front_box(const Front *f, int row)
+{
+    float y = (float)row;
+    switch (f->screen) {
+    case SCREEN_ROM: return (Box){520, 418 + 58 * y + (y > 0 ? 100 : 0), 240, 48};
+    case SCREEN_BROWSE: return (Box){240, 170 + 44 * (y - (float)f->top), 800, 42};
+    case SCREEN_OPTIONS: return (Box){330, 144 + 54 * y, 620, 48};
+    case SCREEN_CONTROLS: return (Box){460, 588, 360, 48};
+    case SCREEN_PAUSE:
+    case SCREEN_LEAVE: return (Box){460, 306 + 56 * y, 360, 48};
+    default: return (Box){440, 436 + 56 * y, 400, 48};
+    }
+}
+
+void front_point(Front *f, float x, float y, bool click)
+{
+    if (f->screen == SCREEN_SPLASH) {
+        if (click) front_nav(f, NAV_ACCEPT);
+        return;
+    }
+    if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
+    for (int i = 0; i < front_rows(f); ++i) {
+        if (f->screen == SCREEN_BROWSE && (i < f->top || i >= f->top + LIST_VISIBLE)) continue;
+        Box b = front_box(f, i);
+        if (x < b.x || x >= b.x + b.w || y < b.y || y >= b.y + b.h) continue;
+        f->selected = i;
+        if (!click) return;
+        const Row *row = &f->rows[i];
+        /* The value takes the right part of its row, with an arrow at each end. */
+        if (f->screen != SCREEN_BROWSE && row->steps && x > b.x + b.w * .5f)
+            change(f, row, x < b.x + b.w * .75f ? -1 : 1);
+        else activate(f);
+        return;
+    }
+}
+
+void front_wheel(Front *f, int rows)
+{
+    if (f->screen != SCREEN_BROWSE || f->leaving || f->checking) return;
+    f->top = SDL_clamp(f->top - rows, 0, SDL_max(0, f->entry_count - LIST_VISIBLE));
+    f->selected = SDL_clamp(f->selected, f->top, SDL_min(f->top + LIST_VISIBLE, f->entry_count) - 1);
+}
+
+Request front_take(Front *f)
+{
+    Request r = f->request;
+    f->request = REQUEST_NONE;
+    return r;
+}
+
+/* ---- Time ---- */
+
+static float toward(float from, float to, float amount)
+{
+    return from < to ? SDL_min(from + amount, to) : SDL_max(from - amount, to);
+}
+
+static float smooth(double x)
+{
+    float t = (float)SDL_clamp(x, 0.0, 1.0);
+    return t * t * (3 - 2 * t);
+}
+
+void front_tick(Front *f, float seconds)
+{
+    /* Loading must not eat the splash. */
+    float dt = SDL_clamp(seconds, 0.0f, 0.05f);
+    f->time += dt;
+    if (f->leaving) {
+        f->shown = toward(f->shown, 0, dt / .12f);
+        bool dark = f->next != SCREEN_SPLASH || f->backdrop <= 0;
+        if (f->shown <= 0 && dark) enter(f, f->next);
+    } else f->shown = toward(f->shown, 1, dt / .22f);
+
+    Screen to = f->leaving ? f->next : f->screen;
+    bool branded = to == SCREEN_MAIN || to == SCREEN_PLAY;
+    f->brand = toward(f->brand, branded, dt / .3f);
+    f->backdrop = toward(f->backdrop, to < SCREEN_PAUSE && f->behind != SCREEN_PAUSE, dt / .4f);
+    f->marker += ((float)f->selected - f->marker) * (1 - expf(-22 * dt));
+    f->curtain = f->screen == SCREEN_SPLASH ? 1 : toward(f->curtain, 0, dt / .6f);
+
+    if (f->checking && f->check_frames && !--f->check_frames) f->request = REQUEST_CHECK;
+    if (f->screen != SCREEN_SPLASH) return;
+    if (!f->asked && f->splash_time >= SPLASH_IN) {
+        f->asked = true;
+        f->splash = 1;
+        f->request = REQUEST_LOAD;
+        return;
+    }
+    if (!f->asked || f->loaded) f->splash_time += dt;
+    f->splash = f->splash_time < SPLASH_HOLD ? smooth(f->splash_time / SPLASH_IN)
+                                             : 1 - smooth((f->splash_time - SPLASH_HOLD) / (SPLASH_OUT - SPLASH_HOLD));
+    if (f->splash_time >= SPLASH_END) {
+        enter(f, SCREEN_GAME);
+        f->request = REQUEST_START;
+    }
+}

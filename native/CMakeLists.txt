@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
-project(Aurora VERSION 0.5.0 LANGUAGES C)
+project(AbsoluteZero VERSION 0.6.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+# Windows packages run without a separately installed Visual C++ runtime.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 include(CTest)
 
 function(aurora_warnings target)
@@ -75,7 +77,39 @@ add_library(developer_ui STATIC
 target_include_directories(developer_ui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
 target_link_libraries(developer_ui PUBLIC SDL3::SDL3)
 
-add_library(platform STATIC app/platform.c app/options.c)
+# Header-only SVG reader for the two official marks.
+FetchContent_Declare(nanosvg
+  URL https://codeload.github.com/memononen/nanosvg/tar.gz/239e102ec2c691f2902e20ace2ed36ee4a35cfe6
+  URL_HASH SHA256=2bc68bdb518d7800252042e5cad50a0ab321596f0cbf49ef2a752926329063d2
+  SOURCE_SUBDIR none)
+FetchContent_MakeAvailable(nanosvg)
+
+# The program carries its own artwork and fonts, so nothing has to be found
+# at run time. The SVG files are used unmodified.
+set(embedded "${CMAKE_CURRENT_BINARY_DIR}/embedded.c")
+set(embed_list app_mark=Absolute-Zero.svg engine_mark=Byward-Master.svg
+  font_medium=Barlow-Medium.ttf font_regular=Barlow-Regular.ttf)
+set(embed_text "#include \"art.h\"\n")
+foreach(entry IN LISTS embed_list)
+  string(REPLACE "=" ";" entry "${entry}")
+  list(GET entry 0 name)
+  list(GET entry 1 file)
+  set(file "${CMAKE_CURRENT_SOURCE_DIR}/assets/${file}")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+  file(READ "${file}" bytes HEX)
+  string(REGEX REPLACE "(................................)" "\\1\n" bytes "${bytes}")
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${bytes}")
+  string(APPEND embed_text "const unsigned char ${name}[] = {\n${bytes}};\nconst size_t ${name}_size = sizeof ${name};\n")
+endforeach()
+file(CONFIGURE OUTPUT "${embedded}" CONTENT "${embed_text}" @ONLY)
+add_library(art STATIC app/art.c "${embedded}")
+target_include_directories(art PUBLIC app PRIVATE "${nanosvg_SOURCE_DIR}/src")
+target_link_libraries(art PUBLIC SDL3::SDL3)
+if(NOT MSVC)
+  target_link_libraries(art PUBLIC m)
+endif()
+
+add_library(platform STATIC app/platform.c app/options.c app/settings.c app/frontend.c)
 target_include_directories(platform PUBLIC app)
 target_link_libraries(platform PUBLIC aurora_core SDL3::SDL3)
 aurora_warnings(platform)
@@ -120,21 +154,58 @@ if(BUILD_TESTING)
   set_tests_properties(encounter PROPERTIES TIMEOUT 15)
 endif()
 
-add_executable(aurora app/main.c app/play.c app/save_file.c app/music.c app/stacks.c app/training.c app/scene.cpp app/sdl_gpu.cpp)
-target_link_libraries(aurora PRIVATE platform developer_ui recovered stage)
-aurora_warnings(aurora)
-copy_sdl(aurora)
+# Icon files drawn from the official SVG by the same code as the window icon.
+add_executable(make_icon app/make_icon.c)
+target_link_libraries(make_icon PRIVATE art)
+aurora_warnings(make_icon)
+copy_sdl(make_icon)
+if(BUILD_TESTING)
+  add_test(NAME icons COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/icons.py"
+    $<TARGET_FILE:make_icon>)
+  add_executable(frontend_test tests/frontend.c app/save_file.c app/rom.c)
+  target_link_libraries(frontend_test PRIVATE platform recovered stage)
+  aurora_warnings(frontend_test)
+  copy_sdl(frontend_test)
+  add_test(NAME frontend COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/frontend.py"
+    $<TARGET_FILE:frontend_test>)
+  add_executable(shell_test tests/shell.c app/shell.c app/save_file.c)
+  target_link_libraries(shell_test PRIVATE platform recovered stage)
+  aurora_warnings(shell_test)
+  copy_sdl(shell_test)
+  add_test(NAME shell COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/frontend.py"
+    $<TARGET_FILE:shell_test>)
+  set_tests_properties(shell PROPERTIES TIMEOUT 120)
+endif()
+
+add_executable(absolute-zero app/main.c app/shell.c app/rom.c app/play.c app/save_file.c app/music.c app/stacks.c
+  app/training.c app/scene.cpp app/frontend_draw.cpp app/sdl_gpu.cpp)
+target_link_libraries(absolute-zero PRIVATE platform art developer_ui recovered stage)
+target_compile_definitions(absolute-zero PRIVATE AZ_VERSION="${PROJECT_VERSION}")
+aurora_warnings(absolute-zero)
+copy_sdl(absolute-zero)
+if(WIN32)
+  add_custom_command(OUTPUT absolute-zero.ico
+    COMMAND make_icon absolute-zero.ico DEPENDS make_icon VERBATIM)
+  configure_file(package/absolute-zero.rc.in absolute-zero.rc @ONLY)
+  set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.rc" PROPERTIES
+    OBJECT_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.ico")
+  target_sources(absolute-zero PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.rc"
+    "${CMAKE_CURRENT_BINARY_DIR}/absolute-zero.ico" package/absolute-zero.manifest)
+  enable_language(RC)
+endif()
 
 # A single relocatable directory. Only bundle the audited dependency builds.
-set_target_properties(aurora PROPERTIES INSTALL_RPATH "$ORIGIN")
-install(TARGETS aurora RUNTIME DESTINATION .)
+set_target_properties(absolute-zero PROPERTIES INSTALL_RPATH "$ORIGIN")
+install(TARGETS absolute-zero RUNTIME DESTINATION .)
 if(NOT AURORA_SYSTEM_SDL)
   if(WIN32)
     install(FILES $<TARGET_FILE:SDL3::SDL3> DESTINATION .)
   else()
     install(FILES $<TARGET_FILE:SDL3::SDL3> DESTINATION . RENAME libSDL3.so.0)
   endif()
-  install(FILES ${sdl3_SOURCE_DIR}/LICENSE.txt DESTINATION . RENAME SDL-LICENSE.txt)
+  install(FILES ${sdl3_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME SDL.txt)
 endif()
-install(FILES ${imgui_SOURCE_DIR}/LICENSE.txt DESTINATION . RENAME ImGui-LICENSE.txt)
+install(FILES ${imgui_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME ImGui.txt)
+install(FILES ${nanosvg_SOURCE_DIR}/LICENSE.txt DESTINATION licenses RENAME NanoSVG.txt)
+install(FILES assets/Barlow-OFL.txt DESTINATION licenses RENAME Barlow.txt)
 install(FILES RUN.md DESTINATION .)

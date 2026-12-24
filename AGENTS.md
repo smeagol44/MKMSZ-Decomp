@@ -29,6 +29,13 @@ a submission log. Include no game assets in packages or CI. Keep dependency
 pins and notices with the native build. Owner approval is required before
 introducing a project license or GPL dependency.
 
+The application is Absolute Zero, its engine the Byward Engine and its
+executable `absolute-zero`. Aurora names development campaigns only. Use the
+two SVGs in `native/assets` unmodified, and show the Byward mark only on the
+engine splash. A new option is a row in `native/app/settings.c`, which both
+menus share. List every file that a package may hold in
+`native/package/contents.py`.
+
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
 [private tests](native/README.md#campaign-private-regression). Gate all
 overlay calls and measurements on the loaded bank and PC. Keep the stock

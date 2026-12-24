@@ -207,6 +207,22 @@ Music *music_open(const uint8_t *rom, bool offline)
     return m;
 }
 
+/* The block cursor stops with the device, so queued commands keep their
+ * distance to it. */
+void music_pause(Music *m, bool pause)
+{
+    if (!m || !m->stream) return;
+    if (!(pause ? SDL_PauseAudioStreamDevice(m->stream) : SDL_ResumeAudioStreamDevice(m->stream)))
+        SDL_Log("Audio pause: %s", SDL_GetError());
+}
+
+/* Squared, so that equal steps sound about equally large. */
+void music_volume(Music *m, unsigned percent)
+{
+    float level = (float)percent / 100;
+    if (m && m->stream) SDL_SetAudioStreamGain(m->stream, level * level);
+}
+
 void music_close(Music *m)
 {
     if (!m) return;

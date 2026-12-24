@@ -90,6 +90,11 @@ the same rule for calls originating inside lifted C. Run the texture-group
 initializer because it also starts gameplay processes. Keep the save codec
 in the game and host file operations in the application.
 
+[Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
+menus, splash, options and pause live in `native/app` and only start, hold
+and end a game session. They never write guest memory. Runs with
+`--rom`, `--replay` or `--verify` do not pass through them.
+
 The stage owns the original scheduler and an explicit
 list of host services. Resolve guest addresses through bounded big-endian
 accessors. Give each projected function a typed adapter with explicit

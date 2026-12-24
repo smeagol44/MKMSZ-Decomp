@@ -1,0 +1,311 @@
+/* Settings file, image check and menu flow. No window and no image needed.
+ * tests/frontend.py runs this in an empty folder. */
+#include "frontend.h"
+#include "rom.h"
+#include "save_file.h"
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(x)                                                                                             \
+    do {                                                                                                     \
+        if (!(x)) {                                                                                          \
+            fprintf(stderr, "%s:%d %s: %s\n", __FILE__, __LINE__, #x, SDL_GetError());                       \
+            return false;                                                                                    \
+        }                                                                                                    \
+    } while (0)
+
+static bool contains(const char *file, const char *text)
+{
+    char *data = SDL_LoadFile(file, NULL);
+    bool found = data && strstr(data, text);
+    SDL_free(data);
+    return found;
+}
+
+static bool settings(void)
+{
+    Profile p;
+    profile_open(&p, SDL_strdup("./"));
+    CHECK(p.prefs.cap == 120 && p.prefs.blend && !p.prefs.overlay && p.prefs.volume == 100 && !p.rom);
+    for (int i = 0; i < SETTING_COUNT; ++i) {
+        /* Every choice survives the file, and stepping stays in range. */
+        Settings before = p.prefs;
+        for (int j = 0; j < 12; ++j) {
+            char on_screen[24], again[24];
+            setting_step(&p.prefs, (Setting)i, j < 6 ? 1 : -1);
+            setting_text(&p.prefs, (Setting)i, on_screen, sizeof on_screen);
+            CHECK(*on_screen && profile_save(&p));
+            Profile q;
+            profile_open(&q, SDL_strdup("./"));
+            setting_text(&q.prefs, (Setting)i, again, sizeof again);
+            CHECK(!strcmp(on_screen, again));
+            profile_close(&q);
+        }
+        p.prefs = before;
+    }
+    CHECK(profile_remember(&p, "/games/M\xc3\xbcller = 1/MKMSZ.z64"));
+    CHECK(!profile_remember(&p, "/two\nlines") && !p.rom);
+    CHECK(profile_remember(&p, "/games/M\xc3\xbcller = 1/MKMSZ.z64"));
+    profile_close(&p);
+
+    static const char damaged[] = "volume=900\nframe_rate=77\ndifficulty=x\nfullscreen=1\r\nfuture_option=3\nrom=/a b\n";
+    CHECK(SDL_SaveFile("settings.ini", damaged, sizeof damaged - 1));
+    profile_open(&p, SDL_strdup("./"));
+    CHECK(p.prefs.volume == 100 && p.prefs.cap == 120 && p.prefs.difficulty == 2 && p.prefs.fullscreen);
+    CHECK(p.rom && !strcmp(p.rom, "/a b"));
+    CHECK(profile_save(&p) && contains("settings.ini", "\nfuture_option=3\n"));
+    /* A write that can't finish leaves the file and the folder as they were. */
+    CHECK(SDL_CreateDirectory("settings.ini.tmp"));
+    p.prefs.volume = 10;
+    CHECK(!profile_save(&p) && contains("settings.ini", "volume=100\n"));
+    CHECK(SDL_RemovePath("settings.ini.tmp") && SDL_RemovePath("settings.ini"));
+    profile_close(&p);
+    return true;
+}
+
+static void put_word(uint8_t *b, uint32_t v)
+{
+    for (int i = 0; i < 4; ++i) b[i] = (uint8_t)(v >> (24 - 8 * i));
+}
+
+static bool same(const char *file, const void *bytes, size_t size)
+{
+    size_t length = 0;
+    void *data = SDL_LoadFile(file, &length);
+    bool equal = data && length == size && !memcmp(data, bytes, size);
+    SDL_free(data);
+    return equal;
+}
+
+static int entries(const char *folder)
+{
+    int count = -1;
+    SDL_free(SDL_GlobDirectory(folder, NULL, 0, &count));
+    return count;
+}
+
+/* The save and preferences of a development build in new/Aurora/. */
+static bool adoption(void)
+{
+    uint8_t save[SAVE_SIZE] = {0};
+    const uint8_t old[] = {'A', 'U', 'R', '1', 4, 1, 0, 1};
+#define UNTOUCHED                                                                                            \
+    (entries("new/Aurora") == 2 && same("new/Aurora/campaign.sav", save, sizeof save) &&                      \
+     same("new/Aurora/settings.dat", old, sizeof old))
+    CHECK(SDL_CreateDirectory("new/Aurora"));
+    CHECK(adopt_save(NULL) && adopt_save("new/") && !SDL_GetPathInfo("new/campaign.sav", NULL));
+    for (int i = 0; i < 14; ++i) put_word(save + 4 + 4 * i, 1);
+    CHECK(SDL_SaveFile("new/Aurora/campaign.sav", save, sizeof save) && adopt_save("new/"));
+    CHECK(!saved_stage("new/"));
+    CHECK(SDL_RemovePath("new/campaign.sav"));
+
+    /* Two used slots out of order. The larger sequence number is newer. */
+    const uint32_t used[2][3] = {{3, 7, 8}, {9, 6, 1}};
+    for (int i = 0; i < 2; ++i) {
+        put_word(save + 4 + 4 * used[i][0], 0);
+        put_word(save + 0x5c + 0x7c * used[i][0], used[i][1]);
+        put_word(save + 0x60 + 0x7c * used[i][0], used[i][2]);
+    }
+    CHECK(SDL_SaveFile("new/Aurora/campaign.sav", save, sizeof save));
+    CHECK(SDL_SaveFile("new/Aurora/settings.dat", old, sizeof old));
+
+    /* A copy that fails: the old preferences count, nothing is written in
+     * either folder, and the next launch is in the same position. */
+    CHECK(SDL_CreateDirectory("new/campaign.sav.tmp/blocked"));
+    Profile p;
+    for (int launch = 0; launch < 2; ++launch) {
+        profile_open(&p, SDL_strdup("new/"));
+        CHECK(p.pending && !strcmp(p.folder, "new/"));
+        CHECK(p.prefs.cap == 144 && !p.prefs.blend && p.prefs.fullscreen && !p.prefs.overlay);
+        CHECK(!profile_save(&p) && !profile_remember(&p, "image.z64") && !profile_adopt(&p) && p.pending);
+        CHECK(!saved_stage("new/") && !SDL_GetPathInfo("new/settings.ini", NULL));
+        CHECK(!SDL_GetPathInfo("new/campaign.sav", NULL) && UNTOUCHED);
+        if (!launch) profile_close(&p);
+    }
+
+    /* Once the cause is gone the same session gets the saves. */
+    CHECK(SDL_RemovePath("new/campaign.sav.tmp/blocked") && SDL_RemovePath("new/campaign.sav.tmp"));
+    CHECK(profile_adopt(&p) && !p.pending && profile_save(&p));
+    const char *stage = saved_stage(p.folder);
+    CHECK(stage && !strcmp(stage, "Bridge") && same("new/campaign.sav", save, sizeof save) && UNTOUCHED);
+
+    /* What the game writes afterwards stays in the new folder. */
+    CampaignSave game;
+    char *path = open_save_file(&game, p.folder);
+    CHECK(path && !strcmp(path, "new/campaign.sav") && game.present && !game.blocked);
+    put_word(game.bytes + 0x60 + 0x7c * 3, 5);
+    CHECK(game.commit(game.context, game.bytes));
+    SDL_free(path);
+    stage = saved_stage(p.folder);
+    CHECK(stage && !strcmp(stage, "Fire") && UNTOUCHED);
+    profile_close(&p);
+
+    /* Once only. Later changes to the old folder have no effect. */
+    CHECK(SDL_RemovePath("new/campaign.sav") && adopt_save("new/"));
+    CHECK(!SDL_GetPathInfo("new/campaign.sav", NULL) && UNTOUCHED);
+    CHECK(SDL_SaveFile("new/campaign.sav", "short", 5) && !saved_stage("new/"));
+#undef UNTOUCHED
+    return true;
+}
+
+static bool image(void)
+{
+    enum { WHOLE = 0x1000000 };
+    uint8_t *b = SDL_calloc(1, WHOLE);
+    CHECK(b);
+    CHECK(strstr(rom_problem("nothing.z64"), "found"));
+    CHECK(strstr(rom_problem("new"), "folder"));
+    CHECK(SDL_SaveFile("a.z64", "PK\3\4....", 8) && strstr(rom_problem("a.z64"), "ZIP"));
+    CHECK(SDL_SaveFile("a.z64", "", 0) && strstr(rom_problem("a.z64"), "16 MB"));
+    CHECK(SDL_SaveFile("a.z64", b, WHOLE) && strstr(rom_problem("a.z64"), "different game"));
+    memcpy(b, "\x37\x80\x40\x12", 4);
+    CHECK(SDL_SaveFile("a.z64", b, WHOLE) && strstr(rom_problem("a.z64"), "byte order"));
+    memcpy(b, "\x80\x37\x12\x40", 4);
+    memcpy(b + 0x3b, "NMYE", 4);
+    CHECK(SDL_SaveFile("a.z64", b, WHOLE) && strstr(rom_problem("a.z64"), "another version"));
+    SDL_free(b);
+    CHECK(SDL_RemovePath("a.z64"));
+    return true;
+}
+
+static Request run(Front *f, float seconds)
+{
+    for (float t = 0; t < seconds; t += 1.f / 60) {
+        front_tick(f, 1.f / 60);
+        Request r = front_take(f);
+        if (r) return r;
+    }
+    return REQUEST_NONE;
+}
+
+static bool press(Front *f, Nav nav, Screen expected)
+{
+    front_nav(f, nav);
+    run(f, 1);
+    return f->screen == expected;
+}
+
+static bool menus(void)
+{
+    Settings prefs = defaults();
+    Front f;
+    front_open(&f, &prefs, NULL, false, NULL);
+    CHECK(f.screen == SCREEN_ROM);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_DIALOG);
+    /* With a pad, or without a system dialog, the built-in list opens. */
+    f.input = INPUT_PAD;
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_BROWSE) && f.entry_count && !f.folder);
+    CHECK(press(&f, NAV_BACK, SCREEN_ROM));
+
+    front_offer(&f, "folder/bad.z64");
+    CHECK(run(&f, 1) == REQUEST_CHECK && !strcmp(f.path, "folder/bad.z64"));
+    front_nav(&f, NAV_BACK);
+    CHECK(front_take(&f) == REQUEST_NONE);
+    front_checked(&f, "Wrong.");
+    CHECK(f.screen == SCREEN_ROM && strstr(f.notice, "bad.z64") && strstr(f.notice, "Wrong."));
+    front_offer(&f, "good.z64");
+    CHECK(run(&f, 1) == REQUEST_CHECK);
+    front_checked(&f, NULL);
+    run(&f, 1);
+    CHECK(f.screen == SCREEN_MAIN && !*f.notice && !f.selected);
+    CHECK(press(&f, NAV_BACK, SCREEN_MAIN));
+
+    /* Options change the shared settings and stay within their range. */
+    front_nav(&f, NAV_DOWN);
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));
+    front_nav(&f, NAV_DOWN);
+    front_nav(&f, NAV_RIGHT);
+    CHECK(front_take(&f) == REQUEST_SETTING && f.setting == SETTING_FRAME_RATE && prefs.cap == 144);
+    Box b = front_box(&f, 1);
+    front_point(&f, b.x + b.w - 5, b.y + 5, true);
+    CHECK(front_take(&f) == REQUEST_SETTING && prefs.cap == 165);
+    front_point(&f, b.x + b.w * .6f, b.y + 5, true);
+    CHECK(front_take(&f) == REQUEST_SETTING && prefs.cap == 144);
+    CHECK(press(&f, NAV_BACK, SCREEN_MAIN) && f.selected == 1);
+
+    /* No saved game: Play leads to the splash, which waits for the load. */
+    front_nav(&f, NAV_UP);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(run(&f, 5) == REQUEST_LOAD && f.screen == SCREEN_SPLASH && !f.resume && f.splash >= 1);
+    CHECK(run(&f, 5) == REQUEST_NONE && f.screen == SCREEN_SPLASH);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(run(&f, .1f) == REQUEST_NONE && f.splash >= 1);
+    f.loaded = true;
+    CHECK(run(&f, .1f) == REQUEST_NONE && run(&f, 5) == REQUEST_START && f.screen == SCREEN_GAME && f.splash <= 0);
+
+    front_pause(&f);
+    front_nav(&f, NAV_MENU);
+    CHECK(front_take(&f) == REQUEST_RESUME);
+    CHECK(press(&f, NAV_DOWN, SCREEN_PAUSE) && press(&f, NAV_ACCEPT, SCREEN_CONTROLS));
+    CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));
+    front_nav(&f, NAV_DOWN);
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));
+    for (int i = 0; i < f.count; ++i)
+        CHECK(f.rows[i].item != ITEM_ROM && (f.rows[i].item != ITEM_SETTING || f.rows[i].setting != SETTING_DIFFICULTY));
+    CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));
+    /* Giving up a game takes a second, separate choice. */
+    front_nav(&f, NAV_DOWN);
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_LEAVE) && f.rows[f.selected].item == ITEM_BACK);
+    front_nav(&f, NAV_DOWN);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_TITLE);
+
+    front_saved(&f, "Wind");
+    front_menu(&f);
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_PLAY) && !strcmp(f.rows[0].value, "Wind"));
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(run(&f, 5) == REQUEST_LOAD && f.resume);
+    front_failed(&f, SCREEN_ROM, "Gone.");
+    CHECK(f.screen == SCREEN_ROM);
+    front_nav(&f, NAV_BACK);
+    CHECK(front_take(&f) == REQUEST_EXIT);
+    front_close(&f);
+    return true;
+}
+
+static bool browsing(void)
+{
+    Settings prefs = defaults();
+    Front f;
+    char name[64];
+    CHECK(SDL_CreateDirectory("list/inner") && SDL_SaveFile("list/notes.txt", "x", 1) && SDL_SaveFile("list/.hidden.z64", "x", 1));
+    for (int i = 0; i < 20; ++i) {
+        SDL_snprintf(name, sizeof name, "list/%c.Z64", 'a' + i);
+        CHECK(SDL_SaveFile(name, "x", 1));
+    }
+    front_open(&f, &prefs, NULL, false, NULL);
+    front_browse(&f);
+    run(&f, 1);
+    CHECK(f.screen == SCREEN_BROWSE);
+    /* Point the last place at the test folder instead of the real disk. */
+    Entry *last = &f.entries[f.entry_count - 1];
+    SDL_free(last->path);
+    char *here = SDL_GetCurrentDirectory();
+    CHECK(here && SDL_asprintf(&last->path, "%slist", here) > 0);
+    SDL_free(here);
+    f.selected = f.entry_count - 1;
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(f.entry_count == 22 && !f.entries[0].path && f.selected == 1 && !strcmp(f.entries[1].name, "a.Z64"));
+    CHECK(f.entries[21].folder && !strcmp(f.entries[21].name, "inner"));
+    for (int i = 0; i < 30; ++i) front_nav(&f, NAV_DOWN);
+    CHECK(f.selected == 21 && f.top == 22 - LIST_VISIBLE);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(f.entry_count == 1);
+    front_nav(&f, NAV_BACK);
+    CHECK(f.entry_count == 22 && f.selected == 21);
+    front_wheel(&f, 50);
+    CHECK(!f.top && f.selected < LIST_VISIBLE);
+    Box b = front_box(&f, 3);
+    front_point(&f, b.x + 9, b.y + 9, true);
+    CHECK(run(&f, 1) == REQUEST_CHECK && strstr(f.path, "c.Z64"));
+    front_close(&f);
+    return true;
+}
+
+int main(void)
+{
+    if (!settings() || !adoption() || !image() || !menus() || !browsing()) return 1;
+    puts("Settings, earlier files, image check, menus and file list passed");
+    return 0;
+}
