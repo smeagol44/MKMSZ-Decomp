@@ -1,4 +1,5 @@
 #include "donor.h"
+#include <byward/deflate.h>
 #include <byward/sha256.h>
 #include <stdlib.h>
 #include <string.h>
@@ -236,145 +237,13 @@ uint16_t donor_color(const uint8_t *rom, uint32_t palette, unsigned index)
     return c & 1 ? (uint16_t)(0x8000 | (c >> 1 & 31) << 10 | (c >> 6 & 31) << 5 | c >> 11) : 0;
 }
 
-/* ---- Deflate ------------------------------------------------------------- */
-
-typedef struct {
-    const uint8_t *at, *end;
-    uint32_t held;
-    unsigned bits;
-    bool bad;
-} Packed;
-enum { LONGEST = 15, LETTERS = 288 };
-typedef struct {
-    uint16_t count[LONGEST + 1], symbol[LETTERS];
-} Code;
-
-static unsigned take(Packed *p, unsigned count)
-{
-    while (p->bits < count) {
-        if (p->at == p->end) {
-            p->bad = true;
-            return 0;
-        }
-        p->held |= (uint32_t)*p->at++ << p->bits;
-        p->bits += 8;
-    }
-    const unsigned n = p->held & ((1u << count) - 1);
-    p->held >>= count;
-    p->bits -= count;
-    return n;
-}
-
-static void make_code(Code *c, const uint8_t *length, unsigned count)
-{
-    unsigned first[LONGEST + 2] = {0};
-    memset(c, 0, sizeof *c);
-    for (unsigned i = 0; i < count; ++i) ++c->count[length[i]];
-    c->count[0] = 0;
-    for (unsigned i = 1; i <= LONGEST; ++i) first[i + 1] = first[i] + c->count[i];
-    for (unsigned i = 0; i < count; ++i)
-        if (length[i]) c->symbol[first[length[i]]++] = (uint16_t)i;
-}
-
-static unsigned letter(Packed *p, const Code *c)
-{
-    int code = 0, first = 0, index = 0;
-    for (int length = 1; length <= LONGEST && !p->bad; ++length) {
-        code |= (int)take(p, 1);
-        const int count = c->count[length];
-        if (code - count < first) return c->symbol[index + code - first];
-        index += count;
-        first = (first + count) << 1;
-        code <<= 1;
-    }
-    p->bad = true;
-    return 0;
-}
-
-static void read_codes(Packed *p, Code *letters, Code *distances)
-{
-    static const uint8_t place[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
-    uint8_t length[LETTERS + 32] = {0};
-    Code lengths;
-    const unsigned many = take(p, 5) + 257, far = take(p, 5) + 1, codes = take(p, 4) + 4;
-    for (unsigned i = 0; i < codes; ++i) length[place[i]] = (uint8_t)take(p, 3);
-    make_code(&lengths, length, 19);
-    memset(length, 0, sizeof length);
-    for (unsigned i = 0; i < many + far && !p->bad;) {
-        const unsigned n = letter(p, &lengths);
-        unsigned times = 1;
-        uint8_t value = (uint8_t)n;
-        if (n > 15) {
-            value = n == 16 && i ? length[i - 1] : 0;
-            times = n == 16 ? 3 + take(p, 2) : n == 17 ? 3 + take(p, 3) : 11 + take(p, 7);
-        }
-        if (i + times > many + far) p->bad = true;
-        while (times-- && !p->bad) length[i++] = value;
-    }
-    if (many > LETTERS) p->bad = true;
-    if (p->bad) return;
-    make_code(letters, length, many);
-    make_code(distances, length + many, far);
-}
-
-size_t unpack(const uint8_t *in, size_t size, uint8_t *out, size_t room)
-{
-    static const uint16_t base[29] = {3,  4,  5,  6,  7,  8,  9,  10, 11,  13,  15,  17,  19,  23, 27,
-                                      31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
-    static const uint8_t more[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
-    Packed p = {.at = in, .end = in + size};
-    size_t made = 0;
-    for (bool last = false; !last && !p.bad;) {
-        last = take(&p, 1);
-        const unsigned kind = take(&p, 2);
-        Code letters, distances;
-        if (kind == 0) {
-            p.held = p.bits = 0;
-            const unsigned count = take(&p, 16);
-            take(&p, 16);
-            if (p.bad || count > (size_t)(p.end - p.at) || count > room - made) return 0;
-            memcpy(out + made, p.at, count);
-            p.at += count;
-            made += count;
-            continue;
-        }
-        if (kind == 1) {
-            uint8_t length[LETTERS];
-            for (int i = 0; i < LETTERS; ++i) length[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8;
-            make_code(&letters, length, LETTERS);
-            memset(length, 5, 30);
-            make_code(&distances, length, 30);
-        } else if (kind == 2)
-            read_codes(&p, &letters, &distances);
-        else
-            return 0;
-        while (!p.bad) {
-            unsigned n = letter(&p, &letters);
-            if (p.bad || n == 256) break;
-            if (n < 256) {
-                if (made == room) return 0;
-                out[made++] = (uint8_t)n;
-                continue;
-            }
-            if ((n -= 257) >= 29) return 0;
-            const unsigned count = base[n] + take(&p, more[n]), d = letter(&p, &distances);
-            if (d >= 30) return 0;
-            const unsigned extra = d < 4 ? 0 : d / 2 - 1;
-            const size_t back = (d < 4 ? d : (2u + (d & 1)) << extra) + take(&p, extra) + 1;
-            if (p.bad || back > made || count > room - made) return 0;
-            for (unsigned i = 0; i < count; ++i, ++made) out[made] = out[made - back];
-        }
-    }
-    return p.bad ? 0 : made;
-}
-
 /* ---- Sounds -------------------------------------------------------------- */
 
 static uint8_t *unpacked(const uint8_t *rom, uint32_t at, size_t packed, size_t room, size_t *size)
 {
     uint8_t *out = malloc(room);
     if (packed > DONOR_SIZE - at) packed = DONOR_SIZE - at;
-    if (out && (*size = unpack(rom + at, packed, out, room))) return out;
+    if (out && (*size = inflate_bytes(rom + at, packed, out, room))) return out;
     free(out);
     return NULL;
 }

@@ -1,6 +1,7 @@
 # Byward Engine. Builds alone, or as a subdirectory of a game:
 #   byward_core     guest machine, recovered C at run time, host stacks, clock
 #   byward_audio    WESS bank reader, sequencer and synthesizer
+#   byward_soul     character packages: JSON, PNG, WAV and ZIP files
 #   byward_desktop  window, renderer, artwork, input devices, files, mixer (SDL3)
 # See README.md for what belongs here and what does not.
 cmake_minimum_required(VERSION 3.24)
@@ -19,12 +20,16 @@ target_include_directories(byward_core PUBLIC include)
 add_library(byward_audio STATIC audio/bank.c audio/vadpcm.c audio/sequencer.c audio/synth.c audio/numerics.c
   audio/sound.c audio/wav.c)
 target_include_directories(byward_audio PUBLIC include)
+add_library(byward_soul STATIC soul/json.c soul/deflate.c soul/folder.c soul/package.c soul/media.c soul/bind.c)
+target_include_directories(byward_soul PUBLIC include)
 if(NOT WIN32)
   target_link_libraries(byward_core PUBLIC m)
   target_link_libraries(byward_audio PUBLIC m)
+  target_link_libraries(byward_soul PUBLIC m)
 endif()
 byward_warnings(byward_core)
 byward_warnings(byward_audio)
+byward_warnings(byward_soul)
 
 if(BYWARD_DESKTOP)
   enable_language(CXX)
