@@ -1,0 +1,68 @@
+#ifndef AZ_RUN_H
+#define AZ_RUN_H
+/* A run in play: what the player has found, what the stages remember of it,
+ * and the places where the game asks. All of it is host code beside the
+ * unchanged game (extension.h). A run outlives the stage: the application
+ * keeps the Progress, starts any stage from it and stores it. */
+#include "image.h"
+#include "stage.h"
+
+enum { BOXES = 4, SLOTS = 10, KEY_PAGE = 0, SPARKS = 3, NEWS = 8, NO_ITEM = -1 };
+typedef struct {
+    PlanOptions plan;
+    int difficulty;      /* 0 to 4 */
+    int lives, continues; /* 1 to 10, 0 to 5 */
+    bool keep_health;    /* from stage to stage */
+    bool story;          /* the scenes between stages */
+    bool all_keys, all_powers; /* for trying things out */
+} RunOptions;
+
+typedef struct {
+    uint8_t collected[(PLACES_WITH_CLEARS + 7) / 8];
+    uint8_t cleared;               /* a bit for each of world_stages */
+    uint8_t powers, sparks;
+    /* Consumables. The page that the game shows is one of these or the keys
+     * that belong to the stage, KEY_PAGE. */
+    int8_t box[BOXES][SLOTS];
+    uint8_t page;
+    uint8_t owed_count, owed[PLACES_WITH_CLEARS]; /* found, but no room */
+    int8_t stage;                  /* the last one, or -1 */
+    int32_t xp;
+    int16_t lives, continues, health; /* lives to spare; health 0: full */
+    bool over, won;
+    uint32_t steps, falls;         /* time in stages; lives lost */
+} Progress;
+
+/* What the display tells about: the latest rewards. */
+typedef struct {
+    uint32_t step;
+    uint8_t place, reward, page;
+} News;
+typedef struct {
+    Progress run;
+    uint32_t news_count;
+    News news[NEWS]; /* a ring */
+    /* Between the services of one stage. Guest addresses of the menu. */
+    uint32_t menu_slot, menu_row, combining, player;
+    uint16_t held;
+    bool carry, amulet, chord, keys_shown;
+    uint8_t page_before;
+    int stage;
+} RunState;
+
+typedef struct Randomizer Randomizer;
+/* `rom` is the clean image, which the caller keeps. NULL and a reason in
+ * `error` if the options don't make a run. */
+Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, char *error, size_t size);
+void randomizer_close(Randomizer *r);
+const Plan *randomizer_plan(const Randomizer *r);
+void run_new(const RunOptions *options, Progress *run);
+/* Enter a stage by the game's number. */
+Stage *randomizer_play(Randomizer *r, const Progress *run, int stage);
+const RunState *run_state(const Stage *stage);
+
+bool run_has(const Progress *run, unsigned place);
+uint32_t run_keys(const Progress *run, const Plan *plan);
+/* Places whose needs the run meets and that it hasn't found yet. */
+unsigned run_open_places(const Progress *run, const Plan *plan, int stage);
+#endif

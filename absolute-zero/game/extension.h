@@ -22,10 +22,11 @@ typedef struct {
 
 typedef struct Extension {
     const void *context; /* read-only while the stage is open */
-    /* A 16 MiB image that the game loads from in place of the clean one, or
-     * NULL. Functions whose code differs from the clean image are
-     * interpreted. */
+    /* An image that the game loads from in place of the clean one, or NULL.
+     * At least as large; a larger one has room for more files. Functions
+     * whose code differs from the clean image are interpreted. */
     const uint8_t *image;
+    size_t image_size;
     const ExtensionHook *hooks;
     const ExtensionPatch *patches;
     unsigned hook_count, patch_count;

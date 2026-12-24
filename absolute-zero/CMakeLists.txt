@@ -59,6 +59,14 @@ target_include_directories(rules PUBLIC rules)
 target_link_libraries(rules PUBLIC byward_core)
 byward_warnings(rules)
 
+# The Randomizer: plans from seeds, the owner's image with a plan in it, and
+# what happens during play.
+add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
+  randomizer/run.c)
+target_include_directories(randomizer PUBLIC randomizer)
+target_link_libraries(randomizer PUBLIC rules game)
+byward_warnings(randomizer)
+
 # Private: needs the owner's image at run time. Never run in CI with media.
 add_executable(wess_render tools/wess_render.c)
 target_link_libraries(wess_render PRIVATE game)
@@ -87,6 +95,7 @@ endfunction()
 if(BUILD_TESTING)
   az_program(placement_test SOURCES tests/placement.c LIBRARIES rules)
   az_script(placements placements.py placement_test)
+  az_program(randomizer_test SOURCES tests/randomizer.c LIBRARIES randomizer TEST randomizer)
   add_test(NAME fighter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fighter_test.py")
   az_program(night_signal_test SOURCES tests/night_signal.c app/night_signal.c app/session.c LIBRARIES byward_core
     TEST night_signal)
@@ -126,7 +135,8 @@ if(BUILD_TESTING)
   az_program(stage_paths SOURCES tests/stage_paths.c LIBRARIES game)
   az_program(campaign_trace SOURCES tests/campaign.c LIBRARIES game)
   az_program(campaign_paths SOURCES tests/campaign_paths.c LIBRARIES game)
-  az_program(probe SOURCES tests/probe.c LIBRARIES game)
+  az_program(probe SOURCES tests/probe.c LIBRARIES randomizer)
+  az_program(randomizer_sweep SOURCES tests/randomizer_sweep.c LIBRARIES randomizer)
   az_program(lift_compare SOURCES tests/lift_compare.c LIBRARIES game)
   az_program(lockstep SOURCES tests/lockstep.c LIBRARIES game)
 endif()

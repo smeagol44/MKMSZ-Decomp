@@ -49,7 +49,7 @@ static bool placed(const Stage *stage, Word id, Word *start, Word *end)
 {
     const uint8_t *row = stage->rom + 0xa5010 + 12 * id;
     Word from = big32(row), to = big32(row + 4);
-    if (from < 0x1000 || to <= from || to > ROM_SIZE) return false;
+    if (from < 0x1000 || to <= from || to > stage->extension->image_size) return false;
     *start = from;
     *end = to;
     return true;
@@ -568,7 +568,7 @@ static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsig
 {
     static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9};
     if (number >= COUNT(limits) || !limits[number] || retry > limits[number] || difficulty > 4 ||
-        !cartridge_authentic(rom, size))
+        (extension && extension->image && extension->image_size < ROM_SIZE) || !cartridge_authentic(rom, size))
         return NULL;
     const size_t extra = extension ? extension->state_size : 0;
     Stage *s = calloc(1, sizeof(*s) + extra);
@@ -663,8 +663,8 @@ bool stage_step(Stage *stage, uint16_t p)
     s->step = host->state.step + 1;
     s->budget = STEP_BUDGET;
     const Extension *e = stage->extension;
-    if (e && e->pad) p = e->pad(s, p);
-    host->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);
+    const uint16_t held = e && e->pad ? e->pad(s, p) : p;
+    host->pad = (held & 0xff09) | ((held & 4) >> 1) | ((held & 2) << 1) | ((held & 0xe0) >> 1) | ((held & 16) << 3);
     host->armed = false;
     host->state.inventory = false;
     if (stage->mode != TEMPLE_REGRESSION) {

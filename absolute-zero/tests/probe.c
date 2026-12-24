@@ -3,9 +3,12 @@
  *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
  *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...]
  *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
+ *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
+ *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
  * PAD is a hexadecimal mask as in campaign_pad. */
 #include "cartridge.h"
 #include "extension.h"
+#include "run.h"
 #include "visual.h"
 #include <byward/lift.h>
 #include <math.h>
@@ -98,8 +101,50 @@ static void poke(Machine *s, const char *list, unsigned step)
     }
 }
 
+static void visit(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, place;
+    int used;
+    while (list && sscanf(list, "%u:%u%n", &at, &place, &used) == 2) {
+        const Word actor = word_at(s, 0x802e73dc);
+        if (at == step && actor && place < PICKUPS) {
+            const WorldStage *stage = world_stage(places[place].stage);
+            const Word record = 0x802ece30 + places[place].record - stage->overlay_rom;
+            put32(s, actor + 0x2c, word_at(s, record) - 0x1800);
+            put32(s, actor + 0x30, word_at(s, record + 4) - 0x3000);
+            put32(s, actor + 0x34, word_at(s, record + 8));
+        }
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
+static bool option(const char *list, const char *name)
+{
+    const char *at = list ? strstr(list, name) : NULL;
+    return at && (at == list || at[-1] == ',') && (!at[strlen(name)] || at[strlen(name)] == ',');
+}
+
+static void report(const Stage *s, const Plan *plan)
+{
+    const RunState *t = run_state(s);
+    const Progress *run = &t->run;
+    printf("  run: stage %d page %d powers %d sparks %d lives %d continues %d health %d owed %d cleared %x%s%s found", run->stage,
+           run->page, run->powers, run->sparks, run->lives, run->continues, run->health, run->owed_count, run->cleared,
+           run->over ? " over" : "", run->won ? " won" : "");
+    for (unsigned i = 0; i < plan->count; ++i)
+        if (run_has(run, i)) printf(" %u:%s", i, reward_info[plan->at[i]].key);
+    for (int b = 0; b < BOXES; ++b) {
+        printf(" |");
+        for (int i = 0; i < SLOTS; ++i)
+            if (run->box[b][i] != NO_ITEM) printf(" %d", run->box[b][i]);
+    }
+    puts("");
+}
+
 int main(int argc, char **argv)
 {
+    const char *seed = NULL, *options = NULL, *visits = NULL;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL;
     unsigned number = 0, retry = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
@@ -111,12 +156,34 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--out")) out = argv[i + 1];
         else if (!strcmp(argv[i], "--state")) states = argv[i + 1];
         else if (!strcmp(argv[i], "--set")) sets = argv[i + 1];
+        else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
+        else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
+        else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
         else return 2;
     }
     if (argc < 2) return 2;
     uint8_t *rom = load(argv[1], ROM_SIZE), *other = image ? load(image, ROM_SIZE) : NULL;
-    const Extension extension = {.image = other};
-    Stage *s = campaign_extend(rom, ROM_SIZE, number, retry, 2, NULL, false, &extension);
+    const Extension extension = {.image = other, .image_size = ROM_SIZE};
+    Randomizer *r = NULL;
+    Stage *s;
+    if (seed) {
+        RunOptions o = {.plan = {.powers = !option(options, "experience"), .clears = option(options, "clears"),
+                                 .shuffle_powers = option(options, "order"), .enemies = option(options, "enemies"),
+                                 .required = REQUIRED_STOCK},
+                        .difficulty = 2, .lives = 5, .continues = 3, .keep_health = true, .story = option(options, "story"),
+                        .all_keys = option(options, "keys"), .all_powers = option(options, "powers")};
+        static char text[8192];
+        char error[96];
+        Progress run;
+        seed_from_text(seed, o.plan.seed);
+        r = randomizer_open(rom, &o, error, sizeof error);
+        if (!r) return fprintf(stderr, "%s\n", error), 1;
+        plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
+        if (option(options, "spoil")) puts(text);
+        run_new(&o, &run);
+        s = randomizer_play(r, &run, (int)number);
+    } else
+        s = campaign_extend(rom, ROM_SIZE, number, retry, 2, NULL, false, &extension);
     if (!s || *stage_error(s)) {
         fprintf(stderr, "open: %s\n", stage_error(s));
         return 1;
@@ -133,6 +200,7 @@ int main(int argc, char **argv)
         while (steps--) {
             ++step;
             poke(stage_machine(s), sets, step);
+            visit(stage_machine(s), visits, step);
             if (!stage_step(s, (uint16_t)pad) || !visual_sample(v, s)) {
                 fprintf(stderr, "step %u: %s\n", step, stage_error(s));
                 result = 1;
@@ -145,6 +213,7 @@ int main(int argc, char **argv)
                 for (int k = 0; k < t->enemy_count; ++k)
                     printf(" [%d %d hp %d act %x]", t->enemies[k].kind, t->enemies[k].x, t->enemies[k].health, t->enemies[k].action);
                 puts("");
+                if (r) report(s, randomizer_plan(r));
             }
             if (listed(shots, step)) picture(visual_present(v, 1), out, step);
         }
@@ -153,6 +222,7 @@ int main(int argc, char **argv)
     printf("steps %u calls %llu unproven %llu missing %u\n", step, stats.calls, stats.leftovers, visual_present(v, 1)->misses);
     visual_close(v);
     stage_close(s);
+    randomizer_close(r);
     free(rom);
     free(other);
     return result;
