@@ -1,0 +1,19 @@
+{
+  "title": "Teleport",
+  "power": "directional-ice",
+  "enemy_within": 296,
+  "cooldown": 64,
+  "commands": [{"sequence": ["down", "up"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "cooldown"},
+    {"do": "afterimage", "art": "teleport-ghost", "steps": 6},
+    {"do": "behind", "distance": 67},
+    {"do": "face"},
+    {"do": "sound", "sound": "appear"},
+    {"do": "animate", "animation": "sweep-getup"},
+    {"do": "show", "animation": "stance"},
+    {"do": "wait", "steps": 4},
+    {"do": "end"}
+  ]
+}

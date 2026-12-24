@@ -1,0 +1,16 @@
+{
+  "title": "Invisibility",
+  "power": "freeze-on-contact",
+  "cost": 64,
+  "again_ends_it": true,
+  "commands": [{"press": "high-kick", "sequence": ["up", "down"], "window": 32}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "invisibility"},
+    {"do": "effect", "effect": "fire", "y": 113},
+    {"do": "sound", "sound": "invisibility"},
+    {"do": "wait", "steps": 5},
+    {"do": "vanish", "every": 6, "cost": 1},
+    {"do": "end"}
+  ]
+}

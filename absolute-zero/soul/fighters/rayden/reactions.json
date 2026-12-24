@@ -1,0 +1,14 @@
+{
+  "lightning": {"do": "stagger", "push": 6.07498, "blink": {"color": "#20ffff", "count": 8, "steps": 4}},
+  "lightning-toward": {"do": "stagger", "push": -6.07498, "blink": {"color": "#20ffff", "count": 8, "steps": 4}},
+  "torpedo": {"do": "carried", "steps": 24, "wall": 20, "gravity": 1.05743},
+  "shock": {
+    "do": "shocked",
+    "steps": 50,
+    "every": 2,
+    "at": [44, -21],
+    "sway": 4,
+    "gravity": 1.05743,
+    "blink": {"color": "#20ffff", "count": 16, "steps": 3}
+  }
+}

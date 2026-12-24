@@ -66,7 +66,7 @@ add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/im
   randomizer/hud.c randomizer/moves.c randomizer/outfit.c
   randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c randomizer/voice.c)
 target_include_directories(randomizer PUBLIC randomizer)
-target_link_libraries(randomizer PUBLIC rules game)
+target_link_libraries(randomizer PUBLIC rules game byward_soul)
 if(UNIX)
   target_link_libraries(randomizer PRIVATE m)
 endif()

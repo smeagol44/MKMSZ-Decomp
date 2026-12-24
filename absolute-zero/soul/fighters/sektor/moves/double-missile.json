@@ -1,0 +1,17 @@
+{
+  "title": "Double Missile",
+  "power": "ice-shatter",
+  "cost": 48,
+  "commands": [{"press": "low-punch", "sequence": ["back", "back", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "panel"},
+    {"do": "animate", "animation": "open-chest", "rate": 2, "quick_rate": 1},
+    {"do": "throw", "projectile": "missile"},
+    {"do": "wait", "steps": 5},
+    {"do": "throw", "projectile": "missile"},
+    {"do": "wait", "steps": 24},
+    {"do": "animate", "animation": "close-chest", "rate": 2},
+    {"do": "end"}
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "title": "Torpedo",
+  "power": "ice-clone",
+  "in_air": true,
+  "commands": [{"sequence": ["back", "back", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "hover"},
+    {"do": "sound", "sound": "torpedo-shout"},
+    {"do": "animate", "animation": "torpedo", "rate": 2},
+    {"do": "move", "speed": 15.99998},
+    {"do": "finish", "rate": 2},
+    {
+      "do": "strike",
+      "strike": {"box": [80, 45, 90, 24], "damage": 30, "blocked_damage": 7, "reaction": "torpedo"},
+      "steps": 13,
+      "every_step": [{"do": "hover"}],
+      "hit": [
+        {"do": "sound", "sound": "torpedo-hit"},
+        {"do": "carry", "steps": 16, "every_step": [{"do": "hover"}, {"do": "pass"}]},
+        {"do": "quake", "y": 6, "count": 6, "steps": 2},
+        {"do": "sound", "sound": "slam"},
+        {"do": "show", "animation": "torpedo-hit", "frame": 1},
+        {"do": "leap", "x": 6.36987, "y": -13.53596, "gravity": 1.05743, "rate": 2},
+        {"do": "end"}
+      ],
+      "blocked": [
+        {"do": "show", "animation": "torpedo-hit", "frame": 1},
+        {"do": "leap", "x": 6.36987, "y": -13.53596, "gravity": 1.05743, "rate": 2},
+        {"do": "end"}
+      ]
+    },
+    {"do": "stop"},
+    {"do": "show", "animation": "torpedo-land", "frame": 1},
+    {"do": "leap", "y": 1.69196, "gravity": 1.40996, "steer": true},
+    {"do": "end"}
+  ]
+}

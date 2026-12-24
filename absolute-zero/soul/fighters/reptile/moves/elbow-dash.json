@@ -1,0 +1,51 @@
+{
+  "title": "Elbow Dash",
+  "power": "ice-shatter",
+  "commands": [{"press": "low-kick", "sequence": ["back", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {
+      "do": "show",
+      "animation": "run",
+      "footsteps": {"frames": 9, "at": [3, 7], "first": "footstep-1", "second": "footstep-2"}
+    },
+    {"do": "move", "speed": 20.79998},
+    {
+      "do": "strike",
+      "strike": {"box": [43, 9, 34, 110], "damage": 0, "blocked_damage": 0, "reaction": "elbow-hold"},
+      "steps": 8,
+      "every_step": [{"do": "next", "frames": 2}, {"do": "pass"}],
+      "hit": [
+        {
+          "do": "repeat",
+          "count": 7,
+          "steps": [{"do": "wait", "steps": 1}, {"do": "next", "frames": 2}, {"do": "pass"}]
+        },
+        {"do": "stop"},
+        {"do": "wait", "steps": 3},
+        {"do": "face"},
+        {"do": "animate", "animation": "elbow", "rate": 1},
+        {"do": "move", "speed": 20.79998},
+        {
+          "do": "strike",
+          "strike": {
+            "box": [68, 11, 39, 60],
+            "damage": 13,
+            "blocked_damage": 3,
+            "reaction": "launch"
+          },
+          "steps": 10
+        },
+        {"do": "stop"},
+        {"do": "wait", "steps": 10},
+        {"do": "finish", "rate": 2}
+      ],
+      "blocked": [
+        {"do": "stop"},
+        {"do": "show", "animation": "run", "frame": 3},
+        {"do": "shake", "x": 4, "count": 4, "steps": 2}
+      ]
+    },
+    {"do": "end"}
+  ]
+}
