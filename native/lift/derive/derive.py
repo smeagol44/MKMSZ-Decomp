@@ -17,9 +17,14 @@ from the image and stays outside the repository.
 3. With that table, play the game in both forms at once (play.c), and learn
    again with the play as one more source of refutations.
 4. Build with the table and run each function on state from a new seed. What
-   differs is learned again with that seed. What differs after three rounds
+   differs is learned again with those runs. What differs after several rounds
    gets no row and stays interpreted wherever a guest thread could tell the
    difference.
+
+--refine FIRST-LAST does step 4 for every row on several seeds. WORK keeps the
+runs that refuted a row (found.json), and every later row of that function has
+to explain them too. It needs the plays of step 3 for every function that it
+learns again, so use it with the WORK of a full derivation.
 
 --stale keeps the rows that are complete and describe their function's
 present code. --only takes functions by name.
@@ -71,7 +76,11 @@ RUNTIME = ["temple/lift.c", "temple/context.c", "core/fiber.c"]
 STAGE = ["temple/stage.c", "temple/sound.c", "temple/bridge.c", "player/media.c", "player/temple.c"]
 FLAGS = "-O2 -g -w -std=gnu11 -ffp-contract=off -fwrapv".split()
 PART = 50  # functions compiled together
-LOG_WORDS = 700000  # of play kept for one function
+# Stage, retry point, seed, steps and first step of plays that get to what the others miss. A paired run found each.
+ROUTES = [(4, 10, 204, 3500, 0), (9, 2, 109, 1000, 0), (2, 5, 102, 500, 0), (2, 1, 902, 650, 0), (3, 6, 103, 480, 0), (0, 0, 0, 26000, 0)]
+LOG_WORDS = 1200000  # of play kept for one function
+CHECK_RUNS = 250
+MOST_TURNS = 8  # with one seed before a function that still differs loses its row
 RUNS, KEEP = 1500, 60  # for one function and seed: runs, and how many of them are logged
 
 
@@ -83,6 +92,7 @@ class Derivation:
     def __init__(self, options):
         self.image, self.work = options.image.resolve(), options.work.resolve()
         self.jobs, self.cc = options.jobs, options.cc
+        self.rows = {}  # the table that WORK/kept was built with
         if self.work.is_relative_to(ROOT):
             sys.exit("WORK would hold data from the image: put it outside the repository")
         self.work.mkdir(parents=True, exist_ok=True)
@@ -113,6 +123,17 @@ class Derivation:
         folder.mkdir(exist_ok=True)
         self.lift(folder, "--trace", folder / "points.json", *(["--keep"] if layouts else []))
         functions = sorted(json.loads((folder / "points.json").read_text()), key=lambda f: int(f["start"], 16))
+        quiet = collections.defaultdict(list)
+        for f in functions:
+            words, base = self.words(f), int(f["start"], 16)
+            jumps = [((op & 0x3FFFFFF) << 2 | 0x80000000) - base for op in words if op >> 26 == 2]
+            if not all(0 <= at < 4 * len(words) for at in jumps):
+                continue
+            if infer.is_quiet(words):
+                quiet[f["scope"]].append(base)
+            f["idle"] = infer.writes_nothing(words)
+        for f in functions:
+            f["quiet"] = quiet["global"] + (quiet[f["scope"]] if f["scope"] != "global" else [])
         self.list_functions(folder, functions)
         return functions
 
@@ -172,7 +193,7 @@ class Derivation:
             result = 2 if f["returns"][0] == "*" else KIND.get(f["returns"], 1)
             frame = infer.Code(self.words(f), int(f["start"], 16)).frame
             lines.append(" ".join(map(str, [
-                int(f["waits"]), f["start"], f["end"], f"{BANK[f['scope']]:x}", result, frame, f["size"], len(kinds),
+                int(f["waits"]), int(int(f["start"], 16) in f["quiet"]) + 2 * f.get("idle", False), f["start"], f["end"], f"{BANK[f['scope']]:x}", result, frame, f["size"], len(kinds),
                 *(x for pair in zip(kinds, f["pointees"]) for x in pair), len(points), *(x for p in points for x in p)])))
         (folder / "functions.txt").write_text("\n".join(lines) + "\n")
 
@@ -213,6 +234,7 @@ class Derivation:
             for retry in range(count):
                 plays.append([f"tape{stage}-{retry}", stage, retry, 0, 900, 0, 3, 800])
                 plays.append([f"seed{stage}-{retry}", stage, retry, 100 * stage + retry + 1, 2000, 0, 3, 800])
+        plays += [[f"more{stage}-{seed}", stage, retry, seed, steps, first, 3, 14000] for stage, retry, seed, steps, first in ROUTES]
         chosen = folder / "only.txt"
         chosen.write_text("\n".join(map(str, only)))
         self.together([[program, listing, folder / f"{name}.log", self.image, *rest] for name, *rest in plays],
@@ -223,13 +245,20 @@ class Derivation:
                 for k, one in enumerate(runs):
                     # those that were kept because they reach something new come first
                     found[index].append((one.number < rest[5], k, i, one))
-        for old in folder.glob("*.npz"):
-            old.unlink()
+        for index in only:
+            (folder / f"{index}.npz").unlink(missing_ok=True)
         for index, runs in found.items():
-            size, kept = 0, []
-            for *_, one in sorted(runs, key=lambda r: r[:3]):
+            runs = [one for *_, one in sorted(runs, key=lambda r: r[:3])]
+            # First the shortest that together get to every place, then more of them.
+            chosen, passed, size, kept = [], set(), 0, []
+            for one in sorted(runs, key=lambda one: len(one.native)):
+                points = set(np.unique(one.native[one.native >> 24 == 1]).tolist())
+                if points - passed:
+                    passed |= points
+                    chosen.append(one)
+            for n, one in enumerate(chosen + [one for one in runs if not any(one is other for other in chosen)]):
                 more = len(one.original) + len(one.native)
-                if kept and size + more > LOG_WORDS:
+                if n >= len(chosen) and size + more > LOG_WORDS:
                     continue
                 size += more
                 kept += [one.original, one.native]
@@ -243,17 +272,73 @@ class Derivation:
         """{function index: (row, problems)} from logs of generated state, one
         for each seed, and of the play. The first seed's runs decide. Those of
         the others decide only after they refuted a row (infer.learn)."""
-        program, images = self.work / "plain/generate", self.snapshots(None)
+        program, images = self.program("generate", self.work / "plain"), self.snapshots(None)
+        again = self.program("generate", self.work / "kept") if self.rows else None
         folder = self.work / "generated"
         folder.mkdir(exist_ok=True)
-        out = {}
+        found, out = self.found(), {}
         with concurrent.futures.ProcessPoolExecutor(self.jobs) as pool:
             jobs = {pool.submit(learn_one, functions[i], i, self.words(functions[i]), program, images, folder, seeds,
-                                self.work / "played" / f"{i}.npz" if play else None): i
+                                self.work / "played" / f"{i}.npz" if play else None, found.get(key(functions[i]), {}),
+                                (again, self.rows[i]) if i in self.rows and functions[i]["slots"] else None): i
                     for i in sorted(only, key=lambda i: int(functions[i]["start"], 16) - int(functions[i]["end"], 16))}
             for job in concurrent.futures.as_completed(jobs):
                 out[jobs[job]] = job.result()
         return out
+
+    def keep(self, functions):
+        """Trace with the table. A local that nothing sets then holds what it
+        holds in the original, and runs that depend on it stay together."""
+        self.trace("kept", True)
+        self.rows = {i: row for i, (row, _) in self.present(functions).items()}
+
+    def found(self):
+        """{function: {seed: runs}} that a check found and that a row must explain from then on."""
+        path = self.work / "found.json"
+        return json.loads(path.read_text()) if path.exists() else {}
+
+    def disputed(self, functions, table, chosen):
+        """Functions whose row some logged call of the play contradicts."""
+        wrong = set()
+        with concurrent.futures.ProcessPoolExecutor(self.jobs) as pool:
+            jobs = {pool.submit(contradicted, functions[i], self.words(functions[i]), table[i][0], self.work / "played" / f"{i}.npz"): i
+                    for i in chosen if table.get(i, (None,))[0] and not table[i][1]}
+            for job in concurrent.futures.as_completed(jobs):
+                if job.result():
+                    f = functions[jobs[job]]
+                    print(f"{f['start']} {f['name']}: {job.result()}")
+                    wrong.add(jobs[job])
+        print(f"play contradicts {len(wrong)} rows", flush=True)
+        return wrong
+
+    def refine(self, functions, table, chosen, seeds, checks):
+        """Check rows on the play and on new seeds. Learn what differs again, with those runs."""
+        disputed = self.disputed(functions, table, chosen)
+        if disputed:
+            table.update(self.learn(functions, disputed, seeds, True))
+            self.write(functions, table)
+        for seed in checks:
+            suspects = {i for i in chosen if table.get(i, (None,))[0] and not table[i][1]}
+            for turn in range(MOST_TURNS):
+                wrong = self.check(functions, seed, suspects)
+                if not wrong:
+                    break
+                found, again = self.found(), set()
+                for i, runs in wrong.items():
+                    known = found.setdefault(key(functions[i]), {}).setdefault(str(seed), [])
+                    fresh = sorted(set(runs) - set(known))
+                    known += fresh
+                    # A row that the last trace with layouts lacked may learn more from the same runs.
+                    if (fresh or i not in self.rows) and turn < MOST_TURNS - 1:
+                        again.add(i)
+                    else:  # the logs can't tell what is wrong
+                        table[i] = None, ["differs on new state"]
+                if again:
+                    (self.work / "found.json").write_text(json.dumps(found, indent=1))
+                    self.keep(functions)
+                    table.update(self.learn(functions, again, seeds, True))
+                self.write(functions, table)
+                suspects = {i for i in again if table[i][0] and not table[i][1]}
 
     def present(self, functions):
         """Rows of the table that still describe their function."""
@@ -285,20 +370,20 @@ class Derivation:
                 found[match[1].zfill(8).upper(), match[2]] = int(match[3]), int(match[4])
         return found
 
-    def check(self, functions, seed, runs, only):
-        """Functions that a build with the table runs differently from the original."""
+    def check(self, functions, seed, only):
+        """{function index: numbers of the runs} where a build with the table differs from the original."""
         folder = self.work / "check"
         folder.mkdir(exist_ok=True)
         self.lift(folder)
-        text = self.compare(self.program("generate", folder), "check", seed, runs, only)
-        lines, wrong = text.splitlines(), set()
+        text = self.compare(self.program("generate", folder), "check", seed, CHECK_RUNS, only)
+        lines, wrong = text.splitlines(), {}
         index = {(f["start"].lower(), f["name"]): i for i, f in enumerate(functions)}
         for line in lines:
             start, name = line.split()[:2]
             if name.endswith(":"):
                 print(line)
             elif "DIFFERS" in line:
-                wrong.add(index[start.zfill(8), name])
+                wrong[index[start.zfill(8), name]] = [int(n) for n in line.split(", runs ")[1].split()]
         print(f"seed {seed}: {len(lines)} lines, {len(wrong)} functions differ", flush=True)
         return wrong
 
@@ -308,7 +393,7 @@ class Derivation:
         listing = self.work / "plain/functions.txt"
         chosen = folder / "only.txt"
         chosen.write_text("\n".join(map(str, sorted(only))))
-        images, parts = self.snapshots(None), 4 * self.jobs
+        images, parts = self.snapshots(None), 16 * self.jobs
 
         def one(part):
             return run([program, listing, f"--{how}={chosen}", runs, 0, part, parts, *images],
@@ -321,26 +406,59 @@ class Derivation:
         return text
 
 
-def learn_one(function, index, words, program, images, folder, seeds, played):
-    if not infer.Code(words, 0).frame:
-        return None, []
-    parts = []
-    for seed in seeds:
+def key(function):
+    return f"{function['scope']} {function['start']} {function['source']}"
+
+
+def play_of(function, path):
+    if not path.exists():
+        return []
+    with np.load(path) as logs:
+        pairs = [logs[name] for name in logs.files]
+    # Recorded with a table: the slots already lie where its rows say.
+    runs = (infer.Run(-1, a, b, False, True) for a, b in zip(pairs[::2], pairs[1::2]))
+    return [one for one in runs if infer.paired(function, one)]
+
+
+def contradicted(function, words, row, path):
+    play = play_of(function, path)
+    found = infer.refute(function, words, row, play)
+    if found:
+        return found[0][0]
+    unproven = {rule.split()[0] for rule in row[COLUMNS.index("rules")].split("; ") if rule.endswith(" ? ?")}
+    passed = unproven & infer.reached(function, infer.Code(words, int(function["start"], 16)), play) if unproven else ()
+    return f"gets to {', '.join(sorted(passed))}, which no rule covers" if passed else None
+
+
+def generated(index, program, images, folder, seeds, found, placed=False):
+    """Runs on generated state, one list for each seed."""
+    # A run is the same for the same seed and number of runs.
+    asked = [(seed, RUNS, {}) for seed in seeds]
+    asked += [(seed, CHECK_RUNS, {"WANT": " ".join(map(str, sorted(set(runs))))}) for seed, runs in found.items()]
+    for seed, runs, want in asked:
         log, only = folder / f"{index}-{seed}.log", folder / f"{index}-{seed}.txt"
         only.write_text(str(index))
-        run([program, program.parent / "functions.txt", log, RUNS, KEEP, 0, 1, *images],
-            env={**os.environ, "SEED": str(seed), "ONLY": str(only)}, stderr=subprocess.DEVNULL)
-        parts.append([one for _, runs in infer.read_log(log) for one in runs])
+        run([program, program.parent / "functions.txt", log, runs, KEEP, 0, 1, *images],
+            env={**os.environ, "SEED": str(seed), "ONLY": str(only), **want}, stderr=subprocess.DEVNULL)
+        yield [one._replace(placed=placed) for _, logged in infer.read_log(log) for one in logged]
         log.unlink()
         only.unlink()
-    if played and played.exists():
-        with np.load(played) as logs:
-            pairs = [logs[name] for name in logs.files]
-        runs = (infer.Run(-1, a, b, False) for a, b in zip(pairs[::2], pairs[1::2]))
-        parts.append([one for one in runs if infer.paired(function, one)])
+
+
+def learn_one(function, index, words, program, images, folder, seeds, played, found, again):
+    if not infer.Code(words, 0).frame:
+        return None, []
+    parts = list(generated(index, program, images, folder, seeds, found))
+    if played:
+        parts.append(play_of(function, played))
     # Some functions wait for a state that one seed never makes.
     first = next((i for i, part in enumerate(parts) if part), 0)
-    row, problems, _, _ = infer.learn(function, words, parts[first], parts[:first] + parts[first + 1:])
+    parts[0], parts[first] = parts[first], parts[0]
+    row, problems, _, runs = infer.learn(function, words, parts[0], parts[1:])
+    slots = COLUMNS.index("slots")
+    if again and row and not problems and row[slots] == again[1][slots]:
+        parts += generated(index, again[0], images, folder, seeds, found, True)
+        row, problems, _, _ = infer.learn(function, words, runs, parts)
     return row, problems
 
 
@@ -354,6 +472,7 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--check", type=int, metavar="SEED")
     parser.add_argument("--results", type=int, metavar="SEED", help="list functions whose native code does something else")
+    parser.add_argument("--refine", metavar="FIRST-LAST", help="check every row on these seeds and learn what differs again")
     parser.add_argument("--played", action="store_true", help="keep the first table and the plays that WORK already has")
     parser.add_argument("--only", nargs="+", metavar="NAME", help="derive only these functions")
     parser.add_argument("--stale", action="store_true", help="derive only functions whose code has changed, or whose row is missing or incomplete")
@@ -361,13 +480,18 @@ def main():
     d = Derivation(options)
     functions = d.trace("plain", False)
     kept = d.present(functions)
+    seeds = [options.seed + k for k in range(5)]
     if options.results:
-        found = d.results(functions, options.results, 250)
+        found = d.results(functions, options.results, CHECK_RUNS)
         for (start, name), (apart, overlapping) in sorted(found.items()):
             print(f"{start} {name}: {apart} runs differ, {overlapping} more after objects overlapped")
         return 0
     if options.check:
-        return bool(d.check(functions, options.check, 250, kept))
+        return bool(d.check(functions, options.check, kept))
+    if options.refine:
+        first, last = map(int, options.refine.split("-"))
+        d.refine(functions, kept, set(kept), seeds, range(first, last + 1))
+        return 0
     if options.only:
         chosen = {i for i, f in enumerate(functions) if f["name"] in options.only}
         kept = {i: row for i, row in kept.items() if i not in chosen}
@@ -376,28 +500,18 @@ def main():
         chosen = set(range(len(functions))) - kept.keys()
     else:
         kept, chosen = {}, set(range(len(functions)))
-    d.program("generate", d.work / "plain")
     d.snapshots(d.program("play", d.work / "plain"))
-    seeds = [options.seed + k for k in range(5)]
     if not options.played:
         for old in (d.work / "played").glob("*.npz"):
             old.unlink()
         d.write(functions, kept | d.learn(functions, chosen, seeds, False))
-        d.trace("kept", True)
+        d.keep(functions)
         d.play(d.program("play", d.work / "kept"), chosen)
+    else:
+        d.keep(functions)
     table = kept | d.learn(functions, chosen, seeds, True)
     d.write(functions, table)
-    for turn in range(1, 4):
-        seed = options.seed + 100 * turn
-        wrong = d.check(functions, seed, 250, {i for i in chosen if table[i][0] and not table[i][1]})
-        if not wrong:
-            break
-        if turn == 3:
-            table.update((k, (None, ["differs on new state"])) for k in wrong)
-        else:
-            seeds += [seed, seed + 1]
-            table.update(d.learn(functions, wrong, seeds, True))
-        d.write(functions, table)
+    d.refine(functions, table, chosen, seeds, [options.seed + 100])
 
 
 if __name__ == "__main__":

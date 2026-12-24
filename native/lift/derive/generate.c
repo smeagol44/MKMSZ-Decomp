@@ -18,7 +18,11 @@
  * that suits it: a pointer where the snapshot has one, a constant that the
  * code after it compares with, a value seen before. A run that reaches new
  * code is kept, and later runs repeat its first decisions and then differ.
- * A function with code that nothing has reached gets three times RUNS. */
+ * A function with code that nothing has reached gets three times RUNS.
+ *
+ * ONLY names a file with the functions to run. With WANT="3 17" OUT gets just
+ * those runs, which is how one that --check found reaches infer.py. */
+#include <math.h>
 #include "record.h"
 #ifndef _WIN32
 #include <signal.h>
@@ -31,7 +35,7 @@ enum {
     STEPS = 80000,
     DECISIONS = 6000,
     EPOCH = 500, /* runs between fresh starts */
-    CHANGES = 4096,
+    CHANGES = 16384,
     SNAPSHOTS = 64,
     CURRENT = 0x802ece20u, /* the running thread */
     EXIT = 0x80028564u /* controller_exit_current ends the thread, so nothing runs after a call to it */
@@ -578,9 +582,10 @@ static void invent(Stage *s, int callee, Result *q)
         q->f0 = (Word)bits;
         q->f1 = (Word)(bits >> 32);
     }
+    if (changes > CHANGES - 96) stop(s, TOO_LONG);
     /* What it writes: the caller's locals that it has pointers to, and now
      * and then a word that the function has used. */
-    for (int i = 0; callee >= 0 && i < (int)function[callee].count; i++) {
+    for (int i = 0; callee >= 0 && !function[callee].idle && i < (int)function[callee].count; i++) {
         unsigned size = function[callee].pointee[i];
         if (argument_word(s, i) - ENTRY_STACK + 0x1000 >= 0x1000) continue;
         /* A buffer of bytes comes with its size. */
@@ -591,6 +596,7 @@ static void invent(Stage *s, int callee, Result *q)
         }
     }
     if (results) return; /* C leaves open when a word is read around a call that changes it */
+    if (callee >= 0 && function[callee].idle) return;
     for (unsigned n = choose() & 3; n-- && touches && changes < CHANGES - 96;) {
         const Word a = touch[choose() % touches];
         if (!in_stack(a) && a != CURRENT) change[changes++] = (Change){calls, -1, a, like(word_at(s, a)), 4};
@@ -725,10 +731,11 @@ static void learn(Stage *s)
     if (reg >= 4 && reg < 8) argument_hint[reg - 4] = (uint8_t)hint;
 }
 
-/* The end shows what the frame leaves behind. */
+/* The end shows what the frame leaves behind. The native form may have no
+ * frame of its own, but its log needs an end as well. */
 static void put_return(Stage *s, unsigned frame)
 {
-    if (!frame) return;
+    if (!f->frame) return;
     put(CALL);
     put(RETURN);
     put(ENTRY_STACK - frame);
@@ -932,6 +939,16 @@ static int apart_in(int call, const char *what, Word original, Word native_one)
     return call;
 }
 
+/* Whether $a0 + k holds parameter k. With a float in front none does, and a
+ * wide one moves those behind it. */
+static bool in_register(const Function *e, unsigned k)
+{
+    if (k >= e->count || e->kind[0] == FLOAT) return false;
+    for (unsigned i = 0; i <= k; i++)
+        if (e->kind[i] == DOUBLE || e->kind[i] == WIDE) return false;
+    return true;
+}
+
 static int first_apart(const Stage *s, const Outcome *a, const Outcome *b)
 {
     static const char *const argument[] = {"a0", "a1", "a2", "a3"};
@@ -946,7 +963,7 @@ static int first_apart(const Stage *s, const Outcome *a, const Outcome *b)
         const int callee = callee_at(s, x[1]);
         const Function *e = callee < 0 ? NULL : &function[callee];
         for (unsigned k = 0; e && k < 4 && k < e->count && x[1] != RETURN; k++) {
-            if (e->kind[0] == FLOAT || e->kind[0] == DOUBLE || e->kind[k] == DOUBLE || e->kind[k] == WIDE) break;
+            if (!in_register(e, k)) break;
             const Word p = x[3 + k], q = y[3 + k];
             if (p >> 16 == 0xdead || (on_stack(p) && on_stack(q)) || narrowed((int)e->kind[k], p) == narrowed((int)e->kind[k], q))
                 continue;
@@ -960,9 +977,14 @@ static int first_apart(const Stage *s, const Outcome *a, const Outcome *b)
     if (a->calls != b->calls || a->end != b->end) return apart_in(call, "end", (Word)a->end, (Word)b->end);
     if (a->end == ENDED && a->calls + 1 < MOST_CALLS && state_hash[0][a->calls + 1] != state_hash[1][a->calls + 1])
         return apart_in(call, "memory", RETURN, RETURN);
-    if (a->end == ENDED && (f->result == FLOAT ? a->left.f[0] != b->left.f[0]
-                                               : f->result != NOTHING && f->result != DOUBLE && f->result != WIDE &&
-                                                     narrowed(f->result, a->left.r[2]) != narrowed(f->result, b->left.r[2])))
+    if (a->end != ENDED) return 0;
+    if (f->result == FLOAT)
+        /* The host's own rules decide which operand's NaN a result keeps. */
+        return a->left.f[0] == b->left.f[0] || (isnan(real32(a->left.f[0])) && isnan(real32(b->left.f[0])))
+                   ? 0
+                   : apart_in(call, "result", a->left.f[0], b->left.f[0]);
+    if (f->result != NOTHING && f->result != DOUBLE && f->result != WIDE &&
+        narrowed(f->result, a->left.r[2]) != narrowed(f->result, b->left.r[2]))
         return apart_in(call, "result", a->left.r[2], b->left.r[2]);
     return 0;
 }
@@ -987,38 +1009,56 @@ static bool agree(const Outcome *a, const Outcome *b)
     return narrowed(f->result, a->left.r[2]) == narrowed(f->result, b->left.r[2]);
 }
 
+static bool wanted(const char *list, int n)
+{
+    for (char *end; *list; list = end) {
+        if (strtol(list, &end, 10) == n && end != list) return true;
+        if (end == list) return false;
+    }
+    return false;
+}
+
+/* Nobody sees what the saved registers hold during such a call. */
+static bool is_quiet(int callee)
+{
+    return callee >= 0 && function[callee].quiet;
+}
+
 /* What a build with layouts keeps differently. One line for each kind. */
-static void check(const Stage *s, int number_of_run, unsigned *seen)
+static bool check(const Stage *s, int number_of_run, unsigned *seen)
 {
     static const char *const word[] = {"",   "callee", "sp", "a0", "a1", "a2", "a3", "s0", "s1",
                                        "s2", "s3",     "s4", "s5", "s6", "s7", "fp", "ra"};
     const LiftEntry *e = &lift_table[f - function];
+    bool wrong = false;
     int call = 0;
     for (size_t i = 33, j = 0;; call++) {
         while (i < length[0] && logs[0][i] >> 24 == 1) i += 2;
         while (j < length[1] && logs[1][j] >> 24 == 1) j += 2;
-        if (i + CALL_WORDS > length[0] || j + CALL_WORDS > length[1]) return;
+        if (i + CALL_WORDS > length[0] || j + CALL_WORDS > length[1]) return wrong;
         const uint32_t *a = logs[0] + i, *b = logs[1] + j;
-        if (a[1] != b[1]) return;
+        if (a[1] != b[1]) return wrong;
         const int callee = callee_at(s, a[1]);
         for (int k = 2; k < 17; k++) {
             if (a[k] == b[k] || a[k] >> 16 == 0xdead) continue; /* the original passes what an earlier call left */
-            if (k > 2 && k < 7 && (callee < 0 || (unsigned)(k - 3) >= function[callee].count || function[callee].kind[0] == FLOAT))
-                continue;
+            if (k > 6 && k < 16 && is_quiet(callee)) continue;
+            if (k > 2 && k < 7 && !(callee >= 0 && in_register(&function[callee], (unsigned)k - 3))) continue;
             if (!(*seen >> k & 1))
                 printf("%x %s: %s at call %d of run %d (%x): original %x, native %x\n", f->start, e->name, word[k], call,
                        number_of_run, a[1], a[k], b[k]);
             *seen |= 1u << k;
+            wrong = true;
         }
         const unsigned n = a[CALL_WORDS - 1];
         for (unsigned k = 0; k < n && n == b[CALL_WORDS - 1]; k++) {
             bool loose = false;
-            for (const short *z = e->loose; z && *z; z++) loose |= *z == (short)(4 * k);
+            for (const short *z = e->loose; z && *z >= 0; z++) loose |= *z == (short)(4 * k);
             if (a[CALL_WORDS + k] == b[CALL_WORDS + k] || loose) continue;
             if (!(*seen >> 17 & 1))
                 printf("%x %s: sp+%u at call %d of run %d (%x): original %x, native %x\n", f->start, e->name, 4 * k, call,
                        number_of_run, a[1], a[CALL_WORDS + k], b[CALL_WORDS + k]);
             *seen |= 1u << 17;
+            wrong = true;
         }
         i += CALL_WORDS + a[CALL_WORDS - 1];
         j += CALL_WORDS + b[CALL_WORDS - 1];
@@ -1073,8 +1113,8 @@ static bool same_memory(Stage *s, size_t before)
     return same;
 }
 
-/* Drop the ends of very long logs at a call that both have. */
-static void trim(void)
+/* Drop the ends of logs that are longer than `most` words at a call that both have. */
+static void trim(size_t most)
 {
     size_t keep[2] = {33, 0};
     for (size_t i = 33, j = 0;;) {
@@ -1083,7 +1123,7 @@ static void trim(void)
         if (i >= length[0] || j >= length[1]) break;
         i += CALL_WORDS + logs[0][i + CALL_WORDS - 1];
         j += CALL_WORDS + logs[1][j + CALL_WORDS - 1];
-        if (keep[0] > 33 && (i > 120000 || j > 160000)) break;
+        if (keep[0] > 33 && (i > most || j > most + most / 3)) break;
         keep[0] = i;
         keep[1] = j;
     }
@@ -1104,6 +1144,9 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
     static uint8_t edge[1 << 16];
     uint8_t *covered = calloc(size + 1, 1);
     unsigned diverged[2] = {0, 0}; /* without and with an overlap */
+    int differ[24];
+    unsigned differing = 0;
+    const char *want = getenv("WANT");
     unsigned kepts = 0, coverage = 0, choices[SNAPSHOTS], choice = 0, seen = 0;
     uint32_t header[6] = {MAGIC, index};
     const long at = out ? ftell(out) : 0;
@@ -1117,8 +1160,11 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
     for (unsigned i = 0; i < snapshots; i++)
         if (!f->overlay || snapshot[i].overlay == f->overlay) choices[choice++] = i;
     now = NULL;
-    for (int n = 0, still = 0; choice && n < (coverage < size ? 3 * runs : runs); n++) {
+    /* Longer where code is left that no run has reached, for as long as runs still find more. */
+    int newest = 0, stuck = 0;
+    for (int n = 0, still = 0; choice && (n < runs || (coverage < size && n < 20 * runs && n < newest + 4 * runs)); n++) {
         if (coverage == size && ++still > 400) break;
+        if (stuck == 60) break; /* it waits for the hardware, and every such run costs its time limit */
         if (n % EPOCH == 0) {
             /* A wrong guess about a load can lock the way to other code. */
             memset(load_hint, 0, size + 1);
@@ -1192,6 +1238,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
             if (a.end == TOO_LONG) most_calls = a.calls + 1;
             const Outcome b = run(s, &in, true, frame ? (out ? f->native_frame : frame) : 0, !out);
             vague = b.vague;
+            stuck += b.end == STUCK;
             same = b.end == STUCK || agree(&a, &b);
             memory = same_memory(s, before) && b.end != STUCK;
             apart = vague || b.end == STUCK ? 0 : first_apart(s, &a, &b);
@@ -1204,7 +1251,9 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
                 for (int k = 0; k < 2; k++) length[k] = apart > 1 ? log_end[k][apart - 1] : k ? 0 : 33;
                 memory = same = true;
             }
-            if (!out && !results && !vague && memory && b.end != STUCK) check(s, n, &seen);
+            if (!out && !results && !vague && memory && b.end != STUCK && check(s, n, &seen) &&
+                differing < sizeof(differ) / sizeof(*differ))
+                differ[differing++] = n;
         }
         for (size_t i = l->journal_len; i-- > 0;) *span(s, l->journal[i].addr, 1) = l->journal[i].old;
         l->journal_len = 0;
@@ -1220,7 +1269,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
                 continue;
             }
             const Word x = logs[0][i] & 0xffffff, pair = (previous * 31 + x) & 0xffff;
-            if (!covered[x]) covered[x] = 1, ++coverage, fresh = true;
+            if (!covered[x]) covered[x] = 1, ++coverage, fresh = true, newest = n;
             if (!edge[pair]) edge[pair] = 1, fresh = true;
             previous = x;
             i += 2;
@@ -1231,9 +1280,10 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
             memcpy(kept[kepts++].decisions, decision, 4 * count);
         }
         const int saved = (int)header[2];
-        if (out && apart != 1 && saved < keep * 4 && (fresh || saved < keep / 2 || (n % 16 == 0 && saved < keep)) &&
+        if (out && apart != 1 &&
+            (want ? wanted(want, n) : saved < keep * 4 && (fresh || saved < keep / 2 || (n % 16 == 0 && saved < keep))) &&
             (a.calls || a.end == ENDED)) {
-            trim();
+            trim(want ? LOG_WORDS : 120000);
             const uint32_t head[5] = {(uint32_t)n, (uint32_t)length[0], (uint32_t)length[1], (uint32_t)a.end, !memory};
             fwrite(head, 4, 5, out);
             fwrite(logs[0], 4, length[0], out);
@@ -1249,9 +1299,11 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
         write_header(out, header);
         fseek(out, end, SEEK_SET);
     } else {
-        printf("%x %s %s: %u runs, %u behave differently, %u of %u instructions, %u apart, %u apart after an overlap\n", f->start,
+        printf("%x %s %s: %u runs, %u behave differently, %u of %u instructions, %u apart, %u apart after an overlap", f->start,
                lift_table[index].name, seen ? "DIFFERS" : "ok", header[3] + header[4], header[4], coverage, size, diverged[0],
                diverged[1]);
+        for (unsigned i = 0; i < differing; i++) printf("%s%d", i ? " " : ", runs ", differ[i]);
+        printf("\n");
         fflush(stdout);
     }
     for (unsigned i = 0; i < kepts; i++) free(kept[i].decisions);

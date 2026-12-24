@@ -264,7 +264,7 @@ static bool allowed(Stage *s, unsigned k)
         /* Its callees are judged when it calls them. */
         const Word frame = frame_of(s, k);
         *known = 1;
-        for (const short *at = lift_table[k].loose; *at; at++)
+        for (const short *at = lift_table[k].loose; *at >= 0; at++)
             if (residue(depth + frame - (Word)*at, depth + frame - (Word)*at - 4)) *known = 2;
     }
     if (!*known) {

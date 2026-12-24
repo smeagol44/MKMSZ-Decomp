@@ -10,7 +10,8 @@
  * SEED 0 plays the recorded campaign, any other a generated one. STAGE -1 is
  * the Temple regression. The first ACTIVATIONS of each function are logged,
  * each up to CALLS calls, starting at step FROM. So are those of the next
- * MORE times as many that reach a point which none before them did.
+ * MORE times as many that reach a point which none before them did. A log
+ * that reaches one after CALLS calls goes on to that place.
  *
  *   play --snapshot=PATH IMAGE STAGE RETRY STEPS
  *
@@ -22,13 +23,14 @@
 #include "record.h"
 #include "../../tests/generated_play.h"
 
-enum { RECORD = 0x720, RECORDS = 65, STACKS = RECORDS + 128, NESTING = 48, LOG_LIMIT = 120000, MORE = 40, POINTS = 8192 };
+enum { RECORD = 0x720, RECORDS = 65, STACKS = RECORDS + 128, NESTING = 48, LONGEST = 5000000, MORE = 150, POINTS = 8192 };
 
 typedef struct {
     uint32_t *words;
     size_t count, room;
-    unsigned calls;
-    bool full, fresh, dropped;
+    unsigned calls, needed; /* the last call before which it reached something new */
+    size_t enough;          /* its length at the last call that counts anyway */
+    bool full, fresh, dropped, cut;
 } Log;
 
 /* One call of a function that has not returned. */
@@ -72,10 +74,35 @@ static void drop(Log *l)
     *l = (Log){.full = true, .dropped = true};
 }
 
+/* Ends a log after the last call that counts. `needed` is the native side's. */
+static void cut(int side, Log *l, unsigned needed)
+{
+    size_t at = l->enough ? l->enough : l->count;
+    if (l->cut || l->dropped) return;
+    if (needed && l->enough) {
+        unsigned n = 0;
+        size_t i = 0;
+        while (i < l->count && n < needed) {
+            const uint32_t w = l->words[i], kind = w & 0xff000000u;
+            if (w == START && !i) i += side ? 1 : 33;
+            else if (kind == UNDER) i += 1 + (w & 0xffffff);
+            else if (w == CALL) i += CALL_WORDS + l->words[i + CALL_WORDS - 1], ++n;
+            else i += 2;
+        }
+        if (i > at) at = i < l->count ? i : l->count;
+    }
+    l->count = at;
+    l->full = l->cut = true;
+    uint32_t *less = realloc(l->words, 4 * (at ? at : 1));
+    if (less) l->words = less, l->room = at;
+}
+
 /* The native side decides whether an activation told anything new. */
 static void leave(int side, const Activation *a)
 {
-    if (side && a->log && !a->log->fresh && a->log - logs[1][a->function] >= (long)activations) drop(a->log);
+    if (!side || !a->log) return;
+    if (!a->log->fresh && a->log - logs[1][a->function] >= (long)activations) drop(a->log);
+    else cut(1, a->log, a->log->needed ? a->log->needed + 4 : 0);
 }
 
 static Activation *enter(Stage *s, int side, int k)
@@ -132,7 +159,9 @@ static void put_call(Stage *s, Activation *a, Word callee, unsigned limit)
     if (n > FRAME_WORDS) n = 0;
     put(l, n);
     for (unsigned i = 0; i < n; i++) put(l, instruction(s, sp + 4 * i));
-    if (++l->calls >= limit || l->count > LOG_LIMIT) l->full = true;
+    /* What follows is kept only if it leads to something new. */
+    if (++l->calls == limit || (!l->enough && l->count > 150 * (size_t)call_limit)) l->enough = l->count;
+    if (l->count > LONGEST) l->full = true;
 }
 
 /* The original. Results are logged when the next instruction comes by. */
@@ -194,8 +223,11 @@ Word lift_event(Stage *s, unsigned id, Word value)
     const unsigned k = id >> 13, point = id & 8191;
     if (s != machine[1] || finished[1][k]) return value;
     Activation *a = inside(s, 1, (int)k);
-    if (a && a->log && !reached[k][point]) reached[k][point] = a->log->fresh = true;
     if (!a || !a->log || a->log->full) return value;
+    if (!reached[k][point]) {
+        reached[k][point] = a->log->fresh = true;
+        a->log->needed = a->log->calls + 1;
+    }
     put(a->log, VALUE | point);
     put(a->log, value);
     if (target[k][point]) put_call(s, a, target[k][point] == 1 ? 0 : target[k][point], call_limit + 4);
@@ -251,8 +283,10 @@ static void retire(int side)
         }
     for (unsigned k = 0; k < functions; k++) {
         if (side) /* the original's half of what the native side dropped */
-            for (unsigned i = activations; logs[0][k] && logs[1][k] && i < entered[1][k] && i < activations * MORE; i++)
+            for (unsigned i = 0; logs[0][k] && logs[1][k] && i < entered[1][k] && i < activations * MORE; i++) {
                 if (logs[1][k][i].dropped && logs[0][k][i].words) drop(&logs[0][k][i]);
+                if (logs[1][k][i].cut && logs[0][k][i].words) cut(0, &logs[0][k][i], logs[1][k][i].needed);
+            }
         if (busy[k] || finished[side][k] || entered[side][k] < activations * MORE) continue;
         finish_side(side, k);
     }
@@ -293,6 +327,10 @@ static int write_snapshot(char **argv)
 static void write_logs(FILE *out)
 {
     for (unsigned k = 0; k < functions; k++) {
+        for (unsigned i = 0; logs[0][k] && logs[1][k] && i < activations * MORE; i++) {
+            cut(0, &logs[0][k][i], logs[1][k][i].needed);
+            cut(1, &logs[1][k][i], logs[1][k][i].needed ? logs[1][k][i].needed + 4 : 0);
+        }
         const unsigned pairs = entered[0][k] < entered[1][k] ? entered[0][k] : entered[1][k];
         unsigned kept = 0;
         for (int pass = 0; pass < 2; pass++) {

@@ -19,7 +19,7 @@ typedef struct {
     unsigned waits;        /* may switch threads, so it needs host stacks */
     unsigned assembly;     /* hand-written in the original, without a stack frame */
     unsigned exact;        /* keeps the original's frame and saved registers (layouts.tsv) */
-    const short *loose;    /* with it: frame words that it does not keep, then 0 */
+    const short *loose;    /* with it: offsets of frame words that it does not keep, then -1 */
     void (*entry)(Stage *s);
     const char *name;
 } LiftEntry;

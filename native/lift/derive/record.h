@@ -47,6 +47,8 @@ typedef struct {
     unsigned count, kind[12], pointee[12];
     unsigned native_frame, frame;
     bool waits;
+    bool quiet; /* touches neither the stack nor a saved register and calls nothing */
+    bool idle;  /* writes nothing outside its frame */
     unsigned calls, *call_point; /* the traced points right before a call */
     Word *call_target;           /* and what each calls, 0 if unknown */
 } Function;
@@ -59,10 +61,12 @@ static bool read_functions(const char *path)
 {
     FILE *f = fopen(path, "r");
     if (!f) return false;
-    int waits;
-    while (functions < FUNCTIONS && fscanf(f, "%d", &waits) == 1) {
+    int waits, quiet;
+    while (functions < FUNCTIONS && fscanf(f, "%d %d", &waits, &quiet) == 2) {
         Function *e = &function[functions++];
         e->waits = waits;
+        e->quiet = quiet & 1;
+        e->idle = quiet & 2;
         if (fscanf(f, "%x %x %x %d %u %u %u", &e->start, &e->end, &e->overlay, &e->result, &e->frame, &e->native_frame,
                    &e->count) != 7 || e->count > 12)
             return false;

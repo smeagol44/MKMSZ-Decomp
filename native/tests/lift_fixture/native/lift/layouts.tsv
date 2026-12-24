@@ -1,2 +1,2 @@
 scope	start	source	frame	slots	saves	calls	rules	loose
-global	80000BC0	*	40	-	16@24 17@28 31@32	b0=80000BE0 b1=80000C08	x0 $16 x0; x0 $17 #4D2; x1?x1=7 $17 mul(x1,#3); x1 $16 x1; x2 sp+20:2 x2; s7 ? ?	
+global	80000BC0	*	40	-	16@24 17@28 31@32	b0=80000BE0 b1=80000C08	x0 $16 x0; x0 $17 #4D2; x1?x1=7 $17 mul(x1,#3); x1 $16 x1; x2 sp+20:2 x2; s7 ? ?	12

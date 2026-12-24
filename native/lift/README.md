@@ -155,8 +155,19 @@ and during play ([play.c](derive/play.c)). [infer.py](derive/infer.py) looks
 for rules under which every register and stack word agrees at every call. It
 learns from one seed's runs, replays the rules on the runs of four more seeds
 and of the play, adds the runs that refute them, and learns again until no run
-does. The rows state relations that hold for all of them. They contain no
-recorded game values.
+does. Where that gives a row, the function runs once more with its locals in
+the original's places. Code that reads a stack word which nobody set takes the
+original's path only then. The rows state relations that hold for all runs.
+They contain no recorded game values.
+
+No rule covers what the original writes to its frame through a pointer, as into
+an array. There the derivation compares the frame itself with the native slots.
+A word that differs, or that no slot holds, becomes `loose`, so the function is
+interpreted wherever a later thread reads that word.
+
+A call is not compared if nothing can show the difference: a callee that has
+no frame, touches no saved register and calls nothing hides what those
+registers hold meanwhile.
 
 That is evidence and not a proof. Four things limit what can go wrong:
 
@@ -166,8 +177,26 @@ That is evidence and not a proof. Four things limit what can go wrong:
 - A place that no log reached carries the rule `? ?`. When play gets there
   inside a guest thread, it is an [unproven place](#unproven-places).
 - `--check` compares every row on state from another seed, and `lockstep`
-  compares whole routes. A function that fails either is
-  [held](#held-functions) until a change explains the difference.
+  compares whole routes. `--refine 101-110` checks ten seeds one after the
+  other and learns every row that fails again, with the runs that refuted it.
+  A function that keeps failing is [held](#held-functions) until a change
+  explains the difference.
+
+`--results SEED` leaves the rows out and compares what each function does. The
+functions it still names were opened one by one. None is a fault in the
+native code:
+
+| Cause in the generated state or the comparison | Functions |
+|---|---|
+| Native code divides 64-bit numbers in place and doesn't call the division routine | `__ull_rem`, `__ull_div`, `__ll_rem`, `__ll_div`, `__ull_divremi`, `__ll_mod`, `func_800980A0`, `func_80098150`, `func_80098210`, `wess_compute_track_step` |
+| The host serves the call in play, or pauses there | `return_to_title_menu`, `game_frame_loop` |
+| The function calls itself, where the generator ends the native run | `animation_advance`, `bridge_boss_choose_attack` |
+| It reads a stack word that nobody set, and here the two frames differ. Rows give such a word the original's place | `options_controller_page`, `menu_cursor_process` |
+| An invented size or index runs past a local buffer | `note_manager_run`, `note_draw_list`, `save_draw_list` |
+| An invented result is not what the callee can return | `test_arena_create_opponent` |
+| Objects overlap, and the compilers order their accesses differently | `draw_emit_textured_quad`, `draw_emit_untextured_quad`, `draw_emit_texture_rect`, `pickup_manager`, `audio_build_task`, `encounter_pose_step_forward` |
+| A stack address is used as a number | `special_polar_blast`, `water_draw_spiral` |
+| The result is a NaN, and only its payload differs | `_doModFunc` |
 
 [paired.py](derive/paired.py) runs `lockstep` on 97 routes at once, or on more
 generated ones with `--seeds`. With `--culprits` it replays each difference and

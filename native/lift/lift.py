@@ -541,6 +541,7 @@ class Lowerer:
         self.pauses = dict(reversed(program.pauses.get((scope, name), [])))
         self.reads = []      # (variable, register or -(place below sp), bytes)
         self.extent = 0      # placed locals reach this far below the entry sp
+        self.homes = []      # (place below sp, bytes) of each of them
         self.guest_calls = False
         self.callees = set()
         self.indirect = False
@@ -596,6 +597,7 @@ class Lowerer:
                 below, known = int(m[2]), int(m[3] or size(t))
                 need(below >= size(t) >= known and below % align(t) == 0, f"place of {name}")
                 self.extent = max(self.extent, below)
+                self.homes.append((below, size(t)))
                 if not m[1]:
                     self.reads.append((name, -below, known))
                 entry = ("mem", f"(ep - {below}u)", t)
@@ -2166,6 +2168,9 @@ class Program:
                 aside += -(-size_ // 8) * 8 if at is None else 0
             need(aside <= frame, "locals beside the frame")
             need(len(layout.slots) == len(low.slots) and low.extent <= frame, "layout of another function")
+            # These locals live in the original's frame already. A rule would write a second time.
+            need(not any(frame - below < at + n and at < frame - below + (length + 3 & ~3)
+                         for at, n in layout.words for below, length in low.homes), "a rule sets a word that native code keeps")
         low.places, low.size = places, frame
         cells = (len(layout.cells) if layout else 0) + 1
 
@@ -2325,7 +2330,7 @@ class Program:
                             source=self.fingerprint(info), waits=bool(info.get("waits")),
                             params=[repr(t) for _, t in low.params], returns=repr(VOID if self.unreturned.get(ident) == "dead" else low.ft.ret),
                             pointees=[pointee(t) for _, t in low.params],
-                            slots=[(at, n) for at, (_, n) in zip(low.places, low.slots)], size=low.size,
+                            slots=[(at, n) for at, (_, n) in zip(low.places, low.slots)], homes=low.homes, size=low.size,
                             points=getattr(low, "names", []), regions=low.regions,
                             targets=low.targets, inlined=low.inlined,
                             fixed=bool(low.extent or low.inherit or low.bound or low.mirrored or low.constants)))
@@ -2333,7 +2338,7 @@ class Program:
 
     def loose(self, ident):
         layout = self.layouts.get((ident[0], self.lifted[ident]["row"]["start"]))
-        return f"(const short[]){{{''.join(f'{x}, ' for x in layout.loose)}0}}" if self.lifted[ident]["exact"] else "0"
+        return f"(const short[]){{{''.join(f'{x}, ' for x in layout.loose)}-1}}" if self.lifted[ident]["exact"] else "0"
 
     def resolve_calls(self, text):
         def repl(m):
@@ -2394,6 +2399,7 @@ class Layout:
         self.registers = [int(x.split("@")[0]) for x in row["saves"].split()]
         self.saves = [tuple(map(int, x.split("@"))) for x in row["saves"].split() if x[-1] != "?"]
         self.loose = [int(x) for x in (row["loose"] or "").split()]
+        self.words = []  # (offset, bytes) that the rules set
         self.cells, self.rules, self.orders = {}, {}, {}
         for site in row["calls"].split():
             point, ra = site.split("=")
@@ -2409,6 +2415,7 @@ class Layout:
                 code = f"s->cpu.r[{to[1:]}] = {value}"
             else:
                 at, _, n = to[3:].partition(":")
+                self.words.append((int(at), int(n or 4)))
                 code = f"put{8 * int(n or 4)}(s, fp + {at}u, {value})"
             if guard:
                 cell, test, word = re.fullmatch(r"([\w/]+)(?:([=!<>])(\w+)|@[\w/]+)?", guard).groups()

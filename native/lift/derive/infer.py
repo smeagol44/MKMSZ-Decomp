@@ -67,6 +67,42 @@ def is_jump(op):
     return 1 <= kind <= 7 or 20 <= kind <= 23 or (kind == 17 and rs == 8) or (kind == 0 and op & 63 in (8, 9))
 
 
+def is_quiet(words):
+    """Code that neither uses the stack or a saved register nor calls
+    anything. What those registers hold meanwhile is lost on everyone."""
+    inside = range(len(words))
+    for i, op in enumerate(words):
+        kind, rs, rt = fields(op)
+        used = {rs, rt}
+        if kind == 0:
+            if op & 63 == 8 and rs == 31:
+                continue
+            used.add(op >> 11 & 31)
+        elif kind == 1:
+            used = {rs}
+            if rt & 16:  # bltzal, bgezal
+                return False
+        elif kind == 2:
+            continue  # derive.py allows it only inside the function
+        elif kind == 15:
+            used = {rt}
+        elif kind == 17:
+            used = {rt} if rs in (0, 2, 4, 6) else set()
+        elif kind in (49, 53, 57, 61):
+            used = {rs}
+        if is_call(op) or op & 63 == 8 and kind == 0 or used & {*range(16, 24), 29, 30, 31}:
+            return False
+        if is_jump(op) and kind and i + 1 + signed(op, 16) not in inside:
+            return False
+    return True
+
+
+def writes_nothing(words):
+    """Code that calls nothing and stores only to its own frame."""
+    return not any(is_call(op) or op >> 26 == 0 and op & 63 == 8 and op >> 21 & 31 != 31 or
+                   op >> 26 >= 40 and op >> 26 not in (47, 49, 53) and op >> 21 & 31 != 29 for op in words)
+
+
 def kind_of(point):
     """The letter of a point such as `b3/x1`, `x6?y3=5` or `b3|b7`."""
     return point.split("?")[0].split("/")[-1][0]
@@ -77,7 +113,8 @@ VALUE_RANK = {"y": 0, "c": 1, "l": 2, "r": 2, "x": 0, "p": 0, "v": 3, "w": 3, "t
 POINT_RANK = {"x": 0, "c": 1, "b": 2, "s": 3, "e": 4}
 CONSTANT_RANK = {"e": 0, "b": 1, "c": 2, "s": 3, "x": 4}
 
-Run = collections.namedtuple("Run", "number original native odd")
+# placed: the native locals already lie where the original has them.
+Run = collections.namedtuple("Run", "number original native odd placed", defaults=[False])
 Definition = collections.namedtuple("Definition", "stretch value registers count order")
 Choice = collections.namedtuple("Choice", "score point text")
 Call = collections.namedtuple("Call", "events original native original_frame native_frame")
@@ -245,6 +282,16 @@ class Code:
         return False
 
 
+def newest_of(definitions):
+    """The last definition of each stretch, with the number of all of them."""
+    newest = {}
+    for d in definitions:
+        old = newest.get(d.stretch)
+        count = d.count + (old.count if old else 0)
+        newest[d.stretch] = (d if not old or d.order > old.order else old)._replace(count=count)
+    return [newest[i] for i in sorted(newest)]
+
+
 class Trace:
     """All logs of one function, as arrays over points and stretches."""
 
@@ -256,6 +303,8 @@ class Trace:
         self.calls, self.differing = [], 0
         self.run_of, self.ends = [], []  # per stretch: where its run and where itself begins and ends
         self.entry_sp, self.under, self.start, entries = {}, {}, {}, {}
+        self.runs = list(runs)
+        self.placed = set()  # runs whose native frame says nothing about where the slots go
         events = collections.defaultdict(lambda: ([], [], []))  # {point: (positions, values, stretches)}
         position = 0
         by_source = collections.defaultdict(list)
@@ -263,6 +312,8 @@ class Trace:
             first = position
             entries[first] = [int(run.original[1 + r]) for r in SAVED]
             self.entry_sp[first] = int(run.original[30])
+            if run.placed:
+                self.placed.add(first)
             self.start[first] = {r: int(run.original[1 + r]) for r in (*range(1, 16), 31)}
             for call, last in self._stretches(run, first):
                 for order, ((at, source), (value, registers, count)) in enumerate(last.items()):
@@ -351,6 +402,9 @@ class Trace:
         for at, found in sources.items():
             if len(found) == 1:
                 self.definitions[at] = by_source[at, found[0]]
+                continue
+            if len(found) > 4 and self.code.moved(at) in SAVED:  # a switch: name the register, not every case
+                self.definitions[at] = newest_of(d for source in found for d in by_source[at, source])
                 continue
             for source in sorted(found):
                 self.definitions[self.code.split(at, source)] = by_source[at, source]
@@ -513,13 +567,27 @@ class Solver:
         return any(places[p] < places[name] or regions[p][:len(above)] != above
                    for p in t.names[point].split("?")[0].split("|") if p in regions)
 
+    def fresh(self, text, point, definitions):
+        """Whether the cell was always set since the call before. A register
+        that calls overwrite can't come from an older one: the original has
+        computed it again, from memory that may have changed."""
+        t, stretches = self.trace, np.array([d.stretch for d in definitions])
+        begins = np.where(stretches > 0, t.ends[stretches - 1], 0)
+        for name in set(re.findall(r"[a-z][\w/]*", text)) & t.cells.keys():
+            where, _ = t.cells[name]
+            if (where[np.searchsorted(where, t.last[point, stretches], "right") - 1] < begins).any():
+                return False
+        return True
+
     # Expressions
 
     def from_values(self, point, stretches, values, mask=WORD, offsets=True, scaled=True):
         """Expressions over cells that give `values` at the point's last time in each stretch, best first."""
         t = self.trace
         at, runs, found = t.last[point, stretches], t.run_of[stretches], []
-        some = np.unique(np.linspace(0, len(at) - 1, 8).astype(int)) if len(at) > 12 else np.arange(len(at))
+        some = np.arange(len(at))
+        if len(at) > 12:  # a few from everywhere, and of different values
+            some = np.union1d(np.linspace(0, len(at) - 1, 8).astype(int), np.unique(values, return_index=True)[1][:8])
         table = t.table(at[some], runs[some])
         few, known = values[some], (table >= 0).all(1)
         own = t.names[point], t.local[point]
@@ -672,7 +740,7 @@ class Solver:
         values = [d.registers[reg] for d in definitions]
         if None not in values and CLOBBERED not in values and len(set(values)) > 1:
             found = self.from_values(point, np.array([d.stretch for d in definitions]), np.array(values, dtype=np.int64))
-            if found and not found[0][0][0]:
+            if found and not found[0][0][0] and self.fresh(found[0][1], point, definitions):
                 return found[0][1]
         else:
             found = []
@@ -703,13 +771,7 @@ class Solver:
         """Several instructions seen as one definition."""
         key = tuple(instructions)
         if key not in self.trace.definitions:
-            newest = {}
-            for at in key:
-                for d in self.trace.definitions.get(at, ()):
-                    old = newest.get(d.stretch)
-                    count = d.count + (old.count if old else 0)
-                    newest[d.stretch] = (d if not old or d.order > old.order else old)._replace(count=count)
-            self.trace.definitions[key] = [newest[i] for i in sorted(newest)]
+            self.trace.definitions[key] = newest_of(d for at in key for d in self.trace.definitions.get(at, ()))
         return key
 
     def candidates(self, at):
@@ -1184,8 +1246,9 @@ def stack_slots(trace, function, code):
             if at <= native < at + length and (replace or not found[i]):
                 found[i].add(original - (native - at))
 
+    told = [(sp, call) for sp, run, call in zip(trace.sp, trace.run_of, trace.calls) if int(run) not in trace.placed]
     for only_stack in (False, True):  # addresses passed in registers, then those passed on the stack
-        for sp, call in zip(trace.sp, trace.calls):
+        for sp, call in told:
             a, b = call.original, call.native
             if only_stack:
                 n = min(len(call.original_frame), len(call.native_frame), 14)
@@ -1196,12 +1259,26 @@ def stack_slots(trace, function, code):
                 into = x - a[1]
                 if 0 <= y - b[1] < size and (0 <= into < code.frame if only_stack else 0x807E0000 < x < GENERATED_SP):
                     match(y - b[1], into, not only_stack)
-    whole = [c for sp, c in zip(trace.sp, trace.calls) if sp == GENERATED_SP and
+    whole = [c for sp, c in told if sp == GENERATED_SP and
              len(c.original_frame) * 4 == code.frame + 16 and len(c.native_frame) * 4 == size + 16]
     if slots and whole:
         _match_contents(slots, found, whole, code, size)
     problems = [f"slot {i} at {sorted(x)}" for i, x in enumerate(found) if len(x) > 1]
-    return [min(x) if len(x) == 1 else None for x in found], problems
+    places = [min(x) if len(x) == 1 else None for x in found]
+    for i in range(1, len(slots) - 1):
+        # Nothing shows it, but there is only one gap between its neighbors and it fits.
+        if places[i] is None and not found[i] and None not in (places[i - 1], places[i + 1]):
+            start = (places[i - 1] + slots[i - 1][1] + 3) & ~3
+            if start + (slots[i][1] + 3 & ~3) == places[i + 1] and not _only_native(whole, slots[i][0], start, code, size):
+                places[i] = start
+    return places, problems
+
+
+def _only_native(calls, at, place, code, size):
+    """Whether native code has filled a slot at a call where the original's
+    word there is still blank: then the original keeps this local in a register."""
+    blank, empty = (0xA5000000 | (GENERATED_SP - of + offset & 0xFFFF) for of, offset in ((code.frame, place), (size, at)))
+    return any(c.original_frame[place // 4] == blank and c.native_frame[at // 4] != empty for c in calls)
 
 
 def _match_contents(slots, found, calls, code, size):
@@ -1209,7 +1286,8 @@ def _match_contents(slots, found, calls, code, size):
     original = np.array([c.original_frame for c in calls], dtype=">u4").view(np.uint8).reshape(len(calls), -1)
     native = np.array([c.native_frame for c in calls], dtype=">u4").view(np.uint8).reshape(len(calls), -1)
     filled = np.array([0xA5000000 | (GENERATED_SP - size + at & 0xFFFF) for at in range(0, size, 4)], dtype=">u4").view(np.uint8)
-    taken = [(min(x), min(x) + slots[i][1]) for i, x in enumerate(found) if len(x) == 1]
+    placed = {i: (min(x), min(x) + slots[i][1]) for i, x in enumerate(found) if len(x) == 1}
+    taken = [*placed.values()]
     top = min(code.saves.values(), default=code.frame)
     for i in sorted(range(len(slots)), key=lambda i: -slots[i][1]):
         at, length = slots[i]
@@ -1222,10 +1300,17 @@ def _match_contents(slots, found, calls, code, size):
             offsets += range(code.frame, code.frame + 16, 4)  # a parameter's home
         same = sorted(((((original[:, o:o + length] == native[:, at:at + length]) & written).sum() / written.sum(), -o)
                        for o in offsets if not any(o < b and a < o + length for a, b in taken)), reverse=True)
+        if len(same) > 1 and same[1][0] == same[0][0]:
+            # Equal candidates, as for an empty string. Compilers place locals in the order of the source.
+            below = max((b for j, (a, b) in placed.items() if j < i), default=lowest)
+            above = min((a for j, (a, b) in placed.items() if j > i), default=top)
+            between = [x for x in same if x[0] == same[0][0] and below <= -x[1] and -x[1] + length <= above]
+            same = between if len(between) == 1 else same
         if same and same[0][0] > 0.97 and (len(same) == 1 or same[1][0] < same[0][0]):
             found[i].clear()
             found[i].add(-same[0][1])
             taken.append((-same[0][1], -same[0][1] + length))
+            placed[i] = taken[-1]
 
 
 def passed_alike(trace, solver, to):
@@ -1255,6 +1340,7 @@ class Replay:
         self.names = [""] + [name for name, _, _ in function["points"]]
         self.local = [""] + [local for _, local, _ in function["points"]]
         self.frame, self.sites, self.rules = int(row[3]), {}, collections.defaultdict(list)
+        self.quiet = set(function.get("quiet", ()))
         for site in row[6].split():
             point, back = site.split("=")
             self.sites[point] = int(back, 16)
@@ -1315,9 +1401,12 @@ class Replay:
         cells, sp, now = {}, int(trace.sp[first]) - self.frame, 0
         registers = dict(zip(SAVED, trace.entry[first].tolist()))
         registers.update(trace.start[int(trace.run_of[first])])
-        generated = sp + self.frame == GENERATED_SP  # its callees leave the frame alone
-        memory = {to: (0xA5000000 | (sp + (to[0] & ~3) & 0xFFFF)) >> (4 - to[1] - (to[0] & 3)) * 8 & MASK[to[1]]
-                  for to in self.words} if generated else {}
+        generated, under = sp + self.frame == GENERATED_SP, trace.under.get(int(trace.run_of[first]), ())
+        memory = {}  # what lay there on entry: in a play, what the thread left before
+        for to in self.words:
+            i = to[0] // 4
+            word = 0xA5000000 | (sp + 4 * i & 0xFFFF) if generated else int(under[i]) if i < len(under) else None
+            memory[to] = None if word is None else word >> (4 - to[1] - (to[0] & 3)) * 8 & MASK[to[1]]
         for i in range(first, last):
             call = trace.calls[i]
             for point, value in call.events:
@@ -1340,7 +1429,7 @@ class Replay:
                             memory[to] = None if result is None else result & MASK[to[1]]
             if call.original[0] == 1:
                 return None
-            for register, wanted in zip(SAVED, call.original[6:15]):
+            for register, wanted in zip(SAVED, call.original[6:15] if call.original[0] not in self.quiet else ()):
                 if registers[register] is not None and registers[register] != wanted:
                     if all_of_them is None:
                         return i, register, wanted, registers[register]
@@ -1433,19 +1522,19 @@ def learn(function, words, runs, others, rounds=20, more=8):
     Returns (row, problems, unseen, the runs that decided)."""
     code = Code(words, int(function["start"], 16))
     runs, loose, blamed = list(runs), set(), collections.Counter()
-    clean = not function["slots"] or not code.frame
+    clean, places = not function["slots"] or not code.frame, ()
     for turn in range(rounds):
-        row, problems, unseen = derive(function, words, runs, loose)
+        row, problems, unseen = derive(function, words, runs, loose, places)
         if not row:
             break
         if not clean:
             clean = True
-            places = [None if x == "-" else int(x) for x in row[4].split()]
+            places = [None if x == "-" else int(x) for x in row[4].split()]  # what is left may no longer show them
             kept = [[one for one in part if not strays(function, code, places, one)] for part in (runs, *others)]
             changed = len(kept[0]) < len(runs)
             runs, others = kept[0], kept[1:]
             if changed:
-                row, problems, unseen = derive(function, words, runs, loose)
+                row, problems, unseen = derive(function, words, runs, loose, places)
         if problems:
             break
         wrong, known = [], {id(one) for one in runs}
@@ -1465,7 +1554,19 @@ def learn(function, words, runs, others, rounds=20, more=8):
         if not fresh and not loose:
             break
         runs += fresh
+    if row and not problems and "? ?" in row[7]:
+        # Runs that only judged have proven the places they passed.
+        passed = {name for part in (runs, *others) for name in reached(function, code, part)}
+        row[7] = "; ".join(rule for rule in row[7].split("; ") if not (rule.endswith(" ? ?") and rule.split()[0] in passed))
+        unseen = "? ?" in row[7]
     return row, problems, unseen, runs
+
+
+def reached(function, code, runs):
+    if not runs:
+        return set()
+    trace = Trace(function, Code(code.words, code.start), runs)
+    return {name for point, (name, _, _) in enumerate(function["points"], 1) if trace.fires[point].any()}
 
 
 def patch(function, row, trace, solver, tries=4):
@@ -1532,23 +1633,23 @@ def _value_at(trace, solver, point, register, failing):
     return None
 
 
-def derive(function, words, runs, loose=()):
+def derive(function, words, runs, loose=(), known=()):
     """(row for layouts.tsv or None, problems, whether code was never reached).
 
     Some generated runs leave different memory in the two forms: objects
     overlap as the game's never do, or code reads a stack word that nobody
     set. Their values disagree for that reason. If no rules fit every run,
     those that fit all the others will do."""
-    result = _derive(function, words, runs, loose)
+    result = _derive(function, words, runs, loose, known)
     alike = [r for r in runs if not r.odd]
     if result[1] and 10 <= len(alike) < len(runs):
-        again = _derive(function, words, alike, loose)
+        again = _derive(function, words, alike, loose, known)
         if not again[1]:
             return again
     return result
 
 
-def _derive(function, words, runs, given_up=()):
+def _derive(function, words, runs, given_up=(), known=()):
     code = Code(words, int(function["start"], 16))
     if not code.frame:
         return None, [], False
@@ -1566,6 +1667,7 @@ def _derive(function, words, runs, given_up=()):
                 problems.append(f"${to} at {code.start + 4 * code.where(at):X} has no rule")
         rules += [(code.where(at), trace.names[point], f"${to}", text) for at, point, text in found]
     places, more = stack_slots(trace, function, code)
+    places = [other if p is None else p for p, other in zip(places, known or places)]
     problems += more
     beside = sum(-(-length // 8) * 8 for p, (_, length) in zip(places, function["slots"]) if p is None)
     if beside > code.frame:
@@ -1582,6 +1684,11 @@ def _derive(function, words, runs, given_up=()):
     def in_slot(offset, width):
         return any(p is not None and p <= offset and offset + width <= p + length for p, (_, length) in zip(places, function["slots"]))
 
+    # Locals that already have the original's place (leftovers.tsv): native
+    # code must keep these words by itself.
+    homes = {o: function["size"] - code.frame + o for below, n in function.get("homes", ())
+             for o in range(code.frame - below, code.frame - below + n, 4)}
+
     loose = set(given_up)
     for op in code.words[:code.size]:
         kind, base, _ = fields(op)
@@ -1590,7 +1697,7 @@ def _derive(function, words, runs, given_up=()):
             loose |= {offset & ~3} | ({(offset & ~3) + 4} if kind == 61 else set())
     for to in sorted({k for k in code.target.values() if isinstance(k, tuple) and not in_slot(*k)}):
         offset, width = to
-        if offset & ~3 in loose:
+        if offset & ~3 in loose or offset & ~3 in homes:
             continue
         if width == 4 and offset >= 16 and passed_alike(trace, solver, to):
             continue
@@ -1601,14 +1708,20 @@ def _derive(function, words, runs, given_up=()):
             unseen |= bool(missing)
             name = f"sp+{offset}" + ("" if width == 4 else f":{width}")
             rules += [(code.where(at), trace.names[point], name, text) for at, point, text in found]
+    checked = {offset & ~3 for offset, _ in (k for k in code.target.values() if isinstance(k, tuple) and not in_slot(*k))}
+    loose |= {o for o, at in homes.items() if any(
+        c.original_frame[o // 4] != c.native_frame[at // 4] for c in trace.calls
+        if o // 4 < len(c.original_frame) and at // 4 < len(c.native_frame))}
+    loose |= astray(function, code, places, trace, checked | loose | set(homes))
     rows = []
     # At one point the original's order holds: a rule may read what another sets.
     for _, points, to, text in sorted(rules, key=lambda r: r[0]):
         both = re.fullmatch(r"add\(#(\w+),#(\w+)\)", text)
         if both:
             text = f"#{int(both[1], 16) + int(both[2], 16) & WORD:X}"
+        text = re.sub(r"#(\w+)", lambda m: on_frame(int(m[1], 16), code.frame) or m[0], text)
         rows += [f"{point} {to} {text}" for point in points.split("|")]
-    if unseen:
+    if unseen and (code.saves or code.target):  # else it leaves nothing that anyone could find
         rows += [f"{name} ? ?" for point, (name, _, _) in enumerate(function["points"], 1)
                  if kind_of(name) in "sb" and not trace.fires[point].any()]
     early = {code.words[i] >> 16 & 31 for i in code.on_entry}
@@ -1622,6 +1735,49 @@ def _derive(function, words, runs, given_up=()):
         # An instruction without a rule matters only if a call shows what it left.
         problems = [p for p in problems if p[0] != "$"]
     return row, problems, unseen
+
+
+def astray(function, code, places, trace, checked):
+    """Frame words that the original wrote through a pointer and that native
+    code would not leave there: no slot holds them, or the slot's contents
+    differ. `checked` words have rules of their own."""
+    size, found = function["size"], set()
+    kept = {o for at in code.saves.values() for o in (at, at + 4 if at % 8 == 0 and code.leaf else at)}
+    source = {}  # {offset in the original's frame: in the native one}
+    for p, (at, length) in zip(places, function["slots"]):
+        if p is not None and p & 3 == at & 3:
+            source.update({o: o - p + at for o in range(p & ~3, p + length, 4)})
+    odd = {int(first) for first, run in zip(trace.entry_sp, trace.runs) if run.odd}
+    stray = {}
+    for sp, first, call in zip(trace.sp, trace.run_of, trace.calls):
+        first = int(first)
+        if sp != GENERATED_SP or first in trace.placed or first in odd or len(call.original_frame) * 4 < code.frame:
+            continue
+        for o in range(16, code.frame, 4):
+            if o in checked or o in kept or o in found:
+                continue
+            word, blank = call.original_frame[o // 4], 0xA5000000 | (GENERATED_SP - code.frame + o & 0xFFFF)
+            at = source.get(o)
+            if at is None or at // 4 >= len(call.native_frame):
+                same = word == blank
+            else:
+                other, empty = call.native_frame[at // 4], 0xA5000000 | (GENERATED_SP - size + at & 0xFFFF)
+                same = word == other or (0x807E0000 < word < GENERATED_SP and 0x807E0000 < other < GENERATED_SP) or all(
+                    (word >> n & 255) == (other >> n & 255) or ((word ^ blank) >> n & 255) == ((other ^ empty) >> n & 255) == 0
+                    for n in (0, 8, 16, 24))
+            if not same:
+                if first not in stray:
+                    stray[first] = strays(function, code, places, trace.runs[list(trace.entry_sp).index(first)])
+                if stray[first]:
+                    break
+                found.add(o)
+    return found
+
+
+def on_frame(value, frame):
+    """A constant that is a frame address of the generated state, said so."""
+    inside = value - (GENERATED_SP - frame)
+    return f"sp+{inside}" if 0 <= inside < frame + 16 else None
 
 
 def by_number(name):

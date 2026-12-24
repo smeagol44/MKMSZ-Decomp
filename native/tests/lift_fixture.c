@@ -269,6 +269,9 @@ static int laid_out(Stage *s)
     enum { STACK = 0x80100000u, FRAME = STACK - 40 };
     const Word original[] = {0x27bdffd8u}; /* its frame has 40 bytes */
     code(s, 0x80000bc0u, original, 1);
+    /* Offset 0 is a word like any other, so the list of given-up words ends in -1. */
+    for (unsigned k = 0; k < lift_count_total; k++)
+        if (lift_table[k].exact) CHECK(lift_table[k].loose[0] == 12 && lift_table[k].loose[1] == -1);
     s->process = true;
     s->process_end = STACK;
     worker(s, 0x80000bc0u);
