@@ -100,6 +100,8 @@ static void discard(void *ctx, const Sound *event) {}
                         tmp / "machine.c", tmp / "stage.c", tmp / "driver.c",
                         "absolute-zero/game/sound.c", "absolute-zero/game/bridge.c", "byward/execution/lift.c",
                         "byward/execution/context.c", "byward/execution/fiber.c",
+                        *(f"byward/audio/{name}.c" for name in
+                          ("bank", "vadpcm", "sequencer", "synth", "numerics", "sound")), "absolute-zero/game/pulse.c",
                         tmp / "lifted.c",
                         "absolute-zero/game/cartridge.c", "absolute-zero/practice/temple.c", "-lm", "-o", exe], check=True)
 

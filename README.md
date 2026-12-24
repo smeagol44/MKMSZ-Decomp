@@ -35,8 +35,10 @@ Steam Deck and Windows, on its own engine, [Byward](byward/README.md). [Play](ab
 [CI](absolute-zero/README.md#packages) or [build it](absolute-zero/README.md#build).
 [Atlas II](docs/campaigns/atlas/atlas2.md) gave it its first-launch ROM
 screen, main and pause menus and packages. [Aurora V](docs/campaigns/aurora/aurora5.md) runs continuous play with local
-saves. The verified input route clears Temple, Wind, Earth, Water and Fire
-and reaches Prison. Supply your own clean
+saves, and [Aurora VI](docs/campaigns/aurora/aurora6.md) adds true widescreen,
+a sharper picture beside the original one, the story and the ending, and
+settings for video, sound and controls. The verified input route clears
+Temple, Wind, Earth, Water and Fire and reaches Prison. Supply your own clean
 USA Rev. 0 image. No game media is included.
 
 ```sh
@@ -50,9 +52,10 @@ The native application combines recovered C and an interpreter for the
 remaining game code. It renders the scene and plays WESS audio locally.
 The menus and `--continue` resume from the save made at a stage transition. Live sound shares
 gameplay randomness, so the recorded route can diverge under live rules.
-Prison through Fortress have entry checks here. The owner reports a full
+Prison through Fortress have entry checks here, and the ending runs to its
+last credit. The owner reports a full
 100% playthrough of Aurora V by Sagat, with every boss and stage. Recorded
-late-stage routes, device measurements and pixel and audio comparisons
+late-stage routes, device measurements and pixel comparisons with a console
 remain open.
 See [controls and verification](absolute-zero/RUN.md). Use `--duel` for
 [Aurora III](docs/campaigns/aurora/aurora3.md) or `--solo` for
