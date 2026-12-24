@@ -11,7 +11,7 @@ typedef struct {
     unsigned number, bank, last, next;
 } Route;
 static const Route route[] = {{0, 0xa0, 5, 1}, {1, 0xa2, 9, 3},  {3, 0x9c, 8, 2},  {2, 0xa1, 6, 5},
-                              {5, 0x9d, 5, 4}, {4, 0x9f, 10, 8}, {8, 0x9b, 10, 9}, {9, 0x9e, 9, 11}};
+                              {5, 0x9d, 5, 4}, {4, 0x9f, 10, 8}, {8, 0x9b, 10, 9}, {9, 0x9e, 9, ENDING}};
 
 static bool launch(Stage *stage, Word entry, Word slot)
 {
@@ -38,6 +38,14 @@ static bool advance(Stage *s, Queue *q, uint16_t pad)
     return true;
 }
 
+/* Turns the pages of a story that shows. Returns whether that was so. */
+static bool leaf(Stage *s, Queue *q, bool *ok)
+{
+    if (!stage_reading(s)) return false;
+    *ok = advance(s, q, stage_state(s)->step % 4 < 2 ? 2 : 0);
+    return true;
+}
+
 static bool ready(const StageState *v)
 {
     return v->player.action == 0x303 && !v->lock;
@@ -51,8 +59,10 @@ static bool play(Stage *s, Queue *q, const Route *r, unsigned retry)
     /* This placement starts attached in the shaft. The Sigma entry table
      * has no standing step. Check movement from the rope instead. */
     bool shaft = r->number == 2 && retry == 4;
+    bool ok = true;
     for (unsigned i = 0; i < 400; i++) {
-        if (!advance(s, q, 0)) return false;
+        while (ok && leaf(s, q, &ok)) {}
+        if (!ok || !advance(s, q, 0)) return false;
         const QueueView *view = queue_present(q, 0.5);
         misses += view->missing;
         if (view->count > 0 && v->player.health > 0) ++visible;
@@ -96,19 +106,38 @@ static bool play(Stage *s, Queue *q, const Route *r, unsigned retry)
     if (!launch(s, 0x80035fc0, 0x15)) return false;
     for (unsigned i = 0; i < 200 && v->stage == (int)r->number; i++)
         if (!advance(s, q, 0)) return false;
-    if (r->next == 11) return v->stage == -1 && v->lives == 0;
+    if (r->next == ENDING) {
+        for (unsigned i = 0; i < 100 && !stage_reading(s); ++i)
+            if (!advance(s, q, 0)) return false;
+        return v->stage == ENDING && stage_reading(s);
+    }
     for (unsigned i = 0; i < 900; i++) {
+        while (ok && leaf(s, q, &ok)) {}
         /* Down, Use, Use at the in-game questions. Repeat if the live fade
          * is longer than the one used for the lab's reference. */
         unsigned k = i % 128;
         uint16_t pad = k == 40 || k == 41 ? 0x4000 : k == 72 || k == 73 || k == 104 || k == 105 ? 2 : 0;
-        if (!advance(s, q, pad)) return false;
+        if (!ok || !advance(s, q, pad)) return false;
         if (ready(v) && v->stage == (int)r->next) break;
     }
     printf("handoff %u %d %02x %d %d %d %d %d\n", r->number, v->stage, v->overlay, v->lives, v->xp,
            v->slots[0], v->slots[1], v->slots[2]);
     return ready(v) && v->stage == (int)r->next && v->overlay != r->bank && v->xp == 1234 && v->lives == 3 &&
            v->slots[0] == 4 && v->slots[1] == 1 && v->slots[2] == -1;
+}
+
+/* Steps of the ending's book and the credits up to the title. Tapping Use
+ * turns the pages sooner. The credits take about 6,800 steps either way. */
+static unsigned ending(const uint8_t *rom, Queue *q, bool tap)
+{
+    Stage *s = campaign_start(rom, ROM_SIZE, ENDING, 0, 2, CAMPAIGN_LIVE);
+    const StageState *v = stage_state(s);
+    unsigned steps = 0;
+    while (!v->ended && v->step < 20000 && advance(s, q, tap && v->step % 20 < 2 ? 2 : 0)) steps += stage_reading(s);
+    printf("ending: %u steps, ended %d %s\n", steps, v->ended, stage_error(s));
+    const bool ok = v->ended && !*stage_error(s);
+    stage_close(s);
+    return ok ? steps : 0;
 }
 
 static bool store(void *context, const uint8_t *bytes)
@@ -132,8 +161,10 @@ static bool saves(const uint8_t *rom, Queue *q)
         Stage *s = campaign_play(rom, ROM_SIZE, route[i].number, 0, 3, &save, false);
         if (!s) return false;
         const StageState *v = stage_state(s);
-        for (int j = 0; j < 400 && !ready(v); ++j)
-            if (!advance(s, q, 0)) break;
+        for (int j = 0; j < 400 && !ready(v); ++j) {
+            while (ok && leaf(s, q, &ok)) {}
+            if (!ok || !advance(s, q, 0)) break;
+        }
         if (!ready(v)) {
             stage_close(s);
             return false;
@@ -143,16 +174,20 @@ static bool saves(const uint8_t *rom, Queue *q)
         put32(stage_machine(s), 0x8010bcfc, 3);
         put32(stage_machine(s), 0x800a600c, 1);
         ok = launch(s, 0x80035fc0, 0x15);
-        for (int j = 0; j < 800 && ok && writes == i; ++j)
-            ok = advance(s, q, j % 27 < 2 ? 2 : 0);
+        for (int j = 0; j < 800 && ok && writes == i; ++j) {
+            while (ok && leaf(s, q, &ok)) {}
+            ok = ok && advance(s, q, j % 27 < 2 ? 2 : 0);
+        }
         ok = ok && writes == i + 1 && save.present;
         stage_close(s);
         if (!ok) break;
         s = campaign_play(rom, ROM_SIZE, 0, 0, 2, &save, true);
         if (!s) return false;
         v = stage_state(s);
-        for (int j = 0; j < 400 && !ready(v); ++j)
-            if (!advance(s, q, 0)) break;
+        for (int j = 0; j < 400 && !ready(v); ++j) {
+            while (ok && leaf(s, q, &ok)) {}
+            if (!ok || !advance(s, q, 0)) break;
+        }
         ok = ready(v) && v->stage == (int)route[i].next && v->xp == 177 + (int)i && v->lives == 3 &&
              v->slots[0] == 1 && half_at(stage_machine(s), 0x802e7dc8) == 3;
         stage_close(s);
@@ -190,10 +225,15 @@ int main(int argc, char **argv)
         }
     }
     if (!saves(rom, q)) {
-        fprintf(stderr, "Save round trip failed\\n");
+        fprintf(stderr, "Save round trip failed\n");
         ++failures;
     } else
         puts("Two campaign saves restored, corrupt record rejected");
+    const unsigned read = ending(rom, q, false), turned = ending(rom, q, true);
+    if (turned < 6500 || read < turned + 6500) {
+        fprintf(stderr, "The ending failed\n");
+        ++failures;
+    }
     queue_close(q);
     free(rom);
     printf("%u cases, %u failures\n", tested, failures);

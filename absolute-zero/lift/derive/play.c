@@ -8,10 +8,11 @@
  *   play FUNCTIONS OUT IMAGE STAGE RETRY SEED STEPS FROM ACTIVATIONS CALLS
  *
  * SEED 0 plays the recorded campaign, any other a generated one. STAGE -1 is
- * the Temple regression. The first ACTIVATIONS of each function are logged,
- * each up to CALLS calls, starting at step FROM. So are those of the next
- * MORE times as many that reach a point which none before them did. A log
- * that reaches one after CALLS calls goes on to that place.
+ * the Temple regression. RETRY -1 enters a stage through its story, and -2
+ * also turns every page at once. The first ACTIVATIONS of each function are
+ * logged, each up to CALLS calls, starting at step FROM. So are those of the
+ * next MORE times as many that reach a point which none before them did. A
+ * log that reaches one after CALLS calls goes on to that place.
  *
  *   play --snapshot=PATH IMAGE STAGE RETRY STEPS
  *
@@ -304,8 +305,10 @@ static uint8_t *read_image(const char *path)
 
 static Stage *start(uint8_t *rom, int stage, int retry)
 {
-    const StageMode mode = stage == ENDING ? CAMPAIGN_LIVE : CAMPAIGN_REFERENCE; /* only live play has the credits */
-    Stage *s = stage < 0 ? stage_open(rom, ROM_SIZE, retry) : campaign_start(rom, ROM_SIZE, stage, retry, 2, mode);
+    const bool story = retry < 0 || stage == ENDING; /* only live play has it */
+    Stage *s = stage < 0 ? stage_open(rom, ROM_SIZE, retry)
+                         : campaign_start(rom, ROM_SIZE, stage, story ? 0 : retry, 2, story ? CAMPAIGN_LIVE : CAMPAIGN_REFERENCE);
+    if (s && story) stage_machine(s)->ram[0x291c0c] = 0; /* entered from the stage before */
     if (s && !*stage_error(s)) stage_listen(s, discard, NULL);
     return s;
 }
@@ -403,7 +406,8 @@ int main(int argc, char **argv)
     machine[1]->lift.every = true; /* also what has no layout yet */
     unsigned i = 0;
     for (; i < steps; i++) {
-        const uint16_t pad = generated ? generated_pad(&seed, &held, &play) : campaign_pad(i);
+        uint16_t pad = generated ? generated_pad(&seed, &held, &play) : campaign_pad(i);
+        if (retry == -2 && stage_reading(game[1])) pad = i % 4 < 2 ? 2 : 0;
         if (i >= from && !recording) {
             recording = true;
             memset(depth, 0, sizeof depth);

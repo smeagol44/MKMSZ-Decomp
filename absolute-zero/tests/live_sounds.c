@@ -2,10 +2,12 @@
  * runs for a while on random input, including pauses and the inventory, and a
  * sequencer hears what the mixer would. Reports how many sounds play at once
  * and how many copies of one, so a loop that never stops shows up as a number
- * that grows with time. Usage: live_sounds ROM [steps] [placement] */
+ * that grows with time. Then it charges Polar Blast some times, which random
+ * input hardly does. Usage: live_sounds ROM [steps] [placement] */
 #include "cartridge.h"
 #include "sound.h"
 #include "stage.h"
+#include <byward/machine.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,6 +44,13 @@ static bool loops(const WessBank *bank, int event)
     return endless[event] > 0;
 }
 
+static unsigned looping(const Ear *e)
+{
+    unsigned found = 0;
+    for (int i = 0; i < WESS_SLOTS; ++i) found += e->seq.slots[i].active && loops(e->seq.bank, e->seq.slots[i].event);
+    return found;
+}
+
 static void listen(Ear *e, unsigned step)
 {
     for (unsigned t = sound_tick(step, STAGE_HZ); t < sound_tick(step + 1, STAGE_HZ); ++t) wess_tick(&e->seq);
@@ -71,6 +80,43 @@ static uint16_t input(unsigned *seed, unsigned step, uint16_t *held, unsigned *u
         *until = step + 2 + (*seed >> 24) % (*held & 0x900 ? 2 : 30);
     }
     return *held;
+}
+
+/* The charge plays a loop for as long as the button is held. Letting go stops
+ * it by its event. Every round holds longer. */
+static bool charge(const uint8_t *rom, const WessBank *bank, Ear *e)
+{
+    enum { UP_PUNCH = 0x10, LEFT = 0x8000, RIGHT = 0x2000 };
+    static const uint16_t motion[] = {LEFT, 0, RIGHT, 0, LEFT, 0, LEFT}; /* the first only wakes the record of presses */
+    Stage *stage = campaign_start(rom, ROM_SIZE, 9, 0, 2, CAMPAIGN_LIVE);
+    bool ok = stage != NULL;
+    memset(e, 0, sizeof(*e));
+    wess_sequencer_init(&e->seq, bank, NULL, NULL);
+    if (stage) stage_listen(stage, hear, e);
+    unsigned step = 0;
+    for (; ok && step < 600 && !(stage_state(stage)->player.action == 0x303 && !stage_state(stage)->lock); ++step) {
+        ok = stage_step(stage, 0);
+        listen(e, step);
+    }
+    for (unsigned round = 1; ok && round <= 6; ++round) {
+        Machine *s = stage_machine(stage);
+        const unsigned hold = 60 * round;
+        unsigned before = looping(e), charging = 0, during = 0;
+        put32(s, 0x8011200c, 0x7000);                              /* experience, which the stage limits */
+        put16(s, word_at(s, 0x802c1ac0) + 0x656, 0xa6);            /* all of the ice */
+        for (unsigned i = 0; ok && i < 26 + hold + 90; ++i, ++step) {
+            const uint16_t pad = i < 21 ? motion[i / 3] : i < 26 + hold ? UP_PUNCH : 0;
+            ok = stage_step(stage, pad);
+            listen(e, step);
+            const bool charged = stage_state(stage)->player.action == 0x1f;
+            charging += charged;
+            if (charged && looping(e) > during) during = looping(e);
+        }
+        printf("Polar Blast %u: %3u steps, loops %u, %u while charging, %u after\n", round, charging, before, during, looping(e));
+        ok = ok && charging > hold && during == before + 1 && looping(e) == before;
+    }
+    stage_close(stage);
+    return ok;
 }
 
 int main(int argc, char **argv)
@@ -111,6 +157,7 @@ int main(int argc, char **argv)
             fflush(stdout);
         }
     }
+    if (e && only < 0 && !charge(rom, &bank, e)) ++failures;
     wess_bank_free(&bank);
     free(e);
     free(rom);

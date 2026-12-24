@@ -73,12 +73,14 @@ BANK = {"global": 0, **{f"overlay_{name}": 0x9B + i for i, name in enumerate(OVE
 STAGES = {0: 6, 1: 10, 2: 7, 3: 9, 4: 11, 5: 6, 8: 11, 9: 10}  # starting points of each
 KIND = {"void": 0, "f32": 3, "f64": 4, "s64": 5, "u64": 5, "s16": 6, "u16": 7, "s8": 8, "u8": 9}
 SOURCES = ["byward/execution/machine.c", "byward/execution/lift.c", "byward/execution/context.c", "byward/execution/fiber.c",
+           *(f"byward/audio/{name}.c" for name in ("bank", "vadpcm", "sequencer", "synth", "numerics", "sound")),
            *(f"absolute-zero/game/{name}.c" for name in ("stage", "pulse", "sound", "bridge", "cartridge")), "absolute-zero/practice/temple.c"]
 FLAGS = "-O2 -g -w -std=gnu11 -ffp-contract=off -fwrapv".split()
 PART = 50  # functions compiled together
 # Stage, retry point, seed, steps and first step of plays that get to what the others miss. A paired run found each.
 ROUTES = [(4, 10, 204, 3500, 0), (9, 2, 109, 1000, 0), (2, 5, 102, 500, 0), (2, 1, 902, 650, 0), (3, 6, 103, 480, 0), (0, 0, 0, 26000, 0),
-          (11, 0, 0, 12000, 0)]
+          (8, -1, 11, 4500, 0), (1, -2, 21, 900, 0), (4, -2, 21, 900, 0), (8, -2, 21, 900, 0),
+          (11, -1, 0, 12000, 0), (11, -1, 11, 15600, 0), (11, -2, 21, 1500, 0)]
 LOG_WORDS = 1200000  # of play kept for one function
 CHECK_RUNS = 250
 MOST_TURNS = 8  # with one seed before a function that still differs loses its row
@@ -200,7 +202,7 @@ class Derivation:
     def program(self, name, folder, lifted=None):
         """generate or play, around the lifted code in the folder."""
         watch = ["-DBYWARD_WATCH"] if name == "play" else []
-        objects = [folder / f"{name}-{Path(s).stem}.o" for s in SOURCES]
+        objects = [folder / f"{name}-{Path(s).parent.name}-{Path(s).stem}.o" for s in SOURCES]
         with concurrent.futures.ThreadPoolExecutor(self.jobs) as pool:
             list(pool.map(lambda pair: self.compile(ROOT / pair[0], pair[1], *watch), zip(SOURCES, objects)))
         target = folder / name

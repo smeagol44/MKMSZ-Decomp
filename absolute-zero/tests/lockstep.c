@@ -268,7 +268,7 @@ int main(int argc, char **argv)
     unsigned seed = 0, held = 0, steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
     StageMode mode = CAMPAIGN_REFERENCE;
     /* Copy the original's words after each report to find later causes. */
-    bool resync = false, entered = false;
+    bool resync = false, entered = false, turn = false;
     for (int i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "--temple"))
             mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
@@ -285,6 +285,8 @@ int main(int argc, char **argv)
             mode = CAMPAIGN_LIVE, steps = 1300;
         else if (!strcmp(argv[i], "--entered")) /* from the stage before: save menu and story first */
             entered = true, mode = CAMPAIGN_LIVE;
+        else if (!strcmp(argv[i], "--turn")) /* pages at once */
+            turn = true;
         else if (sscanf(argv[i], "--steps=%u", &steps) + sscanf(argv[i], "--stage=%u", &number) +
                      sscanf(argv[i], "--retry=%u", &retry) + sscanf(argv[i], "--limit=%u", &limit) +
                      sscanf(argv[i], "--seed=%u", &seed) <
@@ -320,6 +322,7 @@ int main(int argc, char **argv)
     bool drawn = seed != 0;
     for (; i < steps && failures < limit; i++) {
         uint16_t pad = drawn ? generated_pad(&seed, &held, &play) : campaign_pad(i);
+        if (turn && stage_reading(second)) pad = i % 4 < 2 ? 2 : 0;
         left.step = i + 1;
         bool x = stage_step(first, pad), y = stage_step(second, pad);
         for (; left.head < left.tail; left.head++) {

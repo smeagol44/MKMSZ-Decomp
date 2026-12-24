@@ -50,7 +50,8 @@ Everything specific to MKMSZ reaches Byward through one of these:
 | Overlay file IDs, thread switches, pauses, unset words, frame layouts | [absolute-zero/lift](../absolute-zero/lift/README.md) |
 | Sound bank location, message format | [sound.c](../absolute-zero/game/sound.c) |
 | 30 Hz, actions and their bindings | [session.h](../absolute-zero/app/session.h), [controls.c](../absolute-zero/app/controls.c) |
-| Draw queues as sprites and quads | [queue.c](../absolute-zero/game/queue.c), [visual.c](../absolute-zero/game/visual.c), [stage_draw.cpp](../absolute-zero/app/stage_draw.cpp) |
+| Draw queue as quads in space, scenery beyond the console's screen | [queue.c](../absolute-zero/game/queue.c), [scenery.c](../absolute-zero/game/scenery.c), [visual.c](../absolute-zero/game/visual.c), [stage_draw.cpp](../absolute-zero/app/stage_draw.cpp) |
+| Rhythm of the Rumble Pak | [pulse.c](../absolute-zero/game/pulse.c) |
 | Options | the table in [settings.c](../absolute-zero/app/settings.c) |
 
 ### Remaining coupling
@@ -61,7 +62,8 @@ Known, accepted and worth removing only for a reason:
   list what it takes for granted, such as the scheduler's four routines and the
   driver's voice counts.
 - **The layout tools build the engine's sources.** `absolute-zero/lift/derive`
-  compiles `byward/execution` with instrumentation. The method would fit another
+  compiles `byward/execution` with instrumentation, and `byward/audio` because the
+  game's machine asks a sequencer whether a sound still plays. The method would fit another
   game, but the generator's starting state, its thread area and the
   routes are this game's. Split it when a second game needs it.
 - **Practice reads game data its own way.** `practice/` decodes the banks on host
@@ -78,7 +80,7 @@ None of this exists yet. The boundaries were drawn so that it has a place.
 | Aim | Place and starting point |
 |---|---|
 | Native archives and asset replacement | Reading and caching archives is the engine's. Which texture, model or sound a key means is the game's. `Canvas::load` already takes a key for each picture. A replacement must not change what the guest reads, so apply it where a snapshot becomes a picture or a sound. |
-| More graphics, audio and input settings | One row in `settings.c` each. The effect belongs in `RendererConfig`, `MixerConfig` or `Bindings`, so rebinding means passing another table. |
+| More graphics, audio and input settings | One row in `settings.c` each. The effect belongs in `SceneLook`, `QueueLook`, `MixerLevels` or `Bindings`. |
 | Randomization, SMRE characters | The game's. Placement in `rules/`, characters in `characters/`. They write guest memory between ticks or through a service, never from the renderer, and keep their own random numbers. |
 | Character, move and stage editors | A second program beside `app/` that links `game` and `byward_desktop` |
 | Local cooperative play | The clock has one player's actions. A second needs its own `Devices` and `Clock`, or a player index in `Input`. The game reads a second controller, but whether its scenes support two players is unresearched. |
@@ -171,6 +173,13 @@ that identity. The stage field can be transient during loading. Maintain
 the same rule for calls originating inside lifted C. Run the texture-group
 initializer because it also starts gameplay processes. Keep the save codec
 in the game and host file operations in the application.
+
+[Aurora VI](campaigns/aurora/aurora6.md) made the picture independent of
+the console's screen. Everything it adds reads the state that a step left
+behind and changes nothing in it: `queue.c` hands over quads in space,
+`scenery.c` finds what the game left out beyond 320 pixels, and `pulse.c`
+keeps a rhythm that the machine never sees. Keep it so. A picture option
+that writes guest memory or takes part in a decision breaks every replay.
 
 [Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
 menus, splash, options and pause live in `absolute-zero/app` and only start, hold

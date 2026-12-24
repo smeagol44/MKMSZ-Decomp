@@ -55,6 +55,8 @@ bool stage_step(Stage *s, uint16_t actions);
 uint16_t stage_pad(unsigned step);
 /* Whether a Rumble Pak would run its motor now. Only live play knows. */
 bool stage_shakes(const Stage *s);
+/* True while the pages of the story or the credits show. */
+bool stage_reading(Stage *stage);
 
 /* The guest machine inside, for byward/lift.h's statistics and for checks. */
 struct Machine *stage_machine(Stage *s);

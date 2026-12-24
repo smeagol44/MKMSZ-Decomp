@@ -193,6 +193,9 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
         unsigned pressed = 0;
         unsigned held = p->replay ? 0 : session_input(session, &pressed);
         uint16_t buttons = p->replay ? campaign_pad((unsigned)clock->tick) : play_buttons(held | pressed);
+        /* The original turns pages with Use and Turn only. */
+        if (!p->replay && (held | pressed) & (HIGH_PUNCH | LOW_PUNCH | HIGH_KICK | LOW_KICK) && stage_reading(p->stage))
+            buttons |= play_buttons(USE_BUTTON);
         ++clock->tick;
         if ((pressed & RESTART_BUTTON) || (p->exit_step && (pressed & LOW_PUNCH))) {
             if (!begin(p)) return false;

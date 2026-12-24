@@ -526,7 +526,3 @@ const QueueView *queue_present(Queue *q, double alpha)
         }
     return &q->out;
 }
-
-#ifdef AZ_PEEK
-float queue_lean(const Queue *q) { return q->lean; }
-#endif

@@ -408,9 +408,10 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
  * A cold boss load would branch into absent Wind or Fortress code. */
 static void place(Machine *s, unsigned retry)
 {
-    StageState *state = &stage_of(s)->host.state;
-    for (unsigned i = 0; i < 400 && (state->lock || state->player.action != 0x303); ++i)
-        if (!stage_step(stage_of(s), 0)) return;
+    Stage *stage = stage_of(s);
+    StageState *state = &stage->host.state;
+    for (unsigned i = 0; i < 400 && (state->lock || state->player.action != 0x303); i += !stage_reading(stage))
+        if (!stage_step(stage, stage_reading(stage) && state->step % 4 < 2 ? 2 : 0)) return; /* turn the pages */
     if (setjmp(s->trap)) return;
     if (state->lock || state->player.action != 0x303) machine_fail(s, "checkpoint entry", retry);
     s->budget = STEP_BUDGET;
@@ -484,6 +485,11 @@ const char *stage_error(const Stage *s)
 bool stage_shakes(const Stage *s)
 {
     return s->pulse.on;
+}
+
+bool stage_reading(Stage *stage)
+{
+    return word_at(&stage->machine, 0x8009f6c0) != 0;
 }
 
 Machine *stage_machine(Stage *s)
