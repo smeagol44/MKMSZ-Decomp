@@ -1,6 +1,7 @@
 """Functions that must stay on the interpreter although their C is exact. No media."""
 import csv
 import importlib.util
+import json
 from pathlib import Path
 import re
 import shutil
@@ -44,7 +45,7 @@ class LiftHoldTests(unittest.TestCase):
     def lifted(self):
         """The generated C, and per function whether it may switch threads."""
         text = (self.out / "lifted.c").read_text(encoding="utf-8")
-        entries = re.findall(r'\{0x[0-9A-F]{8}u, 0x[0-9A-F]{8}u, \w+, \d, (\d), \d, e_\w+, "(\w+)"\}', text)
+        entries = re.findall(r'\{0x[0-9A-F]{8}u, 0x[0-9A-F]{8}u, \w+, \d, (\d), \d, \d, [^,"]+(?:\{[^}]*\})?, e_\w+, "(\w+)"\}', text)
         self.assertGreater(len(entries), 50)
         return text, {name: waits == "1" for waits, name in entries}
 
@@ -61,6 +62,24 @@ class LiftHoldTests(unittest.TestCase):
         text, entries = self.lifted()
         self.assertNotRegex(text, r"\w_global_quotient\b", "a held function was emitted")
         self.assertNotIn("quotient", entries)
+
+    def test_a_failed_comparison_denies_native_code_unless_its_cause_is_the_layout(self):
+        """held.tsv is the working list of the derivation. Only a row that says `layout`
+        leaves the function native. Every other kind, a missing one too, keeps it interpreted."""
+        table = self.root / "native/lift/derive/held.tsv"
+        table.parent.mkdir()
+        for kind, native in (("layout", True), ("result", False), ("unknown", False), ("", False)):
+            table.write_text(f"scope\tstart\tkind\treason\nglobal\t{self.row['start']}\t{kind}\tdiffers\n", encoding="utf-8")
+            self.assertEqual(lift(self.root, self.out).returncode, 0)
+            text, entries = self.lifted()
+            self.assertEqual(report(self.out)["quotient"], "lifted" if native else "held: differs")
+            self.assertEqual(("quotient" in entries, "n_global_quotient(" in text), (native, native), kind)
+        # A trace still lifts it, so that its fault can be found.
+        subprocess.run([sys.executable, ROOT / "native/lift/lift.py", self.root, self.out, "--trace", self.out / "points.json"],
+                       check=True, capture_output=True)
+        self.assertIn("quotient", self.lifted()[1])
+        table.write_text("scope\tstart\tkind\treason\nglobal\t80000004\tlayout\tdiffers\n", encoding="utf-8")
+        self.assertNotEqual(lift(self.root, self.out).returncode, 0, "a row that names nothing")
 
     def test_a_native_caller_reaches_a_held_function_through_the_interpreter(self):
         """A call by name has no native body to skip to. lift_fixture runs this case."""
@@ -95,6 +114,20 @@ class LiftHoldTests(unittest.TestCase):
             self.assertEqual("n_global_through(" in text, not held)
         self.assertRegex(text, r"lift_call\(s, 0x80000C00u")
 
+    def test_a_layout_may_not_set_a_word_that_native_code_keeps(self):
+        """`phase` lives in the original's own place, 24 bytes below the caller. A rule
+        for that word would come on top of the native store. Every other word is fine."""
+        with (self.root / "config/functions.tsv").open(encoding="utf-8") as f:
+            start = next(r["start"] for r in csv.DictReader(f, delimiter="\t") if r["name"] == "from_stack")
+        table = self.root / "native/lift/layouts.tsv"
+        text = table.read_text(encoding="utf-8")
+        for place, kept in ((16, False), (18, False), (12, True), (20, True)):
+            table.write_text(text + f"global\t{start}\t*\t40\t\t\t\ts0 sp+{place}{':2' if place == 18 else ''} #1\t\n", encoding="utf-8")
+            result = lift(self.root, self.out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual("from_stack sets a local" in result.stderr, not kept, place)
+            self.assertEqual(f"fp + {place}u, 0x1u" in self.lifted()[0], kept, place)
+
     def test_a_stale_hold_stops_the_build(self):
         for change in (dict(name="renamed"), dict(start="80000000"), dict(reason="")):
             self.hold(**change)
@@ -118,6 +151,37 @@ class LiftHoldTests(unittest.TestCase):
             body = self.lifted()[0].split("n_global_quotient(Stage *s, Word fp", 2)[2].split("\n}\n")[0]
             self.assertEqual(re.findall(r"lift_[su](?:div|mod)\d+", body), [helper] if helper else [], division)
             self.assertEqual(bool(re.search(r"\) [/%] ", body)), helper is None, division)
+
+    def test_a_layout_holds_for_one_version_of_a_function(self):
+        """Its rules name points of the lowered code. After a change that moves
+        them, the function has no layout until derive.py runs again."""
+        table = self.root / "native/lift/layouts.tsv"
+        with table.open(encoding="utf-8") as f:
+            row = next(csv.DictReader(f, delimiter="\t"))
+        trace = self.out / "points.json"
+        self.out.mkdir()
+
+        def build(source):
+            table.write_text("\t".join(row) + "\n" + "\t".join((row | dict(source=source)).values()) + "\n", encoding="utf-8")
+            result = lift(self.root, self.out)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            exact = re.search(r'\{0x\w+u, 0x\w+u, \w+, \d, \d, \d, (\d), [^"\n]*"stepper"', (self.out / "lifted.c").read_text(encoding="utf-8"))
+            return int(exact[1]), "global stepper" in result.stderr
+
+        def version():
+            subprocess.run([sys.executable, ROOT / "native/lift/lift.py", self.root, self.out, "--trace", trace],
+                           check=True, capture_output=True)
+            return next(f["source"] for f in json.loads(trace.read_text()) if f["name"] == "stepper")
+
+        first = version()
+        self.assertEqual(build(first), (1, False))
+        source = self.root / "src/n64/resident/fixture.c"
+        text = source.read_text(encoding="utf-8")
+        source.write_text(re.sub(r"\bodd\b", "parity", text), encoding="utf-8")
+        self.assertEqual((version(), build(first)), (first, (1, False)), "a new name changes nothing")
+        source.write_text(text.replace("odd = step & 1", "odd = step & 3"), encoding="utf-8")
+        self.assertNotEqual(version(), first)
+        self.assertEqual(build(first), (0, True))
 
     def test_the_held_functions_are_never_bound(self):
         """The list decides, before anything the lifter can or cannot parse."""

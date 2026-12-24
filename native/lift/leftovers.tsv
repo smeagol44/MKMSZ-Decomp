@@ -1,10 +1,10 @@
 scope	function	variable	place	value	why
-overlay_water	water_run_flood	incoming	$17	3	the actor palette is the word s1 held on entry
-overlay_water	water_patrol_contact_hazard	phase	sp-76	0	parity word of the animation, never initialized
-overlay_water	water_update_level_and_platforms	tick	sp-92	0	phase of the level sounds, never initialized
-overlay_water	water_update_level_and_platforms	sound	sp-160	0	message fields that the constructor leaves
+overlay_water	water_run_flood	incoming	$17	thread	the actor palette is the word s1 held on entry
+overlay_water	water_patrol_contact_hazard	phase	sp-76	thread	parity word of the animation, never initialized
+overlay_water	water_update_level_and_platforms	tick	sp-92	thread	phase of the level sounds, never initialized
+overlay_water	water_update_level_and_platforms	sound	sp-160	thread	message fields that the constructor leaves
 overlay_water	water_update_level_and_platforms	frame_gap	dead		reserves a slot, never read
-overlay_fire	fire_scan_player_walls	sound	sp-48	0	message fields that the constructor leaves
+overlay_fire	fire_scan_player_walls	sound	sp-48	thread	message fields that the constructor leaves
 global	actor_update_and_draw_list	floor	sp-56		path helper can leave it unchanged
 global	game_frame_loop	path_y	sp-100		path helper can leave it unchanged
 global	game_frame_loop	-	>$18	0x80111E68	the camera address it keeps there; the scene leaf finds it before the first sprite
@@ -18,12 +18,15 @@ global	actor_check_rope_contact	unit	dead		the result is discarded
 global	actor_check_rope_contact	axis	dead		overwritten before use
 global	actor_update_stage_contacts	i	>$16		the rope scan starts from the caller's index
 overlay_wind	wind_boss_choose_step	count	>$23		the defeat process inherits s7 as its effect counter
-overlay_wind	wind_run_gusts	frames	sp-52	0	parity of a scenery cycle, never initialized
-overlay_earth	earth_run_pillar	dropped	$21	1	tested before the pillar first drops
-overlay_water	water_run_floating_platform	frame	$19	0x802F5AC4	phase of the splash arguments, never initialized
+overlay_wind	wind_run_gusts	frames	sp-52	thread	parity of a scenery cycle, never initialized
+overlay_earth	earth_run_pillar	dropped	$21	thread	tested before the pillar first drops
+overlay_water	water_run_floating_platform	frame	$19	thread	phase of the splash arguments, never initialized
 overlay_wind	wind_hold_view_near_point	i	$19		phase of the storm sound, never initialized
 global	camera_shake_process	cycle	>$19		its last wait leaves this for the next thread in the record
-overlay_fire	fire_scan_player_jets	hits	asm	4	phase of the damage pulses, never initialized
-overlay_fire	fire_scan_opponent_jets	hits	asm	0	phase of the damage pulses, never initialized
+overlay_fire	fire_scan_player_jets	hits	asm	thread	phase of the damage pulses, never initialized
+overlay_fire	fire_scan_opponent_jets	hits	asm	thread	phase of the damage pulses, never initialized
 global	input_release_button_10	count	>sp-16		incremented in place and never used
 global	input_release_button_11	count	>sp-16		incremented in place and never used
+global	shinnok_turn_to_player	return	$2	0x8000	no side: the last comparison leaves its constant, which means turned to the caller
+global	pad_check_card_flag_clear	return	$2	1	neither 0 nor 1: the comparison leaves its constant
+global	alLoadParam	return	dead		every caller drops the result

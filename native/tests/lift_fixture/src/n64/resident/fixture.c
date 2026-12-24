@@ -252,3 +252,39 @@ int self_switch(int kept)
     func_8007CAF8(driver_80001200, driver_80001200);
     return kept + 1;
 }
+
+void fill(int *pair)
+{
+    pair[1] = pair[0] * 2;
+}
+
+/* layouts.tsv says where the original of this one keeps what. */
+void stepper(void)
+{
+    int step = 5, odd;
+    int pair[2];
+    for (;;) {
+        pair[0] = step;
+        fill(pair);
+        counter_80000F00 += pair[1] - step;
+        step += 1;
+        odd = step & 1;
+        if (step == 8)
+            counter_80000F00 += odd;
+        func_8007CAF8(driver_80001200, worker_80001300);
+    }
+}
+
+/* Both can end without a value. The caller of the original finds what the
+ * code left in the register. Only the second has a row that says what. */
+int unreturned(int n)
+{
+    if (n)
+        return 5;
+}
+
+int returns_constant(int n)
+{
+    if (n)
+        return 5;
+}

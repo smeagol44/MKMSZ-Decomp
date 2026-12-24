@@ -54,5 +54,10 @@ start	end	unit	name	status	compiler	scope
 80000AC0	80000B00	fixture	asks_held	match	gcc	global
 80000B00	80000B40	fixture	old_word	match	gcc	global
 80000B40	80000B80	fixture	self_switch	match	gcc	global
+80000B80	80000BC0	fixture	fill	match	gcc	global
+80000BC0	80000C40	fixture	stepper	match	gcc	global
+80000D00	80000D40	fixture	unreturned	match	gcc	global
+80000D40	80000D80	fixture	returns_constant	match	gcc	global
+80000D80	80000DC0	fixture_ido	twice_rounded	match	ido	global
 802F0000	802F0010	fixture_temple	temple_probe	match	gcc	overlay_temple
 802F0000	802F0010	fixture_wind	wind_probe	match	gcc	overlay_wind

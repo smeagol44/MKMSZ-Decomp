@@ -157,10 +157,10 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
         const StageState *v = f->stage->state;
         StageLift stats = stage_lift(p->stage);
         printf("campaign ticks=%u stage=%d selector=%d xp=%d lives=%d textures=%u missing=%u "
-               "calls=%llu mismatches=%llu digest=%08" PRIx32 "\n",
+               "calls=%llu mismatches=%llu unproven=%llu digest=%08" PRIx32 "\n",
                v->step, v->stage, v->selector, v->xp, v->lives, f->stage->decoded, f->stage->misses,
-               stats.calls, stats.mismatches, clock->digest);
-        if (v->stage != 4 || v->selector != 2 || v->xp != 1589 || v->lives != 2 || stats.mismatches ||
+               stats.calls, stats.mismatches, stats.leftovers, clock->digest);
+        if (v->stage != 4 || v->selector != 2 || v->xp != 1589 || v->lives != 2 || stats.mismatches || stats.leftovers ||
             clock->digest != 0x7dc16d36u || f->stage->misses)
             return SDL_SetError("Campaign replay diverged");
     }
@@ -169,7 +169,8 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
         printf("temple ticks=%u exit=%u active=%u decoded=%u missed=%u digest=%08" PRIx32 "\n",
                f->stage->state->step, p->exit_step, p->active_steps, f->stage->decoded, f->stage->misses,
                clock->digest);
-        if (p->exit_step != STAGE_EXIT || clock->digest != 0xb1087c80u || f->stage->misses)
+        if (p->exit_step != STAGE_EXIT || clock->digest != 0xb1087c80u || f->stage->misses ||
+            stage_lift(p->stage).leftovers)
             return SDL_SetError("Temple replay diverged");
     }
     return true;

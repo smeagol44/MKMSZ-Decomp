@@ -1,5 +1,9 @@
 # Prometheus II — breaking free
 
+> [Prometheus III](prometheus3.md) replaced both modes. There is one mode now, it
+> is faithful, and no recorded value is left. This report stays as the record of
+> what was measured then.
+
 Aurora now runs the game's processes, its scheduler and nearly all of its
 recovered functions natively. There are two modes.
 
@@ -116,7 +120,7 @@ other values in other registers. The default mode therefore keeps the original
 instructions for process bodies that change a saved register, and for the
 few functions that would write one of those stack words. Whatever they call
 is native. That rule comes from the [original
-instructions](../../../native/lift/README.md#exact-by-default), not from a
+instructions](../../../native/lift/README.md#exact-layouts), not from a
 list of functions.
 
 In 43 functions the analysis can't rule out a read of a local that nothing

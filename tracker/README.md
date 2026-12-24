@@ -145,7 +145,7 @@ exactly as in `temple-v1`, so `baseline`, `interpreted` and the ranking stay
 comparable across both methods. `--detail FILE` writes every executed matched
 function with its remaining fetches, native calls and lift result.
 
-Generator 1.9 accepts `temple-v3` and `campaign-v2` (Prometheus II). The
+Generator 1.10 accepts `temple-v4` and `campaign-v3` (Prometheus III). The
 native run also gives every guest thread a host stack and binds the
 [C equivalents](../native/lift/assembly.tsv) of hand-written assembly. The
 control run has neither and interprets the original context switches.
@@ -154,10 +154,12 @@ runs cannot share a switch, so the attempt is undone and the call runs once.
 Its callees are still compared one by one, and `native/tests/lockstep.c`
 compares the whole memory of two machines. `assembly_functions` and
 `assembly_calls` stay out of the lifted counts. `unrecovered` ranks what is
-still interpreted outside matching C, as address ranges. Fetches are counted
-as before, so `baseline` and `interpreted` stay comparable.
+still interpreted outside matching C, as address ranges. `exact_functions`
+counts the functions that ran natively with an
+[exact layout](../native/lift/README.md#exact-layouts). A run that reaches code
+which no layout covers is refused. Fetches are counted as before, so `baseline`
+and `interpreted` stay comparable.
 
-The main fields describe the default mode. `fast` holds the same counts for
-`AURORA_LIFT=fast`, which takes [recorded values](../native/lift/README.md#the-fast-mode)
-that are not exact on every route. It may leave nothing interpreted. The panel
-shows it under its own heading and never in the headline figure.
+The methods of Prometheus II, `temple-v3` and `campaign-v2`, also reported a
+fast mode that took recorded values. It no longer exists, and neither do
+records with it.

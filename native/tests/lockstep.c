@@ -4,15 +4,15 @@
  *   - all of memory outside the stacks (see stack()), except for a pair of
  *     words that both point into the same thread's stack (see same_stack()),
  *   - the stage's own state,
- *   - in the faithful mode, what a reused thread can find: the callee-saved
+ *   - what a reused thread can find: the callee-saved
  *     registers in every thread's record and the stack words of
  *     leftovers.tsv in every thread's stack.
  * Every read of a register or stack word that nobody set is observed in both
  * machines and paired. One that has no partner fails, and so does one whose
  * value differs and is used.
  *
- *   --fast      let the second machine use the values recorded in
- *               leftovers.tsv (AURORA_LIFT=fast)
+ *   --stacks    also require equal frames of suspended threads. Words that
+ *               layouts.tsv gives up (`loose`) can differ there.
  *   --oracle    pass the first machine's words to such reads instead. This
  *               finds causes and proves nothing about play. =TEXT limits it.
  *
@@ -22,6 +22,7 @@
 #define _XOPEN_SOURCE 700
 #endif
 #include "context.h"
+#include "generated_play.h"
 #include "lift_runtime.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,7 +61,7 @@ static void set(const char *text)
  * and in each of the 65 thread records the saved context and stack. */
 static bool stack(unsigned at)
 {
-    if (at >= HOST_STACKS || at - SCHEDULER_CONTEXT < 48) return true;
+    if (at >= HOST_STACKS || at - SCHEDULER_CONTEXT < 48 || aside(at)) return true;
     unsigned in = at - THREAD_RECORDS;
     return at >= THREAD_RECORDS && in < THREAD_COUNT * THREAD_SIZE && in % THREAD_SIZE >= THREAD_STACK &&
            in % THREAD_SIZE < THREAD_STACK_END;
@@ -98,6 +99,39 @@ static unsigned compare(const Stage *a, Stage *b, bool print, bool copy)
     return count;
 }
 
+/* The frames of suspended threads, from the stack pointer to the stack's end. */
+static struct {
+    unsigned long long words, differ;
+    bool print; /* a difference fails */
+} frames;
+static unsigned suspended(Stage *a, Stage *b, bool print)
+{
+    unsigned count = 0;
+    for (unsigned n = 0; n < THREAD_COUNT; n++) {
+        const Word record = 0x80000000u + THREAD_RECORDS + n * THREAD_SIZE + THREAD_STACK, end = record + PROCESS_STACK;
+        const Word sp = word_at(a, record + 4);
+        if (sp != word_at(b, record + 4) || sp < record + 48 || sp >= end || sp & 3) continue;
+        for (Word at = sp; at < end; at += 4) {
+            const Word x = word_at(a, at), y = word_at(b, at);
+            if (!print) frames.words++;
+            if (x == y) continue;
+            if (print && count < REPORT)
+                printf("  thread %u waits at %08x with sp %08x, sp+%u original %08x native %08x\n", n, word_at(a, record),
+                       sp, at - sp, x, y);
+            ++count;
+        }
+        if (!print || !count) continue;
+        printf("  return addresses there:");
+        for (Word at = sp; at < end; at += 4) {
+            const Word to = word_at(a, at), in = to - 0x80000400u;
+            if (in < 0x310000 && !(to & 3) && word_at(a, to - 8) >> 26 == 3) printf(" sp+%u %08x", at - sp, to);
+        }
+        puts("");
+        return count;
+    }
+    return count;
+}
+
 /* What a thread leaves in its record for the next one there. */
 static unsigned remains(Stage *a, Stage *b, bool print)
 {
@@ -113,7 +147,7 @@ static unsigned remains(Stage *a, Stage *b, bool print)
         }
         for (unsigned k = 0; k < lift_leftover_total; k++) {
             const LiftLeftover *e = &lift_leftovers[k];
-            if (!e->fixed || e->place > 0) continue;
+            if (!e->shared || e->place > 0) continue;
             for (unsigned i = 0; i < e->size; i += 4) {
                 Word at = end + (Word)e->place + i, x = word_at(a, at), y = word_at(b, at);
                 if (x == y) continue;
@@ -223,23 +257,6 @@ static void interpreted(void *context, Stage *s, Word pc)
     }
 }
 
-/* Generated play for stages and situations outside the tape: mostly moving
- * towards the exit, with attacks, jumps, blocks, turns, items and pauses. */
-static uint16_t generated(unsigned *state, unsigned *left_steps, uint16_t *pad)
-{
-    if (*left_steps) {
-        --*left_steps;
-        return *pad;
-    }
-    *state = *state * 1664525u + 1013904223u;
-    unsigned x = *state >> 8;
-    *left_steps = 2 + (x & 15) * (1 + (x >> 4 & 3));
-    *pad = x & 0x300 ? 0x2004 : x & 0x400 ? 0 : 0x8000; /* right and run, rest, left */
-    if (x & 0x800) *pad |= 1u << (x >> 12 & 15);
-    if (x & 0x10000) *pad |= 1u << (x >> 17 & 15);
-    return *pad;
-}
-
 int main(int argc, char **argv)
 {
     FILE *f = argc > 1 ? fopen(argv[1], "rb") : NULL;
@@ -249,14 +266,14 @@ int main(int argc, char **argv)
     unsigned seed = 0, held = 0, steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
     StageMode mode = CAMPAIGN_REFERENCE;
     /* Copy the original's words after each report to find later causes. */
-    bool resync = false, fast = false;
+    bool resync = false;
     for (int i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "--temple"))
             mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
+        else if (!strcmp(argv[i], "--stacks"))
+            frames.print = true;
         else if (!strcmp(argv[i], "--resync"))
             resync = true, limit = 40;
-        else if (!strcmp(argv[i], "--fast"))
-            fast = true;
         else if (!strncmp(argv[i], "--oracle", 8)) /* all, or =part of a name */
             for (unsigned k = 0; k < lift_leftover_total && k < KINDS; k++)
                 left.oracle[k] |= !argv[i][8] || strstr(lift_leftovers[k].name, argv[i] + 9) != NULL;
@@ -273,7 +290,7 @@ int main(int argc, char **argv)
     set("AURORA_LIFT=off");
     set("AURORA_THREADS=off");
     Stage *a = campaign_start(rom, ROM_SIZE, number, retry, 2, mode);
-    set(fast ? "AURORA_LIFT=fast" : "AURORA_LIFT=on");
+    set("AURORA_LIFT=on");
     set("AURORA_THREADS=on");
     Stage *b = campaign_start(rom, ROM_SIZE, number, retry, 2, mode);
     if (!a || !b || *stage_error(a) || *stage_error(b)) {
@@ -296,7 +313,7 @@ int main(int argc, char **argv)
     uint16_t play = 0;
     bool drawn = seed != 0;
     for (; i < steps && failures < limit; i++) {
-        uint16_t pad = drawn ? generated(&seed, &held, &play) : campaign_pad(i);
+        uint16_t pad = drawn ? generated_pad(&seed, &held, &play) : campaign_pad(i);
         left.step = i + 1;
         bool x = stage_step(a, pad), y = stage_step(b, pad);
         for (; left.head < left.tail; left.head++) {
@@ -313,7 +330,13 @@ int main(int argc, char **argv)
                      memcmp(a->file_address, b->file_address, sizeof(a->file_address)) ||
                      memcmp(a->sound_seed, b->sound_seed, sizeof(a->sound_seed));
         unsigned words = compare(a, b, false, false);
-        unsigned found = fast ? 0 : remains(a, b, false);
+        unsigned found = remains(a, b, false), live = suspended(a, b, false);
+        frames.differ += live;
+        if (live && frames.print) {
+            printf("step %u: %u words in frames\n", i + 1, live);
+            suspended(a, b, true);
+            ++failures;
+        }
         if (state || words || found) {
             printf("step %u: %u words, %u of a thread's remains%s\n", i + 1, words, found, state ? ", stage state" : "");
             compare(a, b, true, resync);
@@ -339,6 +362,9 @@ int main(int argc, char **argv)
         if (lift_leftovers[k].place > 0) printf(", %llu used", used);
         puts(wrong ? ", WRONG" : "");
     }
+    for (unsigned k = 0; k < lift_count_total; k++)
+        if (b->lift.declined[k]) printf("  interpreted %s: %llu\n", lift_table[k].name, b->lift.declined[k]);
+    printf("%llu words in frames of suspended threads, %llu differ\n", frames.words, frames.differ);
     printf("unpaired reads %llu, unassigned reads %llu, wrong reads %llu\n", left.unpaired, unassigned, left.wrong);
     stage_close(a);
     stage_close(b);

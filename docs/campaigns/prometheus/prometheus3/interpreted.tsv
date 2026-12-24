@@ -1,0 +1,90 @@
+scope	start	name	kind	reason
+global	8004CEA4	player_stage_second_actor	no native form	passes one of four arguments to a function in the same file
+global	8007078C	debug_message_stub	no native form	takes variable arguments
+global	80087380	wess_change_sustain	no native form	has a static local that the lifter can't place
+global	80086344	wess_start_voice	no native form	has a static local that the lifter can't place
+global	8003C5CC	pad_probe_accessory	no native form	reads a system register that nothing set
+global	8008CB60	osPfsInitPak	no native form	leftover original has no place
+global	8008CED0	__osPfsGetStatus	no native form	leftover ports has no place
+global	80083694	wess_create_edit_sequence	no native form	held: slot search and index list have no bound, and no caller is known
+global	80084C44	wess_notify_marker	no native form	held: no stock code activates a record, and the callback in it is unknown
+global	8008E880	libc_sprintf	no native form	held: the argument cursor is the target layout, and its Clang form is for compile checks only
+global	80097CE0	libc_ldiv	no native form	returns a structure
+global	80097D64	libc_lldiv	no native form	returns a structure
+global	80097000	_Litob	no native form	returns a structure
+global	80097250	_Ldtob	no native form	returns a structure
+global	80037944	vector_length_estimate	no layout	no rule for s0 at 8003799C
+global	800665D0	strike_overlaps_encounter_region	no layout	its four boxes do not fit in the frame of the original, which keeps them in registers
+global	8007C180	note_draw_list	no layout	note list: s0 differs after the held libc_sprintf, seed 101
+global	8007D658	audio_cache_sample	no layout	sample cache: sp+64 differs at its third call, seed 101
+global	80082B7C	wess_write_track_params	no layout	track parameters: sp+36 differs at its return, seed 101
+global	8008B430	osContInit	no layout	no rule for s2 at 8008B49C
+global	8008BFEC	__osPfsReleasePages	no layout	s0 differs before the call at 8008C184 on seed 105, and no rule fits all runs
+global	800012EC	audio_start_driver	gives up stack words	frame words 60 64 80 84 92
+global	8001780C	transform_view_triangle	gives up stack words	frame words 0 4 8 12 16 20 24 28 32 36
+global	80019228	scene_emit_model_quads	gives up stack words	frame words 120 124 128 132 136 140 144 148 152 156 160 164
+global	80019C24	scene_draw_camera_leaf	gives up stack words	frame words 76
+global	8001A3B0	scene_project_vertices	gives up stack words	frame words 56 60 64 68 72 76 80 84 88 92 96 100
+global	8001E578	draw_sprite_rect_bands	gives up stack words	frame words 84
+global	80026D40	path_try_attach_actor	gives up stack words	frame words 68 72 76 96
+global	8002732C	path_refine_actor_parameter	gives up stack words	frame words 68 72 76 96
+global	80027878	path_evaluate_motion	gives up stack words	frame words 68 72 76 84 88 92
+global	80070828	vector_normalize_q12_short	gives up stack words	frame words 24 28 32 36 40 44
+global	80070934	vector_normalize_q12_word	gives up stack words	frame words 24 28 32 36 40 44
+global	8007550C	password_menu_run	gives up stack words	frame words 60
+global	800786C0	save_draw_list	gives up stack words	frame words 48 52
+global	8007E31C	wess_load_bank	gives up stack words	frame words 60
+global	8007FAAC	wess_receive_sfx_level	gives up stack words	frame words 28
+global	8007FCF8	wess_receive_music_level	gives up stack words	frame words 28
+global	80082FE8	wess_receive_note_on	gives up stack words	frame words 28
+global	80086D04	wess_change_pitch	gives up stack words	frame words 16 20
+global	80089830	alSynStartVoiceParams	gives up stack words	frame words 48 52
+global	80089930	alSynSetPitch	gives up stack words	frame words 32 36
+global	80089D20	guFrustumF	gives up stack words	frame words 32 36 40 44 48 52 56 60 64 68 72 76
+global	80089E50	guFrustum	gives up stack words	frame words 32 40 44 64 68 96 100 104 108 112 116 120 124 128 132 136 140
+global	8008FC24	alFxNew	gives up stack words	frame words 64 68
+global	80090FD0	alEnvmixerPull	gives up stack words	frame words 24
+global	80091E90	alResamplePull	gives up stack words	frame words 56 60
+global	800926F4	_loadOutputBuffer	gives up stack words	frame words 56 60 64 68
+global	80002588	scene_link_tables	unproven places	6 places that no log reached
+global	80002DC8	load_image_package	unproven places	5 places that no log reached
+global	8000D0B8	debug_select_stage	unproven places	46 places that no log reached
+global	80012E04	game_frame_loop	unproven places	373 places that no log reached
+global	800144E8	return_to_title_menu	unproven places	24 places that no log reached
+global	80023A98	story_play_book	unproven places	12 places that no log reached
+global	800241B4	panel_fade_in	unproven places	2 places that no log reached
+global	80025ED4	actor_resolve_floor_contact	unproven places	32 places that no log reached
+global	8002F264	fire_god_spawn	unproven places	86 places that no log reached
+global	800304C0	animation_advance	unproven places	8 places that no log reached
+global	800321D0	actor_run_airborne_motion	unproven places	1 places that no log reached
+global	80035578	continue_panel_run	unproven places	3 places that no log reached
+global	80036964	rope_run_motion	unproven places	6 places that no log reached
+global	8003E5F8	water_god_defeat_sequence	unproven places	38 places that no log reached
+global	80046318	enemy_pulse_attack	unproven places	6 places that no log reached
+global	8005BFB0	gameplay_hud	unproven places	6 places that no log reached
+global	8005EF5C	effect_create_actor	unproven places	1 places that no log reached
+global	80067DF0	earth_boss_approach	unproven places	9 places that no log reached
+global	80073588	inventory_menu_process	unproven places	4 places that no log reached
+global	8007550C	password_menu_run	unproven places	84 places that no log reached
+global	800786C0	save_draw_list	unproven places	5 places that no log reached
+global	80079F3C	save_erase_menu	unproven places	69 places that no log reached
+global	8007C620	decode_package_codes	unproven places	7 places that no log reached
+global	8007CEE0	audio_allocate_buffers	unproven places	60 places that no log reached
+global	8007FADC	wess_apply_sfx_level	unproven places	8 places that no log reached
+global	8007FD28	wess_apply_music_level	unproven places	8 places that no log reached
+global	80080ADC	wess_update_track_params	unproven places	22 places that no log reached
+global	80083CC4	wess_compute_track_step	unproven places	1 places that no log reached
+global	8008C260	osPfsReadWriteFile	unproven places	74 places that no log reached
+global	8008D2F0	osMotorInit	unproven places	29 places that no log reached
+global	8008DB40	osLeoDiskInit	unproven places	21 places that no log reached
+global	8008E588	__ull_rem	unproven places	1 places that no log reached
+global	8008E5A4	__ull_div	unproven places	1 places that no log reached
+global	8008E5F8	__ll_rem	unproven places	1 places that no log reached
+global	8008E614	__ll_div	unproven places	1 places that no log reached
+global	8008E670	__ull_divremi	unproven places	2 places that no log reached
+global	8008E708	__ll_mod	unproven places	3 places that no log reached
+global	80095380	_Printf	unproven places	6 places that no log reached
+global	80096970	__osLeoInterrupt	unproven places	119 places that no log reached
+overlay_fire	802EE6CC	fire_dispatch_trigger_event	unproven places	1 places that no log reached
+overlay_bridge	802EFCCC	bridge_run_lift_cycle	unproven places	7 places that no log reached
+overlay_earth	802F0B7C	earth_run_first_lift	unproven places	16 places that no log reached

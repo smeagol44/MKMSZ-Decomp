@@ -1,14 +1,15 @@
 /* Binding, interpreter calls and the comparison mode for lifted recovered C.
  *
  * AURORA_LIFT=off keeps every lifted function on the interpreter.
- * AURORA_LIFT=fast also lifts what runs inside guest threads (see allowed).
  * AURORA_LIFT_EXCLUDE=name,name keeps the named functions interpreted.
  * AURORA_LIFT_VERIFY=1 runs each outermost lifted call twice: natively, then
  * (after undoing every write) with all lifted code disabled. A call that
  * reaches a thread switch runs once. The interpreter's result is kept. Memory
  * written by either run, outside the dead stack below the entry SP and saved
  * thread records, return registers and the stage's own state must agree.
- * AURORA_LIFT_VERIFY=strict stops the run at the first difference. */
+ * AURORA_LIFT_VERIFY=strict stops the run at the first difference.
+ * AURORA_LIFT_UNPROVEN=stop ends the run at a place whose exactness nothing
+ * has shown. By default it says so, counts it and goes on. */
 #include "lift_runtime.h"
 #include "context.h"
 #include <stdio.h>
@@ -68,7 +69,7 @@ void lift_bind(Stage *s)
 {
     LiftState *l = &s->lift;
     const char *mode = getenv("AURORA_LIFT"), *verify = getenv("AURORA_LIFT_VERIFY");
-    const char *skip = getenv("AURORA_LIFT_EXCLUDE");
+    const char *skip = getenv("AURORA_LIFT_EXCLUDE"), *unproven = getenv("AURORA_LIFT_UNPROVEN");
     if (!l->live) {
         size_t n = lift_count_total ? lift_count_total : 1;
         l->live = calloc(n, 1);
@@ -77,14 +78,16 @@ void lift_bind(Stage *s)
         l->reach = calloc(n, RESIDUE / 8);
         l->keeps = calloc(n, 1);
         l->used = calloc(lift_leftover_total + 1, sizeof(*l->used));
-        if (!l->live || !l->calls || !l->verified || !l->reach || !l->keeps || !l->used) fail(s, "lift allocation", 0);
+        l->declined = calloc(n, sizeof(*l->declined));
+        if (!l->live || !l->calls || !l->verified || !l->reach || !l->keeps || !l->used || !l->declined)
+            fail(s, "lift allocation", 0);
     }
     l->verify = verify && *verify && strcmp(verify, "0");
     l->strict = verify && !strcmp(verify, "strict");
-    l->fast = mode && !strcmp(mode, "fast");
+    l->stop = l->strict || (unproven && !strcmp(unproven, "stop"));
     if (mode && !strcmp(mode, "off")) return;
     for (unsigned k = 0; k < lift_leftover_total; k++)
-        if (lift_leftovers[k].fixed && lift_leftovers[k].place + RESIDUE < 8) fail(s, "leftover depth", k);
+        if (lift_leftovers[k].shared && lift_leftovers[k].place + RESIDUE < 8) fail(s, "leftover depth", k);
     for (unsigned k = 0; k < lift_count_total; k++) {
         const LiftEntry *e = &lift_table[k];
         Word first = (e->start - 0x80000000u) / 4, last = (e->end - 0x80000000u) / 4;
@@ -111,6 +114,7 @@ void lift_release(Stage *s)
     free(s->lift.reach);
     free(s->lift.keeps);
     free(s->lift.used);
+    free(s->lift.declined);
     free(s->lift.calls);
     free(s->lift.verified);
     free(s->lift.expected);
@@ -126,8 +130,9 @@ void lift_release(Stage *s)
  *     saved register, or
  *   - it can write one of the stack words, which lie just below the end of
  *     the thread's stack, other than by saving registers at its start. Its
- *     caller then runs on the original instructions too, so those registers
+ *     caller is then interpreted or has an exact layout, so those registers
  *     are exact and native execution makes the same saves (save_registers).
+ *     The same goes for arguments that it stores in the caller's frame.
  * The original instructions themselves tell which ones do. */
 
 /* Bytes below the end of a thread's stack that such a body reads. */
@@ -135,7 +140,7 @@ static bool residue(Word deep, Word shallow)
 {
     for (unsigned k = 0; k < lift_leftover_total; k++) {
         const LiftLeftover *e = &lift_leftovers[k];
-        if (!e->fixed || e->place > 0) continue;
+        if (!e->shared || e->place > 0) continue;
         /* Some threads start eight bytes further down. */
         Word from = (Word)-e->place + 8, to = (Word)-e->place - e->size;
         if (deep > to && shallow < from) return true;
@@ -159,10 +164,34 @@ static bool save(const Stage *s, Word start, Word at)
     return true;
 }
 
+/* Whether the instruction at `at` puts an argument that came in a register
+ * into its home in the caller's frame, before anything else can change it. */
+static bool homes(const Stage *s, Word start, Word at)
+{
+    Word op = big32(s->ram + (at - 0x80000000u)), what = op >> 16 & 31, frame = 0;
+    const bool real = op >> 26 == 57;
+    if ((!real && op >> 26 != 43) || (op >> 21 & 31) != 29) return false;
+    if (real ? what != 12 && what != 14 : what < 4 || what > 7) return false;
+    for (Word a = start; a < at; a += 4) {
+        Word o = big32(s->ram + (a - 0x80000000u)), kind = o >> 26, to = kind ? o >> 16 & 31 : o >> 11 & 31;
+        if (o >> 16 == 0x27bd) {
+            frame = 0u - (Word)(int16_t)o;
+            continue;
+        }
+        if ((kind < 8 && (kind || (o & 63) == 8 || (o & 63) == 9)) || (kind >= 16 && kind < 24)) return false;
+        if (kind == 49 || kind == 53 || (!real && to == what && kind < 40)) return false;
+    }
+    return (int16_t)op >= (int16_t)frame && (int16_t)op < (int16_t)(frame + 16);
+}
+
+/* Kinds of store at the start of a function that native code makes too:
+ * the caller's saved registers, or arguments that came in registers. */
+enum { SAVES = 3, HOMES = 4 };
+
 /* Whether the original function at pc, entered `depth` bytes below the end of
  * a thread's stack, can write one of them. Answers yes when unsure. With
- * `saving`, saves at its start only set the flag. */
-static bool reaches(Stage *s, Word pc, Word depth, unsigned nested, bool *saving)
+ * `saving`, those stores only set it to their kind, HOMES if both occur. */
+static bool reaches(Stage *s, Word pc, Word depth, unsigned nested, uint8_t *saving)
 {
     if (depth >= RESIDUE) return false;
     unsigned k = find_entry(s, pc);
@@ -186,8 +215,13 @@ static bool reaches(Stage *s, Word pc, Word depth, unsigned nested, bool *saving
         } else if (kind >= 40 && kind != 49 && kind != 53 && base == 29) {
             Word deep = depth + frame - offset, size = kind == 40 ? 1 : kind == 41 ? 2 : kind == 61 ? 8 : 4;
             if (!residue(deep, deep - size)) continue;
-            if (!saving || !frame || !save(s, lift_table[k].start, at)) return true;
-            *saving = true;
+            if (!saving) return true;
+            if (homes(s, lift_table[k].start, at))
+                *saving = HOMES;
+            else if (!frame || !save(s, lift_table[k].start, at))
+                return true;
+            else if (!*saving)
+                *saving = SAVES;
         } else if (kind == 3) {
             if (reaches(s, (at & 0xf0000000u) | (op & 0x3ffffff) << 2, depth + frame, nested + 1, NULL)) return true;
         } else if (kind == 2) {
@@ -216,7 +250,7 @@ static bool saves(const Stage *s, unsigned k)
 static void save_registers(Stage *s, unsigned k)
 {
     Word sp = s->cpu.r[29], depth = s->process_end - sp, frame = 0;
-    if (!s->process || s->lift.fast || depth >= RESIDUE || s->lift.reach[k * (RESIDUE / 8) + depth / 8] != 3) return;
+    if (!s->process || s->lift.every || depth >= RESIDUE || s->lift.reach[k * (RESIDUE / 8) + depth / 8] < SAVES) return;
     for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
         Word op = big32(s->ram + (at - 0x80000000u));
         if (op >> 16 == 0x27bd) {
@@ -224,14 +258,34 @@ static void save_registers(Stage *s, unsigned k)
             frame = 0u - (Word)(int16_t)op;
         } else if (save(s, lift_table[k].start, at))
             lift_u32(s, sp - frame + (Word)(int16_t)op, s->cpu.r[op >> 16 & 31]);
+        else if (homes(s, lift_table[k].start, at))
+            lift_u32(s, sp - frame + (Word)(int16_t)op, (op >> 26 == 57 ? s->cpu.f : s->cpu.r)[op >> 16 & 31]);
     }
+}
+
+Word lift_aside(Stage *s, Word fp)
+{
+    const Word at = fp - 0x80000000u;
+    if (at >= THREAD_AREA && at < THREAD_AREA_END) return fp + THREAD_ASIDE;
+    if (at < HOST_AREA || at >= RAM_SIZE) fail(s, "frame outside the stacks", fp);
+    return fp - HOST_ASIDE;
+}
+
+/* The original's stack frame. */
+static Word frame_of(const Stage *s, unsigned k)
+{
+    for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
+        Word op = big32(s->ram + (at - 0x80000000u));
+        if (op >> 16 == 0x27bd && op & 0x8000) return 0u - (Word)(int16_t)op;
+    }
+    return 0;
 }
 
 /* Whether k may run natively now. */
 static bool allowed(Stage *s, unsigned k)
 {
-    if (!s->process || s->lift.fast) return true;
-    if (lift_table[k].waits) {
+    if (!s->process || s->lift.every) return true;
+    if (lift_table[k].waits && !lift_table[k].exact) {
         uint8_t *known = &s->lift.keeps[k];
         if (!*known) *known = saves(s, k) ? 2 : 1;
         if (*known == 2) return false;
@@ -241,24 +295,38 @@ static bool allowed(Stage *s, unsigned k)
     /* Depths are multiples of eight. Remember each answer. */
     uint8_t *known = &s->lift.reach[k * (RESIDUE / 8) + depth / 8];
     if (depth & 7) return false;
+    if (!*known && lift_table[k].exact) {
+        /* Its callees are judged when it calls them. */
+        const Word frame = frame_of(s, k);
+        *known = 1;
+        for (const short *at = lift_table[k].loose; *at >= 0; at++)
+            if (residue(depth + frame - (Word)*at, depth + frame - (Word)*at - 4)) *known = 2;
+    }
     if (!*known) {
-        bool saving = false;
-        *known = reaches(s, lift_table[k].start, depth, 0, &saving) ? 2 : saving ? 3 : 1;
+        uint8_t saving = 0;
+        *known = reaches(s, lift_table[k].start, depth, 0, &saving) ? 2 : saving ? saving : 1;
     }
     return *known != 2;
 }
 
 bool lift_live(Stage *s, unsigned k)
 {
-    return s->lift.live[k] && !s->lift.interpret &&
-           (!lift_table[k].overlay || s->overlay == lift_table[k].overlay) && allowed(s, k);
+    if (!s->lift.live[k] || s->lift.interpret || (lift_table[k].overlay && s->overlay != lift_table[k].overlay)) return false;
+    if (allowed(s, k)) return true;
+    s->lift.declined[k]++;
+    return false;
 }
 
 /* Whether recovered C may call k without going through its PC: no service
  * wants to see the call and no comparison should start there. */
 bool lift_direct(Stage *s, unsigned k)
 {
-    return s->lift.live[k] == 1 && (!s->lift.verify || s->lift.shadow) && lift_live(s, k);
+    if (s->lift.live[k] != 1 || (s->lift.verify && !s->lift.shadow) || !lift_live(s, k)) return false;
+    /* The argument registers hold something else here. lift_call sets them. */
+    const Word depth = s->process_end - s->cpu.r[29];
+    if (s->process && !s->lift.every && depth < RESIDUE && s->lift.reach[k * (RESIDUE / 8) + depth / 8] == HOMES) return false;
+    save_registers(s, k);
+    return true;
 }
 
 Word lift_arg(Stage *s, unsigned slot)
@@ -299,31 +367,47 @@ void lift_divide_fault(Stage *s)
     fail(s, "lifted division trap", s->pc);
 }
 
-/* A local read before its first assignment, on a path nobody has traced to
- * the register or slot the original used. The original's word is unknown, so
- * the run says once per local that it no longer has a proven result. Zero
- * keeps it deterministic. Strict comparison stops. */
-Word lift_leftover(Stage *s, const char *what)
+/* Two things leave a run without a proven result. It says so once for each
+ * place and counts them. Play goes on, because the likely harm is one wrong
+ * word in a later thread and the certain harm of stopping is a lost game.
+ * Whatever checks exactness stops or fails: strict comparison, lockstep, the
+ * recorded routes of the player, and any run with AURORA_LIFT_UNPROVEN=stop. */
+static void unproven(Stage *s, const char *where, const char *why)
 {
     LiftState *l = &s->lift;
     ++l->leftovers;
     unsigned i = 0;
-    while (i < 8 && *l->leftover[i] && strcmp(l->leftover[i], what))
+    while (i < 8 && *l->leftover[i] && strcmp(l->leftover[i], where))
         ++i;
     if (i < 8 && !*l->leftover[i]) {
-        snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", what);
-        fprintf(stderr, "Aurora: %s was read before anything set it. The original's value is unknown, using 0.\n", what);
+        snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", where);
+        fprintf(stderr, "Aurora: %s %s\n", where, why);
     }
-    if (l->strict) fail(s, what, 0);
+    if (l->stop) fail(s, where, 0);
+}
+
+/* A local read before its first assignment, on a path nobody has traced to
+ * the register or slot the original used. The original's word is unknown.
+ * Zero keeps the run deterministic. */
+Word lift_leftover(Stage *s, const char *what)
+{
+    unproven(s, what, "was read before anything set it. The original's value is unknown, using 0.");
     return 0;
+}
+
+/* Code that no generated input reached when the layout was derived, so what
+ * it leaves in saved registers was never compared. Only a guest thread hands
+ * them on. */
+void lift_unseen(Stage *s, const char *where)
+{
+    if (s->process) unproven(s, where, "was never reached while its layout was derived. Saved registers may differ from the original's.");
 }
 
 /* Otherwise the registers and stack words themselves are still there. Only
  * tests can see the reads, and replace them with what the original machine held. */
 Word lift_incoming(Stage *s, unsigned k)
 {
-    const LiftLeftover *e = &lift_leftovers[k];
-    Word v = e->fixed && s->lift.fast ? e->value : s->cpu.r[e->place];
+    Word v = s->cpu.r[lift_leftovers[k].place];
     if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, &v, 1);
     return v;
 }
@@ -331,13 +415,12 @@ Word lift_incoming(Stage *s, unsigned k)
 void lift_incoming_slot(Stage *s, unsigned k, Word sp)
 {
     const LiftLeftover *e = &lift_leftovers[k];
-    bool fixed = e->fixed && s->lift.fast;
-    if (!s->lift.incoming && !fixed) return;
+    if (!s->lift.incoming) return;
     Word v[8], at = sp + (Word)e->place, n = e->size / 4;
     if (n > 8) fail(s, "leftover size", k);
     for (Word i = 0; i < n; i++)
-        v[i] = fixed ? e->value : word_at(s, at + 4 * i);
-    if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, v, n);
+        v[i] = word_at(s, at + 4 * i);
+    s->lift.incoming(s->lift.incoming_context, k, v, n);
     for (Word i = 0; i < n; i++)
         put32(s, at + 4 * i, v[i]);
 }
@@ -378,7 +461,10 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
     if (fp.f12w == 8) lift_set_fpair(s, 12, fp.f12);
     if (fp.f14w == 4) s->cpu.f[14] = bits32((float)fp.f14);
     if (fp.f14w == 8) lift_set_fpair(s, 14, fp.f14);
-    s->cpu.r[31] = 0x80000000u + RETURN_PC;
+    /* The callee may save its return address where a later thread finds it.
+     * A caller with a layout has set the original's. Any other value also
+     * marks the end of this call, together with the stack pointer. */
+    const Word back = s->cpu.r[31];
     Word off = entry - 0x80000000u;
     bool served = false;
     if (off < sizeof(s->hooks) * 4 && s->hooks[off / 4]) {
@@ -386,7 +472,7 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
         served = service(s, entry);
     }
     if (!served) {
-        Word at = execute(s, entry);
+        Word at = execute_until(s, entry, back);
         if (at == TITLE) context_leave(s, at);
         if (at != RETURN_PC) fail(s, "lifted call did not return", entry);
     }
@@ -573,6 +659,7 @@ static void compare(Stage *s, unsigned k, Word pc)
          * normal and sound stacks. */
         if ((a >= l->min_sp && a < entry_sp) || (a >= l->sound_sp && a < SOUND_STACK + 32) || in_saved(l, a))
             continue;
+        if (i < native_len && aside((Word)(p - s->ram))) continue; /* locals that the original keeps in registers */
         if (!different && value != *p) {
             mismatch(s, k, "byte", a, value, *p);
             different = true;

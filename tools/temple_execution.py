@@ -2,11 +2,11 @@
 
 The native run binds the hand bridge, every lifted function (native/lift) and
 the guest threads on host stacks. The control run has none of them. A third run
-compares each lifted call with the original instructions. Methods temple-v3 and
-campaign-v2 add the host stacks, the C equivalents of hand-written assembly and
-the original code that is neither recovered nor replaced. They measure the
-default mode and report AURORA_LIFT=fast, which takes values recorded in
-native/lift/leftovers.tsv, apart from it under "fast"."""
+compares each lifted call with the original instructions. Since temple-v3 and
+campaign-v2 the record includes the host stacks, the C equivalents of
+hand-written assembly and the original code that is neither recovered nor
+replaced. temple-v4 and campaign-v3 count the functions with an exact layout
+(native/lift/layouts.tsv) and no longer have a fast mode to report."""
 import argparse
 import csv
 import hashlib
@@ -100,13 +100,11 @@ static void discard(void *ctx, const Sound *event) {}
                         tmp / "lifted.c",
                         "native/player/media.c", "native/player/temple.c", "-lm", "-o", exe], check=True)
 
-        def run(enabled, compare=False, fast=False):
+        def run(enabled, compare=False):
             env = {k: v for k, v in os.environ.items() if not k.startswith(("PROFILE_", "AURORA_"))}
             if not enabled:
                 env["PROFILE_NO_BRIDGE"] = "1"
                 env["AURORA_THREADS"] = "off"
-            if fast:
-                env["AURORA_LIFT"] = "fast"
             if compare:
                 env["AURORA_LIFT_VERIFY"] = "1"
             result = subprocess.run([exe, rom], capture_output=True, text=True, env=env)
@@ -123,16 +121,13 @@ static void discard(void *ctx, const Sound *event) {}
         trace, calls, mask, counts, lifted, native_calls = run(True)
         control, off_calls, off_mask, baseline, off_lift, _ = run(False)
         compared, _, _, _, check, _ = run(True, compare=True)
-        fast_trace, _, _, fast_counts, fast, fast_native = run(True, fast=True)
-        fast_compared, _, _, _, fast_check, _ = run(True, compare=True, fast=True)
-        if not trace == control == compared == fast_trace == fast_compared or len(trace.splitlines()) != (37376 if campaign else 4461) or off_calls or off_mask \
+        if not trace == control == compared or len(trace.splitlines()) != (37376 if campaign else 4461) or off_calls or off_mask \
                 or off_lift["live"] or off_lift["calls"]:
             raise ValueError("Paired traces disagree or control still uses native code")
         if campaign and hashlib.sha256(trace.encode()).hexdigest() != (
                 "24c4b8c0bc901b3f3e9eafca87a7a80b9e64ae64b0797b655aa2db728b999f57"):
             raise ValueError("The measurement differs from Sigma VI")
-        if check["mismatches"] or not check["compared"] or lifted["leftovers"] \
-                or fast_check["mismatches"] or not fast_check["compared"] or fast["leftovers"]:
+        if check["mismatches"] or not check["compared"] or lifted["leftovers"]:
             raise ValueError("Lifted calls differ from the original instructions")
         bindings = [int(x, 16) for x in re.findall(r"0x([0-9A-Fa-f]+)u", (tmp / "stage_ids.inc").read_text())]
         bridge = {addr if addr < 0x802ece30 else (6 << 32) | addr for i, addr in enumerate(bindings) if mask & (1 << i)}
@@ -142,10 +137,11 @@ static void discard(void *ctx, const Sound *event) {}
                          if (campaign or row["scope"] in ("global", "overlay_temple")) and row["status"] == "match"}
         with open("native/lift/assembly.tsv") as manifest:
             assembly = {identity(row["scope"], row["start"]) for row in csv.DictReader(manifest, delimiter="\t")}
+        with open("native/lift/layouts.tsv") as manifest:
+            exact = {identity(row["scope"], row["start"]) for row in csv.DictReader(manifest, delimiter="\t")}
         if mask.bit_length() > len(bindings) or not native <= functions.keys() \
-                or not native_calls.keys() | fast_native.keys() <= functions.keys() | assembly:
+                or not native_calls.keys() <= functions.keys() | assembly:
             raise ValueError("Unexpected bridge manifest")
-        fast_assembly = {a: fast_native.pop(a) for a in assembly & fast_native.keys()}
         assembly_calls = {a: native_calls.pop(a) for a in assembly & native_calls.keys()}
         native |= native_calls.keys()
         interpreted = counts.keys() & functions.keys()
@@ -164,12 +160,6 @@ static void discard(void *ctx, const Sound *event) {}
                         out.write(f"{row['scope']}\t{row['start']}\t{row['name']}\t{costs[a]}\t"
                                   f"{native_calls.get(a, 0)}\t{reasons.get((row['scope'], row['start']), '')}\n")
         matched = {pc for addr, end in extents for pc in range(addr, end, 4)}
-        fast_record = dict(interpreted=sum(fast_counts.values()),
-                           matched_fetches=sum(n for pc, n in fast_counts.items() if pc in matched),
-                           interpreted_functions=len(fast_counts.keys() & functions.keys()),
-                           lifted_functions=len(fast_native), lifted_calls=fast["calls"] - sum(fast_assembly.values()),
-                           lifted_compared=fast_check["compared"], lifted_mismatches=fast_check["mismatches"],
-                           lifted_switched=fast_check["switched"])
         rest = blocks(pc for pc in counts if pc not in matched)
         other = [dict(scope=SCOPES[a >> 32], start=f"{a & 0xffffffff:08X}", end=f"{b & 0xffffffff:08X}",
                       fetches=sum(counts.get(pc, 0) for pc in range(a, b, 4))) for a, b in rest]
@@ -180,10 +170,10 @@ static void discard(void *ctx, const Sound *event) {}
                     steps=len(trace.splitlines()), bridge_calls=calls, bridge_functions=len(bridge),
                     interpreted_entries=sum(counts[addr] for addr in interpreted),
                     interpreted_functions=len(interpreted), mixed_functions=len(native & interpreted),
-                    method="campaign-v2" if campaign else "temple-v3", top=top,
+                    method="campaign-v3" if campaign else "temple-v4", top=top,
                     unrecovered=sorted(other, key=lambda r: -r["fetches"])[:5],
                     assembly_functions=len(assembly_calls), assembly_calls=sum(assembly_calls.values()),
-                    lifted_switched=check["switched"], fast=fast_record,
+                    lifted_switched=check["switched"], exact_functions=len(exact & native_calls.keys()),
                     lifted_available=lifted["available"] - len(assembly), lifted_live=lifted["live"] - len(assembly),
                     lifted_functions=len(native_calls), lifted_calls=lifted["calls"] - sum(assembly_calls.values()),
                     lifted_compared=check["compared"], lifted_mismatches=check["mismatches"], matched_fetches=sum(costs.values()), interpreted=sum(counts.values()), baseline=sum(baseline.values()))
