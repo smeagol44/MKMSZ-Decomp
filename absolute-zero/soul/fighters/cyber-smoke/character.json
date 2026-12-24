@@ -133,7 +133,7 @@
   "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]},
   "puffs": {
     "effect": "smoke",
-    "at": [0, 26],
+    "at": [0, 52],
     "bursts": [
       {"steps": 4, "first": [-13, -22], "second": [11, 13]},
       {"steps": 5, "first": [16, -15], "second": [-5, 22]},

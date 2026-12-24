@@ -118,7 +118,7 @@ void choices_extras(const Choices *c, Extras *x)
     *x = (Extras){.moves = {v[CHOICE_TURN] != 0, v[CHOICE_ATTACK] != 0, choice_open(c, CHOICE_SPECIALS) && v[CHOICE_SPECIALS],
                             choice_open(c, CHOICE_JUMP) && v[CHOICE_JUMP],
                             v[CHOICE_RUN] != 0},
-                   .fighter = v[CHOICE_FIGHTER], .toasty = v[CHOICE_TOASTY] != 0, .outfit = {.mode = v[CHOICE_OUTFIT], .hue = v[CHOICE_HUE] * 10.}};
+                   .toasty = v[CHOICE_TOASTY] != 0, .outfit = {.mode = v[CHOICE_OUTFIT], .hue = v[CHOICE_HUE] * 10.}};
     char seed[SEED_LENGTH + 1];
     seed_from_text(c->seed, seed);
     if (x->outfit.mode == OUTFIT_SEED) x->outfit.hue = outfit_seed_hue(seed);

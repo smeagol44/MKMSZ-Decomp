@@ -1,14 +1,13 @@
-/* The icons of an imported fighter's powers: his own pictures on a glow,
- * 28 by 28 pixels in a circle, all nine with one palette of 64 colors. They
- * replace the game's in its packed file of pictures. */
+/* The icons of a character's powers, 28 by 28 pixels in a circle, all nine
+ * with one palette of 64 colors. They replace the game's in its packed file
+ * of pictures. */
+#include "build.h"
 #include "cartridge.h"
-#include "fighter.h"
 #include "temple.h"
-#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { SIDE = 28, PIXELS = SIDE * SIDE, COLORS = 64, PACKAGE = 0x5d, FILES = 0xa5010, ICON_NUMBERS = 0xa6bb0, ICON_PALETTE = 0xb2728 };
+enum { SIDE = ICON_SIDE, PIXELS = SIDE * SIDE, COLORS = 64, PACKAGE = 0x5d, FILES = 0xa5010, ICON_NUMBERS = 0xa6bb0, ICON_PALETTE = 0xb2728 };
 typedef struct {
     int c[3];
 } Color;
@@ -26,64 +25,6 @@ static Color wide(unsigned c)
 static Color rgb(uint32_t c)
 {
     return (Color){{(int)(c >> 16 & 255), (int)(c >> 8 & 255), (int)(c & 255)}};
-}
-
-/* ---- Drawing ------------------------------------------------------------- */
-
-static void average(const Color *from, int width, const int *crop, Color *out)
-{
-    const int size = crop[2];
-    for (int y = 0; y < SIDE; ++y)
-        for (int x = 0; x < SIDE; ++x) {
-            int sum[3] = {0}, n = 0;
-            for (int v = crop[1] + y * size / SIDE; v < crop[1] + (y + 1) * size / SIDE; ++v)
-                for (int u = crop[0] + x * size / SIDE; u < crop[0] + (x + 1) * size / SIDE; ++u, ++n)
-                    for (int k = 0; k < 3; ++k) sum[k] += from[v * width + u].c[k];
-            for (int k = 0; k < 3; ++k) out[y * SIDE + x].c[k] = sum[k] / n;
-        }
-}
-
-static bool draw(Color *out, const IconPlan *plan, const Fighter *f, const uint8_t *donor)
-{
-    const int width = plan->size[0], height = plan->size[1];
-    const Color inner = rgb(plan->inner), outer = rgb(plan->outer), white = rgb(0xffffff);
-    Color *canvas = malloc((size_t)(width * height) * sizeof *canvas), *cover = calloc((size_t)(width * height), sizeof *cover);
-    bool good = canvas && cover;
-    for (int y = 0; good && y < height; ++y)
-        for (int x = 0; x < width; ++x) {
-            const double dx = x - plan->x, dy = y - plan->y, far = sqrt(dx * dx + dy * dy) / plan->radius, t = far < 1 ? far : 1;
-            for (int k = 0; k < 3; ++k) canvas[y * width + x].c[k] = (int)(inner.c[k] + (outer.c[k] - inner.c[k]) * t);
-        }
-    for (int i = plan->first; good && i < plan->first + plan->count; ++i) {
-        const IconLayer *l = &f->layers[i];
-        DonorPicture p = donor_picture(donor, f->donor, l->kind, l->from, l->pairs);
-        good = p.pixels != NULL;
-        for (int y = 0; good && y < p.rows; ++y)
-            for (int x = 0; x < p.width; ++x) {
-                const uint8_t pixel = p.pixels[y * p.stride + (l->mirror ? p.width - 1 - x : x)];
-                const int u = l->x + x, v = l->y + y;
-                if (!pixel || pixel == l->skip || u < 0 || u >= width || v < 0 || v >= height) continue;
-                const Color c = wide(donor_color(donor, l->palette, pixel));
-                for (int k = 0; k < 3; ++k) canvas[v * width + u].c[k] = (int)(c.c[k] * l->shade);
-                if (l->outline) cover[v * width + u] = white;
-            }
-        free(p.pixels);
-    }
-    if (good) average(canvas, width, plan->crop, out);
-    if (good && plan->outline != NO_OUTLINE) {
-        Color inside[PIXELS];
-        average(cover, width, plan->crop, inside);
-        for (int i = 0; i < PIXELS; ++i) {
-            const int x = i % SIDE, y = i / SIDE;
-            if (inside[i].c[0] >= 96) continue;
-            if ((x > 0 && inside[i - 1].c[0] >= 96) || (x < SIDE - 1 && inside[i + 1].c[0] >= 96) ||
-                (y > 0 && inside[i - SIDE].c[0] >= 96) || (y < SIDE - 1 && inside[i + SIDE].c[0] >= 96))
-                out[i] = rgb((uint32_t)plan->outline);
-        }
-    }
-    free(canvas);
-    free(cover);
-    return good;
 }
 
 /* ---- One palette ---------------------------------------------------------- */
@@ -255,7 +196,7 @@ static uint8_t *picture(uint8_t *package, uint32_t size, uint32_t number)
     return NULL;
 }
 
-bool fighter_icons(Image *image, const Fighter *f, const uint8_t *clean, const uint8_t *donor)
+bool character_icons(Image *image, const Character *c, const uint8_t *clean)
 {
     const uint32_t start = word(clean + FILES + 12 * PACKAGE), end = word(clean + FILES + 12 * PACKAGE + 4), size = word(clean + start);
     uint32_t now, now_end;
@@ -270,13 +211,13 @@ bool fighter_icons(Image *image, const Fighter *f, const uint8_t *clean, const u
     for (int i = 0; good && i < PIXELS; ++i) shown[i] = place[0][i] != 0;
     int count = 0;
     for (unsigned n = 0; good && n < POWERS; ++n) {
-        const IconPlan *plan = &f->icons[n];
         for (int i = 0; i < PIXELS; ++i) {
             const int x = i % SIDE, y = i / SIDE;
-            if (plan->look == ICON_STOCK) icon[n][i] = wide(word(clean + ICON_PALETTE + 4 + 2u * place[n][i]) >> 16);
+            if (c->icon_look[n] == LOOK_STOCK) icon[n][i] = wide(word(clean + ICON_PALETTE + 4 + 2u * place[n][i]) >> 16);
+            else if (c->icon_look[n] == LOOK_OWN)
+                for (int k = 0; k < 3; ++k) icon[n][i].c[k] = c->icon[n][i][k];
             else icon[n][i] = rgb(x >= 9 && x <= 18 && y >= 13 && y <= 14 ? 0xaab0ba : 0x1e2230);
         }
-        if (plan->look == ICON_DRAWN) good = draw(icon[n], plan, f, donor);
         for (int i = 0; i < PIXELS; ++i)
             if (shown[i]) all[count++] = icon[n][i];
     }
@@ -284,11 +225,11 @@ bool fighter_icons(Image *image, const Fighter *f, const uint8_t *clean, const u
     for (unsigned n = 0; good && n < POWERS; ++n)
         for (int i = 0; i < PIXELS; ++i) {
             int best = 0, distance = 0;
-            for (int c = 1; shown[i] && c < COLORS; ++c) {
+            for (int color = 1; shown[i] && color < COLORS; ++color) {
                 int d = 0;
-                for (int k = 0; k < 3; ++k) d += (palette[c].c[k] - icon[n][i].c[k]) * (palette[c].c[k] - icon[n][i].c[k]);
+                for (int k = 0; k < 3; ++k) d += (palette[color].c[k] - icon[n][i].c[k]) * (palette[color].c[k] - icon[n][i].c[k]);
                 if (best && d >= distance) continue;
-                best = c;
+                best = color;
                 distance = d;
             }
             place[n][i] = (uint8_t)best;

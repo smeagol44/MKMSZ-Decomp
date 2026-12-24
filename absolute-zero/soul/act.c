@@ -23,7 +23,7 @@ enum Game {
     G_EYE_REQUEST = 0x2eccc6, G_EYE_EFFECT = 0xa5fa0,
     G_STATE = 0x2ece2c, G_STAGE_STATE = 0x2ece18,
     G_FLOORS = 0x290998, G_FLOOR = 0xc2568, G_FLOOR_ON = 0x1ae580,
-    G_HELD = 0xbf2ee, G_MONK_FILE = 0x1ae46c, G_STAGE = 0x9a910,
+    G_TRANSFERS = 0xa1050, G_HELD = 0xbf2ee, G_MONK_FILE = 0x1ae46c, G_STAGE = 0x9a910,
 
     F_CREATE = 0x2830c,     /* controller_clone_alloc */
     F_LEAVE = 0x28564,      /* ends the process */
@@ -1871,7 +1871,9 @@ static void act_next(Machine *s, const Cast *cast)
             leave(x, 0);
         }
     } else if (kind == ACT_TRANSFER) {
-        s->cpu.r[4] = FIRST_TRANSFER + (Word)x->who;
+        /* The table has room for few, so each takes the same place in turn. */
+        PW(VA(G_TRANSFERS) + 4 * FIRST_TRANSFER, act_start(ACT_MOVE, (unsigned)x->who));
+        s->cpu.r[4] = FIRST_TRANSFER;
         leave(x, VA(F_TRANSFER));
     } else if (kind == ACT_SHOT) shot_process(x);
     else if (kind == ACT_REACTION) reaction(x);

@@ -90,8 +90,8 @@ endfunction()
 add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
   randomizer/hud.c randomizer/moves.c randomizer/outfit.c
-  randomizer/donor.c randomizer/fighter.c randomizer/body.c randomizer/icons.c randomizer/toasty.c randomizer/voice.c
-  soul/extract.c soul/forms.c soul/act.c soul/character.c)
+  randomizer/donor.c randomizer/toasty.c randomizer/voice.c
+  soul/extract.c soul/forms.c soul/act.c soul/character.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
 target_include_directories(randomizer PUBLIC randomizer soul)
 az_templates(randomizer sektor reptile rayden cyber-smoke)
 target_link_libraries(randomizer PUBLIC rules game byward_soul)

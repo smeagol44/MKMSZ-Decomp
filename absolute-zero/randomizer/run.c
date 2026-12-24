@@ -1,5 +1,5 @@
 #include "run.h"
-#include "fighter.h"
+#include "build.h"
 #include "voice.h"
 #include "cartridge.h"
 #include "extension.h"
@@ -17,8 +17,11 @@ struct Randomizer {
     Extension extension;
     bool told; /* no run */
     Extras extras;
-    const Fighter *fighter; /* NULL for Sub-Zero */
-    ExtensionHook hooks[HOOKS + MOVE_HOOKS + 1];
+    Build build; /* of the character, if there is one */
+    Clothes clothes;
+    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + 1];
+    const ExtensionHook *act_hook; /* the character's among them */
+    unsigned act_hooks;
     uint32_t toasty[TOASTY_WIDTH * TOASTY_HEIGHT];
 };
 
@@ -334,7 +337,7 @@ static void without_room(Machine *s)
     }
 }
 
-static bool struck(Machine *s, Word pc);
+static bool struck(Machine *s, Word pc), beside(Machine *s, Word pc);
 
 static bool service(Machine *s, Word pc)
 {
@@ -425,18 +428,17 @@ static bool service(Machine *s, Word pc)
         r[9] = (Word)(3 - run->sparks);
         return false;
     }
-    return moves_service(s, pc, &of(s)->extras.moves);
+    return beside(s, pc);
 }
 
-/* His code is not part of any file of the game's. It keeps notes for a stage
- * in itself, which the game clears with the file that it once belonged to. */
+/* What belongs to a character lies in no file of the game's, so it comes to
+ * its place together with the one that it takes the player's from. That also
+ * clears what his moves noted. */
 static void arrives(Machine *s, Word file, Word address, Word size)
 {
     const Randomizer *r = of(s);
-    (void)address;
     (void)size;
-    if (r->fighter && file == FIGHTER_FILE)
-        memcpy(span(s, VA(FIGHTER_CODE), r->fighter->code_size), r->image.data + FIGHTER_CODE_ROM, r->fighter->code_size);
+    if (r->build.region && file == FIGHTER_FILE) build_arrives(s, &r->build, address);
 }
 
 static void tale_opened(Machine *s)
@@ -451,10 +453,18 @@ static bool struck(Machine *s, Word pc)
     return true;
 }
 
+/* What there is without a run, and after it has had its say. */
+static bool beside(Machine *s, Word pc)
+{
+    const Randomizer *r = of(s);
+    for (unsigned i = 0; i < r->act_hooks; ++i)
+        if (r->act_hook[i].pc == pc) return act_service(s, pc, &r->build.cast);
+    return moves_service(s, pc, &r->extras.moves);
+}
+
 static bool tale_service(Machine *s, Word pc)
 {
-    if (struck(s, pc)) return false;
-    return moves_service(s, pc, &of(s)->extras.moves);
+    return !struck(s, pc) && beside(s, pc);
 }
 
 static const ExtensionHook hooks[HOOKS] = {
@@ -552,16 +562,11 @@ static void offer_keys(Machine *s)
     }
 }
 
-static const Clothes *clothes(const Randomizer *r)
-{
-    return r->fighter ? &r->fighter->clothes : &subzero_clothes;
-}
-
 static void dress(Machine *s)
 {
     const Randomizer *r = of(s);
     if (r->extras.toasty) toasty_step(&state(s)->toasty, s);
-    if (r->extras.outfit.mode == OUTFIT_RAINBOW) outfit_step(s, &r->image, clothes(r));
+    if (r->extras.outfit.mode == OUTFIT_RAINBOW) outfit_step(s, &r->image, &r->clothes);
 }
 
 static void stepped(Machine *s)
@@ -613,7 +618,8 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
         r->rom = rom;
         r->told = !options;
         if (extras) r->extras = *extras;
-        if (r->extras.fighter > 0 && r->extras.donor) r->fighter = fighter_import((unsigned)r->extras.fighter - 1);
+        const Character *character = r->extras.character;
+        r->clothes = character ? character->clothes : subzero_clothes;
         if (options) r->options = *options;
         reason = "no such run";
         if (!options || (options->difficulty >= 0 && options->difficulty <= 4 && options->lives >= 1 && options->lives <= 10 &&
@@ -622,15 +628,16 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             reason = "no memory";
             if (r->image.data) {
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
-                if (r->fighter) {
+                if (character) {
                     if (!options) image_open_levels(&r->image);
-                    image_fighter(&r->image, r->fighter, rom, r->extras.donor);
+                    character_build(&r->build, character, &r->image, rom);
                 }
                 r->extras.toasty &= r->extras.donor && toasty_picture(r->extras.donor, r->toasty);
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
                 if (r->extras.donor && r->extras.voice >= 0) image_voice(&r->image, rom, r->extras.donor, r->extras.voice);
-                image_outfit(&r->image, &r->extras.outfit, clothes(r));
+                image_outfit(&r->image, &r->extras.outfit, &r->clothes);
                 r->extras.donor = NULL;
+                r->extras.character = NULL;
                 reason = r->image.error;
             }
         }
@@ -638,6 +645,9 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             const unsigned first = options ? HOOKS : 0;
             memcpy(r->hooks, hooks, first * sizeof *hooks);
             unsigned count = first + moves_hooks(&r->extras.moves, r->hooks + first);
+            r->act_hook = r->hooks + count;
+            r->act_hooks = character ? act_hooks(&r->build.cast, r->hooks + count) : 0;
+            count += r->act_hooks;
             if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
                                        .hook_count = count, .state_size = sizeof(RunState), .open = tale_opened, .service = tale_service, .loaded = arrives,
@@ -657,7 +667,9 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
 
 void randomizer_close(Randomizer *r)
 {
-    if (r) free(r->image.data);
+    if (!r) return;
+    free(r->image.data);
+    build_free(&r->build);
     free(r);
 }
 

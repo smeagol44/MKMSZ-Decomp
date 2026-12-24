@@ -93,7 +93,7 @@ enum { LOOK_OWN, LOOK_STOCK, LOOK_EMPTY };
 /* Commands of the game's own that he can keep, by a bit each. */
 enum { KEEP_SPINE_RIP, KEEP_POLAR_BLAST, KEEP_FREEZE_ON_CONTACT, KEEP_ICE_CLONE, KEEP_ICE_BLAST, KEEPS };
 
-typedef struct {
+typedef struct Character {
     CharacterName id, name;
     CharacterPicture sprite[SPRITES_MOST], picture[PICTURES_MOST];
     CharacterPalette palette[PALETTES_MOST];

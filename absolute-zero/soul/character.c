@@ -612,7 +612,7 @@ typedef struct {
 static void takes_time(void *context, SoulStep *s)
 {
     *(bool *)context |= 1u << s->form & (1u << DO_ANIMATE | 1u << DO_NEXT | 1u << DO_FINISH | 1u << DO_WAIT | 1u << DO_CARRY | 1u << DO_SINK | 1u << DO_RISE |
-                                         1u << DO_LEAP | 1u << DO_STRIKE);
+                                         1u << DO_LEAP | 1u << DO_STRIKE | 1u << DO_SHAKE);
 }
 
 static void plain(const Check *k, int animation, int frame)
@@ -769,7 +769,7 @@ static void command(Reading *r, const Json *j, int move)
 static void moves(Reading *r, const Json *names)
 {
     Character *c = r->c;
-    Json *file[MOVES_MOST] = {0}, *list[MOVES_MOST] = {0};
+    Json *list[MOVES_MOST] = {0};
     if (!names || names->kind != JSON_LIST || names->count > MOVES_MOST) {
         complain(r, names, "\"moves\" has to be a list of up to 12 names%s", "");
         return;
@@ -791,10 +791,10 @@ static void moves(Reading *r, const Json *names)
         const Check k = {r, open.root};
         const Json *title = take(open.root, "title");
         list[i] = take(open.root, "commands");
-        file[i] = open.root;
         snprintf(m->title, sizeof m->title, "%s", title && title->text ? title->text : m->name);
         if (soul_bind(book, open.root, &move_form, v)) {
             memcpy(m->v, v, sizeof m->v);
+            if (v[MOVE_POWER] == word(power_words, "slide")) complain(r, open.root, "slide has no place in the order of experience, so no move can take it%s", "");
             if ((v[MOVE_PROGRAM] < 0) == (v[MOVE_GRAB] < 0)) complain(r, open.root, "a move needs \"program\" or \"grab\"%s", "");
             else if (v[MOVE_PROGRAM] >= 0) {
                 character_steps(c, v[MOVE_PROGRAM], check_step, (void *)(uintptr_t)&k);
@@ -809,7 +809,6 @@ static void moves(Reading *r, const Json *names)
         }
         json_free(&open);
     }
-    (void)file;
 }
 
 /* ---- The character himself --------------------------------------------------------------------- */
