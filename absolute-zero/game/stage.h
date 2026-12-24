@@ -36,6 +36,8 @@ Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned
                       StageMode mode);
 /* Local 0x800-byte game save, not a whole Controller Pak. The caller
  * owns this storage until the campaign is closed. Only live play writes. */
+/* The story's end and the credits, in the place of a stage. */
+enum { ENDING = 11 };
 enum { SAVE_SIZE = 0x800 };
 typedef struct {
     uint8_t bytes[SAVE_SIZE];

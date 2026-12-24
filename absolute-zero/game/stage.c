@@ -49,7 +49,7 @@ static void install(Machine *s)
      * The host supplies file operations below the original save wrappers. */
     const Word hooks[] = {FRAME,  FRAME_SKIPPED, SPIN,    0x28610, 0x65d64, 0x65ce0, 0x707b4, 0x8e910, 0x1b928,
                           0xa48,  0x1b53c, 0x64930, 0x7077c, 0x70784, 0x707c4, 0x707dc, 0x8d4,   0x8dc,
-                          0x19c8, 0x19f0,  0x1ec20, 0xe000,  0x8ea30, 0x8e980, 0x1f0c,  0x3c5cc, 0x728b0};
+                          0x19c8, 0x19f0,  0x1ec20, 0x8ea30, 0x8e980, 0x1f0c,  0x3c5cc, 0x728b0};
     for (unsigned i = 0; i < COUNT(hooks); ++i)
         s->hooks[hooks[i] / 4] = SERVICE_HOOK;
     /* IV's differential retains its original renderer boundary. Campaign
@@ -61,6 +61,8 @@ static void install(Machine *s)
         for (unsigned i = 0; i < COUNT(storage); ++i)
             s->hooks[storage[i] / 4] = SERVICE_HOOK;
     }
+    /* The tapes were recorded without story pages and credits. */
+    if (mode != CAMPAIGN_LIVE) s->hooks[0xe000 / 4] = SERVICE_HOOK;
     if (mode == TEMPLE_REGRESSION) {
         const Word legacy[] = {0x1ca68, 0x1b57c, 0x322c,  0x1d1bc, 0x1d7f0, 0x1d6ec, 0x1dc00, 0x1a8e0,
                                0x1aae8, 0x24f74, 0x1eae4, 0x1ebb8, 0x1ca88, 0x1d520, 0x1d474, 0x1d3f0,
@@ -374,6 +376,9 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
         call_with(s, 0x80002dc8, 0x80500000, 0);
         call_with(s, 0x8001d7f0, 0, 0);
     }
+    /* arena_hard_reset, as before the title. The first story page is
+     * loaded into the arena before any stage sets it up. */
+    if (stage->mode == CAMPAIGN_LIVE) call(s, 0x800663e0);
     put16(s, 0x802c18f8, retry);
     put16(s, 0x802ece18, 2);
     put16(s, 0x802ece2a, 4);
@@ -386,7 +391,7 @@ static void start(Machine *s, unsigned number, unsigned retry, unsigned difficul
     if (number) {
         /* Practice starts use experience at the recorded handoff. For
          * unplayed stages retain the last observed value (Prison). */
-        static const unsigned xp[] = {0, 199, 631, 318, 1589, 1054, 0, 0, 1589, 1589};
+        static const unsigned xp[] = {0, 199, 631, 318, 1589, 1054, 0, 0, 1589, 1589, 0, 1589};
         put32(s, 0x8011200c, xp[number]);
         put8(s, 0x80291c0c, 1);
     }
@@ -430,8 +435,8 @@ Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned dif
 static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsigned retry,
                          unsigned difficulty, StageMode mode, CampaignSave *save, bool resume)
 {
-    static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9};
-    if (number >= COUNT(limits) || !limits[number] || retry > limits[number] || difficulty > 4 ||
+    static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9, 0, 0};
+    if (number >= COUNT(limits) || (!limits[number] && number != ENDING) || retry > limits[number] || difficulty > 4 ||
         !cartridge_authentic(rom, size))
         return NULL;
     Stage *s = calloc(1, sizeof(*s));

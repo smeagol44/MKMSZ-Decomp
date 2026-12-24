@@ -23,7 +23,7 @@ bool options(int argc, char **argv, Options *o)
             o->tour = o->replay = o->muted = o->campaign = true;
         else if (!strcmp(arg, "--stage") && i + 1 < argc) {
             static const char *names[] = {"temple", "wind", "water", "earth",  "prison",
-                                          "fire",   NULL,   NULL,    "bridge", "fortress"};
+                                          "fire",   NULL,   NULL,    "bridge", "fortress", NULL, "ending"};
             const char *name = argv[++i];
             unsigned i_stage = 0;
             while (i_stage < SDL_arraysize(names) && (!names[i_stage] || strcmp(name, names[i_stage])))

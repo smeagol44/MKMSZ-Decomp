@@ -268,7 +268,7 @@ int main(int argc, char **argv)
     unsigned seed = 0, held = 0, steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
     StageMode mode = CAMPAIGN_REFERENCE;
     /* Copy the original's words after each report to find later causes. */
-    bool resync = false;
+    bool resync = false, entered = false;
     for (int i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "--temple"))
             mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
@@ -283,6 +283,8 @@ int main(int argc, char **argv)
             left.list = true;
         else if (!strcmp(argv[i], "--shared"))
             mode = CAMPAIGN_LIVE, steps = 1300;
+        else if (!strcmp(argv[i], "--entered")) /* from the stage before: save menu and story first */
+            entered = true, mode = CAMPAIGN_LIVE;
         else if (sscanf(argv[i], "--steps=%u", &steps) + sscanf(argv[i], "--stage=%u", &number) +
                      sscanf(argv[i], "--retry=%u", &retry) + sscanf(argv[i], "--limit=%u", &limit) +
                      sscanf(argv[i], "--seed=%u", &seed) <
@@ -301,6 +303,7 @@ int main(int argc, char **argv)
     }
     if (lift_module.leftovers > KINDS) return 2;
     Machine *a = stage_machine(first), *b = stage_machine(second);
+    if (entered) a->ram[0x291c0c] = b->ram[0x291c0c] = 0;
     a->lift.observe = observe;
     b->lift.incoming = incoming;
     b->lift.observe = interpreted;

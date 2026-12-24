@@ -304,8 +304,8 @@ static uint8_t *read_image(const char *path)
 
 static Stage *start(uint8_t *rom, int stage, int retry)
 {
-    Stage *s = stage < 0 ? stage_open(rom, ROM_SIZE, retry)
-                         : campaign_start(rom, ROM_SIZE, stage, retry, 2, CAMPAIGN_REFERENCE);
+    const StageMode mode = stage == ENDING ? CAMPAIGN_LIVE : CAMPAIGN_REFERENCE; /* only live play has the credits */
+    Stage *s = stage < 0 ? stage_open(rom, ROM_SIZE, retry) : campaign_start(rom, ROM_SIZE, stage, retry, 2, mode);
     if (s && !*stage_error(s)) stage_listen(s, discard, NULL);
     return s;
 }

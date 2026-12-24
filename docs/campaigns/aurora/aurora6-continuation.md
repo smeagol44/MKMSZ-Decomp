@@ -10,14 +10,40 @@ Done
   stock driver.
 - Settings on four pages, before and during a game, with keys and buttons
   of the player's choice. `--set KEY=VALUE` takes any of them.
+- Quads are drawn in space (`byward/render/scene.*`, RT64's pixel scaling)
+  with the game's own focal length at `800BF304`.
+- Widescreen: `game/scenery.c` walks the stage's scenery again after each
+  step and changes nothing in the machine. Sky bands go on mirrored. The
+  camera leans away from a stage's end (`scenery_lean`).
+- Vibration: the host keeps the rhythm (`game/pulse.c`), the machine still
+  finds no Rumble Pak.
+- Story pages, ending and credits run in live play. Every earlier version
+  skipped them at `8000E000`. `--stage ending` starts there.
 
-Next
-- World pass in `byward/render`: exact colors, perspective, texture
-  filters, antialiased pixel scaling, multisampling, internal resolution.
-  The video page already lists these, but they have no effect yet.
-- Widescreen from a copy of the machine that only draws, so the simulation
-  keeps every byte.
-- Vibration, then packages, the report and the tracker.
+Checked with the image on `4d67594c`, before the story pages: the four
+digests, WESS counts, 70 campaign paths, 70 sound placements, campaign
+`lockstep`. `lift_compare` had not finished.
+With the story pages: `lockstep --shared --stage=0`, `--entered --stage=3`
+and `--entered --stage=4` agree.
+
+Open
+- `lockstep --shared --stage=11` differs in the credits (step 9926):
+  `panel_fade_in` has two unproven places (s5, b1) in `layouts.tsv`. The
+  route is in `derive.py` already and has not been run. Use `--stale`, then
+  `--refine` on two unused seeds. Play goes on past it meanwhile.
+- Let the attack buttons turn story pages. Only Use does now.
+- Repeat the digests, `campaign_paths`, `live_sounds` and `lift_compare` on
+  the last commit. `campaign_paths` runs live and now meets story pages.
+- Packages from CI, the report `aurora6.md`, READMEs, RUN.md, tracker, PR
+  text. Mention that RT64's pixel filter names a Shadertoy source.
+
+Limits to report
+- Objects that the game itself removes or creates right outside of 320
+  pixels do so in sight at 16:9: 185 sprite quads in the 37,376 steps of
+  the campaign tape, mostly thrown ice.
+- Flood water is drawn by the game from its own edge of the screen on.
+- 5 of 2,000 random sound scripts differ from the stock driver. The three
+  looked into resume without a pause before.
 
 Rules that are easy to break
 - The four reference digests and the WESS counts must not change:
