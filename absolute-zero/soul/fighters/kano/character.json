@@ -1,6 +1,6 @@
 {
   "run_rate": 3,
-  "moves": ["knife", "blade-swipe", "choke", "cannonball", "rising-ball"],
+  "moves": ["knife", "blade-swipe", "choke", "cannonball", "rising-ball", "air-throw"],
   "keeps": ["spine-rip"],
   "powers": {
     "ice-blast": {"icon": "icons/ice-blast.png", "help": [["KNIFE THROW"], ["DOWN, BACK, HIGH", "PUNCH."]]},
@@ -13,7 +13,10 @@
         ["THE SAME, STEEPLY", "UPWARDS."]
       ]
     },
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [["AIR THROW"], ["BLOCK."], ["TAKES AN ENEMY OUT", "OF THE AIR."]]
+    },
     "ice-clone": {
       "icon": "icons/ice-clone.png",
       "help": [

@@ -173,5 +173,7 @@
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
   "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
   "spear": [["spear-1", "spear-2", "uppercut-3", "spear-3"], ["spear-4", "spear-5", "spear-6", "spear-7"]],
-  "rush": [["flip-punch-1", "flip-punch-2", "flip-punch-3"]]
+  "rush": [["flip-punch-1", "flip-punch-2", "flip-punch-3"]],
+  "air-reach": [["air-reach-1", "throw-1"]],
+  "air-hold": [["throw-2", "throw-3", "throw-4", "throw-5", "throw-6", "throw-7"]]
 }

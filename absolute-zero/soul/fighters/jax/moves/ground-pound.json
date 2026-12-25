@@ -6,9 +6,8 @@
   "commands": [{"press": "low-kick", "sequence": ["down", "down"], "window": 24}],
   "program": [
     {"do": "begin"},
-    {"do": "show", "animation": "pound", "frame": 0},
-    {"do": "wait", "steps": 5},
-    {"do": "show", "animation": "pound", "frame": 1},
+    {"do": "animate", "animation": "pound", "rate": 2},
+    {"do": "finish", "rate": 2},
     {"do": "sound", "sound": "pound"},
     {"do": "quake", "y": 8, "count": 8, "steps": 1},
     {

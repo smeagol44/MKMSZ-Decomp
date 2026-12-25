@@ -1,6 +1,6 @@
 {
   "run_rate": 3,
-  "moves": ["spear", "teleport-punch"],
+  "moves": ["spear", "teleport-punch", "air-throw"],
   "keeps": ["spine-rip"],
   "powers": {
     "ice-blast": {
@@ -20,7 +20,10 @@
         ["LEAPS AWAY AND", "STRIKES FROM", "BEHIND."]
       ]
     },
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [["AIR THROW"], ["BLOCK."], ["TAKES AN ENEMY OUT", "OF THE AIR."]]
+    },
     "ice-clone": {"icon": "empty", "help": "empty"},
     "ice-shatter": {"icon": "empty", "help": "empty"},
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},

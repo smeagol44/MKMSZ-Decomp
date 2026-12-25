@@ -1,6 +1,6 @@
 {
   "run_rate": 3,
-  "moves": ["missile", "double-missile", "gotcha", "dash-punch", "ground-pound"],
+  "moves": ["missile", "double-missile", "gotcha", "dash-punch", "ground-pound", "air-throw"],
   "keeps": ["spine-rip"],
   "powers": {
     "ice-blast": {"icon": "icons/ice-blast.png", "help": [["MISSILE"], ["BACK, FORWARD, HIGH", "PUNCH."]]},
@@ -29,7 +29,14 @@
         ["SHAKES EVERYONE WHO", "STANDS BEFORE HIM."]
       ]
     },
-    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "super-slide": {
+      "icon": "icons/super-slide.png",
+      "help": [
+        ["BACKBREAKER"],
+        ["BLOCK."],
+        ["CATCHES AN ENEMY IN", "THE AIR AND BREAKS", "THEIR BACK."]
+      ]
+    },
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}
   },

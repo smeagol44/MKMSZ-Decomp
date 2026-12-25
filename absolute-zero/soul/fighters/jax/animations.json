@@ -139,12 +139,14 @@
     ["gotcha-beat-4"]
   ],
   "dash": [["dash-1", "dash-2", "dash-3"], ["dash-4", "dash-5", "high-punch-1", "uppercut-6"]],
-  "pound": [["combo-2", "pound-1"]],
+  "pound": [["pound-1", "pound-2", "pound-3"], ["pound-4", "pound-5", "pound-6", "pound-7", "pound-8", "pound-9"]],
   "pound-shock": [
     [
       "pound-shock-1", "pound-shock-1", "pound-shock-2", "pound-shock-2", "pound-shock-3",
       "pound-shock-3", "pound-shock-4", "pound-shock-4", "pound-shock-5", "pound-shock-5",
       "pound-shock-5", "pound-shock-5", "pound-shock-5", "pound-shock-5"
     ]
-  ]
+  ],
+  "air-reach": [["combo-2", "combo-2"]],
+  "air-hold": [["air-hold-1", "air-hold-1", "air-hold-1", "air-hold-1", "air-hold-1", "air-hold-1"]]
 }

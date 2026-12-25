@@ -1,6 +1,6 @@
 {
   "run_rate": 3,
-  "moves": ["net", "bomb-near", "bomb-far", "teleport"],
+  "moves": ["net", "bomb-near", "bomb-far", "teleport", "air-throw"],
   "keeps": ["spine-rip"],
   "powers": {
     "ice-blast": {
@@ -20,7 +20,10 @@
         ["FALLS TO PIECES AND", "COMES TOGETHER", "BEHIND AN ENEMY."]
       ]
     },
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [["AIR THROW"], ["BLOCK."], ["TAKES AN ENEMY OUT", "OF THE AIR."]]
+    },
     "ice-clone": {"icon": "icons/ice-clone.png", "help": [["BOMB"], ["FORWARD, FORWARD,", "HIGH KICK."]]},
     "ice-shatter": {
       "icon": "icons/ice-shatter.png",

@@ -135,5 +135,7 @@
       "forward-flip-6", {"loop": 0}
     ]
   ],
-  "ball-start": [["ball-start-1", "ball-start-2", "ball-start-3"]]
+  "ball-start": [["ball-start-1", "ball-start-2", "ball-start-3"]],
+  "air-reach": [["choke-1", "throw-1"]],
+  "air-hold": [["throw-2", "throw-3", "throw-4"]]
 }

@@ -3,12 +3,21 @@
   "name": "Kano",
   "color": "#c02020",
   "sounds": {"knife": 1, "swipe": 0, "ball": 4},
-  "scripts": {"knife": "0:36/0,1", "swipe": "^1:1/0,1", "choke": "1:2/0,1", "ball": "0:26/0@0", "ball-start": "1:0/0"},
+  "scripts": {
+    "knife": "0:36/0,1",
+    "swipe": "^1:1/0,1",
+    "choke": "1:2/0,1",
+    "ball": "0:26/0@0",
+    "ball-start": "1:0/0",
+    "air-reach": "0:35/0",
+    "air-hold": "0:35/1"
+  },
   "art": {"knife": {"flight": ["0:67/1"], "steps": 1}},
   "effects": {},
   "about": {
     "choke": "Holds an enemy up by the throat.",
     "cannonball": "Rolls through the air into an enemy.",
-    "rising-ball": "The same, steeply upwards."
+    "rising-ball": "The same, steeply upwards.",
+    "air-throw": "Takes an enemy out of the air."
   }
 }

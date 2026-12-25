@@ -187,7 +187,8 @@
     "spear-4": {"frame": "0x3380"},
     "spear-5": {"frame": "0x3394"},
     "spear-6": {"frame": "0x33a8"},
-    "spear-7": {"frame": "0x33bc"}
+    "spear-7": {"frame": "0x33bc"},
+    "air-reach-1": {"frame": "0x29d0"}
   },
   "art": {
     "spear-1": {"frame": "0x33d0", "origin": [250, -16]},
@@ -234,6 +235,12 @@
         }
       ],
       "glow": {"at": [36.0, 36.0], "radius": 36.0, "inner": "#d0ac40", "outer": "#231c05"}
+    },
+    "air-ice-blast": {
+      "size": [88, 88],
+      "crop": [0, 0, 88],
+      "layers": [{"frame": "0x1d24", "palette": "0xbe7dc", "at": [20, 5], "outline": true}],
+      "glow": {"at": [44.0, 44.0], "radius": 44.0, "inner": "#d0ac40", "outer": "#231c05"}
     },
     "super-slide": {
       "size": [74, 74],

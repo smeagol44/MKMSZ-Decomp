@@ -1,0 +1,24 @@
+{
+  "title": "Air Throw",
+  "power": "air-ice-blast",
+  "commands": [{"press": "block"}],
+  "grab": {
+    "reach_x": 71,
+    "reach_y": 75,
+    "height": 24,
+    "enemy_height": 44,
+    "reaching": "air-reach",
+    "reaching_rate": 4,
+    "holding": "air-hold",
+    "holding_rate": 6,
+    "pause": 2,
+    "after": 5,
+    "fall_y": 2.53799,
+    "fall": 1.40996,
+    "slam_x": 6.66664,
+    "slam_y": 26,
+    "slam_gravity": 1.40996,
+    "damage": 32,
+    "bounces": [{"x": 4.77738, "y": -10.15196, "gravity": 1.40996}]
+  }
+}

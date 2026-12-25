@@ -244,6 +244,12 @@
       "layers": [{"frame": "0x2828", "palette": "0xbb490", "at": [4, 5], "outline": true}],
       "glow": {"at": [39.0, 39.0], "radius": 39.0, "inner": "#b84040", "outer": "#1e0505"}
     },
+    "air-ice-blast": {
+      "size": [87, 87],
+      "crop": [0, 0, 87],
+      "layers": [{"frame": "0x1590", "palette": "0xbb490", "at": [19, 5], "outline": true}],
+      "glow": {"at": [43.5, 43.5], "radius": 43.5, "inner": "#b84040", "outer": "#1e0505"}
+    },
     "ice-clone": {
       "size": [82, 82],
       "crop": [0, 0, 82],
