@@ -21,7 +21,7 @@ void draw_frame(Canvas *canvas, const void *data)
     else if (!f.front) draw_night_signal(c, f.view);
     if (f.stage && f.run) {
         const Point window = c.window();
-        draw_run(c, *f.run, picture_shape(&look, window.x, window.y), look.hud == HUD_EDGES);
+        draw_run(c, *f.run, picture_shape(&look, window.x, window.y), look);
     }
     if (f.front) draw_front_end(c, *f.front);
     if (f.overlay && !(f.stage && f.stage->state->inventory)) draw_diagnostics(c, f);

@@ -208,6 +208,17 @@ void run(Bench &b)
     const int soft = shot[(9 * SIDE + 20) * 4];
     CHECK(soft > 140 && soft < 250);
 
+    // A fine quad and what follows it keep the window's lines, also where the
+    // rest is drawn with fewer, and lie over it.
+    look.scaling = SCENE_SCALE_NEAREST;
+    look.lines = 8;
+    auto fine = quad(-32, -32, 5, 32, 0xff0000ff);
+    fine.fine = 1;
+    shot = shoot(b, look, {quad(-32, -32, 5, 32, 0xffffffff), quad(8, -32, 32, 32, 0xff00ff00), fine, quad(5, -32, 6, 0, 0xffff0000)});
+    CHECK(is(shot, 36, 40, 255, 0, 0) && is(shot, 37, 40, 255, 255, 255) && is(shot, 37, 10, 0, 0, 255) &&
+          is(shot, 38, 10, 255, 255, 255));
+    CHECK(is(shot, 41, 10, 0, 255, 0) && is(shot, 5, 5, 255, 0, 0));
+
     // Smooth edges, where the driver has them.
     look.lines = 0;
     look.samples = 4;

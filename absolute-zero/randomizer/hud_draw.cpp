@@ -1,14 +1,15 @@
 // What a run shows beside its stage: a column on either side of the original
 // picture. Where the picture is wider than that, they lie over it.
 #include "draw.h"
+#include "style.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
 
+using namespace style;
 namespace {
-constexpr Color ICE = 0x00dff6ff, TEXT = 0xe8f3faff, MUTED = 0x8aa5baff;
-constexpr Color GOLD = 0xffd73cff, GREEN = 0x78ff8cff, RED = 0xeb463cff;
-constexpr float LEFT = 12, RIGHT = 1132, WIDTH = 136;
+constexpr Color GOLD = 0xffd73cff, LIME = 0x78ff8cff, RED = 0xeb463cff;
+constexpr float LEFT = 12, RIGHT = 1132, WIDTH = 136, SIZE = 16;
 
 // The game's picture on the canvas.
 struct Area {
@@ -23,46 +24,36 @@ Area picture_area(const Canvas &c, const Shape &p)
     return {640 - x, 360 - y, 640 + x, 360 + y};
 }
 
-Color fade(Color c, float alpha)
+void heading(const Style &s, float x, float y, const char *text)
 {
-    return (c & 0xffffff00u) | Color(float(c & 255) * std::clamp(alpha, 0.f, 1.f) + .5f);
-}
-
-void heading(Canvas &c, float x, float y, const char *text)
-{
-    c.text({x, y}, 16, ICE, text, 0, 1.5f, true);
-    c.box({x, y + 23}, {x + WIDTH, y + 24}, 0, 0x8aa5ba50);
+    s.words({x, y}, 17, ICE, s.name(text), FACE_BLOCK, 0, 1);
+    s.c.box({x, y + 13}, {x + WIDTH, y + 14.5f}, 0, 0x6d87a4a0);
 }
 
 // Names are longer than the column. Break them at a space.
-float words(Canvas &c, float x, float y, Color tint, std::string s)
+float words(const Style &s, float x, float y, Color tint, const std::string &name)
 {
-    while (!s.empty()) {
-        size_t cut = s.size();
-        while (c.measure(s.substr(0, cut).c_str(), 16) > WIDTH) {
-            const size_t space = cut ? s.rfind(' ', cut - 1) : std::string::npos;
-            if (space == std::string::npos || !space) break;
-            cut = space;
-        }
-        c.text({x, y}, 16, tint, s.substr(0, cut).c_str());
-        y += 19;
-        s = cut < s.size() ? s.substr(cut + 1) : "";
-    }
-    return y;
+    return s.paragraph({x, y}, SIZE, WIDTH, tint, s.name(name), FACE_PLAIN) + 3;
 }
 
-void items(Canvas &c, const RunPicture &p, float top)
+// One piece for each of a few things to have.
+void pieces(const Style &s, float y, unsigned have, unsigned all)
+{
+    s.gauge({LEFT + 2, y}, {LEFT + WIDTH - 2, y + 9}, have, all, 1);
+}
+
+void items(const Style &s, const RunPicture &p, float top)
 {
     char title[16];
-    std::snprintf(title, sizeof title, p.page ? "BOX %u" : "KEYS", p.page);
-    float y = top;
-    heading(c, LEFT, y, title);
+    std::snprintf(title, sizeof title, p.page ? "Box %u" : "Keys", p.page);
+    float y = top + 12;
+    heading(s, LEFT, y, title);
     // A dot for each page: the keys first, then the boxes.
     for (unsigned i = 0; i <= BOXES; ++i) {
-        const Point at{LEFT + WIDTH - 6 - 13 * float(BOXES - i), y + 11};
-        if (i == p.page) c.disc(at, 4.5f, ICE);
-        else if (p.filled[i]) c.disc(at, 3.5f, 0x8aa5baff);
-        else c.disc(at, 2, 0x8aa5ba60);
+        const Point at{LEFT + WIDTH - 6 - 13 * float(BOXES - i), y};
+        if (i == p.page) s.c.disc(at, 4.5f, YELLOW);
+        else if (p.filled[i]) s.c.disc(at, 3.5f, STEEL);
+        else s.c.disc(at, 2, 0x8aa5ba80);
     }
     y += 32;
     bool any = false;
@@ -76,29 +67,26 @@ void items(Canvas &c, const RunPicture &p, float top)
             before |= j < i && name == p.items[j];
         }
         if (name.empty() || before) continue;
-        y = words(c, LEFT, y, TEXT, count > 1 ? name + " x" + std::to_string(count) : name) + 4;
+        y = words(s, LEFT, y, WHITE, count > 1 ? name + " x" + std::to_string(count) : name);
         any = true;
     }
     for (unsigned i = 0; !p.page && i < p.key_count; ++i) {
-        y = words(c, LEFT, y, GREEN, p.keys[i]) + 4;
+        y = words(s, LEFT, y, LIME, p.keys[i]);
         any = true;
     }
-    if (!any) c.text({LEFT, y}, 16, MUTED, "Empty");
+    if (!any) s.words({LEFT, y}, SIZE, DIM, s.name("Empty"));
 
-    if (p.finds_powers) heading(c, LEFT, 520, "POWERS");
-    for (unsigned i = 0; p.finds_powers && i < POWERS; ++i) {
-        const float x = LEFT + 15.2f * float(i);
-        c.box({x, 554}, {x + 12, 566}, 2, i < p.powers ? ICE : 0x8aa5ba40);
+    if (p.finds_powers) {
+        heading(s, LEFT, 532, "Powers");
+        pieces(s, 555, p.powers, POWERS);
     }
-    heading(c, LEFT, 590, "FASTER ICE");
-    for (unsigned i = 0; i < SPARKS; ++i) {
-        const float x = LEFT + 46 * float(i);
-        c.box({x, 624}, {x + 42, 632}, 2, i < p.sparks ? ICE : 0x8aa5ba40);
-    }
+    heading(s, LEFT, 596, "Faster ice");
+    pieces(s, 619, p.sparks, SPARKS);
 }
 
-void minimap(Canvas &c, const RunPicture &p, float top)
+void minimap(const Style &s, const RunPicture &p, float top)
 {
+    Canvas &c = s.c;
     // 48 cells each way around the player, as far as the map goes.
     constexpr int SIDE = 48;
     constexpr float CELL = WIDTH / float(SIDE);
@@ -109,8 +97,8 @@ void minimap(Canvas &c, const RunPicture &p, float top)
         return size <= SIDE ? -float(SIDE - size) / 2 : std::clamp(at - SIDE / 2.f, 0.f, float(size - SIDE));
     };
     const float left = start(me.column, m.width), up = start(me.row, m.height);
-    c.box({RIGHT - 3, top - 3}, {RIGHT + WIDTH + 3, top + WIDTH + 3}, 4, 0x02060ec0);
-    c.outline({RIGHT - 3, top - 3}, {RIGHT + WIDTH + 3, top + WIDTH + 3}, 4, 0xc4963ccc, 1.5f);
+    c.box({RIGHT - 3, top - 3}, {RIGHT + WIDTH + 3, top + WIDTH + 3}, 0, 0x02060ec0);
+    c.outline({RIGHT - 3, top - 3}, {RIGHT + WIDTH + 3, top + WIDTH + 3}, 0, 0xc9963aff, 1.6f);
     c.clip({RIGHT, top}, {RIGHT + WIDTH, top + WIDTH});
     for (int y = std::max(0, int(up)); y < m.height && float(y) < up + SIDE; ++y) {
         const uint8_t *row = m.cells + y * m.width;
@@ -126,7 +114,7 @@ void minimap(Canvas &c, const RunPicture &p, float top)
         }
     }
     for (unsigned i = 0; i < p.mark_count; ++i) {
-        static const Color tints[] = {GOLD, GREEN, RED, 0xffffffff};
+        static const Color tints[] = {GOLD, LIME, RED, 0xffffffff};
         const Mark &k = p.marks[i];
         const Point at{RIGHT + (k.column + .5f - left) * CELL, top + (k.row + .5f - up) * CELL};
         c.disc(at, k.kind == MARK_PLAYER ? 4.f : 3.4f, 0x000000b0);
@@ -146,38 +134,46 @@ void toasty(Canvas &c, const RunPicture &p, const Area &game)
     c.unclip();
 }
 
-void messages(Canvas &c, const RunPicture &p)
+void messages(const Style &s, const RunPicture &p)
 {
     for (unsigned i = 0; i < p.message_count; ++i) {
-        const float a = std::min({1.f, p.age[i] / .15f, (MESSAGE_TIME - p.age[i]) / .6f});
-        const float y = 636 - 40 * float(i), w = c.measure(p.message[i], 21, 0, true) / 2 + 20;
-        c.box({640 - w, y}, {640 + w, y + 34}, 8, fade(0x02060ed0, a));
-        c.text({640, y + 4}, 21, fade(i ? TEXT : 0xffffffff, a), p.message[i], .5f, 0, true);
+        const float a = std::min({1.f, p.age[i] / .1f, (MESSAGE_TIME - p.age[i]) / .3f});
+        const std::string text = s.name(p.message[i]);
+        const float y = 652 - 44 * float(i), w = s.measure(text, 21) / 2 + 26;
+        s.plate({640 - w, y - 19}, {640 + w, y + 19}, steps(a), .84f);
+        s.words({640, y}, 21, fade(i ? WHITE : YELLOW, steps(a)), text, FACE_PLAIN, .5f);
     }
 }
 }
 
-void draw_run(Canvas &c, const RunPicture &p, const Shape &shape, bool edges)
+void draw_run(Canvas &c, const RunPicture &p, const Shape &shape, const Settings &look)
 {
-    constexpr float MARGIN = 8, INNER = LEFT + WIDTH + MARGIN;
+    constexpr float MARGIN = 10, INNER = LEFT + WIDTH + MARGIN;
+    const Style s{c, nullptr, look.text == TEXT_CLEAR, 0};
     const Area game = picture_area(c, shape);
     // The bars reach down to a seventh of the picture. In its corners they
     // would be under the columns, which then begin below.
     const bool over = game.left < INNER;
     const float bars = game.top + (game.bottom - game.top) / 7;
-    const float top = over && edges ? std::max(40.f, bars + 12) : 40;
+    const float top = over && look.hud == HUD_EDGES ? std::max(40.f, bars + 12) : 40;
     if (p.toasty) toasty(c, p, game);
-    if (over && p.run)
-        for (const float x : {LEFT, RIGHT}) c.box({x - MARGIN, top - MARGIN}, {x + WIDTH + MARGIN, 644}, 6, 0x02060ea8);
-    if (p.map) minimap(c, p, top);
+    const float depth = over ? .66f : 1, below = (p.map ? top + 156 : top) + 12;
+    if (p.run) {
+        // Clear ink only measures. The right column ends with its last line.
+        float end = below + 60;
+        for (unsigned i = 0; i < p.key_count; ++i) end = words(s, RIGHT, end, 0, p.keys[i]);
+        s.plate({LEFT - MARGIN, top - MARGIN}, {LEFT + WIDTH + MARGIN, 644}, 1, depth);
+        s.plate({RIGHT - MARGIN, top - MARGIN}, {RIGHT + WIDTH + MARGIN, end - 6}, 1, depth);
+    }
+    if (p.map) minimap(s, p, top);
     if (!p.run) return;
-    items(c, p, top);
-    float y = p.map ? top + 156 : top;
-    heading(c, RIGHT, y, p.stage);
+    items(s, p, top);
+    float y = below;
+    heading(s, RIGHT, y, p.stage);
     char text[32];
     std::snprintf(text, sizeof text, "%u of %u found", p.found, p.places);
-    c.text({RIGHT, y + 32}, 16, TEXT, text);
+    s.words({RIGHT, y + 32}, SIZE, WHITE, s.name(text));
     y += 60;
-    for (unsigned i = 0; i < p.key_count; ++i) y = words(c, RIGHT, y, GREEN, p.keys[i]) + 4;
-    messages(c, p);
+    for (unsigned i = 0; i < p.key_count; ++i) y = words(s, RIGHT, y, LIME, p.keys[i]);
+    messages(s, p);
 }

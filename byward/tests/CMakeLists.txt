@@ -12,6 +12,8 @@ engine_test(wess_audio byward_audio "${CMAKE_CURRENT_BINARY_DIR}/wess_audio_test
 engine_test(soul byward_soul "${CMAKE_CURRENT_BINARY_DIR}/soul_test")
 if(BYWARD_DESKTOP)
   engine_test(mixer byward_desktop)
+  engine_test(lettering byward_desktop)
+  byward_copy_sdl(byward_lettering_test)
   byward_copy_sdl(byward_mixer_test)
   # Skipped where there is no Vulkan or Direct3D 12 driver at all.
   add_executable(byward_scene_test scene.cpp)

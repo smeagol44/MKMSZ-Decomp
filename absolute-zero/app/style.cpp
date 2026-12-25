@@ -26,6 +26,9 @@ static float center_of(unsigned face)
     return centers[face];
 }
 
+// The clear typeface is there to be read, so small print grows.
+static float grown(bool clear, float size) { return clear && size < 21 ? size + 2 : size; }
+
 static const DecorPicture *part_of(const Decor *d, DecorPart part)
 {
     return d && d->part[part].pixels ? &d->part[part] : nullptr;
@@ -43,17 +46,19 @@ static unsigned load(Canvas &c, const Decor *d, DecorPart part)
 
 void Style::letters(Point at, float size, const Ink &ink, const std::string &s, Typeface f, float align, float tracking) const
 {
+    size = grown(clear, size);
     c.letters({at.x, at.y - center_of(face(f)) * size}, size, ink, s.c_str(), align, tracking, face(f));
 }
 
 void Style::words(Point at, float size, Color tint, const std::string &s, Typeface f, float align, float tracking) const
 {
+    size = grown(clear, size);
     c.text({at.x, at.y - center_of(face(f)) * size}, size, tint, s.c_str(), align, tracking, face(f));
 }
 
 float Style::measure(const std::string &s, float size, Typeface f, float tracking) const
 {
-    return c.measure(s.c_str(), size, tracking, face(f));
+    return c.measure(s.c_str(), grown(clear, size), tracking, face(f));
 }
 
 // Shorten a path from the left, so that its end stays readable.
