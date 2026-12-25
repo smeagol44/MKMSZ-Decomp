@@ -37,8 +37,8 @@ ones of that name. `animations.json` has to show them.
 | `climb` | `run` | An animation in which he runs to the right. Usually `run` |
 | | `legs` | A sprite that stands sideways with the arms down. Usually `side-1` |
 | | `reaches` | For each arm three pictures of the run, counted from 1, the highest fist first. Without it a rule picks them |
-| | `lean` | How far he leans back, in degrees. Without it the line of his fists decides, up to 30 |
-| | `nearer` | How many dots nearer to the rope the second arm's highest picture is. Usually 4 |
+| | `lean` | How far he leans back, in degrees, at most 90. Without it the line of his fists decides, up to 30 |
+| | `nearer` | How many dots nearer to the rope the second arm's highest picture is, at most 40. Usually 4 |
 | | `head` | A sprite whose head he gets, if he runs with his face in the dark |
 | `hang` | `body` | A sprite that stands sideways |
 | | `arm` | A sprite with an arm straight ahead. Without it the widest one of `low-punch` |

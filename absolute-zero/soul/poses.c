@@ -545,6 +545,16 @@ static Cutout reaching(Easel *e, const Runner *r, double gap, double wanted, dou
     return out;
 }
 
+/* A number of a plan, at most `limit` in either direction. */
+static double told_number(Job *j, const Json *plan, const char *key, double limit, double normal)
+{
+    const Json *told = json_get(plan, key);
+    if (!told) return normal;
+    if (told->kind == JSON_NUMBER && fabs(told->number) <= limit) return told->number;
+    fail(j, "\"%s\" has to be a number from %g to %g.", key, -limit, limit);
+    return normal;
+}
+
 static void climb(Job *j, const char *name, const Json *plan)
 {
     enum { EDGE = 90 };
@@ -569,8 +579,9 @@ static void climb(Job *j, const char *name, const Json *plan)
     for (int s = 0; told && s < SETS; ++s)
         for (int k = 0; k < REACH; ++k) {
             const Json *one = json_at(json_at(told, (unsigned)s), (unsigned)k);
-            set[s][k] = one ? (int)one->number - 1 : -1;
-            if (set[s][k] < 0 || set[s][k] >= n) {
+            const bool there = one && one->kind == JSON_NUMBER && one->number >= 1 && one->number <= n;
+            set[s][k] = there ? (int)one->number - 1 : 0;
+            if (!there) {
                 fail(j, "\"reaches\" of \"%s\" has to be two lists of three pictures of the run, counted from 1.", name);
                 return;
             }
@@ -586,12 +597,12 @@ static void climb(Job *j, const char *name, const Json *plan)
         angle += line_of(fist, REACH) / SETS;
     }
     angle = least(fabs(most(-LEAN_CLAMP, least(LEAN_CLAMP, angle))), LEAN_MOST);
-    const double lean = json_get(plan, "lean") ? json_get(plan, "lean")->number : angle;
+    const double lean = told_number(j, plan, "lean", 90, angle);
     /* All of them as far from the rope. The arm of the second set starts from
      * the far shoulder, which makes the chest look closer than it is. */
     double gap[CLIMB], sorted[CLIMB];
     for (int i = 0; i < CLIMB; ++i) sorted[i] = gap[i] = gap_of(&part[i], lean);
-    const double usual = median(sorted, CLIMB), nearer = json_get(plan, "nearer") ? json_get(plan, "nearer")->number : 4;
+    const double usual = median(sorted, CLIMB), nearer = told_number(j, plan, "nearer", 40, 4);
     for (int i = 0; i < CLIMB; ++i) {
         const double wanted = i == REACH ? usual - nearer : usual;
         if (fabs(gap[i] - wanted) > CLOSE_ENOUGH) part[i] = runner(e, reaching(e, &part[i], gap[i], wanted, lean));

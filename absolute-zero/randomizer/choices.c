@@ -77,15 +77,21 @@ bool choices_original(const Choices *c)
     return true;
 }
 
+/* Its value counts the members of the roster, from 1. */
+static bool of_roster(Choice which)
+{
+    return which == CHOICE_FIGHTER || which == CHOICE_RIVAL;
+}
+
 static int highest(const Choices *c, Choice which)
 {
-    return which == CHOICE_FIGHTER || which == CHOICE_RIVAL ? c->roster ? (int)c->roster->ready : 0 : choice_info[which].high;
+    return of_roster(which) ? c->roster ? (int)c->roster->ready : 0 : choice_info[which].high;
 }
 
 static const RosterMember *member_of(const Choices *c, Choice which)
 {
     const int v = c->value[which];
-    return v > 0 && v <= highest(c, which) ? &c->roster->member[v - 1] : NULL;
+    return of_roster(which) && v > 0 && v <= highest(c, which) ? &c->roster->member[v - 1] : NULL;
 }
 
 const RosterMember *choices_character(const Choices *c)
