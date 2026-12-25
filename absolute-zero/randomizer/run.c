@@ -2,6 +2,7 @@
 #include "build.h"
 #include "voice.h"
 #include "cartridge.h"
+#include "drawn.h"
 #include "extension.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,6 +76,7 @@ bool run_has(const Progress *run, unsigned place)
 uint32_t run_keys(const Progress *run, const Plan *plan)
 {
     uint32_t keys = 0;
+    if (plan->network) return run->share.keys;
     for (unsigned i = 0; i < plan->count; ++i)
         if (plan->at[i] >= FIRST_KEY && run_has(run, i)) keys |= KEY(plan->at[i]);
     return keys;
@@ -100,6 +102,19 @@ void run_new(const RunOptions *options, Progress *run)
     run->lives = (int16_t)(options->lives - 1);
     run->continues = (int16_t)options->continues;
     run->xp = options->all_powers ? 20000 : 0;
+    for (unsigned i = 0; i < POWERS; ++i) run->share.order[i] = options->plan.network ? options->plan.order[i] : 0;
+}
+
+bool run_enters(const Progress *run, const Plan *plan, int stage)
+{
+    for (unsigned i = 0; i < WORLD_STAGES; ++i)
+        if (world_stages[i].number == stage) return !plan->network || run->share.stages >> i & 1;
+    return true;
+}
+
+void run_empty(Progress *run, const uint8_t *collected)
+{
+    for (unsigned i = 0; i < sizeof run->collected; ++i) run->collected[i] |= collected[i];
 }
 
 /* The page that takes one more item, preferring the shown one. */
@@ -112,6 +127,78 @@ static int page_with_room(const Progress *run, int *slot)
             if (run->box[page - 1][*slot] == NO_ITEM) return (int)page;
     }
     return -1;
+}
+
+/* A single power moves to the end of those that he has. */
+static void add_power(Progress *run, unsigned power)
+{
+    Share *h = &run->share;
+    unsigned at = 0;
+    if (h->have >> power & 1) return;
+    h->have |= (uint16_t)(1u << power);
+    while (at < POWERS - 1u && h->order[at] != power) ++at;
+    for (; at > run->powers; --at) h->order[at] = h->order[at - 1];
+    h->order[run->powers++] = (uint8_t)power;
+}
+
+/* A reward's part in what the run holds. The page or number for the news, or
+ * -1 without room. */
+static int take_in(Progress *run, const Plan *plan, Reward reward)
+{
+    const int code = reward;
+    int slot, page = 0;
+    if (code == EXTRA_LIFE) ++run->lives;
+    else if (code == MANA) run->sparks += run->sparks < SPARKS;
+    else if (code == POWER) page = run->powers += run->powers < POWERS;
+    else if (code < FIRST_KEY) {
+        if ((page = page_with_room(run, &slot)) >= 0) run->box[page - 1][slot] = (int8_t)reward_info[code].item;
+    } else if (code < REWARDS) {
+        /* In other runs the place is marked, and that is what holds a key. */
+        if (plan->network) run->share.keys |= KEY(code);
+    } else if (code >= FOREIGN) page = 0;
+    else if (code >= TRAP_ITEM) run->share.traps[code - TRAP_ITEM] += run->share.traps[code - TRAP_ITEM] < 99;
+    else if (code >= STAGE_ITEM) run->share.stages |= (uint8_t)(1u << (code - STAGE_ITEM));
+    else {
+        add_power(run, (unsigned)code - POWER_ITEM);
+        page = run->powers;
+    }
+    return page;
+}
+
+/* True if the item from this place is new. */
+static bool deliver(Progress *run, int place)
+{
+    if (place < 0 || place >= PLACES_WITH_CLEARS) return true;
+    const uint8_t bit = (uint8_t)(1u << place % 8);
+    if (run->share.given[place / 8] & bit) return false;
+    run->share.given[place / 8] |= bit;
+    run->collected[place / 8] |= bit;
+    return true;
+}
+
+static void owe(Progress *run, Reward reward)
+{
+    if (run->share.owed[reward] < 999) ++run->share.owed[reward];
+}
+
+int run_receive(Progress *run, const Plan *plan, Reward reward, int place)
+{
+    if (!deliver(run, place)) return -1;
+    const int page = take_in(run, plan, reward);
+    if (page >= 0) return page;
+    owe(run, reward);
+    return NEWS_NO_ROOM;
+}
+
+bool run_find(Progress *run, const Plan *plan, unsigned place)
+{
+    if (place >= plan->count || run_has(run, place)) return false;
+    run->collected[place / 8] |= (uint8_t)(1u << place % 8);
+    if (plan->network && (int)plan->at[place] < FOREIGN) run->share.given[place / 8] |= (uint8_t)(1u << place % 8);
+    if (take_in(run, plan, plan->at[place]) >= 0) return true;
+    if (plan->network) owe(run, plan->at[place]);
+    else run->owed[run->owed_count++] = (uint8_t)place;
+    return true;
 }
 
 static bool page_empty(const RunState *t, const Plan *plan, const RunOptions *o, unsigned page)
@@ -128,6 +215,8 @@ static bool page_empty(const RunState *t, const Plan *plan, const RunOptions *o,
 }
 
 /* ---- In the machine ----------------------------------------------------- */
+
+enum { RESIDENT = -0xc00 }; /* from places in the image to the game's memory */
 
 static const Randomizer *of(const Machine *s)
 {
@@ -231,41 +320,55 @@ static void force_experience(Machine *s)
         put32(s, EXPERIENCE, run->powers ? (Word)power_xp[run->powers - 1] : 0);
 }
 
-/* The effect of a reward. False if there is no room for it. */
-static bool give(Machine *s, unsigned place, Reward reward, bool in_play)
+/* The order of single powers, where the game asks for it. */
+static void write_powers(Machine *s)
 {
+    const Randomizer *r = of(s);
+    const uint8_t *order = state(s)->run.share.order;
+    PowerWord words[POWER_WORDS];
+    if (!r->plan.single) return;
+    image_power_words(order, words);
+    for (unsigned i = 0; i < POWER_WORDS; ++i) put32(s, words[i].at + (Word)RESIDENT, words[i].now);
+    for (unsigned i = 0; i < POWERS; ++i) {
+        /* The image has them turned by one place (image_plan). */
+        const unsigned from = (order[i] + 1u) % POWERS;
+        put32(s, (Word)(POWER_ICONS + RESIDENT) + 4 * i, image_word(&r->image, POWER_ICONS + 4 * from));
+        put32(s, (Word)(POWER_HELP + RESIDENT) + 4 * i, image_word(&r->image, POWER_HELP + 4 * from));
+    }
+}
+
+/* From where a reward comes: a stage that ends, the game's own call, or
+ * the application between two steps. */
+typedef enum { AT_THE_END, IN_A_CALL, BETWEEN } Moment;
+
+static Word ask(Machine *s, Moment when, Word entry, Word a0, Word a1)
+{
+    return when == BETWEEN ? stage_call_idle(s, entry, a0, a1) : stage_call(s, entry, a0, a1, 0, 0);
+}
+
+/* The effect of a reward. The page for the news, or -1 without room. */
+static int give(Machine *s, Reward reward, Moment when)
+{
+    const Randomizer *r = of(s);
     RunState *t = state(s);
     Progress *run = &t->run;
-    int page = 0;
-    switch (reward) {
-    case EXTRA_LIFE:
-        put32(s, LIVES, word_at(s, LIVES) + 1);
-        ++run->lives;
-        break;
-    case MANA:
-        if (run->sparks < SPARKS) ++run->sparks;
-        if (in_play && word_at(s, PLAYER)) put16(s, word_at(s, PLAYER) + CONTROLLER_MANA, HEALTH_FULL);
-        break;
-    case POWER:
-        if (run->powers < POWERS) ++run->powers;
+    keep_page(s);
+    const int page = take_in(run, &r->plan, reward);
+    if (page < 0) return page;
+    if (reward == EXTRA_LIFE) put32(s, LIVES, word_at(s, LIVES) + 1);
+    if (reward == MANA && when != AT_THE_END && word_at(s, PLAYER)) put16(s, word_at(s, PLAYER) + CONTROLLER_MANA, HEALTH_FULL);
+    if (reward == POWER || (reward >= (int)POWER_ITEM && reward < (int)POWER_ITEM + POWERS)) {
+        write_powers(s);
         force_experience(s);
-        if (in_play) {
-            const Word tier = stage_call(s, VA(POWER_TIER), word_at(s, EXPERIENCE), 0, 0, 0);
-            const Word note = stage_call(s, VA(START_PROCESS), 0x100, VA(POWER_NOTE), 0, 0);
+        if (when != AT_THE_END) {
+            const Word tier = ask(s, when, VA(POWER_TIER), word_at(s, EXPERIENCE), 0);
+            const Word note = ask(s, when, VA(START_PROCESS), 0x100, VA(POWER_NOTE));
             if (note) put32(s, note + 0x680, tier);
         }
-        page = run->powers;
-        break;
-    default:
-        if (reward >= FIRST_KEY) {
-            /* The place is marked, and that is what holds a key. */
-            show_page(s);
-            prison_keys(s);
-        } else if ((page = store(s, reward_info[reward].item)) < 0)
-            return false;
     }
-    tell(s, place, reward, page);
-    return true;
+    show_page(s);
+    prison_keys(s);
+    return page;
 }
 
 static void find(Machine *s, unsigned place, bool in_play)
@@ -274,9 +377,13 @@ static void find(Machine *s, unsigned place, bool in_play)
     Progress *run = &state(s)->run;
     if (place >= r->plan.count || run_has(run, place)) return;
     run->collected[place / 8] |= (uint8_t)(1u << place % 8);
-    if (give(s, place, r->plan.at[place], in_play)) return;
-    run->owed[run->owed_count++] = (uint8_t)place;
-    tell(s, place, r->plan.at[place], NEWS_NO_ROOM);
+    const Reward reward = r->plan.at[place];
+    if (r->plan.network && (int)reward < FOREIGN) run->share.given[place / 8] |= (uint8_t)(1u << place % 8);
+    const int page = give(s, reward, in_play ? IN_A_CALL : AT_THE_END);
+    tell(s, place, reward, page < 0 ? NEWS_NO_ROOM : page);
+    if (page >= 0) return;
+    if (r->plan.network) owe(run, reward);
+    else run->owed[run->owed_count++] = (uint8_t)place;
 }
 
 static void reach(Machine *s, unsigned selector)
@@ -333,7 +440,7 @@ static void without_room(Machine *s)
         const Word record = records + PICKUP_SIZE * i, place = word_at(s, record + 0x14) & 0x7fff;
         if (word_at(s, record + PICKUP_AWARD) != VA(AWARD_PC) || place >= r->plan.count) continue;
         const Reward reward = r->plan.at[place];
-        if (reward >= FIRST_KEY || reward == POWER || reward == MANA || reward == EXTRA_LIFE)
+        if (r->plan.network || reward >= FIRST_KEY || reward == POWER || reward == MANA || reward == EXTRA_LIFE)
             put32(s, record + PICKUP_KIND, KIND_WITHOUT_ROOM);
     }
 }
@@ -370,7 +477,9 @@ static bool service(Machine *s, Word pc)
         /* A pickup asks whether there is room, and any page will do. */
         if (r[31] < VA(PICKUP_MANAGER) || r[31] >= VA(PICKUP_MANAGER_END)) return false;
         keep_page(s);
-        r[2] = page_with_room(run, &slot) < 0 ? SLOTS : 0;
+        /* In a multiworld somebody may wait for what lies here, so it can
+         * always be taken. What has no room comes later. */
+        r[2] = !of(s)->plan.network && page_with_room(run, &slot) < 0 ? SLOTS : 0;
         without_room(s);
         return true;
     case INSERT:
@@ -408,6 +517,10 @@ static bool service(Machine *s, Word pc)
         return false;
     case CONTINUE_PANEL:
         ++run->falls;
+        if (run->share.doomed) {
+            run->share.doomed = false;
+            ++run->share.mourned;
+        }
         if (!word_at(s, LIVES) && (int16_t)half_at(s, CONTINUES) <= 0) run->over = true;
         return false;
     case STAGE_CLEARED: {
@@ -421,7 +534,7 @@ static bool service(Machine *s, Word pc)
     case SAVE_MENU: /* the run keeps itself */
         return true;
     case ENDING_SHOWN:
-        run->won = true;
+        run->won = run->share.won = true;
         run->cleared |= 1u << (WORLD_STAGES - 1);
         return false;
     case MANA_RESTART:
@@ -484,10 +597,20 @@ static void opened(Machine *s)
     RunState *t = state(s);
     tale_opened(s);
     t->run = r->run;
+    t->run.share.doomed = false;
     t->stage = r->run.stage;
     t->carry = true;
     put16(s, START_LIVES, (Word)r->options.lives);
     put16(s, START_CONTINUES, (Word)r->options.continues);
+    if (!r->plan.network) return;
+    write_powers(s);
+    for (int d = 0; d < DRAWN_COUNT; ++d) {
+        uint16_t colors[DRAWN_COLORS];
+        const Word at = DRAWN_PALETTES + DRAWN_PALETTE_SIZE * (Word)d;
+        drawn_palette((Drawn)d, colors);
+        put32(s, at, DRAWN_COLORS);
+        for (unsigned i = 0; i < DRAWN_COLORS; ++i) put16(s, at + 4 + 2 * i, colors[i]);
+    }
 }
 
 static void started(Machine *s)
@@ -505,6 +628,8 @@ static void started(Machine *s)
 static uint16_t pad(Machine *s, uint16_t now)
 {
     RunState *t = state(s);
+    if (t->reversed && half_at(s, MODE) != MENU_OPEN)
+        now = (uint16_t)((now & ~(PAD_LEFT | PAD_RIGHT)) | (now & PAD_LEFT ? PAD_RIGHT : 0) | (now & PAD_RIGHT ? PAD_LEFT : 0));
     const uint16_t pressed = (uint16_t)(now & ~t->held);
     const bool menu = half_at(s, MODE) == MENU_OPEN;
     const StageState *seen = stage_state((const Stage *)(const void *)s);
@@ -573,6 +698,33 @@ static void dress(Machine *s)
     if (r->extras.outfit.mode == OUTFIT_RAINBOW) outfit_step(s, &r->image, &r->clothes);
 }
 
+/* One trap at a time, half a second apart. */
+static void spring_traps(Machine *s, Word player)
+{
+    enum { REVERSED_STEPS = 600 };
+    RunState *t = state(s);
+    uint8_t *traps = t->run.share.traps;
+    if (t->run.steps % 15) return;
+    if (traps[TRAP_REVERSED]) {
+        /* Several are one long one, up to a minute. */
+        if (t->reversed > 2 * REVERSED_STEPS) return;
+        --traps[TRAP_REVERSED];
+        t->reversed += REVERSED_STEPS;
+    } else if (traps[TRAP_VITALITY]) {
+        --traps[TRAP_VITALITY];
+        const int left = t->run.health / 2;
+        put16(s, player + CONTROLLER_HEALTH, (Word)(left > 1 ? left : 1));
+    } else if (traps[TRAP_ICE]) {
+        --traps[TRAP_ICE];
+        put16(s, player + CONTROLLER_MANA, 0);
+    }
+}
+
+static bool lives(const RunState *t, Machine *s)
+{
+    return t->player && t->run.health > 0 && half_at(s, MODE) != MENU_OPEN;
+}
+
 static void stepped(Machine *s)
 {
     dress(s);
@@ -605,10 +757,52 @@ static void stepped(Machine *s)
     run->health = (int16_t)(health > 0 ? health : 0);
     if (half_at(s, MODE) == MENU_OPEN) return;
     offer_keys(s);
-    while (run->owed_count && give(s, run->owed[0], r->plan.at[run->owed[0]], false)) {
+    int page;
+    while (run->owed_count && (page = give(s, r->plan.at[run->owed[0]], AT_THE_END)) >= 0) {
+        tell(s, run->owed[0], r->plan.at[run->owed[0]], page);
         --run->owed_count;
         memmove(run->owed, run->owed + 1, run->owed_count);
     }
+    if (!r->plan.network) return;
+    for (int i = 0; i < FIRST_KEY; ++i)
+        while (run->share.owed[i] && give(s, (Reward)i, AT_THE_END) >= 0) --run->share.owed[i];
+    if (t->reversed) --t->reversed;
+    if (!lives(t, s)) return;
+    if (run->share.doomed) put16(s, player + CONTROLLER_HEALTH, 0);
+    else spring_traps(s, player);
+}
+
+bool randomizer_ready(const Stage *stage)
+{
+    Machine *s = (Machine *)(uintptr_t)stage;
+    return stage_extension(s) && !of(s)->told && !stage_state(stage)->ended && lives(state(s), s);
+}
+
+int randomizer_receive(Stage *stage, Reward reward, int place)
+{
+    Machine *s = (Machine *)(void *)stage;
+    Progress *run = &state(s)->run;
+    if (!deliver(run, place)) return -1;
+    const int page = give(s, reward, BETWEEN);
+    if (page < 0) owe(run, reward);
+    s->cpu.r[6] = 0x40; /* in the middle */
+    stage_call_idle(s, VA(SOUND), PICKED_UP, 0);
+    return page < 0 ? NEWS_NO_ROOM : page;
+}
+
+void randomizer_received(Stage *stage, uint32_t count)
+{
+    state((Machine *)(void *)stage)->run.share.received = count;
+}
+
+void randomizer_empty(Stage *stage, const uint8_t *collected)
+{
+    run_empty(&state((Machine *)(void *)stage)->run, collected);
+}
+
+void randomizer_kill(Stage *stage)
+{
+    state((Machine *)(void *)stage)->run.share.doomed = true;
 }
 
 /* ---- Opening ------------------------------------------------------------- */
@@ -706,6 +900,12 @@ Stage *randomizer_play(Randomizer *r, const Progress *run, int stage)
     if (!r->run.lives && r->run.falls && !r->run.health && r->run.continues > 0) {
         r->run.lives = (int16_t)(r->options.lives - 1);
         --r->run.continues;
+    }
+    /* In a multiworld others wait for this player, so it never ends for good. */
+    if (r->plan.network && run->over) {
+        r->run.lives = (int16_t)(r->options.lives - 1);
+        r->run.continues = (int16_t)r->options.continues;
+        r->run.health = 0;
     }
     if (r->run.page > BOXES || r->run.page == KEY_PAGE) r->run.page = 1;
     return campaign_extend(r->rom, ROM_SIZE, (unsigned)stage, 0, (unsigned)r->options.difficulty, NULL, false, &r->extension);

@@ -90,10 +90,11 @@ endfunction()
 # what happens during play.
 add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
-  randomizer/hud.c randomizer/moves.c randomizer/outfit.c
-  randomizer/donor.c randomizer/toasty.c randomizer/voice.c
-  soul/extract.c soul/poses.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/starter.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
-target_include_directories(randomizer PUBLIC randomizer soul)
+  randomizer/hud.c randomizer/lines.c randomizer/moves.c randomizer/outfit.c
+  randomizer/donor.c randomizer/drawn.c randomizer/toasty.c randomizer/voice.c
+  soul/extract.c soul/poses.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/starter.c soul/build.c soul/body.c soul/icons.c soul/sounds.c
+  archipelago/client.c archipelago/seat.c)
+target_include_directories(randomizer PUBLIC randomizer soul archipelago)
 az_templates(randomizer starter_files . starter)
 az_templates(randomizer template_files fighters sektor reptile rayden cyber-smoke
   scorpion classic-sub-zero ermac smoke noob-saibot rain kitana jade mileena khameleon cyrax liu-kang kung-lao
@@ -103,6 +104,13 @@ if(UNIX)
   target_link_libraries(randomizer PRIVATE m)
 endif()
 byward_warnings(randomizer)
+
+# Archipelago's connection and sessions. Its rules are with the Randomizer's.
+if(AZ_APP)
+  add_library(archipelago STATIC archipelago/link.c archipelago/lobby.c)
+  target_link_libraries(archipelago PUBLIC randomizer byward_net byward_desktop)
+  byward_warnings(archipelago)
+endif()
 
 # Private: needs the owner's image at run time. Never run in CI with media.
 add_executable(wess_render tools/wess_render.c)
@@ -225,16 +233,21 @@ if(BUILD_TESTING)
   az_script(icons icons.py make_icon)
   az_program(frontend_test SOURCES tests/frontend.c app/rom.c LIBRARIES app_support game)
   az_script(frontend frontend.py frontend_test)
-  az_program(shell_test SOURCES tests/shell.c app/shell.c randomizer/desk.c LIBRARIES app_support game)
+  az_program(shell_test SOURCES tests/shell.c app/shell.c randomizer/desk.c LIBRARIES app_support archipelago game)
   az_script(shell frontend.py shell_test)
   set_tests_properties(shell PROPERTIES TIMEOUT 240)
   az_program(temple_live SOURCES tests/temple_live.c app/play.c LIBRARIES app_support game)
 endif()
 
+if(BUILD_TESTING)
+  # Needs a real Archipelago: archipelago/tests/multiworld.py.
+  az_program(archipelago_bot SOURCES archipelago/tests/bot.c LIBRARIES archipelago app_support)
+endif()
+
 add_executable(absolute-zero app/main.c app/shell.c app/rom.c app/play.c app/training.c app/draw.cpp
   app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/style.cpp app/diagnostics_draw.cpp
   randomizer/desk.c randomizer/hub_draw.cpp randomizer/hud_draw.cpp)
-target_link_libraries(absolute-zero PRIVATE app_support game)
+target_link_libraries(absolute-zero PRIVATE app_support archipelago game)
 # The program carries its own artwork and fonts, so nothing has to be found
 # at run time. The SVG file is used unmodified.
 byward_embed(absolute-zero app_mark=assets/Absolute-Zero.svg)

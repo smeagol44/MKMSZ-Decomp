@@ -1,5 +1,6 @@
 #include "image.h"
 #include "cartridge.h"
+#include "drawn.h"
 #include "temple.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -182,17 +183,60 @@ static uint32_t grow_picture(Growing *g, const uint8_t *rom, Reward reward)
     return out;
 }
 
+/* The same for one that is drawn here. */
+static uint32_t grow_drawn(Growing *g, Drawn drawn)
+{
+    const uint32_t frames = drawn_frames(drawn);
+    const uint32_t out = grow(g, NULL, 4 * frames + 8), records = grow(g, NULL, 0x14 * frames);
+    uint8_t *base = g->image->data + g->start;
+    for (uint32_t i = 0; i < frames && !*g->image->error; ++i) {
+        uint8_t pixels[DRAWN_SIDE * DRAWN_SIDE];
+        drawn_picture(drawn, i, pixels);
+        const uint32_t at = grow_pixels(g, pixels, sizeof pixels), record = records + 0x14 * i;
+        set32(base + out + 4 * i, record);
+        set32(base + record, record + 8);
+        set32(base + record + 8, at);
+        set32(base + record + 12, DRAWN_SIDE << 16 | DRAWN_SIDE);
+        set32(base + record + 16, DRAWN_SIDE / 2 << 16 | (DRAWN_SIDE - 3));
+    }
+    if (*g->image->error) return 0;
+    set32(base + out + 4 * frames, 1); /* and from the start again */
+    set32(base + out + 4 * frames + 4, out);
+    return out;
+}
+
+/* What a pickup looks like: a reward's own picture, or one of the drawn ones
+ * behind them. A trap looks like something that everybody wants. */
+enum { LOOK_DRAWN = REWARDS, LOOKS = LOOK_DRAWN + DRAWN_COUNT };
+
+static int look_of(Reward reward)
+{
+    const int code = reward;
+    if (code < REWARDS) return code;
+    if (code < STAGE_ITEM) return POWER;
+    if (code < TRAP_ITEM) return LOOK_DRAWN + DRAWN_WAY;
+    if (code < FOREIGN) return EXTRA_LIFE;
+    return LOOK_DRAWN + (code == FOREIGN_KEY ? DRAWN_KEY : DRAWN_OTHER);
+}
+
+static const char *look_key(int look)
+{
+    static const char *const drawn[DRAWN_COUNT] = {"~key", "~other", "~way"};
+    return look < REWARDS ? reward_info[look].key : drawn[look - LOOK_DRAWN];
+}
+
 static int by_key(const void *a, const void *b)
 {
-    return strcmp(reward_info[*(const Reward *)a].key, reward_info[*(const Reward *)b].key);
+    return strcmp(look_key(*(const int *)a), look_key(*(const int *)b));
 }
 
 enum { PLAIN_TEMPLE = 1 };  /* a picture number of Temple that the stock file leaves empty */
 
-static uint32_t palette_of(const uint8_t *rom, Reward reward)
+static uint32_t palette_of(const uint8_t *rom, int look)
 {
-    const RewardInfo *info = &reward_info[reward];
-    if (reward == POWER) return 0x800b1e68; /* the game's own ice blue, on Herbs */
+    if (look >= LOOK_DRAWN) return 0x80000000u | (DRAWN_PALETTES + DRAWN_PALETTE_SIZE * (uint32_t)(look - LOOK_DRAWN));
+    const RewardInfo *info = &reward_info[look];
+    if (look == POWER) return 0x800b1e68; /* the game's own ice blue, on Herbs */
     return get32(rom + places[world_stage(info->donor_stage)->first + info->donor_index].record + 0x28);
 }
 
@@ -221,14 +265,14 @@ static void place_pickups(Image *image, const uint8_t *rom, const Plan *plan)
     for (unsigned s = 0; s < WORLD_STAGES; ++s) {
         const WorldStage *stage = &world_stages[s];
         /* One picture for each kind of reward, in the reference's order. */
-        Reward kinds[PICKUPS + 1];
+        int kinds[PICKUPS + 1];
         unsigned count = 0;
         for (unsigned i = 0; i <= stage->count; ++i) {
             if (i == stage->count && stage->number) break;
-            const Reward reward = plan->at[i < stage->count ? stage->first + i : TEMPLE_CHECK];
+            const int look = look_of(plan->at[i < stage->count ? stage->first + i : TEMPLE_CHECK]);
             unsigned k = 0;
-            while (k < count && kinds[k] != reward) ++k;
-            if (k == count) kinds[count++] = reward;
+            while (k < count && kinds[k] != look) ++k;
+            if (k == count) kinds[count++] = look;
         }
         qsort(kinds, count, sizeof *kinds, by_key);
 
@@ -239,9 +283,9 @@ static void place_pickups(Image *image, const uint8_t *rom, const Plan *plan)
         if (*image->error) return;
         grow(&g, rom + from, stock);
         const uint32_t table = grow(&g, NULL, 4 * count);
-        uint32_t numbers[REWARDS] = {0};
+        uint32_t numbers[LOOKS] = {0};
         for (unsigned k = 0; k < count && !*image->error; ++k) {
-            const uint32_t picture = grow_picture(&g, rom, kinds[k]);
+            const uint32_t picture = kinds[k] < REWARDS ? grow_picture(&g, rom, (Reward)kinds[k]) : grow_drawn(&g, (Drawn)(kinds[k] - LOOK_DRAWN));
             image_put(image, g.start + table + 4 * k, picture);
             numbers[kinds[k]] = table / 4 + k;
         }
@@ -250,8 +294,9 @@ static void place_pickups(Image *image, const uint8_t *rom, const Plan *plan)
         image_put(image, row + 4, g.start + g.size);
 
         for (unsigned i = 0; i < stage->count; ++i) {
-            const Reward reward = plan->at[stage->first + i];
-            const RewardInfo *info = &reward_info[reward];
+            const int look = look_of(plan->at[stage->first + i]);
+            /* A drawn one lies there like Herbs. */
+            const RewardInfo *info = &reward_info[look < REWARDS ? look : HERBS];
             const uint8_t *donor = rom + places[world_stage(info->donor_stage)->first + info->donor_index].record;
             const uint32_t record = places[stage->first + i].record;
             image_put(image, record + 0x10, get32(donor + 0x10));                          /* kind */
@@ -259,28 +304,39 @@ static void place_pickups(Image *image, const uint8_t *rom, const Plan *plan)
             image_put(image, record + 0x18, 0x80000000u | AWARD_PC);
             image_put(image, record + 0x1c, get32(donor + 0x1c));                          /* width */
             image_put(image, record + 0x20, get32(donor + 0x20));                          /* height */
-            image_put(image, record + 0x24, numbers[reward]);
-            image_put(image, record + 0x28, palette_of(rom, reward));
+            image_put(image, record + 0x24, numbers[look]);
+            image_put(image, record + 0x28, palette_of(rom, look));
         }
         if (!stage->number) {
-            const Reward reward = plan->at[TEMPLE_CHECK];
-            image_expect(image, g.start + 4 * PLAIN_TEMPLE, 0, image_word(image, g.start + 4 * numbers[reward]));
-            temple_check(image, palette_of(rom, reward));
+            const int look = look_of(plan->at[TEMPLE_CHECK]);
+            image_expect(image, g.start + 4 * PLAIN_TEMPLE, 0, image_word(image, g.start + 4 * numbers[look]));
+            temple_check(image, palette_of(rom, look));
         }
     }
 }
 
 /* ---- Powers and experience ---------------------------------------------- */
 
-/* Each power's place is in instructions `slti v0,v0,tier`. */
+/* Each power's place is in instructions `slti v0,v0,tier`. The first one is
+ * tested as `bgtz v0`, which has no room for a number, so its test begins with
+ * `slti t0,v0,tier`. */
+static const struct {
+    uint32_t at;
+    uint8_t power;
+} gates[POWER_WORDS] = {{0x3d62c, 1}, {0x4b084, 2}, {0x4b0f4, 2}, {0x4afbc, 3}, {0x4aea8, 4}, {0x515a0, 5},
+                        {0x535c4, 5}, {0x3d728, 6}, {0x5b5dc, 7}, {0x4b2b4, 8}, {0x4b018, 0}};
+enum { SLTI = 0x28420000, SLTI_FIRST = 0x28480000, ICONS = POWER_ICONS, HELP = POWER_HELP, BLAST = 0x4b018 };
+
+void image_power_words(const uint8_t *order, PowerWord *words)
+{
+    unsigned tier[POWERS];
+    for (unsigned i = 0; i < POWERS; ++i) tier[order[i]] = i + 1;
+    for (unsigned i = 0; i < POWER_WORDS; ++i)
+        words[i] = (PowerWord){gates[i].at, (gates[i].power ? SLTI : SLTI_FIRST) | tier[gates[i].power]};
+}
+
 static void order_powers(Image *image, const uint8_t *order)
 {
-    static const struct {
-        uint32_t at;
-        uint8_t power;
-    } gates[] = {{0x3d62c, 1}, {0x4b084, 2}, {0x4b0f4, 2}, {0x4afbc, 3}, {0x4aea8, 4},
-                 {0x515a0, 5}, {0x535c4, 5}, {0x3d728, 6}, {0x5b5dc, 7}, {0x4b2b4, 8}};
-    enum { SLTI = 0x28420000, ICONS = 0xa6bb0, HELP = 0xa78a0, BLAST = 0x4b018 };
     unsigned tier[POWERS];
     uint32_t icons[POWERS], help[POWERS];
     for (unsigned i = 0; i < POWERS; ++i) {
@@ -288,9 +344,8 @@ static void order_powers(Image *image, const uint8_t *order)
         icons[i] = image_word(image, ICONS + 4 * i);
         help[i] = image_word(image, HELP + 4 * i);
     }
-    for (unsigned i = 0; i < sizeof gates / sizeof *gates; ++i)
+    for (unsigned i = 0; i < POWER_WORDS - 1; ++i)
         image_expect(image, gates[i].at, SLTI | (gates[i].power + 1u), SLTI | tier[gates[i].power]);
-    /* The first power is tested as `bgtz v0`, which has no room for a number. */
     const uint32_t old[] = {0x1c400002, 0x34028000, 0x24024000, 0x8fbf0010, 0x27bd0018, 0x03e00008, NOP};
     const uint32_t now[] = {0x28480000 | tier[0], /* slti  t0,v0,tier */
                             0x00084380,           /* sll   t0,t0,14 */
@@ -400,7 +455,12 @@ void image_plan(Image *image, const PlanOptions *options, const Plan *plan)
     place_pickups(image, clean, plan);
     free(clean);
     experience(image, options->powers);
-    if (options->shuffle_powers) order_powers(image, plan->order);
+    /* Powers that come one by one open during play (run.c). Until then none
+     * may have its stock place: code that differs from the clean image is
+     * interpreted, and only then does it see what is written there. */
+    static const uint8_t apart[POWERS] = {8, 0, 1, 2, 3, 4, 5, 6, 7};
+    if (plan->single) order_powers(image, apart);
+    else if (options->shuffle_powers || plan->network) order_powers(image, plan->order);
     if (plan->required_powers >= 0) image_expect(image, 0xc299c, 0x286313ec, 0x28630000 | (uint32_t)plan->required_xp);
     /* Water's scripted way to its last part adds one to the checkpoint. It has
      * to be 6 even if a key was found elsewhere and a checkpoint was skipped. */

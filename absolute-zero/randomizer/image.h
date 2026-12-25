@@ -23,6 +23,17 @@ typedef struct {
 Image image_open(const uint8_t *rom);
 void image_plan(Image *image, const PlanOptions *options, const Plan *plan);
 
+/* The words that decide which power comes first, second and so on, for another
+ * order during play. They are resident code. `words` has room for all. */
+enum { POWER_WORDS = 11, POWER_ICONS = 0xa6bb0, POWER_HELP = 0xa78a0 };
+typedef struct {
+    uint32_t at, now; /* offset in the image */
+} PowerWord;
+void image_power_words(const uint8_t *order, PowerWord *words);
+/* Where the game finds the colors of the drawn pictures (drawn.h): in its
+ * memory below its own code, behind what the console keeps there. */
+enum { DRAWN_PALETTES = 0x340, DRAWN_PALETTE_SIZE = 0x28 };
+
 /* For the parts of the module that edit an image. A guard that fails leaves
  * the first reason in `error`, and nothing is written after that. */
 uint32_t image_word(const Image *image, uint32_t at);

@@ -1,4 +1,4 @@
-#include "world.h"
+#include "plan.h"
 #include <stddef.h>
 #include <stdio.h>
 
@@ -152,6 +152,26 @@ const Place places[PLACES_WITH_CLEARS] = {
     {4, 0, HERBS, KEY(PRISON_L1) | KEY(PRISON_L2) | KEY(PRISON_L3)},
     {8, 0, HERBS, KEY(BRIDGE_OMEGA) | KEY(BRIDGE_RINGS) | KEY(BRIDGE_ARROW)},
 };
+
+bool reward_known(int code)
+{
+    return (code >= 0 && code < REWARDS) || (code >= POWER_ITEM && code < POWER_ITEM + POWERS) ||
+           (code >= STAGE_ITEM && code < STAGE_ITEM + WORLD_STAGES) || (code >= TRAP_ITEM && code < TRAP_ITEM + TRAPS) ||
+           code == FOREIGN || code == FOREIGN_KEY;
+}
+
+const char *reward_name(Reward reward)
+{
+    static const char *const ways[WORLD_STAGES] = {"The way into Temple", "The way into Wind", "The way into Water", "The way into Earth",
+                                                   "The way into Prison", "The way into Fire", "The way into Bridge", "The way into Fortress"};
+    static const char *const traps[TRAPS] = {"Reversed controls", "Vitality drain", "Ice loss"};
+    const int code = reward;
+    if (!reward_known(code)) return "Something unknown";
+    if (code < REWARDS) return reward_info[code].name;
+    if (code < STAGE_ITEM) return power_names[code - POWER_ITEM];
+    if (code < TRAP_ITEM) return ways[code - STAGE_ITEM];
+    return code < FOREIGN ? traps[code - TRAP_ITEM] : "Something for another world";
+}
 
 Reward reward_of_item(int item)
 {

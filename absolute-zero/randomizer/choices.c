@@ -1,7 +1,7 @@
 #include "choices.h"
 #include "extract.h"
+#include "lines.h"
 #include "voice.h"
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -212,61 +212,18 @@ void choices_extras(const Choices *c, Extras *x)
 
 /* ---- Files ---------------------------------------------------------------- */
 
-typedef struct {
-    char *text;
-    size_t size, length; /* length also counts what didn't fit */
-} Out;
-
-static void line(Out *o, const char *format, ...)
-{
-    va_list list;
-    va_start(list, format);
-    const size_t left = o->length < o->size ? o->size - o->length : 0;
-    const int n = vsnprintf(left ? o->text + o->length : NULL, left, format, list);
-    va_end(list);
-    if (n > 0) o->length += (size_t)n;
-}
-
-/* The value of a key: its start in the text, up to the end of the line. */
-static const char *seek(const char *text, const char *key)
-{
-    const size_t n = strlen(key);
-    for (const char *p = text; p && *p; p = strchr(p, '\n') ? strchr(p, '\n') + 1 : NULL)
-        if (!strncmp(p, key, n) && p[n] == '=') return p + n + 1;
-    return NULL;
-}
-
-static bool ends(char c)
-{
-    return !c || c == '\n' || c == '\r';
-}
-
-/* A list of numbers within a range. A missing key leaves them alone. */
-static bool numbers(const char *text, const char *key, long low, long high, long *to, unsigned count)
-{
-    const char *p = seek(text, key);
-    if (!p) return false;
-    for (unsigned i = 0; i < count; ++i) {
-        char *end;
-        to[i] = strtol(p, &end, 10);
-        if (end == p || to[i] < low || to[i] > high) return false;
-        p = end + (i + 1 < count && *end == ',');
-    }
-    return ends(*p);
-}
-
-static void write_choices(Out *o, const Choices *c, int from, int to)
+static void write_choices(Lines *o, const Choices *c, int from, int to)
 {
     const RosterMember *member = choices_character(c), *rival = choices_rival(c);
     for (int i = from; i < to; ++i)
-        if (i == CHOICE_FIGHTER) line(o, "%s=%s\n", choice_info[i].key, member ? member->file.id : *c->absent ? c->absent : sub_zero);
-        else if (i == CHOICE_RIVAL) line(o, "%s=%s\n", choice_info[i].key, rival ? rival->file.id : "");
-        else line(o, "%s=%d\n", choice_info[i].key, c->value[i]);
+        if (i == CHOICE_FIGHTER) lines_add(o, "%s=%s\n", choice_info[i].key, member ? member->file.id : *c->absent ? c->absent : sub_zero);
+        else if (i == CHOICE_RIVAL) lines_add(o, "%s=%s\n", choice_info[i].key, rival ? rival->file.id : "");
+        else lines_add(o, "%s=%d\n", choice_info[i].key, c->value[i]);
 }
 
 size_t choices_write(const Choices *c, int from, int to, char *text, size_t size)
 {
-    Out o = {text, size, 0};
+    Lines o = {text, size, 0};
     write_choices(&o, c, from, to);
     return o.length;
 }
@@ -291,7 +248,7 @@ bool choices_read(Choices *c, int from, int to, const char *text)
     bool good = true;
     for (int i = from; i < to; ++i) {
         long v;
-        const char *value = seek(text, choice_info[i].key);
+        const char *value = lines_seek(text, choice_info[i].key);
         if (!value) continue;
         if (i == CHOICE_FIGHTER) read_fighter(c, value);
         else if (i == CHOICE_RIVAL) {
@@ -299,50 +256,28 @@ bool choices_read(Choices *c, int from, int to, const char *text)
             read_id(id, value);
             c->value[i] = roster_find(c->roster, id) + 1;
         }
-        else if (numbers(text, choice_info[i].key, choice_info[i].low, choice_info[i].high, &v, 1)) c->value[i] = (int)v;
+        else if (lines_numbers(text, choice_info[i].key, choice_info[i].low, choice_info[i].high, &v, 1)) c->value[i] = (int)v;
         else good = false;
     }
     settle(c);
     return good;
 }
 
-static void hex(Out *o, const char *key, const uint8_t *bytes, size_t count)
-{
-    line(o, "%s=", key);
-    for (size_t i = 0; i < count; ++i) line(o, "%02x", bytes[i]);
-    line(o, "\n");
-}
-
-static bool unhex(const char *text, const char *key, uint8_t *bytes, size_t count)
-{
-    const char *p = seek(text, key);
-    for (size_t i = 0; p && i < count; ++i, p += 2) {
-        unsigned v = 0;
-        for (int j = 0; j < 2; ++j) {
-            const char *digits = "0123456789abcdef", *at = p[j] ? strchr(digits, p[j]) : NULL;
-            if (!at) return false;
-            v = v << 4 | (unsigned)(at - digits);
-        }
-        bytes[i] = (uint8_t)v;
-    }
-    return p && ends(*p);
-}
-
 size_t run_write(const Choices *c, const Progress *run, char *text, size_t size)
 {
-    Out o = {text, size, 0};
-    line(&o, "# Absolute Zero randomizer run\nversion=1\nseed=%s\n", c->seed);
+    Lines o = {text, size, 0};
+    lines_add(&o, "# Absolute Zero randomizer run\nversion=1\nseed=%s\n", c->seed);
     write_choices(&o, c, 0, RUN_CHOICES);
-    hex(&o, "found", run->collected, sizeof run->collected);
-    line(&o, "cleared=%d\npowers_found=%d\nsparks=%d\npage=%d\nstage=%d\nxp=%ld\nlives_left=%d\ncontinues_left=%d\nhealth=%d\n",
+    lines_hex(&o, "found", run->collected, sizeof run->collected);
+    lines_add(&o, "cleared=%d\npowers_found=%d\nsparks=%d\npage=%d\nstage=%d\nxp=%ld\nlives_left=%d\ncontinues_left=%d\nhealth=%d\n",
          run->cleared, run->powers, run->sparks, run->page, run->stage, (long)run->xp, run->lives, run->continues, run->health);
-    line(&o, "over=%d\nwon=%d\nsteps=%lu\nfalls=%lu\n", run->over, run->won, (unsigned long)run->steps, (unsigned long)run->falls);
+    lines_add(&o, "over=%d\nwon=%d\nsteps=%lu\nfalls=%lu\n", run->over, run->won, (unsigned long)run->steps, (unsigned long)run->falls);
     for (int i = 0; i < BOXES; ++i) {
-        line(&o, "box%d=", i + 1);
-        for (int j = 0; j < SLOTS; ++j) line(&o, "%d%s", run->box[i][j], j + 1 < SLOTS ? "," : "\n");
+        lines_add(&o, "box%d=", i + 1);
+        for (int j = 0; j < SLOTS; ++j) lines_add(&o, "%d%s", run->box[i][j], j + 1 < SLOTS ? "," : "\n");
     }
-    line(&o, "owed_count=%d\n", run->owed_count);
-    for (int i = 0; i < run->owed_count; ++i) line(&o, "owed%d=%d\n", i, run->owed[i]);
+    lines_add(&o, "owed_count=%d\n", run->owed_count);
+    for (int i = 0; i < run->owed_count; ++i) lines_add(&o, "owed%d=%d\n", i, run->owed[i]);
     return o.length;
 }
 
@@ -351,17 +286,17 @@ bool run_read(Choices *c, Progress *run, const char *text)
     enum { MANY = 0x7fffffff };
     long v;
     char key[16];
-    const char *seed = seek(text, "seed");
-    if (!numbers(text, "version", 1, 1, &v, 1) || !seed || !choices_read(c, 0, RUN_CHOICES, text)) return false;
+    const char *seed = lines_seek(text, "seed");
+    if (!lines_numbers(text, "version", 1, 1, &v, 1) || !seed || !choices_read(c, 0, RUN_CHOICES, text)) return false;
     size_t n = strcspn(seed, "\r\n");
     if (!n || n > SEED_TEXT) return false;
     memcpy(c->seed, seed, n);
     c->seed[n] = 0;
 
     memset(run, 0, sizeof *run);
-    if (!unhex(text, "found", run->collected, sizeof run->collected)) return false;
+    if (!lines_unhex(text, "found", run->collected, sizeof run->collected)) return false;
 #define FIELD(name, field, type, low, high)                      \
-    if (!numbers(text, name, low, high, &v, 1)) return false;    \
+    if (!lines_numbers(text, name, low, high, &v, 1)) return false;    \
     run->field = (type)v
     FIELD("cleared", cleared, uint8_t, 0, 255);
     FIELD("powers_found", powers, uint8_t, 0, POWERS);
@@ -379,7 +314,7 @@ bool run_read(Choices *c, Progress *run, const char *text)
     for (int i = 0; i < BOXES; ++i) {
         long slot[SLOTS];
         snprintf(key, sizeof key, "box%d", i + 1);
-        if (!numbers(text, key, NO_ITEM, 0x7f, slot, SLOTS)) return false;
+        if (!lines_numbers(text, key, NO_ITEM, 0x7f, slot, SLOTS)) return false;
         for (int j = 0; j < SLOTS; ++j) {
             /* Only consumables are ever kept there. */
             const Reward r = reward_of_item((int)slot[j]);
