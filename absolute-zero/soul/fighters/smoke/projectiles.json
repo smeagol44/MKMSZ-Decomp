@@ -4,7 +4,7 @@
     "speed": 16,
     "at": [28, -3],
     "level": "body",
-    "strike": {"box": [48, 39, 61, 16], "damage": 8, "blocked_damage": 2, "reaction": "spear"},
-    "rope": {"reach": 250, "pose": "spear", "frame": 3}
+    "strike": {"box": [42, 26, 47, 15], "damage": 8, "blocked_damage": 2, "reaction": "spear"},
+    "rope": {"reach": 250, "pose": "spear", "frame": 3, "waits": false}
   }
 }

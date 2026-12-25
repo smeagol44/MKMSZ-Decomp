@@ -11,15 +11,18 @@
     "bomb-near": {"commands": [[[60, "low-kick"], [3, "low-kick back"], [2, "low-kick"], [3, "low-kick back"], [2, "low-kick"], [4, "low-kick high-kick"], [2, ""]]], "distance": {"hit": 60, "guard": 60}, "shots": ["24"]}
   },
   "cyber-smoke": {
-    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]}
+    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
+    "spear": {"cases": ["hit", "far", "guard", "miss"], "distance": {"far": 160}}
   },
   "scorpion": {
     "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
-    "teleport-punch": {"distance": {"hit": 130, "guard": 130}}
+    "teleport-punch": {"distance": {"hit": 130, "guard": 130}},
+    "spear": {"cases": ["hit", "far", "guard", "miss"], "distance": {"far": 160}}
   },
   "smoke": {
     "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
-    "teleport-punch": {"distance": {"hit": 130, "guard": 130}}
+    "teleport-punch": {"distance": {"hit": 130, "guard": 130}},
+    "spear": {"cases": ["hit", "far", "guard", "miss"], "distance": {"far": 160}}
   },
   "kano": {
     "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]}

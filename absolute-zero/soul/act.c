@@ -87,6 +87,7 @@ enum {
     N_AFTER,                      /* 6 words: where he was */
     N_VANISHED = N_AFTER + 6, N_ICE_LEFT,
     N_ROPE_OWNER, N_ROPE_ENEMY, N_ROPE_PENDING, N_ROPE_DRAWN, N_ROPE_TENSION,
+    N_OUTCOME,                    /* of the projectile that he threw last: OUT_* */
     N_BEAT, N_TARGET,             /* of the homing projectile, for its marker */
     N_PULSE_LEFT, N_PULSE_BEAT, N_PULSE_AT,
     N_PUFF_WAIT, N_PUFF_BURST,
@@ -95,6 +96,7 @@ enum {
 };
 _Static_assert(4 * NOTES <= ACT_CODE, "the notes have to fit");
 enum { HELD_NONE, HELD_SHOWN, HELD_LET_GO };
+enum { OUT_OPEN, OUT_HIT, OUT_BLOCKED };
 
 /* The instructions that all processes share, beside act.h's. */
 enum { ACT_LEAVE = ACT_CODE + 0x40, ACT_NEXT = ACT_CODE + 0x58 };
@@ -1050,6 +1052,7 @@ static void action(Act *x)
             }
             const Word c = current(s), child = create(x, SHOT_CLASS, ACT_SHOT, q[THROW_PROJECTILE]);
             const int32_t rope = cast->shot[q[THROW_PROJECTILE]][SHOT_ROPE];
+            PW(NOTE(N_OUTCOME), OUT_OPEN);
             if (rope >= 0) PW(NOTE(N_ROPE_PENDING), child);
             if (child) {
                 PW(child + C_PARENT, W(c + C_PARENT));
@@ -1057,7 +1060,7 @@ static void action(Act *x)
                 PW(child + C_RECORD, 0);
                 PW(child + C_ARG + 4, x->who);
             }
-            if (rope < 0) NEXT;
+            if (rope < 0 || !book[rope].v[ROPE_WAITS]) NEXT;
             for (v[POSED] = 0; rope_waits(s);) {
                 const int32_t *r = book[cast->shot[q[THROW_PROJECTILE]][SHOT_ROPE]].v;
                 if (!v[POSED] && W(NOTE(N_ROPE_ENEMY)) && !W(NOTE(N_ROPE_TENSION))) {
@@ -1083,6 +1086,16 @@ static void action(Act *x)
             for (;;) {
                 v[FALLEN] = motion_step(x, &v[MOTION], q);
                 if (v[FALLEN] == MOTION_OVER) break;
+                if (q[MOTION_UNTIL] == UNTIL_ROPE && !rope_waits(s)) break;
+                if (q[MOTION_UNTIL] == UNTIL_PROJECTILE && W(NOTE(N_OUTCOME))) {
+                    const int32_t then = q[W(NOTE(N_OUTCOME)) == OUT_BLOCKED ? MOTION_BLOCKED : MOTION_HIT];
+                    PW(NOTE(N_OUTCOME), OUT_OPEN);
+                    if (then >= 0) {
+                        halt(s);
+                        v[MOTION + M_LATE] = 0;
+                        ENTER(then, 0, 0);
+                    }
+                }
                 bool blocked;
                 if (v[FALLEN] == MOTION_STRIKES && !v[COUNT] && strike(x, record_of(x, q[MOTION_STRIKE]), &blocked)) {
                     v[COUNT] = 1;
@@ -1374,6 +1387,7 @@ static bool shot_hits(Act *x, int32_t record, bool *blocked)
     if (wraps) PW(VA(G_PLAYER_ACTOR), actor(s));
     const bool hit = strike(x, (Word)record, blocked);
     if (wraps) PW(VA(G_PLAYER_ACTOR), usual);
+    if (hit) PW(NOTE(N_OUTCOME), *blocked ? OUT_BLOCKED : OUT_HIT);
     return hit;
 }
 static void shot_trail(Act *x, int dx, int dy)
@@ -1410,6 +1424,12 @@ static bool hunt(Machine *s, const int32_t *h, Word target, int32_t *vx, int32_t
     return false;
 }
 
+/* What is heard when it meets somebody. */
+static void impact_sound(Act *x, const int32_t *impact, bool blocked)
+{
+    if (impact) play(x, impact[blocked && impact[IMPACT_BLOCKED] >= 0 ? IMPACT_BLOCKED : IMPACT_SOUND]);
+}
+
 static void shot_process(Act *x)
 {
     enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS, FLOOR_AT, AGE, FALLS, LIES, SLOWER, STRUCK };
@@ -1426,6 +1446,7 @@ static void shot_process(Act *x)
     const int32_t *impact = shot[SHOT_IMPACT] < 0 ? NULL : book[shot[SHOT_IMPACT]].v;
     const int32_t record = book[shot[SHOT_STRIKE]].v[STRIKE_PLACE];
     const bool falls = shot[SHOT_UP] || shot[SHOT_GRAVITY] || shot[SHOT_STEER] || shot[SHOT_FLOOR];
+    bool blocked = false;
     switch (x->at) {
     case 0:
         /* Until the picture is built, the process has its owner's actor. */
@@ -1473,7 +1494,7 @@ static void shot_process(Act *x)
             if (book[v[COUNT]].v[CHECK_STEP]) continue;
             advance(s);
             SLEEP(2, 2);
-            if (shot_hits(x, book[v[COUNT]].v[STRIKE_PLACE], NULL)) goto contact;
+            if (shot_hits(x, book[v[COUNT]].v[STRIKE_PLACE], &blocked)) goto contact;
         }
         v[WRAPS] = WRAP_ARMED;
         v[LAST_X] = 0x7fff;
@@ -1522,13 +1543,12 @@ static void shot_process(Act *x)
                 play(x, shot[SHOT_HUM]);
             }
             if (rope && !rope_clip(s, rope[ROPE_REACH], 0)) goto done;
-            bool blocked;
             int32_t now = v[AGE] >= shot[SHOT_FROM] ? record : 0;
             for (int32_t k = shot[SHOT_CHECKS]; k >= 0 && book[k].form != SOUL_NONE; ++k)
                 if (book[k].v[CHECK_STEP] == v[AGE]) now = book[k].v[STRIKE_PLACE];
             if (now && (!rope || H(actor(s) + A_CLIP)) && !v[STRUCK] && shot_hits(x, now, &blocked)) {
                 if (blocked && (shot[SHOT_BACK_X] || shot[SHOT_BACK_Y])) {
-                    if (impact) play(x, impact[IMPACT_SOUND]);
+                    impact_sound(x, impact, true);
                     v[VX] = shot[SHOT_BACK_X];
                     v[VY] = shot[SHOT_BACK_Y];
                     goto away;
@@ -1536,7 +1556,7 @@ static void shot_process(Act *x)
                 if (!shot[SHOT_THROUGH]) goto contact;
                 v[STRUCK] = 1;
                 if (impact) {
-                    play(x, impact[IMPACT_SOUND]);
+                    impact_sound(x, impact, blocked);
                     effect(x, actor(s), impact[IMPACT_EFFECT], 0, 0, FRONT, ACT_EFFECT, 0);
                 }
             }
@@ -1602,22 +1622,22 @@ static void shot_process(Act *x)
             }
             if ((v[VX] < 0 ? LEFT : 0) != (H(actor(s) + A_FLAGS) & LEFT)) CALL(F_FLIP, actor(s));
             if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, h[HOMING_TRAIL + 2 * v[FACES]], h[HOMING_TRAIL + 2 * v[FACES] + 1]);
-            if (!h[HOMING_ARRIVES] && shot_hits(x, record, NULL)) goto contact;
+            if (!h[HOMING_ARRIVES] && shot_hits(x, record, &blocked)) goto contact;
             advance(s);
             SLEEP(4, 1);
         }
     ends:
-        if (shot[SHOT_BLAST] >= 0) shot_hits(x, book[shot[SHOT_BLAST]].v[STRIKE_PLACE], NULL);
+        if (shot[SHOT_BLAST] >= 0) shot_hits(x, book[shot[SHOT_BLAST]].v[STRIKE_PLACE], &blocked);
         else if (shot[SHOT_FLOOR] != FLOOR_BURST) goto done;
         goto contact;
 
     burst:
-        shot_hits(x, record, NULL);
+        shot_hits(x, record, &blocked);
 
     contact:
         if (rope) goto reel;
         if (impact) {
-            play(x, impact[IMPACT_SOUND]);
+            impact_sound(x, impact, blocked);
             effect(x, actor(s), impact[IMPACT_EFFECT], 0, 0, FRONT, ACT_EFFECT, 0);
         }
         if (!art->impact_steps) goto done;

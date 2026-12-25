@@ -23,6 +23,7 @@ SCENERY = (8,)  # what the stage moves
 
 NEAR, FAR = 90, 230
 CASES = {"hit": (NEAR, False), "far": (FAR, False), "guard": (NEAR, True)}
+MISS = "miss"  # one that commands.json asks for: the enemy ducks under it
 
 # What everybody does. Pads in the words of a command's sequence and the buttons' names.
 BASICS = {
@@ -157,14 +158,14 @@ def takes(name):
         own = extra.get(path.stem, {})
         if own.get("skip"):
             continue
-        for case, (distance, guard) in CASES.items():
-            if case not in own.get("cases", CASES):
-                continue
+        for case in own.get("cases", CASES):
+            distance, guard = CASES.get(case, (NEAR, False))
+            foe = "foe_when_hit" if case == "hit" and "foe_when_hit" in own else "foe"
             for i, command in enumerate(own.get("commands", move["commands"][:1])):
                 script = words(command) if isinstance(command, list) else tape(command, move.get("held", 0))
                 yield f"{path.stem}/{case}{i or ''}", {"script": script, "distance": own.get("distance", {}).get(case, distance), "guard": guard,
                                                 "air": own.get("air", 20 if move.get("only_in_air") else 0),
-                                                "foe": words(own.get("foe_when_hit" if case == "hit" else "foe", own.get("foe", [])))}
+                                                "foe": words([[200, "down"]] if case == MISS else own.get(foe, []))}
 
 
 def fighter(job):

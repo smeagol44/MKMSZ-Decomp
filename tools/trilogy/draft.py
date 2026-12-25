@@ -543,6 +543,8 @@ class Draft:
                             step["hit"] = hit
                         if blocked:
                             step["blocked"] = blocked
+            if self.rope and self.used and hit:
+                step |= {"until": "projectile", "hit": hit, "blocked": blocked or [{"do": "end"}]}
             aim = self.aimed(rows, a, b) if reached else None
             if aim is not None:
                 step["aim"] = aim
@@ -592,8 +594,36 @@ class Draft:
             self.notes.append(f"{case}: another way from tick {apart}, before the hit at {hurt}")
         return rows, hurt, apart is not None
 
+    def pull(self, rows, at):
+        """How long the enemy hangs on the rope before he is pulled, and how long he is dazed: into the art and the reaction."""
+
+        ways = [b["foe"][0] - a["foe"][0] for a, b in zip(rows.whole, rows.whole[1:])]
+        begins = next((i for i, w in enumerate(ways[at:], at + 1) if w < -2), None)
+        shot = self.t.shots[self.shots[0]]
+        name = shot["strike"]["reaction"]
+        said = self.t.new.setdefault(name, self.t.reactions[name])
+        if begins is None:
+            return
+        tension = self.t.art[shot["art"]]["tension"]
+        del tension[1:]
+        tension[0][1] = round((begins - at) / 2)
+        shot["rope"]["waits"] = False
+        if any(e[0] == "sound" for r in rows[at + 1 :] for e in r["events"]):  # his own reel is in his program
+            said.pop("sound", None)
+            said.pop("sound_after", None)
+        # Its place is the head here, and the end at his hand there.
+        i, begun = next((i, s) for i, r in enumerate(rows) for s in r["shots"] if self.shot(s[3]))
+        box = next(e[1] for r in rows[i:] for e in r["events"] if e[0] == "its strike")
+        off = (begun[0] - rows[i]["x"] - shot["at"][0] - shot["speed"], begun[1] - shot["at"][1])
+        shot["strike"]["box"] = package_box((round(box[0] + off[0]), round(box[1] + off[1]), *box[2:]))
+        ends = next((i for i, w in enumerate(ways) if i > begins and abs(w) < 1), begins)
+        rests = next((i for i, r in enumerate(rows.whole) if i > ends and r["foe"][2] in REST), len(rows.whole))
+        said["daze"] = round((rests - ends) / 2)
+
     def program(self):
-        base = self.ticks(self.own.get("base", "far")) or self.ticks("hit")
+        # Somebody with a rope waits for what it does: his take without anybody goes on until it meets one.
+        self.rope = any("rope" in self.t.shots.get(s, {}) for s in self.shots)
+        base = self.ticks(self.own.get("base", "miss" if self.rope else "far")) or self.ticks("hit")
         if not base:
             return None
         state = lambda left, new=False: {"pic": None, "down": 0, "x": 0 if new else 99, "y": 0 if new else 99, "g": 0 if new else 99, "left": left}
@@ -605,8 +635,21 @@ class Draft:
                 if rows:
                     reached, self.met = (rows, at, next_strike(rows, at)), at
                 continue
-            rows, at, other = self.after(base, case)
-            if rows is None or not windows(base) and self.shots:
+            rows, at, other = self.after(base, "far" if self.rope and case == "hit" else case)
+            if rows is None or not windows(base) and self.shots and not self.rope:
+                continue
+            if self.rope:
+                if case == "hit":
+                    self.pull(rows, at)
+                    self.met = at
+                ends[case] = [s for s in self.list(rows[at + 2 :], state(rows[at - 1]["left"])) if s["do"] != "throw"] + [{"do": "end"}]
+                if case == "hit":  # the last picture stays until the enemy is there
+                    last = [s for s in ends[case] if s["do"] == "motion"][-1]
+                    pose = last["poses"].pop()
+                    ends[case].insert(-1, {"do": "motion", "poses": [pose | {"ticks": 90}], "until": "rope"})
+                    if not last["poses"]:
+                        ends[case].remove(last)
+                self.used = 0
                 continue
             if case == "guard" and reached and [n for _, n in losses(rows)] == [n for _, n in losses(reached[0])] != []:
                 self.grab = True  # a guard doesn't help him

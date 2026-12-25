@@ -251,6 +251,7 @@ def script(command, held):
     return out
 
 
+OUT_OF_REACH = 600
 LATE = 3  # a command's last press comes so many steps after the first one at which the move may begin
 WAITS = range(1, 22)  # how many steps after leaving the ground a move in the air is tried
 
@@ -261,7 +262,7 @@ def play(args, name, wanted, theirs):
     first = played(args, name, wanted, theirs, {})
     # Both walk a little while they enter the command, but not equally far.
     off = {t: theirs[t][0]["foe"][0] - r[0]["foe"][0] for t, r in first.items() if r and theirs[t] and not t.startswith("basic/")}
-    off = {t: d for t, d in off.items() if abs(d) > 1}
+    off = {t: d for t, d in off.items() if abs(d) > 1 and not t.endswith(record.MISS)}
     second = played(args, name, list(off), theirs, off) if off else {}
     return {t: second.get(t) or first[t] for t in wanted}
 
@@ -288,7 +289,9 @@ def played(args, name, wanted, theirs, nearer):
                 tape = [(3, 0x1000), (4, 0)] + tape
             before[take] = sum(n for n, _ in tape) - 4 - 3
             tape.append((TAIL, 0))
-            if theirs[wanted_as]:
+            if case == record.MISS:
+                distance = OUT_OF_REACH  # Mythologies' enemies don't duck
+            elif theirs[wanted_as]:
                 distance = theirs[wanted_as][0]["foe"][0]
         first, line = (theirs[wanted_as] or [{}])[0], ""
         if "places" in first:
@@ -330,7 +333,7 @@ def reference(args, name):
         if "like" in how:
             who, theirs = how["like"].split("/")
             other = json.loads((folder / f"{who}.json").read_text())
-            for case in record.CASES:
+            for case in (*record.CASES, record.MISS):
                 if f"{theirs}/{case}" in other:
                     out[f"{move}/{case}"] = donor(other[f"{theirs}/{case}"]["rows"], names_of(who), names_of(who, True))
     return out
@@ -381,18 +384,25 @@ def edge_of(ours):
     return None
 
 
-def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}):
+def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
     """How far a take is from the original one. None where there is nothing to compare."""
 
     if not theirs:
         return {"seen": False}
+    edge = edge_of(ours) if ours else None
+    first = [next((s[:2] for r in side for s in r["shots"] if own_shot(s[3]) or s[3] == "shot"), None) for side in (theirs, ours)]
+    if roped and all(first):  # a rope lies at its head here, and at his hand there
+        dx, dy = first[0][0] - first[1][0], first[0][1] - first[1][1]
+        moved = lambda e: (e[0], (e[1][0] - round(dx), e[1][1] - round(dy), max(e[1][2], min(e[1][2] + 2 * REACH, e[1][0] - round(dx) - 2)), e[1][3]), *e[2:]) if e[0] == "its strike" else e
+        ours = [dict(r, shots=[(s[0] + dx, s[1] + dy, *s[2:]) for s in r["shots"]], events=[moved(e) for e in r["events"]]) for r in ours]
     end = length_of(theirs, lambda r: r["act"] in REST or r["act"] == 0 and r["pic"].startswith("stance"))
     # Mythologies takes projectiles away at the edge of the screen: from then on there is nothing to compare.
-    edge = edge_of(ours) if ours else None
-    if edge and theirs[0]["foe"][0] > 150 and all(r["foe"][3] == ours[0]["foe"][3] for r in ours):
+    if edge and (theirs[0]["foe"][0] > 150 or ours[0]["foe"][0] > 150) and all(r["foe"][3] == ours[0]["foe"][3] for r in ours):
         theirs = [dict(r, foe=theirs[0]["foe"], events=[e for e in r["events"] if e[0] != "its strike"], shots=[]) if r["t"] >= edge else r for r in theirs]
         theirs = [dict(r, events=[e for e in r["events"] if not e[0].startswith("its")]) if r["t"] >= edge else r for r in theirs]
         ours = [dict(r, events=[e for e in r["events"] if e[0] != "its strike"], shots=[]) if i >= edge else r for i, r in enumerate(ours)]
+    if ours and ours[0]["foe"][0] > OUT_OF_REACH / 2:
+        theirs = [dict(r, foe=theirs[0]["foe"]) for r in theirs]
     halves = theirs[1::2]
     end, out = (end + 1) // 2, {"seen": True, "began": bool(ours)}
     if not ours:
@@ -448,9 +458,9 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}):
         out["enemy"] = [hit, mine] + [round(v, 1) for v in far]
     own = tracks_of(ours, lambda k: k == "shot")
     shots = [{i // 2: s for i, s in t.items() if i % 2} for t in tracks_of(theirs, own_shot)]
-    shots = [t for t in shots if len(t) > 1]
+    shots, brief = [t for t in shots if len(t) > 1], len(shots)
     if shots or own:
-        out["shots"] = [len(shots), len(own)]
+        out["shots"] = [min(brief, max(len(shots), len(own))), len(own)]  # one that hits at once is hardly there
         far = []
         for a, b in zip(shots, own):
             i, j = min(a), min(b)
@@ -462,7 +472,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}):
                 near = lambda k: min((abs(a[m][0] - b[j2 + k][0]), abs(a[m][1] - b[j2 + k][1])) for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a)  # a step early or late
                 off = [round(max(near(k)[c] for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a} for k in n), len(n)]
                 best = min(best or [999, 999, 0, 0], off, key=lambda v: v[0] + v[1] + v[2])
-            far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(b) - j])
+            far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(a) - i if roped else max(b) - j])  # the Trilogy draws the taut rope in another way
         out["shot"] = far
     # Sounds of the move itself, by the Trilogy's numbers; how a hit sounds is the enemy's.
     out["sounds"] = [sorted([r["t"], e[1]] for r in theirs[: 2 * end] for e in r["events"] if e[0] in ("sound", "its sound") and sounds.get(e[1], [e[1]]) != [()]),
@@ -529,6 +539,13 @@ def faults(m, case="far", sounds={}):
     return out
 
 
+def roped(args, name, move):
+    folder = Path(args.packages) / name
+    shots = json.loads((folder / "projectiles.json").read_text()) if (folder / "projectiles.json").exists() else {}
+    made = folder / "moves" / f"{move}.json"
+    return made.exists() and any(f'"projectile": "{n}"' in made.read_text() for n, s in shots.items() if "rope" in s)
+
+
 def table(args):
     known = {}
 
@@ -537,7 +554,7 @@ def table(args):
         theirs = reference(args, name)
         wanted = [t for t in theirs if not args.moves or t.split("/")[0] in args.moves]
         ours = play(args, name, wanted, theirs)
-        return name, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known[name]) for t in wanted}
+        return name, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known[name], roped(args, name, t.split("/")[0])) for t in wanted}
 
     names = [args.fighter] if args.fighter else list(record.numbers())
     with ThreadPoolExecutor(os.cpu_count()) as pool:

@@ -3,13 +3,11 @@
   "invisibility": {"wave": "sounds/invisibility.wav", "level": 127, "length": 1.458},
   "spear": {"wave": "sounds/spear.wav", "level": 80, "length": 0.25, "plain": true},
   "reel-1": {"wave": "sounds/reel-1.wav", "level": 90, "length": 0.383, "plain": true},
-  "reel-2": {"wave": "sounds/reel-2.wav", "level": 100, "length": 0.642, "plain": true},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 100, "length": 0.267},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 105, "length": 0.304},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.45},
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.671},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 100, "length": 0.917},
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 100, "length": 0.896},
-  "reel": {"any": ["reel-1", "reel-2"]},
   "teleport-uppercut": {"wave": "sounds/teleport-uppercut.wav", "level": 112, "length": 0.188}
 }

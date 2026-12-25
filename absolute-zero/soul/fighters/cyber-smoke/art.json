@@ -1,12 +1,1 @@
-{
-  "spear": {
-    "palette": "spear",
-    "flight": [["spear-1", 1]],
-    "tension": [
-      ["spear-taut-1", 1], ["spear-taut-1", 1, -2], ["spear-taut-1", 1], ["spear-taut-1", 1, -2],
-      ["spear-taut-1", 1], ["spear-taut-1", 1, -2], ["spear-taut-1", 1], ["spear-taut-1", 1, -2],
-      ["spear-taut-1", 1], ["spear-taut-1", 1, -2], ["spear-taut-1", 1], ["spear-taut-1", 1, -2],
-      ["spear-taut-1", 3]
-    ]
-  }
-}
+{"spear": {"palette": "spear", "flight": [["spear-1", 1]], "tension": [["spear-taut-1", 16]]}}
