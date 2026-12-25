@@ -207,6 +207,15 @@ Letter letter_of(const Glyph *g, TextLook look, const uint32_t colors[256], floa
     a.face = FACE_CLEAR;
     a.natural = !g->word;
     if (g->word) return a;
+    /* An I with its bars needs more than the stroke it stands for, and a
+     * dot should be seen. The original leaves room around both. */
+    const float more = g->mark ? 0.4f * scale : a.right - a.left < 4 * scale ? scale : 0;
+    a.left -= more;
+    a.right += more;
+    if (g->mark) {
+        a.top -= more;
+        a.bottom += more;
+    }
     a.drop = 0;
     a.edge = 0;
     if (brightness(a.fill) > 0.25f) {
