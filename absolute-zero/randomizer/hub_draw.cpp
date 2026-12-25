@@ -75,6 +75,14 @@ void status(const Style &s, const Hub &h, float a)
     if (line) s.words({MIDDLE, 484}, 19, fade(h.run.won ? GREEN : h.run.over ? AMBER : STEEL, a), line, FACE_STORY, .5f);
 }
 
+const char *origin(const RosterMember &m)
+{
+    if (*m.file.error) return "This package is damaged.";
+    if (m.origin.fighter < 0) return "A package that somebody made.";
+    if (m.origin.changed) return m.origin.older ? "From an older version, and changed since." : "Changed by you since the import.";
+    return m.origin.older ? "Imported by an older version." : "From your Trilogy image.";
+}
+
 // Beside the list, on parchment as in the inventory: the one in the selected
 // row.
 void member(const Style &s, const Hub &h, float a)
@@ -102,9 +110,9 @@ void member(const Style &s, const Hub &h, float a)
         s.paragraph({x, y + 12}, 17, width, pale, m->file.path);
         return;
     }
-    char text[80];
-    std::snprintf(text, sizeof text, "%u pictures, %u sounds", m->pictures, m->sounds);
-    s.words({x, top + 84}, 18, pale, text, FACE_STORY);
+    char text[160];
+    std::snprintf(text, sizeof text, "%s %u pictures, %u sounds.", origin(*m), m->pictures, m->sounds);
+    s.words({x, top + 84}, 18, pale, s.clip(text, 18, width, FACE_STORY), FACE_STORY);
     if (m->width) {
         s.c.load(PORTRAIT, m->key, m->portrait, PORTRAIT_SIDE, PORTRAIT_SIDE, m->width, m->height);
         const float w = 2.f * float(m->width), t = 2.f * float(m->height), middle = right - 112;
@@ -123,6 +131,11 @@ void member(const Style &s, const Hub &h, float a)
 
 std::string title(const Hub &h)
 {
+    const RosterMember *who = hub_target(&h);
+    if (who && (h.screen == HUB_MEMBER || h.screen == HUB_SURE)) {
+        const std::string name = who->file.name;
+        return h.screen == HUB_MEMBER ? name : h.sure == HUB_DELETE ? "Delete " + name + "?" : "Import " + name + " again?";
+    }
     switch (h.screen) {
     case HUB_HOME: return "Randomizer";
     case HUB_TALE: return "Story";
@@ -140,6 +153,13 @@ std::string title(const Hub &h)
 
 const char *subtitle(const Hub &h)
 {
+    const RosterMember *who = hub_target(&h);
+    if (who && h.screen == HUB_MEMBER) return origin(*who);
+    if (who && h.screen == HUB_SURE) {
+        if (h.sure != HUB_DELETE) return "The new copy has none of your changes. The changed package moves to the folder characters-kept.";
+        return roster_guarded(who) ? "The package moves to the folder characters-kept, so nothing of it is lost."
+                                   : "The package is deleted. An import from ROM brings the fighter back.";
+    }
     switch (h.screen) {
     case HUB_HOME: return "Eight open stages. Keys, powers and items lie somewhere else each time.";
     case HUB_TALE: return "The original campaign, from Temple to Fortress.";

@@ -1,4 +1,5 @@
 {
+  "ground": 122,
   "run_rate": 3,
   "moves": ["grenade-high", "grenade-low", "riot-gun", "baton-trip", "baton-toss"],
   "keeps": ["spine-rip"],

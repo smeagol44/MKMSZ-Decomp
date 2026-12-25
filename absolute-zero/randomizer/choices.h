@@ -13,7 +13,7 @@ typedef enum {
     CHOICE_ALL_KEYS, CHOICE_ALL_POWERS,
     RUN_CHOICES,
     /* At any time, from the next stage on. */
-    CHOICE_FIGHTER = RUN_CHOICES, CHOICE_OUTFIT, CHOICE_HUE,
+    CHOICE_FIGHTER = RUN_CHOICES, CHOICE_OUTFIT, CHOICE_HUE, CHOICE_RIVAL,
     CHOICE_TURN, CHOICE_ATTACK, CHOICE_SPECIALS, CHOICE_JUMP, CHOICE_RUN,
     CHOICE_MAP, CHOICE_NEWS, CHOICE_TOASTY, CHOICE_AFTER, CHOICE_STORY, CHOICE_VOICE,
     CHOICE_COUNT
@@ -40,10 +40,13 @@ void choices_plain(Choices *c);
 bool choices_original(const Choices *c);
 /* The chosen package, or NULL for Sub-Zero and while the chosen one is absent. */
 const RosterMember *choices_character(const Choices *c);
+/* The package that stands in for Temple's Scorpion, or NULL. */
+const RosterMember *choices_rival(const Choices *c);
 /* The absent one's name as far as it is known, or NULL. */
 const char *choices_absent(const Choices *c);
 /* For another roster: the same character. While he isn't in it he is absent,
- * and stays chosen until somebody else is. The old roster is still open. */
+ * and stays chosen until somebody else is. A rival who is gone isn't missed:
+ * Scorpion fights himself again. The old roster is still open. */
 void choices_roster(Choices *c, const Roster *roster);
 /* direction 0 goes on to the next value and around. */
 void choice_step(Choices *c, Choice which, int direction);

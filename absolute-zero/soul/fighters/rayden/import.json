@@ -158,7 +158,18 @@
     "torpedo-4": {"frame": "0x2100"},
     "shock-1": {"frame": "0x2114"},
     "shock-2": {"frame": "0x2128"},
-    "shock-3": {"frame": "0x213c"}
+    "shock-3": {"frame": "0x213c"},
+    "side-1": {"frame": "0x2564"},
+    "balance-1": {"frame": "0x1e68"},
+    "balance-2": {"frame": "0x1e7c"},
+    "balance-3": {"frame": "0x1e90"},
+    "balance-4": {"frame": "0x1ea4"},
+    "balance-5": {"frame": "0x1eb8"},
+    "cast-1": {"frame": "0x1654"},
+    "cast-2": {"frame": "0x1668"},
+    "cast-3": {"frame": "0x167c"},
+    "cast-4": {"frame": "0x1690"},
+    "cast-5": {"frame": "0x16a4"}
   },
   "art": {
     "lightning-1": {"frame": "0x1fc0"},

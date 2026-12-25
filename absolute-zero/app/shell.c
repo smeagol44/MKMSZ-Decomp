@@ -698,6 +698,12 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
     PRESS(HUB_ACCEPT, 1);
     PRESS(HUB_DOWN, 1);
     SHOT("soul-manage", 1);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("soul-member", 1);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("soul-delete", 1);
+    PRESS(HUB_ACCEPT, 1);
+    PRESS(HUB_BACK, 1);
     PRESS(HUB_DOWN, 1);
     SHOT("soul-example", 1);
     hub_enter(&hub, HUB_TALE);

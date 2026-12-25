@@ -1,4 +1,5 @@
 {
+  "ground": 123,
   "run_rate": 3,
   "moves": ["high-fire", "low-fire", "shadow-uppercut", "shadow-kick", "red-shadow-kick"],
   "keeps": ["spine-rip"],

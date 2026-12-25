@@ -1,9 +1,13 @@
 /* Character packages without any media: the starter, what is wrong with a
  * package, the installed ones and a move's steps.
  *   character_test FOLDER    (made anew, in the build folder) */
+#include "build.h"
 #include "character.h"
+#include "extract.h"
+#include "poses.h"
 #include "roster.h"
 #include "starter.h"
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,7 +57,7 @@ static int starter(void)
     CHECK(!starter_write(root, "ada", "Ada", error)); /* never over another one */
     Character *c = character_open(in("ada"), error);
     CHECK(c && !strcmp(c->id, "ada") && !strcmp(c->name, "Ada") && c->moves == 2 && c->commands == 2 && c->sounds == 2);
-    for (const StateSlot *s = state_slots; s->name; ++s) CHECK(character_animation(c, s->name) >= 0 || !strncmp(s->name, "combo-", 6)); /* more combos are extra */
+    for (const StateSlot *s = state_slots; s->name; ++s) CHECK(character_animation(c, s->name) >= 0 || !strncmp(s->name, "combo-", 6) || !strcmp(s->name, "impaled")); /* more combos are extra */
     /* Forward, forward and low punch, the newest first, on either side. */
     const CharacterCommand *k = &c->command[0];
     CHECK(k->table == TABLE_LOW_PUNCH && k->mask == 0x80 && k->count == 2 && k->right[0] == 9 && k->left[1] == 8);
@@ -118,35 +122,265 @@ static int vocabulary(void)
     return 0;
 }
 
+static bool ends(const char *text, const char *end)
+{
+    return strlen(text) >= strlen(end) && !strcmp(text + strlen(text) - strlen(end), end);
+}
+
+static bool character_there(const char *path)
+{
+    Character *c = character_open(path, error);
+    character_close(c);
+    return c != NULL;
+}
+
+/* Poses for the ropes and ledges, out of the starter's others. */
+static int poses(void)
+{
+    static const char plan[] = "{\"rope-climb\": {\"make\": \"climb\", \"run\": \"run\", \"legs\": \"jump\"},"
+                               " \"ledge-hang\": {\"make\": \"hang\", \"body\": \"jump\", \"arm\": \"low-punch\"}}";
+    CHECK(soul_save(in("ada/poses.json"), plan, sizeof plan - 1) && poses_make(in("ada"), error));
+    static const char shown[] = "\"rope-climb\": [[\"rope-climb-1\", \"rope-climb-2\", \"rope-climb-3\", \"rope-climb-4\", \"rope-climb-5\", \"rope-climb-6\"]],\n"
+                                "  \"ledge-hang\": [[\"ledge-hang-1\", \"ledge-hang-2\", \"ledge-hang-3\"]],\n  ";
+    size_t size;
+    char *animations = (char *)soul_load(in("ada/animations.json"), 1 << 20, &size), *at = animations ? strstr(animations, "\"stance\"") : NULL;
+    char *more = malloc(size + sizeof shown);
+    CHECK(at && more);
+    snprintf(more, size + sizeof shown, "%.*s%s%s", (int)(at - animations), animations, shown, at);
+    CHECK(soul_save(in("ada/animations.json"), more, strlen(more)));
+    free(animations);
+    free(more);
+    Character *c = character_open(in("ada"), error);
+    CHECK(c);
+    unsigned climbing = 0, hanging = 0;
+    for (unsigned i = 0; i < c->sprites; ++i) {
+        const CharacterPicture *p = &c->sprite[i];
+        const bool rope = !strncmp(p->name, "rope-climb-", 11), ledge = !strncmp(p->name, "ledge-hang-", 11);
+        if (!rope && !ledge) continue;
+        /* A hand is at the place that he holds. */
+        CHECK(p->x > 0 && p->x < p->width && p->height > 40 && p->height < 160);
+        CHECK(!ledge || (p->y >= 0 && p->y < 20));
+        climbing += rope;
+        hanging += ledge;
+    }
+    CHECK(climbing == 6 && hanging == 3);
+    character_close(c);
+    /* The same each time. */
+    uint64_t digest[2];
+    for (int i = 0; i < 2; ++i) {
+        SoulPackage package;
+        CHECK((!i || poses_make(in("ada"), error)) && soul_open(&package, in("ada"), error));
+        digest[i] = soul_digest(&package, NULL);
+        soul_close(&package);
+    }
+    CHECK(digest[0] == digest[1]);
+    static const char *const bad[][2] = {{"{\"rope-climb\": {\"make\": \"swim\"}}", "no way to be made"},
+                                         {"{\"rope-climb\": {\"make\": \"climb\", \"run\": \"nobody\"}}", "\"nobody\", which shows nothing"}};
+    for (int i = 0; i < 2; ++i) {
+        CHECK(soul_save(in("ada/poses.json"), bad[i][0], strlen(bad[i][0])) && !poses_make(in("ada"), error));
+        CHECK(strstr(error, bad[i][1]));
+    }
+    *error = 0;
+    CHECK(soul_remove(in("ada")) && starter_write(root, "ada", "Ada", error));
+    return 0;
+}
+
+static Word big(const uint8_t *p)
+{
+    return (Word)p[0] << 24 | (Word)p[1] << 16 | (Word)p[2] << 8 | p[3];
+}
+static void put_big(uint8_t *p, Word n)
+{
+    for (int i = 0; i < 4; ++i) p[i] = (uint8_t)(n >> (24 - 8 * i));
+}
+
+/* A second fighter in an image that has only the places that he changes. */
+static int rival(void)
+{
+    enum { KIND = 0xa0f6c, PACKAGE = 0xb2108, OPENING = 0xcb144, FROZEN = 0x45954, FALL = 0x1e };
+    static const Word loads[][3] = {{0, 0x3c028029, 0x8c421c10}, {0x38, 0x3c118029, 0x8e311c10}, {0x64, 0x3c028029, 0x8c421c10},
+                                    {0x1d4, 0x3c028029, 0x8c421c10}, {0x1f8, 0x3c028029, 0x8c421c10}};
+    uint8_t *clean = calloc(1, 16 << 20), *file = clean ? clean + FIGHTER_FILE_ROM : NULL;
+    Character *c = character_open(in("ada"), error);
+    CHECK(clean && c);
+    put_big(clean + KIND, 0x802e6e48);
+    put_big(clean + PACKAGE, 0x802e6e48);
+    for (int i = 0; i < 5; ++i) put_big(clean + OPENING + loads[i][0], loads[i][1]), put_big(clean + OPENING + loads[i][0] + 4, loads[i][2]);
+    put_big(file + 4 * FALL, 0x1000);
+    /* Two lights, and their ice. */
+    file[FIGHTER_PALETTE + 2 * 32] = 0x7f, file[FIGHTER_PALETTE + 2 * 32 + 1] = 0xff;
+    for (int i = 0; i < 256; ++i) file[FROZEN + 2 * i] = i == 32 ? 0x55 : 0x11;
+    for (int own = 0; own < 2; ++own) {
+        Image image = image_open(clean);
+        Rival r;
+        CHECK(image.data);
+        rival_build(&r, own ? c : NULL, &image, clean);
+        snprintf(error, sizeof error, "%s", image.error);
+        CHECK(!*error && !r.body.full && r.body.at == (Word)RIVAL_VA && r.body.size < r.body.limit);
+        const uint8_t *his = r.body.region;
+        /* The game finds his file by his kind, in the opening too, and never the player's. */
+        CHECK(big(image.data + KIND) == r.pointer && big(image.data + PACKAGE) == r.pointer && big(his + r.pointer - r.body.at) == r.body.at);
+        for (int i = 0; i < 5; ++i) {
+            const Word high = big(image.data + OPENING + loads[i][0]), low = big(image.data + OPENING + loads[i][0] + 4);
+            CHECK((high << 16) + (Word)(int16_t)low == r.pointer && high >> 16 == loads[i][1] >> 16 && low >> 16 == loads[i][2] >> 16);
+        }
+        /* The picks lie in his own fall, at the same places as the player's in the game's. */
+        CHECK(own ? r.fall > r.body.at + FIGHTER_FILE_SIZE && r.fall < r.pointer : r.fall == r.body.at + 0x1000);
+        if (!own) CHECK(r.fall_at[0] == r.fall + 4 && r.fall_at[4] == r.fall + 28 && !r.body.words);
+        /* Played backwards, a script stops, also if it begins before its own first picture. */
+        if (own) CHECK(!big(his + r.fall - r.body.at - 4) && !big(his + r.fall - r.body.at - 8));
+        for (int i = 0; i < RIVAL_HOOKS; ++i) CHECK(r.fall_at[i] >= r.fall && r.fall_at[i] < r.pointer);
+        /* All that is filled in later lies in him and leads into him. */
+        for (unsigned i = 0; i < r.body.words; ++i) {
+            const BuildWord w = r.body.word[i];
+            const Word at = w.at & 0x80000000u ? w.at - r.body.at : w.at;
+            CHECK(at + 4 <= r.body.size && w.to - r.body.at < r.body.size);
+        }
+        if (own) {
+            CHECK(!memcmp(his + FIGHTER_PALETTE, his + DOUBLE_PALETTE, 2 * BODY_COLORS));
+            for (int i = 1; i < BODY_COLORS; ++i) CHECK(his[FROZEN + 2 * i] == 0x55 || his[FROZEN + 2 * i] == 0x11);
+        } else CHECK(!memcmp(his, file, FIGHTER_FILE_SIZE));
+        rival_free(&r);
+        free(image.data);
+    }
+    character_close(c);
+    free(clean);
+    return 0;
+}
+
 static int installed(void)
 {
-    char id[SOUL_ID];
+    char id[SOUL_ID], kept[ROSTER_PATH];
     Roster r;
     roster_open(&r, in("nowhere"));
     CHECK(!r.count && roster_find(&r, "ada") == -1);
     roster_close(&r);
-    /* From outside into the folder as one file, twice, and never over a folder. */
-    CHECK(roster_install(in("ada"), in("cast"), id, error) && !strcmp(id, "ada"));
-    CHECK(roster_install(in("cast/ada.soul"), in("cast"), id, error));
+    /* From outside into the folder as one file, and the same one again. */
+    CHECK(roster_install(in("ada"), in("cast"), id, kept, error) && !strcmp(id, "ada") && !*kept);
+    CHECK(roster_install(in("cast/ada.soul"), in("cast"), id, kept, error) && !*kept);
     CHECK(starter_write(in("cast"), "zoe", "Zoe", error) && starter_write(in("cast"), "bad", "Bad", error));
-    CHECK(!roster_install(in("cast/zoe"), in("cast"), id, error) && strstr(error, "folder"));
+    /* Somebody's folder with the same id is kept, each time under a name of its own. */
+    CHECK(starter_write(in("."), "zoe", "Zoe the second", error));
+    CHECK(roster_install(in("zoe"), in("cast"), id, kept, error) && ends(kept, "cast-kept/zoe") && soul_list(kept, false, NULL, NULL));
+    CHECK(soul_remove(in("cast/zoe.soul")) && starter_write(in("cast"), "zoe", "Zoe", error));
+    CHECK(roster_install(in("zoe"), in("cast"), id, kept, error) && ends(kept, "cast-kept/zoe-2"));
     CHECK(soul_save(in("cast/bad/animations.json"), "{}", 2) && soul_save(in("junk.soul"), "junk", 4));
-    CHECK(!roster_install(in("junk.soul"), in("cast"), id, error) && *error);
+    CHECK(!roster_install(in("junk.soul"), in("cast"), id, kept, error) && *error);
     roster_open(&r, in("cast"));
     CHECK(r.count == 3 && r.ready == 2 && roster_find(&r, "ada") == 0 && roster_find(&r, "zoe") == 1 && roster_find(&r, "bad") == -1);
     CHECK(!strcmp(r.member[2].file.name, "Bad") && *r.member[2].file.error);
+    CHECK(!strcmp(r.member[1].file.name, "Zoe the second"));
     const RosterMember *m = &r.member[0];
+    CHECK(m->origin.fighter == -1 && roster_guarded(m) && !roster_older(&r));
     CHECK(m->guides == 2 && !strcmp(m->guide[0].title, "Spark") && !strcmp(m->guide[0].command, "Forward, forward, low punch"));
     CHECK(m->width > 20 && m->height > 90 && m->key == r.member[1].key);
+    /* Deleted, but not lost. Also a damaged one. */
+    CHECK(!roster_renew(m, NULL, in("cast"), kept, error) && *error);
+    CHECK(roster_remove(m, in("cast"), kept, error) && ends(kept, "cast-kept/ada.soul") && character_there(kept));
+    CHECK(roster_remove(&r.member[2], in("cast"), kept, error) && ends(kept, "cast-kept/bad"));
     roster_close(&r);
+    roster_open(&r, in("cast"));
+    CHECK(r.count == 1 && r.ready == 1);
+    roster_close(&r);
+    return 0;
+}
+
+/* A fighter of the Trilogy without its image: a package of that name with the
+ * import's record in it. */
+static int imported(void)
+{
+    char text[80], kept[ROSTER_PATH];
+    SoulPackage p;
+    Roster r;
+    CHECK(extract_find("jax") >= 0 && extract_find("ada") == -1 && extract_revision(0) >= 2);
+    CHECK(starter_write(in("mine"), "jax", "Jax", error) && soul_open(&p, in("mine/jax"), error));
+    const uint64_t digest = soul_digest(&p, EXTRACT_RECORD);
+    CHECK(digest && digest != soul_digest(&p, SOUL_MANIFEST));
+    /* One file has the same number as the folder. */
+    CHECK(soul_pack(&p, in("mine/jax.soul"), error));
+    soul_close(&p);
+    CHECK(soul_open(&p, in("mine/jax.soul"), error) && soul_digest(&p, EXTRACT_RECORD) == digest);
+    soul_close(&p);
+    CHECK(soul_remove(in("mine/jax.soul")));
+    /* Without the record nobody knows whose work it is. */
+    roster_open(&r, in("mine"));
+    CHECK(r.ready == 1 && r.member[0].origin.fighter >= 0 && r.member[0].origin.changed && r.member[0].origin.older && !roster_older(&r));
+    roster_close(&r);
+    snprintf(text, sizeof text, "{\"digest\": \"%016" PRIx64 "\"}", digest);
+    CHECK(soul_save(in("mine/jax/" EXTRACT_RECORD), text, strlen(text)));
+    roster_open(&r, in("mine"));
+    CHECK(!r.member[0].origin.changed && r.member[0].origin.older && roster_older(&r) == 1 && !roster_guarded(&r.member[0]));
+    CHECK(soul_save(in("mine/jax/readme.txt"), "mine", 4));
+    roster_close(&r);
+    roster_open(&r, in("mine"));
+    CHECK(r.member[0].origin.changed && !roster_older(&r));
+    CHECK(soul_remove(in("mine/jax/readme.txt")) == false && !remove(in("mine/jax/readme.txt")));
+    roster_close(&r);
+    roster_open(&r, in("mine"));
+    CHECK(!roster_guarded(&r.member[0]) && roster_remove(&r.member[0], in("mine"), kept, error) && !*kept);
+    CHECK(!soul_list(in("mine-kept"), false, NULL, NULL));
+    roster_close(&r);
+    roster_open(&r, in("mine"));
+    CHECK(!r.count);
+    roster_close(&r);
+    return 0;
+}
+
+static uint64_t digest_of(const char *path)
+{
+    SoulPackage p;
+    if (!soul_open(&p, path, error)) return 0;
+    const uint64_t digest = soul_digest(&p, NULL);
+    soul_close(&p);
+    return digest;
+}
+
+/* An exchange that fails leaves everything as it was, wherever it fails: his
+ * package under another name, and somebody else's where the new one goes. */
+static int exchanged(void)
+{
+    char kept[ROSTER_PATH], id[SOUL_ID];
+    Roster r;
+    CHECK(starter_write(in("swap"), "ada", "Ada", error) && starter_write(in("."), "new", "New", error));
+    CHECK(soul_rename(in("swap/ada"), in("swap/his")) && starter_write(in("swap"), "ada", "Another", error));
+    CHECK(soul_save(in("swap/ada/animations.json"), "{}", 2)); /* the list takes his */
+    const uint64_t his = digest_of(in("swap/his")), others = digest_of(in("swap/ada")), new = digest_of(in("new"));
+    CHECK(his && others && new && his != others && new != his);
+    for (int blocked = 1; blocked >= 0; --blocked)
+        for (int guarded = 0; guarded < 2; ++guarded) {
+            /* A file where the folder for kept ones has to be, or nothing to put there. */
+            if (blocked) CHECK(soul_save(in("swap-kept"), "x", 1));
+            CHECK(!roster_exchange(in(blocked ? "new" : "nothing"), in("swap/ada"), in("swap/his"), guarded, in("swap"), kept, error));
+            CHECK(*error && !*kept);
+            CHECK(digest_of(in("swap/his")) == his && digest_of(in("swap/ada")) == others && digest_of(in("new")) == new);
+            CHECK(!digest_of(in("swap/.old-his")) && !digest_of(in("swap-kept/his")) && !digest_of(in("swap-kept/ada")));
+            CHECK(!blocked || !remove(in("swap-kept")));
+            roster_open(&r, in("swap"));
+            CHECK(r.count == 2 && r.ready == 1 && !roster_find(&r, "ada") && !strcmp(r.member[0].file.name, "Ada"));
+            roster_close(&r);
+        }
+    /* The same one again, from outside, while nothing can be kept. */
+    CHECK(soul_folder(in("again")) && soul_rename(in("swap/his"), in("again/his")));
+    CHECK(soul_save(in("again/ada.soul"), "junk", 4) && soul_save(in("again-kept"), "x", 1));
+    CHECK(!roster_install(in("again/his"), in("again"), id, kept, error) && digest_of(in("again/his")) == his);
+    CHECK(!digest_of(in("again/.ada-new.soul")) && !remove(in("again-kept")));
+    CHECK(roster_install(in("again/his"), in("again"), id, kept, error) && ends(kept, "again-kept/ada.soul"));
+    CHECK(digest_of(in("again/ada.soul")) == his && !digest_of(in("again/his")));
+    /* And one that works, with both kept. */
+    CHECK(roster_exchange(in("new"), in("swap/ada"), in("again/ada.soul"), true, in("swap"), kept, error) && ends(kept, "swap-kept/ada.soul"));
+    CHECK(digest_of(kept) == his && digest_of(in("swap-kept/ada")) == others && digest_of(in("swap/ada")) == new && !digest_of(in("new")));
     return 0;
 }
 
 /* What an earlier run left. */
 static void clear(void)
 {
-    static const char *const folders[] = {"ada", "cast/zoe", "cast/bad"};
-    for (int i = 0; i < 3; ++i) soul_remove(in(folders[i]));
+    static const char *const packages[] = {"ada", "zoe", "cast/zoe", "cast/zoe.soul", "cast/bad", "cast/ada.soul", "cast-kept/zoe", "cast-kept/zoe-2",
+                                           "cast-kept/bad", "cast-kept/ada.soul", "mine/jax", "mine/jax.soul", "new", "swap/his", "swap/.old-his", "swap/ada", "swap-kept/ada", "swap-kept/his",
+                                           "swap-kept/ada.soul", "again/his", "again/ada.soul", "again-kept/ada.soul"};
+    for (size_t i = 0; i < sizeof packages / sizeof *packages; ++i) soul_remove(in(packages[i]));
+    remove(in("swap-kept")); /* a file, if one is left */
+    remove(in("again-kept"));
 }
 
 int main(int argc, char **argv)
@@ -154,8 +388,8 @@ int main(int argc, char **argv)
     if (argc != 2) return 2;
     snprintf(root, sizeof root, "%s", argv[1]);
     clear();
-    if (!soul_folder(root) || starter() || refusals() || vocabulary() || installed()) return 1;
+    if (!soul_folder(root) || starter() || refusals() || poses() || rival() || vocabulary() || installed() || imported() || exchanged()) return 1;
     clear();
-    puts("Characters: the starter, 14 refusals, more of the vocabulary and the installed ones");
+    puts("Characters: the starter, 14 refusals, made poses, a rival, more of the vocabulary, the installed ones and exchanges that fail");
     return 0;
 }

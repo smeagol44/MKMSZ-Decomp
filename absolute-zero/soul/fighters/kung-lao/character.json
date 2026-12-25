@@ -1,4 +1,5 @@
 {
+  "ground": 115,
   "run_rate": 3,
   "moves": ["hat", "dive-kick", "teleport", "spin"],
   "keeps": ["spine-rip"],

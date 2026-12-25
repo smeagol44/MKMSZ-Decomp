@@ -144,5 +144,21 @@
     ]
   ],
   "air-reach": [["air-reach-1", "air-reach-2"]],
-  "air-hold": [["air-hold-1", "air-hold-2", "air-hold-3", "air-hold-4", "air-hold-5", "air-hold-6"]]
+  "air-hold": [["air-hold-1", "air-hold-2", "air-hold-3", "air-hold-4", "air-hold-5", "air-hold-6"]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-1", "balance-3", "balance-4"]],
+  "cast": [["turn-2", "cast-1", "cast-2"]]
 }

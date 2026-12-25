@@ -176,7 +176,18 @@
     "shadow-uppercut-1": {"frame": "0x2564"},
     "shadow-uppercut-2": {"frame": "0x257c"},
     "shadow-uppercut-3": {"frame": "0x2590"},
-    "shadow-uppercut-4": {"frame": "0x25a4"}
+    "shadow-uppercut-4": {"frame": "0x25a4"},
+    "side-1": {"frame": "0x231c"},
+    "balance-1": {"frame": "0x2048"},
+    "balance-2": {"frame": "0x205c"},
+    "balance-3": {"frame": "0x2070"},
+    "balance-4": {"frame": "0x2084"},
+    "balance-5": {"frame": "0x2098"},
+    "cast-1": {"frame": "0x1694"},
+    "cast-2": {"frame": "0x16a8"},
+    "cast-3": {"frame": "0x16bc"},
+    "cast-4": {"frame": "0x16d0"},
+    "cast-5": {"frame": "0x16e4"}
   },
   "art": {
     "fire-1": {"part": "0x21b8"},

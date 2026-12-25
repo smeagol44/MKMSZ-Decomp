@@ -137,5 +137,21 @@
   ],
   "ball-start": [["ball-start-1", "ball-start-2", "ball-start-3"]],
   "air-reach": [["choke-1", "throw-1"]],
-  "air-hold": [["throw-2", "throw-3", "throw-4"]]
+  "air-hold": [["throw-2", "throw-3", "throw-4"]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "turn-2", "balance-2", "balance-3", "balance-4"]],
+  "cast": [["turn-1", "cast-1", "cast-2", "cast-3", "cast-4"]]
 }

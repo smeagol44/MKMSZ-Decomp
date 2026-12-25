@@ -195,7 +195,16 @@
     "choke-5": {"frame": "0x2a0c"},
     "ball-start-1": {"frame": "0x2800"},
     "ball-start-2": {"frame": "0x2814"},
-    "ball-start-3": {"frame": "0x2828"}
+    "ball-start-3": {"frame": "0x2828"},
+    "side-1": {"frame": "0x25dc"},
+    "balance-1": {"frame": "0x2290"},
+    "balance-2": {"frame": "0x22b8"},
+    "balance-3": {"frame": "0x22cc"},
+    "balance-4": {"frame": "0x22e0"},
+    "cast-1": {"frame": "0x18f0", "over": "0x1904", "over_map": 0},
+    "cast-2": {"frame": "0x18f0", "over": "0x191c", "over_map": 0},
+    "cast-3": {"frame": "0x18f0", "over": "0x1930", "over_map": 0},
+    "cast-4": {"frame": "0x18f0", "over": "0x1944", "over_map": 0}
   },
   "art": {
     "knife-1": {"frame": "0x23e8"},

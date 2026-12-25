@@ -224,6 +224,8 @@ static void remove_one(void *context, const char *name, bool folder)
 bool soul_remove(const char *path)
 {
     char manifest[1024];
+    const size_t size = strlen(path), ending = strlen(SOUL_ENDING);
+    if (size > ending && !strcmp(path + size - ending, SOUL_ENDING) && kind(path) == 1) return delete_one(path, false);
     if (snprintf(manifest, sizeof manifest, "%s/" SOUL_MANIFEST, path) >= (int)sizeof manifest || kind(manifest) != 1) return false;
     Removal r = {path, true};
     return soul_list(path, true, remove_one, &r) && r.good && delete_one(path, true);

@@ -1,0 +1,4 @@
+{
+  "rope-climb": {"make": "climb", "run": "run", "legs": "side-1", "reaches": [[6, 8, 4], [2, 1, 9]]},
+  "ledge-hang": {"make": "hang", "body": "side-1", "arm": "low-punch-2"}
+}

@@ -1,6 +1,8 @@
 #include "extract.h"
 #include "donor.h"
+#include "poses.h"
 #include <byward/wess.h>
+#include <inttypes.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -412,16 +414,47 @@ static JsonFile template_json(Job *j, const char *name)
     return out;
 }
 
-bool extract_character(const uint8_t *donor, unsigned index, const char *folder, char error[SOUL_REASON])
+int extract_find(const char *id)
+{
+    for (unsigned i = 0; extract_id(i); ++i)
+        if (!strcmp(extract_id(i), id)) return (int)i;
+    return -1;
+}
+
+int extract_revision(unsigned index)
+{
+    const TemplateFile *files = files_of(index), *manifest = files ? file_of(files, SOUL_MANIFEST) : NULL;
+    JsonFile file = manifest ? json_read((const char *)manifest->data, manifest->size) : (JsonFile){0};
+    const int revision = file.root ? (int)number(file.root, "revision", 1) : 1;
+    json_free(&file);
+    return revision;
+}
+
+static void record(Job *j)
+{
+    SoulPackage package;
+    if (j->bad || !soul_open(&package, j->root, j->error)) {
+        j->bad = true;
+        return;
+    }
+    const uint64_t digest = soul_digest(&package, EXTRACT_RECORD);
+    soul_close(&package);
+    char text[96];
+    const int size = snprintf(text, sizeof text, "{\"from\": \"mkt\", \"digest\": \"%016" PRIx64 "\"}\n", digest);
+    if (digest) save(j, EXTRACT_RECORD, text, (size_t)size);
+    else fail(j, "The new package can't be read.");
+}
+
+bool extract_aside(const uint8_t *donor, unsigned index, const char *folder, char made[EXTRACT_PATH], char error[SOUL_REASON])
 {
     static const char *const folders[] = {"", "/moves", "/sprites", "/art", "/icons", "/sounds"};
     enum { TEXT = 1 << 17 };
     Job job = {.donor = donor, .files = files_of(index), .error = error}, *j = &job;
-    char path[1200], last[1100];
+    char path[EXTRACT_PATH];
     *error = 0;
     if (!j->files) return fail(j, "There is no such fighter.");
-    snprintf(last, sizeof last, "%s/%s", folder, j->files->fighter);
-    snprintf(j->root, sizeof j->root, "%.1000s/%s-new", folder, j->files->fighter);
+    /* A point in front hides it from soul_scan. */
+    snprintf(j->root, sizeof j->root, "%.1000s/.%s-new", folder, j->files->fighter);
     soul_remove(j->root);
     for (int i = 0; i < 6; ++i) {
         snprintf(path, sizeof path, "%s%s", j->root, folders[i]);
@@ -450,10 +483,21 @@ bool extract_character(const uint8_t *donor, unsigned index, const char *folder,
     json_free(&import);
     json_free(&arts);
     json_free(&effects);
-    if (!j->bad) {
-        soul_remove(last);
-        if (!soul_rename(j->root, last)) fail(j, "%s can't be written.", last);
-    }
+    if (!j->bad) j->bad = !poses_make(j->root, error);
+    record(j);
     if (j->bad) soul_remove(j->root);
+    else snprintf(made, EXTRACT_PATH, "%s", j->root);
     return !j->bad;
+}
+
+bool extract_character(const uint8_t *donor, unsigned index, const char *folder, char error[SOUL_REASON])
+{
+    char made[EXTRACT_PATH], last[EXTRACT_PATH];
+    if (!extract_aside(donor, index, folder, made, error)) return false;
+    snprintf(last, sizeof last, "%s/%s", folder, extract_id(index));
+    soul_remove(last);
+    if (soul_rename(made, last)) return true;
+    soul_remove(made);
+    snprintf(error, SOUL_REASON, "%.150s can't be written.", last);
+    return false;
 }

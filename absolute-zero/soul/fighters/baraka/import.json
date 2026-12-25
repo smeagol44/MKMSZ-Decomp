@@ -162,7 +162,15 @@
     "spin-2": {"frame": "0x21e0"},
     "spin-3": {"frame": "0x21f4"},
     "spin-4": {"frame": "0x2208"},
-    "spin-5": {"frame": "0x221c"}
+    "spin-5": {"frame": "0x221c"},
+    "side-1": {"frame": "0x2598"},
+    "balance-1": {"frame": "0x1ee4"},
+    "balance-2": {"frame": "0x1ef8"},
+    "balance-3": {"frame": "0x1f0c"},
+    "balance-4": {"frame": "0x1f20"},
+    "balance-5": {"frame": "0x1f34"},
+    "cast-1": {"frame": "0x1688"},
+    "cast-2": {"frame": "0x169c"}
   },
   "art": {
     "spark-1": {"frame": "0x1fac"},

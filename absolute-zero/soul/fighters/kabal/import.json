@@ -190,7 +190,17 @@
     "saw-throw-2": {"frame": "0x28ac"},
     "dash-1": {"frame": "0x28c0"},
     "dash-2": {"frame": "0x28d4"},
-    "dash-3": {"frame": "0x28e8"}
+    "dash-3": {"frame": "0x28e8"},
+    "side-1": {"frame": "0x2660"},
+    "balance-1": {"frame": "0x2490"},
+    "balance-2": {"frame": "0x24a4"},
+    "balance-3": {"frame": "0x24b8"},
+    "balance-4": {"frame": "0x24cc"},
+    "cast-1": {"frame": "0x1960"},
+    "cast-2": {"frame": "0x1974"},
+    "cast-3": {"frame": "0x1988"},
+    "cast-4": {"frame": "0x199c"},
+    "cast-5": {"frame": "0x19b0"}
   },
   "art": {
     "beam-1": {"frame": "0x2544"},

@@ -1,4 +1,5 @@
 {
+  "ground": 124,
   "run_rate": 3,
   "moves": ["net", "bomb-near", "bomb-far", "teleport", "air-throw"],
   "keeps": ["spine-rip"],

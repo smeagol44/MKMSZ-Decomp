@@ -185,7 +185,17 @@
     "call-2": {"frame": "0x3414"},
     "call-3": {"frame": "0x3428"},
     "call-4": {"frame": "0x343c"},
-    "call-5": {"frame": "0x3450"}
+    "call-5": {"frame": "0x3450"},
+    "side-1": {"frame": "0x2c80"},
+    "balance-1": {"frame": "0x2af0"},
+    "balance-2": {"frame": "0x2b04"},
+    "balance-3": {"frame": "0x2b18"},
+    "balance-4": {"frame": "0x2b2c"},
+    "balance-5": {"frame": "0x2b40"},
+    "cast-1": {"frame": "0x2f80"},
+    "cast-2": {"frame": "0x20d4"},
+    "cast-3": {"frame": "0x20e8"},
+    "cast-4": {"frame": "0x20fc"}
   },
   "art": {
     "orb-1": {"frame": "0x3804"},

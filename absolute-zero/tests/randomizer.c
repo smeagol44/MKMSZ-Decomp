@@ -258,7 +258,7 @@ static int hub_walk(void)
     CHECK(h.rows[2].item == ROW_ROSTER);
     hub_nav(&h, HUB_RIGHT);
     CHECK(!h.draft.value[CHOICE_FIGHTER] && *h.notice && !hub_take(&h));
-    static RosterMember members[3] = {{.file = {.id = "ada", .name = "Ada"}}, {.file = {.id = "zoe", .name = "Zoe"}},
+    static RosterMember members[3] = {{.file = {.id = "ada", .name = "Ada"}, .origin = {-1, true, false}}, {.file = {.id = "zoe", .name = "Zoe"}, .origin = {-1, true, false}},
                                       {.file = {.name = "broken", .error = "no manifest"}}};
     const Roster roster = {members, 3, 2}, fewer = {members + 1, 2, 1};
     hub_roster(&h, &roster);
@@ -295,6 +295,15 @@ static int hub_walk(void)
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=ada\n") && choices_absent(&read));
     choices_roster(&read, &roster);
     CHECK(!choices_absent(&read) && choices_character(&read) == &members[0]);
+    /* The one in Scorpion's place is kept the same way, but not missed. */
+    choice_step(&read, CHOICE_RIVAL, 1);
+    CHECK(choices_rival(&read) == &members[0] && choices_character(&read) == &members[0] && !choices_original(&read));
+    CHECK(choices_write(&read, CHOICE_RIVAL, CHOICE_RIVAL + 1, text, sizeof text) && !strcmp(text, "rival=ada\n"));
+    choices_roster(&read, &fewer);
+    CHECK(!choices_rival(&read) && choices_write(&read, CHOICE_RIVAL, CHOICE_RIVAL + 1, text, sizeof text) && !strcmp(text, "rival=\n"));
+    choices_roster(&read, &roster);
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "rival=zoe\nfighter=ada\n") && choices_rival(&read) == &members[1]);
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "rival=nobody\n") && !choices_rival(&read) && !choices_absent(&read));
     strcpy(members[0].file.id, "sektor");
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=1\n") && choices_character(&read) == &members[0]);
     hub_nav(&h, HUB_DOWN);
@@ -331,7 +340,41 @@ static int hub_walk(void)
     CHECK(!strcmp(value, "In the story"));
     hub_nav(&h, HUB_DOWN);
     hub_nav(&h, HUB_ACCEPT);
-    CHECK(!hub_take(&h) && *h.notice && !h.tale.value[CHOICE_FIGHTER]);
+    CHECK(!hub_take(&h) && !h.tale.value[CHOICE_FIGHTER] && h.screen == HUB_MEMBER);
+    /* Somebody's own package can only be deleted, and after a question. */
+    CHECK(h.count == 2 && h.rows[0].item == ROW_DELETE && hub_target(&h) == &roster.member[0]);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_SURE && h.rows[0].item == ROW_BACK && !hub_take(&h));
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_MEMBER && !hub_take(&h));
+    /* One from the image can come again: at once as long as nobody changed him. */
+    roster.member[0].origin = (RosterOrigin){0, false, true};
+    hub_nav(&h, HUB_BACK);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.count == 3 && h.rows[0].item == ROW_AGAIN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_MEMBER && hub_take(&h) == HUB_AGAIN);
+    roster.member[0].origin.changed = true;
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_SURE && !hub_take(&h));
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_MEMBER && hub_take(&h) == HUB_AGAIN);
+    hub_nav(&h, HUB_BACK);
+    /* An update is offered for the older ones that nobody changed. */
+    hub_enter(&h, HUB_SOUL);
+    CHECK(h.count == 3);
+    roster.member[0].origin.changed = false;
+    hub_enter(&h, HUB_SOUL);
+    CHECK(h.count == 4 && h.rows[2].item == ROW_UPDATE);
+    h.selected = 2;
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(hub_take(&h) == HUB_UPDATE);
+    roster.member[0].origin = (RosterOrigin){-1, true, false};
+    hub_enter(&h, HUB_SOUL);
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    hub_take(&h);
     hub_nav(&h, HUB_BACK);
     CHECK(h.screen == HUB_SOUL && h.rows[h.selected].item == ROW_ROSTER && !hub_take(&h));
     hub_nav(&h, HUB_BACK);

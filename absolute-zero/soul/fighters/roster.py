@@ -46,6 +46,7 @@ WHEN = {1: "away", 3: "toward", 4: "down", 6: "up"}
 NEVER, KNOCKBACK_DAMAGE = 7, 10
 ROOTS = {"high-punch": 0x800A8EB0, "high-kick": 0x800A8F28}
 RAM = 0x80000000
+GROUNDS = 0xA3620
 POWERS = ("ice-blast", "slide", "directional-ice", "air-ice-blast", "ice-clone", "ice-shatter", "super-slide",
           "freeze-on-contact", "polar-blast")
 MOST_COMBOS = 4  # as many states has the game room for
@@ -320,8 +321,10 @@ class Fighter:
         flat = self.sprite(landing[-1][0], "lying")
         out["lying"] = [[flat]]
         out["long-fall"] = [[rows[-1]] * 8 + [{"loop": 0}]]
-        dead = (rows + [flat] * 6)[:6]
-        out["death"] = [dead[:5] + [{"rate": 5}, dead[5], {"rate": 3}] + [flat] * 4, [flat]]
+        # The game's own fighter stays on his knees for three seconds. Whoever
+        # falls has to have reached the ground by then: he would hang there.
+        dead = (rows + [flat] * 5)[:5]
+        out["death"] = [dead + [{"rate": 5}, flat, {"rate": 3}] + [flat] * 4, [flat]]
 
     def throw(self, out):
         """The game's throw has 2, 5 and 2 pictures; his are spread over them."""
@@ -716,6 +719,10 @@ class Fighter:
         own = "blue" if b > 0.7 * max(r, g) else "green" if g > r else "red"
         return {"entries": entries, "own": own}
 
+    def ground(self):
+        """How far his place lies above the ground: the donor keeps a height for each fighter."""
+        return int.from_bytes(self.mkt[GROUNDS + 2 * self.id :][:2], "big")
+
     # ---- All of it -----------------------------------------------------------------------------
     def write(self):
         folder = self.folder()
@@ -732,7 +739,7 @@ class Fighter:
             if not (folder / name).exists():
                 save(name, value)
 
-        save("soul.json", {"soul": 1, "id": self.name, "name": self.plan["name"], "game": "mkmsz", "revision": 1})
+        save("soul.json", {"soul": 1, "id": self.name, "name": self.plan["name"], "game": "mkmsz", "revision": 2})
         save("animations.json", animations)
         save("art.json", arts)
         save("effects.json", effects)
@@ -744,6 +751,7 @@ class Fighter:
                              "palettes": colors, "sounds": waves, "icons": plans})
         kept = folder / "character.json"
         whole = json.loads(kept.read_text()) if kept.exists() else {"run_rate": 3, "moves": []}
+        whole = {"ground": self.ground()} | {k: v for k, v in whole.items() if k != "ground"}
         whole["keeps"] = self.plan.get("keeps", ["spine-rip"])
         whole |= {"powers": powers, "voices": said, "combos": self.combos(), "outfit": self.outfit()}
         if throw:

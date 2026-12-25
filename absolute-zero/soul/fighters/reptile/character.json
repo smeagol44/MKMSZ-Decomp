@@ -1,4 +1,5 @@
 {
+  "ground": 116,
   "run_rate": 3,
   "moves": ["fast-forceball", "acid-spit", "slow-forceball", "elbow-dash", "invisibility"],
   "keeps": ["spine-rip", "polar-blast"],

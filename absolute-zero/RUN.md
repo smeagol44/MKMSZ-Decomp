@@ -202,13 +202,21 @@ In the main menu open **Extras**, **S.O.U.L.**, **Import character** and choose
 needed for them. It is only read. While it stays where it was it also brings
 "Toasty!" and other voices for Temple's opening, both of which can be switched off.
 
-**Manage characters** lists everybody who is installed, with his moves. **Add an
+**Manage characters** lists everybody who is installed, with his moves. Choose one to **import him again** or to **delete** him.
+Your saves stay, and the menu says so if one needs a character that is gone. **Update characters**
+appears when some were imported by an older version. Use it once after SOUL II: it corrects how fighters stand, climb, hang and pick things up, and
+needs the Trilogy image. Characters that you changed or made are never overwritten. An update leaves them alone,
+and if you delete or replace one yourself, the folder moves to `characters-kept`.
+
+**Add an
 example** writes a character to change, without any other game. **Import character**,
 **From package** takes a `.soul` file from somebody else. [How to make one](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul.md#make-a-character).
 
 Everybody who is installed can play in both modes. Choose under **Character** in
 **Story** and in **Randomizer**. If the chosen one is missing or damaged, the menu
 says so and keeps the choice until you import him or pick another.
+
+**Scorpion in Temple**, in the settings of both modes, puts somebody else in his place, in the opening and in the fight. He has his own looks and fights the way Scorpion does.
 
 Packages made from the image hold pictures and sounds of that game. Keep them to
 yourself.

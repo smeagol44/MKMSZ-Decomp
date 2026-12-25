@@ -188,7 +188,17 @@
     "acid-spit-3": {"frame": "0x3174"},
     "invisibility-1": {"frame": "0x2f58"},
     "invisibility-2": {"frame": "0x2f6c"},
-    "invisibility-3": {"frame": "0x2f80"}
+    "invisibility-3": {"frame": "0x2f80"},
+    "side-1": {"frame": "0x2c80"},
+    "balance-1": {"frame": "0x2af0"},
+    "balance-2": {"frame": "0x2b04"},
+    "balance-3": {"frame": "0x2b18"},
+    "balance-4": {"frame": "0x2b2c"},
+    "balance-5": {"frame": "0x2b40"},
+    "cast-1": {"frame": "0x20d4"},
+    "cast-2": {"frame": "0x20e8"},
+    "cast-3": {"frame": "0x20fc"},
+    "cast-4": {"frame": "0x3400"}
   },
   "art": {
     "forceball-1": {"frame": "0x3078"},

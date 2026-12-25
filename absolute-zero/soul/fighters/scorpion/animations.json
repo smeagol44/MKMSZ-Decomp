@@ -149,7 +149,7 @@
   ],
   "death": [
     [
-      "knockdown-1", "knockdown-2", "knockdown-3", "knockdown-4", "knockdown-5", {"rate": 5}, "knockdown-6",
+      "knockdown-1", "knockdown-2", "knockdown-3", "knockdown-4", "knockdown-5", {"rate": 5}, "lying-1",
       {"rate": 3}, "lying-1", "lying-1", "lying-1", "lying-1"
     ],
     ["lying-1"]
@@ -175,5 +175,21 @@
   "spear": [["spear-1", "spear-2", "uppercut-3", "spear-3"], ["spear-4", "spear-5", "spear-6", "spear-7"]],
   "rush": [["flip-punch-1", "flip-punch-2", "flip-punch-3"]],
   "air-reach": [["air-reach-1", "throw-1"]],
-  "air-hold": [["throw-2", "throw-3", "throw-4", "throw-5", "throw-6", "throw-7"]]
+  "air-hold": [["throw-2", "throw-3", "throw-4", "throw-5", "throw-6", "throw-7"]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-3", "balance-4", "balance-5"]],
+  "cast": [["cast-1", "cast-2", "cast-3", "cast-4", "cast-5"]]
 }
