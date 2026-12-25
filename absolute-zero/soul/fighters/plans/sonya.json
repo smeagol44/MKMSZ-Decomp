@@ -1,5 +1,14 @@
 {
   "fighter": 1,
   "name": "Sonya",
-  "color": "#30a050"
+  "color": "#30a050",
+  "sounds": {"rings": 0, "square": 4, "bicycle": 3, "bicycle-shout": 5},
+  "scripts": {"rings": "0:36/0,1", "square": "1:3/0", "leg-grab": "1:0/0,1,2", "bicycle": "1:1/0,1@0"},
+  "art": {"rings": {"flight": ["0:67/0"], "steps": 1, "palette": "0x800bb38c"}},
+  "effects": {},
+  "about": {
+    "square-punch": "Rises in an arc and comes down fist first.",
+    "leg-grab": "A handstand, and an enemy flies over her."
+  },
+  "recolor": {"0x800bb348": ["0:36/0[0:4]", "0:36/1"]}
 }

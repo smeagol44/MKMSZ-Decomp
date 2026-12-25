@@ -1,0 +1,15 @@
+{
+  "title": "High Shadow Bolt",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "down", "back"], "window": 32}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "fire"},
+    {"do": "animate", "animation": "fire", "rate": 1},
+    {"do": "throw", "projectile": "high-fire"},
+    {"do": "wait", "steps": 5},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

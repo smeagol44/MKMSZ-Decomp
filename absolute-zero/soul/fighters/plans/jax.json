@@ -1,5 +1,20 @@
 {
   "fighter": 2,
   "name": "Jax",
-  "color": "#6040a0"
+  "color": "#6040a0",
+  "sounds": {"missile": 0, "grab": 6, "dash": 3, "pound": 5},
+  "scripts": {
+    "missile": "0:36/0,1",
+    "gotcha": "1:1/0",
+    "gotcha-beat": "1:1/1,2",
+    "dash": "1:2/0,1",
+    "pound": "1:5/0",
+    "pound-shock": "^1:0/2"
+  },
+  "art": {"missile": {"flight": ["0:67/0"], "steps": 1, "loop": 3}},
+  "effects": {},
+  "about": {
+    "gotcha": "Holds an enemy and strikes again and again.",
+    "ground-pound": "Shakes everyone who stands before him."
+  }
 }

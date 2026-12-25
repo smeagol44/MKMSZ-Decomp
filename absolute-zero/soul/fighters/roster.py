@@ -18,6 +18,8 @@ used here. Only a developer needs this; a template holds nothing of either game.
 A plan names scripts like this: "1:9/4" is phase 4 of entry 9 of his second
 table, "1:9" all of its phases. "0+1" joins phases, "~" behind one reverses it,
 "[1:3]" takes a part, and "@2" behind everything loops to picture 2.
+"recolor" lists, by palette, those that the donor shows in other colors than his.
+"^1:9/0,2" keeps what the donor draws over him, with "#0x1234" for its colors.
 "0x1234" in place of "1:9" is a script by its place, "fx:4" one of the effects
 that all fighters share.
 """
@@ -70,7 +72,7 @@ class Fighter:
         self.palette_at = be32(mkt, 0xA3660 + 4 * self.plan.get("palette_of", self.id))
         self.colors = effects.mkt_palette(mkt, self.palette_at)
         self.sprites, self.names, self.maps, self.shift = {}, {}, [], {}
-        self.pictures, self.palettes = {}, {}
+        self.pictures, self.palettes, self.recolor = {}, {}, None
 
     def word(self, at):
         return self.donor.m32(at)
@@ -134,7 +136,11 @@ class Fighter:
         count = sum(n.rsplit("-", 1)[0] == name for n in self.names.values())
         self.names[key] = f"{name}-{count + 1}"
         row = {"frame": hex(rel)}
-        if frame.get("own_palette"):
+        if self.recolor is None:
+            self.recolor = {r: int(at, 16) for at, refs in self.plan.get("recolor", {}).items() for ref in refs for p in self.reference(ref)[0] for r in p}
+        if rel in self.recolor:
+            row["map"] = self.nearest(self.recolor[rel])
+        elif frame.get("own_palette"):
             row["map"] = self.nearest(frame["own_palette"])
         if over is not None:
             row |= {"over": hex(over[0]), "over_map": self.nearest(over[1])}
@@ -223,6 +229,18 @@ class Fighter:
             rows.append(row)
         return rows, int(loop) if loop else None
 
+    def covered(self, ref):
+        """The same as (picture, picture on top), whose palette may follow a "#"."""
+
+        ref, _, colors = ref.partition("#")
+        where, _, phases = ref.partition("/")
+        table, index = where.split(":")
+        got, rows = self.shown(self.table[int(table)][int(index, 0)]), []
+        for part in phases.split(","):
+            n, a, b = re.fullmatch(r"(\d+)(?:\[(\d*):(\d*)\])?", part).groups()
+            rows.append([(r, (o[0], int(colors, 16)) if o and colors else o) for r, o in got[int(n)][int(a or 0) : int(b) if b else None]])
+        return rows, None
+
     def frames_of(self, at):
         out = []
         for phase in self.read(at, 24):
@@ -266,8 +284,12 @@ class Fighter:
     def told(self, name, ref):
         if isinstance(ref, list):  # several places joined to one animation
             return [phase for one in ref for phase in self.told(name, one)]
-        rows, loop = self.reference(ref)
-        out = [[self.sprite(r, name) for r in row] for row in rows]
+        if ref.startswith("^"):  # with what is drawn over him
+            rows, loop = self.covered(ref[1:])
+        else:
+            rows, loop = self.reference(ref)
+            rows = [[(r, None) for r in row] for row in rows]
+        out = [[self.sprite(r, name, o) for r, o in row] for row in rows]
         if loop is not None:
             out[-1].append({"loop": loop})
         return out

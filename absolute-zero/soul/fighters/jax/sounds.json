@@ -1,5 +1,8 @@
 {
-  "throw-throw": {"wave": "sounds/throw-throw.wav", "level": 115, "length": 0.808},
+  "missile": {"wave": "sounds/missile.wav", "level": 105, "length": 1.367},
+  "grab": {"wave": "sounds/grab.wav", "level": 110, "length": 0.487},
+  "dash": {"wave": "sounds/dash.wav", "level": 110, "length": 0.604},
+  "pound": {"wave": "sounds/pound.wav", "level": 115, "length": 0.808},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 118, "length": 0.225},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 115, "length": 0.204},
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 110, "length": 0.404},

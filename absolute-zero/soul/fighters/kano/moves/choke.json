@@ -1,0 +1,27 @@
+{
+  "title": "Choke",
+  "power": "ice-clone",
+  "cooldown": 64,
+  "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin"},
+    {"do": "animate", "animation": "choke", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [80, 0, 70, 70], "damage": 8, "blocked_damage": 0, "reaction": "choked"},
+      "steps": 4,
+      "hit": [
+        {
+          "do": "repeat",
+          "count": 3,
+          "steps": [{"do": "shake", "x": 2, "count": 3, "steps": 1}, {"do": "hurt", "damage": 6}]
+        },
+        {"do": "wait", "steps": 4},
+        {"do": "finish", "rate": 2},
+        {"do": "end"}
+      ]
+    },
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

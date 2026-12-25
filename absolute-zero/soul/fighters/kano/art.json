@@ -1,1 +1,9 @@
-{}
+{
+  "knife": {
+    "palette": "knife",
+    "flight": [
+      ["knife-1", 1], ["knife-2", 1], ["knife-3", 1], ["knife-4", 1], ["knife-5", 1],
+      ["knife-6", 1], ["knife-7", 1], ["knife-8", 1], ["knife-9", 1], ["knife-10", 1]
+    ]
+  }
+}

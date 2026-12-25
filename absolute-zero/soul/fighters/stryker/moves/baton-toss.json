@@ -1,0 +1,30 @@
+{
+  "title": "Baton Toss",
+  "power": "directional-ice",
+  "cooldown": 48,
+  "commands": [{"press": "low-kick", "sequence": ["forward", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "rush"},
+    {"do": "show", "animation": "toss", "frame": 0},
+    {"do": "move", "speed": 19.2},
+    {
+      "do": "strike",
+      "strike": {"box": [70, 0, 60, 100], "damage": 24, "blocked_damage": 4, "reaction": "tossed"},
+      "steps": 12,
+      "hit": [
+        {"do": "stop"},
+        {"do": "next", "frames": 1},
+        {
+          "do": "repeat",
+          "count": 5,
+          "steps": [{"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]
+        },
+        {"do": "finish", "rate": 2},
+        {"do": "end"}
+      ]
+    },
+    {"do": "stop"},
+    {"do": "end"}
+  ]
+}

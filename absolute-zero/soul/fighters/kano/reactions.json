@@ -1,1 +1,6 @@
-{}
+{
+  "knife": {"do": "stagger", "push": 8},
+  "swipe": {"do": "knockback", "x": 6.4, "y": -6.8, "gravity": 0.848},
+  "choked": {"do": "shocked", "steps": 34, "every": 2, "at": [44, 0], "sway": 3, "gravity": 1.2},
+  "ball": {"do": "knockback", "x": 9.6, "y": -5.1, "gravity": 0.848}
+}

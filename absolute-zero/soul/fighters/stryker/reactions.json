@@ -1,1 +1,5 @@
-{}
+{
+  "blast": {"do": "knockback", "x": 3.2, "y": -15.2, "gravity": 1.44},
+  "shot": {"do": "stagger", "push": 6},
+  "tossed": {"do": "knockback", "x": -12, "y": -12.8, "gravity": 2.0}
+}

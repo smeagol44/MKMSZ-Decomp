@@ -1,1 +1,9 @@
-{}
+{
+  "knife": {
+    "art": "knife",
+    "speed": 12.8,
+    "at": [0, 12],
+    "level": "body",
+    "strike": {"box": [9, -28, 19, 38], "damage": 19, "blocked_damage": 3, "reaction": "knife"}
+  }
+}

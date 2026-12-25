@@ -1,1 +1,6 @@
-{}
+{
+  "missile": {"do": "stagger", "push": 8.8},
+  "gotcha": {"do": "shocked", "steps": 40, "every": 2, "at": [56, 0], "sway": 3, "gravity": 1.2},
+  "dash": {"do": "knockback", "x": 12.8, "y": -10.2, "gravity": 1.68},
+  "shaken": {"do": "knockback", "x": 0, "y": -6.8, "gravity": 1.2}
+}

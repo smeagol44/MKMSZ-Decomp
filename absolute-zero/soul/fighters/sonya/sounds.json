@@ -1,4 +1,8 @@
 {
+  "rings": {"wave": "sounds/rings.wav", "level": 110, "length": 0.954},
+  "square": {"wave": "sounds/square.wav", "level": 110, "length": 0.75},
+  "bicycle": {"wave": "sounds/bicycle.wav", "level": 110, "length": 0.708},
+  "bicycle-shout": {"wave": "sounds/bicycle-shout.wav", "level": 120, "length": 1.271},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 110, "length": 0.317},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 110, "length": 0.242},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 110, "length": 0.342},

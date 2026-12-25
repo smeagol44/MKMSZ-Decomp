@@ -1,0 +1,19 @@
+{
+  "title": "Hatchet Uppercut",
+  "power": "ice-shatter",
+  "cooldown": 20,
+  "commands": [{"press": "high-punch", "sequence": ["down", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "hatchet"},
+    {"do": "animate", "animation": "hatchet", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [88, -22, 83, 82], "damage": 18, "blocked_damage": 3, "reaction": "hatchet"},
+      "steps": 4
+    },
+    {"do": "finish", "rate": 1},
+    {"do": "animate", "animation": "hatchet-end", "rate": 2},
+    {"do": "end"}
+  ]
+}

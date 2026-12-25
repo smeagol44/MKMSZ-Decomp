@@ -128,5 +128,23 @@
   "pickup": [["low-punch-1", "low-punch-2", "low-punch-2", "low-punch-3", "low-punch-3"]],
   "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", "run-8", {"loop": 0}]],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
-  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]]
+  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
+  "missile": [["missile-1", "missile-1", "missile-2", "missile-3"], ["missile-4", "missile-5"]],
+  "gotcha": [["gotcha-1", "gotcha-2"]],
+  "gotcha-beat": [
+    [
+      "gotcha-beat-1", "gotcha-beat-2", "gotcha-beat-3", "gotcha-beat-3", "gotcha-beat-4",
+      "gotcha-beat-5"
+    ],
+    ["gotcha-beat-4"]
+  ],
+  "dash": [["dash-1", "dash-2", "dash-3"], ["dash-4", "dash-5", "high-punch-1", "uppercut-6"]],
+  "pound": [["combo-2", "pound-1"]],
+  "pound-shock": [
+    [
+      "pound-shock-1", "pound-shock-1", "pound-shock-2", "pound-shock-2", "pound-shock-3",
+      "pound-shock-3", "pound-shock-4", "pound-shock-4", "pound-shock-5", "pound-shock-5",
+      "pound-shock-5", "pound-shock-5", "pound-shock-5", "pound-shock-5"
+    ]
+  ]
 }

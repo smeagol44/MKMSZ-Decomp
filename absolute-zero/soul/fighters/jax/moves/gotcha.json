@@ -1,0 +1,38 @@
+{
+  "title": "Gotcha Grab",
+  "power": "ice-clone",
+  "cooldown": 64,
+  "commands": [{"press": "low-punch", "sequence": ["forward", "forward"], "window": 20}],
+  "program": [
+    {"do": "begin"},
+    {"do": "animate", "animation": "gotcha", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [96, 12, 64, 50], "damage": 4, "blocked_damage": 0, "reaction": "gotcha"},
+      "steps": 5,
+      "hit": [
+        {
+          "do": "repeat",
+          "count": 4,
+          "steps": [
+            {"do": "sound", "sound": "grab"},
+            {"do": "show", "animation": "gotcha-beat", "frame": 0},
+            {"do": "next", "frames": 1},
+            {"do": "wait", "steps": 2},
+            {"do": "next", "frames": 1},
+            {"do": "wait", "steps": 2},
+            {"do": "next", "frames": 1},
+            {"do": "wait", "steps": 2},
+            {"do": "next", "frames": 1},
+            {"do": "hurt", "damage": 7},
+            {"do": "wait", "steps": 2}
+          ]
+        },
+        {"do": "finish", "rate": 2},
+        {"do": "end"}
+      ]
+    },
+    {"do": "wait", "steps": 4},
+    {"do": "end"}
+  ]
+}

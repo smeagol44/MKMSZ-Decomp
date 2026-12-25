@@ -1,17 +1,36 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["grenade-high", "grenade-low", "riot-gun", "baton-trip", "baton-toss"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {"icon": "icons/ice-blast.png", "help": [["LOW GRENADE"], ["DOWN, BACK, LOW", "PUNCH."]]},
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["BATON TOSS"],
+        ["FORWARD, FORWARD,", "LOW KICK."],
+        ["RUNS IN AND THROWS", "AN ENEMY OVER HIS", "SHOULDER."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [["HIGH GRENADE"], ["DOWN, BACK, HIGH", "PUNCH."]]
+    },
     "ice-clone": {"icon": "empty", "help": "empty"},
-    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [["BATON TRIP"], ["FORWARD, BACK, LOW", "PUNCH."]]
+    },
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
-    "polar-blast": {"icon": "empty", "help": "empty"}
+    "polar-blast": {
+      "icon": "icons/polar-blast.png",
+      "help": [
+        ["RIOT GUN"], ["BACK, FORWARD, HIGH", "PUNCH."],
+        ["FIRES AT EVERYTHING", "AHEAD."]
+      ]
+    }
   },
   "voices": {
     "attack": ["voice-attack-1", "voice-attack-2"],

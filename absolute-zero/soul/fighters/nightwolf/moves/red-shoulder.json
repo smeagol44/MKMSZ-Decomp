@@ -1,0 +1,23 @@
+{
+  "title": "Red Shadow Shoulder",
+  "power": "super-slide",
+  "cost": 24,
+  "cooldown": 48,
+  "commands": [{"press": "high-kick", "sequence": ["back", "back", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "shoulder"},
+    {"do": "animate", "animation": "shoulder", "rate": 1},
+    {"do": "move", "speed": 18},
+    {
+      "do": "strike",
+      "strike": {"box": [66, 10, 66, 60], "damage": 24, "blocked_damage": 4, "reaction": "shoulder"},
+      "steps": 14,
+      "every_step": [{"do": "pass"}, {"do": "afterimage", "art": "red-shadow", "steps": 4}],
+      "hit": [{"do": "wait", "steps": 2}]
+    },
+    {"do": "stop"},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

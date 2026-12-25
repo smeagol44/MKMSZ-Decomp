@@ -1,0 +1,22 @@
+{
+  "title": "Shadow Shoulder",
+  "power": "directional-ice",
+  "cooldown": 32,
+  "commands": [{"press": "low-kick", "sequence": ["forward", "forward"], "window": 20}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "shoulder"},
+    {"do": "animate", "animation": "shoulder", "rate": 1},
+    {"do": "move", "speed": 14.4},
+    {
+      "do": "strike",
+      "strike": {"box": [66, 10, 66, 60], "damage": 16, "blocked_damage": 4, "reaction": "shoulder"},
+      "steps": 14,
+      "every_step": [{"do": "pass"}],
+      "hit": [{"do": "wait", "steps": 2}]
+    },
+    {"do": "stop"},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

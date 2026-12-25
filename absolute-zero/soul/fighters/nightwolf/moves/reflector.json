@@ -1,0 +1,16 @@
+{
+  "title": "Spirit Shield",
+  "power": "polar-blast",
+  "cost": 40,
+  "cooldown": 150,
+  "commands": [{"press": "high-kick", "sequence": ["back", "back", "back"], "window": 36}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "reflector"},
+    {"do": "shield", "steps": 60, "blink": {"color": "#40c0ff", "count": 12, "steps": 2}},
+    {"do": "animate", "animation": "shield-up", "rate": 1},
+    {"do": "finish", "rate": 2},
+    {"do": "wait", "steps": 4},
+    {"do": "end"}
+  ]
+}

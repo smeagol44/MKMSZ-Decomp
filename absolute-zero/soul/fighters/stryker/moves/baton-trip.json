@@ -1,0 +1,18 @@
+{
+  "title": "Baton Trip",
+  "power": "ice-shatter",
+  "cooldown": 24,
+  "commands": [{"press": "low-punch", "sequence": ["forward", "back"], "window": 24}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "baton"},
+    {"do": "animate", "animation": "trip", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [131, 80, 116, 40], "damage": 26, "blocked_damage": 4, "reaction": "sweep"},
+      "steps": 4
+    },
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

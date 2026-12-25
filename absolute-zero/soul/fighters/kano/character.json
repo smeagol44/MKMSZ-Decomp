@@ -1,15 +1,39 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["knife", "blade-swipe", "choke", "cannonball", "rising-ball"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {"icon": "icons/ice-blast.png", "help": [["KNIFE THROW"], ["DOWN, BACK, HIGH", "PUNCH."]]},
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["RISING CANNONBALL"],
+        ["FORWARD, DOWN,", "FORWARD, LOW KICK."],
+        ["THE SAME, STEEPLY", "UPWARDS."]
+      ]
+    },
     "air-ice-blast": {"icon": "empty", "help": "empty"},
-    "ice-clone": {"icon": "empty", "help": "empty"},
-    "ice-shatter": {"icon": "empty", "help": "empty"},
-    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [
+        ["CHOKE"],
+        ["DOWN, FORWARD, LOW", "PUNCH."],
+        ["HOLDS AN ENEMY UP", "BY THE THROAT."]
+      ]
+    },
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [["BLADE SWIPE"], ["DOWN, FORWARD, HIGH", "PUNCH."]]
+    },
+    "super-slide": {
+      "icon": "icons/super-slide.png",
+      "help": [
+        ["CANNONBALL"],
+        ["FORWARD, DOWN,", "FORWARD, HIGH KICK."],
+        ["ROLLS THROUGH THE", "AIR INTO AN ENEMY."]
+      ]
+    },
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}
   },

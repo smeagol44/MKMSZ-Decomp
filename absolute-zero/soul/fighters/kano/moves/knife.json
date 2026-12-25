@@ -1,0 +1,15 @@
+{
+  "title": "Knife Throw",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "high-punch", "sequence": ["down", "back"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "knife"},
+    {"do": "animate", "animation": "knife", "rate": 1},
+    {"do": "throw", "projectile": "knife"},
+    {"do": "wait", "steps": 6},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

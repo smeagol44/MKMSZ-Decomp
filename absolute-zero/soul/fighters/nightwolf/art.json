@@ -1,1 +1,4 @@
-{}
+{
+  "arrow": {"palette": "arrow", "flight": [["arrow-1", 2], ["arrow-2", 2]]},
+  "red-shadow": {"palette": "red-shadow", "flight": [["red-shadow-1", 1]]}
+}

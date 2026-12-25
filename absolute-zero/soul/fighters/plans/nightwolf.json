@@ -1,5 +1,22 @@
 {
   "fighter": 3,
   "name": "Nightwolf",
-  "color": "#2060c0"
+  "color": "#2060c0",
+  "sounds": {"bow": 0, "arrow": 1, "hatchet": 5, "reflector": 7, "shoulder": 8},
+  "scripts": {
+    "bow": "^0:36/0,1[0:7]",
+    "hatchet": "^1:1/1,2",
+    "hatchet-end": "1:1/3",
+    "shield-up": "^1:3/0,1",
+    "shoulder": "1:4/0,1"
+  },
+  "art": {
+    "arrow": {"flight": ["0:36/2"], "steps": 2},
+    "red-shadow": {"flight": ["1:4/0[2:3]"], "steps": 1, "palette": "0x800bb978"}
+  },
+  "effects": {},
+  "about": {
+    "reflector": "Nothing can touch him while the spirits are around.",
+    "red-shoulder": "Faster and harder, with a red shadow."
+  }
 }

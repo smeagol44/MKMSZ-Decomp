@@ -1,1 +1,14 @@
-{}
+{
+  "rings": {"do": "stagger", "push": 8.8},
+  "square": {"do": "knockback", "x": 8, "y": -8.5, "gravity": 1.7},
+  "thrown": {"do": "knockback", "x": -12, "y": -11.0, "gravity": 2.0},
+  "bicycle": {
+    "do": "shocked",
+    "steps": 26,
+    "every": 2,
+    "at": [52, 0],
+    "sway": 3,
+    "gravity": 1.2,
+    "blink": {"color": "#ff8060", "count": 6, "steps": 4}
+  }
+}

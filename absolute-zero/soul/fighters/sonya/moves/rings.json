@@ -1,0 +1,15 @@
+{
+  "title": "Energy Rings",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "rings"},
+    {"do": "animate", "animation": "rings", "rate": 1},
+    {"do": "throw", "projectile": "rings"},
+    {"do": "wait", "steps": 5},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

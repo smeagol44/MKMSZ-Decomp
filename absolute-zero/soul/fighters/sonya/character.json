@@ -1,14 +1,34 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["rings", "square-punch", "leg-grab", "bicycle-kick"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [["ENERGY RINGS"], ["DOWN, FORWARD, LOW", "PUNCH."]]
+    },
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["SQUARE WAVE PUNCH"],
+        ["FORWARD, BACK, HIGH", "PUNCH."],
+        ["RISES IN AN ARC AND", "COMES DOWN FIST", "FIRST."]
+      ]
+    },
     "air-ice-blast": {"icon": "empty", "help": "empty"},
-    "ice-clone": {"icon": "empty", "help": "empty"},
-    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [
+        ["LEG GRAB"],
+        ["DOWN, DOWN, LOW", "PUNCH."],
+        ["A HANDSTAND, AND AN", "ENEMY FLIES OVER", "HER."]
+      ]
+    },
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [["BICYCLE KICK"], ["BACK, BACK, DOWN,", "HIGH KICK."]]
+    },
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}

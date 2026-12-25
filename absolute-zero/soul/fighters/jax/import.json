@@ -1,6 +1,6 @@
 {
   "fighter": 2,
-  "maps": [],
+  "maps": [[0, 1, 2, 3, 4, 6, 7, 8]],
   "sprites": {
     "stance-1": {"frame": "0x145c"},
     "stance-2": {"frame": "0x1474"},
@@ -173,12 +173,44 @@
     "flipped-2": {"frame": "0x2288"},
     "flipped-3": {"frame": "0x229c"},
     "flipped-4": {"frame": "0x22b0"},
-    "flipped-5": {"frame": "0x22c4"}
+    "flipped-5": {"frame": "0x22c4"},
+    "missile-1": {"frame": "0x216c"},
+    "missile-2": {"frame": "0x2198"},
+    "missile-3": {"frame": "0x21ac"},
+    "missile-4": {"frame": "0x21c0"},
+    "missile-5": {"frame": "0x21d4"},
+    "gotcha-1": {"frame": "0x2784"},
+    "gotcha-2": {"frame": "0x2798"},
+    "gotcha-beat-1": {"frame": "0x27ac"},
+    "gotcha-beat-2": {"frame": "0x27c0"},
+    "gotcha-beat-3": {"frame": "0x27d4"},
+    "gotcha-beat-4": {"frame": "0x27e8"},
+    "gotcha-beat-5": {"frame": "0x27fc"},
+    "dash-1": {"frame": "0x2810"},
+    "dash-2": {"frame": "0x2824"},
+    "dash-3": {"frame": "0x2838"},
+    "dash-4": {"frame": "0x284c"},
+    "dash-5": {"frame": "0x2860"},
+    "pound-1": {"frame": "0x295c"},
+    "pound-shock-1": {"frame": "0x270c", "over": "0x2720", "over_map": 0},
+    "pound-shock-2": {"frame": "0x270c", "over": "0x2734", "over_map": 0},
+    "pound-shock-3": {"frame": "0x270c", "over": "0x2748", "over_map": 0},
+    "pound-shock-4": {"frame": "0x270c", "over": "0x275c", "over_map": 0},
+    "pound-shock-5": {"frame": "0x270c", "over": "0x2770", "over_map": 0}
   },
-  "art": {},
-  "palettes": {"body": {"from": "0xb9ef8"}},
+  "art": {
+    "missile-1": {"frame": "0x22d8"},
+    "missile-2": {"frame": "0x22ec"},
+    "missile-3": {"frame": "0x2300"},
+    "missile-4": {"frame": "0x2314"},
+    "missile-5": {"frame": "0x2328"}
+  },
+  "palettes": {"body": {"from": "0xb9ef8"}, "missile": {"from": "0xb9ef8"}},
   "sounds": {
-    "throw-throw": 186,
+    "missile": 208,
+    "grab": 316,
+    "dash": 213,
+    "pound": 186,
     "voice-attack-1": 136,
     "voice-hit-1": 134,
     "voice-hit-2": 135,
@@ -188,11 +220,54 @@
     "voice-swept-1": 133
   },
   "icons": {
+    "ice-blast": {
+      "size": [94, 94],
+      "crop": [0, 0, 94],
+      "layers": [
+        {"frame": "0x21ac", "palette": "0xb9ef8", "at": [25, 5], "outline": true},
+        {"frame": "0x2328", "palette": "0xb9ef8", "at": [52, 25], "outline": true}
+      ],
+      "glow": {"at": [47.0, 47.0], "radius": 47.0, "inner": "#7058a0", "outer": "#0f0a19"}
+    },
     "slide": {
       "size": [75, 75],
       "crop": [0, 0, 75],
       "layers": [{"frame": "0x171c", "palette": "0xb9ef8", "at": [9, 9], "outline": true}],
       "glow": {"at": [37.5, 37.5], "radius": 37.5, "inner": "#7058a0", "outer": "#0f0a19"}
+    },
+    "directional-ice": {
+      "size": [116, 116],
+      "crop": [0, 0, 116],
+      "layers": [
+        {
+          "frame": "0x2838",
+          "palette": "0xb9ef8",
+          "at": [-5, 7],
+          "outline": true
+        }
+      ],
+      "glow": {"at": [58.0, 58.0], "radius": 58.0, "inner": "#7058a0", "outer": "#0f0a19"}
+    },
+    "air-ice-blast": {
+      "size": [94, 94],
+      "crop": [0, 0, 94],
+      "layers": [
+        {"frame": "0x21ac", "palette": "0xb9ef8", "at": [25, 5], "outline": true},
+        {"frame": "0x2328", "palette": "0xb9ef8", "at": [52, 25], "outline": true}
+      ],
+      "glow": {"at": [47.0, 47.0], "radius": 47.0, "inner": "#7058a0", "outer": "#0f0a19"}
+    },
+    "ice-clone": {
+      "size": [103, 103],
+      "crop": [0, 0, 103],
+      "layers": [{"frame": "0x2798", "palette": "0xb9ef8", "at": [6, 5], "outline": true}],
+      "glow": {"at": [51.5, 51.5], "radius": 51.5, "inner": "#7058a0", "outer": "#0f0a19"}
+    },
+    "ice-shatter": {
+      "size": [107, 107],
+      "crop": [0, 0, 107],
+      "layers": [{"frame": "0x1938", "palette": "0xb9ef8", "at": [25, 5], "outline": true}],
+      "glow": {"at": [53.5, 53.5], "radius": 53.5, "inner": "#7058a0", "outer": "#0f0a19"}
     },
     "super-slide": {
       "size": [75, 75],

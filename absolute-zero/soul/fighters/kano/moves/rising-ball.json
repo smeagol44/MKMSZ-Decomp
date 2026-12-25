@@ -1,0 +1,25 @@
+{
+  "title": "Rising Cannonball",
+  "power": "directional-ice",
+  "cooldown": 48,
+  "commands": [{"press": "low-kick", "sequence": ["forward", "down", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "ball"},
+    {"do": "animate", "animation": "ball-start", "rate": 1},
+    {"do": "start", "animation": "ball", "rate": 1},
+    {
+      "do": "leap",
+      "forward": 10,
+      "y": -14.0,
+      "gravity": 2.4,
+      "strike": {"box": [57, 14, 72, 62], "damage": 24, "blocked_damage": 5, "reaction": "ball"},
+      "strike_when": "always",
+      "back_x": -4.8,
+      "back_y": -8.4,
+      "rate": 1
+    },
+    {"do": "wait", "steps": 2},
+    {"do": "end"}
+  ]
+}

@@ -122,5 +122,19 @@
   "pickup": [["low-punch-1", "low-punch-2", "low-punch-2", "low-punch-3", "low-punch-3"]],
   "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", "run-8", "run-9", {"loop": 0}]],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
-  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]]
+  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
+  "rings": [["rings-1", "rings-2", "rings-3", "rings-4", "rings-5"], ["rings-1", "rings-2", "rings-3", "rings-4"]],
+  "square": [["flip-punch-1", "flip-punch-2", "square-1"]],
+  "leg-grab": [
+    ["leg-grab-1", "leg-grab-2", "leg-grab-3", "leg-grab-4", "leg-grab-5", "leg-grab-6", "leg-grab-7"],
+    ["leg-grab-7", "leg-grab-6", "leg-grab-5", "leg-grab-4", "leg-grab-3"],
+    ["leg-grab-2", "leg-grab-1"]
+  ],
+  "bicycle": [
+    ["bicycle-1", "bicycle-2", "bicycle-3"],
+    [
+      "bicycle-4", "bicycle-5", "bicycle-6", "bicycle-7", "bicycle-8", "bicycle-9", "bicycle-8",
+      "bicycle-7", "bicycle-6", "bicycle-5", {"loop": 0}
+    ]
+  ]
 }

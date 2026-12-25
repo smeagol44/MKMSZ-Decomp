@@ -1,0 +1,23 @@
+{
+  "title": "Red Shadow Kick",
+  "power": "super-slide",
+  "cost": 24,
+  "cooldown": 48,
+  "commands": [{"press": "high-kick", "sequence": ["back", "back", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "shadow"},
+    {"do": "animate", "animation": "shadow-kick", "rate": 1},
+    {"do": "move", "speed": 19.2},
+    {
+      "do": "strike",
+      "strike": {"box": [133, 46, 97, 36], "damage": 24, "blocked_damage": 3, "reaction": "kick"},
+      "steps": 14,
+      "every_step": [{"do": "pass"}, {"do": "afterimage", "art": "red-shadow", "steps": 4}],
+      "hit": [{"do": "wait", "steps": 2}]
+    },
+    {"do": "stop"},
+    {"do": "finish", "rate": 1},
+    {"do": "end"}
+  ]
+}

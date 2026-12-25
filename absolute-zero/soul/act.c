@@ -82,6 +82,7 @@ enum {
     N_HELD,                       /* the picture in his hands: HELD_* */
     N_STRUCK, N_LEAP,             /* a rising strike: whether it hit; the step of the leap, counted from 1 */
     N_CARRY,
+    N_STRICKEN,                   /* the last enemy in a reaction of the character's own */
     N_SHIELD,                     /* which of his shields is the last one */
     N_AFTER,                      /* 6 words: where he was */
     N_VANISHED = N_AFTER + 6, N_ICE_LEFT,
@@ -890,7 +891,7 @@ static void action(Act *x)
             NEXT;
         }
         if (p->form == DO_HURT) {
-            const Word enemy = (Word)W(current(s) + C_ENEMY);
+            const Word enemy = (Word)W(NOTE(N_STRICKEN));
             if (enemy && H(enemy + C_HEALTH) && (Word)W(enemy + C_START) >= act_start(ACT_REACTION, 0) && (Word)W(enemy + C_START) < act_start(ACT_REACTION, REACTIONS_MOST)) {
                 PH(x->frame + F_LEFT, q[HURT_DAMAGE]);
                 CALL(F_DAMAGE, enemy, x->frame + F_LEFT);
@@ -1583,6 +1584,7 @@ static void reaction(Act *x)
     const SoulStep *r = &x->cast->book[x->cast->reaction[x->who]];
     switch (x->at) {
     case 0:
+        PW(NOTE(N_STRICKEN), current(s));
         if (r->form == TO_STAGGER) goto stagger;
         if (r->form == TO_FREEZE_FRAME) goto stand;
         if (r->form == TO_CARRIED) goto carried;

@@ -1,0 +1,39 @@
+{
+  "title": "Bicycle Kick",
+  "power": "ice-shatter",
+  "cooldown": 64,
+  "commands": [{"press": "high-kick", "sequence": ["back", "back", "down"], "window": 40}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "bicycle"},
+    {"do": "show", "animation": "bicycle", "frame": 0},
+    {"do": "move", "speed": 6.4},
+    {"do": "wait", "steps": 1},
+    {"do": "next", "frames": 1},
+    {"do": "wait", "steps": 1},
+    {"do": "next", "frames": 1},
+    {"do": "sound", "sound": "bicycle-shout"},
+    {
+      "do": "strike",
+      "strike": {"box": [80, -30, 80, 100], "damage": 4, "blocked_damage": 2, "reaction": "bicycle"},
+      "steps": 14,
+      "every_step": [{"do": "next", "frames": 1}],
+      "hit": [
+        {"do": "stop"},
+        {
+          "do": "repeat",
+          "count": 10,
+          "steps": [
+            {"do": "next", "frames": 1}, {"do": "wait", "steps": 1},
+            {"do": "hurt", "damage": 2}
+          ]
+        },
+        {"do": "leap", "forward": -6, "y": -7.0, "gravity": 2.4},
+        {"do": "end"}
+      ]
+    },
+    {"do": "stop"},
+    {"do": "wait", "steps": 3},
+    {"do": "end"}
+  ]
+}
