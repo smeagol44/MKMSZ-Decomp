@@ -84,9 +84,18 @@ static const char *skip(const char *p)
     return p;
 }
 
+static bool names(const char *text, const char *key)
+{
+    const size_t size = strlen(key);
+    for (const char *p = text; (p = strstr(p, key)); p += size)
+        if (p > text && p[-1] == '"' && p[size] == '"') return true;
+    return false;
+}
+
 /* His text with the entries of `ours` that it doesn't have, or NULL if it
- * needs none or isn't an object. Both end with a zero. */
-static char *completed(const char *his, size_t size, const char *ours, size_t ours_size)
+ * needs none or isn't an object. Only those that `wanted` names, unless it is
+ * NULL. All end with a zero. */
+static char *completed(const char *his, size_t size, const char *ours, size_t ours_size, const char *wanted)
 {
     JsonFile a = json_read(his, size), b = json_read(ours, ours_size);
     char *out = NULL;
@@ -105,7 +114,7 @@ static char *completed(const char *his, size_t size, const char *ours, size_t ou
             p = skip(p);
             while (space(*p) || *p == ':') ++p;
             p = skip(p);
-            if (json_get(a.root, j->key)) continue;
+            if (json_get(a.root, j->key) || (wanted && !names(wanted, j->key))) continue;
             n += (size_t)sprintf(out + n, "%s\n  ", some ? "," : "");
             memcpy(out + n, from, (size_t)(p - from));
             n += (size_t)(p - from);
@@ -124,9 +133,22 @@ static char *completed(const char *his, size_t size, const char *ours, size_t ou
 
 /* ---- Both together ------------------------------------------------------------ */
 
+static bool save(const char *made, const char *name, const void *data, size_t size, char error[SOUL_REASON])
+{
+    char path[1400];
+    snprintf(path, sizeof path, "%s/%s", made, name);
+    char *slash = strrchr(path, '/');
+    *slash = 0;
+    const bool there = soul_folder(path);
+    *slash = '/';
+    if (there && soul_save(path, data, size)) return true;
+    snprintf(error, SOUL_REASON, "This can't be written: %.150s", path);
+    return false;
+}
+
 static bool one(const SoulPackage *old, const SoulPackage *fresh, const Json *files, const char *made, const char *name, unsigned *his, char error[SOUL_REASON])
 {
-    char path[1400], ignored[SOUL_REASON];
+    char ignored[SOUL_REASON];
     size_t size, new_size = 0;
     uint8_t *data = soul_read(old, name, &size, error);
     if (!data) return false;
@@ -135,14 +157,8 @@ static bool one(const SoulPackage *old, const SoulPackage *fresh, const Json *fi
     if (!(ours && new_size == size && !memcmp(ours, data, size)) && !untouched(old, files, name, data, size)) {
         const char *ending = strrchr(name, '.');
         const bool whole = !strncmp(name, "moves/", 6) || !ours || !ending || strcmp(ending, ".json");
-        char *more = whole ? NULL : completed((const char *)data, size, (const char *)ours, new_size);
-        snprintf(path, sizeof path, "%s/%s", made, name);
-        char *slash = strrchr(path, '/');
-        *slash = 0;
-        good = soul_folder(path);
-        *slash = '/';
-        good = good && soul_save(path, more ? (void *)more : data, more ? strlen(more) : size);
-        if (!good) snprintf(error, SOUL_REASON, "This can't be written: %.150s", path);
+        char *more = whole ? NULL : completed((const char *)data, size, (const char *)ours, new_size, NULL);
+        good = save(made, name, more ? (void *)more : data, more ? strlen(more) : size, error);
         free(more);
         ++*his;
     }
@@ -154,7 +170,7 @@ static bool one(const SoulPackage *old, const SoulPackage *fresh, const Json *fi
 /* He may have given him another name. The rest of a manifest is the import's. */
 static bool manifest(const SoulPackage *old, const SoulPackage *fresh, const Json *files, const char *made, unsigned *his, char error[SOUL_REASON])
 {
-    char path[1400], text[1024];
+    char text[1024];
     size_t size;
     uint8_t *data = soul_read(old, SOUL_MANIFEST, &size, error);
     if (!data) return false;
@@ -163,13 +179,64 @@ static bool manifest(const SoulPackage *old, const SoulPackage *fresh, const Jso
     if (strcmp(old->name, fresh->name) && at && size < 900 && !untouched(old, files, SOUL_MANIFEST, data, size)) {
         at += strcspn(at, "0123456789");
         const int n = snprintf(text, sizeof text, "%.*s%d%s", (int)(at - (const char *)data), (const char *)data, fresh->revision, at + strspn(at, "0123456789"));
-        snprintf(path, sizeof path, "%s/" SOUL_MANIFEST, made);
-        good = soul_save(path, text, (size_t)n);
-        if (!good) snprintf(error, SOUL_REASON, "This can't be written: %.150s", path);
+        good = save(made, SOUL_MANIFEST, text, (size_t)n, error);
         ++*his;
     }
     free(data);
     return good;
+}
+
+/* What only the old version has and `wanted` still names. */
+static bool leftovers(const SoulPackage *old, const char *made, const char *wanted, char error[SOUL_REASON])
+{
+    char ignored[SOUL_REASON];
+    SoulPackage fresh;
+    if (!soul_open(&fresh, made, error)) return false;
+    bool good = true;
+    for (unsigned i = 0; i < soul_count(old) && good; ++i) {
+        const char *name = soul_name(old, i), *ending = strrchr(name, '.');
+        const bool definition = ending && !strcmp(ending, ".json") && !strchr(name, '/') && strcmp(name, SOUL_MANIFEST) && strcmp(name, EXTRACT_RECORD) && strcmp(name, "character.json");
+        size_t size, now_size = 0;
+        if (!definition && strncmp(name, "art/", 4) && strncmp(name, "sounds/", 7)) continue;
+        uint8_t *data = soul_read(old, name, &size, error), *now = soul_read(&fresh, name, &now_size, ignored);
+        good = data != NULL;
+        char *more = good && now && definition ? completed((const char *)now, now_size, (const char *)data, size, wanted) : NULL;
+        if (good && (more || !now)) good = save(made, name, more ? (void *)more : data, more ? strlen(more) : size, error);
+        free(more);
+        free(data);
+        free(now);
+    }
+    soul_close(&fresh);
+    return good;
+}
+/* All that the moves and definitions of a package say, one after another. */
+static char *definitions(const char *made)
+{
+    char ignored[SOUL_REASON], *out = calloc(1, 1);
+    SoulPackage p;
+    size_t n = 0;
+    if (!out || !soul_open(&p, made, ignored)) return out;
+    for (unsigned i = 0; i < soul_count(&p) && out; ++i) {
+        const char *name = soul_name(&p, i), *ending = strrchr(name, '.');
+        size_t size;
+        if (!ending || strcmp(ending, ".json") || !strcmp(name, EXTRACT_RECORD)) continue;
+        uint8_t *data = soul_read(&p, name, &size, ignored);
+        char *more = data ? realloc(out, n + size + 1) : NULL;
+        if (more) {
+            memcpy(more + n, data, size + 1);
+            n += size;
+            out = more;
+        }
+        free(data);
+    }
+    soul_close(&p);
+    return out;
+}
+static bool playable(const char *made, char error[SOUL_REASON])
+{
+    Character *c = character_open(made, error);
+    if (c) character_close(c);
+    return c != NULL;
 }
 
 bool merge_changes(const SoulPackage *old, const char *made, unsigned *his, char error[SOUL_REASON])
@@ -189,9 +256,14 @@ bool merge_changes(const SoulPackage *old, const char *made, unsigned *his, char
     json_free(&record);
     soul_close(&fresh);
     /* What he has written may name something that is no more. */
-    Character *c = good ? character_open(made, error) : NULL;
-    if (c) character_close(c);
-    return c != NULL;
+    /* A move of his may name what the new version doesn't have any more, and
+     * that something else. */
+    for (int i = 0; good && !playable(made, error); ++i) {
+        char *wanted = i < 4 ? definitions(made) : NULL;
+        good = wanted && leftovers(old, made, wanted, error);
+        free(wanted);
+    }
+    return good;
 }
 
 char *merge_record(const SoulPackage *package, const char *but, uint64_t digest)
