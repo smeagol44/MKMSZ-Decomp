@@ -121,6 +121,26 @@
             "wait": 16
           },
           {
+            "press": "high-kick",
+            "within": 9,
+            "hit": ["high-kick", 1],
+            "rate": 2,
+            "recover": ["knee", 4],
+            "strike": 17,
+            "then": [
+              {
+                "press": "high-kick",
+                "within": 9,
+                "hit": ["roundhouse", 1],
+                "rate": 2,
+                "recover": ["high-kick", 2],
+                "strike": "knockback",
+                "when": "away",
+                "wait": 16
+              }
+            ]
+          },
+          {
             "press": "high-punch",
             "within": 9,
             "hit": ["combo", 1],
@@ -188,26 +208,6 @@
                     ]
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "press": "high-kick",
-            "within": 9,
-            "hit": ["high-kick", 1],
-            "rate": 2,
-            "recover": ["knee", 4],
-            "strike": 17,
-            "then": [
-              {
-                "press": "high-kick",
-                "within": 9,
-                "hit": ["roundhouse", 1],
-                "rate": 2,
-                "recover": ["high-kick", 2],
-                "strike": "knockback",
-                "when": "away",
-                "wait": 16
               }
             ]
           }

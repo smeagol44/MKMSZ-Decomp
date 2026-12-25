@@ -424,7 +424,9 @@ class Fighter:
                 else:
                     row["wait"] = o["wait"] or 14
                 out.append(row)
-            return out
+            # The game takes the first that fits, so the one with a direction goes before the one without.
+            first = [row["press"] for row in out]
+            return sorted(out, key=lambda row: (first.index(row["press"]), "when" not in row))
 
         out = {n: rows(t) for n, t in self.combo_trees().items() if t}
         if "knockback" in seen:
@@ -497,10 +499,11 @@ class Fighter:
         rows, found = [], 0
         refs = spec[key] if isinstance(spec[key], list) else [spec[key]]
         steps = spec.get("steps" if key == "flight" else f"{key}_steps", 2)
+        origin = spec.get("origin" if key in ("flight", "tension") else f"{key}_origin")
         for ref in refs:
             words = [int(ref[1:], 16)] if ref.startswith("#") else [w for row in self.reference(ref)[0] for w in row]
             for w in words:
-                made, colors = self.picture(w, name, spec.get("origin" if key == "flight" else f"{key}_origin"), spec.get("mirror", False))
+                made, colors = self.picture(w, name, origin, spec.get("mirror", False))
                 found = found or colors
                 rows.append([made, steps])
         return rows, found

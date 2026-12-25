@@ -53,7 +53,7 @@ static int starter(void)
     CHECK(!starter_write(root, "ada", "Ada", error)); /* never over another one */
     Character *c = character_open(in("ada"), error);
     CHECK(c && !strcmp(c->id, "ada") && !strcmp(c->name, "Ada") && c->moves == 2 && c->commands == 2 && c->sounds == 2);
-    for (const StateSlot *s = state_slots; s->name; ++s) CHECK(character_animation(c, s->name) >= 0);
+    for (const StateSlot *s = state_slots; s->name; ++s) CHECK(character_animation(c, s->name) >= 0 || !strncmp(s->name, "combo-", 6)); /* more combos are extra */
     /* Forward, forward and low punch, the newest first, on either side. */
     const CharacterCommand *k = &c->command[0];
     CHECK(k->table == TABLE_LOW_PUNCH && k->mask == 0x80 && k->count == 2 && k->right[0] == 9 && k->left[1] == 8);
@@ -89,6 +89,32 @@ static int refusals(void)
         const char *said = spoiled(cases[i].file, cases[i].was, cases[i].now);
         if (!strstr(said, cases[i].said)) return fprintf(stderr, "%s with %s: \"%s\"\n", cases[i].file, cases[i].now, said), 1;
     }
+    return 0;
+}
+
+/* Steps, flights and reactions that the example doesn't use. */
+static int vocabulary(void)
+{
+    static const char *const steps[] = {
+        "{\"do\": \"above\", \"height\": 140}",
+        "{\"do\": \"repeat\", \"count\": 8, \"steps\": [{\"do\": \"hover\"}, {\"do\": \"steer\", \"x\": 8, \"y\": 6, \"climb\": true}, {\"do\": \"wait\", \"steps\": 1}]}",
+        "{\"do\": \"shield\", \"steps\": 60, \"blink\": {\"color\": \"#40ff80\", \"count\": 12, \"steps\": 2}}",
+        "{\"do\": \"hurt\", \"damage\": 6}",
+        "{\"do\": \"leap\", \"forward\": 9, \"y\": -8, \"gravity\": 1.2, \"strike_when\": \"falling\", \"back_x\": -4, \"back_y\": -6, \"strike\": {\"box\": [60, 10, 60, 60], \"damage\": 9, \"blocked_damage\": 2, \"reaction\": \"knockdown\"}}",
+    };
+    static const char *const flights[] = {
+        "\"y\": -6, \"gravity\": 1.2, \"floor\": \"bounce\", \"bounce\": 40, \"life\": 30, \"blast\": {\"box\": [60, -20, 120, 100], \"damage\": 18, \"blocked_damage\": 4, \"reaction\": \"launch\"}, \"art\"",
+        "\"from\": \"floor\", \"life\": 20, \"art\"", "\"returns\": 24, \"steer\": 6, \"art\"",
+    };
+    for (unsigned i = 0; i < sizeof steps / sizeof *steps; ++i) {
+        const char *said = spoiled("moves/spark.json", "{\"do\": \"wait\", \"steps\": 10}", steps[i]);
+        if (*said) return fprintf(stderr, "%s: \"%s\"\n", steps[i], said), 1;
+    }
+    for (unsigned i = 0; i < sizeof flights / sizeof *flights; ++i) {
+        const char *said = spoiled("projectiles.json", "\"art\"", flights[i]);
+        if (*said) return fprintf(stderr, "%s: \"%s\"\n", flights[i], said), 1;
+    }
+    CHECK(!*spoiled("moves/spark.json", "\"cost\": ", "\"only_in_air\": true, \"cost\": "));
     return 0;
 }
 
@@ -128,8 +154,8 @@ int main(int argc, char **argv)
     if (argc != 2) return 2;
     snprintf(root, sizeof root, "%s", argv[1]);
     clear();
-    if (!soul_folder(root) || starter() || refusals() || installed()) return 1;
+    if (!soul_folder(root) || starter() || refusals() || vocabulary() || installed()) return 1;
     clear();
-    puts("Characters: the starter, 14 refusals and the installed ones");
+    puts("Characters: the starter, 14 refusals, more of the vocabulary and the installed ones");
     return 0;
 }
