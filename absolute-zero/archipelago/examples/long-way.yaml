@@ -1,0 +1,27 @@
+# All eight stages, all nine powers, hard opponents, and deaths are shared with everybody who has DeathLink on.
+# Every option that isn't here keeps its default. A setting can also be a list of weights, as difficulty is here.
+name: Bi-Han
+description: The long way with DeathLink
+game: Mortal Kombat Mythologies - Sub-Zero
+requires:
+  version: 0.6.7
+
+Mortal Kombat Mythologies - Sub-Zero:
+  goal: all_stages
+  required_powers: 9
+  stage_access: items
+  starting_stages: 1
+  powers: progressive
+  shuffled_power_order: true
+  shuffled_enemies: true
+  difficulty:
+    medium: 1
+    hard: 3
+  trap_chance: 25
+  death_link: true
+  death_link_amnesty: 3
+  # The three crystals stay in this world.
+  local_items:
+    - Crystals
+  start_hints:
+    - Fortress Access

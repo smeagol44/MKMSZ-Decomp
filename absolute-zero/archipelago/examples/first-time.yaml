@@ -1,0 +1,14 @@
+# A first game: weaker opponents, plenty of lives, and five powers are enough for the end.
+name: Sub-Zero
+description: First time
+game: Mortal Kombat Mythologies - Sub-Zero
+requires:
+  version: 0.6.7
+
+Mortal Kombat Mythologies - Sub-Zero:
+  goal: fortress
+  required_powers: 5
+  difficulty: easy
+  lives: 10
+  continues: 5
+  keep_health: false
