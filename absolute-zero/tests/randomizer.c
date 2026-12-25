@@ -337,7 +337,7 @@ static int hub_walk(void)
     CHECK(h.screen == HUB_ROSTER && hub_take(&h) == HUB_LOOK && h.count == 7 && h.rows[4].item == ROW_EXAMPLE && hub_imports(&h));
     /* It shows who plays where, and choosing belongs to the two ways to play. */
     hub_row_text(&h, 0, label, sizeof label, value, sizeof value);
-    CHECK(!strcmp(value, "In the story"));
+    CHECK(!strcmp(value, "In several modes")); /* the story and Archipelago */
     hub_nav(&h, HUB_DOWN);
     hub_nav(&h, HUB_ACCEPT);
     CHECK(!hub_take(&h) && !h.tale.value[CHOICE_FIGHTER] && h.screen == HUB_MEMBER);

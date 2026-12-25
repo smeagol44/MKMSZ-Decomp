@@ -13,7 +13,7 @@
 enum { KEEP_STEPS = 300 }; /* write the run every ten seconds, and at each find */
 
 static const char file_run[] = "run.txt", file_before[] = "previous-run.txt", file_extras[] = "extras.txt",
-                  file_list[] = "spoiler.txt", file_story[] = "story.txt";
+                  file_list[] = "spoiler.txt", file_story[] = "story.txt", file_net[] = "settings.txt";
 
 static char *load_text(const Desk *d, const char *name)
 {
@@ -83,6 +83,23 @@ static void save_tale(const Desk *d)
         if (path && (n >= sizeof text || !SDL_CreateDirectory(folders[i]) || !replace_file(path, text, n))) SDL_Log("Story: %s", SDL_GetError());
         SDL_free(path);
     }
+}
+
+/* Archipelago's own choices. The rules are the multiworld's. */
+static void save_net(const Desk *d)
+{
+    char text[4096], *path = d->lobby.folder ? join_path(d->lobby.folder, file_net) : NULL;
+    const size_t n = choices_write(&d->hub.net, RUN_CHOICES, CHOICE_COUNT, text, sizeof text);
+    if (path && (n >= sizeof text || !SDL_CreateDirectory(d->lobby.folder) || !replace_file(path, text, n))) SDL_Log("Archipelago: %s", SDL_GetError());
+    SDL_free(path);
+}
+
+static void load_net(Desk *d)
+{
+    char *path = d->lobby.folder ? join_path(d->lobby.folder, file_net) : NULL, *text = path ? SDL_LoadFile(path, NULL) : NULL;
+    if (text) choices_read(&d->hub.net, RUN_CHOICES, CHOICE_COUNT, text);
+    SDL_free(text);
+    SDL_free(path);
 }
 
 static char *line_of(const char *text, const char *key)
@@ -240,7 +257,7 @@ static void delete_character(Desk *d)
     char error[SOUL_REASON], kept[ROSTER_PATH], text[sizeof h->notice], name[SOUL_ID];
     if (!m || !d->characters) return;
     SDL_strlcpy(name, m->file.name, sizeof name);
-    Choices *all[] = {&h->draft, &h->tale, &h->parked};
+    Choices *all[] = {&h->draft, &h->tale, &h->parked, &h->net};
     bool his[SDL_arraysize(all)], changed[SDL_arraysize(all)];
     for (size_t i = 0; i < SDL_arraysize(all); ++i) {
         his[i] = chose(all[i], m);
@@ -258,6 +275,7 @@ static void delete_character(Desk *d)
     look(d);
     if (changed[0]) save_extras(d);
     if (changed[1] || changed[2]) save_tale(d);
+    if (changed[3]) save_net(d);
     if (*kept) SDL_snprintf(text, sizeof text, "%s is out of the list. The package is in %s", name, place(kept));
     else SDL_snprintf(text, sizeof text, "%s is deleted.", name);
     hub_say(h, text, true);
@@ -424,6 +442,9 @@ void desk_open(Desk *d, const char *folder)
     load_extras(d);
     find_saves(d);
     load_tale(d);
+    lobby_open(&d->lobby, folder);
+    d->hub.lobby = &d->lobby;
+    load_net(d);
 }
 
 static void close_engine(Desk *d)
@@ -435,6 +456,8 @@ static void close_engine(Desk *d)
 
 void desk_close(Desk *d)
 {
+    if (d->hub.linked && d->lobby.seated) d->lobby.seat.run = d->hub.run;
+    lobby_close(&d->lobby);
     close_engine(d);
     SDL_free(d->rom);
     SDL_free(d->home);
@@ -454,7 +477,7 @@ static bool gather(Desk *d, const Choices *c, char *text, size_t size)
      * and again when the chosen one is missing. The others stay as they are. */
     char error[SOUL_REASON] = "";
     RosterImport done;
-    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || from_donor(d->hub.tale.absent) || from_donor(d->hub.parked.absent) ||
+    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || from_donor(d->hub.tale.absent) || from_donor(d->hub.parked.absent) || from_donor(d->hub.net.absent) ||
                                       !soul_list(d->characters, false, NULL, NULL)) &&
         !import(d, d->donor, true, &done, error))
         SDL_Log("Characters: %s", error);
@@ -462,10 +485,15 @@ static bool gather(Desk *d, const Choices *c, char *text, size_t size)
 }
 
 /* An older version's characters still play. False if there is nothing to say. */
+static const Choices *behind(const Desk *d, HubScreen door)
+{
+    return door == HUB_TALE ? &d->hub.tale : door == HUB_NET ? &d->hub.net : &d->hub.draft;
+}
+
 static bool tell_older(const Desk *d, HubScreen door, char *text, size_t size)
 {
     const unsigned n = roster_older(d->roster);
-    const RosterMember *m = door == HUB_SOUL ? NULL : choices_character(door == HUB_TALE ? &d->hub.tale : &d->hub.draft);
+    const RosterMember *m = door == HUB_SOUL ? NULL : choices_character(behind(d, door));
     if (door == HUB_SOUL && n)
         SDL_snprintf(text, size, n == 1 ? "%u character is from an older version. Update characters corrects that." : "%u characters are from an older version. Update characters corrects them.", n);
     else if (m && m->origin.older && !roster_guarded(m)) SDL_snprintf(text, size, "%s is from an older version. The main menu has an update: Extras, S.O.U.L.", m->file.name);
@@ -478,13 +506,105 @@ void desk_enter(Desk *d, HubScreen door)
     Hub *h = &d->hub;
     d->waiting = HUB_NOTHING;
     char text[sizeof h->notice];
+    if (door != HUB_NET) desk_outside(d);
     const bool good = load_run(d) || door != HUB_HOME;
     find_saves(d);
-    const bool lost = gather(d, door == HUB_TALE ? &h->tale : &h->draft, text, sizeof text) ||
+    if (door == HUB_NET) lobby_list(&d->lobby);
+    const bool lost = gather(d, behind(d, door), text, sizeof text) ||
                       (door == HUB_SOUL && tell_absent(d, &h->tale, "", text, sizeof text));
     hub_say(h, !good ? "The run's file is damaged and was left as it is. A new run keeps a copy of it." : lost ? text : NULL, false);
     if (good && !lost && tell_older(d, door, text, sizeof text)) hub_say(h, text, true);
     hub_enter(h, door);
+}
+
+/* ---- Archipelago ------------------------------------------------------------ */
+
+void desk_outside(Desk *d)
+{
+    if (d->lobby.seated || d->lobby.link.state != LINK_OFF) lobby_leave(&d->lobby);
+}
+
+/* The hub shows a session as it shows a run. */
+static void mirror(Desk *d)
+{
+    Hub *h = &d->hub;
+    if (!h->linked) return;
+    h->have_run = d->lobby.seated;
+    if (!d->lobby.seated) return;
+    h->run = d->lobby.seat.run;
+    if (SDL_strcmp(h->rules.seed, d->lobby.seat.rules.seed) || !h->plan.network) {
+        seat_choices(&d->lobby.seat, &h->rules);
+        choices_roster(&h->rules, d->roster);
+    }
+    h->plan = d->lobby.plan;
+}
+
+void desk_poll(Desk *d)
+{
+    if (!d->hub.linked) return;
+    const Uint64 now = SDL_GetTicks();
+    lobby_poll(&d->lobby, d->live, now);
+    lobby_state(&d->lobby, now, d->hub.state, sizeof d->hub.state);
+    mirror(d);
+    hub_refresh(&d->hub);
+}
+
+static void serve_net(Desk *d, HubRequest request)
+{
+    Hub *h = &d->hub;
+    Lobby *l = &d->lobby;
+    Client *c = &l->link.client;
+    const Uint64 now = SDL_GetTicks();
+    switch (request) {
+    case HUB_CONNECT:
+        lobby_join(l, h->server, h->name, h->password, now);
+        break;
+    case HUB_SIT:
+        if (lobby_sit(l, (unsigned)h->seat, now)) {
+            mirror(d);
+            hub_sit(h);
+        } else hub_say(h, "This session's file is damaged. It was left as it is.", false);
+        break;
+    case HUB_LEAVE: lobby_leave(l); break;
+    case HUB_FORGET:
+        if (l->seated && h->seat < (int)l->count) {
+            char folder[SEAT_FOLDER];
+            seat_folder(&l->seat, folder);
+            if (!SDL_strcmp(folder, l->entry[h->seat].folder)) lobby_leave(l);
+        }
+        lobby_delete(l, (unsigned)h->seat);
+        hub_enter(h, HUB_NET);
+        hub_say(h, "The session is deleted.", true);
+        break;
+    case HUB_MOVE:
+        lobby_move(l, h->server, h->password, now);
+        break;
+    case HUB_RETRY: link_retry(&l->link, now); break;
+    case HUB_SAY:
+        if (l->link.state != LINK_ON) hub_say(h, "You are offline, so nobody would hear it.", false);
+        else {
+            hub_say(h, NULL, true);
+            client_say(c, h->say);
+            *h->say = 0;
+            h->back = 0;
+        }
+        break;
+    case HUB_ASK: {
+        char text[AP_NAME * 2];
+        SDL_snprintf(text, sizeof text, "!hint %s", client_item(c, c->slot, h->wanted + AP_FIRST_ID));
+        client_say(c, text);
+        hub_say(h, "Asked. The answer appears here and among the messages.", true);
+        break;
+    }
+    case HUB_MARK: client_hint_status(c, (unsigned)h->hint, (ApHintStatus)h->mark); break;
+    case HUB_RELEASE:
+    case HUB_COLLECT:
+        client_say(c, request == HUB_RELEASE ? "!release" : "!collect");
+        hub_say(h, request == HUB_RELEASE ? "The items are on their way to the others." : "Your items are on their way.", true);
+        break;
+    case HUB_DEATH: lobby_death_link(l, !l->seat.death_link); break;
+    default: break;
+    }
 }
 
 static bool load_rom(Desk *d, const char *path)
@@ -505,7 +625,11 @@ static bool load_rom(Desk *d, const char *path)
 static Stage *open_stage(void *context, CampaignSave *save)
 {
     Desk *d = context;
-    if (!d->story) return randomizer_play(d->engine, &d->hub.run, d->entered);
+    if (!d->story) {
+        Stage *stage = randomizer_play(d->engine, &d->hub.run, d->entered);
+        if (d->hub.linked) d->live = stage;
+        return stage;
+    }
     return randomizer_tell(d->engine, (unsigned)d->hub.tale.value[CHOICE_DIFFICULTY], save, d->hub.resume);
 }
 
@@ -520,6 +644,9 @@ static bool after_step(void *context, const Stage *stage)
     if (d->story) return true;
     const Progress *run = &run_state(stage)->run;
     d->hub.run = *run;
+    if (d->hub.linked) /* the lobby writes it. The way ends before a locked stage */
+        return now == d->entered || now < 0 || run->won || !world_stage(now) ||
+               (d->hub.net.value[CHOICE_AFTER] && run_enters(run, &d->hub.plan, now));
     const bool found = memcmp(run->collected, d->written.collected, sizeof run->collected) || run->cleared != d->written.cleared ||
                        run->over != d->written.over || run->won != d->written.won || run->lives != d->written.lives;
     /* A full disk shows once per ten seconds in the log and doesn't stop the
@@ -538,8 +665,20 @@ static const RunPicture *take_picture(void *context, const Stage *stage, bool bl
 {
     Desk *d = context;
     (void)blend;
-    hud_take(&d->picture, stage, d->story ? NULL : randomizer_plan(d->engine), d->rom, &d->map, d->story ? &d->hub.tale : &d->hub.draft);
-    return &d->picture;
+    const Choices *own = d->story ? &d->hub.tale : d->hub.linked ? &d->hub.net : &d->hub.draft;
+    RunPicture *p = &d->picture;
+    hud_take(p, stage, d->story ? NULL : randomizer_plan(d->engine), d->rom, &d->map, own);
+    if (!d->live) return p;
+    p->link = d->lobby.link.state == LINK_ON ? LINK_THERE : LINK_AWAY;
+    const Uint64 now = SDL_GetTicks();
+    for (unsigned i = 0; own->value[CHOICE_NEWS] && i < MESSAGES && i < d->lobby.feed_count; ++i) {
+        const FeedLine *line = &d->lobby.feed[(d->lobby.feed_count - 1 - i) % FEED];
+        const float age = now > line->at ? (float)(now - line->at) / 1000 : 0;
+        if (age >= MESSAGE_TIME) break;
+        p->age[p->message_count] = age;
+        SDL_strlcpy(p->message[p->message_count++], line->text, sizeof p->message[0]);
+    }
+    return p;
 }
 
 /* A stage of the run, or the story with its save in `folder`. */
@@ -549,7 +688,8 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
     Hub *h = &d->hub;
     RunOptions o;
     Extras x;
-    Choices own = story ? h->tale : h->draft;
+    const bool linked = !story && h->linked;
+    Choices own = story ? h->tale : linked ? h->net : h->draft;
     /* What the seed picks belongs to the run. The story goes by the last one. */
     memcpy(own.seed, story ? h->draft.seed : h->rules.seed, sizeof own.seed);
     /* Never somebody else in his place without a word. */
@@ -559,8 +699,10 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
     }
     if (!load_rom(d, rom)) return NULL;
     close_engine(d);
-    choices_run(&h->rules, &o);
-    o.story = h->draft.value[CHOICE_STORY] != 0;
+    d->live = NULL;
+    if (linked) seat_options(&d->lobby.seat, &o);
+    else choices_run(&h->rules, &o);
+    o.story = own.value[CHOICE_STORY] != 0;
     choices_extras(&own, &x);
     d->story = story;
     d->entered = story ? -1 : world_stages[h->stage].number;
@@ -596,6 +738,7 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
         d->kept = h->run.steps;
         d->cleared = h->run.cleared >> h->stage & 1;
     }
+    if (linked) lobby_enter(&d->lobby);
     size_t size;
     const uint8_t *image = randomizer_image(d->engine, &size);
     const PlaySource source = {d, open_stage, after_step, take_picture, image, size};
@@ -665,6 +808,7 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
         return false;
     case HUB_SAVE:
         if (h->story) save_tale(d);
+        else if (h->linked) save_net(d);
         else save_extras(d);
         return false;
     case HUB_LIST: write_list(d); return false;
@@ -680,16 +824,42 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
         if (!*game) {
             SDL_Log("Randomizer: %s", SDL_GetError());
             /* The reason helps whoever changes a character. */
-            hub_say(h, choices_character(&h->draft) || *h->draft.absent ? SDL_GetError() : "The stage can't be opened.", false);
+            hub_say(h, choices_character(behind(d, h->linked ? HUB_NET : HUB_HOME)) || *behind(d, h->linked ? HUB_NET : HUB_HOME)->absent ? SDL_GetError() : "The stage can't be opened.", false);
         }
         return true;
-    default: return false;
+    default: serve_net(d, request); return false;
     }
+}
+
+/* The run and where the player finds it again are the session's. */
+static void come_back(Desk *d, const char *problem)
+{
+    Hub *h = &d->hub;
+    Lobby *l = &d->lobby;
+    d->live = NULL;
+    l->seat.run = h->run; /* with the last step */
+    if (!h->net.value[CHOICE_AFTER] || !run_enters(&h->run, &h->plan, h->run.stage)) l->seat.run.stage = (int8_t)d->entered;
+    lobby_return(l);
+    mirror(d);
+    hub_enter(h, HUB_MAP);
+    if (!problem && !lobby_kept(l)) problem = "The session can't be saved. Check free space and permissions.";
+    const int place = clear_place(d->entered);
+    if (problem) hub_say(h, problem, false);
+    else if (h->run.cleared >> h->stage & 1 && !d->cleared && place >= 0) {
+        char text[sizeof h->notice], what[SEAT_WHAT + AP_NAME + 8];
+        seat_found(&l->seat, &h->plan, (unsigned)place, h->run.powers, what, sizeof what);
+        SDL_snprintf(text, sizeof text, "%s cleared:  %s", world_stages[h->stage].name, what);
+        hub_say(h, text, true);
+    } else hub_say(h, "Your session is saved.", true);
 }
 
 void desk_return(Desk *d, const char *problem)
 {
     Hub *h = &d->hub;
+    if (h->linked) {
+        come_back(d, problem);
+        return;
+    }
     /* The game was on its way to the next stage. */
     if (!h->draft.value[CHOICE_AFTER]) h->run.stage = (int8_t)d->entered;
     if (memcmp(&h->run, &d->written, sizeof h->run) && !save_run(d, &h->rules, &h->run) && !problem) problem = "The run can't be saved. Check free space and permissions.";

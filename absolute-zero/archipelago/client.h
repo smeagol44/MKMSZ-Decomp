@@ -134,10 +134,16 @@ void client_hint_status(Client *c, unsigned hint, ApHintStatus status);
 /* Points that one hint costs, or 0 if they are free. */
 int client_hint_price(const Client *c);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* Never NULL, and never without a name. */
 const char *client_player(const Client *c, int slot);
 const char *client_item(const Client *c, int slot, int64_t item);   /* slot: whose item it is */
 const char *client_place(const Client *c, int slot, int64_t place); /* slot: in whose world */
+#ifdef __cplusplus
+}
+#endif
 /* The reward for one of this game's item ids, or -1. */
 int client_reward(int64_t item);
 /* UTF-8 without control characters, cut between two letters. */

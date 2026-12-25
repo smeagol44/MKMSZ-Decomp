@@ -12,6 +12,7 @@ typedef struct {
     float column, row;
 } Mark;
 enum { MARKS = 40, MESSAGES = 3 };
+typedef enum { LINK_NONE, LINK_THERE, LINK_AWAY } HudLink;
 typedef struct RunPicture {
     const StageMap *map; /* NULL: not shown */
     Mark marks[MARKS];   /* the player is the last one */
@@ -31,6 +32,7 @@ typedef struct RunPicture {
     char message[MESSAGES][128]; /* the latest first */
     float age[MESSAGES];        /* in seconds, below MESSAGE_TIME */
     unsigned message_count;
+    HudLink link; /* the connection of a multiworld */
 } RunPicture;
 #define MESSAGE_TIME 5.f
 

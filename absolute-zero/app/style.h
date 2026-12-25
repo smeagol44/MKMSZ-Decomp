@@ -20,6 +20,7 @@ struct Line {
     std::string label, value;
     bool chosen = false, steps = false, open = true, centered = false;
     float size = 27;
+    bool exact = false; // a name that somebody gave: not in capitals
 };
 
 struct Style {

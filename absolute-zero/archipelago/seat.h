@@ -33,6 +33,9 @@ bool seat_read(Seat *seat, const char *text);
 /* One folder for each, by the multiworld and not by its address, which
  * changes when a room is opened again. */
 void seat_folder(const Seat *seat, char folder[SEAT_FOLDER]);
+#ifdef __cplusplus
+extern "C"
+#endif
 bool seat_won(const Seat *seat);
 /* "Potion", "Hookshot for Ana". The number of a power from the news, or 0. */
 void seat_found(const Seat *seat, const Plan *plan, unsigned place, unsigned number, char *text, size_t size);

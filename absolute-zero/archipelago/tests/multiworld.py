@@ -142,24 +142,34 @@ class Other:
 
         while True:
             try:
+                self.joined = asyncio.Event()
                 async with connect(self.address, ssl=self.tls, max_size=None) as self.socket:
                     listening = asyncio.create_task(self.listen())
                     await self.say(
                         cmd="Connect", game=self.info.game, name=self.info.name, password=self.password, uuid=f"test{self.slot}",
                         version={"major": 0, "minor": 6, "build": 8, "class": "Version"}, items_handling=7, tags=["AP", "DeathLink"],
                         slot_data=False)
+                    playing = asyncio.create_task(self.go_on())
                     try:
-                        await self.go_on()
-                        return
+                        # Without a connection nothing comes that it could wait for.
+                        await asyncio.wait({listening, playing}, return_when=asyncio.FIRST_COMPLETED)
+                        if playing.done():
+                            return playing.result()
+                        listening.result()
                     finally:
                         listening.cancel()
+                        playing.cancel()
             except (ConnectionClosed, OSError):
                 await asyncio.sleep(0.2)
 
     async def listen(self) -> None:
         async for message in self.socket:
             for command in json.loads(message):
-                if command["cmd"] == "ReceivedItems":
+                if command["cmd"] == "Connected":
+                    # What was on its way when the server went down has to be sent again.
+                    self.checked = set(command["checked_locations"])
+                    self.joined.set()
+                elif command["cmd"] == "ReceivedItems":
                     if command["index"] == 0:
                         self.items = []
                     assert command["index"] == len(self.items), "the server left something out"
@@ -168,6 +178,7 @@ class Other:
                     self.deaths += 1
 
     async def go_on(self) -> None:
+        await self.joined.wait()
         need = len(self.data["precollected_items"][self.slot])
         for sphere in self.data["spheres"]:
             places = sorted(sphere.get(self.slot, ()))

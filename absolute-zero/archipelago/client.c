@@ -206,6 +206,8 @@ static const char *name_of(const Client *c, int slot, int64_t id, bool item)
     const ApGame *g = p ? game_of(c, p->game) : NULL;
     const Name key = {id, NULL};
     const Name *n = !g || !g->known ? NULL : item ? bsearch(&key, g->items, g->item_count, sizeof key, by_id) : bsearch(&key, g->places, g->place_count, sizeof key, by_id);
+    /* This game's own items are known without a server. */
+    if (!n && item && p && !strcmp(p->game, AP_GAME) && client_reward(id) >= 0) return reward_name((Reward)client_reward(id));
     if (!n && id <= 0) return item ? "Nothing" : id == -1 ? "the console" : "the start"; /* the protocol's own ids */
     return n ? n->name : item ? "an unknown item" : "an unknown place";
 }
@@ -643,13 +645,40 @@ static void hear_command(Client *c, const Json *j, const char *text, size_t size
     } else if (!strcmp(cmd, "SetReply") && is_hints(c, json_text(j, "key", ""))) read_hints(c, json_get(j, "value"));
 }
 
+/* A text with a zero in it is allowed to a server and not to json_read.
+ * Somebody's name could keep everybody out with that, so it becomes a space.
+ * NULL if there is none, which is nearly always. */
+static char *without_zeros(const char *text, size_t size)
+{
+    for (size_t i = 0; i + 6 <= size; ++i) {
+        if (text[i] != '\\') continue;
+        if (!memcmp(text + i, "\\u0000", 6)) {
+            char *copy = malloc(size + 1);
+            if (!copy) return NULL;
+            memcpy(copy, text, size);
+            copy[size] = 0;
+            for (; i + 6 <= size; ++i) {
+                if (copy[i] != '\\') continue;
+                if (!memcmp(copy + i, "\\u0000", 6)) copy[i + 4] = '2';
+                ++i;
+            }
+            return copy;
+        }
+        ++i; /* whatever is escaped */
+    }
+    return NULL;
+}
+
 void client_hear(Client *c, const char *text, size_t size)
 {
+    char *plain = without_zeros(text, size);
+    if (plain) text = plain;
     JsonFile f = json_read(text, size);
     if (f.root && f.root->kind == JSON_LIST)
         for (const Json *j = f.root->first; j && c->state != CLIENT_REFUSED; j = j->next)
             if (j->kind == JSON_OBJECT) hear_command(c, j, text, size);
     json_free(&f);
+    free(plain);
     if (c->state == CLIENT_JOINING && c->connected && c->scouted && !c->games_missing) c->state = CLIENT_READY;
 }
 

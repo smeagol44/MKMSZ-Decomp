@@ -79,7 +79,9 @@ void hud_take(RunPicture *p, const Stage *stage, const Plan *plan, const uint8_t
         snprintf(p->keys[p->key_count++], sizeof p->keys[0], "%s", reward_info[k].name);
         p->filled[KEY_PAGE] = true;
     }
-    if (!c->value[CHOICE_NEWS]) return;
+    /* In a multiworld the news come from everywhere, by the clock. The desk
+     * puts them in. */
+    if (!c->value[CHOICE_NEWS] || plan->network) return;
     for (unsigned i = 0; i < MESSAGES && i < t->news_count; ++i) {
         const News *n = &t->news[(t->news_count - 1 - i) % NEWS];
         const float age = (float)(t->run.steps - n->step) / 30.f;

@@ -14,7 +14,7 @@ typedef enum {
     SCREEN_PLAY,
     SCREEN_EXTRAS,
     SCREEN_OPTIONS,
-    SCREEN_HUB, /* the menus of Story, Randomizer and S.O.U.L. (randomizer/hub.h) */
+    SCREEN_HUB, /* the menus of Story, Randomizer, Archipelago and S.O.U.L. (randomizer/hub.h) */
     SCREEN_PAGE, /* one for each Page of settings.h, in its order */
     SCREEN_CONTROLS = SCREEN_PAGE + PAGE_CONTROLS,
     SCREEN_BINDS = SCREEN_PAGE + PAGE_COUNT,
@@ -48,6 +48,7 @@ typedef enum {
     ITEM_PLAY,
     ITEM_STORY,
     ITEM_RANDOMIZER,
+    ITEM_ARCHIPELAGO,
     ITEM_EXTRAS,
     ITEM_SOUL,
     ITEM_OPTIONS,

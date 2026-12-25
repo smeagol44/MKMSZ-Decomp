@@ -383,6 +383,7 @@ static bool menus(void)
         Screen outside;
     } doors[] = {{ITEM_PLAY, ITEM_STORY, HUB_TALE, SCREEN_PLAY},
                  {ITEM_PLAY, ITEM_RANDOMIZER, HUB_HOME, SCREEN_PLAY},
+                 {ITEM_PLAY, ITEM_ARCHIPELAGO, HUB_NET, SCREEN_PLAY},
                  {ITEM_EXTRAS, ITEM_SOUL, HUB_SOUL, SCREEN_EXTRAS}};
     CHECK(f.count == 4);
     for (int i = 0; i < 4; ++i) CHECK(f.rows[i].item == items[i]);

@@ -2,10 +2,11 @@
  * and in place of the stages the rules of what can be reached. It joins a
  * server, finds whatever it can, waits for what others send, and stops at its
  * goal. tests/multiworld.py runs several beside players of other games.
- *   archipelago_bot SERVER NAME FOLDER [password=X] [stop=N] [quit=N] [pace=MS] [fall=N] [full] [trust=FILE] [time=S]
+ *   archipelago_bot SERVER NAME FOLDER [password=X] [stop=N] [quit=N] [drop=N] [fall=N] [pace=MS] [rest=MS] [time=S]
  * stop: leave after so many finds, as if the program was closed, with code 3.
  * quit: the same without a word to anybody or to the disk, code 4.
- * drop: lose the connection after every so many finds. */
+ * drop: lose the connection after every so many finds. fall: and lose a life.
+ * pace: between two finds. rest: to wait for more at the end. time: at most. */
 #include "lobby.h"
 #include <SDL3/SDL.h>
 #include <stdio.h>
