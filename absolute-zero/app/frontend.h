@@ -39,6 +39,8 @@ typedef enum {
     REQUEST_EXIT
 } Request;
 typedef enum { INPUT_KEYBOARD, INPUT_MOUSE, INPUT_PAD } InputKind;
+/* What the last input should sound like. */
+typedef enum { CUE_NONE, CUE_MOVE, CUE_PICK, CUE_COUNT } Cue;
 
 typedef enum {
     ITEM_BROWSE,
@@ -105,8 +107,12 @@ typedef struct Front {
     InputKind input;
     const char *accept, *back; /* names on the pad in use */
     int check_frames;
-    /* Presentation, each 0 to 1 except the row that the marker is on. */
-    float shown, brand, backdrop, splash, curtain, marker;
+    Cue cue;
+    const struct Decor *decor; /* NULL for plain colors */
+    /* Presentation. All but the last are 0 to 1. */
+    float shown, brand, backdrop, splash, curtain;
+    float settled; /* seconds since another row was chosen */
+    bool picked;   /* the chosen row leads on, and blinks until it does */
     double time, splash_time;
 } Front;
 
@@ -137,6 +143,7 @@ void front_game(Front *f);
 void front_story(Front *f);
 void front_refresh(Front *f);
 Request front_take(Front *f);
+Cue front_cue(Front *f);
 void front_tick(Front *f, float seconds);
 /* What the drawing in C++ asks for. */
 #ifdef __cplusplus

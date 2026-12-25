@@ -249,7 +249,7 @@ static const char usage[] =
     "                                     the demo's scripted run\n"
     "  --rom FILE [--stage NAME ... | --replay [--temple]] --at STEP --capture FILE.png\n"
     "                                     a picture of one step\n"
-    "  --menu-tour FOLDER                 write a picture of every menu\n"
+    "  --menu-tour FOLDER [--rom FILE]    write a picture of every menu\n"
     "  --check-audio                      list the audio drivers\n"
     "--temple selects the Aurora IV regression (checkpoints 0-5).\n";
 
@@ -365,7 +365,7 @@ int main(int argc, char **argv)
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero",
                                  "The window can't be opened. A graphics driver with Vulkan support is needed.", NULL);
     if (!r) ok = false;
-    else if (o.menus) ok = shell_tour(window, r, o.menus);
+    else if (o.menus) ok = shell_tour(window, r, &o);
     else if (o.app) ok = application(window, r, &o, &profile);
     else {
         bool started_with_player = game || level;

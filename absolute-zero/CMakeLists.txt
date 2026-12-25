@@ -194,7 +194,7 @@ endif()
 
 # ---- The application
 add_library(app_support STATIC app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
-  app/frontend.c app/save_file.c app/typefaces.c)
+  app/frontend.c app/save_file.c app/typefaces.c app/decor.c app/chime.c)
 target_include_directories(app_support PUBLIC app game)
 target_link_libraries(app_support PUBLIC byward_desktop randomizer)
 # Shapes of the letters. Where they come from: assets/fonts/make.py.
@@ -227,7 +227,7 @@ if(BUILD_TESTING)
 endif()
 
 add_executable(absolute-zero app/main.c app/shell.c app/rom.c app/play.c app/training.c app/draw.cpp
-  app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/diagnostics_draw.cpp
+  app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/style.cpp app/diagnostics_draw.cpp
   randomizer/desk.c randomizer/hub_draw.cpp randomizer/hud_draw.cpp)
 target_link_libraries(absolute-zero PRIVATE app_support game)
 # The program carries its own artwork and fonts, so nothing has to be found

@@ -75,7 +75,8 @@ typedef struct Hub {
     char notice[192];
     bool good;
     HubRequest request;
-    float shown, marker;
+    float shown, settled; /* 0 to 1, and seconds since another row was chosen */
+    int seen;
 } Hub;
 
 void hub_open(Hub *h);
@@ -89,7 +90,8 @@ void hub_enter(Hub *h, HubScreen screen);
 /* A file that the player offers is a character here. */
 bool hub_imports(const Hub *h);
 void hub_nav(Hub *h, HubNav nav);
-void hub_point(Hub *h, float x, float y, bool click);
+/* Whether something lies there. */
+bool hub_point(Hub *h, float x, float y, bool click);
 void hub_wheel(Hub *h, int rows);
 /* A letter for the seed, or 8 to take the last one back. */
 void hub_type(Hub *h, char c);

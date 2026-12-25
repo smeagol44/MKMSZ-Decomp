@@ -90,7 +90,7 @@ bool options(int argc, char **argv, Options *o)
     if (o->temple && (o->campaign || o->checkpoint > 5)) return false;
     if (placed && (!o->rom || o->solo || o->duel || o->resume || o->verify || o->replay)) return false;
     if (o->resume && (o->replay || o->verify)) return false;
-    if (o->rom && !o->temple && !o->solo && !o->duel && !o->verify && !o->replay) o->campaign = true;
+    if (o->rom && !o->temple && !o->solo && !o->duel && !o->verify && !o->replay && !o->menus) o->campaign = true;
     if (o->campaign) o->temple = true;
     if ((o->verify || o->solo || o->duel || o->temple) && !o->rom) return false;
     if (o->solo + o->duel + o->temple > 1) return false;
@@ -101,8 +101,8 @@ bool options(int argc, char **argv, Options *o)
     if (o->log && o->capture && !strcmp(o->log, o->capture)) return false;
     /* The scripted replay and its records have always meant Night Signal. */
     if (!o->rom && (o->replay || o->log || o->capture)) o->demo = true;
-    if (o->rom && (o->demo || o->menus)) return false;
-    if (o->demo && o->menus) return false;
+    if (o->demo && (o->rom || o->menus)) return false;
+    if (o->menus && (o->temple || o->solo || o->duel || o->verify)) return false;
     o->app = !o->rom && !o->demo && !o->menus;
     if (o->randomizer && !o->app) return false;
     return true;

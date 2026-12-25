@@ -1,5 +1,4 @@
 #include "hub.h"
-#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -98,7 +97,8 @@ static void show(Hub *h, HubScreen screen)
     h->shown = 0;
     fill(h);
     h->selected = screen == HUB_MAP ? h->stage - WORLD_STAGES : 0;
-    h->marker = (float)h->selected;
+    h->seen = h->selected;
+    h->settled = 0;
 }
 
 /* Each save goes with the character and the settings it was played with. The
@@ -192,7 +192,8 @@ static void leave(Hub *h)
     const HubScreen to = h->up[h->screen];
     show(h, to);
     choose(h, h->last[to]);
-    h->marker = (float)h->selected;
+    h->seen = h->selected;
+    h->settled = 0;
 }
 
 /* Left and right, or accepting a row that has nothing else to do. */
@@ -332,24 +333,23 @@ void hub_nav(Hub *h, HubNav nav)
 
 HubBox hub_card(int stage)
 {
-    return (HubBox){100 + 275 * (float)(stage % 4), 136 + 172 * (float)(stage / 4), 255, 152};
+    return (HubBox){100 + 275 * (float)(stage % 4), 104 + 164 * (float)(stage / 4), 255, 150};
 }
 
 HubBox hub_box(const Hub *h, int row)
 {
     const float y = (float)row;
     switch (h->screen) {
-    case HUB_MAP: return row < 0 ? hub_card(row + WORLD_STAGES) : (HubBox){100 + 275 * y, 586, 255, 48};
+    case HUB_MAP: return row < 0 ? hub_card(row + WORLD_STAGES) : (HubBox){100 + 275 * y, 522, 255, 46};
     case HUB_RULES:
-    case HUB_SETTINGS: return (HubBox){290, 126 + 46 * (y - (float)h->top), 700, 42};
-    case HUB_ROSTER: return (HubBox){90, 126 + 46 * (y - (float)h->top), 500, 42};
-    case HUB_REPLACE: return (HubBox){440, 340 + 56 * y, 400, 48};
-    case HUB_NEW: return (HubBox){290, 270 + 56 * y, 700, 48}; /* room for a seed */
-    default: return (HubBox){360, 270 + 56 * y, 560, 48};
+    case HUB_SETTINGS: return (HubBox){330, 126 + 46 * (y - (float)h->top), 790, 43};
+    case HUB_ROSTER: return (HubBox){84, 126 + 46 * (y - (float)h->top), 510, 43};
+    case HUB_REPLACE: return (HubBox){80, 290 + 58 * y, 560, 50};
+    default: return (HubBox){80, 262 + 58 * y, 600, 50}; /* room for a seed */
     }
 }
 
-void hub_point(Hub *h, float x, float y, bool click)
+bool hub_point(Hub *h, float x, float y, bool click)
 {
     for (int i = first(h); i < h->count; ++i) {
         if (hub_scrolls(h) && (i < h->top || i >= h->top + HUB_VISIBLE)) continue;
@@ -361,11 +361,12 @@ void hub_point(Hub *h, float x, float y, bool click)
         }
         h->selected = i;
         if (i < 0) h->stage = i + WORLD_STAGES;
-        if (!click) return;
+        if (!click) return true;
         if (i >= 0 && hub_row_steps(h, i) && x > b.x + b.w * .5f) change(h, x < b.x + b.w * .75f ? -1 : 1);
         else activate(h);
-        return;
+        return true;
     }
+    return false;
 }
 
 void hub_wheel(Hub *h, int rows)
@@ -396,8 +397,9 @@ void hub_type(Hub *h, char c)
 void hub_tick(Hub *h, float seconds)
 {
     const float dt = seconds < 0 ? 0 : seconds > .05f ? .05f : seconds;
-    h->shown = h->shown + dt / .22f > 1 ? 1 : h->shown + dt / .22f;
-    h->marker += ((float)h->selected - h->marker) * (1 - expf(-22 * dt));
+    h->shown = h->shown + dt / .1f > 1 ? 1 : h->shown + dt / .1f;
+    h->settled = h->seen == h->selected ? h->settled + dt : 0;
+    h->seen = h->selected;
 }
 
 HubRequest hub_take(Hub *h)
