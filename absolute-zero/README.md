@@ -16,7 +16,9 @@ sound and settings, with their limits.
 [Aurora VII](../docs/campaigns/aurora/aurora7.md) draws the game's words in full
 resolution and gave the menus the look of the original's.
 [randomizer/](randomizer/) is the Randomizer, a module beside the stock game:
-[Entropy I](../docs/campaigns/entropy/entropy1.md). [soul/](soul/) loads
+[Entropy I](../docs/campaigns/entropy/entropy1.md). [archipelago/](archipelago/) joins its
+runs with other players' games: [guide](../docs/archipelago.md),
+[Nexus I](../docs/campaigns/nexus/nexus1.md). [soul/](soul/) loads
 characters from [packages](../docs/soul.md), for the Randomizer and for the story
 with another fighter. [28 of them](../docs/soul-characters.md) come out of an owner's
 Mortal Kombat Trilogy image.

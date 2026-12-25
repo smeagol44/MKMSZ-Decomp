@@ -50,7 +50,8 @@ Presentation reads the state after a step and changes nothing in it. See
 [Aurora VI](docs/campaigns/aurora/aurora6.md) before you touch the picture,
 widescreen, sound requests or story pages. Menus and everything drawn over a
 stage use the parts of `absolute-zero/app/style.h`, see
-[Aurora VII](docs/campaigns/aurora/aurora7.md).
+[Aurora VII](docs/campaigns/aurora/aurora7.md). [Archipelago](docs/archipelago.md) is
+[Nexus I](docs/campaigns/nexus/nexus1.md): ids in `absolute-zero/archipelago/world/mkmsz/data.py` never change.
 
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all
