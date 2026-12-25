@@ -142,7 +142,44 @@ static bool number(Reader *r, double *out)
 
 static Json *value(Reader *r, int depth);
 
-static bool members(Reader *r, Json *to, char end, int depth)
+/* The names of a large object, to find one that appears twice without going
+ * through all of them each time. */
+typedef struct {
+    const char **slot;
+    unsigned room;
+} Names;
+enum { FEW = 32 };
+
+static bool put_name(Names *n, const char *key)
+{
+    uint32_t hash = 2166136261u;
+    for (const char *p = key; *p; ++p) hash = (hash ^ (unsigned char)*p) * 16777619u;
+    unsigned i = hash & (n->room - 1);
+    for (; n->slot[i]; i = (i + 1) & (n->room - 1))
+        if (!strcmp(n->slot[i], key)) return false;
+    n->slot[i] = key;
+    return true;
+}
+
+static bool new_name(Reader *r, Names *n, const Json *object, const char *key)
+{
+    if (object->count < FEW) return !json_get(object, key) || fail(r, "a name appears twice in one object");
+    if (object->count * 2 >= n->room) {
+        free((void *)n->slot);
+        n->room = object->count * 4;
+        for (unsigned bit = 1;; bit <<= 1)
+            if (bit >= n->room) {
+                n->room = bit;
+                break;
+            }
+        n->slot = calloc(n->room, sizeof *n->slot);
+        if (!n->slot) return fail(r, "no memory");
+        for (const Json *j = object->first; j; j = j->next) put_name(n, j->key);
+    }
+    return put_name(n, key) || fail(r, "a name appears twice in one object");
+}
+
+static bool list_of(Reader *r, Json *to, char end, int depth, Names *names)
 {
     if (take(r, end)) return true;
     for (Json **link = &to->first;; link = &(*link)->next) {
@@ -152,7 +189,7 @@ static bool members(Reader *r, Json *to, char end, int depth)
         if (to->kind == JSON_OBJECT) {
             if (!take(r, '"')) return fail(r, "a name in quotes has to come here");
             if (!text(r, &key)) return false;
-            if (json_get(to, key)) return fail(r, "a name appears twice in one object");
+            if (!new_name(r, names, to, key)) return false;
             if (!take(r, ':')) return fail(r, "a : is missing behind a name");
         }
         *link = value(r, depth + 1);
@@ -163,6 +200,14 @@ static bool members(Reader *r, Json *to, char end, int depth)
         if (take(r, end)) return true;
         if (!take(r, ',')) return fail(r, end == '}' ? "a , or } is missing" : "a , or ] is missing");
     }
+}
+
+static bool members(Reader *r, Json *to, char end, int depth)
+{
+    Names names = {0};
+    const bool good = list_of(r, to, end, depth, &names);
+    free((void *)names.slot);
+    return good;
 }
 
 static Json *value(Reader *r, int depth)
@@ -263,4 +308,36 @@ const char *json_text(const Json *object, const char *key, const char *other)
 {
     const Json *j = json_get(object, key);
     return j && j->kind == JSON_TEXT ? j->text : other;
+}
+
+/* How many bytes the character at `p` has, or 0 if there is none. */
+static int utf8(const unsigned char *p)
+{
+    const int size = p[0] < 0x80 ? 1 : p[0] >= 0xc2 && p[0] < 0xe0 ? 2 : p[0] >= 0xe0 && p[0] < 0xf0 ? 3 : p[0] >= 0xf0 && p[0] < 0xf5 ? 4 : 0;
+    for (int i = 1; i < size; ++i)
+        if ((p[i] & 0xc0) != 0x80) return 0;
+    if ((p[0] == 0xe0 && p[1] < 0xa0) || (p[0] == 0xed && p[1] >= 0xa0) || (p[0] == 0xf0 && p[1] < 0x90) || (p[0] == 0xf4 && p[1] >= 0x90)) return 0;
+    return size;
+}
+
+size_t json_quote(char *out, size_t room, const char *text)
+{
+    size_t n = 0;
+#define PUT(c) ((void)(n < room ? out[n] = (char)(c) : 0), ++n)
+    PUT('"');
+    for (const unsigned char *p = (const unsigned char *)text; *p;) {
+        const int size = utf8(p);
+        if (*p == '"' || *p == '\\') PUT('\\');
+        if (*p < 0x20 || *p == 0x7f) {
+            static const char digit[] = "0123456789abcdef";
+            PUT('\\'), PUT('u'), PUT('0'), PUT('0'), PUT(digit[*p >> 4]), PUT(digit[*p & 15]);
+        } else if (!size) PUT('?');
+        else
+            for (int i = 0; i < size; ++i) PUT(p[i]);
+        p += size ? size : 1;
+    }
+    PUT('"');
+#undef PUT
+    if (room) out[n < room ? n : 0] = 0;
+    return n;
 }

@@ -22,11 +22,12 @@ outside the repository.
 | `byward_desktop` | [render/](render/) | One SDL_GPU window that draws a `Canvas`, textured quads in space with the console's filters or cleaner ones, SVG artwork, letters from outlines in place of a bitmap font, the diagnostics panel, captures | [renderer.h](include/byward/renderer.h), [canvas.h](include/byward/canvas.h), [scene.h](include/byward/scene.h), [artwork.h](include/byward/artwork.h), [lettering.h](include/byward/lettering.h) |
 | | [platform/](platform/) | Keyboard and gamepad bindings, vibration, frame caps and meters, files that are replaced in one step | [devices.h](include/byward/devices.h), [pacing.h](include/byward/pacing.h), [files.h](include/byward/files.h) |
 | | [audio/mixer.c](audio/mixer.c) | Sound output in step with the simulation | [mixer.h](include/byward/mixer.h) |
+| `byward_net` | [net/](net/) | A websocket to a server, with or without TLS, on a thread of its own | [wire.h](include/byward/wire.h) |
 | made by `byward_lift()` | [lift/](lift/README.md) | The generator that turns matching C into native code | [lift.h](include/byward/lift.h) |
 
 `byward_core`, `byward_soul` and `byward_audio` are C11 without dependencies.
-`byward_desktop` adds C++17, SDL3, Dear ImGui and NanoSVG at
-[pinned versions](cmake/Dependencies.cmake). [assets/](assets/) holds the
+`byward_desktop` adds C++17, SDL3, Dear ImGui and NanoSVG, and `byward_net`
+SDL3 and Mbed TLS, at [pinned versions](cmake/Dependencies.cmake). [assets/](assets/) holds the
 official mark, used unmodified.
 
 ## What a game supplies

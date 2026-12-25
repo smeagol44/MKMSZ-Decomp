@@ -29,4 +29,10 @@ const Json *json_get(const Json *object, const char *key);
 const Json *json_at(const Json *list, unsigned index);
 /* The text under a key, or `other`. */
 const char *json_text(const Json *object, const char *key, const char *other);
+
+/* The other direction: UTF-8 as a JSON text with its quotes, ended with a
+ * zero. Bytes that are no UTF-8 become question marks. Returns the length
+ * that it needs without the zero, like snprintf; a text that has no room is
+ * left empty. */
+size_t json_quote(char *out, size_t room, const char *text);
 #endif

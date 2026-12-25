@@ -33,11 +33,13 @@ See also [placement rules](rules/README.md) and [character authoring](characters
 
 Use CMake 3.24+, C11, C++17 and Python 3.9+ at configure time. For the component
 suite use Python 3.11+. The first configure downloads hash-checked SDL
-3.4.22 (zlib), Dear ImGui 1.93.1 (MIT) and NanoSVG (zlib) sources. CMake records the
+3.4.22 (zlib), Dear ImGui 1.93.1 (MIT), NanoSVG (zlib) and Mbed TLS 3.6.8
+(used under its Apache 2.0 licence) sources. CMake records the
 commits and archive hashes. To build offline, pass the matching unpacked
 trees via `-DFETCHCONTENT_SOURCE_DIR_SDL3=...`,
-`-DFETCHCONTENT_SOURCE_DIR_IMGUI=...` and
-`-DFETCHCONTENT_SOURCE_DIR_NANOSVG=...`. The optional
+`-DFETCHCONTENT_SOURCE_DIR_IMGUI=...`,
+`-DFETCHCONTENT_SOURCE_DIR_NANOSVG=...` and
+`-DFETCHCONTENT_SOURCE_DIR_MBEDTLS=...`. The optional
 `-DBYWARD_SYSTEM_SDL=ON` uses installed SDL3 3.4 headers and libraries.
 In that mode the SDL shared library and notices are the packager's responsibility.
 
