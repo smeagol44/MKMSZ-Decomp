@@ -1,4 +1,21 @@
 {
+  "air-throw": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 49, "y": 1, "pose": "fall"},
+      {"ticks": 6, "x": 49, "y": 1, "pose": "next"},
+      {"ticks": 1, "x": 51, "y": -9, "pose": "next"},
+      {"ticks": 1, "x": 51, "y": -9, "pose": "next"},
+      {"ticks": 1, "x": 84, "y": 33, "pose": "next"},
+      {"ticks": 1, "x": 84, "y": 33, "pose": "next"},
+      {"ticks": 3, "x": 98, "y": 44, "pose": "next"},
+      {"ticks": 6, "x": 127, "y": 75},
+      {"ticks": 1, "x": 130, "y": 70}
+    ],
+    "x": 4.8,
+    "y": -9.8,
+    "gravity": 1.7
+  },
   "blade-swipe": {"do": "stagger", "push": 6.4, "steps": 20},
   "cannonball": {"do": "knockback", "x": 6.4, "y": -6.6, "gravity": 0.85},
   "choke": {
@@ -41,6 +58,5 @@
     "gravity": 1.7
   },
   "knife": {"do": "stagger", "push": 6.4, "steps": 14},
-  "rising-ball": {"do": "stand", "steps": 24},
-  "rising-ball-2": {"do": "knockback", "x": -6.4, "y": -6.6, "gravity": 0.85}
+  "ball": {"do": "knockback", "x": 9.6, "y": -5.1, "gravity": 0.848}
 }

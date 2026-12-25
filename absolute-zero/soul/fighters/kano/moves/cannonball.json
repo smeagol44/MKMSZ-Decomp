@@ -69,7 +69,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "cannonball-2"},
+            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-throw"},
             {"picture": "jump-1", "ticks": 3}
           ]
         },
@@ -85,7 +85,7 @@
               "x": -2.4,
               "y": -6.48,
               "gravity": 0,
-              "sound": "cannonball-3"
+              "sound": "cannonball-2"
             },
             {"picture": "forward-flip-3", "ticks": 2, "y": -6.16, "gravity": 0.31},
             {"picture": "forward-flip-4", "ticks": 2},
@@ -115,7 +115,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "cannonball-2"},
+            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "air-throw"},
             {"picture": "jump-1", "ticks": 3}
           ]
         },
@@ -126,7 +126,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "cannonball-2"},
+        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-throw"},
         {"picture": "jump-1", "ticks": 3}
       ]
     },

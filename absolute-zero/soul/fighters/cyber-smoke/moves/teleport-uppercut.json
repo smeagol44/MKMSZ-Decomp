@@ -70,7 +70,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "teleport-uppercut"},
+            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-throw"},
             {"picture": "jump-1", "ticks": 3}
           ]
         },
@@ -81,7 +81,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "teleport-uppercut"},
+        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-throw"},
         {"picture": "jump-1", "ticks": 3}
       ]
     },

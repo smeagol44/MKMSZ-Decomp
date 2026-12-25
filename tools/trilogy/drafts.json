@@ -8,6 +8,9 @@
   "jade": {
     "glow": {"by_hand": true}
   },
+  "kano": {
+    "rising-ball": {"by_hand": true}
+  },
   "reptile": {
     "invisibility": {"by_hand": true}
   },

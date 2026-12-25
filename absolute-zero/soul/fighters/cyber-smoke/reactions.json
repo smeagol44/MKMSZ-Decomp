@@ -1,4 +1,29 @@
 {
+  "air-throw": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 56, "y": -1, "pose": "fall"},
+      {"ticks": 2, "x": 56, "y": -1, "pose": "next"},
+      {"ticks": 1, "x": 52, "y": -1, "pose": "next"},
+      {"ticks": 6, "x": 52, "y": -1, "pose": "next"},
+      {"ticks": 1, "x": 30, "y": -45, "pose": "next"},
+      {"ticks": 2, "x": 30, "y": -45, "pose": "next"},
+      {"ticks": 1, "x": 2, "y": -56, "pose": "next"},
+      {"ticks": 2, "x": 2, "y": -56, "pose": "next"},
+      {"ticks": 1, "x": -30, "y": -69, "pose": "next"},
+      {"ticks": 2, "x": -30, "y": -69, "pose": "next"},
+      {"ticks": 1, "x": -57, "y": -41, "pose": "next"},
+      {"ticks": 2, "x": -57, "y": -41, "pose": "next"},
+      {"ticks": 1, "x": -74, "y": -15, "pose": "next"},
+      {"ticks": 2, "x": -74, "y": -15, "pose": "next"},
+      {"ticks": 1, "x": -86, "y": 20, "pose": "next"},
+      {"ticks": 2, "x": -86, "y": 20, "pose": "next"},
+      {"ticks": 1, "x": -88, "y": 70}
+    ],
+    "x": -4.8,
+    "y": -9.8,
+    "gravity": 1.7
+  },
   "spear": {"do": "reeled", "speed": 12.79999, "stop": 52, "daze": 32},
   "teleport-uppercut": {"do": "stagger", "push": -6, "steps": 1},
   "teleport-uppercut-2": {"do": "knockback", "x": -1.6, "y": -18.4, "gravity": 1.27}

@@ -788,7 +788,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
         memcpy(m->v, c->move[i].v, sizeof m->v);
         m->gate = gates[m->v[MOVE_POWER]];
         if (m->v[MOVE_GRAB] >= 0) cast->grab = (int)i;
-        else {
+        if (m->v[MOVE_PROGRAM] >= 0) {
             Character view = {.book = {.step = cast->book}};
             character_steps(&view, m->v[MOVE_PROGRAM], step_strikes, &(Walk){b, m, y});
         }

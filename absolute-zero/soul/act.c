@@ -1978,7 +1978,7 @@ static void reaction(Act *x)
             held_in_air(s, actor(s), W(him + A_Y) + v[Y]);
             SLEEP(21, 1);
         }
-        v[X] = r->v[LED_X];
+        v[X] = v[X] < 0 ? -r->v[LED_X] : r->v[LED_X]; /* the game counts away from the player, who may have thrown him behind */
         v[Y] = r->v[LED_Y];
         v[GRAVITY] = r->v[LED_GRAVITY];
         goto fall;
@@ -2369,7 +2369,7 @@ static void act_next(Machine *s, const Cast *cast)
         for (int i = 0; i < 4; ++i) s->cpu.r[4 + i] = given[i];
         if (his) {
             s->cpu.r[4] = 1;
-            s->cpu.r[5] = act_start(ACT_GRAB, 0);
+            s->cpu.r[5] = cast->move[cast->grab].v[MOVE_PROGRAM] >= 0 ? act_start(ACT_MOVE, (unsigned)cast->grab) : act_start(ACT_GRAB, 0);
         }
         leave(x, his ? VA(F_INPUT_TRANSFER) : VA(F_STOCK_BLOCK));
     } else if (kind == ACT_GRAB) grab_process(x);

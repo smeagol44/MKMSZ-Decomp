@@ -10,6 +10,7 @@
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 115, "length": 1.008},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 85, "length": 0.192},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.179},
+  "air-throw": {"wave": "sounds/air-throw.wav", "level": 95, "length": 0.467},
   "missile-2": {"wave": "sounds/missile-2.wav", "level": 127, "length": 0.725},
   "gotcha": {"wave": "sounds/gotcha.wav", "level": 110, "length": 0.379},
   "gotcha-2": {"wave": "sounds/gotcha-2.wav", "level": 110, "length": 0.35},

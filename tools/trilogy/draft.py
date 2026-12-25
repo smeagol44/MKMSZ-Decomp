@@ -189,6 +189,8 @@ def taken(rows, at, end):
         rows, end = rows.whole, len(rows.whole)
     foe = [r["foe"] for r in rows[at:end]]
     x0, y0 = rows[at - 1]["foe"][:2]
+    if y0 < -30:  # somebody who was jumping
+        y0 = 0
     rest = next((i for i, f in enumerate(foe) if i > 4 and f[2] in REST), len(foe))
     foe = foe[:rest]
     if len(foe) < 2:
@@ -443,7 +445,7 @@ class Draft:
 
         damage, said = e[2], None
         if rows is not None:
-            damage = max(damage, next((n for i, n in losses(rows) if at - 1 <= i <= at + 3), 0))
+            damage = 0 if self.takes_him else max(damage, next((n for i, n in losses(rows) if at - 1 <= i <= at + 3), 0))
             made = taken(rows, at, end or len(rows))
             if made:
                 said = self.t.reaction(made, self.name, self.old)
@@ -457,7 +459,7 @@ class Draft:
             said = self.old if self.old in self.t.reactions else "hit"
             if said in self.t.reactions:
                 self.t.new.setdefault(said, self.t.reactions[said])
-        return {"box": package_box(e[1]), "damage": min(damage, 250), "reaction": said} | ({"unblockable": True} if self.grab else {"blocked_damage": min(chip, 250)} if chip else {})
+        return {"box": package_box(e[1]), "damage": min(damage, 250), "reaction": said} | ({"unblockable": True} if self.grab or self.takes_him else {"blocked_damage": min(chip, 250)} if chip else {})
 
     def list(self, rows, state, hit=None, blocked=None, reached=None):
         """Motions for these rows, a new one for each strike, projectile and place in the air."""
@@ -499,7 +501,7 @@ class Draft:
                 r["left"] = rows[w[0]]["left"]
         shocks = lost[:1] if reached is not None and not found and not self.shots else []  # the ground shakes, and hurts who stands on it
         cuts |= {i for i, _ in shocks}
-        hurts = [(i, n) for i, n in lost if not any(w[0] <= i <= w[1] + 4 for w in found)] if reached is None and not hit else []
+        hurts = [(i, n) for i, n in lost if not any(w[0] <= i <= w[1] + 4 for w in found)] if (reached is None or self.takes_him) and not hit else []
         cuts |= {i for i, _ in hurts}
         for i in cuts:
             if i < len(rows):
@@ -624,6 +626,11 @@ class Draft:
         # Somebody with a rope waits for what it does: his take without anybody goes on until it meets one.
         self.rope = any("rope" in self.t.shots.get(s, {}) for s in self.shots)
         base = self.ticks(self.own.get("base", "miss" if self.rope else "far")) or self.ticks("hit")
+        self.takes_him = "grab" in self.move
+        if base and self.takes_him:  # he has him from the first tick on
+            base[0]["events"].insert(0, ("strike", (90, -60, 90, 220), 0, 0, 0))
+            self.own = self.own | {"base": "hit"}
+            self.move["grab"] = {k: v for k, v in self.move["grab"].items() if k in ("reach_x", "reach_y", "height", "enemy_height")}
         if not base:
             return None
         state = lambda left, new=False: {"pic": None, "down": 0, "x": 0 if new else 99, "y": 0 if new else 99, "g": 0 if new else 99, "left": left}
@@ -631,7 +638,7 @@ class Draft:
         self.grab, self.blows = False, 0
         for case in ("hit", "guard"):
             if case == self.own.get("base"):
-                rows, at, _ = self.after(base, case)
+                rows, at, _ = (base, 1, None) if self.takes_him else self.after(base, case)
                 if rows:
                     reached, self.met = (rows, at, next_strike(rows, at)), at
                 continue
@@ -1047,7 +1054,7 @@ def fighter(args, name, moves):
         said = extra.get(path.stem, {}) | own.get(path.stem, {})
         whole = json.loads(path.read_text())
         takes = {k.split("/")[1]: rows for k, rows in theirs.items() if k.split("/")[0] == path.stem and rows}
-        by_hand = said.get("by_hand") or "program" not in whole or not takes or moves and path.stem not in moves
+        by_hand = said.get("by_hand") or not {"program", "grab"} & set(whole) or not takes or moves and path.stem not in moves
         if by_hand:
             print(f"{name}/{path.stem}:", "by hand" if said.get("by_hand") else "no draft")
             for s in steps_of(whole.get("program", [])):

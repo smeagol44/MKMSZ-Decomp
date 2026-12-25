@@ -26,7 +26,7 @@ SPECIAL = {0x603, 0x60B, 0x504}
 TAIL, CLOSE, PUSHED = 110, 8, 12  # two bodies that meet push each other a little differently
 SCALE_X, SCALE_Y = 0.8, 0.85      # how the Trilogy measures a body's strike
 OWN_X, OWN_Y = 0.9, 0.94          # and Mythologies any strike
-THROWS = 0x504                    # what he does in both games while he holds somebody in the air
+THROWS = (0x504, 0x403)                 # what he does in both games while he holds somebody in the air
 REACH = 7                         # so much farther a blow reaches the Trilogy's enemies, who are broader
 
 
@@ -59,7 +59,7 @@ def donor(rows, names, body, start=None):
         begun = [i for i, r in enumerate(rows) if any(e[0] in ("special", "propel", "quick") and e[1] == 1 for e in r.get("events", []))]
         start = next((i for i in begun if rows[i]["me"]["act"] not in NORMALS), next(iter(begun), None))  # a button that is held kicks first
     if start is None:  # throws are no move of their own there
-        start = next((i for i, r in enumerate(rows) if r["me"]["act"] == THROWS), None)
+        start = next((i for i, r in enumerate(rows) if r["me"]["act"] in THROWS and rows[i - 1]["me"]["y"] < -30), None)
     if start is None:
         return []
     before = rows[max(start - 1, 0)]["me"]
@@ -262,7 +262,7 @@ def play(args, name, wanted, theirs):
     first = played(args, name, wanted, theirs, {})
     # Both walk a little while they enter the command, but not equally far.
     off = {t: theirs[t][0]["foe"][0] - r[0]["foe"][0] for t, r in first.items() if r and theirs[t] and not t.startswith("basic/")}
-    off = {t: d for t, d in off.items() if abs(d) > 1 and not t.endswith(record.MISS)}
+    off = {t: d for t, d in off.items() if abs(d) > 1 and not t.endswith(record.MISS) and "places" not in theirs[t][0]}
     second = played(args, name, list(off), theirs, off) if off else {}
     return {t: second.get(t) or first[t] for t in wanted}
 
@@ -271,7 +271,7 @@ def played(args, name, wanted, theirs, nearer):
     """The same with the enemy so much farther. A move in the air begins as high as in `theirs`."""
 
     folder, lines, before = Path(args.packages) / name, [], {}
-    air = {p.stem for p in folder.glob("moves/*.json") if json.loads(p.read_text()).get("only_in_air")}
+    air = {p.stem for p in folder.glob("moves/*.json") if {"only_in_air", "grab"} & set(json.loads(p.read_text()))}
     for take, wait in [(t, n) for t in wanted for n in (WAITS if t.split("/")[0] in air else (6,))]:
         (move, case), wanted_as = take.split("/"), take
         take = f"{take}#{wait}" if move in air else take
@@ -283,10 +283,8 @@ def played(args, name, wanted, theirs, nearer):
         else:
             made = json.loads((folder / "moves" / f"{move}.json").read_text())
             tape = script(made["commands"][0], made.get("held", 0))
-            if made.get("only_in_air"):
+            if move in air:
                 tape = [(3, 0x1000), (wait, 0)] + tape
-            if "grab" in made:
-                tape = [(3, 0x1000), (4, 0)] + tape
             before[take] = sum(n for n, _ in tape) - 4 - 3
             tape.append((TAIL, 0))
             if case == record.MISS:
@@ -296,7 +294,8 @@ def played(args, name, wanted, theirs, nearer):
         first, line = (theirs[wanted_as] or [{}])[0], ""
         if "places" in first:
             at = [first["start"] + 2 * (n - before[take] - LATE) for n in range(sum(n for n, _ in tape))]
-            line = " " + ";".join("{:.1f},{:.1f}".format(*first["places"][min(max(i, 0), len(first["places"]) - 1)]) for i in at)
+            last = first["start"] - 1 if "grab" in made else len(first["places"]) - 1  # until he has him
+            line = " " + ";".join("{:.1f},{:.1f}".format(*first["places"][min(max(i, 0), last)]) for i in at)
         lines.append(f"{take} {distance + nearer.get(wanted_as, 0):.0f} {'guard' if guard else 'open'} " + ",".join(f"{n}:{p:x}" for n, p in tape if n) + line)
     done = subprocess.run([args.takes, args.image, str(folder)], input="\n".join(lines) + "\n", capture_output=True, text=True, env=os.environ | {"BYWARD_THREADS": "off"})
     if done.returncode:
@@ -443,6 +442,8 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
     out["damage"] = [health(theirs, 0.5), health(ours, 1)]
     hit = next((i for i, r in enumerate(halves) if r["foe"][2] != halves[0]["foe"][2] or r["foe"][3] < halves[0]["foe"][3]), None)
     mine = next((i for i, r in enumerate(ours) if r["foe"][3] < ours[0]["foe"][3] or abs(r["foe"][0] - ours[0]["foe"][0]) > 3 or abs(r["foe"][1] - ours[0]["foe"][1]) > 3), None)
+    if theirs[0]["act"] in THROWS:
+        hit = mine = 0
     if hit is not None and mine is not None:
         far = [[0], [0]]
         a0, b0 = halves[0]["foe"], ours[0]["foe"]

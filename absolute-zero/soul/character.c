@@ -807,12 +807,14 @@ static void moves(Reading *r, const Json *names)
         if (soul_bind(book, open.root, &move_form, v)) {
             memcpy(m->v, v, sizeof m->v);
             if (v[MOVE_POWER] == word(power_words, "slide")) complain(r, open.root, "slide has no place in the order of experience, so no move can take it%s", "");
-            if ((v[MOVE_PROGRAM] < 0) == (v[MOVE_GRAB] < 0)) complain(r, open.root, "a move needs \"program\" or \"grab\"%s", "");
+            const int32_t *g = v[MOVE_GRAB] < 0 ? NULL : c->book.step[v[MOVE_GRAB]].v;
+            if (v[MOVE_PROGRAM] < 0 && !g) complain(r, open.root, "a move needs \"program\" or \"grab\"%s", "");
             else if (v[MOVE_PROGRAM] >= 0) {
                 character_steps(c, v[MOVE_PROGRAM], check_step, (void *)(uintptr_t)&k);
                 if (depth(c, v[MOVE_PROGRAM]) > 4) complain(r, open.root, "too many lists of steps inside each other%s", "");
-            } else {
-                const int32_t *g = c->book.step[v[MOVE_GRAB]].v;
+            } else if (g[GRAB_REACHING] < 0 || g[GRAB_HOLDING] < 0 || g[GRAB_BOUNCES] < 0) /* without a program it says all of it */
+                complain(r, open.root, "a \"grab\" without a \"program\" needs \"reaching\", \"holding\" and \"bounces\"%s", "");
+            else {
                 plain(&k, g[GRAB_REACHING], 0);
                 plain(&k, g[GRAB_HOLDING], 0);
             }

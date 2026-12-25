@@ -2,23 +2,26 @@
   "title": "Backbreaker",
   "power": "super-slide",
   "commands": [{"press": "block"}],
-  "grab": {
-    "reach_x": 71,
-    "reach_y": 75,
-    "height": 24,
-    "enemy_height": 44,
-    "reaching": "air-reach",
-    "reaching_rate": 4,
-    "holding": "air-hold",
-    "holding_rate": 3,
-    "pause": 2,
-    "after": 5,
-    "fall_y": 2.53799,
-    "fall": 1.40996,
-    "slam_x": 6.66664,
-    "slam_y": 26,
-    "slam_gravity": 1.40996,
-    "damage": 32,
-    "bounces": [{"x": 4.77738, "y": -10.15196, "gravity": 1.40996}]
-  }
+  "grab": {"reach_x": 71, "reach_y": 75, "height": 24, "enemy_height": 44},
+  "program": [
+    {"do": "begin"},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "combo-2", "ticks": 6, "sound": "grab"},
+        {"ticks": 7, "y": 2.23, "gravity": 0.532},
+        {"ticks": 6},
+        {"picture": "combo-2", "down": 5, "ticks": 1, "y": 6.93}
+      ],
+      "strike": {"box": [108, -64, 106, 234], "damage": 0, "reaction": "air-throw", "unblockable": true},
+      "strike_ticks": 1,
+      "lands": true
+    },
+    {"do": "motion", "poses": [{"picture": "air-hold-1", "ticks": 3, "y": 0, "gravity": 0}]},
+    {"do": "quake", "y": 5, "count": 5, "steps": 1},
+    {"do": "motion", "poses": [{"ticks": 1, "sound": "air-throw"}, {"ticks": 2, "sound": "voice-launched-2"}]},
+    {"do": "hurt", "damage": 26},
+    {"do": "motion", "poses": [{"ticks": 24}]},
+    {"do": "end"}
+  ]
 }
