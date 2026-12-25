@@ -15,8 +15,8 @@ Everything below needs both images, a checkout of MKMSZ-Randomizer (`RANDOMIZER`
 ```sh
 cd tools/trilogy
 python3 record.py MKT.z64 WORK --fighter kabal                  # the original
-python3 draft.py --help                                         # writes moves, projectiles, reactions, art and sounds
-python3 normals.py RANDOMIZER WORK kabal                        # reach, kicks and stance, after draft.py
+python3 drafter.py --help                                         # writes moves, projectiles, reactions, art and sounds
+python3 normals.py RANDOMIZER WORK kabal                        # reach, kicks and stance, after drafter.py
 cmake --build ../../build/absolute-zero/core                    # templates are embedded
 build/absolute-zero/core/soul extract MKT.z64 PACKAGES kabal
 python3 compare.py TAKES MKMSZ.z64 PACKAGES WORK kabal saw/hit  # both side by side, step by step
@@ -24,7 +24,7 @@ python3 compare.py TAKES MKMSZ.z64 PACKAGES WORK --table        # what differs, 
 python3 control.py TAKES MKMSZ.z64 PACKAGES WORK                # are spoiled moves rejected
 ```
 
-* `TAKES` is `build/absolute-zero/core/takes`. The order of the writers is `roster.py`, `poses.py`, `draft.py`, `normals.py`.
+* `TAKES` is `build/absolute-zero/core/takes`. The order of the writers is `roster.py`, `poses.py`, `drafter.py`, `normals.py`.
 * [drafts.json](../../../tools/trilogy/drafts.json) has what a recording can't say: which take to use, and corrections. Change it there and not in the written files.
 * After a change: `compare.py --receipt docs/campaigns/soul/soul4/takes.tsv`, `roster_play moves` and `combos` into `soul4/*.tsv`, `differences.json`, then `matrix.py`.
 

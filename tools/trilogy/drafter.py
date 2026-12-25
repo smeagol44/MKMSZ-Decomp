@@ -1,7 +1,7 @@
 """Write moves from what the Trilogy did.
 
-    draft.py WORK REFERENCE CLEAN.z64 MKT.z64 FIGHTER [MOVE ...]           print the drafts
-    draft.py WORK REFERENCE CLEAN.z64 MKT.z64 FIGHTER [MOVE ...] --write   put them into the templates
+    drafter.py WORK REFERENCE CLEAN.z64 MKT.z64 FIGHTER [MOVE ...]           print the drafts
+    drafter.py WORK REFERENCE CLEAN.z64 MKT.z64 FIGHTER [MOVE ...] --write   put them into the templates
 
 WORK is the folder of record.py and REFERENCE a checkout of the MKMSZ-Randomizer, as for roster.py.
 

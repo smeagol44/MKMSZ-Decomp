@@ -273,7 +273,7 @@ Lists of steps may lie inside each other up to four deep. A move with `grab` is 
 
 ### Motion
 
-`motion` holds a list of `poses`, each for some **ticks**, of which a step has two. It is what [draft.py](../tools/trilogy/draft.py) writes from
+`motion` holds a list of `poses`, each for some **ticks**, of which a step has two. It is what [drafter.py](../tools/trilogy/drafter.py) writes from
 a recording of the original, and the way to say exactly what happens when.
 
 ```json
@@ -392,7 +392,7 @@ sound lies. The poses, combos, voices, colors and icons of 24 of them are writte
 which move, and what his sounds are. Sektor, Reptile, Rayden and Cyber Smoke go through
 [recipe.py](../absolute-zero/soul/fighters/recipe.py) with a description of the MKMSZ-Randomizer.
 Special moves, projectiles, reactions and the reach of ordinary blows are measured in the running original and written by
-[draft.py](../tools/trilogy/draft.py) and [normals.py](../tools/trilogy/normals.py), after `roster.py` and `poses.py`. [compare.py](../tools/trilogy/compare.py) lays
+[drafter.py](../tools/trilogy/drafter.py) and [normals.py](../tools/trilogy/normals.py), after `roster.py` and `poses.py`. [compare.py](../tools/trilogy/compare.py) lays
 the result beside the original ([how](campaigns/soul/soul4.md#how-a-move-is-compared)).
 [matrix.py](../absolute-zero/soul/fighters/matrix.py) writes the [table](soul-characters.md) of everybody.
 

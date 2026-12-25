@@ -9,7 +9,7 @@ Mythologies has one set of blows, Sub-Zero's. From the Trilogy's own come here, 
     pictures     of kicks on their way to the strike, so that they arrive when they did
 
 Damage and what a blow does to the enemy stay the game's: its enemies are balanced for them. Run it
-after draft.py; a second run changes nothing.
+after drafter.py; a second run changes nothing.
 """
 
 import argparse
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 import compare
-import draft
+import drafter
 import record
 
 # Which take shows a blow, and how many steps the game shows each picture on the way to it.
@@ -63,9 +63,9 @@ def main():
                 continue
             boxes = [b for _, b in hits]
             x, y, width, height = max(boxes, key=boxes.count)
-            if blow in KICKS and y + height < draft.HEADS:
-                height = draft.HEADS - y
-            strikes[blow] = draft.package_box((x, y, width, height))
+            if blow in KICKS and y + height < drafter.HEADS:
+                height = drafter.HEADS - y
+            strikes[blow] = drafter.package_box((x, y, width, height))
             strikes[blow][2] = min(strikes[blow][2], WIDEST)
             strikes[blow][0] = min(strikes[blow][0], strikes[blow][2] + NEAREST)  # nobody is too near for it
             old = shown.get(blow, [[]])[0]
