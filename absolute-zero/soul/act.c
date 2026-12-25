@@ -91,6 +91,7 @@ enum {
     N_BEAT, N_TARGET,             /* of the homing projectile, for its marker */
     N_PULSE_LEFT, N_PULSE_BEAT, N_PULSE_AT,
     N_PUFF_WAIT, N_PUFF_BURST,
+    N_FLOOR, N_SWAY, N_SWAY_ABOUT, /* of somebody who flies: the floor below, how fast he sinks, and what the pad added */
     N_POOL,                       /* 4 words for each texture that effects keep */
     POOL = 8, NOTES = N_POOL + 4 * POOL
 };
@@ -517,11 +518,11 @@ static bool elsewhere(Act *x, int move)
 /* ---- Programs ------------------------------------------------------------ */
 
 /* Behind the nearest enemy, on the floor there. */
-static int32_t floor_near(Machine *s, Word a, bool *found)
+static int32_t floor_within(Machine *s, Word a, int32_t most, bool *found)
 {
     const int x = W(a + A_X) >> 8, z = W(a + A_Z) >> 8;
     const int32_t y = W(a + A_Y);
-    int32_t best = 0x4001, floor = 0;
+    int32_t best = most + 1, floor = 0;
     Word p = (Word)W(VA(G_FLOOR));
     const int count = W(VA(G_FLOORS));
     for (int i = 0; i < count; ++i, p += 0xb8) {
@@ -535,8 +536,12 @@ static int32_t floor_near(Machine *s, Word a, bool *found)
         best = d < 0 ? -d : d;
         floor = height;
     }
-    *found = best <= 0x4000;
+    *found = best <= most;
     return floor;
+}
+static int32_t floor_near(Machine *s, Word a, bool *found)
+{
+    return floor_within(s, a, 0x4000, found);
 }
 /* Where he will land. The game knows the ground only while somebody touches it. */
 static int32_t ground_of(Machine *s)
@@ -546,6 +551,15 @@ static int32_t ground_of(Machine *s)
     bool found;
     const int32_t floor = floor_near(s, actor(s), &found);
     return found ? floor : ground;
+}
+/* How high he flies above the floor, or above the last one that was below him. */
+static int32_t flies_at(Machine *s)
+{
+    enum { DEEPEST = 0x28000 }; /* 320 dots */
+    bool found;
+    const int32_t floor = floor_within(s, actor(s), DEEPEST, &found);
+    if (found) PW(NOTE(N_FLOOR), floor);
+    return W(NOTE(N_FLOOR)) - W(actor(s) + A_Y);
 }
 static bool on_ground(Machine *s)
 {
@@ -951,6 +965,8 @@ static void action(Act *x)
         if (p->form == DO_BEGIN) {
             const Word c = current(s), a = actor(s);
             PH(VA(G_LOCK), 1);
+            PW(NOTE(N_SWAY), 0);
+            PW(NOTE(N_SWAY_ABOUT), 0);
             PH(c + C_ACTION, SPECIAL);
             if (q[BEGIN_FACE]) CALL(F_BEGIN, a);
             else {
@@ -1104,9 +1120,23 @@ static void action(Act *x)
             enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, TO_LEFT = 0x8000 };
             const int pad = H(VA(G_HELD));
             const Word a = actor(s);
-            const int32_t height = ground_of(s) - W(a + A_Y);
+            const int32_t height = flies_at(s);
             CALL(F_SPEED, a, (Word)(pad & RIGHT ? q[STEER_X] : pad & TO_LEFT ? -q[STEER_X] : 0));
-            PW(a + A_YSPEED, (pad & UP || q[STEER_CLIMB]) && height < q[STEER_CEILING] * 256 ? -q[STEER_Y] : pad & DOWN && height > q[STEER_Y] * 2 ? q[STEER_Y] : 0);
+            int32_t sinks = (pad & UP || q[STEER_CLIMB]) && height < q[STEER_CEILING] * 256 ? -q[STEER_Y] : pad & DOWN && height > q[STEER_Y] * 2 ? q[STEER_Y] : 0;
+            if (sinks || pad & (UP | DOWN)) {
+                PW(NOTE(N_SWAY), 0);
+                PW(NOTE(N_SWAY_ABOUT), height - q[STEER_ABOUT] * 256);
+            } else if (q[STEER_LIFT] || q[STEER_SINK]) { /* two ticks: drawn up when he is lower than there, and down when he is higher */
+                int32_t sway = W(NOTE(N_SWAY)), at = height - W(NOTE(N_SWAY_ABOUT));
+                for (int tick = 0; tick < 2; ++tick) {
+                    sway += at < q[STEER_ABOUT] * 256 ? -q[STEER_LIFT] : q[STEER_SINK];
+                    at -= sway;
+                    sinks += sway;
+                }
+                PW(NOTE(N_SWAY), sway);
+                sinks = sinks / 3 * 256; /* a speed is a way of three steps */
+            }
+            PW(a + A_YSPEED, sinks);
             NEXT;
         }
         if (p->form == DO_SHIELD) {
@@ -1410,10 +1440,11 @@ static int32_t seen_at(Machine *s, Word a, Word row)
     }
     return sum >> 12;
 }
-/* From one side of the screen to the other, as far away. */
-static void mirror(Machine *s, Word a)
+/* From one side of the screen to the other, as far away or by a width of its own. */
+static void mirror(Machine *s, Word a, int32_t width)
 {
-    const int32_t x = seen_at(s, a, 0);
+    int32_t x = seen_at(s, a, 0);
+    if (width) x = x < 0 ? -width / 2 : width / 2;
     for (Word i = 0; i < 3; ++i) PW(a + A_X + 4 * i, W(a + A_X + 4 * i) - ((x * SH(VA(G_CAMERA) + 2 * i)) >> 3));
 }
 
@@ -1666,7 +1697,9 @@ static void shot_process(Act *x)
             }
             if (shot[SHOT_LIFE] && v[AGE] > shot[SHOT_LIFE]) goto ends;
             if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, shot[SHOT_TRAIL_X], 0);
-            if (shot[SHOT_HUM] >= 0 && v[AGE] > 1 && (v[COUNT] += 2) >= shot[SHOT_HUM_EVERY]) { /* in half steps */
+            if (shot[SHOT_HUM] >= 0 && shot[SHOT_HUM_AT]) { /* once */
+                if (v[AGE] == shot[SHOT_HUM_AT]) play(x, shot[SHOT_HUM]);
+            } else if (shot[SHOT_HUM] >= 0 && v[AGE] > 1 && (v[COUNT] += 2) >= shot[SHOT_HUM_EVERY]) { /* in half steps */
                 v[COUNT] -= shot[SHOT_HUM_EVERY];
                 play(x, shot[SHOT_HUM]);
             }
@@ -1680,7 +1713,7 @@ static void shot_process(Act *x)
                     v[VX] = shot[SHOT_BACK_X];
                     v[VY] = shot[SHOT_BACK_Y];
                     /* It was still on its way when it was turned back: this step is half of each. */
-                    CALL(F_OFFSET, actor(s), (Word)(ahead * (W(actor(s) + A_XSPEED) < 0 ? -W(actor(s) + A_XSPEED) : W(actor(s) + A_XSPEED)) * 3 >> 16), (Word)(-(v[VY] * 3 >> 17)));
+                    CALL(F_OFFSET, actor(s), (Word)((ahead * (W(actor(s) + A_XSPEED) < 0 ? -W(actor(s) + A_XSPEED) : W(actor(s) + A_XSPEED)) * 3 >> 16) + shot[SHOT_BACK_AT]), (Word)(-(v[VY] * 3 >> 17) - shot[SHOT_BACK_AT + 1]));
                     goto away;
                 }
                 if (!shot[SHOT_THROUGH]) goto contact;
@@ -1701,9 +1734,9 @@ static void shot_process(Act *x)
                 if (across < 0) across = -across;
                 const bool outward = across > v[LAST_X];
                 v[LAST_X] = across;
-                const int32_t focal = W(VA(G_FOCAL));
-                if (!outward || !focal || across <= seen_at(s, actor(s), 2) * SCREEN_HALF / focal + WRAP_MARGIN) continue;
-                mirror(s, actor(s));
+                const int32_t focal = W(VA(G_FOCAL)), deep = seen_at(s, actor(s), 2), leaves = shot[SHOT_WRAP_AT] / 2; /* kept in half dots */
+                if (!outward || !focal || across <= (leaves ? deep * leaves / focal : deep * SCREEN_HALF / focal + WRAP_MARGIN)) continue;
+                mirror(s, actor(s), leaves ? deep * 2 * SCREEN_HALF / focal : 0);
                 v[WRAPS] = shot[SHOT_WRAP];
                 continue;
             }

@@ -9,8 +9,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "open-chest-1", "ticks": 1, "sound": "target"},
-        {"ticks": 3, "sound": "panel"},
+        {"picture": "open-chest-1", "ticks": 4, "sound": "target+panel"},
         {"picture": "open-chest-2", "ticks": 4}
       ]
     },

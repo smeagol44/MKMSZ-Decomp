@@ -32,8 +32,14 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "leg-grab-7", "ticks": 1, "x": 0, "y": 0, "gravity": 0, "sound": "leg-grab"},
-            {"ticks": 29, "sound": "leg-grab-2"},
+            {
+              "picture": "leg-grab-7",
+              "ticks": 30,
+              "x": 0,
+              "y": 0,
+              "gravity": 0,
+              "sound": "leg-grab+leg-grab-2"
+            },
             {"picture": "leg-grab-6", "ticks": 4},
             {"picture": "leg-grab-5", "ticks": 4},
             {"picture": "leg-grab-4", "ticks": 4},

@@ -10,8 +10,15 @@
     {
       "do": "motion",
       "poses": [
-        {"hidden": true, "ticks": 1, "turn": true, "x": 8, "y": -2.29, "gravity": 0.265, "sound": "fireball"},
-        {"ticks": 12, "sound": "teleport"}
+        {
+          "hidden": true,
+          "ticks": 13,
+          "turn": true,
+          "x": 8,
+          "y": -2.29,
+          "gravity": 0.265,
+          "sound": "fireball+teleport-punch-2"
+        }
       ]
     },
     {"do": "behind", "distance": 81, "height": 8, "turns": false},

@@ -7,13 +7,13 @@
     "speed": 9.6,
     "y": 0.9,
     "impact": {
-      "blocked_from": 48,
       "at": "enemy",
       "x": -27,
       "turned": false,
       "y": 11,
       "follow": true,
-      "blocked_sound": "net-2"
+      "blocked_sound": "net-2",
+      "blocked_from": 48
     }
   },
   "bomb-near": {

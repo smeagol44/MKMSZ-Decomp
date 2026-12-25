@@ -31,9 +31,7 @@
         {
           "do": "motion",
           "poses": [
-            {"ticks": 1, "sound": "voice-launched-2"},
-            {"ticks": 1, "sound": "gotcha"},
-            {"ticks": 10, "sound": "gotcha-2"},
+            {"ticks": 12, "sound": "voice-launched-2+gotcha+gotcha-2"},
             {"picture": "gotcha-beat-4", "ticks": 3},
             {"picture": "gotcha-beat-3", "ticks": 6},
             {"picture": "gotcha-beat-4", "ticks": 3},
@@ -44,9 +42,8 @@
         {
           "do": "motion",
           "poses": [
-            {"ticks": 1, "sound": "voice-launched-2"},
-            {"ticks": 1, "shift_x": -3, "sound": "gotcha"},
-            {"ticks": 14, "sound": "gotcha-2"},
+            {"ticks": 1, "sound": "voice-launched-2+gotcha+gotcha-2"},
+            {"ticks": 15, "shift_x": -3},
             {"picture": "gotcha-beat-4", "ticks": 4},
             {"picture": "gotcha-beat-3", "ticks": 8},
             {"picture": "gotcha-beat-4", "ticks": 4}

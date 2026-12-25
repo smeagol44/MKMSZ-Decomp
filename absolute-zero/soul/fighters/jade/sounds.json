@@ -10,5 +10,23 @@
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 110, "length": 0.292},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.354},
   "boomerang-back": {"wave": "sounds/boomerang-back.wav", "level": 110, "length": 1.0},
-  "boomerang-back-2": {"wave": "sounds/boomerang-back-2.wav", "level": 90, "length": 0.55}
+  "throw+boomerang-back+boomerang-back-3": {
+    "layers": [
+      {
+        "wave": "sounds/throw.wav",
+        "level": 127,
+        "plays": [[0, 0.254]]
+      },
+      {
+        "wave": "sounds/boomerang-back.wav",
+        "level": 110,
+        "plays": [[0, 1.0]]
+      },
+      {
+        "wave": "sounds/boomerang-back-2.wav",
+        "level": 90,
+        "plays": [[0, 0.55]]
+      }
+    ]
+  }
 }

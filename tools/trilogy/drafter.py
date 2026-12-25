@@ -20,14 +20,18 @@ drafts.json says what a recording can't tell, for each fighter and move:
     reaction      the name of what happens to the enemy
     meets         so near to an enemy he goes on as in the take that hit, and only that strikes
     climbs        how high he is when he reaches the enemy, whose distance sets how steep he flies
+    either        {number of a sound: another that comes instead by chance}
     waits         he holds still until his projectile has hit, and goes on as in that take
     keep_projectiles, passes, misses
 and for a fighter, under "shots", "art", "palettes" and "reactions", entries that are added to the files.
 """
 
 import argparse
+import contextlib
+import io
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import compare
@@ -127,10 +131,10 @@ def runs(rows):
     return out
 
 
-def poses(rows, name_of, state):
+def poses(rows, name_of, both, state):
     """Rows to poses. `state` holds what goes on: x, y, g, pic, down, left."""
 
-    out, late = [], []
+    out = []
     for a, b, vx, vy, g, sx, sy in runs(rows):
         r, pose = rows[a], {}
         if (r["pic"], r["down"]) != (state["pic"], state["down"]):
@@ -159,15 +163,10 @@ def poses(rows, name_of, state):
         if abs(sy) >= 0.3:
             pose["shift_y"] = tidy(sy, 1)
         state["y"] += state["g"] * (b - a)
-        late += [n for n in (name_of(e) for e in r["events"]) if n]
+        said = list(dict.fromkeys(n for n in (name_of(e) for e in r["events"]) if n))
+        if said:
+            pose["sound"] = both(said)
         out.append(pose)
-        while late:  # each pose starts one sound, so another one waits a tick
-            out[-1]["sound"] = late.pop(0)
-            if not late or out[-1]["ticks"] == 1:
-                break
-            left = out[-1]["ticks"] - 1
-            out[-1]["ticks"] = 1
-            out.append({"ticks": left})
     return out
 
 
@@ -392,14 +391,21 @@ class Template:
 
         if event in self.events:
             return self.events[event]
+        other = self.own.get("either", {}).get(str(event))  # one of two, which only some takes show
+        if other is not None:
+            del self.own["either"][str(event)]
+            both = [self.sound(event, move), self.sound(other, move)]
+            name = f"{move}-shout"
+            self.sounds[name] = {"any": both}
+            self.events[event] = self.events[other] = name
+            return name
         try:
             row, waves = self.sound_of(self.bank, move, event)
         except Exception:
             self.events[event] = None
             return None
-        first = next(iter(waves.values()), None)
-        name = next((n for n, w in self.made["sounds"].items() if w == first), None)
-        name = next((n for n, s in self.sounds.items() if name and (s.get("wave") or s.get("layers", [{}])[0].get("wave")) == f"sounds/{name}.wav"), None)
+        waves, played = list(waves.values()), {f"sounds/{n}.wav": w for n, w in self.made["sounds"].items()}
+        name = next((n for n, s in self.sounds.items() if "any" not in s and [played.get(one.get("wave")) for one in s.get("layers", [s])] == waves), None)
         if name is None:
             n = move
             while n in self.sounds or n in self.made["sounds"]:
@@ -409,10 +415,29 @@ class Template:
             if not waves:
                 self.events[event] = None
                 return None
-            self.made["sounds"] |= waves
+            for one in row.get("layers", [row]):  # what is there already isn't brought twice
+                file = one["wave"][len("sounds/") : -len(".wav")]
+                there = next((k for k, w in played.items() if w == waves[file]), None)
+                if there:
+                    one["wave"] = there
+                else:
+                    self.made["sounds"][file] = waves[file]
             self.sounds[n] = row
             name = n
         self.events[event] = name
+        return name
+
+    def both(self, names):
+        """One sound of all that begin in the same tick, for a pose starts one."""
+
+        if len(names) < 2 or any("any" in self.sounds[n] for n in names):
+            return names[0]
+        name = "+".join(names)
+        rows = [dict(one) for n in names for one in self.sounds[n].get("layers", [self.sounds[n]])][:4]
+        for one in rows:
+            if "length" in one:
+                one["plays"] = [[0, one.pop("length")]]
+        self.sounds[name] = {"layers": rows}
         return name
 
     def pose(self, pic, move):
@@ -631,7 +656,7 @@ class Draft:
             for i, n in hurts:
                 if i == a:
                     out.append({"do": "hurt", "damage": n})
-            step = {"do": "motion", "poses": poses(rows[a:b], self.named, state)}
+            step = {"do": "motion", "poses": poses(rows[a:b], self.named, self.t.both, state)}
             for k, (f, t, e) in enumerate(found):
                 if a <= f < b:
                     at = next((i for i, _ in lost if f <= i <= t + 2), None)
@@ -897,13 +922,13 @@ class Draft:
                 if t["rows"][-1][0] != i - 1:
                     continue
                 if t["rows"][-1][4] == 0x10B:
-                    near = [s for s in left if s[3] == 0x10B and abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]) < 8]
+                    near = [s for s in left if s[3] == 0x10B and abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]) < 8 and compare.strange(t["rows"][-1][3], s[2]) < 2]
                 else:
                     turns = lambda s: s[3] == t["kind"] and bool(s[5]) != bool(t["rows"][-1][6]) and abs(s[0] - t["rows"][-1][1]) < 150  # a picture turns about its own middle
                     near = [s for s in left if turns(s) or (abs(s[0] - t["rows"][-1][1]) < 45 and abs(s[1] - t["rows"][-1][2]) < 45 and s[3] == t["rows"][-1][4]
                         or s[3] in (t["kind"], 0x103, 0x10B) and (r["foe"][3] < self.takes[case][i - 1]["foe"][3] or self.takes[case][i - 1]["foe"][3] < self.takes[case][i - 2]["foe"][3] or s[3] == 0x10B))]
                 if near:
-                    s = min(near, key=lambda s: abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]))
+                    s = min(near, key=lambda s: abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]) + compare.strange(t["rows"][-1][3], s[2]))
                     left.remove(s)
                     t["rows"].append((i, *s))
             out += [{"kind": s[3], "rows": [(i, *s)]} for s in left if self.shot(s[3])]
@@ -1100,7 +1125,7 @@ class Draft:
         # After the hit: it flies on, or it stays at its place, at the enemy or with him, and may fly off then.
         near = self.contact("hit", hit) if hit else ([], [], None)
         case, (before, after, foe) = ("hit", near) if near[1] else ("far", self.contact("far", far))
-        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y", "away_turned", "away_at", "away_sound", "speed", "blocked_sound")}
+        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y", "away_turned", "away_at", "away_sound", "speed", "blocked_sound", "blocked_from", "blocked_x")}
         told.pop("sound", None)
         rest, away = after, None
         if after:
@@ -1173,14 +1198,22 @@ class Draft:
             k = next((k for k, pic in enumerate(shown[:4]) if pic in whole[2:] and pic != whole[0]), None)
             if k is not None:
                 told["blocked_from"] = round(whole.index(shown[k]) / 2)
-            off = (back[0][1] - self.takes["guard"][back[0][0]]["foe"][0]) - (rest[0][1] - self.takes["hit"][rest[0][0]]["foe"][0])
+            if told.get("at") == "enemy":
+                off = (back[0][1] - self.takes["guard"][back[0][0]]["foe"][0]) - (rest[0][1] - self.takes["hit"][rest[0][0]]["foe"][0])
+            else:
+                last = lambda rows, at: ([r[1] for r in rows if r[0] < at] or [0])[-1]
+                off = (back[0][1] - last(guarded, back[0][0])) - (rest[0][1] - last(hit, rest[0][0]))
             if len(back) > 3 and abs(off) > 6 and abs(back[3][1] - back[1][1]) < 3:
                 told["blocked_x"] = tidy(told.get("x", 0) + off, 0)
         way = [(b[1] - a[1], b[2] - a[2]) for a, b in zip(back[2:], back[3:])]
-        for k in ("blocked_x", "blocked_y"):
+        for k in ("blocked_x", "blocked_y", "blocked_at"):
             new.pop(k, None)
         if len(way) > 4 and way[0][0] < -2 and all(abs(w[0] - way[0][0]) + abs(w[1] - way[0][1]) < 1 for w in way[:8]):
             new["blocked_x"], new["blocked_y"] = tidy(2 * way[0][0], 1), tidy(2 * way[0][1], 1)
+            before = [r for r in guarded if r[0] < back[0][0]][-1:]
+            aside = [back[0][k] - before[0][k] for k in (1, 2)] if before else [0, 0]
+            if abs(aside[0]) + abs(aside[1]) > 30 and "away" not in self.t.art[shot["art"]]:  # it leaves from the enemy, not from where it was
+                new["blocked_at"] = [tidy(v, 0) for v in aside]
         new.pop("impact", None)
         if told:
             new["impact"] = told
@@ -1191,9 +1224,12 @@ class Draft:
         # What it says again and again on its way.
         said = [(t, e[1]) for t, r in enumerate(self.takes["far"]) if begins + 1 < t < flight[-1][0] for e in r["events"] if e[0] == "its sound"]
         said = [(t, e) for t, e in said if [k for _, k in said].count(e) > 2]
-        new.pop("hum", None)
-        new.pop("hum_every", None)
-        if said:
+        once = [(t, e[1]) for t, r in enumerate(self.takes["far"]) if begins + 2 <= t < flight[-1][0] for e in r["events"] if e[0] == "its sound"]
+        for k in ("hum", "hum_every", "hum_at"):
+            new.pop(k, None)
+        if len(once) == 1 and self.t.sound(once[0][1], name):
+            new["hum"], new["hum_at"] = self.t.sound(once[0][1], name), max(1, round((once[0][0] - begins) / 2))
+        elif said:
             hum = self.t.sound(said[0][1], name)
             if hum:
                 at = [t for t, e in said if e == said[0][1]]
@@ -1405,6 +1441,12 @@ def fighter(args, name, moves):
     (t.folder / "reactions.json").write_text(told(t.new) + "\n")
 
 
+def told_by(args, name):
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        fighter(args, name, args.moves)
+    return said.getvalue()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for n in ("work", "reference", "clean", "mkt", "fighter"):
@@ -1412,8 +1454,12 @@ def main():
     parser.add_argument("moves", nargs="*")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    for name in record.numbers() if args.fighter == "all" else [args.fighter]:
-        fighter(args, name, args.moves)
+    if args.fighter != "all":
+        fighter(args, args.fighter, args.moves)
+        return
+    with ProcessPoolExecutor() as pool:
+        for said in pool.map(told_by, [args] * len(record.numbers()), record.numbers()):
+            print(said, end="")
 
 
 if __name__ == "__main__":

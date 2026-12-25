@@ -66,7 +66,8 @@ static const SoulField behind[] = {{.name = "distance", .place = BEHIND_DISTANCE
     {.name = "height", .place = BEHIND_HEIGHT, .least = 0, .most = 300, .scale = DOT}, FLAG("turns", BEHIND_TURNS, 1)};
 static const SoulField above[] = {{.name = "height", .place = COUNT_VALUE, .needed = 1, .least = 0, .most = 300, .scale = DOT}};
 static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), {.name = "ceiling", .place = STEER_CEILING, .least = 0, .most = 400, .scale = DOT, .other = 2 * 160},
-    FLAG("climb", STEER_CLIMB, 0)};
+    FLAG("climb", STEER_CLIMB, 0), DOTS("about", STEER_ABOUT, 0), {.name = "lift", .place = STEER_LIFT, .least = 0, .most = 9, .scale = 256 * DOT},
+    {.name = "sink", .place = STEER_SINK, .least = 0, .most = 9, .scale = 256 * DOT}};
 static const SoulField shield[] = {NEED("steps", SHIELD_STEPS, 1, 999), PART("blink", SHIELD_BLINK, blink_form, 0), NAME("sound", SHIELD_SOUND, NAME_SOUND, 0),
     COUNT("sound_after", SHIELD_AFTER, 1, 999, 1), COUNT("sound_every", SHIELD_EVERY, 1, 999, 0)};
 static const SoulField hurt[] = {NEED("damage", HURT_DAMAGE, 1, 250)};
@@ -153,7 +154,8 @@ static const SoulField projectile_fields[] = {NAME("art", SHOT_ART, NAME_ART, 1)
     DOTS("foot", SHOT_FOOT, 0), COUNT("bounce", SHOT_BOUNCE, 0, 100, 50), COUNT("life", SHOT_LIFE, 1, 999, 0), PART("blast", SHOT_BLAST, strike_form, 0),
     COUNT("returns", SHOT_RETURNS, 1, 99, 0), RATE("steer", SHOT_STEER, 0), FLAG("through", SHOT_THROUGH, 0), RATE("blocked_x", SHOT_BACK_X, 0), RATE("blocked_y", SHOT_BACK_Y, 0), COUNT("strike_from", SHOT_FROM, 1, 99, 1),
     FLAG("turned", SHOT_TURNED, 0), NAME("floor_sound", SHOT_ROLLS, NAME_SOUND, 0), NAME("floor_sound_2", SHOT_ROLLS_ON, NAME_SOUND, 0),
-    COUNT("speed_for", SHOT_AIMED, 1, 500, 0), COUNT("rolls", SHOT_ROLL, 1, 100, 0), COUNT("delay", SHOT_DELAY, 0, 200, 0)};
+    COUNT("speed_for", SHOT_AIMED, 1, 500, 0), COUNT("rolls", SHOT_ROLL, 1, 100, 0), COUNT("delay", SHOT_DELAY, 0, 200, 0),
+    DOTS("wrap_at", SHOT_WRAP_AT, 0), COUNT("hum_at", SHOT_HUM_AT, 1, 200, 0), PLACE("blocked_at", SHOT_BACK_AT, 0)};
 _Static_assert((int)SHOT_VALUES <= (int)SOUL_VALUES, "a projectile has more values than a step holds");
 const SoulForm projectile_form = {"projectile", projectile_fields, sizeof projectile_fields / sizeof *projectile_fields};
 

@@ -8,9 +8,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "boomerang-1", "ticks": 1, "sound": "throw"},
-        {"ticks": 1, "sound": "boomerang-back"},
-        {"ticks": 4, "sound": "boomerang-back-2"},
+        {"picture": "boomerang-1", "ticks": 6, "sound": "throw+boomerang-back+boomerang-back-3"},
         {"picture": "boomerang-2", "ticks": 4},
         {"picture": "boomerang-3", "ticks": 4}
       ]

@@ -11,8 +11,7 @@
       "poses": [
         {"picture": "stance-5", "ticks": 4},
         {"picture": "pound-3", "ticks": 10},
-        {"picture": "pound-5", "ticks": 1, "sound": "ground-pound"},
-        {"ticks": 2, "sound": "voice-attack-1"},
+        {"picture": "pound-5", "ticks": 3, "sound": "ground-pound+voice-attack-1"},
         {"picture": "pound-7", "ticks": 3},
         {"picture": "pound-9", "ticks": 3}
       ]

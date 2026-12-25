@@ -17,7 +17,7 @@ import os
 import subprocess
 import sys
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import record
@@ -165,6 +165,8 @@ def names_of(fighter, body=False):
             at = v.get("frame") or v.get("part") or v.get("shared")
             if isinstance(at, str):
                 out.setdefault(int(at, 16), name)
+                if "part" in v:
+                    out.setdefault(int(at, 16) - 8, name)  # a frame with this part alone
     return out
 
 
@@ -184,7 +186,12 @@ def sounds_of(args, fighter):
             return [w for n in row["any"] for w in said(n)]
         return [tuple(waves.get(one["wave"][len("sounds/") : -len(".wav")]) for one in row.get("layers", [row]))]
 
-    return out | {n: said(n) for n in made}
+    out |= {n: said(n) for n in made}
+    # Which of his shouts goes with a blow is chance.
+    for some in [[n for n in made if n.startswith("voice-attack")], *(row["any"] for row in made.values() if "any" in row)]:
+        some = [w for n in some for w in out[n]]
+        out = {n: w + some if any(one in some for one in w) else w for n, w in out.items()}
+    return out
 
 
 # ---- Telling it ------------------------------------------------------------------
@@ -396,6 +403,25 @@ def length_of(rows, resting):
 BURSTS = (0x103, 0x10B, 0x114, 0x207)  # what a projectile becomes when it hits
 
 
+def kind_of(picture):
+    """What it is a picture of: fire-3 is one of fire."""
+
+    return picture.rstrip("0123456789").rstrip("-")
+
+
+def follows(one, other):
+    number = lambda picture: int(picture.rsplit("-", 1)[-1]) if picture[-1:].isdigit() and "-" in picture else 0
+    return kind_of(one) == kind_of(other) and number(other) == number(one) + 1
+
+
+def strange(was, picture):
+    """Which of several at one place goes on: the one with the same picture or the next, or the one that begins."""
+
+    if kind_of(was) != kind_of(picture):
+        return 0.5 if follows("-0", "-" + picture.rsplit("-", 1)[-1]) else 1
+    return 0 if was == picture else 0.1 if follows(was, picture) else 2
+
+
 def tracks_of(rows, own):
     """The projectiles of a take, each as {step: (x, y, picture)}. `own` is what they are called there."""
 
@@ -406,10 +432,11 @@ def tracks_of(rows, own):
             x, y, _ = t.get(i - 1, (None, 0, 0))
             if x is None:
                 continue
-            bursts = lambda s: s[3] in BURSTS or "-hit-" in s[2] and "-hit-" not in t[i - 1][2]  # which it does at the enemy
-            near = [s for s in left if abs(s[0] - x) < (160 if bursts(s) else 60) and abs(s[1] - y) < 60]
+            was = t[i - 1][2]
+            bursts = lambda s: s[3] in BURSTS or kind_of(s[2]) != kind_of(was)  # which it does at the enemy
+            near = [s for s in left if abs(s[0] - x) < (160 if bursts(s) else 60) and abs(s[1] - y) < 60 and not (strange(was, s[2]) == 2 and (s[3] in BURSTS or abs(s[0] - x) > 35))]
             if near:
-                s = min(near, key=lambda s: abs(s[0] - x) + abs(s[1] - y))
+                s = min(near, key=lambda s: abs(s[0] - x) + abs(s[1] - y) + strange(was, s[2]))
                 left.remove(s)
                 t[i] = s[:3]
         out += [{i: s[:3]} for s in left if own(s[3])]
@@ -535,7 +562,16 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
                 n = [k for k in range(min(max(a) - i2, max(b) - j2) + 1) if i2 + k in a and j2 + k in b]
                 if not n:
                     continue
-                near = lambda k: min((abs(a[m][0] - b[j2 + k][0]), abs(a[m][1] - b[j2 + k][1])) for m in (i2 + k + d for d in late(j2 + k)) if m in a)
+                fast = max([abs(a[m + 1][0] - a[m][0]) for m in a if m + 1 in a and kind_of(a[m][2]) == kind_of(a[m + 1][2])] or [0])  # it bursts within a step's way
+                foe = lambda side, m: side[min(m, len(side) - 1)]["foe"][0]
+
+                def aside(m, n):
+                    off, burst = abs(a[m][0] - b[n][0]), kind_of(a[m][2]) != kind_of(a[min(a)][2]) and any(k in a and k != m and abs(a[k][0] - a[m][0]) + abs(a[k][1] - a[m][1]) < 1 for k in (m - 1, m + 1))
+                    if burst and mine is not None and n >= mine:  # on the enemy, who may have been pushed another way
+                        off = min(off, abs(a[m][0] - foe(halves, m) - b[n][0] + foe(ours, n)))
+                    return max(0, off - fast) if burst else off
+
+                near = lambda k: min((aside(m, j2 + k), abs(a[m][1] - b[j2 + k][1])) for m in (i2 + k + d for d in late(j2 + k)) if m in a)
                 off = [round(max(near(k)[c] for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k + d for d in late(j2 + k)) if m in a} for k in n), len(n)]
                 best = min(best or [999, 999, 0, 0], off, key=lambda v: v[0] + v[1] + v[2])
             far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(a) - i if roped or abs(b[max(b)][0]) > EDGE else max(b) - j])  # the Trilogy draws the taut rope in another way, and has no edge
@@ -543,6 +579,16 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
     # Sounds of the move itself, by the Trilogy's numbers; how a hit sounds is the enemy's.
     out["sounds"] = [sorted([r["t"], n] for r in theirs[: 2 * max(end, ends) + 2] for n in {e[1] for e in r["events"] if e[0] in ("sound", "its sound")} if sounds.get(n, [n]) != [()]),
                      sorted([r["t"], e[1]] for r in ours[: ends + 1] for e in r["events"] if e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]))]
+    return out
+
+
+def recordings(events, sounds):
+    """Each recording that is heard, on its own: [when, whose, what may be heard]. Some sounds are several at once."""
+
+    out = []
+    for at, what in events:
+        ways = sounds.get(what) or [(what,)]
+        out += [[at, what, {w[0] for w in ways}]] if all(len(w) == 1 for w in ways) else [[at, what, {one}] for one in ways[0]]
     return out
 
 
@@ -594,18 +640,18 @@ def faults(m, case="far", sounds={}):
     if len(a) == len(b) and any(abs(x[0] - y[0]) > 2.5 for x, y in zip(a, b)):
         out.append(f"damage at {[d[0] for d in b]} not {[d[0] for d in a]}")
     a, b = m["sounds"]
-    left = list(b)
-    lost = []
-    for at, what in a:
-        same = [s for s in left if s[1] == what or set(sounds.get(s[1], ())) & set(sounds.get(what, ()))]
-        same = [s for s in same if abs(s[0] - at) <= 2]
+    left, lost = recordings(b, sounds), []
+    a = recordings(a, sounds)
+    for at, what, may in a:
+        same = [s for s in left if abs(s[0] - at) <= 2 and (s[1] == what or s[2] & may)]
         if same:
             left.remove(min(same, key=lambda s: abs(s[0] - at)))
         else:
             lost.append((at, what))
-    left = [s for s in left if not any(what == s[1] or set(sounds.get(s[1], ())) & set(sounds.get(what, ())) for at, what in a if abs(at - s[0]) <= 1.5)]  # what hums hums once more
+    left = [s for s in left if not any(what == s[1] or s[2] & may for at, what, may in a if abs(at - s[0]) <= 1.5)]  # what hums hums once more
+    lost = list(dict.fromkeys(lost))
     if lost or left:
-        out.append("sounds: " + ", ".join([f"no {w} at {number(t)}" for t, w in lost] + [f"{w} at {number(t)} too many" for t, w in left]))
+        out.append("sounds: " + ", ".join([f"no {w} at {number(t)}" for t, w in lost] + [f"{w} at {number(t)} too many" for t, w, _ in left]))
     return out
 
 
@@ -616,21 +662,20 @@ def roped(args, name, move):
     return made.exists() and any(f'"projectile": "{n}"' in made.read_text() for n, s in shots.items() if "rope" in s)
 
 
+def fighter_takes(args, name):
+    known, theirs = sounds_of(args, name), reference(args, name)
+    only = args.moves[name] if isinstance(args.moves, dict) else args.moves
+    wanted = [t for t in theirs if not only or t.split("/")[0] in only]
+    ours = play(args, name, wanted, theirs)
+    return name, known, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known, roped(args, name, t.split("/")[0])) for t in wanted}
+
+
 def takes_of(args, names, workers=None):
     """{fighter: {take: measure}} and what the sounds of each play."""
 
-    known = {}
-
-    def one(name):
-        known[name] = sounds_of(args, name)
-        theirs = reference(args, name)
-        only = args.moves[name] if isinstance(args.moves, dict) else args.moves
-        wanted = [t for t in theirs if not only or t.split("/")[0] in only]
-        ours = play(args, name, wanted, theirs)
-        return name, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known[name], roped(args, name, t.split("/")[0])) for t in wanted}
-
-    with ThreadPoolExecutor(workers or os.cpu_count()) as pool:
-        return dict(pool.map(one, names)), known
+    with ProcessPoolExecutor(workers or os.cpu_count()) as pool:
+        done = list(pool.map(fighter_takes, [args] * len(names), names))
+    return {name: takes for name, _, takes in done}, {name: known for name, known, _ in done}
 
 
 def receipt(path, out, known):

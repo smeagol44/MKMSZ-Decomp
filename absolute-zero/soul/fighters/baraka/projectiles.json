@@ -7,6 +7,6 @@
     "speeds": [0, 8, 16],
     "strike_from": 3,
     "checks": [{"step": 1, "box": [111, 28, 81, 16]}, {"step": 2, "box": [120, 28, 81, 16]}],
-    "impact": {"blocked_from": 2, "at": "enemy", "x": -102, "turned": false, "y": 10, "sound": "fury"}
+    "impact": {"at": "enemy", "x": -102, "turned": false, "y": 10, "sound": "fury", "blocked_from": 2}
   }
 }
