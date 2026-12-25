@@ -11,6 +11,11 @@
   "jade": {
     "glow": {"by_hand": true}
   },
+  "kabal": {
+    "art": {"saw": {"impact": [["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1]], "impact_palette": "saw", "away": [["saw-6", 1]]}},
+    "shots": {"saw": {"at": [229, 124], "speed": -12.8, "turned": true, "strike": {"box": [18, -39, 30, 39], "damage": 18, "blocked_damage": 2, "reaction": "spun"}, "blocked_x": -25.6, "impact": {"at": "enemy", "x": 0, "turned": false, "follow": true, "away_x": -25.6, "sound": 303}, "sound": 303}},
+    "saw": {"keep_projectiles": true}
+  },
   "kano": {
     "rising-ball": {"by_hand": true}
   },
@@ -36,6 +41,13 @@
   },
   "sektor": {
     "shots": {"homing-missile": {"homing": {"hits_on_arrival": true}}}
+  },
+  "shang-tsung": {
+    "palettes": {"flame": {"from": "0xbc91c"}},
+    "art": {"flame": {"palette": "flame", "flight": [["0x3040", 2], ["0x3058", 2], ["0x306c", 2], ["0x3080", 2], ["0x3094", 2], ["0x30a8", 2], ["0x30bc", 2], ["0x30d0", 2], ["0x30e4", 2], ["0x30f8", 2]]}, "eruption": {"palette": "flame", "flight": [["0x310c", 2], ["0x3120", 2], ["0x3134", 2]]}},
+    "shots": {"flame-1": {"art": "flame", "at": [230, 99], "level": "body", "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "strike_from": 99, "life": 20, "speed": 0}, "eruption-1": {"art": "eruption", "at": [230, 99], "level": "body", "y": -13.6, "through": true, "sound": 316, "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}}, "flame-2": {"art": "flame", "at": [154, 99], "level": "body", "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "strike_from": 99, "life": 20, "speed": 0}, "eruption-2": {"art": "eruption", "at": [154, 99], "level": "body", "y": -13.6, "through": true, "sound": 316, "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}}, "flame-3": {"art": "flame", "at": [78, 99], "level": "body", "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "strike_from": 99, "life": 20, "speed": 0}, "eruption-3": {"art": "eruption", "at": [78, 99], "level": "body", "y": -13.6, "through": true, "sound": 316, "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "delay": 10}},
+    "volcanic-skulls": {"keep_projectiles": true, "projectiles": ["flame-1", "flame-2", "eruption-1", "flame-3", "eruption-2"], "put": [{"after": "throw", "nth": 3, "steps": [{"do": "throw", "projectile": "eruption-3"}]}]},
+    "reactions": {"thrown-up": {"do": "knockback", "x": -4.8, "y": -15.3, "gravity": 1.27}}
   },
   "sindel": {
     "flight": {"by_hand": true}

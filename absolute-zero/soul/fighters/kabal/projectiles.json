@@ -11,15 +11,18 @@
     "art": "beam",
     "at": [4.8, 13],
     "level": "body",
-    "strike": {"box": [51, -15, 49, 22], "damage": 23, "reaction": "air-beam"},
+    "strike": {"box": [51, -15, 49, 39], "damage": 23, "reaction": "air-beam"},
     "speed": 16
   },
   "saw": {
     "art": "saw",
-    "speed": 12.8,
-    "at": [0, 92],
+    "speed": -12.8,
+    "at": [229, 124],
     "level": "body",
-    "strike": {"box": [47, -45, 127, 46], "damage": 18, "blocked_damage": 2, "reaction": "sweep"},
-    "sound": "saw"
+    "strike": {"box": [18, -39, 30, 39], "damage": 18, "blocked_damage": 2, "reaction": "spun"},
+    "sound": "saw-2",
+    "turned": true,
+    "blocked_x": -25.6,
+    "impact": {"at": "enemy", "x": 0, "turned": false, "follow": true, "away_x": -25.6, "sound": "saw-2"}
   }
 }

@@ -12,18 +12,37 @@
         {"picture": "rise-1", "ticks": 3},
         {"picture": "rise-2", "ticks": 3},
         {"picture": "rise-3", "ticks": 3},
-        {"picture": "rise-4", "ticks": 3},
+        {"picture": "rise-4", "ticks": 3}
+      ]
+    },
+    {"do": "throw", "projectile": "flame-1"},
+    {
+      "do": "motion",
+      "poses": [
         {"picture": "rise-5", "ticks": 3, "sound": "rise"},
         {"picture": "rise-6", "ticks": 3},
-        {"picture": "rise-7", "ticks": 21},
+        {"picture": "rise-7", "ticks": 12}
+      ]
+    },
+    {"do": "throw", "projectile": "flame-2"},
+    {"do": "motion", "poses": [{"ticks": 2}]},
+    {"do": "throw", "projectile": "eruption-1"},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 7},
         {"picture": "rise-6", "ticks": 2},
         {"picture": "rise-5", "ticks": 2},
         {"picture": "rise-4", "ticks": 2},
         {"picture": "rise-3", "ticks": 2},
-        {"picture": "rise-2", "ticks": 2},
-        {"picture": "rise-1", "ticks": 2}
+        {"picture": "rise-2", "ticks": 1}
       ]
     },
+    {"do": "throw", "projectile": "flame-3"},
+    {"do": "throw", "projectile": "eruption-3"},
+    {"do": "motion", "poses": [{"ticks": 1}, {"picture": "rise-1", "ticks": 1}]},
+    {"do": "throw", "projectile": "eruption-2"},
+    {"do": "motion", "poses": [{"ticks": 1}]},
     {"do": "end"}
   ]
 }

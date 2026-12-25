@@ -38,5 +38,60 @@
     "y": -16,
     "strike": {"box": [50, -20, 100, 60], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"},
     "life": 22
+  },
+  "flame-1": {
+    "art": "flame",
+    "at": [230, 99],
+    "level": "body",
+    "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"},
+    "strike_from": 99,
+    "life": 20,
+    "speed": 0
+  },
+  "eruption-1": {
+    "art": "eruption",
+    "at": [230, 99],
+    "level": "body",
+    "y": -13.6,
+    "through": true,
+    "sound": "skull",
+    "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}
+  },
+  "flame-2": {
+    "art": "flame",
+    "at": [154, 99],
+    "level": "body",
+    "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"},
+    "strike_from": 99,
+    "life": 20,
+    "speed": 0
+  },
+  "eruption-2": {
+    "art": "eruption",
+    "at": [154, 99],
+    "level": "body",
+    "y": -13.6,
+    "through": true,
+    "sound": "skull",
+    "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}
+  },
+  "flame-3": {
+    "art": "flame",
+    "at": [78, 99],
+    "level": "body",
+    "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"},
+    "strike_from": 99,
+    "life": 20,
+    "speed": 0
+  },
+  "eruption-3": {
+    "art": "eruption",
+    "at": [78, 99],
+    "level": "body",
+    "y": -13.6,
+    "through": true,
+    "sound": "skull",
+    "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"},
+    "delay": 10
   }
 }

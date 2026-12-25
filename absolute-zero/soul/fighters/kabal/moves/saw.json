@@ -8,12 +8,19 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "duck-1", "ticks": 4, "sound": "saw-2"},
+        {"picture": "duck-1", "ticks": 4, "sound": "saw-3"},
         {"picture": "duck-2", "ticks": 4},
         {"picture": "duck-3", "ticks": 4},
         {"picture": "uppercut-1", "ticks": 4},
         {"picture": "uppercut-2", "ticks": 4},
-        {"picture": "uppercut-3", "ticks": 36},
+        {"picture": "uppercut-3", "ticks": 12}
+      ]
+    },
+    {"do": "throw", "projectile": "saw"},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 24},
         {"picture": "uppercut-2", "ticks": 3},
         {"picture": "uppercut-1", "ticks": 3},
         {"picture": "duck-3", "ticks": 3},

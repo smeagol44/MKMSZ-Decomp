@@ -1517,6 +1517,7 @@ static void shot_process(Act *x)
             PW(NOTE(N_ROPE_OWNER), actor(s));
             PW(NOTE(N_ROPE_ENEMY), 0);
         }
+        for (v[COUNT] = shot[SHOT_DELAY]; v[COUNT]; --v[COUNT]) SLEEP(21, 1);
         v[OWNER_LAYER] = H(actor(s) + A_LAYER);
         v[OWNER_PRIORITY] = H(actor(s) + A_PRIORITY);
         BUILD(1, art, art->entry, shot[SHOT_LEVEL] == LEVEL_BODY ? W(actor(s) + A_LEVEL) : SHOT_LEVEL_LOW);

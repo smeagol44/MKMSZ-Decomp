@@ -67,7 +67,7 @@
     "teleport-punch": {"cases": ["hit", "guard"], "distance": {"hit": 130, "guard": 130}}
   },
   "kabal": {
-    "saw": {"commands": [[[3, "back"], [2, ""], [3, "back"], [2, ""], [3, "back"], [2, ""], [4, "run"], [2, ""]]], "shots": ["207"]},
+    "saw": {"commands": [[[3, "back"], [2, ""], [3, "back"], [2, ""], [3, "back"], [2, ""], [4, "run"], [2, ""]]], "shots": ["206"], "also": ["207"]},
     "air-beam": {"foe_when_hit": [[16, ""], [60, "up"]], "distance": {"hit": 170}}
   },
   "nightwolf": {

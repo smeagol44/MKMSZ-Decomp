@@ -21,7 +21,7 @@ drafts.json says what a recording can't tell, for each fighter and move:
     climbs        how high he is when he reaches the enemy, whose distance sets how steep he flies
     waits         he holds still until his projectile has hit, and goes on as in that take
     keep_projectiles, passes, misses
-and for a fighter, under "shots", "art" and "reactions", entries that are added to the files.
+and for a fighter, under "shots", "art", "palettes" and "reactions", entries that are added to the files.
 """
 
 import argparse
@@ -317,12 +317,24 @@ class Template:
                 self.donor = body_build.Donor(mkt, number)
 
         self.pictures = Pictures(self.made["fighter"], self.made["art"])
+        self.made["palettes"] |= own.get("palettes", {})
+        for n, art in own.get("art", {}).items():  # pictures may be given by their places in the original
+            for k in ("flight", "impact", "away"):
+                for row in art.get(k, []):
+                    if row[0].startswith("0x"):
+                        word = int(row[0], 16)
+                        row[0], _ = self.pictures.picture(word | (0x80000000 if word >= 0x10000 else 0), n)
         for k, into in (("art", self.art), ("shots", self.shots), ("reactions", self.reactions)):
             for n, v in own.get(k, {}).items():
                 into[n] = joined(into.get(n, {}), v)
         self.used, self.new, self.events, self.notes = set(), {n: self.reactions[n] for n in own.get("reactions", {})}, {}, []
         self.frames = compare.names_of(name) | compare.names_of(name, True)
         self.frames = {n: at for at, n in self.frames.items()}
+        for n in own.get("shots", {}):  # sounds may be given by their numbers
+            for told in (self.shots[n], self.shots[n].get("impact", {})):
+                for k, v in list(told.items()):
+                    if "sound" in k and isinstance(v, int):
+                        told[k] = self.sound(v, n)
 
     def sound(self, event, move):
         """The name of a sound, which may be new."""
@@ -940,6 +952,8 @@ class Draft:
                 before.append(after.pop(0))
         return before, after, rows[after[0][0]]["foe"] if after else None
 
+    HEADS = 36  # how far below the top of a standing fighter a strike has to reach
+
     def projectile(self, name, shot, far, hit):
         begins = far[0][0]
         him = self.takes["far"][begins]
@@ -986,6 +1000,10 @@ class Draft:
         struck = [e for r in (source[hit[0][0] :] if hit else []) + self.takes["far"][begins:] + source for e in r["events"] if e[0] in ("strike", "its strike")]
         flying = [e[1] for r in self.takes["far"][begins:] for e in r["events"] if e[0] == "its strike"]
         e = next((s for s in struck if s[1] == max(flying, key=flying.count)), struck[0]) if len(flying) > 3 else struck[0] if struck else None
+        if e and not any(k in new for k in ("y", "gravity")):  # Mythologies' enemies aren't as tall
+            low = new["at"][1] + e[1][1] + e[1][3]
+            if self.HEADS - 21 < low < self.HEADS - 8:
+                e = (e[0], (*e[1][:3], e[1][3] + round(self.HEADS - low)), *e[2:])
         lost, old = losses(source), shot["strike"]
         if e and lost:
             at = min(lost, key=lambda k: abs(k[0] - (hit[-1][0] if hit else k[0])))[0] if order else lost[0][0]

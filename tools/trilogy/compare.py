@@ -52,7 +52,7 @@ def pads(words):
 
 
 # ---- Both sides in one form: a list of steps ---------------------------------
-def donor(rows, names, body, start=None):
+def donor(rows, names, body, start=None, shown=()):
     """The Trilogy's ticks from the move's first one on, as rows with a time in steps."""
 
     if start is None:
@@ -73,10 +73,10 @@ def donor(rows, names, body, start=None):
             elif e[0] == "box" and e[1] != 2:
                 events.append(("strike" if e[1] < 2 else "its strike", tuple(e[2:6]), e[7] >> 8 & 0xFF, e[7] & 0xFF, e[6] >> 8 & 0xFF))
             elif e[0] in ("sound", "shake", "jump"):
-                if e[0] != "sound" or e[1] not in BLOOD and e[2] != 0x7FFF:
+                if e[0] != "sound" or (e[1] not in BLOOD or e[1] in shown) and e[2] != 0x7FFF:
                     events.append(("his " * (e[1] == 2) + "its " * (e[1] > 2) + e[0], *e[2:]))
         out.append({"t": i / 2, "x": me["x"] - x, "y": me["y"] - y, "step": (me["x"] - rows[max(start + i - 1, 0)]["me"]["x"], me["y"] - rows[max(start + i - 1, 0)]["me"]["y"]), "pic": "nothing" if me.get("flags", 0) & HIDDEN else body.get(me["frame"], f"{me['frame']:x}"), "left": me["left"], "act": me["act"], "colors": me.get("colors"), "foe": (foe["x"] - x, foe["y"] - y, foe["act"], foe["hp"], foe["left"]),
-                    "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"] & 0xFFFFFF, f"{s['frame'] & 0xFFFFFF:x}"), s["act"], s.get("colors"), s["left"]) for s in r.get("shots", []) if s["act"] not in BLOOD], "events": events})
+                    "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"] & 0xFFFFFF, f"{s['frame'] & 0xFFFFFF:x}"), s["act"], s.get("colors"), s["left"]) for s in r.get("shots", []) if s["act"] not in BLOOD or s["act"] in shown], "events": events})
     if out:
         out[0]["start"] = start
         rest = rows[0]["foe"]["y"]
@@ -327,7 +327,8 @@ def reference(args, name):
     folder = Path(args.work) / "records"
     own = json.loads((folder / f"{name}.json").read_text())
     names, body = names_of(name), names_of(name, True)
-    out = {t: donor(v["rows"], names, body, 0 if t.startswith("basic/") else None) for t, v in own.items()}
+    shown = {move: {int(k, 16) for k in how.get("shots", []) + how.get("also", [])} for move, how in extra(name).items()}
+    out = {t: donor(v["rows"], names, body, 0 if t.startswith("basic/") else None, shown.get(t.split("/")[0], ())) for t, v in own.items()}
     for move, how in extra(name).items():
         if "like" in how:
             who, theirs = how["like"].split("/")
@@ -346,7 +347,7 @@ def length_of(rows, resting):
     return max((i for i, r in enumerate(rows) if not resting(r)), default=-1) + 1
 
 
-BURSTS = (0x103, 0x10B, 0x114)  # what a projectile becomes when it hits
+BURSTS = (0x103, 0x10B, 0x114, 0x207)  # what a projectile becomes when it hits
 
 
 def tracks_of(rows, own):
