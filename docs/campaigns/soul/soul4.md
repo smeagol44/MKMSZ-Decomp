@@ -92,7 +92,7 @@ pieces, body colors that change during a move (Jade, Rayden, Sonya, Khameleon), 
 ## Updates keep what you changed
 
 A changed fighter was never updated before. Now an update brings the corrected files and keeps the owner's: [how](../../soul.md#update-import-again-and-delete). The old package stays complete in
-`characters-kept`. It works for packages of SOUL III and later, which the program knows file by file. Changed ones of SOUL I and II stay as they are and say so.
+`characters-kept`. If a file can't be read or written or memory runs out, there is no update and the package stays as it was. It works for packages of SOUL III and later, which the program knows file by file. Changed ones of SOUL I and II stay as they are and say so.
 
 ## Checks
 
@@ -106,6 +106,7 @@ The images are private, so runs with a game are repeated locally.
 | `roster_play places`, `rivals` | 28 of 28 each |
 | `roster_play random`, 28 fighters on 8 stages | 224 of 224 |
 | [upgrade.py](../../../absolute-zero/tests/upgrade.py) from the tools of SOUL II and III, with changed, broken, own and packed characters | 11 of 11 and 13 of 13 |
+| The same two updates and `character_test` with address and undefined behavior sanitizers | clean. Review had found that merging files without spaces wrote past the end of its memory. A test repeats that, fails on the old code, and runs under the sanitizer in CI |
 | CTest, whole application | 31 of 31 (one needs a graphics card and is skipped here) |
 
 **The game without characters** is as before:

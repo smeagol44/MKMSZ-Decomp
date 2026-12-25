@@ -92,16 +92,31 @@ static bool names(const char *text, const char *key)
     return false;
 }
 
-/* His text with the entries of `ours` that it doesn't have, or NULL if it
- * needs none or isn't an object. Only those that `wanted` names, unless it is
- * NULL. All end with a zero. */
-static char *completed(const char *his, size_t size, const char *ours, size_t ours_size, const char *wanted)
+static bool no_memory(char error[SOUL_REASON])
 {
+    return snprintf(error, SOUL_REASON, "There isn't enough memory to update it.") < 0;
+}
+
+/* His text with the entries of `ours` that it doesn't have, in `more`, or NULL
+ * there if it needs none or isn't an object. Only those that `wanted` names,
+ * unless it is NULL. All end with a zero. False without memory. */
+static bool completed(const char *his, size_t size, const char *ours, size_t ours_size, const char *wanted, char **more, char error[SOUL_REASON])
+{
+    static const char between[] = ",\n  ", last[] = "\n}\n";
     JsonFile a = json_read(his, size), b = json_read(ours, ours_size);
+    const bool objects = a.root && b.root && a.root->kind == JSON_OBJECT && b.root->kind == JSON_OBJECT;
     char *out = NULL;
     size_t end = size;
+    bool good = true;
     while (end && his[end - 1] != '}') --end;
-    if (a.root && b.root && a.root->kind == JSON_OBJECT && b.root->kind == JSON_OBJECT && end && (out = malloc(size + ours_size + 8))) {
+    if (objects && end) {
+        /* All of both, and what goes in front of each entry, which a text without spaces has no room for. */
+        const size_t entries = b.root->count, front = sizeof between - 1;
+        good = ours_size <= SIZE_MAX - size - sizeof last && entries <= (SIZE_MAX - size - ours_size - sizeof last) / front;
+        if (good) good = (out = malloc(size + ours_size + entries * front + sizeof last)) != NULL;
+        if (!good) no_memory(error);
+    }
+    if (out) {
         size_t n = end - 1;
         bool some = a.root->count > 0, added = false;
         while (n && space(his[n - 1])) --n;
@@ -115,12 +130,14 @@ static char *completed(const char *his, size_t size, const char *ours, size_t ou
             while (space(*p) || *p == ':') ++p;
             p = skip(p);
             if (json_get(a.root, j->key) || (wanted && !names(wanted, j->key))) continue;
-            n += (size_t)sprintf(out + n, "%s\n  ", some ? "," : "");
+            const char *front = some ? between : between + 1;
+            memcpy(out + n, front, strlen(front));
+            n += strlen(front);
             memcpy(out + n, from, (size_t)(p - from));
             n += (size_t)(p - from);
             some = added = true;
         }
-        memcpy(out + n, "\n}\n", 4);
+        memcpy(out + n, last, sizeof last);
         if (!added) {
             free(out);
             out = NULL;
@@ -128,7 +145,8 @@ static char *completed(const char *his, size_t size, const char *ours, size_t ou
     }
     json_free(&a);
     json_free(&b);
-    return out;
+    *more = out;
+    return good;
 }
 
 /* ---- Both together ------------------------------------------------------------ */
@@ -146,19 +164,27 @@ static bool save(const char *made, const char *name, const void *data, size_t si
     return false;
 }
 
+static bool listed(const SoulPackage *p, const char *name)
+{
+    for (unsigned i = 0; i < soul_count(p); ++i)
+        if (!strcmp(soul_name(p, i), name)) return true;
+    return false;
+}
+
 static bool one(const SoulPackage *old, const SoulPackage *fresh, const Json *files, const char *made, const char *name, unsigned *his, char error[SOUL_REASON])
 {
-    char ignored[SOUL_REASON];
     size_t size, new_size = 0;
     uint8_t *data = soul_read(old, name, &size, error);
     if (!data) return false;
-    uint8_t *ours = soul_read(fresh, name, &new_size, ignored);
-    bool good = true;
-    if (!(ours && new_size == size && !memcmp(ours, data, size)) && !untouched(old, files, name, data, size)) {
+    const bool both = listed(fresh, name);
+    uint8_t *ours = both ? soul_read(fresh, name, &new_size, error) : NULL;
+    bool good = ours || !both;
+    if (good && !(ours && new_size == size && !memcmp(ours, data, size)) && !untouched(old, files, name, data, size)) {
         const char *ending = strrchr(name, '.');
         const bool whole = !strncmp(name, "moves/", 6) || !ours || !ending || strcmp(ending, ".json");
-        char *more = whole ? NULL : completed((const char *)data, size, (const char *)ours, new_size, NULL);
-        good = save(made, name, more ? (void *)more : data, more ? strlen(more) : size, error);
+        char *more = NULL;
+        good = whole || completed((const char *)data, size, (const char *)ours, new_size, NULL, &more, error);
+        good = good && save(made, name, more ? (void *)more : data, more ? strlen(more) : size, error);
         free(more);
         ++*his;
     }
@@ -189,7 +215,6 @@ static bool manifest(const SoulPackage *old, const SoulPackage *fresh, const Jso
 /* What only the old version has and `wanted` still names. */
 static bool leftovers(const SoulPackage *old, const char *made, const char *wanted, char error[SOUL_REASON])
 {
-    char ignored[SOUL_REASON];
     SoulPackage fresh;
     if (!soul_open(&fresh, made, error)) return false;
     bool good = true;
@@ -198,9 +223,11 @@ static bool leftovers(const SoulPackage *old, const char *made, const char *want
         const bool definition = ending && !strcmp(ending, ".json") && !strchr(name, '/') && strcmp(name, SOUL_MANIFEST) && strcmp(name, EXTRACT_RECORD) && strcmp(name, "character.json");
         size_t size, now_size = 0;
         if (!definition && strncmp(name, "art/", 4) && strncmp(name, "sounds/", 7)) continue;
-        uint8_t *data = soul_read(old, name, &size, error), *now = soul_read(&fresh, name, &now_size, ignored);
-        good = data != NULL;
-        char *more = good && now && definition ? completed((const char *)now, now_size, (const char *)data, size, wanted) : NULL;
+        const bool both = listed(&fresh, name);
+        uint8_t *data = soul_read(old, name, &size, error), *now = data && both ? soul_read(&fresh, name, &now_size, error) : NULL;
+        char *more = NULL;
+        good = data && (now || !both);
+        if (good && now && definition) good = completed((const char *)now, now_size, (const char *)data, size, wanted, &more, error);
         if (good && (more || !now)) good = save(made, name, more ? (void *)more : data, more ? strlen(more) : size, error);
         free(more);
         free(data);
@@ -209,24 +236,26 @@ static bool leftovers(const SoulPackage *old, const char *made, const char *want
     soul_close(&fresh);
     return good;
 }
-/* All that the moves and definitions of a package say, one after another. */
-static char *definitions(const char *made)
+/* All that the moves and definitions of a package say, one after another. NULL if they can't all be had. */
+static char *definitions(const char *made, char error[SOUL_REASON])
 {
-    char ignored[SOUL_REASON], *out = calloc(1, 1);
+    char *out = calloc(1, 1);
     SoulPackage p;
     size_t n = 0;
-    if (!out || !soul_open(&p, made, ignored)) return out;
+    if (!out) return no_memory(error), NULL;
+    if (!soul_open(&p, made, error)) return free(out), NULL;
     for (unsigned i = 0; i < soul_count(&p) && out; ++i) {
         const char *name = soul_name(&p, i), *ending = strrchr(name, '.');
         size_t size;
         if (!ending || strcmp(ending, ".json") || !strcmp(name, EXTRACT_RECORD)) continue;
-        uint8_t *data = soul_read(&p, name, &size, ignored);
+        uint8_t *data = soul_read(&p, name, &size, error);
         char *more = data ? realloc(out, n + size + 1) : NULL;
+        if (data && !more) no_memory(error);
         if (more) {
             memcpy(more + n, data, size + 1);
             n += size;
-            out = more;
-        }
+        } else free(out);
+        out = more;
         free(data);
     }
     soul_close(&p);
@@ -259,7 +288,7 @@ bool merge_changes(const SoulPackage *old, const char *made, unsigned *his, char
     /* A move of his may name what the new version doesn't have any more, and
      * that something else. */
     for (int i = 0; good && !playable(made, error); ++i) {
-        char *wanted = i < 4 ? definitions(made) : NULL;
+        char *wanted = i < 4 ? definitions(made, error) : NULL;
         good = wanted && leftovers(old, made, wanted, error);
         free(wanted);
     }
