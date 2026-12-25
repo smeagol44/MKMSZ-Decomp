@@ -73,7 +73,7 @@ which only the main menu has. Changes show at once and are saved.
 
 | Page | What it has |
 |---|---|
-| Video | **Picture** chooses between two complete looks. *Original* is the console's 240 lines in 4:3 at 30 pictures per second with its own texture filter. *Enhanced*, the default, is wide, sharp and smooth. Below it are the parts: fullscreen, aspect ratio, place of the status display, resolution, scaling, textures, antialiasing, frame rate, V-Sync and smooth motion |
+| Video | **Picture** chooses between two complete looks. *Original* is the console's 240 lines in 4:3 at 30 pictures per second with its own texture filter. *Enhanced*, the default, is wide, sharp and smooth. Below it are the parts: fullscreen, aspect ratio, place of the status display, resolution, scaling, textures, antialiasing, [game text](#game-text), frame rate, V-Sync and smooth motion |
 | Audio | Volume, separate music and effects, stereo or mono, sound in the background |
 | Controls | Keys and buttons, stick threshold, vibration |
 | Gameplay | Pause in the background |
@@ -85,6 +85,28 @@ stage to both sides, but fighters act, appear and leave as they do on the
 console. *Scaling* matters only for a resolution below that of the window.
 Vibration needs a gamepad with motors and follows the places where the
 original used the Rumble Pak.
+
+### Game text
+
+*Enhanced* draws the game's words in the full resolution of the window, in the
+shapes, places and colors of the original. *Original* shows its bitmaps.
+*Accessible* uses one very legible typeface with a dark border, also in the menus.
+
+To use fonts of your own, put TrueType or OpenType files into a folder `fonts` in
+the [folder with saves and settings](#save-and-continue) and start again. Each
+name replaces one typeface, as `.ttf` or `.otf`:
+
+| Name | Where it appears |
+|---|---|
+| `roman` | Titles, stage names, credits |
+| `italic` | Rows of the menus, lives |
+| `block` | Inventory and messages |
+| `plain` | Prompts and captions in a stage, explanations |
+| `story` | Pages between the stages, lines under the titles of menus |
+| `clear` | Everything, with *Accessible* |
+
+The menus take their emblem, medallion and sounds from your image. Before you
+have chosen one they are plain and silent.
 
 ## Story
 
@@ -346,6 +368,8 @@ does not guarantee that many frames reach the display. Try `--compact`
 (640 × 360), or `--fps 0` to remove the cap. The default is 1280 × 720
 with a 120 FPS cap. For live input with logging use `./absolute-zero --log live.csv`.
 `--menu-tour FOLDER` writes a picture of every menu screen, also without an image.
+With `--rom FILE` they show its emblem and medallion. `--size 1024x768` and other
+sizes work for every start in a window.
 
 ## Device record
 

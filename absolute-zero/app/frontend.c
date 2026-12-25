@@ -1,5 +1,4 @@
 #include "frontend.h"
-#include <math.h>
 #include <string.h>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -112,8 +111,8 @@ static void open_folder(Front *f, const char *folder, const char *came_from);
 static void enter(Front *f, Screen screen)
 {
     f->screen = f->next = screen;
-    f->leaving = false;
-    f->shown = f->waiting = 0;
+    f->leaving = f->picked = false;
+    f->shown = f->waiting = f->settled = 0;
     if (screen == SCREEN_SPLASH) {
         f->splash_time = 0;
         f->asked = f->loaded = false;
@@ -122,7 +121,6 @@ static void enter(Front *f, Screen screen)
     else f->selected = f->last[screen];
     front_refresh(f);
     if (f->selected >= front_rows(f)) f->selected = 0;
-    f->marker = (float)f->selected;
 }
 
 static void go(Front *f, Screen screen)
@@ -268,7 +266,6 @@ static void open_folder(Front *f, const char *folder, const char *came_from)
     for (int i = 0; from && i < f->entry_count; ++i)
         if (f->entries[i].path && !strcmp(f->entries[i].path, from)) f->selected = i;
     f->top = SDL_max(0, f->selected - LIST_VISIBLE + 1);
-    f->marker = (float)f->selected;
     SDL_free(f->folder);
     f->folder = path;
     SDL_free(from);
@@ -526,9 +523,21 @@ static void activate(Front *f)
     }
 }
 
+static void pick(Front *f)
+{
+    f->cue = CUE_PICK;
+    activate(f);
+    f->picked = f->leaving;
+}
+
 static void choose(Front *f, int row)
 {
+    const int before = f->selected;
     f->selected = SDL_clamp(row, 0, SDL_max(front_rows(f) - 1, 0));
+    if (f->selected != before) {
+        f->settled = 0;
+        f->cue = CUE_MOVE;
+    }
     if (f->screen != SCREEN_BROWSE) return;
     if (f->selected < f->top) f->top = f->selected;
     if (f->selected >= f->top + LIST_VISIBLE) f->top = f->selected - LIST_VISIBLE + 1;
@@ -548,7 +557,12 @@ void front_nav(Front *f, Nav nav)
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
     if (f->screen == SCREEN_HUB) {
         /* The first six are the same. */
-        if (nav <= NAV_BACK) hub_nav(f->hub, (HubNav)nav);
+        if (nav > NAV_BACK) return;
+        const int before = f->hub->selected;
+        const bool steps = before >= 0 && hub_row_steps(f->hub, before) && !f->hub->typing;
+        hub_nav(f->hub, (HubNav)nav);
+        if (nav >= NAV_ACCEPT) f->cue = CUE_PICK;
+        else if (f->hub->selected != before || (nav >= NAV_LEFT && steps)) f->cue = CUE_MOVE;
         return;
     }
     int count = front_rows(f);
@@ -563,11 +577,16 @@ void front_nav(Front *f, Nav nav)
     }
     case NAV_LEFT:
     case NAV_RIGHT:
-        if (row && row->steps) change(f, row, nav == NAV_LEFT ? -1 : 1);
-        else if (f->screen == SCREEN_BROWSE) choose(f, f->selected + (nav == NAV_LEFT ? -LIST_VISIBLE : LIST_VISIBLE));
+        if (row && row->steps) {
+            change(f, row, nav == NAV_LEFT ? -1 : 1);
+            f->cue = CUE_MOVE;
+        } else if (f->screen == SCREEN_BROWSE) choose(f, f->selected + (nav == NAV_LEFT ? -LIST_VISIBLE : LIST_VISIBLE));
         break;
-    case NAV_ACCEPT: activate(f); break;
-    case NAV_BACK: leave(f); break;
+    case NAV_ACCEPT: pick(f); break;
+    case NAV_BACK:
+        if (f->screen != SCREEN_MAIN) f->cue = CUE_PICK;
+        leave(f);
+        break;
     case NAV_MENU:
         if (f->behind == SCREEN_PAUSE) f->request = REQUEST_RESUME;
         break;
@@ -576,20 +595,20 @@ void front_nav(Front *f, Nav nav)
 
 Box front_box(const Front *f, int row)
 {
-    float y = (float)row;
+    const float y = (float)row;
     switch (f->screen) {
-    case SCREEN_MAIN: return (Box){440, 412 + 52 * y, 400, 46};
-    case SCREEN_ROM: return (Box){520, 418 + 58 * y + (y > 0 ? 100 : 0), 240, 48};
-    case SCREEN_BROWSE: return (Box){240, 170 + 44 * (y - (float)f->top), 800, 42};
-    case SCREEN_OPTIONS: return (Box){460, 176 + 58 * y, 360, 48};
-    case SCREEN_BINDS: return (Box){280, 124 + 35 * y + (row == BIND_COUNT ? 4 : 0), 720, 34};
+    case SCREEN_ROM: return (Box){500, 412 + 56 * y + (y > 0 ? 104 : 0), 280, 50};
+    case SCREEN_BROWSE: return (Box){236, 168 + 44 * (y - (float)f->top), 792, 42};
+    case SCREEN_OPTIONS: return (Box){80, 206 + 58 * y, 470, 50};
+    case SCREEN_BINDS: return (Box){184, 109 + 34.5f * y, 912, 32};
     case SCREEN_PAUSE:
-    case SCREEN_LEAVE: return (Box){460, 306 + 56 * y, 360, 48};
+    case SCREEN_LEAVE: return (Box){424, 308 + 58 * y, 432, 50};
+    case SCREEN_MAIN:
     case SCREEN_PLAY:
-    case SCREEN_EXTRAS: return (Box){440, 436 + 56 * y, 400, 48};
+    case SCREEN_EXTRAS: return (Box){70, 362 + 58 * y, 470, 50};
     default: { /* a page of settings, closer together the more it has */
-        float pitch = SDL_min(54.f, 484.f / (float)SDL_max(f->count, 1));
-        return (Box){300, 128 + pitch * y, 680, pitch - 6};
+        const float pitch = SDL_min(50.f, 476.f / (float)SDL_max(f->count, 1));
+        return (Box){166, 110 + pitch * y, 948, pitch - 3};
     }
     }
 }
@@ -606,20 +625,24 @@ void front_point(Front *f, float x, float y, bool click)
     }
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
     if (f->screen == SCREEN_HUB) {
-        hub_point(f->hub, x, y, click);
+        const int before = f->hub->selected;
+        const bool hit = hub_point(f->hub, x, y, click);
+        if (hit && click) f->cue = CUE_PICK;
+        else if (f->hub->selected != before) f->cue = CUE_MOVE;
         return;
     }
     for (int i = 0; i < front_rows(f); ++i) {
         if (f->screen == SCREEN_BROWSE && (i < f->top || i >= f->top + LIST_VISIBLE)) continue;
         Box b = front_box(f, i);
         if (x < b.x || x >= b.x + b.w || y < b.y || y >= b.y + b.h) continue;
-        f->selected = i;
+        choose(f, i);
         if (!click) return;
         const Row *row = &f->rows[i];
         /* The value takes the right part of its row, with an arrow at each end. */
-        if (f->screen != SCREEN_BROWSE && row->steps && x > b.x + b.w * .5f)
+        if (f->screen != SCREEN_BROWSE && row->steps && x > b.x + b.w * .5f) {
             change(f, row, x < b.x + b.w * .75f ? -1 : 1);
-        else activate(f);
+            f->cue = CUE_MOVE;
+        } else pick(f);
         return;
     }
 }
@@ -637,6 +660,13 @@ Request front_take(Front *f)
     Request r = f->request;
     f->request = REQUEST_NONE;
     return r;
+}
+
+Cue front_cue(Front *f)
+{
+    const Cue c = f->cue;
+    f->cue = CUE_NONE;
+    return c;
 }
 
 /* ---- Time ---- */
@@ -659,17 +689,19 @@ void front_tick(Front *f, float seconds)
     f->time += dt;
     if (f->screen == SCREEN_HUB) hub_tick(f->hub, dt);
     if (f->waiting > 0 && (f->waiting -= dt) <= 0) f->waiting = 0;
+    f->settled += dt;
+    /* Cuts rather than fades: a choice blinks for a moment, a step back
+     * takes none, and the next screen comes up from the dark at once. */
     if (f->leaving) {
-        f->shown = toward(f->shown, 0, dt / .12f);
+        f->shown = toward(f->shown, 0, dt / (f->picked ? .13f : .04f));
         bool dark = f->next != SCREEN_SPLASH || f->backdrop <= 0;
         if (f->shown <= 0 && dark) enter(f, f->next);
-    } else f->shown = toward(f->shown, 1, dt / .22f);
+    } else f->shown = toward(f->shown, 1, dt / .1f);
 
     Screen to = f->leaving ? f->next : f->screen;
     bool branded = to == SCREEN_MAIN || to == SCREEN_PLAY || to == SCREEN_EXTRAS;
-    f->brand = toward(f->brand, branded, dt / .3f);
-    f->backdrop = toward(f->backdrop, to < SCREEN_PAUSE && f->behind != SCREEN_PAUSE, dt / .4f);
-    f->marker += ((float)f->selected - f->marker) * (1 - expf(-22 * dt));
+    f->brand = toward(f->brand, branded, dt / .1f);
+    f->backdrop = toward(f->backdrop, to < SCREEN_PAUSE && f->behind != SCREEN_PAUSE, dt / .2f);
     f->curtain = f->screen == SCREEN_SPLASH ? 1 : toward(f->curtain, 0, dt / .6f);
 
     if (f->checking && f->check_frames && !--f->check_frames) f->request = REQUEST_CHECK;

@@ -4,6 +4,7 @@
 #include "replay.h"
 #include "shell.h"
 #include "training.h"
+#include "typefaces.h"
 #include <byward/artwork.h>
 #include <SDL3/SDL_main.h>
 #include <inttypes.h>
@@ -171,6 +172,8 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         SDL_GetWindowSize(window, &across, &down);
         f.look = p;
         f.shape = picture_shape(p, (float)SDL_max(across, 1), (float)SDL_max(down, 1));
+        f.density = SDL_GetWindowPixelDensity(window);
+        f.letters = o->letters;
         if (level && !paused) {
             if (!play_advance(level, &run, now, p->blend, &f)) {
                 ok = false;
@@ -238,7 +241,7 @@ static const char usage[] =
     "absolute-zero --rom MKMSZ.z64        straight into the campaign, without menus\n"
     "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
     "  [--tour] [--replay | --verify]\n"
-    "either: [--fps 0|30|60|90|120|144|165|240|360] [--gpu vulkan|d3d12|auto] [--mute] [--compact]\n"
+    "either: [--fps 0|30|60|90|120|144|165|240|360] [--gpu vulkan|d3d12|auto] [--mute] [--compact | --size WIDTHxHEIGHT]\n"
     "  [--no-overlay] [--latest] [--set KEY=VALUE]...\n"
     "\nFor development\n"
     "  --night-signal                     timing demo without game data\n"
@@ -246,7 +249,7 @@ static const char usage[] =
     "                                     the demo's scripted run\n"
     "  --rom FILE [--stage NAME ... | --replay [--temple]] --at STEP --capture FILE.png\n"
     "                                     a picture of one step\n"
-    "  --menu-tour FOLDER                 write a picture of every menu\n"
+    "  --menu-tour FOLDER [--rom FILE]    write a picture of every menu\n"
     "  --check-audio                      list the audio drivers\n"
     "--temple selects the Aurora IV regression (checkpoints 0-5).\n";
 
@@ -347,18 +350,22 @@ int main(int argc, char **argv)
     if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
     if (o.at) flags = SDL_WINDOW_HIDDEN;
     const char *title = game ? "Absolute Zero  /  Practice" : o.demo ? "Absolute Zero  /  Night Signal" : "Absolute Zero";
-    SDL_Window *window = ok ? SDL_CreateWindow(title, o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
+    SDL_Window *window = ok ? SDL_CreateWindow(title, o.width ? o.width : 1280, o.height ? o.height : 720, flags) : NULL;
     if (window) {
         SDL_SetWindowMinimumSize(window, 640, 360);
         window_icon(window);
     }
-    Renderer *r = window ? renderer_open(window, o.gpu, &renderer_config) : NULL;
+    Typefaces type;
+    ok = typefaces_open(&type, o.app ? profile.folder : NULL) && ok;
+    const RendererConfig config = typefaces_config(&type);
+    o.letters = lettering_source(type.letters);
+    Renderer *r = window ? renderer_open(window, o.gpu, &config) : NULL;
     /* Without a terminal this is the only place to say it. */
     if (o.app && !r)
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero",
                                  "The window can't be opened. A graphics driver with Vulkan support is needed.", NULL);
     if (!r) ok = false;
-    else if (o.menus) ok = shell_tour(window, r, o.menus);
+    else if (o.menus) ok = shell_tour(window, r, &o);
     else if (o.app) ok = application(window, r, &o, &profile);
     else {
         bool started_with_player = game || level;
@@ -374,6 +381,7 @@ int main(int argc, char **argv)
     if (log && fclose(log)) { perror(o.log); ok = false; }
     profile_close(&profile);
     renderer_close(r);
+    typefaces_close(&type);
     if (window) SDL_DestroyWindow(window);
     SDL_Quit();
     return ok ? 0 : 1;

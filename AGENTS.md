@@ -48,7 +48,9 @@ package may hold in `absolute-zero/package/contents.py`.
 
 Presentation reads the state after a step and changes nothing in it. See
 [Aurora VI](docs/campaigns/aurora/aurora6.md) before you touch the picture,
-widescreen, sound requests or story pages.
+widescreen, sound requests or story pages. Menus and everything drawn over a
+stage use the parts of `absolute-zero/app/style.h`, see
+[Aurora VII](docs/campaigns/aurora/aurora7.md).
 
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all

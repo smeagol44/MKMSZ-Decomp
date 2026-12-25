@@ -1,8 +1,10 @@
 /* Settings file, image check and menu flow. No window and no image needed.
  * tests/frontend.py runs this in an empty folder. */
+#include "decor.h"
 #include "frontend.h"
 #include "rom.h"
 #include "save_file.h"
+#include "typefaces.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -70,6 +72,20 @@ static bool settings(void)
     CHECK(p.prefs.volume == 100 && p.prefs.cap == 120 && p.prefs.difficulty == 2 && p.prefs.fullscreen);
     CHECK(p.rom && !strcmp(p.rom, "/a b"));
     CHECK(profile_save(&p) && contains("settings.ini", "\nfuture_option=3\n"));
+    /* A file from before the setting of the text keeps its picture. */
+    Profile older;
+    static const char original[] = "aspect=0\nhud=0\nresolution=1\ntexture_filter=0\nantialiasing=1\nsmooth_motion=0\n";
+    CHECK(SDL_SaveFile("settings.ini", original, sizeof original - 1));
+    profile_open(&older, SDL_strdup("./"));
+    char look[32];
+    setting_text(&older.prefs, SETTING_PICTURE, look, sizeof look);
+    CHECK(older.prefs.text == 0 && !strcmp(look, "Original"));
+    profile_close(&older);
+    CHECK(SDL_SaveFile("settings.ini", original, sizeof original - 17));
+    profile_open(&older, SDL_strdup("./"));
+    CHECK(older.prefs.text == 1);
+    profile_close(&older);
+    CHECK(profile_save(&p));
     /* A write that can't finish leaves the file and the folder as they were. */
     CHECK(SDL_CreateDirectory("settings.ini.tmp"));
     p.prefs.volume = 10;
@@ -223,6 +239,42 @@ static bool fits(const Front *f)
     return true;
 }
 
+/* The materials that need no image, and the typefaces. */
+static bool materials(void)
+{
+    Decor d;
+    CHECK(decor_open(&d, NULL) && !d.part[DECOR_COIN].pixels && d.part[DECOR_WALL].pixels && d.part[DECOR_GRAIN].pixels);
+    const DecorPicture *wall = &d.part[DECOR_WALL], *sheet = &d.part[DECOR_SHEET];
+    CHECK(wall->width * WALL_HEIGHT == wall->height * WALL_WIDTH);
+    for (int i = 0; i < wall->width * wall->height; ++i)
+        if (wall->pixels[i] >> 24 != 255) return false;
+    /* Torn at its edge, whole in the middle. */
+    CHECK(!(sheet->pixels[0] >> 24) && sheet->pixels[sheet->height / 2 * sheet->width + sheet->width / 2] >> 24 == 255);
+    decor_close(&d);
+    CHECK(!d.part[DECOR_WALL].pixels);
+
+    /* Every face has what the game writes with. A file of the player's own
+     * takes its place, unless it is no font. */
+    Typefaces t;
+    CHECK(typefaces_open(&t, NULL));
+    for (unsigned face = 0; face < FACE_COUNT; ++face)
+        for (char c = '!'; c < 'z'; ++c) {
+            const char text[2] = {c, 0};
+            if (c > 'Z' && c < 'a') continue;
+            if (!lettering_has(t.letters, face, text)) fprintf(stderr, "face %u has no %s\n", face, text);
+            CHECK(lettering_has(t.letters, face, text));
+        }
+    const Asset other = t.faces[FACE_CLEAR];
+    CHECK(SDL_CreateDirectory("fonts") && SDL_SaveFile("fonts/roman.ttf", other.bytes, other.size) &&
+          SDL_SaveFile("fonts/story.otf", "no font", 7));
+    Typefaces own;
+    CHECK(typefaces_open(&own, "./") && own.faces[FACE_ROMAN].size == other.size && own.faces[FACE_ROMAN].bytes != other.bytes);
+    CHECK(own.faces[FACE_STORY].bytes == t.faces[FACE_STORY].bytes && typefaces_config(&own).faces[FACE_ROMAN].bytes == own.faces[FACE_ROMAN].bytes);
+    typefaces_close(&own);
+    typefaces_close(&t);
+    return SDL_RemovePath("fonts/roman.ttf") && SDL_RemovePath("fonts/story.otf") && SDL_RemovePath("fonts");
+}
+
 static bool menus(void)
 {
     Settings prefs = defaults();
@@ -252,7 +304,25 @@ static bool menus(void)
     front_checked(&f, NULL);
     run(&f, 1);
     CHECK(f.screen == SCREEN_MAIN && !*f.notice && !f.selected);
-    CHECK(press(&f, NAV_BACK, SCREEN_MAIN));
+    front_cue(&f);
+    CHECK(press(&f, NAV_BACK, SCREEN_MAIN) && !front_cue(&f));
+
+    /* Every step has its sound: another row, a choice, and nothing where
+     * nothing happens. A choice blinks before it leads on. */
+    front_nav(&f, NAV_DOWN);
+    CHECK(front_cue(&f) == CUE_MOVE && !front_cue(&f) && f.settled <= 0);
+    front_nav(&f, NAV_RIGHT);
+    CHECK(!front_cue(&f));
+    Box quit = front_box(&f, 3);
+    front_point(&f, quit.x + 5, quit.y + 5, false);
+    CHECK(f.selected == 3 && front_cue(&f) == CUE_MOVE);
+    front_point(&f, quit.x + 6, quit.y + 5, false);
+    CHECK(!front_cue(&f));
+    front_nav(&f, NAV_DOWN);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_cue(&f) == CUE_PICK && f.picked && f.leaving && f.screen == SCREEN_MAIN);
+    run(&f, 1);
+    CHECK(f.screen == SCREEN_PLAY && !f.picked && press(&f, NAV_BACK, SCREEN_MAIN) && !f.selected);
 
     /* Options change the shared settings and stay within their range. */
     front_nav(&f, NAV_DOWN);
@@ -410,7 +480,7 @@ static bool browsing(void)
 
 int main(void)
 {
-    if (!settings() || !adoption() || !image() || !menus() || !browsing()) return 1;
+    if (!settings() || !adoption() || !image() || !materials() || !menus() || !browsing()) return 1;
     puts("Settings, earlier files, image check, menus and file list passed");
     return 0;
 }

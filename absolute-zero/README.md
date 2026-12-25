@@ -13,6 +13,8 @@ from the engine, [Aurora V](../docs/campaigns/aurora/aurora5.md) the
 five-stage reference run and live play, and
 [Aurora VI](../docs/campaigns/aurora/aurora6.md) its picture, widescreen,
 sound and settings, with their limits.
+[Aurora VII](../docs/campaigns/aurora/aurora7.md) draws the game's words in full
+resolution and gave the menus the look of the original's.
 [randomizer/](randomizer/) is the Randomizer, a module beside the stock game:
 [Entropy I](../docs/campaigns/entropy/entropy1.md). [soul/](soul/) loads
 characters from [packages](../docs/soul.md), for the Randomizer and for the story
@@ -147,6 +149,7 @@ build/absolute-zero/installed/absolute-zero --tour --rom "$ROM" --fps 0
 python3 absolute-zero/tests/launch.py build/absolute-zero/linux-gcc/launch_test --installed build/absolute-zero/installed/absolute-zero --rom "$ROM"
 build/absolute-zero/linux-gcc/campaign_paths "$ROM"
 build/absolute-zero/linux-gcc/live_sounds "$ROM"
+build/absolute-zero/linux-gcc/text_looks "$ROM" 3600
 python3 absolute-zero/tests/campaign_run.py build/absolute-zero/linux-gcc/campaign_trace "$ROM"
 BYWARD_LIFT_VERIFY=strict build/absolute-zero/linux-gcc/lift_compare "$ROM" --campaign
 BYWARD_LIFT_VERIFY=strict build/absolute-zero/linux-gcc/lift_compare "$ROM" --assembly
@@ -160,7 +163,9 @@ python3 tools/temple_execution.py "$ROM" --campaign
 `campaign_paths` plays every placement, crosses every stage boundary in live
 play with its story pages and runs the ending to its end. `live_sounds` plays
 the same placements on random input and fails when copies of an endless sound
-pile up or when Polar Blast leaves one behind. `lockstep --entered` enters a
+pile up or when Polar Blast leaves one behind. `text_looks` draws every stage and
+the credits with all three kinds of text and fails when anything but the letters
+differs. `lockstep --entered` enters a
 stage through its save menu and story, `--turn` turns the pages at once.
 `--at STEP --capture FILE.png` with `--stage`, `--campaign --replay` or
 `--temple --replay` draws one step without showing a window, and

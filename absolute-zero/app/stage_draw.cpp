@@ -1,4 +1,5 @@
 #include "draw.h"
+#include "style.h"
 #include <algorithm>
 #include <cstdlib>
 
@@ -124,8 +125,10 @@ void draw_stage(Canvas &c, const StageView &v, const Settings &look)
     const auto &s = *v.state;
     c.wash({0,0},{1280,720},0x000000ff,0x000000ff);
     if (s.ended) {
-        c.label({640,315},36,WHITE,"GAME OVER");
-        c.label({640,394},20,ICE,"R OR LOW PUNCH   RESTART     /     ESC   QUIT");
+        const style::Style s{c, nullptr, look.text == TEXT_CLEAR, 0};
+        s.title({640,330},64,"Game over",.5f,1);
+        const style::Style::Key keys[] = {{"R or low punch","Restart"},{"Esc","Quit"}};
+        s.keys(keys,2,1);
     } else if (v.queue) campaign(c,v,look);
     else if (v.scene) temple(c,v);
     else {

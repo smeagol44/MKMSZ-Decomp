@@ -196,6 +196,20 @@ int main(int argc, char **argv)
     if (f) { fseek(f, 0, SEEK_END); length = ftell(f); fclose(f); }
     CHECK(length == 44 + 16);
     remove(path);
+
+    /* One effect ahead of time: heard, from the middle, and over by itself. */
+    size_t length_of = 0;
+    bank.sfx[0].level = 127;
+    int16_t *clip = wess_clip(&bank, 0, &length_of);
+    CHECK(clip && length_of > 184 * 4 && length_of < 184 * 60 && length_of % 184 == 0);
+    int loudest = 0;
+    for (size_t i = 0; clip && i < length_of; ++i) {
+        CHECK(abs(clip[2 * i] - clip[2 * i + 1]) <= abs(clip[2 * i]) / 32 + 1);
+        if (abs(clip[2 * i]) > loudest) loudest = abs(clip[2 * i]);
+    }
+    CHECK(loudest > 10);
+    free(clip);
+    CHECK(!wess_clip(&bank, 1, &length_of) && !length_of);
     CHECK(wess_synth_prepare(&synth) && synth.pcm[0] && synth.pcm_length[0] == 32);
 
     wess_synth_free(&synth);

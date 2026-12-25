@@ -1,5 +1,7 @@
 #ifndef AZ_SHELL_H
 #define AZ_SHELL_H
+#include "chime.h"
+#include "decor.h"
 #include "desk.h"
 #include "frontend.h"
 #include "options.h"
@@ -18,6 +20,8 @@ typedef struct {
     Renderer *renderer;
     Devices devices;
     char *rom;            /* accepted image */
+    Decor decor;          /* what the menus are drawn with */
+    Chime chime;          /* and how they sound */
     bool muted, dialog, quit, failed;
     bool hosted;          /* the game is a stage of a run */
     bool typing;          /* the system sends text */
@@ -48,7 +52,8 @@ void shell_event(Shell *s, const SDL_Event *e);
 Request shell_step(Shell *s, Play *game);
 void shell_keep(Shell *s, const Settings *before);
 
-/* Draw every screen without an image or the player's files and write one
- * PNG each. Developer and CI use. */
-bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder);
+/* Draw every screen without the player's files and write one PNG each to
+ * o->menus. An image, if o has one, gives them its emblem and medallion.
+ * Developer and CI use. */
+bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o);
 #endif

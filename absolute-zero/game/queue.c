@@ -11,6 +11,8 @@ enum { SLOTS = 0x48c, HASH = 2048 };
 typedef struct {
     Word id;
     int x, y, w, h;
+    const Glyph *glyph;                 /* NULL if it isn't a letter to draw anew */
+    int fine_x, fine_y, fine_w, fine_h; /* where the new one is */
 } Image;
 typedef struct {
     float at[3];
@@ -47,6 +49,7 @@ struct Queue {
     bool leans[QUEUE_LIMIT];        /* whether a quad is in the world and not on the screen or in the sky */
     QueueLook look;
     Scenery scenery;
+    Letters *letters;
 };
 
 Queue *queue_open(void)
@@ -66,6 +69,7 @@ Queue *queue_open(void)
 void queue_close(Queue *q)
 {
     if (q) {
+        letters_close(q->letters);
         free(q->atlas);
         free(q);
     }
@@ -105,6 +109,38 @@ static Word rgba(Word c)
     return ((c & 1) ? 0xff000000u : 0) | (r * 255 / 31) | ((g * 255 / 31) << 8) | ((b * 255 / 31) << 16);
 }
 
+/* A free place of the atlas. */
+static bool place(Queue *q, int w, int height, int *x, int *y)
+{
+    if (q->left + w > QUEUE_SIDE) {
+        q->top += q->height;
+        q->left = q->height = 0;
+    }
+    if (w > QUEUE_SIDE || q->top + height > QUEUE_SIDE) return false;
+    *x = q->left;
+    *y = q->top;
+    q->left += w;
+    if (height > q->height) q->height = height;
+    return true;
+}
+
+/* The same letter in full resolution. Without a place for it the bitmap
+ * stays. */
+static void redraw(Queue *q, Machine *s, Image *img, Word slot, const Drawing *shown, const Word colors[256])
+{
+    if (!q->letters) q->letters = letters_open(stage_of(s)->clean);
+    const Glyph *g = letters_find(q->letters, slot, shown);
+    if (!g) return;
+    const Letter a = letter_of(g, q->look.text, colors, q->look.scale);
+    const uint32_t *pixels = q->look.letters.draw(q->look.letters.context, &a);
+    if (!pixels || !place(q, a.width, a.height, &img->fine_x, &img->fine_y)) return;
+    for (int y = 0; y < a.height; ++y)
+        memcpy(&q->atlas[(img->fine_y + y) * QUEUE_SIDE + img->fine_x], pixels + y * a.width, (size_t)a.width * sizeof(Word));
+    img->fine_w = a.width;
+    img->fine_h = a.height;
+    img->glyph = g;
+}
+
 /* Read the completed transfer, including reused slots, palette aliases and
  * animation updates. Rebuild only at simulation rate, once per slot/palette.
  * One opaque white texel at the origin also serves the untextured nodes. */
@@ -125,14 +161,9 @@ static Image *resolve(Queue *q, Machine *s, Word slot, Word palette)
     Word colors = word_at(s, 0x802e73e0 + 4 * index);
     if (!colors) return NULL;
     bool ci8 = (half_at(s, tex) & 0x180) == 0x80;
-    if (q->left + w > QUEUE_SIDE) {
-        q->top += q->height;
-        q->left = q->height = 0;
-    }
-    if (q->top + height > QUEUE_SIDE) return NULL;
-    *img = (Image){id, q->left, q->top, w, height};
-    q->left += w;
-    if (height > q->height) q->height = height;
+    int left, top;
+    if (!place(q, w, height, &left, &top)) return NULL;
+    *img = (Image){.id = id, .x = left, .y = top, .w = w, .h = height};
     ++q->out.textures;
     Word pal[256];
     for (Word i = 0; i < (ci8 ? 256u : 16u); ++i)
@@ -146,7 +177,45 @@ static Image *resolve(Queue *q, Machine *s, Word slot, Word palette)
             dst[x] = pal[v];
         }
     }
+    if (q->look.text != TEXT_ORIGINAL) {
+        const Drawing shown = {src, (uint16_t)w, (uint16_t)w, (uint16_t)height, !ci8};
+        redraw(q, s, img, slot, &shown, pal);
+    }
     return img;
+}
+
+/* Put the new letter where the bitmap is, with the room around it. Its pixels
+ * are those of the window: move it to the nearest whole one. A letter that a
+ * panel cuts off stays cut there. */
+static void letter(Queue *q, const Image *img, Shape *shape, SceneQuad *quad)
+{
+    const float scale = q->look.scale, reach = q->look.half_width;
+    const float x0 = shape->at[0][0], x1 = shape->at[1][0], y0 = shape->at[0][1], y1 = shape->at[3][1];
+    const float u0 = quad->corner[0].u - (float)img->x, u1 = quad->corner[1].u - (float)img->x;
+    const float v0 = quad->corner[0].v - (float)img->y, v1 = quad->corner[3].v - (float)img->y;
+    if (x1 <= x0 || y1 <= y0 || u1 <= u0 || v1 <= v0) return;
+    const float across = (x1 - x0) / (u1 - u0), down = (y1 - y0) / (v1 - v0);
+    const float width = img->glyph->width, height = img->glyph->height;
+    const float left = u0 > 0.01f ? u0 : -LETTER_ROOM, right = u1 < width - 0.01f ? u1 : width + LETTER_ROOM;
+    const float top = v0 > 0.01f ? v0 : -LETTER_ROOM, bottom = v1 < height - 0.01f ? v1 : height + LETTER_ROOM;
+    float dx = 0, dy = 0;
+    if (fabsf(across - 1) < 0.001f && fabsf(down - 1) < 0.001f) {
+        const float x = (x0 - u0 - LETTER_ROOM + reach) * scale, y = (y0 - v0 - LETTER_ROOM + 120) * scale;
+        dx = (roundf(x) - x) / scale;
+        dy = (roundf(y) - y) / scale;
+    }
+    for (int j = 0; j < 4; ++j) {
+        const float u = j == 1 || j == 2 ? right : left, v = j >= 2 ? bottom : top;
+        shape->at[j][0] = x0 + (u - u0) * across + dx;
+        shape->at[j][1] = y0 + (v - v0) * down + dy;
+        quad->corner[j].u = (float)img->fine_x + (u + LETTER_ROOM) * scale;
+        quad->corner[j].v = (float)img->fine_y + (v + LETTER_ROOM) * scale;
+    }
+    quad->left = (uint16_t)img->fine_x;
+    quad->top = (uint16_t)img->fine_y;
+    quad->right = (uint16_t)(img->fine_x + img->fine_w - 1);
+    quad->bottom = (uint16_t)(img->fine_y + img->fine_h - 1);
+    quad->fine = 1;
 }
 
 static unsigned shade(unsigned c, unsigned scale)
@@ -366,6 +435,7 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
     const bool hard = kind == 2 || mode == MODE_HARD;
     quad->texture = kind == 1 ? SCENE_PLAIN : hard ? SCENE_HARD : SCENE_SOFT;
     quad->light = mode == MODE_LIGHT;
+    quad->fine = 0;
     if (img) bounds(s, node, kind, tiles, img, quad);
     for (int j = 0; j < 4; ++j) {
         Word p = v + (Word)j * 16;
@@ -390,6 +460,7 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
     bool beyond[4];
     for (int j = 0; j < 4; ++j) beyond[j] = kind != 2 && (fabsf(shape->x[j]) > 640 || fabsf(shape->y[j]) > 480);
     if (beyond[1] || beyond[3] || (beyond[0] && beyond[2])) return;
+    if (kind == 2 && img->glyph) letter(q, img, shape, quad);
     /* Only for faces that stay: a dropped one's place is used again. */
     if (kind == 0 || (kind == 2 && bucket >= 900)) motion(q, b, a, key, kind == 0 && !tiles ? slot : SLOTS, tiles != 0);
     if (screen)
@@ -425,6 +496,7 @@ static void emit_face(Queue *q, Machine *s, const Face *f, unsigned brightness)
     const float middle = f->mode == MODE_HARD || f->layer ? 0 : 0.5f, unit = f->layer ? 1 : 1 / 32.f;
     quad->texture = f->mode == MODE_HARD || f->layer ? SCENE_HARD : SCENE_SOFT;
     quad->light = f->mode == MODE_LIGHT;
+    quad->fine = 0;
     quad->left = inside(img->x, img->w, left);
     quad->right = inside(img->x, img->w, right);
     quad->top = inside(img->y, img->h, top);
@@ -505,8 +577,16 @@ void queue_sample(Queue *q, Stage *stage)
     q->out.rows = (unsigned)(q->top + q->height);
 }
 
+bool queue_looks_equal(const QueueLook *a, const QueueLook *b)
+{
+    return a->half_width == b->half_width && a->scenery == b->scenery && a->edges == b->edges && a->text == b->text &&
+           a->scale == b->scale && a->letters.draw == b->letters.draw && a->letters.context == b->letters.context;
+}
+
 void queue_look(Queue *q, QueueLook look)
 {
+    /* Letters of fewer than two pixels to a texel would only blur them. */
+    if (!look.letters.draw || look.scale < 2) look.text = TEXT_ORIGINAL;
     q->look = look;
 }
 

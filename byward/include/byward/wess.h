@@ -271,6 +271,10 @@ void wess_synth_free(WessSynth *synth);
 void wess_synth_apply(WessSynth *synth, const WessOp *op);
 /* Mix frames of interleaved stereo at output_rate, adding to out. */
 void wess_synth_render(WessSynth *synth, float *out, int frames);
+/* One effect from the middle, rendered ahead at WESS_OUTPUT_RATE as frames of
+ * interleaved stereo, to be released with free(). At most four seconds. NULL
+ * if the bank has no such effect. */
+int16_t *wess_clip(const WessBank *bank, int sfx, size_t *frames);
 
 /* ---- Demonstration output -------------------------------------------- */
 /* Zero if path already exists. The writer never replaces a file. */

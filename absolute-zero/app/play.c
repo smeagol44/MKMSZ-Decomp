@@ -187,9 +187,10 @@ bool play_look(Play *p, Frame *f)
     const float reach = f->shape.reach > 160 ? f->shape.reach : 160;
     /* At the console's own size and resolution show what the game drew. */
     const bool plain = !f->look || (reach == 160 && f->look->resolution == 1);
-    const QueueLook look = {reach, !plain, f->look && f->look->hud == HUD_EDGES};
-    if (look.half_width == p->look.half_width && look.scenery == p->look.scenery && look.edges == p->look.edges)
-        return true;
+    const QueueLook look = {.half_width = reach, .scenery = !plain, .edges = f->look && f->look->hud == HUD_EDGES,
+                            .text = f->look ? (TextLook)f->look->text : TEXT_ORIGINAL,
+                            .scale = SDL_roundf(f->shape.height * f->density) / 240, .letters = f->letters};
+    if (queue_looks_equal(&look, &p->look)) return true;
     p->look = look;
     visual_look(p->visual, look);
     if (!stage_state(p->stage)->step) return true;

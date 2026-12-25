@@ -18,7 +18,7 @@ add_library(byward_core STATIC execution/machine.c execution/context.c execution
   execution/coroutine.c simulation/clock.c)
 target_include_directories(byward_core PUBLIC include)
 add_library(byward_audio STATIC audio/bank.c audio/vadpcm.c audio/sequencer.c audio/synth.c audio/numerics.c
-  audio/sound.c audio/wav.c)
+  audio/sound.c audio/clip.c audio/wav.c)
 target_include_directories(byward_audio PUBLIC include)
 add_library(byward_soul STATIC soul/json.c soul/deflate.c soul/folder.c soul/package.c soul/media.c soul/bind.c soul/cutout.c)
 target_include_directories(byward_soul PUBLIC include)
@@ -36,7 +36,7 @@ if(BYWARD_DESKTOP)
   set(CMAKE_CXX_STANDARD 17)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
   include(cmake/Dependencies.cmake)
-  add_library(byward_desktop STATIC render/renderer.cpp render/scene.cpp render/artwork.c platform/devices.c platform/files.c
+  add_library(byward_desktop STATIC render/renderer.cpp render/scene.cpp render/lettering.cpp render/artwork.c platform/devices.c platform/files.c
     platform/pacing.c audio/mixer.c)
   byward_embed(byward_desktop byward_mark=assets/Byward-Master.svg)
   target_include_directories(byward_desktop PRIVATE "${BYWARD_NANOSVG_SOURCE}/src")

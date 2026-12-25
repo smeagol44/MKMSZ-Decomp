@@ -19,6 +19,7 @@ static const char *const huds[] = {"Original", "Screen edges"};
 static const char *const sizes[] = {"Original 240p", "480p", "720p", "960p", "Window"};
 static const char *const filters[] = {"Original", "Sharp pixels", "Smooth", "Clean pixels"};
 static const char *const scalings[] = {"Clean pixels", "Smooth", "Sharp pixels"};
+static const char *const texts[] = {"Original", "Enhanced", "Accessible"};
 static const char *const smoothing[] = {"Off", "2x", "4x", "8x"};
 static const char *const speakers[] = {"Stereo", "Mono"};
 static const char *const away[] = {"Keep playing", "Mute"};
@@ -44,12 +45,13 @@ static const struct {
                         CHOICE(aspect, aspects, ASPECT_WIDE)},
     [SETTING_HUD] = {"hud", "Status display", "Where a wide picture has the health and ice bars", PAGE_VIDEO,
                      CHOICE(hud, huds, HUD_EDGES)},
-    [SETTING_RESOLUTION] = {"resolution", "Resolution", "Of the stage. Text and menus always use the whole window", PAGE_VIDEO,
+    [SETTING_RESOLUTION] = {"resolution", "Resolution", "Of the stage. Enhanced text and menus always use the whole window", PAGE_VIDEO,
                             VALUES(resolution, lines, sizes, 0, false)},
     [SETTING_SCALING] = {"scaling", "Scaling", NULL, PAGE_VIDEO, CHOICE(scaling, scalings, SCALING_PIXELS)},
     [SETTING_FILTER] = {"texture_filter", "Textures", NULL, PAGE_VIDEO, CHOICE(filter, filters, FILTER_PIXELS)},
     [SETTING_SAMPLES] = {"antialiasing", "Antialiasing", "Smooths the edges of the scenery", PAGE_VIDEO,
                          VALUES(samples, samples, smoothing, 4, false)},
+    [SETTING_TEXT] = {"text", "Game text", NULL, PAGE_VIDEO, CHOICE(text, texts, 1)},
     [SETTING_FRAME_RATE] = {"frame_rate", "Frame rate", "Game speed stays the same at any rate", PAGE_VIDEO,
                             VALUES(cap, caps, rates, 120, false)},
     [SETTING_SYNC] = {"vsync", "V-Sync", "Waits for the display. Off reacts sooner", PAGE_VIDEO, CHOICE(sync, switches, 0)},
@@ -79,7 +81,8 @@ static const struct {
     unsigned value[2];
 } looks[] = {{SETTING_ASPECT, {ASPECT_ORIGINAL, ASPECT_WIDE}},    {SETTING_HUD, {HUD_CENTER, HUD_EDGES}},
              {SETTING_RESOLUTION, {1, 0}},                        {SETTING_FILTER, {FILTER_ORIGINAL, FILTER_PIXELS}},
-             {SETTING_SAMPLES, {1, 4}},                           {SETTING_SMOOTH_MOTION, {0, 1}}};
+             {SETTING_SAMPLES, {1, 4}},                           {SETTING_TEXT, {0, 1}},
+             {SETTING_SMOOTH_MOTION, {0, 1}}};
 
 static const char *const filter_notes[] = {
     "As the console drew each texture", "Every texel with hard edges", "Blends neighboring texels",
@@ -87,6 +90,8 @@ static const char *const filter_notes[] = {
 static const char *const scaling_notes[] = {
     "Square pixels with smooth borders, so that all look equally wide", "Blends the pixels of a lower resolution",
     "Pixels with hard edges, some wider than others"};
+static const char *const text_notes[] = {
+    "The game's own bitmaps", "The game's lettering, drawn anew for this window", "One clear typeface, with outlines and strong colors"};
 static const char *const picture_notes[] = {
     "The console's own 240 lines, 4:3 and 30 pictures per second", "Wide, sharp and smooth", "Your own choices below"};
 
@@ -163,6 +168,7 @@ const char *setting_note(const Settings *s, Setting which)
 {
     if (which == SETTING_FILTER) return filter_notes[s->filter];
     if (which == SETTING_SCALING) return scaling_notes[s->scaling];
+    if (which == SETTING_TEXT) return text_notes[s->text];
     if (which == SETTING_PICTURE) return picture_notes[picture_of(s)];
     return table[which].note;
 }
@@ -314,7 +320,9 @@ void profile_open(Profile *p, char *folder)
         return;
     }
     char *rest = text, *line;
+    bool lettered = false;
     while ((line = SDL_strtok_r(rest, "\r\n", &rest)) != NULL) {
+        lettered = lettered || !strncmp(line, "text=", 5);
         if (*line == '#' || read_line(p, line)) continue;
         char *more = NULL;
         if (SDL_asprintf(&more, "%s%s\n", p->extra ? p->extra : "", line) < 0) continue;
@@ -322,6 +330,12 @@ void profile_open(Profile *p, char *folder)
         p->extra = more;
     }
     SDL_free(text);
+    /* Files from before this setting: the original picture stays one. */
+    if (!lettered) {
+        Settings original = p->prefs;
+        original.text = 0;
+        if (!picture_of(&original)) p->prefs.text = 0;
+    }
 }
 
 bool profile_save(const Profile *p)

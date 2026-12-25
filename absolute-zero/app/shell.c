@@ -1,4 +1,5 @@
 #include "shell.h"
+#include "cartridge.h"
 #include "rom.h"
 #include "save_file.h"
 #include "starter.h"
@@ -51,11 +52,16 @@ void shell_keep(Shell *s, const Settings *before)
     if (changed) save(s);
 }
 
-static void set_levels(const Shell *s, Play *game)
+static MixerLevels levels(const Shell *s)
 {
     const Settings *p = s->live;
     const bool silent = s->away && p->background_sound;
-    if (game) play_levels(game, (MixerLevels){silent ? 0 : p->volume, p->music, p->effects, p->mono != 0});
+    return (MixerLevels){silent ? 0 : p->volume, p->music, p->effects, p->mono != 0};
+}
+
+static void set_levels(const Shell *s, Play *game)
+{
+    if (game) play_levels(game, levels(s));
 }
 
 static void set_controls(Shell *s)
@@ -94,6 +100,23 @@ static void remember(Shell *s)
     if (!profile_remember(&s->profile, s->rom)) SDL_Log("The ROM location wasn't saved: %s", SDL_GetError());
 }
 
+/* Picture and sound of the menus, with what the image has for them. */
+static void dress(Shell *s)
+{
+    size_t size = 0;
+    uint8_t *image = s->rom ? SDL_LoadFile(s->rom, &size) : NULL;
+    if (size != ROM_SIZE) {
+        SDL_free(image);
+        image = NULL;
+    }
+    decor_close(&s->decor);
+    chime_close(&s->chime);
+    if (!decor_open(&s->decor, image)) SDL_Log("The menus have no pictures: out of memory");
+    s->front.decor = &s->decor;
+    if (image && !s->muted && !chime_open(&s->chime, image)) SDL_Log("The menus are silent: %s", SDL_GetError());
+    SDL_free(image);
+}
+
 void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Profile *profile)
 {
     *s = (Shell){0};
@@ -121,6 +144,7 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
     /* The story's rows show the difficulty that the settings keep. */
     s->desk.hub.tale.value[CHOICE_DIFFICULTY] = (int)s->live->difficulty;
     front_open(&s->front, s->live, &s->desk.hub, s->rom != NULL, notice);
+    dress(s);
     open_pad(&s->devices);
     if (s->devices.pad) s->front.input = INPUT_PAD;
 }
@@ -130,6 +154,8 @@ void shell_close(Shell *s)
     close_pad(&s->devices);
     front_close(&s->front);
     desk_close(&s->desk);
+    decor_close(&s->decor);
+    chime_close(&s->chime);
     SDL_free(s->rom);
     profile_close(&s->profile);
 }
@@ -380,6 +406,8 @@ Request shell_step(Shell *s, Play *game)
 {
     Request r = step(s);
     if (r == REQUEST_SETTING) apply_setting(s, game);
+    const Cue cue = front_cue(&s->front);
+    if (cue) chime_play(&s->chime, cue, levels(s));
     if (r == REQUEST_CONTROLS) {
         set_controls(s);
         s->profile.prefs.controls = s->live->controls;
@@ -489,6 +517,7 @@ Play *shell_menu(Shell *s)
                 SDL_free(s->rom);
                 s->rom = SDL_strdup(s->front.path);
                 remember(s);
+                dress(s);
             }
             front_checked(&s->front, problem);
             break;
@@ -569,8 +598,9 @@ static bool settle(Renderer *renderer, Front *front, float seconds, const char *
     return SDL_SetError("The window never became visible");
 }
 
-bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
+bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
 {
+    const char *folder = o->menus;
     static const struct {
         const char *name;
         Nav moves[6];
@@ -592,16 +622,21 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     };
     (void)window;
     if (!SDL_CreateDirectory(folder)) return false;
-    Settings prefs = defaults();
+    Settings prefs = o->prefs;
     Front front;
     char file[1024];
-    bool ok = true;
+    size_t size = 0;
+    uint8_t *image = o->rom ? SDL_LoadFile(o->rom, &size) : NULL;
+    Decor decor = {0};
+    bool ok = (!o->rom || size == ROM_SIZE) && decor_open(&decor, image);
+    SDL_free(image);
     Hub hub;
     hub_open(&hub);
     hub.tale.value[CHOICE_DIFFICULTY] = (int)prefs.difficulty;
 #define SHOT(name, seconds)                                                                                  \
     (SDL_snprintf(file, sizeof file, "%s/%s.png", folder, name), ok = ok && settle(renderer, &front, seconds, file))
     front_open(&front, &prefs, &hub, false, NULL);
+    front.decor = &decor;
     SHOT("rom", 1);
     front.hover = true;
     SHOT("rom-drop", .1f);
@@ -613,6 +648,7 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     front_close(&front);
 
     front_open(&front, &prefs, &hub, true, NULL);
+    front.decor = &decor;
     for (size_t i = 0; i < SDL_arraysize(stops); ++i) {
         for (int j = 0; j < stops[i].count; ++j) {
             front_nav(&front, stops[i].moves[j]);
@@ -702,6 +738,7 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
 #undef PRESS
     roster_close(&roster);
     front_close(&front);
+    decor_close(&decor);
 #undef SHOT
     return ok;
 }

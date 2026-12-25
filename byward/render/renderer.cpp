@@ -34,7 +34,7 @@ struct Renderer {
     bool claimed, platform, backend, sync;
     const char *mode;
     std::string name; // driver and presentation mode
-    ImFont *strong, *regular;
+    ImFont *faces[RENDERER_FACES];
 };
 
 void renderer_close(Renderer *r)
@@ -109,8 +109,12 @@ static Renderer *try_open(SDL_Window *window, const char *driver, const Renderer
     auto font = [&](Asset file) {
         return fonts->AddFontFromMemoryTTF(const_cast<unsigned char *>(file.bytes), int(file.size), 0, &embedded);
     };
-    r->strong = font(config->strong);
-    r->regular = font(config->regular);
+    ImFont *last = fonts->Fonts[0];
+    for (int i = 0; i < RENDERER_FACES; ++i) {
+        if (config->faces[i].bytes)
+            if (auto loaded = font(config->faces[i])) last = loaded;
+        r->faces[i] = last;
+    }
     ImGui_ImplSDLGPU3_InitInfo init{};
     init.Device = d;
     init.ColorTargetFormat = r->format;
@@ -201,16 +205,49 @@ struct Painter final : Canvas {
         }
         return x-gap;
     }
-    void text(Point p, float height, Color c, const char *s, float align, float tracking, bool strong) override {
-        auto font = strong ? r.strong : r.regular;
-        float px = letter(height), gap = tracking*scale;
+    ImFont *face(unsigned number) const { return r.faces[std::min(number, unsigned(RENDERER_FACES)-1)]; }
+    ImVec2 begin(Point p, float px, float gap, ImFont *font, const char *s, float align) {
         auto at = xy(p);
         if (align > 0) at.x -= align*advance(s, px, gap, font, nullptr, 0);
-        at = {std::round(at.x), std::round(at.y)};
-        advance(s, px, gap, font, &at, rgba(c));
+        return {std::round(at.x), std::round(at.y)};
     }
-    float measure(const char *s, float height, float tracking, bool strong) override {
-        return advance(s, letter(height), tracking*scale, strong ? r.strong : r.regular, nullptr, 0)/scale;
+    void text(Point p, float height, Color c, const char *s, float align, float tracking, unsigned number) override {
+        const float px = letter(height), gap = tracking*scale;
+        const auto at = begin(p, px, gap, face(number), s, align);
+        advance(s, px, gap, face(number), &at, rgba(c));
+    }
+    float measure(const char *s, float height, float tracking, unsigned number) override {
+        return advance(s, letter(height), tracking*scale, face(number), nullptr, 0)/scale;
+    }
+    void letters(Point p, float height, const Ink &ink, const char *s, float align, float tracking, unsigned number) override {
+        const float px = letter(height), gap = tracking*scale;
+        const auto font = face(number);
+        const auto at = begin(p, px, gap, font, s, align);
+        auto pass = [&](float dx, float dy, Color c) {
+            const ImVec2 to{at.x + dx, at.y + dy};
+            advance(s, px, gap, font, &to, rgba(c));
+        };
+        if (ink.drop & 255) pass(std::round(ink.fall.x*scale), std::round(ink.fall.y*scale), ink.drop);
+        if (ink.edge & 255) {
+            const float w = std::max(1.f, ink.width*scale);
+            const int steps = w < 2 ? 8 : 16;
+            for (int i = 0; i < steps; ++i) pass(w*std::cos(6.2831853f*i/steps), w*std::sin(6.2831853f*i/steps), ink.edge);
+        }
+        const int first = list->VtxBuffer.Size;
+        pass(0, 0, ink.top);
+        if (ink.top == ink.bottom) return;
+        // Shade between the height of a capital letter and the line below it.
+        const float top = at.y + px*.2f, bottom = at.y + px*.82f;
+        for (int i = first; i < list->VtxBuffer.Size; ++i) {
+            auto &v = list->VtxBuffer[i];
+            const float t = std::clamp((v.pos.y - top)/(bottom - top), 0.f, 1.f);
+            ImU32 mixed = 0;
+            for (int k = 0; k < 32; k += 8) {
+                const float a = float(ink.top >> (24 - k) & 255), b = float(ink.bottom >> (24 - k) & 255);
+                mixed |= ImU32(a + t*(b - a) + .5f) << k;
+            }
+            v.col = mixed;
+        }
     }
     void label(Point p, float height, Color c, const char *s) override {
         float px = scale*height;

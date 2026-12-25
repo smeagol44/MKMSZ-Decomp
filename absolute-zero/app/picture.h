@@ -15,6 +15,8 @@ typedef struct {
     const struct Front *front; /* menus, over the game if there is one */
     const Settings *look;      /* NULL for the standard ones */
     Shape shape;               /* of the picture with that look, now */
+    float density;             /* pixels to a unit of the window */
+    LetterSource letters;      /* for words of the game in full resolution */
     const PlayerPose *player;
     const TempleView *temple;
     const StageView *stage;
@@ -33,8 +35,7 @@ extern "C" {
 #endif
 /* A Picture whose frame is a Frame. */
 void draw_frame(Canvas *canvas, const void *frame);
-extern const RendererConfig renderer_config;
-extern const Asset app_mark, font_medium, font_regular;
+extern const Asset app_mark;
 #ifdef __cplusplus
 }
 #endif

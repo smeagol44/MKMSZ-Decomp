@@ -18,6 +18,7 @@ typedef struct {
     uint16_t left, top, right, bottom;    /* first and last texel in use */
     uint8_t texture;                      /* SceneTexture */
     uint8_t light;                        /* adds to what is behind */
+    uint8_t fine;                         /* and all after it: with the window's lines, whatever `lines` says */
 } SceneQuad;
 
 /* As the console, square texels, everything blended, or square texels with

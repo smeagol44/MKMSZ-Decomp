@@ -21,6 +21,16 @@ struct Corner {
     Tint tint;
 };
 
+// Letters shaded from top to bottom, with a dark border and a shadow. Colors
+// with an alpha of 0 leave a part out.
+struct Ink {
+    Color top, bottom;
+    Color edge = 0;
+    float width = 0; // of the border
+    Color drop = 0;
+    Point fall = {0, 0}; // from the letters to their shadow
+};
+
 // A line of a diagnostics panel.
 enum class Tone { Normal, Accent, Muted, Gap, Plot };
 struct PanelLine {
@@ -43,11 +53,15 @@ struct Canvas {
     virtual void clip(Point a, Point b) = 0;
     virtual void unclip() = 0;
 
-    // Text. align is 0 left, .5 center, 1 right. A label is centered and
-    // uses the plain built-in font of the diagnostics.
+    // Text. align is 0 left, .5 center, 1 right, face one of the renderer's
+    // fonts. A label is centered and uses the plain built-in font of the
+    // diagnostics.
     virtual void text(Point at, float size, Color c, const char *s, float align = 0,
-                      float tracking = 0, bool strong = false) = 0;
-    virtual float measure(const char *s, float size, float tracking = 0, bool strong = false) = 0;
+                      float tracking = 0, unsigned face = 0) = 0;
+    virtual float measure(const char *s, float size, float tracking = 0, unsigned face = 0) = 0;
+    // The same in more than one color.
+    virtual void letters(Point at, float size, const Ink &ink, const char *s, float align = 0,
+                         float tracking = 0, unsigned face = 0) = 0;
     virtual void label(Point at, float size, Color c, const char *s) = 0;
     // An SVG, centered, at the given height. The asset has to stay in memory.
     virtual void mark(const Asset &svg, Point center, float height, float alpha) = 0;

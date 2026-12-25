@@ -184,6 +184,12 @@ behind and changes nothing in it: `queue.c` hands over quads in space,
 keeps a rhythm that the machine never sees. Keep it so. A picture option
 that writes guest memory or takes part in a decision breaks every replay.
 
+[Aurora VII](campaigns/aurora/aurora7.md) replaces the bitmaps of letters on
+the same way: `letters.c` recognizes them in the queue by slot and content, and
+the engine's `lettering.cpp` draws outlines in their place. Menus are drawn with
+`style.h` from the materials of `decor.c`. What of them belongs to the game comes
+from the player's image at startup, never from the repository.
+
 [Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
 menus, splash, options and pause live in `absolute-zero/app` and only start, hold
 and end a game session. They never write guest memory. Runs with

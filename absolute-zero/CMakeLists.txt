@@ -49,7 +49,7 @@ add_custom_command(OUTPUT index.inc
   DEPENDS game/index.py "${repository}/config/files.tsv"
           "${repository}/docs/campaigns/sigma/sigma5/temple-tape.tsv" ${tapes} VERBATIM)
 byward_lift(recovered TREE "${repository}" RULES "${CMAKE_CURRENT_SOURCE_DIR}/lift")
-add_library(game STATIC game/stage.c game/queue.c game/scenery.c game/pulse.c game/visual.c game/sound.c game/bridge.c index.inc)
+add_library(game STATIC game/stage.c game/queue.c game/letters.c game/pictures.c game/scenery.c game/pulse.c game/visual.c game/sound.c game/bridge.c index.inc)
 target_include_directories(game PUBLIC game PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${projected}" "${n64}/include")
 target_link_libraries(game PUBLIC practice recovered byward_core byward_audio)
 byward_warnings(game)
@@ -194,13 +194,22 @@ endif()
 
 # ---- The application
 add_library(app_support STATIC app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
-  app/frontend.c app/save_file.c)
+  app/frontend.c app/save_file.c app/typefaces.c app/decor.c app/chime.c)
 target_include_directories(app_support PUBLIC app game)
 target_link_libraries(app_support PUBLIC byward_desktop randomizer)
+# Shapes of the letters. Where they come from: assets/fonts/make.py.
+byward_embed(app_support face_roman=assets/fonts/Roman.ttf face_italic=assets/fonts/Italic.ttf
+  face_block=assets/fonts/Block.ttf face_plain=assets/fonts/Plain.ttf
+  face_story=assets/fonts/Story.ttf face_clear=assets/fonts/Clear.ttf)
 byward_warnings(app_support)
 target_link_libraries(wess_render PRIVATE byward_desktop)
 target_compile_definitions(wess_render PRIVATE WESS_WITH_SDL)
 byward_copy_sdl(wess_render)
+
+# Private, like the drivers above.
+if(BUILD_TESTING)
+  az_program(text_looks SOURCES tests/text_looks.c LIBRARIES app_support)
+endif()
 
 # Icon files drawn from the official SVG by the same code as the window icon.
 add_executable(make_icon tools/make_icon.c)
@@ -223,13 +232,12 @@ if(BUILD_TESTING)
 endif()
 
 add_executable(absolute-zero app/main.c app/shell.c app/rom.c app/play.c app/training.c app/draw.cpp
-  app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/diagnostics_draw.cpp
+  app/stage_draw.cpp app/practice_draw.cpp app/night_signal_draw.cpp app/frontend_draw.cpp app/style.cpp app/diagnostics_draw.cpp
   randomizer/desk.c randomizer/hub_draw.cpp randomizer/hud_draw.cpp)
 target_link_libraries(absolute-zero PRIVATE app_support game)
 # The program carries its own artwork and fonts, so nothing has to be found
 # at run time. The SVG file is used unmodified.
-byward_embed(absolute-zero app_mark=assets/Absolute-Zero.svg font_medium=assets/Barlow-Medium.ttf
-  font_regular=assets/Barlow-Regular.ttf)
+byward_embed(absolute-zero app_mark=assets/Absolute-Zero.svg)
 target_compile_definitions(absolute-zero PRIVATE AZ_VERSION="${PROJECT_VERSION}")
 byward_warnings(absolute-zero)
 byward_copy_sdl(absolute-zero)
@@ -248,5 +256,7 @@ endif()
 set_target_properties(absolute-zero PROPERTIES INSTALL_RPATH "$ORIGIN")
 install(TARGETS absolute-zero RUNTIME DESTINATION .)
 byward_install()
-install(FILES assets/Barlow-OFL.txt DESTINATION licenses RENAME Barlow.txt)
+foreach(face Roman Italic Block Plain Story Clear)
+  install(FILES assets/fonts/${face}-OFL.txt DESTINATION licenses RENAME Font-${face}.txt)
+endforeach()
 install(FILES RUN.md DESTINATION .)

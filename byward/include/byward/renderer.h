@@ -11,8 +11,9 @@ typedef struct Canvas Canvas; /* C++, byward/canvas.h */
 typedef void (*Picture)(Canvas *canvas, const void *frame);
 typedef enum { PRESENT_FAILED, PRESENT_SKIPPED, PRESENT_OK } Present;
 
+enum { RENDERER_FACES = 8 };
 typedef struct {
-    Asset regular, strong; /* TrueType fonts of Canvas::text */
+    Asset faces[RENDERER_FACES]; /* TrueType fonts of Canvas::text, by number */
     SDL_FColor clear;      /* outside whatever a picture covers */
     bool sync;             /* see renderer_sync */
 } RendererConfig;
