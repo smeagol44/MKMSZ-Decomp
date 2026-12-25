@@ -30,6 +30,7 @@ defeat, `--everywhere` makes all enemies the stand-in, `--rewind` goes back in t
 ## Learned on the way
 
 - The game plays some scripts backwards until a 0, picking up among them. A script needs one before it too.
+- When blocking ends, the game starts two pictures before the end of the script. With one picture that is already outside, so two 0 stand before each.
 - Both games draw fighters at the same scale. A fighter that looks wrong in size stands at the wrong height.
 - Rope pictures have a second actor with a small place in the texture memory.
 - Five instructions pick a picture of a fall by its number in the script, for every body in the game.

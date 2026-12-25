@@ -157,9 +157,11 @@ static void scripts(Body *y, bool write)
         for (unsigned k = 0; k < i && !again; ++k) again = c->animation[k].first == first;
         if (again) continue;
         /* The game plays some scripts back to their start, picking something up
-         * for one, and stops at the end of whatever lies before them. */
-        if (write) put(b, 0);
-        at += 4;
+         * for one, and stops at the end of whatever lies before them. When he
+         * stops blocking it begins two pictures before the end, which is
+         * already outside if there is only one. */
+        if (write) put(b, 0), put(b, 0);
+        at += 8;
         /* It ends where the next one begins. */
         unsigned end = c->tokens, phases = 0, last = c->tokens;
         for (unsigned k = 0; k < c->animations; ++k)

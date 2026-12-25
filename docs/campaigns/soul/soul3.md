@@ -27,6 +27,7 @@ Found on the way, by looking at everything that a fighter does:
 | Hits on a rope, spikes, thrown poses and others showed Sub-Zero for some pictures | Each known picture of his in the game's own scripts maps to the fighter's picture for that state |
 | Ten fighters hung in the air after a death while standing | They lie down |
 | Whoever was frozen had Sub-Zero's or the wrong ice colors | The ice is made from the lightness of his own colors |
+| The program stopped when a character with a single blocking picture stopped blocking, since SOUL I. The example character is one | Fixed for every package |
 | In Temple the player met himself in yellow, because Scorpion has no pictures of his own there | Scorpion is himself, in the opening and in the fight |
 
 ## Managing characters
@@ -38,6 +39,7 @@ Extras, S.O.U.L., Manage characters:
 * **Changed characters are safe.** A package keeps a digest of what the import wrote. Whoever was edited isn't updated along with the others. If he is deleted or
   imported again on purpose, the edited folder moves to `characters-kept`. The same goes for characters that didn't come from an import at all. For the packages of SOUL I and II, which
   have no digest yet, the application knows what those versions wrote.
+* **A failure changes nothing.** If a file is open elsewhere or a folder can't be written, every package goes back to where it was.
 * **Saves stay.** A story or a run with a deleted character keeps its progress and the menu says who is missing. Importing him brings him back.
 
 ## Two fighters at once
@@ -53,6 +55,23 @@ scripts, falls, colors and ice. He fights with the game's own Scorpion's decisio
 5. The same over a network. Going back in time, which that needs, was tried here with the present game: a run that goes back seven
    steps every seven steps ends with the same 8 MB as one that never does.
 
+## Before and after
+
+The same packages, imported by SOUL II, and the ones after *Update characters*. Pictures are listed as they were shown while picking something up. *Feet* is
+the lowest dot of the stance below the ground line, where the game's Sub-Zero has -3.
+
+| Fighter | | Pickup | Feet |
+|---|---|---|---|
+| Jax | before | low-punch 1, 2, 3, 2, 1, then a picture of Sub-Zero, duck-low-kick-3, duck-turn-1, duck-1, another of Sub-Zero, stance-1, throw-7 | 11 |
+| | after | low-punch 1, 2, 3, 2, 1 | -2 |
+| Sheeva | before | low-punch 1, 2, 3, 2, 1, then the program stops with an error | 11 |
+| | after | low-punch 1, 2, 3, 2, 1 | -2 |
+| Scorpion | before | high-punch-1, low-punch 1, 2, 1, high-punch-1, then the program stops with an error | -6 |
+| | after | high-punch-1, low-punch 1, 2, 1, high-punch-1 | -3 |
+
+[places.tsv](soul3/places.tsv) has this for all 28: every picture shown at the pickup, on the rope, on the ledge and on the post, in order, how many dots he was
+away from where Sub-Zero does the same (0 for most, 6 at most), and the lowest dot of the pictures that he stands and picks up with (-4 to 1).
+
 ## Checks
 
 The images are private, so runs with a game are repeated locally.
@@ -65,7 +84,9 @@ The images are private, so runs with a game are repeated locally.
 | `roster_play rivals`: 5,000 steps of random fighting with somebody else as Scorpion | 28 of 28 |
 | `roster_play random`: 28 fighters on 8 stages, 1,500 steps each | 224 of 224 |
 | Made pictures against the research's own script | 252 of 252 equal |
-| Update of a SOUL II folder, one character changed in it, in the application's menus | 26 renewed, 1 new, the changed Jax left alone |
+| Update of a SOUL II installation in the application's menus, with a changed Kano, an own character without `ground`, a story save with Scorpion and another save with Sheeva in the Randomizer | 27 renewed, equal to a fresh import. Kano and the own one keep every byte, both saves too, and both modes still have their fighter. No id is there twice |
+| A replacement that fails at each step, with a blocked folder and with a failing last step (in `character_test`) | ids, bytes and the list stay as they were |
+| The example character, which has no `ground`, in random play on eight stages | 8 of 8 |
 | [upgrade.py](../../../absolute-zero/tests/upgrade.py), from the tools of SOUL I and of SOUL II | 11 of 11 each |
 | *Scorpion in Temple* set to Cyber Smoke in the application's menus, story started with Kano | both stand in the opening as themselves |
 | Address and undefined behavior sanitizers | 28 pairs of fighters and all places in play, random play on three stages, and 300 packages damaged on purpose. Two findings, both fixed: a pose plan with absurd numbers, and a pointer that a menu text made and never used |

@@ -166,7 +166,7 @@ unsigned roster_older(const Roster *roster)
 
 static bool fail(char error[SOUL_REASON], const char *what, const char *path)
 {
-    snprintf(error, SOUL_REASON, "%s: %.150s", what, path);
+    snprintf(error, SOUL_REASON, "%s: %.140s", what, path);
     return false;
 }
 
@@ -202,21 +202,31 @@ static bool set_aside(const char *path, const char *folder, bool guarded, char t
     return soul_rename(path, to) || fail(error, "This can't be moved. Is it open in another program?", path);
 }
 
-/* `made` takes the place of the character's package `old`, if there is one. */
-static bool exchange(const char *made, const char *to, const SoulEntry *old, bool guarded, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON])
+/* Back to where it was. If even that fails, the error says where it lies. */
+static void put_back(const char *aside, const char *path, char error[SOUL_REASON])
 {
-    char aside[ROSTER_PATH] = "";
+    if (*aside && !soul_rename(aside, path)) fail(error, "This couldn't be put back, and lies here", aside);
+}
+
+bool roster_exchange(const char *made, const char *to, const char *old, bool guarded, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON])
+{
+    char aside[ROSTER_PATH] = "", other[ROSTER_PATH] = "";
     *kept = 0;
-    bool good = !old || set_aside(old->path, folder, guarded, aside, error);
+    if (old && !set_aside(old, folder, guarded, aside, error)) return false;
     /* Whatever else has this name was somebody's as well. */
-    if (good && is_there(to)) good = set_aside(to, folder, true, kept, error);
-    if (good && !soul_rename(made, to)) {
-        good = fail(error, "This can't be written", to);
-        if (*aside) soul_rename(aside, old->path);
+    bool good = !is_there(to);
+    if (!good) {
+        good = set_aside(to, folder, true, other, error);
+        if (!good) *other = 0;
     }
-    if (!good) return false;
-    if (guarded) snprintf(kept, ROSTER_PATH, "%s", aside);
-    else if (*aside) soul_remove(aside);
+    if (good && !soul_rename(made, to)) good = fail(error, "This can't be written", to);
+    if (!good) {
+        put_back(other, to, error);
+        put_back(aside, old, error);
+        return false;
+    }
+    snprintf(kept, ROSTER_PATH, "%s", guarded ? aside : other);
+    if (!guarded && *aside) soul_remove(aside);
     return true;
 }
 
@@ -225,7 +235,7 @@ static bool renew(const SoulEntry *old, bool guarded, unsigned fighter, const ui
     char made[EXTRACT_PATH], to[ROSTER_PATH];
     snprintf(to, sizeof to, "%.1000s/%s", folder, extract_id(fighter));
     if (!extract_aside(donor, fighter, folder, made, error)) return false;
-    const bool good = exchange(made, to, old, guarded, folder, kept, error);
+    const bool good = roster_exchange(made, to, old ? old->path : NULL, guarded, folder, kept, error);
     if (!good) soul_remove(made);
     return good;
 }
@@ -310,7 +320,7 @@ bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char
             soul_close(&before);
         }
     }
-    good = good && exchange(part, to, there ? &old : NULL, guarded, folder, kept, error);
+    good = good && roster_exchange(part, to, there ? old.path : NULL, guarded, folder, kept, error);
     if (!good) soul_remove(part);
     return good;
 }

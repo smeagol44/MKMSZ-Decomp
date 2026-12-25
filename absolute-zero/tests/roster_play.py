@@ -16,6 +16,8 @@ random  Plays by chance: walks, jumps, attacks and all moves, also mirrored and
 places  Picks something up, climbs a rope up and down, hangs from a ledge and
         balances on the post. He has to do the same as the game's own fighter at
         about the same time, show his own pictures for it and stand on the ground.
+        Lists how many dots he was away from where the game's fighter does the same, and what he
+        showed, in order. For standing: the lowest dot of each picture, down from the ground.
 rivals  Stands in for Temple's Scorpion while the next one of the list fights
         him by chance. Both have to show their own pictures only.
 
@@ -251,12 +253,22 @@ def places(player, name):
             if not wrong and not (seen & his):
                 wrong = f"{act} shows {' '.join(sorted(seen))}"
         good &= not wrong
-        lines.append(f"{name}\t{where}\t{wrong or 'good'}")
+        act = next(iter(wanted))
+        shown = [(step, what) for step, what, doing, *_ in rows if doing == act]
+        shown = [what for i, (_, what) in enumerate(shown) if not i or what != shown[i - 1][1]]
+        apart = max((max(abs(a[2] - b[2]), abs(a[3] - b[3])) for a, b in zip(mine, stock)), default=0)
+        lines.append(f"{name}\t{where}\t{wrong or 'good'}\t{apart}\t{' '.join(shown)}")
+    ground = read(package / "character.json").get("ground", 119)
+
+    def lowest(sprite):
+        return struct.unpack(">I", (package / "sprites" / f"{sprite}.png").read_bytes()[20:24])[0] - origins[sprite][1] - ground
+
     first = animations["stance"][0][0]
-    height = struct.unpack(">I", (package / "sprites" / f"{first}.png").read_bytes()[20:24])[0]
-    feet = height - origins[first][1] - read(package / "character.json").get("ground", 119)
+    feet = lowest(first)
+    picks = [f if isinstance(f, str) else f.get("quick") for phase in animations["pickup"] for f in phase]
+    picks = [f for f in dict.fromkeys(picks) if f in origins]
     good &= -6 <= feet <= 1
-    lines.append(f"{name}\tstands\t{'good' if -6 <= feet <= 1 else 'BAD'}, {feet} (the game's own fighter: -3)")
+    lines.append(f"{name}\tstands\t{'good' if -6 <= feet <= 1 else 'BAD'}, {feet} (the game's own fighter: -3)\t0\t{' '.join(f'{f}:{lowest(f)}' for f in dict.fromkeys([first, *picks]))}")
     return good, lines
 
 

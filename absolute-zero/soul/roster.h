@@ -64,6 +64,10 @@ enum { ROSTER_PATH = 1200 };
 bool roster_renew(const RosterMember *member, const uint8_t *donor, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON]);
 /* Out of the list. */
 bool roster_remove(const RosterMember *member, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON]);
+/* What the others do in the end: the finished package `made` goes to `to`, and
+ * the character's present one, `old` or NULL, away. If a step fails, all is
+ * where it was, and `made` is still the caller's. */
+bool roster_exchange(const char *made, const char *to, const char *old, bool guarded, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON]);
 /* Checks a .soul file or a package's folder and puts it into `folder` as one
  * file, in place of the character with the same id. */
 bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char kept[ROSTER_PATH], char error[SOUL_REASON]);
