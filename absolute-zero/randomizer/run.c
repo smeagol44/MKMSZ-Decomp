@@ -44,10 +44,13 @@ enum {
     CURRENT = 0x2ece20,         /* g_current_controller */
     PLAYER = 0x2c1ac0,          /* g_player_controller */
     PLAYER_ACTOR = 0x2e73dc,
-    CONTROLLER_HEALTH = 0x654, CONTROLLER_MANA = 0x656, CONTROLLER_ARGS = 0x6f4,
+    CONTROLLER_HEALTH = 0x654, CONTROLLER_MANA = 0x656, CONTROLLER_ACTION = 0x6aa, CONTROLLER_REQUEST = 0x6dc,
+    CONTROLLER_ARGS = 0x6f4,
     PICKUP_KIND = 0x10, KIND_WITHOUT_ROOM = 2, PICKUP_COLLECTED = 0x2c, PICKUP_AWARD = 0x18, PICKUP_SIZE = 0x30,
 
     START_PROCESS = 0x2830c,   /* controller_clone_alloc */
+    INSTALL_ACTION = 0x32cd4,  /* install_action */
+    PLAYER_PROCESS = 0x28f3c,  /* player_process */
     CHECKPOINT_NOTE = 0x62d60, /* pickup_presentation_spawn */
     POWER_NOTE = 0x62ff0,      /* show_new_power */
     POWER_TIER = 0x74fbc,      /* evaluate_power_tier */
@@ -725,6 +728,18 @@ static bool lives(const RunState *t, Machine *s)
     return t->player && t->run.health > 0 && half_at(s, MODE) != MENU_OPEN;
 }
 
+/* Without health the player's own process lets him fall where it goes on
+ * after a move, but not while he only stands there. Then it begins again at
+ * that place, as it does when a move ends. */
+static void fall(Machine *s, Word player)
+{
+    enum { STANDS = 0x303, MOVE_ENDED = 1 };
+    put16(s, player + CONTROLLER_HEALTH, 0);
+    if (half_at(s, player + CONTROLLER_ACTION) != STANDS) return;
+    put16(s, player + CONTROLLER_REQUEST, MOVE_ENDED);
+    stage_call_idle(s, VA(INSTALL_ACTION), player, VA(PLAYER_PROCESS));
+}
+
 static void stepped(Machine *s)
 {
     dress(s);
@@ -767,9 +782,9 @@ static void stepped(Machine *s)
     for (int i = 0; i < FIRST_KEY; ++i)
         while (run->share.owed[i] && give(s, (Reward)i, AT_THE_END) >= 0) --run->share.owed[i];
     if (t->reversed) --t->reversed;
+    if (run->share.doomed) fall(s, player);
     if (!lives(t, s)) return;
-    if (run->share.doomed) put16(s, player + CONTROLLER_HEALTH, 0);
-    else spring_traps(s, player);
+    if (!run->share.doomed) spring_traps(s, player);
 }
 
 bool randomizer_ready(const Stage *stage)
