@@ -18,6 +18,7 @@ drafts.json says what a recording can't tell, for each fighter and move:
     change        [{"do": what a step does, "nth": 0, "set": {...}, "drop": [...]}]
     projectiles   the names of those that it throws, in order
     reaction      the name of what happens to the enemy
+    meets         so near to an enemy he goes on as in the take that hit, and only that strikes
     climbs        how high he is when he reaches the enemy, whose distance sets how steep he flies
     waits         he holds still until his projectile has hit, and goes on as in that take
     keep_projectiles, passes, misses
@@ -622,6 +623,8 @@ class Draft:
             if (self.rope or self.waits) and self.used and hit:
                 bare = lambda steps: [s for s in steps if self.rope or s["do"] != "effect"]
                 step |= {"until": "projectile", "hit": bare(hit), "blocked": bare(blocked or [{"do": "end"}])}
+            if self.own.get("meets") and hit and not a:
+                step["meets"] = self.own["meets"]
             aim = self.aimed(rows, a, b) if reached else None
             if aim is not None:
                 step["aim"] = aim
@@ -757,7 +760,10 @@ class Draft:
             if case == "guard" and reached and [n for _, n in losses(rows)] == [n for _, n in losses(reached[0])] != []:
                 self.grab = True  # a guard doesn't help him
                 continue
-            if case == "hit":
+            if case == "hit" and self.own.get("meets"):
+                at = next(i for i, r in enumerate(rows) if abs(r["foe"][0] - r["x"]) <= self.own["meets"])
+                self.met, other = at, True
+            elif case == "hit":
                 reached, self.met = (rows, at, next_strike(rows, at)), at
             if other:
                 self.used = 0

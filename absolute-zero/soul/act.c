@@ -815,6 +815,17 @@ static int32_t motion_climb(Act *x, const int32_t *q, int32_t rises)
     return -(int32_t)((int64_t)q[MOTION_CLIMBS] * 512 * speed / (between < NEAREST ? NEAREST : between));
 }
 
+/* Whether he has reached somebody in front of him who doesn't block. */
+static bool meets(Machine *s, int32_t near)
+{
+    enum { BLOCKS = 0x700 };
+    const Word enemy = enemy_within(s, near);
+    if (!enemy) return false;
+    for (Word at = (Word)W(VA(G_CONTROLLERS)); at; at = (Word)W(at))
+        if ((Word)W(at + C_ACTOR) == enemy) return H(at + C_ACTION) != BLOCKS;
+    return false;
+}
+
 /* The next step of it. */
 static int motion_step(Act *x, int32_t *n, const int32_t *q)
 {
@@ -1170,6 +1181,11 @@ static void action(Act *x)
                         v[MOTION + M_LATE] = 0;
                         ENTER(then, 0, 0);
                     }
+                }
+                if (q[MOTION_MEETS] && q[MOTION_HIT] >= 0 && meets(s, q[MOTION_MEETS])) { /* what follows is his strike */
+                    halt(s);
+                    v[MOTION + M_LATE] = 0;
+                    ENTER(q[MOTION_HIT], 0, 0);
                 }
                 bool blocked;
                 if (v[FALLEN] == MOTION_STRIKES && !v[COUNT] && motion_strikes(x, q, &blocked)) {

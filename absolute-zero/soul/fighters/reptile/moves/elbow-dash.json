@@ -11,7 +11,7 @@
         {"picture": "run-1", "ticks": 1},
         {"picture": "run-2", "ticks": 1},
         {"picture": "run-3", "ticks": 1},
-        {"picture": "run-4", "ticks": 1, "sound": "elbow-dash-2"},
+        {"picture": "run-4", "ticks": 1, "sound": "elbow-dash-3"},
         {"picture": "run-5", "ticks": 1},
         {"picture": "run-6", "ticks": 1},
         {"picture": "run-7", "ticks": 1},
@@ -20,21 +20,45 @@
         {"picture": "run-1", "ticks": 1},
         {"picture": "run-2", "ticks": 1},
         {"picture": "run-3", "ticks": 1},
-        {"picture": "run-4", "ticks": 1, "sound": "elbow-dash-3"},
+        {"picture": "run-4", "ticks": 1, "sound": "elbow-dash-2"},
         {"picture": "run-5", "ticks": 1},
         {"picture": "run-6", "ticks": 1}
       ],
-      "strike": {"box": [46, 9, 43, 100], "damage": 13, "reaction": "elbow-dash"},
+      "strike": {"box": [46, 9, 43, 100], "damage": 0, "reaction": "elbow-hold"},
       "strike_from": 1,
       "strike_ticks": 15,
       "hit": [
         {
           "do": "motion",
           "poses": [
-            {"picture": "combo-7", "ticks": 20, "turn": true, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "run-3", "ticks": 1, "x": 10.4, "y": 0, "gravity": 0},
+            {"picture": "run-4", "ticks": 1},
+            {"picture": "run-5", "ticks": 1},
+            {"picture": "run-6", "ticks": 1},
+            {"picture": "run-7", "ticks": 1},
+            {"picture": "run-8", "ticks": 1, "sound": "elbow-dash"},
+            {"picture": "run-9", "ticks": 1},
+            {"picture": "run-1", "ticks": 1},
+            {"picture": "run-2", "ticks": 1},
+            {"picture": "run-3", "ticks": 1},
+            {"picture": "run-4", "ticks": 1, "sound": "elbow-dash-2"},
+            {"picture": "run-5", "ticks": 1},
+            {"picture": "run-6", "ticks": 1},
+            {"picture": "run-7", "ticks": 1},
+            {"picture": "run-8", "ticks": 1, "sound": "elbow-dash-3"},
+            {"picture": "run-9", "ticks": 6, "x": 0},
+            {"picture": "combo-5", "ticks": 2, "turn": true},
+            {"picture": "combo-6", "ticks": 2},
+            {"picture": "combo-7", "ticks": 2},
+            {"ticks": 3, "x": 10.4},
+            {"ticks": 20, "x": 0},
             {"picture": "combo-6", "ticks": 3},
             {"picture": "combo-5", "ticks": 3}
-          ]
+          ],
+          "strike": {"box": [68, 10, 50, 54], "damage": 13, "reaction": "elbow-dash"},
+          "strike_from": 28,
+          "strike_ticks": 5,
+          "passes": true
         },
         {"do": "end"}
       ],
@@ -61,7 +85,8 @@
           ]
         },
         {"do": "end"}
-      ]
+      ],
+      "meets": 46
     },
     {"do": "end"}
   ]

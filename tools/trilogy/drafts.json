@@ -40,7 +40,8 @@
     "orb": {"waits": true}
   },
   "reptile": {
-    "invisibility": {"by_hand": true}
+    "invisibility": {"by_hand": true},
+    "elbow-dash": {"meets": 46}
   },
   "scorpion": {
     "teleport-punch": {"base": "hit"}

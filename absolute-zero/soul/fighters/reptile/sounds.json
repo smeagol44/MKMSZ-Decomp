@@ -11,6 +11,6 @@
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283},
   "elbow-dash": {"wave": "sounds/elbow-dash.wav", "level": 115, "length": 0.117},
-  "elbow-dash-2": {"wave": "sounds/elbow-dash-2.wav", "level": 110, "length": 0.154},
-  "elbow-dash-3": {"wave": "sounds/elbow-dash-3.wav", "level": 112, "length": 0.188}
+  "elbow-dash-2": {"wave": "sounds/elbow-dash-2.wav", "level": 112, "length": 0.188},
+  "elbow-dash-3": {"wave": "sounds/elbow-dash-3.wav", "level": 110, "length": 0.154}
 }
