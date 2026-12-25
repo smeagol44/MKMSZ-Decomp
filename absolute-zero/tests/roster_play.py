@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Private: play every installed character without a window.
 
-  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random [ID ...]
+  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random|places [ID ...]
       [--seed N] [--steps N] [--stages 0,1,2]
 
 Inputs come from the packages themselves, so this works for any character.
@@ -13,6 +13,9 @@ combos  Enters each string of a character's combos close to the first enemy and
 random  Plays by chance: walks, jumps, attacks and all moves, also mirrored and
         in the air, on each stage. The program has to reach the last step, and
         without entering code that it doesn't know.
+places  Picks something up, climbs a rope up and down, hangs from a ledge and
+        balances on the post. He has to do the same as the game's own fighter at
+        about the same time, show his own pictures for it and stand on the ground.
 
 Exits with 1 if a move doesn't start, a string can't be finished or a run ends early.
 """
@@ -22,6 +25,7 @@ import json
 import os
 import random
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -52,13 +56,14 @@ class Player:
         with tempfile.TemporaryDirectory() as out:
             done = subprocess.run(
                 [self.probe, self.image, "--stage", str(stage), "--seed", self.seed, "--options", "powers", "--character", str(self.folder / name),
-                 "--run", ",".join(f"{steps}:{pad:x}" for steps, pad in tape), "--state", ",".join(map(str, states)), "--out", out],
+                 "--run", ",".join(f"{steps}:{pad:x}" for steps, pad in tape), "--state", ",".join(map(str, states)), "--poses", str(WAIT), "--out", out],
                 capture_output=True, text=True, timeout=600)
         text = done.stdout + done.stderr
-        lines = [line for line in done.stdout.splitlines() if " act " in line]
+        lines = [line for line in done.stdout.splitlines() if " act " in line and " pose " not in line]
         if done.returncode or "unproven 0 missing 0" not in text:
             return lines, f"exit {done.returncode}: {text[-200:].strip()}"
-        return lines, ""
+        game = re.search(r"^(\d+) pose game.*", done.stdout, re.M)
+        return lines, f"shows the game's own fighter: {game[0]}" if game else ""
 
 
 def health(lines):
@@ -194,12 +199,71 @@ def chance(player, name, stage, steps):
     return not wrong, [f"{name}\tstage {stage}\t{length(tape)} steps\t{wrong or 'good'}"]
 
 
+# Where, what to put there, the input, from which step on, and which pictures belong to which action.
+PLACES = {
+    "pickup": (0, ["--put", "320:-3780:0"], "321:0,40:2,40:0", 322, {"30c": "pickup"}),
+    "rope": (0, ["--put", "320:-3451:1923"], "350:0,60:1000,20:0,60:4000,1:0", 356, {"30a": "rope-climb"}),
+    "ledge": (1, ["--put", "320:1700:29,345:1809:29"], "350:0,2:2000,24:3004,60:0,10:1000", 372, {"30f": "ledge-hang"}),
+    "post": (0, ["--put", "320:940:0"], "350:0,1:0,30:2000,20:3000,20:0", 390, {"30d": "balance"}),
+}
+LATE, OFF = 10, 6  # so many steps and dots may he differ from the game's own fighter: a long arm reaches sooner
+
+
+def told(player, name, where):
+    """What is shown and done, step by step."""
+
+    stage, setup, tape, since, _ = PLACES[where]
+    who = ["--character", str(player.folder / name)] if name else []
+    done = subprocess.run([player.probe, player.image, "--stage", str(stage), "--seed", player.seed, "--options", "powers", *who, *setup,
+                           "--run", tape, "--poses", str(since)], capture_output=True, text=True, timeout=600)
+    rows = [re.match(r"(\d+) pose (\S+) act (\S+) pad \S+ x (-?\d+) y (-?\d+)", line) for line in done.stdout.splitlines()]
+    rows = [(int(m[1]), m[2], m[3], int(m[4]), int(m[5])) for m in rows if m]
+    return rows, "" if not done.returncode and "unproven 0 missing 0" in done.stdout else f"exit {done.returncode}: {done.stderr[-200:].strip()}"
+
+
+def acts(rows):
+    out = []
+    for step, _, act, x, y in rows:
+        if not out or out[-1][1] != act:
+            out.append((step, act, x, y))
+    return out
+
+
+def places(player, name):
+    good, lines = True, []
+    package = player.folder / name
+    animations, origins = read(package / "animations.json"), read(package / "origins.json")["sprites"]
+    for where, (*_, wanted) in PLACES.items():
+        rows, wrong = told(player, name, where)
+        mine, stock = acts(rows), acts(player.stock[where])
+        if not wrong and any(shown == "game" for _, shown, *_ in rows):
+            wrong = "shows the game's own fighter"
+        if not wrong and [a[1] for a in mine] != [a[1] for a in stock]:
+            wrong = f"does {' '.join(a[1] for a in mine)} and not {' '.join(a[1] for a in stock)}"
+        for a, b in zip(mine, stock):
+            if not wrong and (abs(a[0] - b[0]) > LATE or abs(a[3] - b[3]) > OFF or abs(a[2] - b[2]) > OFF):
+                wrong = f"{a[1]} at step {a[0]}, {a[2:]} and not at {b[0]}, {b[2:]}"
+        for act, animation in wanted.items():
+            seen = {shown for _, shown, doing, *_ in rows if doing == act}
+            his = {f if isinstance(f, str) else f.get("quick") for phase in animations.get(animation, []) for f in phase}
+            if not wrong and not (seen & his):
+                wrong = f"{act} shows {' '.join(sorted(seen))}"
+        good &= not wrong
+        lines.append(f"{name}\t{where}\t{wrong or 'good'}")
+    first = animations["stance"][0][0]
+    height = struct.unpack(">I", (package / "sprites" / f"{first}.png").read_bytes()[20:24])[0]
+    feet = height - origins[first][1] - read(package / "character.json").get("ground", 119)
+    good &= -6 <= feet <= 1
+    lines.append(f"{name}\tstands\t{'good' if -6 <= feet <= 1 else 'BAD'}, {feet} (the game's own fighter: -3)")
+    return good, lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("probe")
     parser.add_argument("image")
     parser.add_argument("packages", type=Path)
-    parser.add_argument("what", choices=("moves", "combos", "random"))
+    parser.add_argument("what", choices=("moves", "combos", "random", "places"))
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--seed", default="abc")
     parser.add_argument("--steps", type=int, default=1500)
@@ -207,11 +271,13 @@ def main():
     args = parser.parse_args()
     ids = args.ids or sorted(p.parent.name for p in args.packages.glob("*/character.json"))
     player, good, count = Player(args.probe, args.image, args.packages, args.seed), 0, 0
+    if args.what == "places":
+        player.stock = {where: told(player, "", where)[0] for where in PLACES}
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         if args.what == "random":
             jobs = [pool.submit(chance, player, i, int(s), args.steps) for i in ids for s in args.stages.split(",")]
         else:
-            jobs = [pool.submit(moves if args.what == "moves" else combos, player, i) for i in ids]
+            jobs = [pool.submit({"moves": moves, "combos": combos, "places": places}[args.what], player, i) for i in ids]
         for job in jobs:
             fine, lines = job.result()
             good, count = good + fine, count + 1
