@@ -26,7 +26,7 @@ permissions:
   contents: read
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   plan:
@@ -167,14 +167,19 @@ jobs:
           tag="v$VERSION"
           # A previous tag or release is never overwritten. Only the exact tested revision is eligible.
           test -z "$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")"
+          # Create the tag atomically at the tested SHA. An existing tag cannot be
+          # reused by a race between the preceding check and creation.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$REVISION" --silent
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$REVISION"
           # The draft is created with all assets, then made public only after upload verification.
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$REVISION" --draft --title "Absolute Zero $tag" --notes-file RELEASE-NOTES.md ./*
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Absolute Zero $tag" --notes-file RELEASE-NOTES.md ./*
           test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')" = 10
           fetched="$(mktemp -d)"
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$fetched"
           (cd "$fetched" && sha256sum -c SHA256SUMS.txt)
           cmp SHA256SUMS.txt "$fetched/SHA256SUMS.txt"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$REVISION"
           gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$REVISION"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"

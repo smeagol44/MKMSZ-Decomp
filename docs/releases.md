@@ -50,11 +50,11 @@ only the named passed-run artifacts, generates release notes and prints
 checksums. Build jobs have only contents:read. No original game files are
 present on runners. The publish job is the only contents:write job; it
 cannot run on a PR or with publish unchecked. It rejects a stale main or a
-reused tag; creates a draft at the tested revision, uploads the verified
+reused tag; creates a tag atomically at the tested revision, creates a draft for that tag, uploads the verified
 assets, downloads and checks the checksums again, then publishes the draft
 as latest. Never bypass a failed check or silently move a tag. If publishing
-fails after draft creation, leave the draft for review; inspect its target
-and assets before resuming with the owner. Do not delete tags or releases
+fails after tag or draft creation, leave both for review; inspect the tag target
+and any uploaded assets before resuming with the owner. Do not delete tags or releases
 without explicit authorization.
 
 A rehearsal publishes only a time-limited Actions artifact named
