@@ -3,8 +3,10 @@
     "art": "fire",
     "at": [6, 27],
     "level": "body",
-    "strike": {"box": [74, 5, 51, 17], "damage": 20, "blocked_damage": 2, "reaction": "fire-2"},
+    "strike": {"box": [109, 9, 56, 15], "damage": 20, "blocked_damage": 2, "reaction": "fire-2"},
     "speeds": [0, 6.4, 12.8],
+    "strike_from": 3,
+    "checks": [{"step": 2, "box": [81, 5, 51, 17]}],
     "impact": {"at": "enemy", "x": -105, "turned": false, "y": -98, "sound": "fire-shout"}
   },
   "air-fire": {

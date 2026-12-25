@@ -3,8 +3,10 @@
     "art": "cloud",
     "at": [0, -9],
     "level": "body",
-    "strike": {"box": [79, 55, 61, 11], "damage": 5, "blocked_damage": 2, "reaction": "cloud"},
+    "strike": {"box": [162, 52, 50, 16], "damage": 5, "blocked_damage": 2, "reaction": "cloud"},
     "speeds": [0, 0, 0, 16],
+    "strike_from": 5,
+    "checks": [{"step": 2, "box": [79, 55, 61, 11]}, {"step": 4, "box": [141, 55, 61, 11]}],
     "blocked_x": -16,
     "blocked_y": -8.5,
     "impact": {"sound": "cloud"}

@@ -72,6 +72,13 @@ def tape(command, held=0, gap=3):
     return out
 
 
+def pressed(script, air=0):
+    """The tick at which a command is complete: its last press, or letting go of a button held for long."""
+
+    last = max(i for i, (_, p) in enumerate(script) if p)
+    return air + sum(n for n, _ in script[:last]) + (script[last][0] if script[last][0] > 20 else 0)
+
+
 def words(script):
     pads = lab.WAY | lab.BUTTON
     way = {"forward": "right", "back": "left"}

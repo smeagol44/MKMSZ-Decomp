@@ -26,6 +26,7 @@ SPECIAL = {0x603, 0x60B, 0x504}
 TAIL, CLOSE, PUSHED = 110, 8, 12  # two bodies that meet push each other a little differently
 SCALE_X, SCALE_Y = 0.8, 0.85      # how the Trilogy measures a body's strike
 OWN_X, OWN_Y = 0.9, 0.94          # and Mythologies any strike
+THROWS = 0x504                    # what he does in both games while he holds somebody in the air
 REACH = 7                         # so much farther a blow reaches the Trilogy's enemies, who are broader
 
 
@@ -57,6 +58,8 @@ def donor(rows, names, body, start=None):
     if start is None:
         begun = [i for i, r in enumerate(rows) if any(e[0] in ("special", "propel", "quick") and e[1] == 1 for e in r.get("events", []))]
         start = next((i for i in begun if rows[i]["me"]["act"] not in NORMALS), next(iter(begun), None))  # a button that is held kicks first
+    if start is None:  # throws are no move of their own there
+        start = next((i for i, r in enumerate(rows) if r["me"]["act"] == THROWS), None)
     if start is None:
         return []
     before = rows[max(start - 1, 0)]["me"]
@@ -74,6 +77,11 @@ def donor(rows, names, body, start=None):
                     events.append(("his " * (e[1] == 2) + "its " * (e[1] > 2) + e[0], *e[2:]))
         out.append({"t": i / 2, "x": me["x"] - x, "y": me["y"] - y, "step": (me["x"] - rows[max(start + i - 1, 0)]["me"]["x"], me["y"] - rows[max(start + i - 1, 0)]["me"]["y"]), "pic": "nothing" if me.get("flags", 0) & HIDDEN else body.get(me["frame"], f"{me['frame']:x}"), "left": me["left"], "act": me["act"], "colors": me.get("colors"), "foe": (foe["x"] - x, foe["y"] - y, foe["act"], foe["hp"], foe["left"]),
                     "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"] & 0xFFFFFF, f"{s['frame'] & 0xFFFFFF:x}"), s["act"], s.get("colors"), s["left"]) for s in r.get("shots", []) if s["act"] not in BLOOD], "events": events})
+    if out:
+        out[0]["start"] = start
+        rest = rows[0]["foe"]["y"]
+        if any(r["foe"]["y"] - rest < -8 and r["foe"]["hp"] == rows[0]["foe"]["hp"] and r["foe"]["act"] < 0x500 for r in rows[: start + 24]):
+            out[0]["places"] = [(r["foe"]["x"] - x, r["foe"]["y"] - rest) for r in rows]  # he jumps
     return out
 
 
@@ -108,6 +116,7 @@ def native(lines, before, ground=119, special=SPECIAL):
         return []
     x, y = rows[max(start - 1, 0)]["x"], 0
     rows[start]["from"] = rows[max(start - 1, 0)]["y"]
+    rows[start]["start"] = start
     for i, r in enumerate(rows):
         r["t"] = i - start
         r["x"] -= x
@@ -128,6 +137,25 @@ def names_of(fighter, body=False):
             if isinstance(at, str):
                 out.setdefault(int(at, 16), name)
     return out
+
+
+def sounds_of(args, fighter):
+    """What the sounds of both sides play: {number or name: [the recordings of one, of another that may come instead ...]}."""
+
+    known = Path(args.work) / "sounds.json"
+    if not known.exists():
+        raise SystemExit(f"{known} is missing: sounds.py makes it")
+    out = {int(n): [tuple(w)] for n, w in json.loads(known.read_text()).items()}
+    folder = record.FIGHTERS / fighter
+    waves, made = json.loads((folder / "import.json").read_text())["sounds"], json.loads((folder / "sounds.json").read_text())
+
+    def said(name):
+        row = made[name]
+        if "any" in row:
+            return [w for n in row["any"] for w in said(n)]
+        return [tuple(waves.get(one["wave"][len("sounds/") : -len(".wav")]) for one in row.get("layers", [row]))]
+
+    return out | {n: said(n) for n in made}
 
 
 # ---- Telling it ------------------------------------------------------------------
@@ -223,16 +251,28 @@ def script(command, held):
     return out
 
 
+LATE = 3  # a command's last press comes so many steps after the first one at which the move may begin
 WAITS = range(1, 22)  # how many steps after leaving the ground a move in the air is tried
 
 
 def play(args, name, wanted, theirs):
-    """{take: rows} of a package. A move in the air begins as high as in `theirs`."""
+    """{take: rows} of a package, with the enemy as far away when the move begins as in `theirs`."""
+
+    first = played(args, name, wanted, theirs, {})
+    # Both walk a little while they enter the command, but not equally far.
+    off = {t: theirs[t][0]["foe"][0] - r[0]["foe"][0] for t, r in first.items() if r and theirs[t] and not t.startswith("basic/")}
+    off = {t: d for t, d in off.items() if abs(d) > 1}
+    second = played(args, name, list(off), theirs, off) if off else {}
+    return {t: second.get(t) or first[t] for t in wanted}
+
+
+def played(args, name, wanted, theirs, nearer):
+    """The same with the enemy so much farther. A move in the air begins as high as in `theirs`."""
 
     folder, lines, before = Path(args.packages) / name, [], {}
     air = {p.stem for p in folder.glob("moves/*.json") if json.loads(p.read_text()).get("only_in_air")}
     for take, wait in [(t, n) for t in wanted for n in (WAITS if t.split("/")[0] in air else (6,))]:
-        move, case = take.split("/")
+        (move, case), wanted_as = take.split("/"), take
         take = f"{take}#{wait}" if move in air else take
         distance, guard = record.CASES.get(case, (record.NEAR, False))
         if move == "basic":
@@ -248,8 +288,13 @@ def play(args, name, wanted, theirs):
                 tape = [(3, 0x1000), (4, 0)] + tape
             before[take] = sum(n for n, _ in tape) - 4 - 3
             tape.append((TAIL, 0))
-            distance = extra(name).get(move, {}).get("distance", {}).get(case, distance)
-        lines.append(f"{take} {distance} {'guard' if guard else 'open'} " + ",".join(f"{n}:{p:x}" for n, p in tape if n))
+            if theirs[wanted_as]:
+                distance = theirs[wanted_as][0]["foe"][0]
+        first, line = (theirs[wanted_as] or [{}])[0], ""
+        if "places" in first:
+            at = [first["start"] + 2 * (n - before[take] - LATE) for n in range(sum(n for n, _ in tape))]
+            line = " " + ";".join("{:.1f},{:.1f}".format(*first["places"][min(max(i, 0), len(first["places"]) - 1)]) for i in at)
+        lines.append(f"{take} {distance + nearer.get(wanted_as, 0):.0f} {'guard' if guard else 'open'} " + ",".join(f"{n}:{p:x}" for n, p in tape if n) + line)
     done = subprocess.run([args.takes, args.image, str(folder)], input="\n".join(lines) + "\n", capture_output=True, text=True, env=os.environ | {"BYWARD_THREADS": "off"})
     if done.returncode:
         raise SystemExit(f"{name}: {done.stderr[-300:]}")
@@ -316,6 +361,10 @@ def tracks_of(rows, own):
                 left.remove(s)
                 t[i] = s[:3]
         out += [{i: s[:3]} for s in left if own(s[3])]
+    for t in out:  # in its first tick it may still lie at him with a picture that isn't its own
+        a, b, c = (t.get(min(t) + k) for k in range(3))
+        if c and all(k in "0123456789abcdef" for k in a[2]) and abs(abs(a[0] - b[0]) + abs(a[1] - b[1]) - abs(b[0] - c[0]) - abs(b[1] - c[1])) > 4:
+            del t[min(t)]
     return [t for t in out if len(t) > 1]
 
 
@@ -332,7 +381,7 @@ def edge_of(ours):
     return None
 
 
-def measure(theirs, ours, own_shot=shot_kinds({})):
+def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}):
     """How far a take is from the original one. None where there is nothing to compare."""
 
     if not theirs:
@@ -353,7 +402,7 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
     # A move in the air begins where his jump is by then.
     up, best = [min(r["y"] - r.get("step", (0, 0))[1], 0) if r["y"] < -30 else 0 for r in (theirs[0], ours[0])], None
     for late in (0, 1, -1, 2):
-        far, wrong, n, where = [0, 0], 0, 0, 0
+        far, wrong, n, where, turned = [0, 0], 0, 0, 0, 0
         for i in range(max(0, -late), min(end, len(halves), len(ours) - late)):
             b = ours[i + late]
             near = [(abs(r["x"] - b["x"]), abs(min(r["y"], 0) - up[0] - b["y"] + up[1])) for r in theirs[2 * i : 2 * i + 3]]  # within a tick
@@ -362,16 +411,18 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
                 where = i + late
             far = [max(far[0], off[0]), max(far[1], off[1])]
             wrong += b["pic"] not in {t["pic"] for t in theirs[max(0, 2 * i - 1) : 2 * i + 4]}
+            turned += b["left"] not in {t["left"] for t in theirs[max(0, 2 * i - 1) : 2 * i + 4]}
             n += 1
-        score = far[0] + far[1] + 40 * wrong / max(n, 1)
+        score = far[0] + far[1] + 40 * (wrong + turned) / max(n, 1)
         if best is None or score < best[0] - 0.5:
-            best = (score, late, far, wrong, n, where)
-    _, late, far, wrong, n, where = best
-    out |= {"late": late, "path": [round(v, 1) for v in far] + [where], "pictures": [wrong, n]}
+            best = (score, late, far, wrong, n, where, turned)
+    _, late, far, wrong, n, where, turned = best
+    out |= {"facing": [turned, n], "late": late, "path": [round(v, 1) for v in far] + [where], "pictures": [wrong, n]}
 
     def struck(rows, step):
         at = [(i * step, e) for i, r in enumerate(rows) for e in r["events"] if e[0] in ("strike", "its strike")]
-        return [at[0][0], at[-1][0], at[0][1][1]] if at else None
+        boxes = [e[1] for _, e in at]
+        return [at[0][0], at[-1][0], max(boxes, key=boxes.count), len(boxes)] if at else None
 
     def health(rows, step):
         return [[round(i * step, 1), a["foe"][3] - b["foe"][3]] for i, (a, b) in enumerate(zip(rows, rows[1:]), 1) if b["foe"][3] < a["foe"][3]]
@@ -395,7 +446,9 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
         if halves[0]["foe"][0] > 150:
             far[0] = 0  # there he stands at the edge of the Trilogy's screen, which stops his slide
         out["enemy"] = [hit, mine] + [round(v, 1) for v in far]
-    shots, own = tracks_of(halves, own_shot), tracks_of(ours, lambda k: k == "shot")
+    own = tracks_of(ours, lambda k: k == "shot")
+    shots = [{i // 2: s for i, s in t.items() if i % 2} for t in tracks_of(theirs, own_shot)]
+    shots = [t for t in shots if len(t) > 1]
     if shots or own:
         out["shots"] = [len(shots), len(own)]
         far = []
@@ -406,15 +459,18 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
                 n = [k for k in range(min(max(a) - i2, max(b) - j2) + 1) if i2 + k in a and j2 + k in b]
                 if not n:
                     continue
-                off = [round(max(abs(a[i2 + k][c] - b[j2 + k][c]) for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a} for k in n), len(n)]
+                near = lambda k: min((abs(a[m][0] - b[j2 + k][0]), abs(a[m][1] - b[j2 + k][1])) for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a)  # a step early or late
+                off = [round(max(near(k)[c] for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a} for k in n), len(n)]
                 best = min(best or [999, 999, 0, 0], off, key=lambda v: v[0] + v[1] + v[2])
             far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(b) - j])
         out["shot"] = far
-    out["sounds"] = [sum(e[0] in ("sound", "its sound") for r in theirs[: 2 * end] for e in r["events"]), sum(e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]) for r in ours[: ends + 1] for e in r["events"])]
+    # Sounds of the move itself, by the Trilogy's numbers; how a hit sounds is the enemy's.
+    out["sounds"] = [sorted([r["t"], e[1]] for r in theirs[: 2 * end] for e in r["events"] if e[0] in ("sound", "its sound") and sounds.get(e[1], [e[1]]) != [()]),
+                     sorted([r["t"], e[1]] for r in ours[: ends + 1] for e in r["events"] if e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]))]
     return out
 
 
-def faults(m, case="far"):
+def faults(m, case="far", sounds={}):
     """What of it is more than a small difference, in words. How enemies block is the game's own."""
 
     if not m["seen"]:
@@ -437,7 +493,7 @@ def faults(m, case="far"):
         else:
             if abs(a[0] - b[0]) > 1.5 or abs(a[1] - b[1]) > 2.5:
                 out.append(f"strike {b[0]}-{b[1]} not {a[0]}-{a[1]}")
-            if any(abs(x - y) > 3 for x, y in zip(reaching(a[2]), b[2])):
+            if (a[3] > 3 or case == "far") and any(abs(x - y) > 3 for x, y in zip(reaching(a[2]), b[2])):
                 out.append(f"box {b[2]} not {a[2]}")
     a, b = ([d[1] for d in side] for side in m["damage"])
     if sum(a) != sum(b) or len(a) != len(b):
@@ -453,17 +509,35 @@ def faults(m, case="far"):
             out.append(f"projectile at {j} not {i}, off by {x}, {y}, {wrong} of {n} pictures")
         elif abs(its - mine) > 3 + its * 0.15:
             out.append(f"projectile seen for {mine} steps not {its}")
-    if m["sounds"][0] != m["sounds"][1]:
-        out.append("{} sounds not {}".format(*m["sounds"][::-1]))
+    if m["facing"][0] > max(1, m["facing"][1] * 0.08):
+        out.append("looks the other way in {} of {}".format(*m["facing"]))
+    a, b = m["damage"]
+    if len(a) == len(b) and any(abs(x[0] - y[0]) > 2.5 for x, y in zip(a, b)):
+        out.append(f"damage at {[d[0] for d in b]} not {[d[0] for d in a]}")
+    a, b = m["sounds"]
+    left = list(b)
+    lost = []
+    for at, what in a:
+        same = [s for s in left if s[1] == what or set(sounds.get(s[1], ())) & set(sounds.get(what, ()))]
+        same = [s for s in same if abs(s[0] - at) <= 2]
+        if same:
+            left.remove(min(same, key=lambda s: abs(s[0] - at)))
+        else:
+            lost.append((at, what))
+    if lost or left:
+        out.append("sounds: " + ", ".join([f"no {w} at {number(t)}" for t, w in lost] + [f"{w} at {number(t)} too many" for t, w in left]))
     return out
 
 
 def table(args):
+    known = {}
+
     def one(name):
+        known[name] = sounds_of(args, name)
         theirs = reference(args, name)
         wanted = [t for t in theirs if not args.moves or t.split("/")[0] in args.moves]
         ours = play(args, name, wanted, theirs)
-        return name, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {}))) for t in wanted}
+        return name, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known[name]) for t in wanted}
 
     names = [args.fighter] if args.fighter else list(record.numbers())
     with ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -475,7 +549,7 @@ def table(args):
         for take, m in takes.items():
             if take.startswith("basic/") and not args.basics:
                 continue
-            said = faults(m, take.split("/")[1])
+            said = faults(m, take.split("/")[1], known[name])
             every += 1
             good += not said
             if said:

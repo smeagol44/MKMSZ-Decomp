@@ -3,16 +3,20 @@
     "art": "missile",
     "at": [3.2, 0],
     "level": "body",
-    "strike": {"box": [78, 43, 76, 23], "damage": 16, "blocked_damage": 3, "reaction": "missile"},
+    "strike": {"box": [110, 49, 98, 15], "damage": 16, "blocked_damage": 3, "reaction": "missile"},
     "speeds": [0, 6.4, 12.8],
+    "strike_from": 3,
+    "checks": [{"step": 1, "box": [78, 43, 76, 23]}],
     "impact": {"at": "enemy", "x": -140, "y": 10, "sound": "missile-2"}
   },
   "missile-2": {
     "art": "missile",
     "at": [-26, -37],
     "level": "body",
-    "strike": {"box": [78, 43, 76, 23], "damage": 16, "blocked_damage": 3, "reaction": "missile-2"},
+    "strike": {"box": [110, 49, 98, 15], "damage": 16, "blocked_damage": 3, "reaction": "missile-2"},
     "speeds": [0, 6.4, 12.8],
-    "impact": {"x": 376, "y": 47, "follow": true}
+    "strike_from": 2,
+    "checks": [{"step": 1, "box": [78, 43, 76, 23]}],
+    "impact": {"x": 376, "y": 47, "speed": 10.2}
   }
 }

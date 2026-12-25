@@ -7,6 +7,14 @@
     "speed": 12.8,
     "blocked_x": -12.8,
     "blocked_y": -8.5,
-    "impact": {"x": -15, "follow": true, "away_x": -17.6, "away_y": -8.5, "sound": "fan-2"}
+    "impact": {
+      "at": "enemy",
+      "x": -38,
+      "turned": false,
+      "follow": true,
+      "away_x": -17.6,
+      "away_y": -8.5,
+      "sound": "fan-2"
+    }
   }
 }

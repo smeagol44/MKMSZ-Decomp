@@ -3,8 +3,10 @@
     "art": "spark",
     "at": [0, -10],
     "level": "body",
-    "strike": {"box": [111, 28, 81, 16], "damage": 24, "blocked_damage": 6, "reaction": "blade-swipe"},
+    "strike": {"box": [139, 28, 78, 16], "damage": 24, "blocked_damage": 6, "reaction": "blade-swipe"},
     "speeds": [0, 8, 16],
+    "strike_from": 3,
+    "checks": [{"step": 1, "box": [111, 28, 81, 16]}, {"step": 2, "box": [120, 28, 81, 16]}],
     "impact": {"at": "enemy", "x": -102, "turned": false, "y": 10, "sound": "fury"}
   }
 }

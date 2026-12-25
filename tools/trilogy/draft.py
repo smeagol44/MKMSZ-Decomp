@@ -307,7 +307,7 @@ class Template:
         self.pictures = Pictures(self.made["fighter"], self.made["art"])
         for k, into in (("art", self.art), ("shots", self.shots), ("reactions", self.reactions)):
             for n, v in own.get(k, {}).items():
-                into[n] = into.get(n, {}) | v
+                into[n] = joined(into.get(n, {}), v)
         self.used, self.new, self.events, self.notes = set(), {n: self.reactions[n] for n in own.get("reactions", {})}, {}, []
         self.frames = compare.names_of(name) | compare.names_of(name, True)
         self.frames = {n: at for at, n in self.frames.items()}
@@ -389,6 +389,12 @@ class Template:
             name = f"{stem}-{int(k) + 1}" if k.isdigit() and stem else f"{name}-2"
         self.new[name] = kept | made if made["do"] in ("stagger", "led", "dazed") else made
         return name
+
+
+def joined(a, b):
+    """A dictionary with the entries of another one, also further down."""
+
+    return a | {k: joined(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v for k, v in b.items()}
 
 
 def corrected(program, own):
@@ -674,22 +680,38 @@ class Draft:
         out = []
         for i, r in enumerate(self.takes.get(case) or []):
             left = list(r["shots"])
+            for t in out:  # in its first tick it may still lie at him with a picture that isn't its own
+                (n, x, y, pic, *_), known = t["rows"][0], self.t.made["art"]
+                if len(t["rows"]) > 1 or n != i - 1 or pic in known:
+                    continue
+                s = min((s for s in left if s[3] == t["kind"]), key=lambda s: abs(s[0] - x) + abs(s[1] - y), default=None)
+                if s and abs(s[0] - x) + abs(s[1] - y) > 45:
+                    left.remove(s)
+                    t["rows"] = [(i, *s)]
             for t in out:
                 if t["rows"][-1][0] != i - 1:
                     continue
-                near = [s for s in left if (abs(s[0] - t["rows"][-1][1]) < 45 and abs(s[1] - t["rows"][-1][2]) < 45 and s[3] == t["rows"][-1][4]
+                if t["rows"][-1][4] == 0x10B:
+                    near = [s for s in left if s[3] == 0x10B and abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]) < 8]
+                else:
+                    near = [s for s in left if (abs(s[0] - t["rows"][-1][1]) < 45 and abs(s[1] - t["rows"][-1][2]) < 45 and s[3] == t["rows"][-1][4]
                         or s[3] in (t["kind"], 0x103, 0x10B) and (r["foe"][3] < self.takes[case][i - 1]["foe"][3] or self.takes[case][i - 1]["foe"][3] < self.takes[case][i - 2]["foe"][3] or s[3] == 0x10B))]
                 if near:
                     s = min(near, key=lambda s: abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]))
                     left.remove(s)
                     t["rows"].append((i, *s))
             out += [{"kind": s[3], "rows": [(i, *s)]} for s in left if self.shot(s[3])]
+        way = lambda a, b: abs(a[1] - b[1]) + abs(a[2] - b[2])
+        for t in out:
+            r = t["rows"]
+            if len(r) > 2 and r[0][3] not in self.t.made["art"] and abs(way(r[0], r[1]) - way(r[1], r[2])) > 4:
+                del r[0]
         return [t for t in out if len(t["rows"]) > 1] or out
 
     def projectiles(self):
         for n, name in enumerate(dict.fromkeys(self.shots)):
             shot = self.t.shots[name]
-            if self.own.get("keep_projectiles") or any(k in shot for k in ("rope", "homing")):
+            if self.own.get("keep_projectiles") or any(k in shot for k in ("rope", "homing", "wrap")):
                 continue
             far, hit = self.tracks("far"), self.tracks("hit")
             n = self.shots.index(name)
@@ -757,7 +779,9 @@ class Draft:
         vx, vy = [b[0] - a[0] for a, b in zip(steps, steps[1:])], [b[1] - a[1] for a, b in zip(steps, steps[1:])]
         if shot.get("from", "him") == "him":
             new["at"] = [tidy(steps[0][0] - him["x"], 1), tidy(steps[0][1] - him["y"], 1)]
-        for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity"):
+        else:
+            new["at"] = [tidy(steps[0][0] - him["foe"][0], 1), tidy(steps[0][1] - (json.loads((self.t.folder / "character.json").read_text()).get("ground", 119) - 119), 1)]
+        for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity", "checks", "strike_from"):
             if k not in ("y", "gravity") or "floor" not in shot:
                 new.pop(k, None)
         steady = sorted(vx)[len(vx) // 2]
@@ -783,27 +807,29 @@ class Draft:
                     new[k] = v
         # The strike, from the take that hit.
         source, order = self.takes.get("hit") or [], n_of(self.shots, name)
-        e = next((e for r in (source[hit[0][0] :] if hit else []) + self.takes["far"][begins:] + source for e in r["events"] if e[0] in ("strike", "its strike")), None)
+        struck = [e for r in (source[hit[0][0] :] if hit else []) + self.takes["far"][begins:] + source for e in r["events"] if e[0] in ("strike", "its strike")]
+        flying = [e[1] for r in self.takes["far"][begins:] for e in r["events"] if e[0] == "its strike"]
+        e = next((s for s in struck if s[1] == max(flying, key=flying.count)), struck[0]) if len(flying) > 3 else struck[0] if struck else None
         lost, old = losses(source), shot["strike"]
         if e and lost:
             at = min(lost, key=lambda k: abs(k[0] - (hit[-1][0] if hit else k[0])))[0] if order else lost[0][0]
             made = taken(source, at, next_strike(source, at) or len(source))
             chip = losses(self.takes.get("guard") or [])
             chip = chip[min(order, len(chip) - 1)][1] if chip else 0 if self.takes.get("guard") else e[3]
-            new["strike"] = {"box": package_box(e[1]), "damage": e[2] or next(n for i, n in lost if i == at), "blocked_damage": chip, "reaction": old["reaction"]}
+            new["strike"] = {"box": package_box(e[1]), "damage": max(s[2] for s in struck) or next(n for i, n in lost if i == at), "blocked_damage": chip, "reaction": old["reaction"]}
             if made:
                 new["strike"]["reaction"] = self.t.reaction(made, name, old["reaction"])
             elif old["reaction"] in self.t.reactions:
                 self.t.new.setdefault(old["reaction"], self.t.reactions[old["reaction"]])
             if not chip:
                 new["strike"].pop("blocked_damage")
-            new.pop("checks", None)
+            self.early(new, far, flight, first, e[1])
         elif not e:
             self.notes.append(f"{name}: no strike seen")
         # After the hit: it flies on, or it stays at its place, at the enemy or with him, and may fly off then.
         near = self.contact("hit", hit) if hit else ([], [], None)
         case, (before, after, foe) = ("hit", near) if near[1] else ("far", self.contact("far", far))
-        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y")}
+        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y", "speed")}
         told.pop("sound", None)
         rest, away = after, None
         if after:
@@ -820,7 +846,7 @@ class Draft:
                 jumps = [a[1][0][1] - self.place(a[0], a[1][0][0])[0] for a in (near, self.contact("far", far)) if a[1] and a[0]]
                 turned = bool(after[0][6]) != bool(flight[-1][6])
                 spread = lambda v: max(v) - min(v) if len(v) > 1 else 99
-                at_him = spread(from_foe) + 3 < spread(jumps) or not jumps or turned and spread(jumps) > 3
+                at_him = not jumps or spread(from_foe) < (1.5 if len(jumps) > 1 else 3) or len(jumps) > 1 and spread(from_foe) + 3 < spread(jumps) or turned and spread(jumps) > 3
                 if at_him:
                     told["at"] = "enemy"
                     told["x"] = tidy(from_foe[0] * (-1 if turned else 1), 0)
@@ -836,10 +862,13 @@ class Draft:
                 if abs(told["x"]) < 2 and not at_him:
                     told.pop("x")
                 if len(rest) > 6 and abs(rest[-1][1] - kept[1]) > 8:
-                    told["follow"] = True
+                    own, his = rest[6][1] - rest[1][1], self.takes[case][rest[6][0]]["foe"][0] - self.takes[case][rest[1][0]]["foe"][0]
+                    told |= {"follow": True} if abs(own - his) < 3 else {"speed": tidy(own / 5 * 2, 1)}
                 if away:
                     told["away_x"], told["away_y"] = tidy(2 * away[0], 1), tidy(2 * away[1], 1)
         self.drawn(name, shot["art"], flight, first, rest)
+        if rest and "impact" in self.t.art[shot["art"]]:
+            told.pop("effect", None)
         heard = [self.t.sound(e[1], name) for r in self.takes[case][max((after or flight)[0][0] - 1, 0) : (after or flight)[0][0] + 2] for e in r["events"] if e[0] == "its sound"] if after else []
         if heard and heard[0]:
             told["sound"] = heard[0]
@@ -858,6 +887,34 @@ class Draft:
         if begun and begun[0]:
             new["sound"] = begun[0]
         self.t.shots[name] = new
+
+    def early(self, new, far, flight, first, usual):
+        """The boxes of its first ticks, where they aren't yet those of its flight."""
+
+        for k in ("checks", "strike_from"):
+            new.pop(k, None)
+        rows, checks = self.takes["far"], []
+        for n in range(1, 16):
+            shown = first + 2 * (n - 1)
+            if shown >= len(rows):
+                return
+            here = [(t, e[1]) for t in (shown - 1, shown) for e in rows[t]["events"] if e[0] == "its strike"]
+            other = [(t, b) for t, b in here if b != usual]
+            if here and not other:
+                break
+            if other:
+                t, box = other[-1]
+                kind = flight[0][4]
+                at = next((s[:2] for s in rows[t]["shots"] if s[3] == kind), self.place(flight, t))
+                x, y = self.place(flight, shown - 2)
+                way = 1 if not flight[0][6] else -1
+                checks.append({"step": n, "box": package_box((round(box[0] + (at[0] - x) * way), round(box[1] + at[1] - y), *box[2:]))})
+        else:
+            return
+        if n > 1:
+            new["strike_from"] = n
+        if checks:
+            new["checks"] = checks
 
     def drawn(self, name, called, flight, first, rest):
         """The pictures of the flight and of what follows, one for each step."""

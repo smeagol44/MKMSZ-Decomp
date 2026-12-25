@@ -1,9 +1,10 @@
 /* Private driver: a character's moves one by one under equal conditions, told
  * step by step, for tools/trilogy/compare.py. Never run with media in CI.
  *   BYWARD_THREADS=off takes ROM PACKAGE < TAKES
- * A line of TAKES is NAME DISTANCE open|guard STEPS:PAD,... with PAD as in
+ * A line of TAKES is NAME DISTANCE open|guard STEPS:PAD,... [PLACES] with PAD as in
  * campaign_pad. The enemy stands DISTANCE dots ahead of the player and does nothing by
- * himself until he is hit. Every take begins from the same moment.
+ * himself until he is hit. Every take begins from the same moment. PLACES moves him while
+ * nobody has touched him, as for a jump: X,Y;X,Y;... in dots from the player's place, one a step.
  *
  * For each take come a line "take NAME" and one line for each step:
  *   STEP me X Y ACTION PICTURE FACING ICE foe X Y ACTION STATE HEALTH FACING ground G
@@ -70,6 +71,7 @@ static const char *picture_of(Machine *s, Word file, Word frame)
     for (unsigned i = 0; !name && i < build->cast.arts; ++i) {
         name = drawn_in(s, build->cast.art[i].flight, &who->art[i].flight, file, frame);
         if (!name) name = drawn_in(s, build->cast.art[i].impact, &who->art[i].impact, file, frame);
+        for (int k = 0; !name && k < ART_DIRECTIONS; ++k) name = drawn_in(s, build->cast.art[i].direction[k], &who->art[i].direction[k], file, frame);
     }
     for (unsigned i = 0; !name && i < build->cast.effects; ++i) name = drawn_in(s, build->cast.effect[i].script, &who->effect[i].frames, file, frame);
     return name;
@@ -158,7 +160,7 @@ static double dots(int32_t units, int32_t from)
 
 int main(int argc, char **argv)
 {
-    char reason[SOUL_REASON], error[96], line[4096];
+    char reason[SOUL_REASON], error[96], line[8192];
     if (argc != 3) return 2;
     uint8_t *rom = load(argv[1], ROM_SIZE);
     Character *character = strcmp(argv[2], "-") ? character_open(argv[2], reason) : NULL;
@@ -212,6 +214,7 @@ int main(int argc, char **argv)
             if (half_at(s, node + C_CLASS) >= 2 && half_at(s, node + C_CLASS) <= ENEMIES && node != foe && word_at(s, node + C_ACTOR))
                 put32(s, word_at(s, node + C_ACTOR) + A_X, (Word)(x0 + 900 * 512));
         printf("take %s\n", name);
+        const char *places = strchr(tape, ' ');
         bool struck = false;
         int32_t stands = (int32_t)word_at(s, on + A_X);
         for (int step = 0; *tape && step < STEPS_MOST;) {
@@ -235,6 +238,13 @@ int main(int argc, char **argv)
                     /* He had begun to walk, but he can only be pushed. */
                     if ((int32_t)word_at(s, on + A_X) < stands) put32(s, on + A_X, (Word)stands);
                     else stands = (int32_t)word_at(s, on + A_X);
+                    double x, y;
+                    if (places && sscanf(places, " %lf,%lf%n", &x, &y, &used) == 2) {
+                        places += used + (places[used] == ';');
+                        stands = x0 + (int32_t)(x * 512);
+                        put32(s, on + A_X, (Word)stands);
+                        put32(s, on + A_Y, word_at(s, foe + C_GROUND) + (Word)(int32_t)(y * 512));
+                    }
                 }
                 *events = 0;
                 telling = true;

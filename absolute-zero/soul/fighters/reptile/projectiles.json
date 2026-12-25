@@ -20,8 +20,10 @@
   "acid": {
     "art": "acid",
     "at": [0, 0],
-    "strike": {"box": [91, 24, 61, 11], "damage": 15, "blocked_damage": 4, "reaction": "acid"},
+    "strike": {"box": [179, 24, 72, 11], "damage": 15, "blocked_damage": 4, "reaction": "acid"},
     "speeds": [0, 0, 12.8],
+    "strike_from": 4,
+    "checks": [{"step": 2, "box": [91, 24, 61, 11]}, {"step": 3, "box": [148, 24, 61, 11]}],
     "impact": {"at": "enemy", "x": -155, "turned": false, "y": -6}
   }
 }

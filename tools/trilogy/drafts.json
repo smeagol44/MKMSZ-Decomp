@@ -14,6 +14,9 @@
   "scorpion": {
     "teleport-punch": {"base": "hit"}
   },
+  "sektor": {
+    "shots": {"homing-missile": {"homing": {"hits_on_arrival": true}}}
+  },
   "sindel": {
     "flight": {"by_hand": true}
   },

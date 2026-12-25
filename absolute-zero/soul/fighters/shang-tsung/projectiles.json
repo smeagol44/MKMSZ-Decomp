@@ -3,9 +3,9 @@
     "art": "skull",
     "at": [6.4, 0],
     "level": "body",
-    "strike": {"box": [84, 18, 82, 19], "damage": 13, "blocked_damage": 2, "reaction": "skull"},
+    "strike": {"box": [144, 19, 84, 20], "damage": 13, "blocked_damage": 2, "reaction": "skull"},
     "speed": 12.8,
-    "impact": {"x": 115, "y": 29, "follow": true, "sound": "skull-2"}
+    "impact": {"x": 109, "y": 29, "sound": "skull-2"}
   },
   "skull-2": {
     "art": "skull",

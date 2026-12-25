@@ -6,7 +6,7 @@
     "strike": {"box": [45, -68, 45, 128], "damage": 0, "blocked_damage": 0, "reaction": "netted"},
     "speed": 9.6,
     "y": 0.9,
-    "impact": {"x": 13, "y": 11, "follow": true}
+    "impact": {"at": "enemy", "x": -27, "turned": false, "y": 11, "follow": true}
   },
   "bomb-near": {
     "art": "bomb",

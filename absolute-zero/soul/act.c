@@ -1470,6 +1470,7 @@ static void shot_process(Act *x)
         set_cursor(s, art->flight);
         /* The first frames stay where they are and may hit close by. */
         for (v[COUNT] = shot[SHOT_CHECKS]; v[COUNT] >= 0 && book[v[COUNT]].form != SOUL_NONE; ++v[COUNT]) {
+            if (book[v[COUNT]].v[CHECK_STEP]) continue;
             advance(s);
             SLEEP(2, 2);
             if (shot_hits(x, book[v[COUNT]].v[STRIKE_PLACE], NULL)) goto contact;
@@ -1522,7 +1523,10 @@ static void shot_process(Act *x)
             }
             if (rope && !rope_clip(s, rope[ROPE_REACH], 0)) goto done;
             bool blocked;
-            if ((!rope || H(actor(s) + A_CLIP)) && !v[STRUCK] && shot_hits(x, record, &blocked)) {
+            int32_t now = v[AGE] >= shot[SHOT_FROM] ? record : 0;
+            for (int32_t k = shot[SHOT_CHECKS]; k >= 0 && book[k].form != SOUL_NONE; ++k)
+                if (book[k].v[CHECK_STEP] == v[AGE]) now = book[k].v[STRIKE_PLACE];
+            if (now && (!rope || H(actor(s) + A_CLIP)) && !v[STRUCK] && shot_hits(x, now, &blocked)) {
                 if (blocked && (shot[SHOT_BACK_X] || shot[SHOT_BACK_Y])) {
                     if (impact) play(x, impact[IMPACT_SOUND]);
                     v[VX] = shot[SHOT_BACK_X];
@@ -1598,7 +1602,7 @@ static void shot_process(Act *x)
             }
             if ((v[VX] < 0 ? LEFT : 0) != (H(actor(s) + A_FLAGS) & LEFT)) CALL(F_FLIP, actor(s));
             if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, h[HOMING_TRAIL + 2 * v[FACES]], h[HOMING_TRAIL + 2 * v[FACES] + 1]);
-            if (shot_hits(x, record, NULL)) goto contact;
+            if (!h[HOMING_ARRIVES] && shot_hits(x, record, NULL)) goto contact;
             advance(s);
             SLEEP(4, 1);
         }
@@ -1641,6 +1645,7 @@ static void shot_process(Act *x)
             v[ENEMY_ACTOR] = enemy ? W(enemy + C_ACTOR) : 0;
         }
         set_cursor(s, art->impact);
+        if (impact) PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -impact[IMPACT_SPEED] : impact[IMPACT_SPEED]);
         for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) v[KEPT + i] = W(actor(s) + follows[i]) - W((Word)v[ENEMY_ACTOR] + follows[i]);
         for (v[COUNT] = art->impact_steps; v[COUNT]; --v[COUNT]) {
             if (v[ENEMY_ACTOR] && W((Word)v[ENEMY] + C_ACTOR) != v[ENEMY_ACTOR]) v[ENEMY_ACTOR] = 0;
@@ -1651,8 +1656,8 @@ static void shot_process(Act *x)
         if (!impact || (!impact[IMPACT_AWAY_X] && !impact[IMPACT_AWAY_Y])) goto done;
         v[VX] = impact[IMPACT_AWAY_X];
         v[VY] = impact[IMPACT_AWAY_Y];
-    away: /* It flies off, and touches nobody any more. */
         set_cursor(s, art->flight);
+    away: /* It flies off, and touches nobody any more. */
         for (v[COUNT] = 0; v[COUNT] < AWAY_LONGEST; ++v[COUNT]) {
             PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -v[VX] : v[VX]);
             PW(actor(s) + A_YSPEED, v[VY]);

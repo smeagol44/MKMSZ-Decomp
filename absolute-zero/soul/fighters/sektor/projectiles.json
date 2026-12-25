@@ -8,7 +8,7 @@
     "trail": "smoke",
     "trail_x": -19,
     "speeds": [6.8, 7.4, 8.4, 9.5, 10.7, 12.1, 13.7, 15.4, 17.4, 19.7, 22, 22.4],
-    "impact": {"effect": "explosion", "at": "enemy", "x": -24, "turned": false, "sound": "explosion"},
+    "impact": {"at": "enemy", "x": -24, "turned": false, "sound": "explosion"},
     "sound": "missile"
   },
   "homing-missile": {
@@ -30,7 +30,8 @@
       "half_steps": 128,
       "marker": "target",
       "marker_at": [-12, 27],
-      "trail_at": [-24, 20, -30, 13, -36, 6, -19, 0, -24, -20, -30, -13, -36, -6, -19, 0]
+      "trail_at": [-24, 20, -30, 13, -36, 6, -19, 0, -24, -20, -30, -13, -36, -6, -19, 0],
+      "hits_on_arrival": true
     }
   }
 }
