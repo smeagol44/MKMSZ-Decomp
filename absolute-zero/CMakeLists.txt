@@ -90,15 +90,17 @@ endfunction()
 # what happens during play.
 add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/image.c randomizer/compact.c
   randomizer/map.c randomizer/run.c randomizer/choices.c randomizer/hub.c
-  randomizer/hud.c randomizer/lines.c randomizer/moves.c randomizer/outfit.c
-  randomizer/donor.c randomizer/drawn.c randomizer/toasty.c randomizer/voice.c
-  soul/extract.c soul/poses.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/starter.c soul/build.c soul/body.c soul/icons.c soul/sounds.c
-  archipelago/client.c archipelago/seat.c)
-target_include_directories(randomizer PUBLIC randomizer soul archipelago)
+  randomizer/hud.c randomizer/moves.c randomizer/outfit.c
+  randomizer/donor.c randomizer/toasty.c randomizer/voice.c
+  soul/extract.c soul/poses.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/starter.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
+target_include_directories(randomizer PUBLIC randomizer soul)
 az_templates(randomizer starter_files . starter)
 az_templates(randomizer template_files fighters sektor reptile rayden cyber-smoke
   scorpion classic-sub-zero ermac smoke noob-saibot rain kitana jade mileena khameleon cyrax liu-kang kung-lao
   johnny-cage kano sonya jax nightwolf stryker sindel kabal sheeva shang-tsung baraka)
+# What a multiworld needs of a run, without its connection.
+target_sources(randomizer PRIVATE randomizer/lines.c randomizer/drawn.c archipelago/client.c archipelago/seat.c)
+target_include_directories(randomizer PUBLIC archipelago)
 target_link_libraries(randomizer PUBLIC rules game byward_soul)
 if(UNIX)
   target_link_libraries(randomizer PRIVATE m)
