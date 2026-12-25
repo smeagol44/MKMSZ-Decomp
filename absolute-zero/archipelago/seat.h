@@ -31,12 +31,24 @@ void seat_choices(const Seat *seat, Choices *choices);
 size_t seat_write(const Seat *seat, char *text, size_t size);
 bool seat_read(Seat *seat, const char *text);
 /* One folder for each, by the multiworld and not by its address, which
- * changes when a room is opened again. */
+ * changes when a room is opened again. The multiworld is known by its room's
+ * name, the player's options and what lies where, so one that was generated
+ * again under the same name is another. */
 void seat_folder(const Seat *seat, char folder[SEAT_FOLDER]);
+/* Whether the server that a client has just joined has this very multiworld. */
+bool seat_same(const Seat *seat, const Client *c);
 #ifdef __cplusplus
-extern "C"
+extern "C" {
 #endif
+/* Shinnok and, if the goal is all stages, each of them by the player's own
+ * hand. That a stage's place counts as checked isn't enough: others can empty
+ * it with !collect. */
 bool seat_won(const Seat *seat);
+/* So many of the seven stages before Fortress. */
+unsigned seat_cleared(const Seat *seat);
+#ifdef __cplusplus
+}
+#endif
 /* "Potion", "Hookshot for Ana". The number of a power from the news, or 0. */
 void seat_found(const Seat *seat, const Plan *plan, unsigned place, unsigned number, char *text, size_t size);
 #endif

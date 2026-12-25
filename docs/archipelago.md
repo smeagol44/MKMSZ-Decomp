@@ -64,6 +64,10 @@ On the same computer the address is `localhost:38281`. In the same network it is
 | **Slot name** | The name from the YAML file. Capital letters count |
 | **Password** | Of the room, if it has one. Not that of an account |
 
+Before a password or anything else of yours goes out, the connection is set up, and the menu says *encrypted* or *not encrypted*. A server far away gets
+nothing without encryption unless you agree: if it offers none, which is common for a room that somebody hosts at home, the menu asks
+first. A room on your own computer or in your home network may go without. `wss://` before the address allows only encryption, `ws://` none.
+
 Enter on a row begins to type and Enter again goes to the next row. On a Steam Deck the on-screen keyboard is Steam + X.
 
 From then on the multiworld is a *session* with its own save. **Continue** opens the one that was played last,
@@ -106,7 +110,7 @@ In the YAML file. A session keeps those it was generated with.
 
 | Option | Values, default in bold | |
 |---|---|---|
-| `goal` | **`fortress`**, `all_stages` | Win the final battle, or also clear the seven other stages |
+| `goal` | **`fortress`**, `all_stages` | Win the final battle, or also clear the seven other stages yourself, in any order. That somebody else collects a stage's reward doesn't clear it |
 | `required_powers` | 0–9, **7** | Powers that open the way to the final battle |
 | `stage_access` | **`open`**, `items` | All stages are open, or each has an item that opens it |
 | `starting_stages` | 1–7, **2** | How many are open at the start, with `items`. Never Fortress |
@@ -134,8 +138,10 @@ Archipelago's own options work too: `progression_balancing`, `accessibility`, `l
 | *… plays another game in this multiworld* | That slot is somebody else's |
 | *The password is wrong* | The room's password, which its host gave it. Not that of an account |
 | The server can't be reached | Rooms on the website sleep after two hours without activity. Open the room's page to wake it, and look at the port |
-| *Another multiworld is running at this address now* | Correct the address under **Server address**, or use **New connection**. The session stays as it is |
+| *Another multiworld … is running at this address now* | Correct the address under **Server address**, or use **New connection**. The session stays as it is |
 | *The server doesn't answer like one of Archipelago's* | Something else runs at that address, or the port is wrong |
+| *This server offers no encrypted connection* | Whoever hosts it can say whether that is so. With **Go on without encryption** others on the way could read what is sent, the password too |
+| *The session can't be saved* | Make space, or look at the folder's permissions. It tries again every two seconds and when you leave. You are told before anything is given up |
 | *The certificate of … can't be trusted* | Check date and time of the computer. A room on your own computer needs no certificate |
 | *This multiworld was made with a newer mkmsz.apworld* | Update Absolute Zero |
 | *Damaged session* | The file is left as it is. Connect again under **New connection** to get back from the server what it knows |
@@ -145,7 +151,7 @@ Sessions are in `archipelago` in the [folder with saves and settings](../absolut
 ### Limits
 
 - **The room's password is in the session's file, readable**, so that **Continue** needs no typing. Give rooms a password that you use nowhere else.
-- To a server that has no TLS the client speaks without encryption, as other clients do. That includes most rooms that somebody hosts at home.
+- In your home network the client may speak without encryption and doesn't ask, only says so.
 - If the server is set back to an older save, items that it handed out since then stay with you. They don't come twice.
 - A server that starts the same seed over again, with nothing found, counts as the same multiworld: your session goes on, and
   sends again what it had found.

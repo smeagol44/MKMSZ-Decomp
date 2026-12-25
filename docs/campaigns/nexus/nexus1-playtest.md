@@ -17,7 +17,7 @@ computers, or with one computer and Archipelago's Text Client. Words like **Gene
 | | Do | Should happen |
 |---|---|---|
 | 1 | Anna connects with a wrong slot name, then with a wrong password | Each time a sentence that says what is wrong, and that row is chosen |
-| 2 | Anna and Ben connect | The stage map with two open stages. In **Multiworld** all players are listed |
+| 2 | Anna and Ben connect | *Encrypted* or *not encrypted* is there while it connects. If the server is outside the home network and has no TLS, a question comes first. Then the stage map with two open stages. In **Multiworld** all players are listed |
 | 3 | Anna takes something that belongs to Ben | Anna reads what it is and for whom. Ben, in a stage or on the map, reads what came and from whom, and has it |
 | 4 | Ben gets an access item | The stage opens on his map at once |
 | 5 | Ben gets a key while he stands at its door | It opens now, without entering the stage again |

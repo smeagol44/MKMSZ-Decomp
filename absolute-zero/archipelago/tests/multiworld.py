@@ -225,6 +225,13 @@ class Game:
         self.mine = [slot for slot, info in self.data["slot_info"].items() if info.game == GAME]
         self.others = [slot for slot, info in self.data["slot_info"].items() if info.game != GAME]
 
+    def rename(self, name: str) -> None:
+        """As if its generator had happened on the name of another multiworld."""
+        packed = self.file.read_bytes()
+        whole = pickle.loads(zlib.decompress(packed[1:]))
+        whole["seed_name"] = name
+        self.file.write_bytes(packed[:1] + zlib.compress(pickle.dumps(whole)))
+
     async def run_bot(self, slot: int, server: str, *extra: str, environment: dict | None = None, folder: str = "") -> tuple[int, str]:
         name = self.data["slot_info"][slot].name
         home = self.folder / f"home{slot}{folder}"
@@ -285,8 +292,12 @@ async def scenario(name: str, arguments: argparse.Namespace, folder: pathlib.Pat
         extra = ["fall=4", "drop=0"]
     elif name == "one slot twice":
         players = [options(rng, "Kuai")] + others[:1]
+    elif name == "another multiworld":
+        # The first begins alone, so something has to be within reach.
+        players = [options(rng, player, stage_access="open") for player in names[:2]] + others[:1]
     elif name == "release and collect":
-        players = [options(rng, "Kuai"), options(rng, "Bi-Han")]
+        # One empties the other's stages by collecting. Each still has to clear its own.
+        players = [options(rng, "Kuai"), options(rng, "Bi-Han", goal="all_stages")]
         server_extra = ["--release_mode", "auto", "--collect_mode", "auto"]
     else:
         players = [options(rng, player) for player in names[:2]] + others[:1]
@@ -310,6 +321,14 @@ async def scenario(name: str, arguments: argparse.Namespace, folder: pathlib.Pat
             code, text = await game.run_bot(slot, "localhost:1", folder="nowhere")
             if code != 5:
                 raise SystemExit(f"a server that isn't there: {code} {text}")
+            # 127.1 is this computer as well, but the client takes it for one far away. There it wants TLS.
+            code, text = await game.run_bot(slot, f"127.1:{server.port}", "password=secret", folder="bare")
+            if code != 5 or "no encrypted connection" not in text:
+                raise SystemExit(f"a server without TLS: {code} {text}")
+            code, text = await game.run_bot(slot, f"ws://127.1:{server.port}", "password=secret", "stop=1", folder="bare")
+            if code != 3:
+                raise SystemExit(f"without TLS, as the player wants it: {code} {text}")
+            shutil.rmtree(folder / f"home{slot}bare")
         if name == "password and TLS":
             for wrong, want in (([], "needs a password"), (["password=no"], "password is wrong")):
                 code, text = await game.run_bot(game.mine[0], address, *wrong, environment=environment, folder="wrong")
@@ -318,6 +337,32 @@ async def scenario(name: str, arguments: argparse.Namespace, folder: pathlib.Pat
             code, text = await game.run_bot(game.mine[0], address, *extra, folder="distrust")
             if code != 5 or "certificate" not in text:
                 raise SystemExit(f"a certificate that nobody knows: {code} {text}")
+        if name == "another multiworld":
+            # The room is gone after some finds. At its address is another one with the same name, and the first is back later at another address.
+            slot = game.mine[0]
+            code, before = await game.run_bot(slot, address, "quit=12", "pace=20")
+            if code != 4:
+                raise SystemExit(f"the beginning: {code} {before}")
+            await server.stop()
+            another = Game(arguments, folder / "another", players, seed + 1000)
+            another.rename(game.data["seed_name"])
+            intruder = Server(another.archipelago, another.file, folder / "another")
+            intruder.command[intruder.command.index(str(intruder.port))] = str(server.port)
+            intruder.port = server.port
+            await intruder.start()
+            code, text = await game.run_bot(slot, address)
+            await intruder.stop()
+            if code != 5 or "Another multiworld" not in text:
+                raise SystemExit(f"another multiworld with the same name: {code} {text}")
+            with socket.socket() as free:
+                free.bind(("127.0.0.1", 0))
+                moved = free.getsockname()[1]
+            server.command[server.command.index(str(server.port))] = str(moved)
+            server.port = moved
+            address = f"localhost:{moved}"
+            for other in others_play:
+                other.address = f"{scheme}://{address}"
+            await server.start()
         if name in ("interruptions", "server restarts"):
             bots = [asyncio.create_task(interrupted(game, slot, address, random.Random(rng.random()), "time=120")) for slot in game.mine]
         else:
@@ -353,7 +398,7 @@ async def scenario(name: str, arguments: argparse.Namespace, folder: pathlib.Pat
     return f"{len(game.mine)} of this game, {len(game.others)} others, items {note.strip()}"
 
 
-SCENARIOS = ("plain", "interruptions", "server restarts", "password and TLS", "DeathLink", "one slot twice", "release and collect", "refusals")
+SCENARIOS = ("plain", "interruptions", "server restarts", "password and TLS", "DeathLink", "one slot twice", "release and collect", "refusals", "another multiworld")
 
 
 async def main() -> None:

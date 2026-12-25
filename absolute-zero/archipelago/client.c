@@ -7,6 +7,7 @@
 #include <string.h>
 
 enum { MOST_PLAYERS = 4096, MOST_ITEMS = 1 << 20, MOST_HINTS = 4096, HANDLES_EVERYTHING = 7, STATUS_GOAL = 30 };
+#define CLEARED "mkmsz_cleared_%d_%d" /* in the server's data storage, by team and slot */
 
 typedef struct {
     int64_t id;
@@ -484,8 +485,8 @@ static void hear_login(Client *c, const Json *j)
     Message m = {0};
     put(&m, "[{\"cmd\":\"LocationScouts\",\"create_as_hint\":0,\"locations\":[");
     for (int i = 0; i < PLACES_WITH_CLEARS; ++i) put(&m, i ? ",%d" : "%d", i + AP_FIRST_ID);
-    put(&m, "]},{\"cmd\":\"Get\",\"keys\":[\"_read_hints_%d_%d\",\"_read_client_status_%d_%d\"]},{\"cmd\":\"SetNotify\",\"keys\":[\"_read_hints_%d_%d\"]}]",
-        c->team, c->slot, c->team, c->slot, c->team, c->slot);
+    put(&m, "]},{\"cmd\":\"Get\",\"keys\":[\"_read_hints_%d_%d\",\"_read_client_status_%d_%d\",\"" CLEARED "\"]},{\"cmd\":\"SetNotify\",\"keys\":[\"_read_hints_%d_%d\"]}]",
+        c->team, c->slot, c->team, c->slot, c->team, c->slot, c->team, c->slot);
     send(c, &m);
 }
 
@@ -554,10 +555,11 @@ static void read_hints(Client *c, const Json *list)
     c->hint_count = count;
 }
 
-static bool is_mine(const Client *c, const char *key, const char *what)
+/* `form` of a key, for this player. */
+static bool is_mine(const Client *c, const char *key, const char *form)
 {
     char mine[64];
-    snprintf(mine, sizeof mine, "_read_%s_%d_%d", what, c->team, c->slot);
+    snprintf(mine, sizeof mine, form, c->team, c->slot);
     return !strcmp(key, mine);
 }
 
@@ -642,10 +644,12 @@ static void hear_command(Client *c, const Json *j, const char *text, size_t size
     else if (!strcmp(cmd, "Bounced")) hear_bounce(c, j);
     else if (!strcmp(cmd, "Retrieved")) {
         const Json *keys = json_get(j, "keys");
+        int64_t bits;
         for (const Json *k = keys && keys->kind == JSON_OBJECT ? keys->first : NULL; k; k = k->next)
-            if (is_mine(c, k->key, "hints")) read_hints(c, k);
-            else if (is_mine(c, k->key, "client_status") && k->kind == JSON_NUMBER && k->number == STATUS_GOAL) c->status = STATUS_GOAL;
-    } else if (!strcmp(cmd, "SetReply") && is_mine(c, json_text(j, "key", ""), "hints")) read_hints(c, json_get(j, "value"));
+            if (is_mine(c, k->key, "_read_hints_%d_%d")) read_hints(c, k);
+            else if (is_mine(c, k->key, "_read_client_status_%d_%d") && k->kind == JSON_NUMBER && k->number == STATUS_GOAL) c->status = STATUS_GOAL;
+            else if (is_mine(c, k->key, CLEARED) && whole(k, 0, 255, &bits)) c->cleared |= (uint8_t)bits;
+    } else if (!strcmp(cmd, "SetReply") && is_mine(c, json_text(j, "key", ""), "_read_hints_%d_%d")) read_hints(c, json_get(j, "value"));
 }
 
 /* A text with a zero in it is allowed to a server and not to json_read.
@@ -740,6 +744,16 @@ void client_check(Client *c, const uint8_t *collected)
     if (!count) return;
     put(&m, "]}]");
     send(c, &m);
+}
+
+void client_cleared(Client *c, uint8_t stages)
+{
+    if (!c->connected || !(stages & ~c->cleared)) return;
+    Message m = {0};
+    /* It adds to what is there, whoever comes first. */
+    put(&m, "[{\"cmd\":\"Set\",\"key\":\"" CLEARED "\",\"default\":0,\"want_reply\":false,\"operations\":[{\"operation\":\"or\",\"value\":%u}]}]", c->team, c->slot, stages);
+    send(c, &m);
+    c->cleared |= stages;
 }
 
 static void report(Client *c, int status)

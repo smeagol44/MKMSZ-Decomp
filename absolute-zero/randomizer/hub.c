@@ -47,6 +47,7 @@ static void fill_room(Hub *h)
 {
     const Client *c = client(h);
     if (!hub_online(h)) add(h, ROW_RETRY, 0, NULL);
+    if (!hub_online(h) && h->lobby && h->lobby->link.bare) add(h, ROW_PLAIN, 0, NULL);
     add(h, ROW_HINTS, 0, NULL);
     add(h, ROW_TALK, 0, NULL);
     add(h, ROW_DEATH, 0, NULL);
@@ -136,7 +137,7 @@ static void fill(Hub *h)
         break;
     case HUB_SURE:
         add(h, ROW_BACK, 0, NULL);
-        add(h, h->sure == HUB_AGAIN ? ROW_AGAIN : h->sure == HUB_RELEASE ? ROW_RELEASE : h->sure == HUB_COLLECT ? ROW_COLLECT : ROW_DELETE, 0, NULL);
+        add(h, h->sure == HUB_AGAIN ? ROW_AGAIN : h->sure == HUB_RELEASE ? ROW_RELEASE : h->sure == HUB_COLLECT ? ROW_COLLECT : h->sure == HUB_PLAIN ? ROW_PLAIN : ROW_DELETE, 0, NULL);
         return;
     case HUB_IMPORT:
         add(h, ROW_IMAGE, 0, NULL);
@@ -465,7 +466,10 @@ void hub_refresh(Hub *h)
             show(h, h->up[HUB_WAIT]);
             for (int i = 0; i < h->count; ++i)
                 if (h->rows[i].item == ROW_TEXT && h->rows[i].choice == (int)wrong) choose(h, i);
-            hub_say(h, h->state, false);
+            if (h->lobby->link.bare) {
+                h->sure = HUB_PLAIN;
+                go(h, HUB_SURE);
+            } else hub_say(h, h->state, false);
         }
         return;
     }
@@ -563,6 +567,23 @@ static void act(Hub *h, HubRequest what)
     h->request = what;
 }
 
+/* The address says it from now on, so that this is asked once for a session. */
+static void go_plain(Hub *h)
+{
+    char bare[sizeof h->server];
+    if (h->screen == HUB_ROOM) {
+        snprintf(h->server, sizeof h->server, "%s", h->lobby->seat.server);
+        snprintf(h->password, sizeof h->password, "%s", h->lobby->seat.password);
+    }
+    snprintf(bare, sizeof bare, "%s", h->server);
+    snprintf(h->server, sizeof h->server, "ws://%.*s", (int)sizeof h->server - 6, bare);
+    if (h->screen == HUB_ROOM) h->request = HUB_MOVE;
+    else {
+        go(h, HUB_WAIT);
+        h->request = HUB_CONNECT;
+    }
+}
+
 static void activate(Hub *h)
 {
     if (h->selected < 0) {
@@ -609,6 +630,12 @@ static void activate(Hub *h)
     case ROW_DELETE: act(h, h->screen == HUB_SEAT || (h->screen == HUB_SURE && h->up[HUB_SURE] == HUB_SEAT) ? HUB_FORGET : HUB_DELETE); break;
     case ROW_RELEASE: act(h, HUB_RELEASE); break;
     case ROW_COLLECT: act(h, HUB_COLLECT); break;
+    case ROW_PLAIN:
+        act(h, HUB_PLAIN);
+        if (h->request != HUB_PLAIN) break; /* asked first */
+        h->request = HUB_NOTHING;
+        go_plain(h);
+        break;
     case ROW_TEXT: begin_typing(h, (HubField)h->rows[h->selected].choice); break;
     case ROW_SIT:
         if (h->screen == HUB_NET && h->lobby->seated) hub_sit(h);
@@ -873,7 +900,8 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
         [ROW_AGAIN] = "Import again", [ROW_DELETE] = "Delete", [ROW_UPDATE] = "Update characters",
         [ROW_SIT] = "Continue", [ROW_JOIN] = "New connection", [ROW_SEATS] = "Sessions", [ROW_SEAT] = "Damaged session", [ROW_TEXT] = "",
         [ROW_CONNECT] = "Connect", [ROW_ROOM] = "Multiworld", [ROW_RETRY] = "Connect now", [ROW_HINTS] = "Hints", [ROW_TALK] = "Messages",
-        [ROW_ASK] = "Ask for a hint", [ROW_HINT] = "", [ROW_RELEASE] = "Release", [ROW_COLLECT] = "Collect", [ROW_DEATH] = "DeathLink"};
+        [ROW_ASK] = "Ask for a hint", [ROW_HINT] = "", [ROW_RELEASE] = "Release", [ROW_COLLECT] = "Collect", [ROW_DEATH] = "DeathLink",
+        [ROW_PLAIN] = "Go on without encryption"};
     static const char *const fields[] = {"Seed", "Server", "Slot name", "Password", "Say"};
     const Client *c = client(h);
     const ApHint *hint = hub_hint(h, row);
@@ -883,7 +911,7 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
     const char *text = r->item == ROW_CHOICE ? choice_info[r->choice].label : labels[r->item];
     if (h->screen == HUB_SOUL && r->item == ROW_ROSTER) text = "Manage characters";
     if (h->screen == HUB_REPLACE && r->item == ROW_BACK) text = "Keep my run";
-    if (h->screen == HUB_SURE && r->item == ROW_BACK) text = "Leave it as it is";
+    if (h->screen == HUB_SURE && r->item == ROW_BACK) text = h->sure == HUB_PLAIN ? "Don't connect" : "Leave it as it is";
     if (h->screen == HUB_SETTINGS && r->item == ROW_RULES) text = "Rules of new runs";
     if (h->screen == HUB_WAIT) text = "Cancel";
     if (h->screen == HUB_ROOM && r->item == ROW_JOIN) text = "Server address";
@@ -953,9 +981,9 @@ const char *hub_note(const Hub *h)
     case ROW_SEAT: return "Continue or delete";
     case ROW_TEXT:
         switch (h->rows[h->selected].choice) {
-        case FIELD_SERVER: return "As the room's page shows it, such as archipelago.gg:38281";
+        case FIELD_SERVER: return "As the room's page shows it, such as archipelago.gg:38281. ws:// before it: not encrypted";
         case FIELD_NAME: return "The name in your YAML file";
-        case FIELD_PASSWORD: return "Only if the room asks for one. It is kept with the session";
+        case FIELD_PASSWORD: return "Only if the room asks for one. It is kept in the session's file, where it can be read";
         default: return h->typing ? "Enter: send it to everybody. A command begins with !" : "Enter: write to everybody.  Left and right: earlier and later messages";
         }
     case ROW_ROOM: return "The connection, hints and messages";
@@ -964,6 +992,7 @@ const char *hub_note(const Hub *h)
     case ROW_TALK: return "What happened, and a line to the other players";
     case ROW_DEATH: return h->lobby && h->lobby->seat.death_link ? "When somebody with DeathLink falls, so do you, and the other way round" : "Falls are nobody else's business";
     case ROW_RELEASE: return "Sends out everything that still lies in your world";
+    case ROW_PLAIN: return "This server offers no encrypted connection. You are asked first";
     case ROW_COLLECT: return "Brings everything of yours from the other worlds";
     case ROW_HINT: return hub_row_steps(h, h->selected) ? "Left and right: tell the finder whether you need it" : "";
     case ROW_SEED: return h->typing ? "Type any text. The same text gives the same run" : "Left and right: another one. Enter: type your own";

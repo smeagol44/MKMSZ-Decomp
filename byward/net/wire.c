@@ -28,7 +28,7 @@ struct Wire {
     SDL_Mutex *lock;
     int holders;
     WireState state;
-    bool leaving, secure;
+    bool leaving, secure, bare;
     Queue in, out;
     size_t waiting; /* bytes that nobody has taken yet */
     char error[WIRE_ERROR];
@@ -330,10 +330,12 @@ static bool upgrade(Wire *w)
 
 static bool begin(Wire *w)
 {
-    const bool near = wire_near(w->address.host);
+    /* Far away it is TLS or nothing: whoever sits on the way could make it
+     * fail, and would then read everything. */
+    const bool any = w->address.scheme == WIRE_ANY, near = any && wire_near(w->address.host);
     char first[WIRE_ERROR] = "";
-    for (int i = 0; i < (w->address.scheme == WIRE_ANY ? 2 : 1); ++i) {
-        const bool secure = w->address.scheme == WIRE_ANY ? near == (i == 1) : w->address.scheme == WIRE_SECURE;
+    for (int i = 0; i < (near ? 2 : 1); ++i) {
+        const bool secure = near ? i == 1 : w->address.scheme != WIRE_PLAIN;
         StreamCall call = {.error = w->why, .error_size = sizeof w->why, .patience = w->patience, .authority = w->authority,
                            .gone = leaving, .context = w};
         *w->why = 0;
@@ -345,9 +347,13 @@ static bool begin(Wire *w)
             SDL_UnlockMutex(w->lock);
             return true;
         }
+        const bool bare = !w->stream && any && !near;
         stream_close(w->stream);
         w->stream = NULL;
         if (call.unreached || call.distrusted || leaving(w)) return false;
+        SDL_LockMutex(w->lock);
+        w->bare = bare;
+        SDL_UnlockMutex(w->lock);
         if (!*first) memcpy(first, w->why, sizeof first);
     }
     /* What the usual way said is of more use. */
@@ -474,6 +480,14 @@ bool wire_secure(Wire *w)
     const bool secure = w->secure;
     SDL_UnlockMutex(w->lock);
     return secure;
+}
+
+bool wire_bare(Wire *w)
+{
+    SDL_LockMutex(w->lock);
+    const bool bare = w->bare;
+    SDL_UnlockMutex(w->lock);
+    return bare;
 }
 
 void wire_error(Wire *w, char *text, size_t size)

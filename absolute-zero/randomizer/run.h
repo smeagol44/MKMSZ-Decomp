@@ -113,6 +113,9 @@ void randomizer_received(Stage *stage, uint32_t count); /* Share.received */
 /* Somebody else emptied these places, a bit each as in Progress. */
 void run_empty(Progress *run, const uint8_t *collected);
 void randomizer_empty(Stage *stage, const uint8_t *collected);
+/* Stages that he cleared elsewhere, a bit each. */
+void run_cleared(Progress *run, uint8_t stages);
+void randomizer_cleared(Stage *stage, uint8_t stages);
 /* The next moment on firm ground is his last. */
 void randomizer_kill(Stage *stage);
 bool run_enters(const Progress *run, const Plan *plan, int stage); /* whether the stage is open */

@@ -19,6 +19,7 @@ typedef struct {
     Client client;
     LinkState state;
     bool lasting;
+    bool bare; /* why it failed: a server without encryption, which the player has to allow with ws:// */
     char server[WIRE_HOST + 32], error[WIRE_ERROR];
     /* The rest is link.c's own. */
     WireAddress address;
@@ -32,6 +33,10 @@ typedef struct {
  * address can't be one. The login's room makes it a session that goes on. */
 bool link_open(Link *l, const char *server, const ClientLogin *login, const char *cache, bool lasting, uint64_t now);
 void link_poll(Link *l, uint64_t now);
+/* Whether others on the way can't read along. Known from LINK_JOINING on. */
+bool link_secure(const Link *l);
+/* It isn't what the player wants, and trying again won't change that. */
+void link_refuse(Link *l, const char *reason);
 /* Lost or refused: now, instead of later or never. */
 void link_retry(Link *l, uint64_t now);
 /* patience: milliseconds for the last messages to leave. */

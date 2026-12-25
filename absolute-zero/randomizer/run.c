@@ -120,6 +120,12 @@ void run_empty(Progress *run, const uint8_t *collected)
     for (unsigned i = 0; i < sizeof run->collected; ++i) run->collected[i] |= collected[i];
 }
 
+void run_cleared(Progress *run, uint8_t stages)
+{
+    run->cleared |= stages;
+    run->share.won |= stages >> (WORLD_STAGES - 1) & 1; /* the last one ends with Shinnok */
+}
+
 /* The page that takes one more item, preferring the shown one. */
 static int page_with_room(const Progress *run, int *slot)
 {
@@ -813,6 +819,11 @@ void randomizer_received(Stage *stage, uint32_t count)
 void randomizer_empty(Stage *stage, const uint8_t *collected)
 {
     run_empty(&state((Machine *)(void *)stage)->run, collected);
+}
+
+void randomizer_cleared(Stage *stage, uint8_t stages)
+{
+    run_cleared(&state((Machine *)(void *)stage)->run, stages);
 }
 
 void randomizer_kill(Stage *stage)

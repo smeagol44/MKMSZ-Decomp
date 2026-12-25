@@ -31,13 +31,17 @@ typedef struct {
 
 typedef enum { WIRE_CONNECTING, WIRE_OPEN, WIRE_CLOSED } WireState;
 typedef struct Wire Wire;
-/* Without a scheme it tries TLS and then goes without, the other way around
- * nearby. A server whose certificate is refused is never asked again without
- * TLS. NULL: no memory or no thread. */
+/* Without a scheme it is TLS, except nearby, where it first tries without. It
+ * never goes from TLS to none by itself: that takes ws:// in the address, which
+ * is for a person to decide. NULL: no memory or no thread. */
 Wire *wire_open(const WireAddress *address, const WireOptions *options);
 WireState wire_state(Wire *wire);
 /* Once it is open: which way it went. */
 bool wire_secure(Wire *wire);
+/* Once it is closed: somebody is there, but TLS came to nothing for another
+ * reason than the certificate, and the address didn't ask for it. The server may
+ * have none. */
+bool wire_bare(Wire *wire);
 /* Why it is closed, in words for a person. Empty before. */
 void wire_error(Wire *wire, char *text, size_t size);
 /* Text in UTF-8. False once it is closed. What is sent while it still

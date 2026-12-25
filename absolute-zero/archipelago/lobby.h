@@ -37,6 +37,7 @@ typedef struct Lobby {
     unsigned heard, news; /* lines of the server and finds in the stage that were told */
     uint64_t death_at;
     bool unsaved;         /* a disk that is full or read-only */
+    uint64_t save_again;  /* and then not for every picture */
 } Lobby;
 
 void lobby_open(Lobby *l, const char *home);
@@ -52,6 +53,8 @@ bool lobby_sit(Lobby *l, unsigned entry, uint64_t now);
 /* Another address or password for the open session. */
 void lobby_move(Lobby *l, const char *server, const char *password, uint64_t now);
 void lobby_leave(Lobby *l);
+/* Everything into the file now, if it isn't there. False: it can't be written. */
+bool lobby_save(Lobby *l);
 /* The file of a session and all that belongs to it. */
 bool lobby_delete(Lobby *l, unsigned entry);
 void lobby_death_link(Lobby *l, bool on);

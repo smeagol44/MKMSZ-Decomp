@@ -501,12 +501,18 @@ static bool tell_older(const Desk *d, HubScreen door, char *text, size_t size)
     return true;
 }
 
+static void leave_lobby(Desk *d)
+{
+    if (d->lobby.seated || d->lobby.link.state != LINK_OFF) lobby_leave(&d->lobby);
+}
+
 void desk_enter(Desk *d, HubScreen door)
 {
     Hub *h = &d->hub;
     d->waiting = HUB_NOTHING;
     char text[sizeof h->notice];
-    if (door != HUB_NET) desk_outside(d);
+    if (door != HUB_NET) leave_lobby(d);
+    d->warned = false;
     const bool good = load_run(d) || door != HUB_HOME;
     find_saves(d);
     if (door == HUB_NET) lobby_list(&d->lobby);
@@ -519,9 +525,16 @@ void desk_enter(Desk *d, HubScreen door)
 
 /* ---- Archipelago ------------------------------------------------------------ */
 
-void desk_outside(Desk *d)
+bool desk_outside(Desk *d)
 {
-    if (d->lobby.seated || d->lobby.link.state != LINK_OFF) lobby_leave(&d->lobby);
+    if (!lobby_save(&d->lobby) && !d->warned) {
+        d->warned = true;
+        hub_say(&d->hub, "Your session can't be saved. Check free space and permissions, or go back once more and lose what is new.", false);
+        return false;
+    }
+    d->warned = false;
+    leave_lobby(d);
+    return true;
 }
 
 /* The hub shows a session as it shows a run. */

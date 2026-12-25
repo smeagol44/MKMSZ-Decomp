@@ -40,6 +40,7 @@ static void store(void *context, const char *game, const char *checksum, const c
 static void go(Link *l, uint64_t now)
 {
     client_again(&l->client);
+    l->bare = false;
     l->wire = wire_open(&l->address, NULL);
     l->state = l->wire ? LINK_TRYING : LINK_FAILED;
     l->since = now;
@@ -89,6 +90,14 @@ void link_retry(Link *l, uint64_t now)
     go(l, now);
 }
 
+void link_refuse(Link *l, const char *reason)
+{
+    SDL_strlcpy(l->error, reason, sizeof l->error);
+    if (l->wire) wire_close(l->wire, 0);
+    l->wire = NULL;
+    l->state = LINK_FAILED;
+}
+
 void link_poll(Link *l, uint64_t now)
 {
     if (l->state == LINK_WAITING && now >= l->again) go(l, now);
@@ -102,13 +111,19 @@ void link_poll(Link *l, uint64_t now)
         free(text);
     }
     if (l->client.state == CLIENT_REFUSED) {
-        SDL_strlcpy(l->error, l->client.error, sizeof l->error);
-        wire_close(l->wire, 0);
-        l->wire = NULL;
-        l->state = LINK_FAILED;
+        link_refuse(l, l->client.error);
         return;
     }
-    if (wire == WIRE_OPEN && l->address.scheme == WIRE_ANY) l->address.scheme = wire_secure(l->wire) ? WIRE_SECURE : WIRE_PLAIN;
+    /* What the first try found out holds from then on, in the session's file
+     * too, so that a server with TLS is never asked without. */
+    if (wire == WIRE_OPEN && l->address.scheme == WIRE_ANY) {
+        l->address.scheme = wire_secure(l->wire) ? WIRE_SECURE : WIRE_PLAIN;
+        if (link_secure(l) && wire_near(l->address.host)) {
+            SDL_memmove(l->server + 6, l->server, sizeof l->server - 6);
+            SDL_memcpy(l->server, "wss://", 6);
+            l->server[sizeof l->server - 1] = 0;
+        }
+    }
     if (wire == WIRE_OPEN && l->state == LINK_TRYING) {
         l->state = LINK_JOINING;
         l->since = now;
@@ -125,9 +140,16 @@ void link_poll(Link *l, uint64_t now)
     if (wire == WIRE_CLOSED) {
         char reason[WIRE_ERROR];
         wire_error(l->wire, reason, sizeof reason);
+        l->bare = wire_bare(l->wire);
+        if (l->bare) SDL_strlcpy(reason, "This server offers no encrypted connection.", sizeof reason);
         lost(l, now, *reason ? reason : "The connection was lost.");
     } else if (l->state == LINK_JOINING && l->client.state == CLIENT_GREETING && now - l->since > GREETING_TIME)
         lost(l, now, "The server doesn't answer like one of Archipelago's.");
+}
+
+bool link_secure(const Link *l)
+{
+    return l->address.scheme == WIRE_SECURE;
 }
 
 void link_close(Link *l, unsigned patience)

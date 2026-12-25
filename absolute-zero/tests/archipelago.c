@@ -1,8 +1,11 @@
 /* Archipelago without a server or any game data: the client against messages
  * as a server writes them and against nonsense, items that come twice or in
- * any order, the file of a session whole and damaged, and its menus. Against
+ * any order, the file of a session whole, damaged and not written at all, and
+ * its menus. Against
  * a real server it is archipelago/tests/multiworld.py. */
 #include "hub.h"
+#include "hud.h"
+#include <SDL3/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,6 +47,10 @@ static char *packages(const char *game, bool own)
     return text;
 }
 
+/* The next login is to a multiworld with these. */
+static const char *seed = "0123456789ABCDEF";
+static int goal = AP_GOAL_FORTRESS;
+
 static char *login(int format, int required, unsigned checked)
 {
     char *text = malloc(8192);
@@ -53,9 +60,9 @@ static char *login(int format, int required, unsigned checked)
     for (unsigned i = 0; i < checked; ++i) n += (size_t)sprintf(text + n, "%s%u", i ? "," : "", i + AP_FIRST_ID);
     n += (size_t)sprintf(text + n, "],\"missing_locations\":[");
     for (unsigned i = checked; i < PLACES_WITH_CLEARS; ++i) n += (size_t)sprintf(text + n, "%s%u", i > checked ? "," : "", i + AP_FIRST_ID);
-    sprintf(text + n, "],\"slot_data\":{\"format\":%d,\"seed\":\"0123456789ABCDEF\",\"power_order\":[8,7,6,5,4,3,2,1,0],\"goal\":0,\"required_powers\":%d,"
+    sprintf(text + n, "],\"slot_data\":{\"format\":%d,\"seed\":\"%s\",\"power_order\":[8,7,6,5,4,3,2,1,0],\"goal\":%d,\"required_powers\":%d,"
                       "\"stage_access\":1,\"powers\":0,\"shuffled_enemies\":1,\"difficulty\":2,\"lives\":5,\"continues\":3,\"keep_health\":0,\"death_link\":1,"
-                      "\"death_link_amnesty\":2}}]", format, required);
+                      "\"death_link_amnesty\":2}}]", format, seed, goal, required);
     return text;
 }
 
@@ -270,9 +277,13 @@ static int session(void)
     seat_folder(&seat, folder);
     seat_folder(&again, other);
     CHECK(!strcmp(folder, other));
+    CHECK(seat_same(&seat, &c) && seat_same(&again, &c));
     seat.slot = 2;
     seat_folder(&seat, other);
-    CHECK(strcmp(folder, other));
+    CHECK(strcmp(folder, other) && !seat_same(&seat, &c));
+    seat.slot = again.slot;
+    seat.scout[5].item++; /* generated again, and something lies elsewhere */
+    CHECK(!seat_same(&seat, &c));
     /* Without any one of its lines it is refused or complete, never half of it. */
     unsigned refused = 0;
     for (const char *line = text; *line;) {
@@ -289,6 +300,157 @@ static int session(void)
         CHECK(!seat_read(&again, cut));
     }
     client_close(&c);
+    return 0;
+}
+
+/* ---- The lobby, with files and without a server --------------------------------- */
+
+/* The connection is there, and this is what the server has. */
+static int arrive(Lobby *l, unsigned checked, const char *items)
+{
+    link_close(&l->link, 0);
+    if (join(&l->link.client, checked)) return 1;
+    if (items) HEAR(&l->link.client, items);
+    l->link.state = LINK_ON;
+    if (!l->seated) lobby_poll(l, NULL, 1);
+    return 0;
+}
+
+/* What waits to go out, and how often this is in it. */
+static unsigned sent(Client *c, const char *what)
+{
+    unsigned n = 0;
+    for (char *text; (text = client_next(c)) != NULL; free(text))
+        for (const char *p = text; (p = strstr(p, what)) != NULL; p += strlen(what)) ++n;
+    return n;
+}
+
+static unsigned hold(const Progress *run, Reward reward)
+{
+    unsigned n = run->share.owed[reward];
+    for (int b = 0; b < BOXES; ++b)
+        for (int i = 0; i < SLOTS; ++i) n += run->box[b][i] == reward_info[reward].item;
+    return n;
+}
+
+/* A folder in the place of the file that is written first keeps it from being
+ * written, on every system and for every user. */
+static bool block(const Lobby *l, bool on)
+{
+    char folder[SEAT_FOLDER], path[600], inside[620];
+    seat_folder(&l->seat, folder);
+    snprintf(path, sizeof path, "%s%s/session.txt.tmp", l->folder, folder);
+    snprintf(inside, sizeof inside, "%s/x", path);
+    return on ? SDL_CreateDirectory(inside) : SDL_RemovePath(inside) && SDL_RemovePath(path);
+}
+
+static int lobbies(const char *home)
+{
+    static const char gift[] = "[{\"cmd\":\"ReceivedItems\",\"index\":0,\"items\":[{\"item\":1,\"location\":77,\"player\":2,\"flags\":0}]}]";
+    static Lobby l;
+    enum { PLACE = 3 }; /* what lies there is for the other player */
+    char first[SEAT_FOLDER], second[SEAT_FOLDER];
+    lobby_open(&l, home);
+    lobby_list(&l);
+    while (l.count) CHECK(lobby_delete(&l, 0)); /* of an earlier test */
+
+    /* A disk that fails: the find and the gift are in no file, and the player
+     * goes back to the menu out of an unfinished stage. */
+    CHECK(!arrive(&l, 0, NULL) && l.seated && lobby_kept(&l) && l.count == 1 && !l.seat.death_link == !l.seat.rules.death_link);
+    const unsigned had = hold(&l.seat.run, client_reward(1));
+    CHECK(block(&l, true));
+    CHECK(run_find(&l.seat.run, &l.plan, PLACE) && (int)l.plan.at[PLACE] >= FOREIGN);
+    HEAR(&l.link.client, gift);
+    lobby_poll(&l, NULL, 2);
+    CHECK(!lobby_kept(&l) && sent(&l.link.client, "\"locations\":[4]") == 1 && hold(&l.seat.run, client_reward(1)) == had + 1);
+    lobby_poll(&l, NULL, 3);
+    CHECK(!lobby_kept(&l) && !lobby_save(&l)); /* it isn't taken for written */
+    CHECK(block(&l, false));
+    lobby_return(&l);
+    CHECK(lobby_kept(&l));
+    lobby_close(&l);
+
+    /* The program starts again. The server never heard of the find, and sends
+     * all of its items once more, now and after another start. */
+    for (int i = 0; i < 2; ++i) {
+        lobby_open(&l, home);
+        lobby_list(&l);
+        CHECK(l.count == 1 && lobby_sit(&l, 0, 0) && run_has(&l.seat.run, PLACE) && l.seat.run.share.received == 1 && !l.seat.run.cleared);
+        CHECK(!arrive(&l, 0, gift));
+        lobby_poll(&l, NULL, 4);
+        CHECK(l.link.state == LINK_ON && sent(&l.link.client, "\"locations\":[4]") == 1);
+        CHECK(l.seat.run.share.received == 1 && hold(&l.seat.run, client_reward(1)) == had + 1 && !run_find(&l.seat.run, &l.plan, PLACE));
+        if (!i) lobby_close(&l);
+    }
+
+    /* The same room's name with another multiworld behind it, which begins
+     * with nothing. That an open session keeps away from it takes a server
+     * and is in multiworld.py. */
+    seat_folder(&l.seat, first);
+    seed = "FEDCBA9876543210";
+    lobby_leave(&l);
+    CHECK(!arrive(&l, 0, NULL) && l.seated && l.count == 2);
+    seat_folder(&l.seat, second);
+    CHECK(strcmp(first, second) && !run_has(&l.seat.run, PLACE) && !l.seat.run.share.received);
+    lobby_leave(&l);
+    seed = "0123456789ABCDEF";
+    /* And the first one is found again at whatever address. */
+    CHECK(!arrive(&l, 0, NULL) && l.count == 2 && run_has(&l.seat.run, PLACE));
+    lobby_leave(&l);
+
+    /* The goal of all stages: Shinnok first, then the last stage, and each
+     * only counts from the player's own hand. */
+    goal = AP_GOAL_ALL_STAGES;
+    CHECK(!arrive(&l, PLACES_WITH_CLEARS, NULL) && l.count == 3); /* a !collect has emptied everything */
+    lobby_poll(&l, NULL, 5);
+    CHECK(run_has(&l.seat.run, CLEARS) && !l.seat.run.cleared && !seat_won(&l.seat));
+    l.seat.run.cleared = 0x7f & ~0x10;
+    l.seat.run.share.won = true;
+    lobby_poll(&l, NULL, 6);
+    CHECK(!seat_won(&l.seat) && seat_cleared(&l.seat) == CLEAR_COUNT - 1);
+    char *text;
+    unsigned goals = 0, stored = 0;
+    while ((text = client_next(&l.link.client)) != NULL) {
+        goals += strstr(text, "\"status\":30") != NULL;
+        stored += strstr(text, "\"mkmsz_cleared_0_1\"") && strstr(text, "\"value\":239}"); /* 0xef: Shinnok, too */
+        free(text);
+    }
+    CHECK(!goals && stored == 1);
+    lobby_leave(&l);
+    /* On another computer, which has no file of it. */
+    CHECK(lobby_delete(&l, 0) && l.count == 2);
+    CHECK(!arrive(&l, 0, "[{\"cmd\":\"Retrieved\",\"keys\":{\"mkmsz_cleared_0_1\":239,\"mkmsz_cleared_0_2\":255}}]"));
+    CHECK(l.seat.run.cleared == 0xef && l.seat.run.share.won && !seat_won(&l.seat));
+    l.seat.run.cleared |= 0x10;
+    lobby_poll(&l, NULL, 7);
+    lobby_poll(&l, NULL, 8);
+    CHECK(seat_won(&l.seat) && sent(&l.link.client, "\"status\":30") == 1);
+    goal = AP_GOAL_FORTRESS;
+    while (l.count) CHECK(lobby_delete(&l, 0));
+    lobby_close(&l);
+    return 0;
+}
+
+/* The item that opens a stage opens the engine's stage of that name and no
+ * other, wherever its number is. */
+static int ways(void)
+{
+    static const int number[WORLD_STAGES] = {0, 1, 2, 3, 4, 5, 8, 9};
+    static const char *const name[WORLD_STAGES] = {"Temple", "Wind", "Water", "Earth", "Prison", "Fire", "Bridge", "Fortress"};
+    Plan plan = {.network = true};
+    for (unsigned i = 0; i < WORLD_STAGES; ++i) {
+        Progress run = {0};
+        char text[96];
+        const int reward = client_reward(51 + (int)i); /* as in items.py, for good */
+        CHECK(reward == STAGE_ITEM + (int)i);
+        run_receive(&run, &plan, (Reward)reward, -1);
+        reward_text(&plan, (Reward)reward, 0, text, sizeof text);
+        CHECK(strstr(text, name[i]) && world_stages[i].number == number[i] && !strcmp(world_stages[i].name, name[i]));
+        for (unsigned j = 0; j < WORLD_STAGES; ++j) CHECK(run_enters(&run, &plan, number[j]) == (i == j));
+        /* Fortress has no place of its own: its end is the goal. */
+        const int place = clear_place(number[i]);
+        CHECK(i < CLEAR_COUNT ? place >= CLEARS && places[place].stage == number[i] : place < 0);
+    }
     return 0;
 }
 
@@ -340,8 +502,27 @@ static int menus(void)
     hub_refresh(&h);
     CHECK(h.screen == HUB_JOIN); /* the link is off, so that came to nothing */
     press(&h, HUB_DOWN, 3);
+    /* A server without encryption: he is asked, and Back is the first answer. */
+    for (int i = 0; i < 2; ++i) {
+        press(&h, HUB_ACCEPT, 1);
+        CHECK(h.screen == HUB_WAIT && hub_take(&h) == HUB_CONNECT && !strcmp(h.server, "localhost"));
+        lobby.link.state = LINK_FAILED;
+        lobby.link.bare = true;
+        hub_refresh(&h);
+        CHECK(h.screen == HUB_SURE && h.selected == 0 && h.rows[0].item == ROW_BACK && h.rows[1].item == ROW_PLAIN && !hub_take(&h));
+        press(&h, HUB_DOWN, i);
+        press(&h, HUB_ACCEPT, 1);
+        lobby.link.bare = false;
+        if (i) break;
+        CHECK(h.screen == HUB_JOIN && !hub_take(&h) && h.selected == 0); /* at the address */
+        press(&h, HUB_DOWN, 3);
+    }
+    CHECK(h.screen == HUB_WAIT && hub_take(&h) == HUB_CONNECT && !strcmp(h.server, "ws://localhost"));
     press(&h, HUB_ACCEPT, 1);
-    hub_take(&h);
+    CHECK(h.screen == HUB_JOIN && hub_take(&h) == HUB_LEAVE);
+    press(&h, HUB_DOWN, h.count - 2 - h.selected);
+    press(&h, HUB_ACCEPT, 1);
+    CHECK(hub_take(&h) == HUB_CONNECT);
     lobby.link.state = LINK_TRYING;
     hub_refresh(&h);
     CHECK(h.screen == HUB_WAIT);
@@ -377,8 +558,20 @@ static int menus(void)
     lobby.link.state = LINK_WAITING;
     hub_refresh(&h);
     CHECK(h.rows[0].item == ROW_RETRY && h.rows[h.selected].item == ROW_TALK);
+    lobby.link.bare = true;
+    hub_refresh(&h);
+    CHECK(h.rows[1].item == ROW_PLAIN && h.rows[h.selected].item == ROW_TALK);
+    press(&h, HUB_UP, 2);
+    press(&h, HUB_ACCEPT, 1);
+    press(&h, HUB_DOWN, 1);
+    CHECK(h.screen == HUB_SURE && !hub_take(&h));
+    press(&h, HUB_ACCEPT, 1);
+    CHECK(h.screen == HUB_ROOM && hub_take(&h) == HUB_MOVE && !strcmp(h.server, "ws://localhost") && !strcmp(h.password, lobby.seat.password));
+    lobby.link.bare = false;
+    press(&h, HUB_DOWN, 2);
     lobby.link.state = LINK_ON;
     hub_refresh(&h);
+    h.selected = 1;
     CHECK(h.rows[h.selected].item == ROW_TALK);
     press(&h, HUB_ACCEPT, 2);
     hub_paste(&h, "Hello");
@@ -449,9 +642,12 @@ static int menus(void)
     return 0;
 }
 
-int main(void)
+/* The argument is a folder for the files of the sessions. */
+int main(int argc, char **argv)
 {
-    if (refusals() || talk() || once() || session() || menus()) return 1;
+    char home[400];
+    snprintf(home, sizeof home, "%s/", argc > 1 ? argv[1] : "archipelago_test_files");
+    if (refusals() || talk() || once() || session() || ways() || lobbies(home) || menus()) return 1;
     puts("archipelago: every item once, and nothing from the server breaks it");
     return 0;
 }

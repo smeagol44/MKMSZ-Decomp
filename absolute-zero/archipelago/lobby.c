@@ -4,7 +4,7 @@
 #include <byward/files.h>
 #include <time.h>
 
-enum { KEEP_STEPS = 300, DEATH_WAITS = 3000, GOODBYE = 1500, MANY_ITEMS = 3 };
+enum { KEEP_STEPS = 300, DEATH_WAITS = 3000, GOODBYE = 1500, MANY_ITEMS = 3, SAVE_PAUSE = 2000 };
 static const char file_seat[] = "session.txt";
 
 static void tell(Lobby *l, uint64_t now, bool mine, const char *format, ...) SDL_PRINTF_VARARG_FUNC(4);
@@ -49,9 +49,14 @@ static bool save(Lobby *l)
     char *in = path_of(l, folder, NULL), *path = path_of(l, folder, file_seat);
     const size_t n = text ? seat_write(&l->seat, text, SEAT_FILE) : SEAT_FILE;
     const bool good = n < SEAT_FILE && path && SDL_CreateDirectory(in) && replace_file(path, text, n);
-    if (!good && !l->unsaved) SDL_Log("Archipelago: %s", l->folder ? SDL_GetError() : "no folder");
+    if (!good && !l->unsaved) {
+        SDL_Log("Archipelago: %s", l->folder ? SDL_GetError() : "no folder");
+        tell(l, SDL_GetTicks(), true, "The session can't be saved. Check free space");
+    } else if (good && l->unsaved) tell(l, SDL_GetTicks(), true, "The session is saved again");
     l->unsaved = !good;
-    if (l->written) *l->written = l->seat;
+    /* After a failure `written` stays behind, so that the next keep() tries again. */
+    if (good && l->written) *l->written = l->seat;
+    if (!good) l->save_again = SDL_GetTicks() + SAVE_PAUSE;
     SDL_free(text);
     SDL_free(in);
     SDL_free(path);
@@ -63,10 +68,15 @@ bool lobby_kept(const Lobby *l)
     return !l->unsaved;
 }
 
-/* At once if something was exchanged, else every ten seconds of play. */
+/* At once if something was exchanged, else every ten seconds of play. all: the
+ * player goes, so this is the time for whatever isn't in the file yet. */
 static void keep(Lobby *l, bool all)
 {
-    if (!l->written) return;
+    if (l->unsaved && (all || SDL_GetTicks() >= l->save_again)) {
+        save(l);
+        return;
+    }
+    if (!l->written || l->unsaved) return;
     const Progress *now = &l->seat.run, *was = &l->written->run;
     const bool changed = SDL_memcmp(&now->share, &was->share, sizeof now->share) || SDL_memcmp(now->collected, was->collected, sizeof now->collected) ||
                          now->cleared != was->cleared || now->falls != was->falls || now->won != was->won || l->seat.death_link != l->written->death_link;
@@ -129,14 +139,20 @@ void lobby_open(Lobby *l, const char *home)
 {
     SDL_zerop(l);
     if (home) SDL_asprintf(&l->folder, "%sarchipelago/", home);
-    l->written = SDL_malloc(sizeof *l->written);
+    l->written = SDL_calloc(1, sizeof *l->written);
+}
+
+bool lobby_save(Lobby *l)
+{
+    if (l->seated) keep(l, true);
+    return !l->unsaved;
 }
 
 void lobby_leave(Lobby *l)
 {
-    if (l->seated) keep(l, true);
+    lobby_save(l);
     link_close(&l->link, GOODBYE);
-    l->seated = false;
+    l->seated = l->unsaved = false;
     l->feed_count = l->heard = l->news = 0;
 }
 
@@ -335,7 +351,7 @@ void lobby_enter(Lobby *l)
 
 void lobby_return(Lobby *l)
 {
-    if (l->seated) keep(l, true);
+    lobby_save(l);
 }
 
 void lobby_poll(Lobby *l, Stage *stage, uint64_t now)
@@ -346,6 +362,13 @@ void lobby_poll(Lobby *l, Stage *stage, uint64_t now)
     Client *c = &l->link.client;
     if (state == LINK_ON && !l->seated) take_seat(l, now);
     if (!l->seated) return;
+    if (state == LINK_ON && before != LINK_ON && !seat_same(&l->seat, c)) {
+        /* The room's name is the same, and what lies where isn't. */
+        link_refuse(&l->link, "Another multiworld with this name is running at this address now. Your session stays as it is.");
+        if (stage) l->seat.run = run_state(stage)->run;
+        keep(l, false);
+        return;
+    }
     if (stage) l->seat.run = run_state(stage)->run;
     if (state == LINK_ON) {
         if (before != LINK_ON) {
@@ -356,13 +379,18 @@ void lobby_poll(Lobby *l, Stage *stage, uint64_t now)
                 tell(l, now, false, "Online again");
             }
         }
-        if (stage) randomizer_empty(stage, c->checked);
+        /* What was reached on another computer, or before this session's file was lost. */
+        const uint8_t elsewhere = (uint8_t)(c->cleared | (client_has_won(c) ? 1u << (WORLD_STAGES - 1) : 0));
+        if (stage) {
+            randomizer_empty(stage, c->checked);
+            randomizer_cleared(stage, elsewhere);
+        }
         run_empty(&l->seat.run, c->checked);
+        run_cleared(&l->seat.run, elsewhere);
         receive(l, stage, now);
         fall_together(l, stage, now);
         client_check(c, l->seat.run.collected);
-        /* Reached on another computer, or before this session's file was lost. */
-        if (client_has_won(c)) l->seat.run.share.won = true;
+        client_cleared(c, (uint8_t)((l->seat.run.cleared & ((1u << CLEAR_COUNT) - 1)) | (unsigned)l->seat.run.share.won << (WORLD_STAGES - 1)));
         if (seat_won(&l->seat)) client_won(c);
     } else if (before == LINK_ON && stage) tell(l, now, false, "Offline. You can go on, and it is sent later");
     report_falls(l);
@@ -373,11 +401,15 @@ void lobby_poll(Lobby *l, Stage *stage, uint64_t now)
 
 void lobby_state(const Lobby *l, uint64_t now, char *text, size_t size)
 {
+    const char *way = link_secure(&l->link) ? "encrypted" : "not encrypted";
     switch (l->link.state) {
     case LINK_OFF: SDL_strlcpy(text, "Offline", size); break;
     case LINK_TRYING: SDL_strlcpy(text, "Looking for the server", size); break;
-    case LINK_JOINING: SDL_strlcpy(text, l->link.client.games_missing > 1 ? "Learning the names of the other games" : "Joining the multiworld", size); break;
-    case LINK_ON: SDL_strlcpy(text, "Online", size); break;
+    /* From here on it is known which way the connection went. */
+    case LINK_JOINING:
+        SDL_snprintf(text, size, "%s, %s", l->link.client.games_missing > 1 ? "Learning the names of the other games" : "Joining the multiworld", way);
+        break;
+    case LINK_ON: SDL_snprintf(text, size, "Online, %s", way); break;
     case LINK_WAITING:
         SDL_snprintf(text, size, "%s Next try in %u s.", l->link.error, l->link.again > now ? (unsigned)((l->link.again - now) / 1000 + 1) : 0);
         break;

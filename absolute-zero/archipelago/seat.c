@@ -78,13 +78,16 @@ void seat_choices(const Seat *seat, Choices *c)
     c->value[CHOICE_REQUIRED] = r->required + 1;
 }
 
+unsigned seat_cleared(const Seat *seat)
+{
+    unsigned n = 0;
+    for (unsigned i = 0; i < CLEAR_COUNT; ++i) n += seat->run.cleared >> i & 1;
+    return n;
+}
+
 bool seat_won(const Seat *seat)
 {
-    const Progress *run = &seat->run;
-    if (!run->share.won) return false;
-    for (unsigned i = 0; seat->rules.goal == AP_GOAL_ALL_STAGES && i < CLEAR_COUNT; ++i)
-        if (!run_has(run, CLEARS + i)) return false;
-    return true;
+    return seat->run.share.won && (seat->rules.goal != AP_GOAL_ALL_STAGES || seat_cleared(seat) == CLEAR_COUNT);
 }
 
 void seat_found(const Seat *seat, const Plan *plan, unsigned place, unsigned number, char *text, size_t size)
@@ -214,17 +217,36 @@ bool seat_read(Seat *s, const char *text)
     return plan_make(&o.plan, &plan);
 }
 
-void seat_folder(const Seat *s, char folder[SEAT_FOLDER])
+/* What tells one multiworld from every other, and never changes in it. */
+static void name_folder(const char *room, int team, int slot, const ApRules *r, const ApItem *scout, char folder[SEAT_FOLDER])
 {
-    char text[sizeof s->room + 32];
+    char text[AP_NAME * 2 + 160];
     uint8_t digest[32];
     size_t n = 0;
     Sha sha;
-    snprintf(text, sizeof text, "%s/%d/%d", s->room, s->team, s->slot);
     sha_init(&sha);
-    sha_add(&sha, (const uint8_t *)text, (uint32_t)strlen(text));
+#define ADD(...) sha_add(&sha, (const uint8_t *)text, (uint32_t)snprintf(text, sizeof text, __VA_ARGS__))
+    ADD("%s/%d/%d/%s/%d %d %d %d %d %d %d %d %d %d %d/", room, team, slot, r->seed, r->goal, r->required, r->powers, r->difficulty, r->lives, r->continues,
+        r->amnesty, r->locked, r->enemies, r->keep_health, r->death_link);
+    sha_add(&sha, r->order, sizeof r->order);
+    for (unsigned i = 0; i < PLACES_WITH_CLEARS; ++i) ADD("%lld,%d;", (long long)scout[i].item, scout[i].player);
+#undef ADD
     sha_end(&sha, digest);
     /* Readable first, and then what makes it the only one. */
-    for (const char *p = s->room; *p && n < 40; ++p) folder[n++] = isalnum((unsigned char)*p) ? *p : '-';
-    snprintf(folder + n, SEAT_FOLDER - n, "-%d-%02x%02x%02x%02x", s->slot, digest[0], digest[1], digest[2], digest[3]);
+    for (const char *p = room; *p && n < 40; ++p) folder[n++] = isalnum((unsigned char)*p) ? *p : '-';
+    n += (size_t)snprintf(folder + n, SEAT_FOLDER - n, "-%d-", slot);
+    for (unsigned i = 0; i < 8; ++i) n += (size_t)snprintf(folder + n, SEAT_FOLDER - n, "%02x", digest[i]);
+}
+
+void seat_folder(const Seat *s, char folder[SEAT_FOLDER])
+{
+    name_folder(s->room, s->team, s->slot, &s->rules, s->scout, folder);
+}
+
+bool seat_same(const Seat *s, const Client *c)
+{
+    char mine[SEAT_FOLDER], theirs[SEAT_FOLDER];
+    seat_folder(s, mine);
+    name_folder(c->room, c->team, c->slot, &c->rules, c->scout, theirs);
+    return !strcmp(mine, theirs);
 }

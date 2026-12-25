@@ -28,14 +28,21 @@ static unsigned number(int argc, char **argv, const char *key, unsigned other)
     return text ? (unsigned)SDL_atoi(text) : other;
 }
 
+/* The bit of the stage whose end this place is. */
+static uint8_t clears(unsigned place)
+{
+    return (uint8_t)(1u << (world_stage(places[place].stage) - world_stages));
+}
+
 /* The next place that can be reached: a pickup, the end of a stage, or
  * PLACES_WITH_CLEARS for the last fight, and -1 for none. */
 static int reach(const Lobby *l)
 {
     const Progress *run = &l->seat.run;
     const uint32_t keys = run_keys(run, &l->plan);
+    /* A stage whose place somebody else emptied is still to be cleared. */
     for (unsigned i = 0; i < PLACES_WITH_CLEARS; ++i)
-        if (!run_has(run, i) && run_enters(run, &l->plan, places[i].stage) && !(places[i].needs & ~keys)) return (int)i;
+        if ((!run_has(run, i) || (i >= CLEARS && !(run->cleared & clears(i)))) && run_enters(run, &l->plan, places[i].stage) && !(places[i].needs & ~keys)) return (int)i;
     const uint32_t crystals = KEY(CRYSTAL_JATAAKA) | KEY(CRYSTAL_KIA) | KEY(CRYSTAL_SAREENA);
     const bool strong = !l->plan.powers || run->powers >= l->plan.required_powers;
     return !run->share.won && run_enters(run, &l->plan, 9) && (keys & crystals) == crystals && strong ? PLACES_WITH_CLEARS : -1;
@@ -97,6 +104,7 @@ int main(int argc, char **argv)
                 ++finds;
                 if (place == PLACES_WITH_CLEARS) run->share.won = true;
                 else run_find(run, &lobby.plan, (unsigned)place);
+                if (place >= CLEARS && place < PLACES_WITH_CLEARS) run->cleared |= clears((unsigned)place);
                 if (fall && finds % fall == 0) ++run->falls;
                 run->stage = (int8_t)(place < PLACES_WITH_CLEARS ? places[place].stage : 9);
             }

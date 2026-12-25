@@ -442,8 +442,7 @@ static bool serve(Shell *s, Play **game)
         save(s);
     }
     if (wanted == HUB_CLOSE) {
-        desk_outside(&s->desk);
-        front_outside(&s->front);
+        if (desk_outside(&s->desk)) front_outside(&s->front);
     }
     else if (wanted == HUB_STORY) front_story(&s->front);
     else if (wanted == HUB_IMAGE || wanted == HUB_PACKAGE) open_dialog(s, wanted == HUB_PACKAGE);
@@ -792,8 +791,15 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
         SHOT("archipelago-join", 1);
         PRESS(HUB_DOWN, 2);
         PRESS(HUB_ACCEPT, 1);
-        SDL_strlcpy(hub.state, "Joining the multiworld", sizeof hub.state);
+        SDL_strlcpy(hub.state, "Joining the multiworld, encrypted", sizeof hub.state);
         SHOT("archipelago-wait", 1);
+        lobby->link.state = LINK_FAILED;
+        lobby->link.bare = true;
+        hub_take(&hub);
+        hub_refresh(&hub);
+        SHOT("archipelago-plain", 1);
+        lobby->link.state = LINK_OFF;
+        lobby->link.bare = false;
         hub_enter(&hub, HUB_NET);
         PRESS(HUB_DOWN, 2);
         PRESS(HUB_ACCEPT, 1);
@@ -807,7 +813,7 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
         ok = plan_make(&rules.plan, &lobby->plan);
         lobby->seated = true;
         lobby->link.state = LINK_ON;
-        SDL_strlcpy(hub.state, "Online", sizeof hub.state);
+        SDL_strlcpy(hub.state, "Online, encrypted", sizeof hub.state);
         hub.run = lobby->seat.run;
         hub.plan = lobby->plan;
         seat_choices(&lobby->seat, &hub.rules);

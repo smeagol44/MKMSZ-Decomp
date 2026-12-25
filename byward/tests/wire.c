@@ -52,7 +52,7 @@ static void addresses(void)
             ++failures;
         }
     CHECK(wire_near("localhost") && wire_near("127.0.0.1") && wire_near("192.168.1.4") && wire_near("172.20.0.1") && wire_near("::1") && wire_near("steamdeck"));
-    CHECK(!wire_near("archipelago.gg") && !wire_near("8.8.8.8") && !wire_near("172.32.0.1") && !wire_near("2001:db8::2"));
+    CHECK(!wire_near("archipelago.gg") && !wire_near("8.8.8.8") && !wire_near("172.32.0.1") && !wire_near("2001:db8::2") && !wire_near("127.1"));
 }
 
 /* ---- The server ------------------------------------------------------------------- */
@@ -61,7 +61,7 @@ typedef struct {
     mbedtls_net_context door;
     unsigned short port;
     bool secure;
-    SDL_AtomicInt stop, visits, parted; /* parted: how often it heard the last words */
+    SDL_AtomicInt stop, visits, asked, parted; /* asked: for a websocket. parted: how often it heard the last words */
     mbedtls_x509_crt chain;
     mbedtls_pk_context key;
 } Server;
@@ -184,6 +184,7 @@ static void serve(Guest *g)
     } while (!strstr((char *)g->held, "\r\n\r\n"));
     const char *k = strstr((char *)g->held, "Sec-WebSocket-Key: ");
     if (!k || sscanf((char *)g->held, "GET %63s HTTP/1.1", path) != 1 || sscanf(k + 19, "%31s", key) != 1 || !stream_accept(key, answer)) return;
+    SDL_AddAtomicInt(&g->server->asked, 1);
     g->size = 0;
     if (!strcmp(path, "/page")) {
         static const char page[] = "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
@@ -375,18 +376,19 @@ static bool says(Wire *w, const char *text)
     return wire_send(w, text, strlen(text));
 }
 
-/* It closes, and with these words in the reason. */
-static bool ends(Wire *w, const char *want)
+/* It closes, with these words in the reason, and `bare` or not. */
+static bool ends_as(Wire *w, const char *want, bool bare)
 {
     char why[WIRE_ERROR];
     for (int i = 0; i < 4000 && wire_state(w) != WIRE_CLOSED; ++i) SDL_Delay(2);
     const bool closed = wire_state(w) == WIRE_CLOSED;
     wire_error(w, why, sizeof why);
-    const bool same = closed && strstr(why, want);
+    const bool same = closed && strstr(why, want) && wire_bare(w) == bare;
     if (!same) fprintf(stderr, "%s \"%s\" instead of \"%s\"\n", closed ? "closed with" : "open:", why, want);
     wire_close(w, 0);
     return same;
 }
+static bool ends(Wire *w, const char *want) { return ends_as(w, want, false); }
 
 static void talk(Server *s, const char *form, const WireOptions *options, bool secure)
 {
@@ -487,6 +489,19 @@ int main(int argc, char **argv)
     CHECK(SDL_GetAtomicInt(&secure.visits) == visits + 2);
     CHECK(ends(ask("wss://localhost:%u", plain.port, &quick), "secure connection"));
     CHECK(ends(ask("ws://localhost:%u", secure.port, &quick), "right kind"));
+
+    /* 127.1 is this computer too, but doesn't look like it, so it stands for a
+     * server far away. Without a scheme that means TLS or nothing. What was to
+     * be sent stays here, and only the reason tells whether to ask the player. */
+    const int asked = SDL_GetAtomicInt(&plain.asked);
+    w = ask("127.1:%u", plain.port, &quick);
+    CHECK(says(w, "secret") && ends_as(w, "secure connection", true));
+    CHECK(ends_as(ask("127.1:%u", plain.port, &trusting), "secure connection", true));
+    CHECK(SDL_GetAtomicInt(&plain.asked) == asked);
+    CHECK(ends(ask("127.1:%u", secure.port, &trusting), "can't be trusted")); /* it has another name */
+    CHECK(ends(ask("127.1:%u", strange.port, &trusting), "can't be trusted"));
+    CHECK(ends(ask("127.1:%u", 1, &quick), "Nobody answers"));
+    talk(&plain, "ws://127.1:%u", &patient, false);
 
     /* Leave in every state. */
     for (int i = 0; i < 40; ++i) {

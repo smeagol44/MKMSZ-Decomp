@@ -23,13 +23,16 @@ screens from `HUB_NET` on, `desk.c` (`desk_poll`, `serve_net`) puts it together.
 - Location id = place in `randomizer/world.c` + 1. Item id = reward + 1, then 41 single powers, 51 stage access, 71 traps. **They never change**: running multiworlds depend on them.
 - Clears are always locations, so that a session can be rebuilt from the server.
 - `format` in the slot data is 1. A client refuses a higher one with a sentence. Raise it only when an old client would play wrongly.
-- A session belongs to a room's seed, team and slot, not to an address.
+- A session belongs to a multiworld, not to an address: its folder's name has a digest of the room's name, team, slot, options and what lies where (`name_folder` in `seat.c`). Whatever goes in there must never change during a multiworld.
+- `Progress.cleared` decides about the goal, not the places of the clears. Bit 7 in the data storage is Shinnok.
 
 ## Learned on the way
 
 - A player without health falls only where his process goes on after a move. One who stands there waits for input for ever: `fall` in `run.c` starts his process again with request 1.
 - The game reads pictures in rows of whole words (width rounded up to 4).
 - The menus are refreshed before a request of the same picture is served. A screen that waits for something has to know that nobody has started yet.
+- The places of the clears are in another order than `world_stages`. `clear_place` and `world_stage` translate.
+- 127.1 is the own computer but doesn't look like it to `wire_near`. The tests take it for a server far away.
 - A test player for a multiworld has to send its places again after a server's restart, or the multiworld stands still and the client looks guilty.
 - `Generate.py` and `MultiServer.py` ask questions on the console when something is missing. `SKIP_REQUIREMENTS_UPDATE=1` and a closed standard input prevent that.
 

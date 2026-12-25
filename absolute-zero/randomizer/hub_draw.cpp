@@ -98,9 +98,11 @@ void status(const Style &s, const Hub &h, float a)
     if (h.linked && h.lobby) {
         const bool all = h.lobby->seat.rules.goal == AP_GOAL_ALL_STAGES;
         line = seat_won(&h.lobby->seat) ? "You have reached your goal" : h.run.over ? "Out of continues. The next stage begins with new lives" : nullptr;
+        char stages[48] = "";
+        if (all) std::snprintf(stages, sizeof stages, " and clear every stage (%u of %d)", seat_cleared(&h.lobby->seat), CLEAR_COUNT);
         if (!line && h.plan.required_powers > 0)
-            std::snprintf(need, sizeof need, "Goal: defeat Shinnok%s. The end of Fortress opens with %d powers", all ? " and clear every stage" : "", h.plan.required_powers);
-        else if (!line) std::snprintf(need, sizeof need, "Goal: defeat Shinnok%s", all ? " and clear every stage" : "");
+            std::snprintf(need, sizeof need, "Goal: defeat Shinnok%s. The end of Fortress opens with %d powers", stages, h.plan.required_powers);
+        else if (!line) std::snprintf(need, sizeof need, "Goal: defeat Shinnok%s", stages);
         if (!line) line = need;
         s.words({MIDDLE, 484}, 19, fade(seat_won(&h.lobby->seat) ? GREEN : h.run.over ? AMBER : STEEL, a), line, FACE_STORY, .5f);
         return;
@@ -209,10 +211,16 @@ void member(const Style &s, const Hub &h, float a)
     }
 }
 
+// The character that the screen is about. One that was looked at earlier isn't.
+const RosterMember *subject(const Hub &h)
+{
+    return h.screen == HUB_MEMBER || (h.screen == HUB_SURE && h.up[HUB_SURE] == HUB_MEMBER) ? hub_target(&h) : nullptr;
+}
+
 std::string title(const Hub &h)
 {
-    const RosterMember *who = hub_target(&h);
-    if (who && (h.screen == HUB_MEMBER || h.screen == HUB_SURE)) {
+    const RosterMember *who = subject(h);
+    if (who) {
         const std::string name = who->file.name;
         return h.screen == HUB_MEMBER ? name : h.sure == HUB_DELETE ? "Delete " + name + "?" : "Import " + name + " again?";
     }
@@ -233,7 +241,7 @@ std::string title(const Hub &h)
     case HUB_ROOM: return "Multiworld";
     case HUB_HINTS: return "Hints";
     case HUB_TALK: return "Messages";
-    case HUB_SURE: return h.sure == HUB_RELEASE ? "Release your items?" : h.sure == HUB_COLLECT ? "Collect your items?" : "Delete this session?";
+    case HUB_SURE: return h.sure == HUB_RELEASE ? "Release your items?" : h.sure == HUB_COLLECT ? "Collect your items?" : h.sure == HUB_PLAIN ? "Connect without encryption?" : "Delete this session?";
     case HUB_SETTINGS: return h.linked ? "Archipelago settings" : h.story ? "Story settings" : "Randomizer settings";
     case HUB_ROSTER: return hub_manages(&h) ? "Manage characters" : h.linked ? "Character for Archipelago" : h.story ? "Character for the story" : "Character for the Randomizer";
     case HUB_IMPORT: return "Import character";
@@ -243,9 +251,9 @@ std::string title(const Hub &h)
 
 const char *subtitle(const Hub &h)
 {
-    const RosterMember *who = hub_target(&h);
+    const RosterMember *who = subject(h);
     if (who && h.screen == HUB_MEMBER) return origin(*who);
-    if (who && h.screen == HUB_SURE) {
+    if (who) {
         if (h.sure != HUB_DELETE) return "The new copy has none of your changes. The changed package moves to the folder characters-kept.";
         return roster_guarded(who) ? "The package moves to the folder characters-kept, so nothing of it is lost."
                                    : "The package is deleted. An import from ROM brings the fighter back.";
@@ -267,6 +275,7 @@ const char *subtitle(const Hub &h)
     case HUB_SURE:
         return h.sure == HUB_RELEASE ? "Every item that still lies in your world goes to its owner now. You can't take that back."
              : h.sure == HUB_COLLECT ? "Every item of yours comes in now, wherever it lies. You can't take that back."
+             : h.sure == HUB_PLAIN   ? "The server offers no encrypted connection. Others on the way could read all that is sent, the password too."
                                      : "What you have found and your inventory are lost. The server still knows which places you emptied.";
     case HUB_SOUL: return "Characters are your own files. Every mode under Play can use them.";
     case HUB_REPLACE: return "You have a run that isn't finished. A new one takes its place.";

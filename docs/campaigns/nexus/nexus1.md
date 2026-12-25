@@ -30,6 +30,15 @@ travel as slot data, and the player's image is only read, as before.
 disk together with the inventory in one step ([seat.c](../../../absolute-zero/archipelago/seat.c)). After any interruption the client asks for the rest, never more. Places go the
 other way: what was found is part of the session, and whatever the server doesn't confirm is sent again. Sending twice is harmless.
 
+**A connection never gets less secure by itself.** Without a scheme a public address means TLS or nothing. Only the player can allow a
+connection without it, after a question that says what it means, and nothing of his goes out before. A local server may go without, and the menu says which it is before the login.
+
+**A session belongs to one multiworld.** It is known by the room's name, team, slot, the slot's seed and options, and what lies where. The same multiworld on another port goes on.
+Another one, even under the same name, is refused before anything is exchanged, and begins as a session of its own.
+
+**A stage counts as cleared when the player has cleared it.** The server's list of places says less, because `!collect` empties the others' places. The
+stages and the victory over Shinnok are also kept in the server's data storage (`mkmsz_cleared_TEAM_SLOT`), so that a second computer knows them.
+
 **Full pockets hold up nothing but themselves.** A consumable without room waits in the session. Keys, powers, lives and access pass by it.
 
 **Only the lobby touches the network.** It runs once per picture and never waits. The socket has a thread of its own. The simulation doesn't know of either: an
@@ -41,7 +50,7 @@ Archipelago, and [boundaries.py](../../../tools/boundaries.py) checks it.
 ### Conventions of Archipelago
 
 Item and location ids are fixed and small, names say what lies there in the original, and item and location groups, option groups, presets, a web
-page and a setup guide exist. The protocol is that of 0.6.8: compressed frames, `wss` first for a public address and `ws` first for a local one, data packages kept by checksum, `items_handling` 7,
+page and a setup guide exist. The protocol is that of 0.6.8: compressed frames, `wss` for a public address, `ws` and then `wss` for a local one, data packages kept by checksum, `items_handling` 7,
 `DeathLink` as a tag, hints through the data storage with their status, `!release` and `!collect` by the room's permissions, the goal as a client status. Nothing was
 submitted upstream and nobody there was contacted.
 
@@ -57,8 +66,10 @@ generate, host and test, and isn't part of any package.
 |---|---|
 | World: unit tests and Archipelago's own generic tests | 34 and 485 subtests; `test/general` 372 passed and one failure that other worlds' missing modules cause |
 | Solvability: random options, alone, with others of the same game and with six other games | 660 multiworlds filled, all beatable, every location reachable |
-| Whole multiworlds: `Generate.py`, `MultiServer.py`, the client's own code for 1 to 3 players, APQuest and ChecksFinder beside it | 14 seeds with random options, in 8 situations each: undisturbed, connections cut and programs ended at any moment, server restarts, password and TLS, DeathLink, the same slot twice, release and collect, refusals. At the end every world held exactly what the multiworld meant it to have |
+| Whole multiworlds: `Generate.py`, `MultiServer.py`, the client's own code for 1 to 3 players, APQuest and ChecksFinder beside it | 20 seeds with random options, in 8 situations each: undisturbed, connections cut and programs ended at any moment, server restarts, password and TLS, DeathLink, the same slot twice, release and collect, refusals. 12 more seeds in a ninth: killed in the middle, another multiworld with the same name at the same address, then its own at another one. At the end every world held exactly what the multiworld meant it to have |
 | The real stages | 36 random multiworlds, every pickup of all eight stages taken in the running game, with items, traps and shared deaths coming in meanwhile. Afterwards inventory, keys, powers and lives as expected |
+| Connections, against a small server of the test's own | Trusted TLS and local plain connections work. A wrong host name, a certificate that nobody knows and a public server without TLS get nothing: not even the request for a websocket reaches the last one |
+| A disk that fails | A find and a gift that couldn't be written, an unfinished stage left, a restart, all items sent again twice: found once, received once, not cleared |
 | The application in a window on a real server, beside APQuest | Refusal, connection, stage access, items both ways, the server gone and back, DeathLink, the goal, release and collect, a session made again from the server alone, an imported fighter |
 | Nonsense from the server: cut, damaged and made-up messages, 200 random orders of delivery | Nothing breaks |
 | Address and undefined behavior sanitizers | Clean in the tests, in a whole multiworld in all 8 situations, and in the eight stages with the interpreter. The lifted code of the original itself shifts negative numbers, as before |
@@ -70,7 +81,8 @@ generate, host and test, and isn't part of any package.
 Linux and Windows.
 
 Four faults showed up only in the window or in the real stages and are fixed: the menu gave up before the first try to connect, pictures of other players' items were
-slanted, a shared death didn't take a player who stood still, and a goal reached on another computer wasn't known.
+slanted, a shared death didn't take a player who stood still, and a goal reached on another computer wasn't known. The first technical review found four more: a failed save was taken for written, a multiworld generated again under the same name
+would have inherited a session, a failed TLS connection fell back to none, and stages that somebody else collected counted for the goal.
 
 ## Limits
 

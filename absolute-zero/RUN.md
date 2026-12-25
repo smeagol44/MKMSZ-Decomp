@@ -248,7 +248,8 @@ save, apart from story and Randomizer. **Continue** also works while the server 
 what you find is sent later. Sessions are in the folder `archipelago`, beside the other
 saves. The room's password is in there, readable.
 
-The program connects to the server that you enter, and to nothing else.
+The program connects to the server that you enter, and to nothing else. It says whether
+the connection is encrypted, and asks before it goes without to a server outside your own network.
 
 ## Command line
 

@@ -14,7 +14,7 @@ SCREENS = {"rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "op
            "play-randomizer", "story", "story-saved", "story-settings", "story-character",
            "randomizer", "randomizer-new", "randomizer-rules", "randomizer-run", "randomizer-replace", "randomizer-map",
            "randomizer-settings", "extras", "soul", "soul-import", "soul-manage", "soul-example", "soul-member", "soul-delete",
-           "archipelago", "archipelago-new", "archipelago-join", "archipelago-wait", "archipelago-map", "archipelago-room",
+           "archipelago", "archipelago-new", "archipelago-join", "archipelago-wait", "archipelago-plain", "archipelago-map", "archipelago-room",
            "archipelago-hints", "archipelago-ask", "archipelago-messages", "archipelago-sessions", "archipelago-session"}
 
 

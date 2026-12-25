@@ -62,6 +62,7 @@ typedef enum {
     HUB_ASK,     /* where Hub.wanted is */
     HUB_MARK,    /* the hint in the row has the status Hub.mark */
     HUB_RELEASE, HUB_COLLECT,
+    HUB_PLAIN,   /* only asked about: go on without encryption */
     HUB_DEATH    /* DeathLink on or off */
 } HubRequest;
 
@@ -73,7 +74,7 @@ typedef enum {
     ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_SLOT, ROW_MEMBER, ROW_IMPORT, ROW_IMAGE, ROW_PACKAGE, ROW_EXAMPLE, ROW_FOLDER,
     ROW_AGAIN, ROW_DELETE, ROW_UPDATE,
     ROW_SIT, ROW_JOIN, ROW_SEATS, ROW_SEAT, ROW_TEXT, ROW_CONNECT, ROW_ROOM, ROW_RETRY, ROW_HINTS, ROW_TALK, ROW_ASK, ROW_HINT,
-    ROW_RELEASE, ROW_COLLECT, ROW_DEATH
+    ROW_RELEASE, ROW_COLLECT, ROW_DEATH, ROW_PLAIN
 } HubItem;
 /* What can be typed. */
 typedef enum { FIELD_SEED, FIELD_SERVER, FIELD_NAME, FIELD_PASSWORD, FIELD_SAY } HubField;
