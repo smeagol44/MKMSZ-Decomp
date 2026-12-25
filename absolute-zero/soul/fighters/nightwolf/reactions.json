@@ -1,5 +1,5 @@
 {
-  "arrow": {"do": "stagger", "push": 8},
-  "hatchet": {"do": "knockback", "x": 1.6, "y": -13.6, "gravity": 1.4},
-  "shoulder": {"do": "knockback", "x": 6.4, "y": -5.1, "gravity": 1.0}
+  "arrow": {"do": "stagger", "push": 6.4, "steps": 14},
+  "hatchet": {"do": "knockback", "x": 1.6, "y": -13.3, "gravity": 1.27},
+  "red-shoulder": {"do": "knockback", "x": 6.4, "y": -4.8, "gravity": 1.28}
 }

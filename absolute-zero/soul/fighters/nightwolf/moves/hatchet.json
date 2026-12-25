@@ -5,15 +5,24 @@
   "commands": [{"press": "high-punch", "sequence": ["down", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "hatchet"},
-    {"do": "animate", "animation": "hatchet", "rate": 1},
     {
-      "do": "strike",
-      "strike": {"box": [88, -22, 83, 82], "damage": 18, "blocked_damage": 3, "reaction": "hatchet"},
-      "steps": 4
+      "do": "motion",
+      "poses": [
+        {"picture": "hatchet-1", "ticks": 3, "sound": "hatchet"},
+        {"picture": "hatchet-3", "ticks": 3},
+        {"picture": "hatchet-5", "ticks": 3},
+        {"picture": "hatchet-7", "ticks": 4},
+        {"picture": "hatchet-9", "ticks": 3},
+        {"picture": "hatchet-11", "ticks": 15},
+        {"picture": "hatchet-9", "ticks": 2},
+        {"picture": "hatchet-7", "ticks": 2},
+        {"picture": "hatchet-5", "ticks": 2},
+        {"picture": "hatchet-3", "ticks": 2}
+      ],
+      "strike": {"box": [86, -2, 80, 56], "damage": 18, "reaction": "hatchet", "blocked_damage": 3},
+      "strike_from": 13,
+      "strike_ticks": 7
     },
-    {"do": "finish", "rate": 1},
-    {"do": "animate", "animation": "hatchet-end", "rate": 2},
     {"do": "end"}
   ]
 }

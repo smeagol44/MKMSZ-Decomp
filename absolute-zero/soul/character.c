@@ -151,9 +151,11 @@ static int find_name(const CharacterName *list, unsigned count, const char *name
     return -1;
 }
 
+static int sprite(Reading *r, const Json *j, const char *name);
 static int find(void *context, int sort, const char *name)
 {
-    const Character *c = context;
+    Reading *r = context;
+    const Character *c = r->c;
     int n;
     switch ((NameSort)sort) {
     case NAME_ANIMATION: return character_animation(c, name);
@@ -162,6 +164,7 @@ static int find(void *context, int sort, const char *name)
     case NAME_EFFECT: return find_effect(c, name);
     case NAME_PROJECTILE: return find_name(c->shot_name, c->shots, name);
     case NAME_MOVE: return find_move(c, name);
+    case NAME_PICTURE: n = sprite(r, NULL, name); return wrong(r) ? SOUL_NONE : n;
     case NAME_REACTION: return (n = find_name(c->reaction_name, c->reactions, name)) >= 0 ? OWN_REACTION + n : stock_reaction(name);
     }
     return SOUL_NONE;
@@ -457,7 +460,7 @@ static void arts(Reading *r)
         }
         CharacterArt *out = &c->art[c->arts++];
         const Json *directions = json_get(a, "directions");
-        only(r, a, "palette flight loop directions held tension impact impact_palette");
+        only(r, a, "palette flight loop directions held tension impact impact_palette away");
         snprintf(out->name, sizeof out->name, "%s", a->key);
         out->palette = palette(r, a, json_text(a, "palette", a->key));
         out->impact_palette = json_get(a, "impact") ? palette(r, a, json_text(a, "impact_palette", json_text(a, "palette", a->key))) : -1;
@@ -466,6 +469,7 @@ static void arts(Reading *r)
         out->held = rows(r, json_get(a, "held"), out->palette, false);
         out->tension = rows(r, json_get(a, "tension"), out->palette, true);
         out->impact = rows(r, json_get(a, "impact"), out->impact_palette, true);
+        out->away = rows(r, json_get(a, "away"), out->palette, true);
         if (!out->flight.count) complain(r, a, "\"%.60s\" needs \"flight\"", a->key);
         if (directions && (directions->kind != JSON_LIST || directions->count != ART_DIRECTIONS)) complain(r, a, "\"directions\" has to be 8 lists%s", "");
         for (unsigned i = 0; directions && i < ART_DIRECTIONS && !wrong(r); ++i) out->direction[i] = rows(r, json_at(directions, i), out->palette, true);
@@ -529,6 +533,7 @@ static void layer(Reading *r, const Json *j, SoundLayer *out)
     if (wrong(r)) return;
     out->level = number(r, j, "level", 1, 127, 100);
     out->volume = number(r, j, "volume", 1, 127, 127);
+    out->pitch = number(r, j, "pitch", -24, 24, 0);
     const SoulSound *s = &r->c->wave[out->wave].sound;
     if (!plays) {
         out->plays = 1;
@@ -575,11 +580,11 @@ static void sounds(Reading *r)
             only(r, j, "layers plain");
             if (layers->kind != JSON_LIST || !layers->count || layers->count > LAYERS_MOST) complain(r, layers, "\"layers\" has to be a list of up to 4%s", "");
             for (const Json *l = layers->first; l && !wrong(r); l = l->next) {
-                only(r, l, "wave level volume length plays");
+                only(r, l, "wave level volume pitch length plays");
                 layer(r, l, &s->layer[s->layers++]);
             }
         } else {
-            only(r, j, "wave level volume length plays plain");
+            only(r, j, "wave level volume pitch length plays plain");
             layer(r, j, &s->layer[s->layers++]);
         }
     }
@@ -608,6 +613,8 @@ void character_steps(Character *c, int first, StepVisit visit, void *context)
         if (s->form == DO_REPEAT) character_steps(c, s->v[REPEAT_STEPS], visit, context);
         if (s->form == DO_STRIKE)
             for (int k = TRY_EVERY; k <= TRY_BLOCKED; ++k) character_steps(c, s->v[k], visit, context);
+        if (s->form == DO_MOTION)
+            for (int k = MOTION_HIT; k <= MOTION_BLOCKED; ++k) character_steps(c, s->v[k], visit, context);
     }
 }
 
@@ -619,7 +626,7 @@ typedef struct {
 static void takes_time(void *context, SoulStep *s)
 {
     *(bool *)context |= (UINT64_C(1) << s->form & (UINT64_C(1) << DO_ANIMATE | UINT64_C(1) << DO_NEXT | UINT64_C(1) << DO_FINISH | UINT64_C(1) << DO_WAIT | UINT64_C(1) << DO_CARRY | UINT64_C(1) << DO_SINK | UINT64_C(1) << DO_RISE |
-                                         UINT64_C(1) << DO_LEAP | UINT64_C(1) << DO_STRIKE | UINT64_C(1) << DO_SHAKE)) != 0;
+                                         UINT64_C(1) << DO_LEAP | UINT64_C(1) << DO_STRIKE | UINT64_C(1) << DO_SHAKE | UINT64_C(1) << DO_MOTION)) != 0;
 }
 
 static void plain(const Check *k, int animation, int frame)
@@ -652,8 +659,8 @@ static int depth(const Character *c, int first)
     int most = 0;
     for (int i = first; first >= 0 && c->book.step[i].form != SOUL_NONE; ++i) {
         const SoulStep *s = &c->book.step[i];
-        const int from = s->form == DO_CARRY ? CARRY_EVERY : s->form == DO_REPEAT ? REPEAT_STEPS : s->form == DO_STRIKE ? TRY_EVERY : 0;
-        for (int k = from; from && k <= (s->form == DO_STRIKE ? TRY_BLOCKED : from); ++k) {
+        const int from = s->form == DO_CARRY ? CARRY_EVERY : s->form == DO_REPEAT ? REPEAT_STEPS : s->form == DO_STRIKE ? TRY_EVERY : s->form == DO_MOTION ? MOTION_HIT : 0;
+        for (int k = from; from && k <= (s->form == DO_STRIKE ? TRY_BLOCKED : s->form == DO_MOTION ? MOTION_BLOCKED : from); ++k) {
             const int n = s->v[k] < 0 ? 0 : 1 + depth(c, s->v[k]);
             if (n > most) most = n;
         }
@@ -710,6 +717,9 @@ static void reactions(Reading *r)
     c->book.steps_count = STEP_FORMS;
 }
 
+/* In the order of normal_records in build.c. */
+static const char normal_strikes[] =
+    "high-punch low-punch high-kick low-kick roundhouse sweep-kick uppercut duck-punch duck-low-kick duck-high-kick jump-kick jump-punch flip-punch flip-kick";
 static const char buttons[] = "high-punch low-punch block high-kick low-kick run";
 static const uint16_t button_mask[] = {0x10, 0x80, 0x08, 0x20, 0x40, 0x04};
 static const uint8_t button_table[] = {TABLE_HIGH_PUNCH, TABLE_LOW_PUNCH, TABLES_ALL, TABLE_HIGH_KICK, TABLE_LOW_KICK, TABLE_RUN};
@@ -802,12 +812,14 @@ static void moves(Reading *r, const Json *names)
         if (soul_bind(book, open.root, &move_form, v)) {
             memcpy(m->v, v, sizeof m->v);
             if (v[MOVE_POWER] == word(power_words, "slide")) complain(r, open.root, "slide has no place in the order of experience, so no move can take it%s", "");
-            if ((v[MOVE_PROGRAM] < 0) == (v[MOVE_GRAB] < 0)) complain(r, open.root, "a move needs \"program\" or \"grab\"%s", "");
+            const int32_t *g = v[MOVE_GRAB] < 0 ? NULL : c->book.step[v[MOVE_GRAB]].v;
+            if (v[MOVE_PROGRAM] < 0 && !g) complain(r, open.root, "a move needs \"program\" or \"grab\"%s", "");
             else if (v[MOVE_PROGRAM] >= 0) {
                 character_steps(c, v[MOVE_PROGRAM], check_step, (void *)(uintptr_t)&k);
                 if (depth(c, v[MOVE_PROGRAM]) > 4) complain(r, open.root, "too many lists of steps inside each other%s", "");
-            } else {
-                const int32_t *g = c->book.step[v[MOVE_GRAB]].v;
+            } else if (g[GRAB_REACHING] < 0 || g[GRAB_HOLDING] < 0 || g[GRAB_BOUNCES] < 0) /* without a program it says all of it */
+                complain(r, open.root, "a \"grab\" without a \"program\" needs \"reaching\", \"holding\" and \"bounces\"%s", "");
+            else {
                 plain(&k, g[GRAB_REACHING], 0);
                 plain(&k, g[GRAB_HOLDING], 0);
             }
@@ -923,9 +935,24 @@ static void himself(Reading *r)
     Character *c = r->c;
     Json *root = json(r, "character.json");
     if (!root) return;
-    only(r, root, "ground run_rate moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
+    only(r, root, "ground run_rate stance_rate strikes moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
     c->ground = number(r, root, "ground", 60, 200, GROUND);
     c->run_rate = number(r, root, "run_rate", 1, 20, 3);
+    c->stance_rate = number(r, root, "stance_rate", 1, 20, 3);
+    const Json *strikes = json_get(root, "strikes");
+    if (strikes) only(r, strikes, normal_strikes);
+    for (const Json *j = strikes ? strikes->first : NULL; j && !wrong(r); j = j->next) {
+        const int n = word(normal_strikes, j->key);
+        if (n < 0 || j->kind != JSON_LIST || j->count != 4) {
+            complain(r, j, "a strike has to be four numbers: x, y, width and height%s", "");
+            return;
+        }
+        for (unsigned i = 0; i < 4; ++i) {
+            const Json *one = json_at(j, i);
+            if (one->kind != JSON_NUMBER || one->number < (i < 2 ? -200 : 1) || one->number > 200) complain(r, one, "a strike's numbers have to be from -200 or 1 to 200%s", "");
+            else c->strike[n][i] = (int16_t)lround(one->number);
+        }
+    }
     const Json *voices = json_get(root, "voices"), *thrown = json_get(root, "throw_sounds"), *combos = json_get(root, "combos");
     const Json *needs = json_get(root, "needs"), *keeps = json_get(root, "keeps"), *outfit = json_get(root, "outfit"), *pulse = json_get(root, "overdrive");
     if (voices) only(r, voices, "attack hit launched jump swept landing slide");
@@ -1000,6 +1027,7 @@ static void settle_step(void *context, SoulStep *s)
     int32_t *v = s->v;
     const int raise = c->ground - GROUND;
     if (s->form == DO_STRIKE) settle_strike(c, v[TRY_STRIKE], raise);
+    else if (s->form == DO_MOTION) settle_strike(c, v[MOTION_STRIKE], raise);
     else if (s->form == DO_RISE) settle_strike(c, v[RISE_STRIKE], raise);
     else if (s->form == DO_LEAP) settle_strike(c, v[LEAP_STRIKE], raise);
     else if (s->form == DO_HOLD) lower(&v[HOLD_Y], 2 * raise);
@@ -1044,7 +1072,7 @@ Character *character_open(const char *path, char error[SOUL_REASON])
         return NULL;
     }
     r->c = c;
-    c->book = (SoulBook){.steps = move_forms, .steps_count = STEP_FORMS, .find = find, .context = c, .file = SOUL_MANIFEST};
+    c->book = (SoulBook){.steps = move_forms, .steps_count = STEP_FORMS, .find = find, .context = r, .file = SOUL_MANIFEST};
     c->combo[0] = c->combo[1] = -1;
     for (int i = 0; i < POWERS; ++i) c->needs[i] = -1;
     for (int i = 0; i < VOICES_OF_PLAYER; ++i) c->voice[i] = -1;

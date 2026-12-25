@@ -11,5 +11,7 @@
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 110, "length": 2.204},
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 110, "length": 1.512},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 110, "length": 0.175},
-  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.246}
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.246},
+  "air-fire": {"wave": "sounds/air-fire.wav", "level": 112, "length": 0.188},
+  "bicycle-kick": {"wave": "sounds/bicycle-kick.wav", "level": 125, "length": 0.529}
 }

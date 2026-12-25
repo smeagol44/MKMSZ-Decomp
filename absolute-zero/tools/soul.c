@@ -2,6 +2,7 @@
 #include "character.h"
 #include "donor.h"
 #include "extract.h"
+#include "merge.h"
 #include "poses.h"
 #include "roster.h"
 #include "starter.h"
@@ -18,6 +19,7 @@ static int usage(void)
           "soul poses FOLDER ...                    makes the poses that a package's poses.json asks for\n"
           "soul list FOLDER                         who is installed there, and where each comes from\n"
           "soul check PACKAGE ...                    reads folders or .soul files as the game does\n"
+          "soul numbers PACKAGE ...                  what earlier_files.inc says of packages as an import left them\n"
           "soul pack FOLDER FILE.soul                one file of a folder\n",
           stderr);
     return 2;
@@ -47,7 +49,7 @@ static int import(const char *image, const char *folder)
     roster_close(&roster);
     free(donor);
     if (!good) fprintf(stderr, "%s\n", error);
-    printf("%u new, %u updated, %u changed by you and left as they are\n", done.fresh, done.renewed, done.stayed);
+    printf("%u new, %u updated, %u updated with your changes in them, %u changed by you and left as they are\n", done.fresh, done.renewed, done.merged, done.stayed);
     return !good;
 }
 
@@ -67,6 +69,28 @@ static int extract(int count, char **arg)
     }
     free(donor);
     return bad;
+}
+
+/* For earlier_files.inc: files of packages as an import wrote them, but the
+ * fighter's own pictures, which stay the same. */
+static int numbers(int count, char **arg)
+{
+    for (int i = 0; i < count; ++i) {
+        char error[SOUL_REASON];
+        SoulPackage p;
+        if (!soul_open(&p, arg[i], error)) return fprintf(stderr, "%s: %s\n", arg[i], error), 1;
+        printf("/* %s */\n", p.id);
+        for (unsigned k = 0; k < soul_count(&p); ++k) {
+            const char *name = soul_name(&p, k);
+            size_t size;
+            if (!strncmp(name, "sprites/", 8) || !strncmp(name, "icons/", 6) || !strcmp(name, EXTRACT_RECORD)) continue;
+            uint8_t *data = soul_read(&p, name, &size, error);
+            if (data) printf("0x%016" PRIx64 ",\n", merge_number(p.id, name, data, size));
+            free(data);
+        }
+        soul_close(&p);
+    }
+    return 0;
 }
 
 static int poses(int count, char **arg)
@@ -147,6 +171,7 @@ int main(int count, char **arg)
     if (count >= 3 && !strcmp(arg[1], "poses")) return poses(count - 2, arg + 2);
     if (count == 3 && !strcmp(arg[1], "list")) return list(arg[2]);
     if (count >= 3 && !strcmp(arg[1], "check")) return check(count - 2, arg + 2);
+    if (count >= 3 && !strcmp(arg[1], "numbers")) return numbers(count - 2, arg + 2);
     if (count == 4 && !strcmp(arg[1], "pack")) return pack(arg[2], arg[3]);
     return usage();
 }

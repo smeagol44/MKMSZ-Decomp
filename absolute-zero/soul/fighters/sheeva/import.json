@@ -190,7 +190,7 @@
     "cast-3": {"frame": "0x16f0"}
   },
   "art": {"fire-1": {"frame": "0x1ff0"}},
-  "palettes": {"body": {"from": "0xbcf94"}, "fire": {"from": "0xbcf94"}},
+  "palettes": {"body": {"from": "0xbcf94"}, "fire": {"from": "0xbc6a0"}, "fire-hit": {"from": "0xbc6a0"}},
   "sounds": {
     "fire": 159,
     "fire-shout": 181,

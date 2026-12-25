@@ -10,20 +10,20 @@
     {"do": "show", "animation": "fly", "frame": 0},
     {
       "do": "repeat",
-      "count": 8,
+      "count": 13,
       "steps": [
         {"do": "hover"},
-        {"do": "steer", "x": 0, "y": 12, "ceiling": 150, "climb": true},
+        {"do": "steer", "x": 0, "y": 6.6, "ceiling": 223, "climb": true},
         {"do": "next", "frames": 1},
         {"do": "wait", "steps": 1}
       ]
     },
     {
       "do": "repeat",
-      "count": 110,
+      "count": 186,
       "steps": [
         {"do": "hover"},
-        {"do": "steer", "x": 10, "y": 8, "ceiling": 190},
+        {"do": "steer", "x": 10, "y": 8, "ceiling": 255},
         {"do": "next", "frames": 1},
         {"do": "wait", "steps": 1}
       ]

@@ -2,13 +2,27 @@
   "beam": {
     "palette": "beam",
     "flight": [
-      ["beam-1", 1], ["beam-2", 1], ["beam-3", 1], ["beam-4", 1], ["beam-5", 1], ["beam-6", 1],
-      ["beam-7", 1], ["beam-8", 1]
+      ["beam-1", 2], ["beam-2", 1], ["beam-3", 2], ["beam-4", 1], ["beam-5", 2], ["beam-6", 1],
+      ["beam-7", 2], ["beam-8", 1]
     ],
-    "loop": 2
+    "loop": 2,
+    "impact": [
+      ["beam-hit-1", 2], ["beam-hit-2", 2], ["beam-hit-3", 2], ["beam-hit-4", 2],
+      ["beam-hit-5", 2], ["beam-hit-6", 2], ["beam-hit-7", 2], ["beam-hit-8", 2]
+    ],
+    "impact_palette": "beam-hit"
   },
   "saw": {
     "palette": "saw",
-    "flight": [["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1]]
+    "flight": [["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1]],
+    "impact": [
+      ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1],
+      ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1],
+      ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1],
+      ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1],
+      ["saw-2", 1], ["saw-3", 1]
+    ],
+    "impact_palette": "saw",
+    "away": [["saw-6", 1]]
   }
 }

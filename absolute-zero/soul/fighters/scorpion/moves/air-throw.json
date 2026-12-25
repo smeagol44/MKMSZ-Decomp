@@ -2,23 +2,45 @@
   "title": "Air Throw",
   "power": "air-ice-blast",
   "commands": [{"press": "block"}],
-  "grab": {
-    "reach_x": 71,
-    "reach_y": 75,
-    "height": 24,
-    "enemy_height": 44,
-    "reaching": "air-reach",
-    "reaching_rate": 4,
-    "holding": "air-hold",
-    "holding_rate": 3,
-    "pause": 2,
-    "after": 5,
-    "fall_y": 2.53799,
-    "fall": 1.40996,
-    "slam_x": 6.66664,
-    "slam_y": 26,
-    "slam_gravity": 1.40996,
-    "damage": 32,
-    "bounces": [{"x": 4.77738, "y": -10.15196, "gravity": 1.40996}]
-  }
+  "grab": {"reach_x": 71, "reach_y": 75, "height": 24, "enemy_height": 44},
+  "program": [
+    {"do": "begin"},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "throw-2", "ticks": 1, "x": -7, "y": 0.22, "sound": "air-throw"},
+        {"ticks": 2, "x": 0, "y": 0.42, "gravity": 0.22},
+        {"picture": "throw-3", "ticks": 1, "x": -7},
+        {"ticks": 2, "x": 0},
+        {"picture": "throw-4", "ticks": 1, "x": -7},
+        {"ticks": 2, "x": 0},
+        {"picture": "throw-5", "ticks": 1, "x": -7},
+        {"ticks": 2, "x": 0},
+        {"picture": "throw-6", "ticks": 1, "x": -7},
+        {"ticks": 2, "x": 0},
+        {"picture": "throw-7", "ticks": 3},
+        {"ticks": 10, "y": 1.7, "gravity": 0.424},
+        {"picture": "throw-7", "down": 4, "ticks": 1, "y": 4.92}
+      ],
+      "strike": {"box": [108, -64, 106, 234], "damage": 0, "reaction": "air-throw", "unblockable": true},
+      "strike_ticks": 1,
+      "lands": true,
+      "passes": true
+    },
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "getup-1", "ticks": 3},
+        {"picture": "getup-2", "ticks": 3},
+        {"picture": "getup-3", "ticks": 3},
+        {"picture": "getup-4", "ticks": 1}
+      ]
+    },
+    {"do": "hurt", "damage": 24},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 2}, {"picture": "getup-5", "ticks": 3}, {"picture": "getup-6", "ticks": 3}]
+    },
+    {"do": "end"}
+  ]
 }

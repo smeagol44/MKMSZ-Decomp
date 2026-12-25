@@ -1,6 +1,53 @@
 {
-  "missile": {"do": "stagger", "push": 8.8},
-  "gotcha": {"do": "shocked", "steps": 40, "every": 2, "at": [56, 0], "sway": 3, "gravity": 1.2},
-  "dash": {"do": "knockback", "x": 12.8, "y": -10.2, "gravity": 1.68},
-  "shaken": {"do": "knockback", "x": 0, "y": -6.8, "gravity": 1.2}
+  "air-throw": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 8, "y": -90, "pose": "fall"},
+      {"ticks": 4, "x": 8, "y": -90, "pose": "next"},
+      {"ticks": 13, "x": 8, "y": -99, "pose": "next"},
+      {"ticks": 1, "x": 8, "y": -94, "pose": "next"},
+      {"ticks": 1, "x": 8, "y": 1},
+      {"ticks": 5, "x": 8, "y": 1}
+    ],
+    "x": 5.6,
+    "y": -14.1,
+    "gravity": 2.13
+  },
+  "dash-punch": {"do": "knockback", "x": 12.8, "y": -9.9, "gravity": 1.27},
+  "missile": {"do": "stagger", "push": 6.4, "steps": 13},
+  "gotcha": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 60, "y": -20, "pose": "fall"},
+      {"ticks": 3, "x": 57, "y": -23, "pose": "next"},
+      {"ticks": 3, "x": 60, "y": -20, "pose": "next"},
+      {"ticks": 3, "x": 57, "y": -23, "pose": "next"},
+      {"ticks": 5, "x": 60, "y": -20, "pose": "next"},
+      {"ticks": 3, "x": 57, "y": -23, "pose": "next"},
+      {"ticks": 1, "x": 48, "y": -23, "pose": "next"},
+      {"ticks": 3, "x": 48, "y": -23, "pose": "next"},
+      {"ticks": 1, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 16, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 2, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 2, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 2, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 2, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 2, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 2, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 2, "x": 44, "y": -19, "pose": "next"},
+      {"ticks": 1, "x": 39, "y": -19, "pose": "next"},
+      {"ticks": 5, "x": 39, "y": -19, "pose": "next"}
+    ],
+    "x": 5.6,
+    "y": -10.6,
+    "gravity": 1.7
+  },
+  "ground-pound": {"do": "stagger", "push": 4, "steps": 14}
 }

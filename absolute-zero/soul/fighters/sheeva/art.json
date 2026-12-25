@@ -1,1 +1,1 @@
-{"fire": {"palette": "fire", "flight": [["fire-1", 2]]}}
+{"fire": {"palette": "fire", "flight": [["fire-1", 11]], "impact": [["fire-1", 2]], "impact_palette": "fire-hit"}}

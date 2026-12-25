@@ -59,11 +59,11 @@
     [{"go": ["combo", 1, 0]}]
   ],
   "high-kick": [
-    ["uppercut-6", "high-kick-1", "high-kick-2", "high-kick-3", "high-kick-4", "high-kick-5"],
+    ["high-kick-1", "high-kick-3", "high-kick-5", "high-kick-5"],
     ["high-kick-4", "high-kick-3", "high-kick-2", "high-kick-1", "uppercut-6"]
   ],
   "low-kick": [
-    ["uppercut-6", "high-kick-1", "high-kick-2", "high-kick-3", "low-kick-1", "low-kick-2"],
+    ["high-kick-1", "high-kick-3", "low-kick-2", "low-kick-2"],
     ["low-kick-1", "high-kick-3", "high-kick-2", "high-kick-1", "uppercut-6"]
   ],
   "knee": [
@@ -75,11 +75,14 @@
     ["knee-12"]
   ],
   "sweep-kick": [
-    ["sweep-kick-1", "sweep-kick-2", "sweep-kick-3", "sweep-kick-4", "sweep-kick-5"],
+    ["sweep-kick-1", "sweep-kick-3", "sweep-kick-4", "sweep-kick-5"],
     ["sweep-kick-6", "sweep-kick-7", "sweep-kick-8"]
   ],
   "roundhouse": [
-    ["roundhouse-1", "roundhouse-2", "roundhouse-3", "roundhouse-4", {"quick": "roundhouse-5"}],
+    [
+      "roundhouse-1", "roundhouse-2", "roundhouse-2", "roundhouse-3", "roundhouse-4", "roundhouse-4",
+      {"quick": "roundhouse-5"}
+    ],
     ["roundhouse-6", "roundhouse-7", "roundhouse-8"]
   ],
   "jump": [["jump-1", "jump-2", "jump-3"]],

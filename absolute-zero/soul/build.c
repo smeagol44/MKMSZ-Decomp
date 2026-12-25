@@ -438,7 +438,7 @@ static void arts(Build *b, const Character *c, Drawings *d)
         const CharacterArt *a = &c->art[i];
         CastArt *out = &b->cast.art[i];
         const bool other = a->impact_palette >= 0 && a->impact_palette != a->palette;
-        const RowList *lists[] = {&a->flight, &a->held, &a->tension, &a->impact};
+        const RowList *lists[] = {&a->flight, &a->held, &a->tension, &a->impact, &a->away};
         out->palette = palette(b, &c->palette[a->palette], other ? &c->palette[a->impact_palette] : NULL);
         Script s = script(b, c, d, a->flight, 0, a->loop, true);
         out->flight = s.at;
@@ -456,14 +456,15 @@ static void arts(Build *b, const Character *c, Drawings *d)
             out->tension_steps = s.steps;
             out->tension_width = s.width;
         }
+        if (a->away.count) out->away = script(b, c, d, a->away, 0, 0, true).at;
         if (a->impact.count) {
             s = script(b, c, d, a->impact, other ? ART_COLORS_MOST : 0, STOPS, true);
             out->impact = s.at;
             out->impact_steps = s.steps;
         }
         /* One texture for all of its pictures. */
-        for (unsigned k = 0; k < 4 + ART_DIRECTIONS; ++k) {
-            const RowList rows = k < 4 ? *lists[k] : a->direction[k - 4];
+        for (unsigned k = 0; k < 5 + ART_DIRECTIONS; ++k) {
+            const RowList rows = k < 5 ? *lists[k] : a->direction[k - 5];
             for (int n = 0; n < rows.count; ++n) {
                 const CharacterPicture *p = &c->picture[c->row[rows.first + n].picture];
                 if (p->width > out->width) out->width = p->width;
@@ -508,6 +509,7 @@ static void strike_part(Build *b, int32_t part)
 typedef struct {
     Build *b;
     CastMove *move;
+    Body *body;
 } Walk;
 static void step_strikes(void *context, SoulStep *s)
 {
@@ -515,8 +517,22 @@ static void step_strikes(void *context, SoulStep *s)
     if (s->form == DO_RISE) strike_part(w->b, s->v[RISE_STRIKE]);
     if (s->form == DO_LEAP) strike_part(w->b, s->v[LEAP_STRIKE]);
     if (s->form == DO_STRIKE) strike_part(w->b, s->v[TRY_STRIKE]);
-    w->move->moves |= s->form == DO_MOVE;
-    w->move->passes |= s->form == DO_PASS;
+    if (s->form == DO_MOTION) {
+        strike_part(w->b, s->v[MOTION_STRIKE]);
+        for (SoulStep *p = &w->b->cast.book[s->v[MOTION_POSES]]; p->form != SOUL_NONE; ++p) {
+            if (p->v[POSE_PICTURE] < 0 && !p->v[POSE_HIDDEN]) continue;
+            const Word drawn = p->v[POSE_HIDDEN] ? w->body->clear : sprite_shape(w->body, p->v[POSE_PICTURE], p->v[POSE_DOWN]);
+            align(w->b, 4);
+            put(w->b, 0);
+            const Word one = HERE(w->b); /* a script of one picture, which stays */
+            link(w->b, drawn);
+            put(w->b, 1);
+            link(w->b, one);
+            p->v[POSE_PICTURE] = (int32_t)one;
+        }
+    }
+    w->move->moves |= s->form == DO_MOVE || s->form == DO_MOTION;
+    w->move->passes |= s->form == DO_PASS || (s->form == DO_MOTION && s->v[MOTION_PASSES]);
 }
 
 static void combos(Build *b, const Character *c, Image *image)
@@ -535,6 +551,25 @@ static void combos(Build *b, const Character *c, Image *image)
     for (int i = 0; i < 2; ++i)
         if (c->combo[i] >= 0) image_expect(image, i ? KICK_ROOT : ROOTS, stock[i], base + OPTION * (Word)c->combo[i]);
     if (c->knockback_damage && !*image->error) image->data[KNOCKBACK_STRIKE + DAMAGE] = (uint8_t)c->knockback_damage;
+}
+
+/* The blows that everybody has. The game keeps their records for the player alone; only how far
+ * they reach is the fighter's own, what they do stays as it is balanced for the game's enemies. */
+static void normals(const Character *c, Image *image)
+{
+    static const struct {
+        uint32_t at, x_y;
+    } normal_records[NORMAL_STRIKES] = {
+        {0xb0134, 0x00420006}, {0xb0144, 0x00470014}, {0xb0104, 0x003c000a}, {0xb0114, 0x004f002a}, {0xb01e4, 0x004a0000}, {0xb0154, 0x00550067}, {0xb0194, 0x0030ffee},
+        {0xb0164, 0x004d0034}, {0xb0184, 0x004e0060}, {0xb0174, 0x004d0035}, {0xb01b4, 0x0040ffef}, {0xb01a4, 0x0041000c}, {0xb01d4, 0x0041000c}, {0xb01c4, 0x0042001f}};
+    for (int i = 0; i < NORMAL_STRIKES; ++i) {
+        const int16_t *box = c->strike[i];
+        if (!box[2]) continue;
+        image_expect(image, normal_records[i].at, normal_records[i].x_y, (Word)box[0] << 16 | ((Word)box[1] & 0xffff));
+        image_put(image, normal_records[i].at + 4, (Word)box[2] << 16 | (Word)box[3]);
+    }
+    enum { STANCE_RATES = 0xa044c + 4, FOUR_KINDS = 0x06060606 };
+    image_expect(image, STANCE_RATES, FOUR_KINDS, (FOUR_KINDS & 0xffffff) | (Word)c->stance_rate << 25);
 }
 
 /* ---- Commands ----------------------------------------------------------------------------------- */
@@ -773,9 +808,9 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
         memcpy(m->v, c->move[i].v, sizeof m->v);
         m->gate = gates[m->v[MOVE_POWER]];
         if (m->v[MOVE_GRAB] >= 0) cast->grab = (int)i;
-        else {
+        if (m->v[MOVE_PROGRAM] >= 0) {
             Character view = {.book = {.step = cast->book}};
-            character_steps(&view, m->v[MOVE_PROGRAM], step_strikes, &(Walk){b, m});
+            character_steps(&view, m->v[MOVE_PROGRAM], step_strikes, &(Walk){b, m, y});
         }
     }
     cast->shots = c->shots;
@@ -791,6 +826,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     memcpy(cast->reaction, c->reaction, sizeof cast->reaction);
     for (unsigned i = 0; i < c->reactions; ++i) image_expect(image, REACTION_TABLE + 4u * reaction_slots[i], 0x8004e0c0, act_start(ACT_REACTION, i));
     combos(b, c, image);
+    normals(c, image);
     commands(b, c, image, clean);
     image_expect(image, TRANSFER_LIMIT, 0x2cc20003, 0x2cc20004);
     for (int i = 0; i < POWERS; ++i)

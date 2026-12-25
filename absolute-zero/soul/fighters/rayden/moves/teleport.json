@@ -7,13 +7,19 @@
   "program": [
     {"do": "begin", "face": false},
     {"do": "cooldown"},
-    {"do": "afterimage", "art": "teleport-ghost", "steps": 6},
     {"do": "behind", "distance": 67},
-    {"do": "face"},
-    {"do": "sound", "sound": "appear"},
-    {"do": "animate", "animation": "sweep-getup"},
-    {"do": "show", "animation": "stance"},
-    {"do": "wait", "steps": 4},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "sweep-getup-1", "ticks": 1, "sound": "teleport"},
+        {"ticks": 1, "sound": "appear"},
+        {"picture": "getup-2", "ticks": 2},
+        {"picture": "getup-3", "ticks": 2},
+        {"picture": "getup-4", "ticks": 2},
+        {"picture": "getup-5", "ticks": 2},
+        {"picture": "getup-6", "ticks": 2}
+      ]
+    },
     {"do": "end"}
   ]
 }

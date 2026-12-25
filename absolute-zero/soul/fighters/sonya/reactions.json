@@ -1,14 +1,58 @@
 {
-  "rings": {"do": "stagger", "push": 8.8},
-  "square": {"do": "knockback", "x": 8, "y": -8.5, "gravity": 1.7},
-  "thrown": {"do": "knockback", "x": -12, "y": -11.0, "gravity": 2.0},
-  "bicycle": {
-    "do": "shocked",
-    "steps": 26,
-    "every": 2,
-    "at": [52, 0],
-    "sway": 3,
-    "gravity": 1.2,
-    "blink": {"color": "#ff8060", "count": 6, "steps": 4}
+  "bicycle-kick": {
+    "blink": {"color": "#ff8060", "count": 6, "steps": 4},
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 54, "y": 28},
+      {"ticks": 1, "x": 46, "y": -31, "pose": "fall"},
+      {"ticks": 31, "x": 47, "y": -31, "pose": "next"}
+    ],
+    "x": 6.4,
+    "y": -10.7,
+    "gravity": 2.12
+  },
+  "leg-grab": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 74, "y": 5},
+      {"ticks": 3, "x": 74, "y": 2},
+      {"ticks": 3, "x": 74, "y": 5},
+      {"ticks": 3, "x": 74, "y": 2},
+      {"ticks": 3, "x": 74, "y": 5},
+      {"ticks": 3, "x": 74, "y": 2},
+      {"ticks": 3, "x": 74, "y": 5},
+      {"ticks": 3, "x": 74, "y": 2},
+      {"ticks": 5, "x": 74, "y": 5},
+      {"ticks": 3, "x": 74, "y": 2},
+      {"ticks": 1, "x": 68, "y": -37, "pose": "fall"},
+      {"ticks": 3, "x": 68, "y": -37, "pose": "next"},
+      {"ticks": 1, "x": 22, "y": -55, "pose": "next"},
+      {"ticks": 3, "x": 22, "y": -55, "pose": "next"},
+      {"ticks": 1, "x": -32, "y": -46, "pose": "next"},
+      {"ticks": 3, "x": -32, "y": -46, "pose": "next"},
+      {"ticks": 1, "x": -68, "y": -17, "pose": "next"},
+      {"ticks": 3, "x": -68, "y": -17, "pose": "next"},
+      {"ticks": 1, "x": -70, "y": -5}
+    ],
+    "x": -4.8,
+    "y": -9.8,
+    "gravity": 1.7
+  },
+  "rings": {"do": "stagger", "push": 6.4, "steps": 14},
+  "square-punch": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 76, "y": 20, "pose": "fall"},
+      {"ticks": 5, "x": 96, "y": 7, "pose": "next"},
+      {"ticks": 4, "x": 112, "y": 5, "pose": "next"},
+      {"ticks": 15, "x": 172, "y": -21, "pose": "next"},
+      {"ticks": 1, "x": 176, "y": -19, "pose": "next"},
+      {"ticks": 3, "x": 188, "y": 4},
+      {"ticks": 1, "x": 188, "y": 0},
+      {"ticks": 9, "x": 188, "y": 0}
+    ],
+    "x": 0,
+    "y": -17.4,
+    "gravity": 1.7
   }
 }

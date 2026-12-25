@@ -204,9 +204,9 @@ needed for them. It is only read. While it stays where it was it also brings
 
 **Manage characters** lists everybody who is installed, with his moves. Choose one to **import him again** or to **delete** him.
 Your saves stay, and the menu says so if one needs a character that is gone. **Update characters**
-appears when some were imported by an older version. Use it once after SOUL II: it corrects how fighters stand, climb, hang and pick things up, and
-needs the Trilogy image. Characters that you changed or made are never overwritten. An update leaves them alone,
-and if you delete or replace one yourself, the folder moves to `characters-kept`.
+appears when some were imported by an older version. Use it once after SOUL III: it corrects the moves of all fighters, and
+needs the Trilogy image. What you changed is never overwritten: a changed character gets the corrected files and keeps yours,
+and his old folder moves to `characters-kept`. Those from SOUL I or II that you changed, and those that you made, are left alone. If you delete or replace one yourself, the folder moves there too.
 
 **Add an
 example** writes a character to change, without any other game. **Import character**,

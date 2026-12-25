@@ -203,13 +203,13 @@
     "invisibility": 148,
     "spear": 162,
     "reel-1": 160,
-    "reel-2": 161,
     "voice-attack-1": 66,
     "voice-attack-2": 67,
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
-    "voice-launched-2": 144
+    "voice-launched-2": 144,
+    "air-throw": 75
   },
   "icons": {
     "ice-blast": {

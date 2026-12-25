@@ -5,20 +5,60 @@
   "commands": [{"press": "high-punch", "sequence": ["down", "back"], "window": 40}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "square"},
-    {"do": "turn"},
-    {"do": "show", "animation": "square", "frame": 0},
-    {"do": "leap", "forward": 10, "y": -9.2, "gravity": 2.2},
-    {"do": "face"},
-    {"do": "show", "animation": "square", "frame": 2},
     {
-      "do": "leap",
-      "forward": 18,
-      "y": -8.4,
-      "gravity": 1.44,
-      "strike": {"box": [80, -10, 76, 80], "damage": 27, "blocked_damage": 8, "reaction": "square"},
-      "strike_when": "always",
-      "rate": 5
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-3", "ticks": 8, "y": -10.2, "sound": "square"},
+        {"ticks": 1, "x": 8, "y": 0, "sound": "voice-attack-1"},
+        {"picture": "flip-punch-1", "ticks": 3},
+        {"picture": "flip-punch-2", "ticks": 3},
+        {"picture": "square-1", "ticks": 19},
+        {"picture": "jump-2", "ticks": 5, "x": 0, "y": 2.13, "gravity": 0.422},
+        {"ticks": 5, "x": -3},
+        {"ticks": 5, "x": 0},
+        {"picture": "jump-2", "down": 3, "ticks": 1, "y": 8.1}
+      ],
+      "strike": {"box": [74, 12, 72, 40], "damage": 27, "reaction": "square-punch"},
+      "strike_from": 9,
+      "strike_ticks": 26,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "flip-punch-3", "ticks": 10, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "jump-2", "ticks": 5, "y": 2.13, "gravity": 0.422},
+            {"ticks": 10},
+            {"picture": "jump-2", "down": 3, "ticks": 1, "y": 8.1}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-fan"}, {"picture": "jump-1", "ticks": 3}]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 5, "turn": true, "x": 0, "y": 2.13, "gravity": 0.422},
+            {"ticks": 10},
+            {"picture": "jump-2", "down": 3, "ticks": 1, "y": 8.1}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-fan"}, {"picture": "jump-1", "ticks": 3}]
+        },
+        {"do": "end"}
+      ],
+      "lands": true
+    },
+    {
+      "do": "motion",
+      "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-fan"}, {"picture": "jump-1", "ticks": 3}]
     },
     {"do": "end"}
   ]

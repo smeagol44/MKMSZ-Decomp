@@ -5,34 +5,66 @@
   "commands": [{"press": "low-punch", "sequence": ["forward", "forward"], "window": 20}],
   "program": [
     {"do": "begin"},
-    {"do": "animate", "animation": "gotcha", "rate": 1},
     {
-      "do": "strike",
-      "strike": {"box": [96, 12, 64, 50], "damage": 4, "blocked_damage": 0, "reaction": "gotcha"},
-      "steps": 5,
+      "do": "motion",
+      "poses": [
+        {"picture": "gotcha-1", "ticks": 3, "sound": "voice-jump-1"},
+        {"picture": "gotcha-2", "ticks": 28},
+        {"picture": "gotcha-1", "ticks": 6}
+      ],
+      "strike": {"box": [93, 11, 63, 36], "damage": 0, "reaction": "gotcha"},
+      "strike_from": 6,
+      "strike_ticks": 6,
       "hit": [
         {
-          "do": "repeat",
-          "count": 4,
-          "steps": [
-            {"do": "sound", "sound": "grab"},
-            {"do": "show", "animation": "gotcha-beat", "frame": 0},
-            {"do": "next", "frames": 1},
-            {"do": "wait", "steps": 2},
-            {"do": "next", "frames": 1},
-            {"do": "wait", "steps": 2},
-            {"do": "next", "frames": 1},
-            {"do": "wait", "steps": 2},
-            {"do": "next", "frames": 1},
-            {"do": "hurt", "damage": 7},
-            {"do": "wait", "steps": 2}
+          "do": "motion",
+          "poses": [
+            {"picture": "gotcha-2", "ticks": 18, "x": 0, "y": 0, "gravity": 0, "sound": "grab"},
+            {"picture": "gotcha-beat-1", "ticks": 4},
+            {"picture": "gotcha-beat-2", "ticks": 4},
+            {"picture": "gotcha-beat-3", "ticks": 7},
+            {"picture": "gotcha-beat-4", "ticks": 3},
+            {"picture": "gotcha-beat-5", "ticks": 3}
           ]
         },
-        {"do": "finish", "rate": 2},
+        {"do": "hurt", "damage": 7},
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 1, "sound": "voice-launched-2"},
+            {"ticks": 1, "sound": "gotcha"},
+            {"ticks": 10, "sound": "gotcha-2"},
+            {"picture": "gotcha-beat-4", "ticks": 3},
+            {"picture": "gotcha-beat-3", "ticks": 6},
+            {"picture": "gotcha-beat-4", "ticks": 3},
+            {"picture": "gotcha-beat-5", "ticks": 3}
+          ]
+        },
+        {"do": "hurt", "damage": 7},
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 1, "sound": "voice-launched-2"},
+            {"ticks": 1, "shift_x": -3, "sound": "gotcha"},
+            {"ticks": 14, "sound": "gotcha-2"},
+            {"picture": "gotcha-beat-4", "ticks": 4},
+            {"picture": "gotcha-beat-3", "ticks": 8},
+            {"picture": "gotcha-beat-4", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "gotcha-2", "ticks": 19, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "gotcha-1", "ticks": 6}
+          ]
+        },
         {"do": "end"}
       ]
     },
-    {"do": "wait", "steps": 4},
     {"do": "end"}
   ]
 }

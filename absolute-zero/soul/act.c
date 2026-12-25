@@ -13,7 +13,7 @@ enum Game {
     G_PAUSED_CLOCK = 0xa7f60,
     G_LOCK = 0xbf308,       /* no other special action */
     G_BUSY = 0x2e7de8,
-    G_BLOCKED = 0x2ecd88,   /* the last contact was blocked */
+    G_NO_BLOCKS = 0xc0938, G_BLOCKED = 0x2ecd88,   /* the last contact was blocked */
     G_EXPERIENCE = 0x11200c,
     G_SOUND = 0x2c1188,     /* parameters for a sound */
     G_CONTROLLERS = 0x111eac, G_ACTORS = 0x111c98,
@@ -72,7 +72,7 @@ enum {
 };
 enum { LEFT = 0x10, LIT = 0x1000, ROPE_CLIP = 0x40, SPECIAL = 0x603, HELD_ACTION = 0x504, FALL_ACTION = 0x30a, ROPE_ACTION = 0x11a, HIT = 0x8000, MISS = 0x4000 };
 enum { SHOT_CLASS = 0x700, EFFECT_CLASS = 0x100, PICTURE_CLASS = 0x15, PULSE_CLASS = 0x6d, FRONT = 0xffff };
-enum { PLAYER_KIND = 4, ICE_FULL = 0xa6, STEALTH = 0x1000, NO_FLOOR = 0x7fbc00 };
+enum { PLAYER_KIND = 4, ICE_FULL = 0xa6, STEALTH = 0x1000, FAR_BELOW = 0x7d0000 /* there the game says that there is no floor */, NO_FLOOR = 0x7fbc00 };
 
 /* Words that several of his processes share. */
 enum {
@@ -87,6 +87,7 @@ enum {
     N_AFTER,                      /* 6 words: where he was */
     N_VANISHED = N_AFTER + 6, N_ICE_LEFT,
     N_ROPE_OWNER, N_ROPE_ENEMY, N_ROPE_PENDING, N_ROPE_DRAWN, N_ROPE_TENSION,
+    N_OUTCOME,                    /* of the projectile that he threw last: OUT_* */
     N_BEAT, N_TARGET,             /* of the homing projectile, for its marker */
     N_PULSE_LEFT, N_PULSE_BEAT, N_PULSE_AT,
     N_PUFF_WAIT, N_PUFF_BURST,
@@ -95,6 +96,7 @@ enum {
 };
 _Static_assert(4 * NOTES <= ACT_CODE, "the notes have to fit");
 enum { HELD_NONE, HELD_SHOWN, HELD_LET_GO };
+enum { OUT_OPEN, OUT_HIT, OUT_BLOCKED };
 
 /* The instructions that all processes share, beside act.h's. */
 enum { ACT_LEAVE = ACT_CODE + 0x40, ACT_NEXT = ACT_CODE + 0x58 };
@@ -261,16 +263,53 @@ static Word enemy_within(Machine *s, int range)
 
 /* A strike of the current process against everyone it may hit: whether it
  * connected, and with `blocked` how. */
+enum { GRABS = 3, NARROW = 24 };
+/* The game looks whether one box has a corner or the middle of the other in it.
+ * A box that is wider than somebody and lower than him passes through him, so
+ * it is also tried in pieces. */
+static bool touches(Machine *s, Word record)
+{
+    if ((CALL(F_STRIKE, record, 0) & 0xffff) == HIT) return true;
+    const int far = SH(record), width = SH(record + 4);
+    bool hit = false;
+    for (int at = 0; !hit && width > NARROW && at < width; at += NARROW) {
+        PH(record, far - at);
+        PH(record + 4, width - at < NARROW ? width - at : NARROW);
+        hit = (CALL(F_STRIKE, record, 0) & 0xffff) == HIT;
+    }
+    PH(record, far);
+    PH(record + 4, width);
+    return hit;
+}
 static bool strike(Act *x, Word record, bool *blocked)
 {
     Machine *s = x->s;
-    const bool hit = (CALL(F_STRIKE, record, 0) & 0xffff) == HIT;
+    /* The game's enemies block whatever they see coming, so a grab says that nobody can. */
+    const bool grab = H(record + 12) == GRABS;
+    const Word blocks = H(VA(G_NO_BLOCKS));
+    if (grab) PH(VA(G_NO_BLOCKS), 1);
+    const Word near = H(record + 10) & 0xff ? 0 : (Word)CALL(F_NEAREST, 0);
+    const uint32_t health = near ? H(near + C_HEALTH) : 0;
+    const bool hit = touches(s, record);
+    if (near && hit && H(VA(G_BLOCKED)) && health) PH(near + C_HEALTH, health); /* the game takes at least one */
+    if (grab) PH(VA(G_NO_BLOCKS), blocks);
     if (blocked) *blocked = hit && H(VA(G_BLOCKED));
     return hit;
 }
 static Word record_of(const Act *x, int32_t part)
 {
     return (Word)x->cast->book[part].v[STRIKE_PLACE];
+}
+
+/* A strike of a motion. While he spins he may look away from the one he hits. */
+static bool motion_strikes(Act *x, const int32_t *q, bool *blocked)
+{
+    Machine *s = x->s;
+    const Word a = actor(s), behind = q[MOTION_BEHIND] ? LEFT : 0;
+    PH(a + A_FLAGS, H(a + A_FLAGS) ^ behind);
+    const bool hit = strike(x, record_of(x, q[MOTION_STRIKE]), blocked);
+    PH(a + A_FLAGS, H(a + A_FLAGS) ^ behind);
+    return hit;
 }
 
 static Word create(Act *x, int class, ActKind kind, int index)
@@ -499,19 +538,38 @@ static int32_t floor_near(Machine *s, Word a, bool *found)
     *found = best <= 0x4000;
     return floor;
 }
+/* Where he will land. The game knows the ground only while somebody touches it. */
+static int32_t ground_of(Machine *s)
+{
+    const int32_t ground = W(current(s) + C_GROUND);
+    if (ground < FAR_BELOW) return ground;
+    bool found;
+    const int32_t floor = floor_near(s, actor(s), &found);
+    return found ? floor : ground;
+}
+static bool on_ground(Machine *s)
+{
+    return W(actor(s) + A_Y) >= ground_of(s) - 256; /* half a dot is lost in the speeds */
+}
 static void forward(Machine *s, Word a, int distance)
 {
     CALL(F_OFFSET, a, (Word)distance, 0);
 }
-static void behind(Machine *s, Word frame, int distance)
+static void behind(Machine *s, Word frame, int distance, bool turns)
 {
-    enum { RANGE = 592, WALL = 4, NEAREST = 16, FLOOR_BOUND = 0x20000, FAR_BELOW = 0x7d0000 }; /* there the game says that there is no floor */
+    enum { RANGE = 592, WALL = 4, NEAREST = 16, FLOOR_BOUND = 0x20000 };
     const Word a = actor(s), c = current(s), enemy = enemy_within(s, RANGE);
     if (!enemy) return;
     const Word nearest = (Word)W(enemy + A_Y);
+    const int looked = H(a + A_FLAGS) & LEFT;
     const int32_t enemy_floor = W((Word)CALL(F_NEAREST, 0) + C_GROUND);
     CALL(F_FACE, a);
-    const bool left = W(enemy + A_X) < W(a + A_X);
+    bool left = W(enemy + A_X) < W(a + A_X); /* where he goes from the enemy */
+    const bool ahead = distance < 0; /* he stays on his side */
+    if (ahead) {
+        distance = -distance;
+        left = !left;
+    }
     int32_t y = (int32_t)nearest;
     if (enemy_floor - y >= 0 && enemy_floor - y <= FLOOR_BOUND) y = enemy_floor;
     else if (W(c + C_GROUND) - y >= 0 && W(c + C_GROUND) < FAR_BELOW) y = W(c + C_GROUND);
@@ -523,8 +581,8 @@ static void behind(Machine *s, Word frame, int distance)
     int room = W(frame + (left ? F_LEFT : F_RIGHT)) - WALL;
     if (distance < room) room = distance;
     if (room < 0) room = 0;
-    forward(s, a, room);
-    if (room < NEAREST) { /* in a corner: the enemy makes way */
+    forward(s, a, ahead ? -room : room);
+    if (room < NEAREST && room < distance) { /* in a corner: the enemy makes way */
         const int32_t was = W(enemy + A_X);
         forward(s, enemy, NEAREST - room);
         if ((was < W(enemy + A_X)) != left) forward(s, enemy, -2 * (NEAREST - room));
@@ -541,6 +599,7 @@ static void behind(Machine *s, Word frame, int distance)
     }
     if (found) PW(a + A_Y, floor);
     CALL(F_FACE, a);
+    if (!turns && (H(a + A_FLAGS) & LEFT) != looked) CALL(F_FLIP, a);
 }
 
 /* Over the nearest enemy, so that a leap comes down on him. */
@@ -657,6 +716,12 @@ static void quake_process(Act *x)
     }
 }
 
+static void say(Act *x, const int32_t *sound, int32_t step) /* its name, when, and how often */
+{
+    const int32_t late = step + 1 - sound[1];
+    if (sound[0] >= 0 && (!late || (late > 0 && sound[2] && late % sound[2] == 0))) play(x, sound[0]);
+}
+
 /* The game lets nobody touch an actor with this mark. */
 enum { UNTOUCHED = 0x100 };
 static void shield_process(Act *x)
@@ -678,6 +743,7 @@ static void shield_process(Act *x)
                 PH(a + A_FLAGS, on ? H(a + A_FLAGS) & ~LIT : H(a + A_FLAGS) | v[WAS_LIT]);
                 tint(s, a, on ? (uint32_t)blink[BLINK_COLOR] : 0x808080);
             }
+            say(x, &step[SHIELD_SOUND], v[COUNT]);
             SLEEP(1, 1);
         }
         if (a && W(NOTE(N_SHIELD)) == v[WHICH]) {
@@ -704,11 +770,130 @@ static bool rope_waits(Machine *s)
     return false;
 }
 
+/* ---- Motions ------------------------------------------------------------- */
+
+/* A motion counts in ticks, two for each step. If its poses end between two
+ * steps, the next motion begins with the tick that is left over. */
+enum { M_POSE, M_LEFT, M_TICK, M_PICTURE, M_X, M_Y, M_GRAVITY, M_LATE, M_SUM_X, M_SUM_Y, M_AIM, M_WORDS };
+enum { MOTION_OVER, MOTION_GOES, MOTION_STRIKES };
+
+/* What to add to each tick's way so that the motion ends as far from the
+ * nearest enemy in front of him as it wants. */
+static int32_t motion_aim(Act *x, const int32_t *q)
+{
+    enum { RANGE = 320, MOST_OFF = 200 * 256 };
+    Machine *s = x->s;
+    const Word a = actor(s), enemy = q[MOTION_AIM] == SAME ? 0 : enemy_within(s, RANGE);
+    if (!enemy) return 0;
+    const bool left = H(a + A_FLAGS) & LEFT;
+    int32_t way = 0, speed = 0, ticks = 0, side = 1;
+    for (const SoulStep *p = &x->cast->book[q[MOTION_POSES]]; p->form != SOUL_NONE; ++p) {
+        if (p->v[POSE_TURN]) side = -side;
+        if (p->v[POSE_X] != SAME) speed = side * p->v[POSE_X];
+        way += side * p->v[POSE_SHIFT_X] + p->v[POSE_TICKS] * (speed / 128);
+        ticks += p->v[POSE_TICKS];
+    }
+    const int32_t between = left ? W(a + A_X) - W(enemy + A_X) : W(enemy + A_X) - W(a + A_X);
+    int32_t off = between + q[MOTION_AIM] - way;
+    if (between < 0 || !ticks) return 0;
+    if (off > MOST_OFF) off = MOST_OFF;
+    if (off < -MOST_OFF) off = -MOST_OFF;
+    return (left ? -off : off) / ticks * 128;
+}
+
+/* How fast he has to rise so that he is so high when he reaches the enemy in front of him. */
+static int32_t motion_climb(Act *x, const int32_t *q, int32_t rises)
+{
+    enum { RANGE = 320, NEAREST = 40 * 512 };
+    Machine *s = x->s;
+    const Word a = actor(s), enemy = q[MOTION_CLIMBS] ? enemy_within(s, RANGE) : 0;
+    const int32_t speed = x->cast->book[q[MOTION_POSES]].v[POSE_X];
+    if (!enemy || speed == SAME || speed <= 0) return rises;
+    int32_t between = W(enemy + A_X) - W(a + A_X);
+    if (H(a + A_FLAGS) & LEFT) between = -between;
+    if (between <= 0) return rises;
+    return -(int32_t)((int64_t)q[MOTION_CLIMBS] * 512 * speed / (between < NEAREST ? NEAREST : between));
+}
+
+/* Whether he has reached somebody in front of him who doesn't block. */
+static bool meets(Machine *s, int32_t near)
+{
+    enum { BLOCKS = 0x700 };
+    const Word enemy = enemy_within(s, near);
+    if (!enemy) return false;
+    for (Word at = (Word)W(VA(G_CONTROLLERS)); at; at = (Word)W(at))
+        if ((Word)W(at + C_ACTOR) == enemy) return H(at + C_ACTION) != BLOCKS;
+    return false;
+}
+
+/* The next step of it. */
+static int motion_step(Act *x, int32_t *n, const int32_t *q)
+{
+    Machine *s = x->s;
+    const SoulStep *book = x->cast->book;
+    const Word a = actor(s), c = current(s);
+    const int32_t before = n[M_TICK];
+    const int ticks = 2 + n[M_LATE];
+    enum { FAR_UP = 80 };
+    /* Somebody who comes down keeps his last picture until he is there. */
+    const bool falls = q[MOTION_LANDS] && ground_of(s) < FAR_BELOW && !on_ground(s);
+    int k = 0;
+    for (; k < ticks; ++k) {
+        const int32_t *p = book[n[M_POSE]].v;
+        const bool over = !n[M_LEFT] && book[n[M_POSE]].form == SOUL_NONE;
+        if (over && (!falls || n[M_Y] <= 0)) break;
+        if (!n[M_LEFT] && !over) {
+            if (p[POSE_TURN]) CALL(F_FLIP, a);
+            if (p[POSE_X] != SAME) n[M_X] = H(a + A_FLAGS) & LEFT ? -p[POSE_X] : p[POSE_X];
+            if (p[POSE_Y] != SAME) n[M_Y] = n[M_POSE] == q[MOTION_POSES] ? motion_climb(x, q, p[POSE_Y]) : p[POSE_Y];
+            if (p[POSE_GRAVITY] != SAME) n[M_GRAVITY] = p[POSE_GRAVITY];
+            if (p[POSE_SHIFT_X] || p[POSE_SHIFT_Y]) CALL(F_OFFSET, a, (Word)p[POSE_SHIFT_X], (Word)p[POSE_SHIFT_Y]);
+            if (p[POSE_SHIFT_Y] < -FAR_UP) PW(a + A_DRAWN + 4, W(a + A_Y)); /* he appears there, whatever lies between */
+            play(x, p[POSE_SOUND]);
+            n[M_LEFT] = p[POSE_TICKS];
+            if (p[POSE_PICTURE] != SOUL_NONE) n[M_PICTURE] = p[POSE_PICTURE];
+        }
+        if (k == ticks - 2 && n[M_PICTURE]) {
+            show(s, (Word)n[M_PICTURE]);
+            n[M_PICTURE] = 0;
+        }
+        n[M_SUM_X] += n[M_X] + n[M_AIM];
+        n[M_SUM_Y] += n[M_Y];
+        n[M_Y] += n[M_GRAVITY];
+        ++n[M_TICK];
+        if (!over && !--n[M_LEFT]) ++n[M_POSE];
+    }
+    if (k <= n[M_LATE]) {
+        if (k) n[M_LATE] = 0;
+        return MOTION_OVER;
+    }
+    n[M_LATE] = ticks - k;
+    int32_t down = n[M_SUM_Y];
+    const int32_t below = (q[MOTION_LANDS] && down > 0 ? ground_of(s) : W(c + C_GROUND)) - W(a + A_Y);
+    if (q[MOTION_NEAR] && n[M_SUM_X]) { /* the enemy's body stops him */
+        const Word enemy = enemy_within(s, 592);
+        const int way = n[M_SUM_X] < 0 ? -1 : 1;
+        const int32_t room = enemy ? (W(enemy + A_X) - W(a + A_X)) * way - q[MOTION_NEAR] * 512 : 0;
+        if (enemy && room > -q[MOTION_NEAR] * 512 && n[M_SUM_X] * way / 128 > room) n[M_SUM_X] = room > 0 ? room * 128 * way : 0;
+    }
+    if (q[MOTION_PASSES]) PH(a + A_FLAGS, H(a + A_FLAGS) & ~LIT);
+    PW(a + A_XSPEED, n[M_SUM_X] / 3 * 2);
+    if (down || below > 0) {
+        if (q[MOTION_LANDS] && down > 0 && down / 128 >= below) down = below > 0 ? below * 128 : 0;
+        PW(a + A_GRAVITY, 0);
+        PW(a + A_YSPEED, down / 3 * 2);
+        PH(c + C_AIRBORNE, H(c + C_AIRBORNE) + 1);
+    }
+    n[M_SUM_X] = n[M_SUM_Y] = 0;
+    return q[MOTION_STRIKE] >= 0 && before < q[MOTION_FROM] + q[MOTION_TICKS] && n[M_TICK] > q[MOTION_FROM] ? MOTION_STRIKES : MOTION_GOES;
+}
+
 static void action(Act *x)
 {
     /* The loops that are open: which step, how often still, and which of its
      * lists. */
-    enum { STEP, COUNT, SPEED_NOW, FOOT, FOOT_AT, FOOT_SIDE, FALLEN, POSED, DEPTH, OPEN, EACH = 3, MOST = 4 };
+    enum { STEP, COUNT, SPEED_NOW, FOOT, FOOT_AT, FOOT_SIDE, FALLEN, POSED, DEPTH, OPEN, EACH = 3, MOST = 4, MOTION = OPEN + EACH * MOST };
+    _Static_assert((int)MOTION + (int)M_WORDS <= (int)STATE, "a motion has to fit");
     Machine *s = x->s;
     int32_t *v = x->v;
     const Cast *cast = x->cast;
@@ -881,7 +1066,11 @@ static void action(Act *x)
             NEXT;
         }
         if (p->form == DO_BEHIND) {
-            behind(s, x->frame, q[COUNT_VALUE]);
+            behind(s, x->frame, q[BEHIND_DISTANCE], q[BEHIND_TURNS]);
+            if (q[BEHIND_HEIGHT]) {
+                PW(actor(s) + A_Y, W(actor(s) + A_Y) - q[BEHIND_HEIGHT] * 256);
+                hover(s);
+            }
             NEXT;
         }
         if (p->form == DO_ABOVE) {
@@ -893,7 +1082,7 @@ static void action(Act *x)
             enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, TO_LEFT = 0x8000 };
             const int pad = H(VA(G_HELD));
             const Word a = actor(s);
-            const int32_t height = W(current(s) + C_GROUND) - W(a + A_Y);
+            const int32_t height = ground_of(s) - W(a + A_Y);
             CALL(F_SPEED, a, (Word)(pad & RIGHT ? q[STEER_X] : pad & TO_LEFT ? -q[STEER_X] : 0));
             PW(a + A_YSPEED, (pad & UP || q[STEER_CLIMB]) && height < q[STEER_CEILING] * 256 ? -q[STEER_Y] : pad & DOWN && height > q[STEER_Y] * 2 ? q[STEER_Y] : 0);
             NEXT;
@@ -906,7 +1095,7 @@ static void action(Act *x)
         }
         if (p->form == DO_HURT) {
             const Word enemy = (Word)W(NOTE(N_STRICKEN));
-            if (enemy && H(enemy + C_HEALTH) && (Word)W(enemy + C_START) >= act_start(ACT_REACTION, 0) && (Word)W(enemy + C_START) < act_start(ACT_REACTION, REACTIONS_MOST)) {
+            if (enemy && H(enemy + C_HEALTH) && (H(enemy + C_STATE) & 4 || ((Word)W(enemy + C_START) >= act_start(ACT_REACTION, 0) && (Word)W(enemy + C_START) < act_start(ACT_REACTION, REACTIONS_MOST)))) {
                 PH(x->frame + F_LEFT, q[HURT_DAMAGE]);
                 CALL(F_DAMAGE, enemy, x->frame + F_LEFT);
             }
@@ -949,6 +1138,7 @@ static void action(Act *x)
             }
             const Word c = current(s), child = create(x, SHOT_CLASS, ACT_SHOT, q[THROW_PROJECTILE]);
             const int32_t rope = cast->shot[q[THROW_PROJECTILE]][SHOT_ROPE];
+            PW(NOTE(N_OUTCOME), OUT_OPEN);
             if (rope >= 0) PW(NOTE(N_ROPE_PENDING), child);
             if (child) {
                 PW(child + C_PARENT, W(c + C_PARENT));
@@ -956,7 +1146,7 @@ static void action(Act *x)
                 PW(child + C_RECORD, 0);
                 PW(child + C_ARG + 4, x->who);
             }
-            if (rope < 0) NEXT;
+            if (rope < 0 || !book[rope].v[ROPE_WAITS]) NEXT;
             for (v[POSED] = 0; rope_waits(s);) {
                 const int32_t *r = book[cast->shot[q[THROW_PROJECTILE]][SHOT_ROPE]].v;
                 if (!v[POSED] && W(NOTE(N_ROPE_ENEMY)) && !W(NOTE(N_ROPE_TENSION))) {
@@ -968,11 +1158,72 @@ static void action(Act *x)
             NEXT;
         }
         if (p->form == DO_EFFECT) {
-            effect(x, actor(s), q[EFFECT_NAME], 0, q[EFFECT_Y], FRONT, ACT_EFFECT, 0);
+            effect(x, actor(s), q[EFFECT_NAME], H(actor(s) + A_FLAGS) & LEFT ? -q[EFFECT_X] : q[EFFECT_X], q[EFFECT_Y], FRONT, ACT_EFFECT, 0);
             NEXT;
         }
         if (p->form == DO_VANISH) {
             vanish(x, v[STEP]);
+            NEXT;
+        }
+        if (p->form == DO_MOTION) {
+            v[MOTION + M_POSE] = q[MOTION_POSES];
+            v[MOTION + M_LEFT] = v[MOTION + M_TICK] = v[COUNT] = 0; /* COUNT: whether it has struck */
+            v[MOTION + M_AIM] = motion_aim(x, q);
+            for (;;) {
+                v[FALLEN] = motion_step(x, &v[MOTION], q);
+                if (v[FALLEN] == MOTION_OVER) break;
+                if (q[MOTION_UNTIL] == UNTIL_ROPE && !rope_waits(s)) break;
+                if (q[MOTION_UNTIL] == UNTIL_PROJECTILE && W(NOTE(N_OUTCOME))) {
+                    const int32_t then = q[W(NOTE(N_OUTCOME)) == OUT_BLOCKED ? MOTION_BLOCKED : MOTION_HIT];
+                    PW(NOTE(N_OUTCOME), OUT_OPEN);
+                    if (then >= 0) {
+                        halt(s);
+                        v[MOTION + M_LATE] = 0;
+                        ENTER(then, 0, 0);
+                    }
+                }
+                if (q[MOTION_MEETS] && q[MOTION_HIT] >= 0 && meets(s, q[MOTION_MEETS])) { /* what follows is his strike */
+                    halt(s);
+                    v[MOTION + M_LATE] = 0;
+                    ENTER(q[MOTION_HIT], 0, 0);
+                }
+                bool blocked;
+                if (v[FALLEN] == MOTION_STRIKES && !v[COUNT] && motion_strikes(x, q, &blocked)) {
+                    v[COUNT] = 1;
+                    const int32_t after = q[blocked ? MOTION_BLOCKED : MOTION_HIT];
+                    if (after >= 0) {
+                        halt(s);
+                        PW(actor(s) + A_YSPEED, 0);
+                        v[MOTION + M_LATE] = 0;
+                        ENTER(after, 0, 0);
+                    }
+                }
+                SLEEP(15, 1);
+                if (q[MOTION_LANDS] && v[MOTION + M_Y] > 0 && on_ground(s)) goto landed;
+            }
+            PW(actor(s) + A_XSPEED, 0);
+            PW(actor(s) + A_YSPEED, 0);
+            if (q[MOTION_LANDS] && !on_ground(s)) {
+                /* The rest of the way is the game's own fall, and he does fall. */
+                enum { USUAL_PULL = 27800 };
+                if (v[MOTION + M_GRAVITY] < USUAL_PULL / 4) v[MOTION + M_GRAVITY] = USUAL_PULL;
+                PW(current(s) + C_EACH_STEP, 0);
+                more(x, 0, 13);
+                more(x, 1, (Word)-1);
+                v[SPEED_NOW] = v[MOTION + M_X] / 3 * 4;
+                if (((uint16_t)CALL(F_SIDE, current(s)) == 0x8000) != (v[SPEED_NOW] < 0)) v[SPEED_NOW] = -v[SPEED_NOW];
+                DO(16, F_JUMP, actor(s), (Word)v[SPEED_NOW], (Word)(v[MOTION + M_Y] / 3 * 4 - v[MOTION + M_GRAVITY] * 2), (Word)(v[MOTION + M_GRAVITY] / 3 * 4));
+                v[MOTION + M_X] = v[MOTION + M_Y] = v[MOTION + M_GRAVITY] = 0;
+                NEXT;
+            }
+            if (!on_ground(s)) NEXT;
+        landed:
+            PW(current(s) + C_GROUND, ground_of(s)); /* the game would notice it a step later */
+            PW(actor(s) + A_Y, W(current(s) + C_GROUND));
+            halt(s);
+            PW(actor(s) + A_YSPEED, 0);
+            v[MOTION + M_X] = v[MOTION + M_Y] = v[MOTION + M_GRAVITY] = 0;
+            PH(current(s) + C_AIRBORNE, 0);
             NEXT;
         }
         goto end;
@@ -1054,9 +1305,11 @@ static void unbuild(Act *x)
     CALL(F_TEXTURE_FREE, (Word)W(x->frame + F_TEXTURE_AT));
 }
 
+/* With `every` it catches up with him so often, always a step late, while it `follows`. */
 static void afterimage_process(Act *x)
 {
     static const uint8_t fields[] = {A_PATH, A_PATH_AT, A_X, A_Y, A_Z};
+    enum { LEFT_STEPS, GONE_STEPS };
     Machine *s = x->s;
     int32_t *v = x->v;
     const int32_t *step = own_step(x);
@@ -1064,10 +1317,17 @@ static void afterimage_process(Act *x)
     switch (x->at) {
     case 0:
         BUILD(1, art, art->entry, W(actor(s) + A_LEVEL));
-        for (Word i = 0; i < 5; ++i) PW(actor(s) + fields[i], W(NOTE(N_AFTER + i)));
-        PH(actor(s) + A_FLAGS, (H(actor(s) + A_FLAGS) & ~LEFT) | (W(NOTE(N_AFTER + 5)) & LEFT));
         set_cursor(s, art->flight);
-        for (v[0] = step[AFTER_STEPS]; v[0]; --v[0]) {
+        for (v[LEFT_STEPS] = step[AFTER_STEPS], v[GONE_STEPS] = 0; v[LEFT_STEPS]; --v[LEFT_STEPS], ++v[GONE_STEPS]) {
+            const bool follows = step[AFTER_EVERY] && v[GONE_STEPS] <= step[AFTER_FOLLOWS];
+            if (!v[GONE_STEPS] || (follows && v[GONE_STEPS] % step[AFTER_EVERY] == 0)) {
+                for (Word i = 0; i < 5; ++i) PW(actor(s) + fields[i], W(NOTE(N_AFTER + i)));
+                PH(actor(s) + A_FLAGS, (H(actor(s) + A_FLAGS) & ~LEFT) | (W(NOTE(N_AFTER + 5)) & LEFT));
+            }
+            if (follows) {
+                for (Word i = 0; i < 5; ++i) PW(NOTE(N_AFTER + i), W(player_actor(s) + fields[i]));
+                PW(NOTE(N_AFTER + 5), H(player_actor(s) + A_FLAGS));
+            }
             advance(s);
             SLEEP(2, 1);
         }
@@ -1210,7 +1470,7 @@ static void rope_drawn(Machine *s, Word a)
     PH(a + A_CLIP, length > width ? width : length);
 }
 
-static bool shot_hits(Act *x, int32_t record)
+static bool shot_hits(Act *x, int32_t record, bool *blocked)
 {
     Machine *s = x->s;
     const Word usual = (Word)W(VA(G_PLAYER_ACTOR));
@@ -1219,8 +1479,9 @@ static bool shot_hits(Act *x, int32_t record)
      * the other side of the screen, they are ahead of the projectile. */
     const bool wraps = x->cast->shot[x->who][SHOT_WRAP] != 0;
     if (wraps) PW(VA(G_PLAYER_ACTOR), actor(s));
-    const bool hit = strike(x, (Word)record, NULL);
+    const bool hit = strike(x, (Word)record, blocked);
     if (wraps) PW(VA(G_PLAYER_ACTOR), usual);
+    if (hit) PW(NOTE(N_OUTCOME), *blocked ? OUT_BLOCKED : OUT_HIT);
     return hit;
 }
 static void shot_trail(Act *x, int dx, int dy)
@@ -1257,11 +1518,17 @@ static bool hunt(Machine *s, const int32_t *h, Word target, int32_t *vx, int32_t
     return false;
 }
 
+/* What is heard when it meets somebody. */
+static void impact_sound(Act *x, const int32_t *impact, bool blocked)
+{
+    if (impact) play(x, impact[blocked && impact[IMPACT_BLOCKED] >= 0 ? IMPACT_BLOCKED : IMPACT_SOUND]);
+}
+
 static void shot_process(Act *x)
 {
-    enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS, FLOOR_AT, AGE, FALLS, LIES, SLOWER };
-    enum { WRAP_ARMED = 0x100, WRAP_MARGIN = 40, SCREEN_HALF = 160, OUTSIDE = 200, PULL_LONGEST = 40 };
-    enum { FEET = 240, SETTLES = 0xc000, TURNING = 16, UP = 0x1000, DOWN = 0x4000 }; /* how far a place lies above the feet */
+    enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS, FLOOR_AT, AGE, FALLS, LIES, SLOWER, STRUCK, TOUCHES };
+    enum { WRAP_ARMED = 0x100, WRAP_MARGIN = 40, SCREEN_HALF = 160, OUTSIDE = 200, PULL_LONGEST = 40, AWAY_LONGEST = 90 };
+    enum { FEET = 240, SETTLES = 0xc000, NEARLY = 8, TURNING = 16, UP = 0x1000, DOWN = 0x4000 }; /* how far a place lies above the feet */
     static const uint8_t follows[] = {A_PATH_AT, A_X, A_Y, A_Z};
     Machine *s = x->s;
     int32_t *v = x->v;
@@ -1272,7 +1539,9 @@ static void shot_process(Act *x)
     const int32_t *rope = shot[SHOT_ROPE] < 0 ? NULL : book[shot[SHOT_ROPE]].v;
     const int32_t *impact = shot[SHOT_IMPACT] < 0 ? NULL : book[shot[SHOT_IMPACT]].v;
     const int32_t record = book[shot[SHOT_STRIKE]].v[STRIKE_PLACE];
+    const int ahead = shot[SHOT_TURNED] ? -1 : 1; /* the game places things where an actor looks */
     const bool falls = shot[SHOT_UP] || shot[SHOT_GRAVITY] || shot[SHOT_STEER] || shot[SHOT_FLOOR];
+    bool blocked = false;
     switch (x->at) {
     case 0:
         /* Until the picture is built, the process has its owner's actor. */
@@ -1282,6 +1551,7 @@ static void shot_process(Act *x)
             PW(NOTE(N_ROPE_OWNER), actor(s));
             PW(NOTE(N_ROPE_ENEMY), 0);
         }
+        for (v[COUNT] = shot[SHOT_DELAY]; v[COUNT]; --v[COUNT]) SLEEP(21, 1);
         v[OWNER_LAYER] = H(actor(s) + A_LAYER);
         v[OWNER_PRIORITY] = H(actor(s) + A_PRIORITY);
         BUILD(1, art, art->entry, shot[SHOT_LEVEL] == LEVEL_BODY ? W(actor(s) + A_LEVEL) : SHOT_LEVEL_LOW);
@@ -1310,22 +1580,30 @@ static void shot_process(Act *x)
             if (shot[SHOT_PLACE] == PLACE_FLOOR) PW(a + A_Y, ground);
             v[FLOOR_AT] = ground + (FEET - shot[SHOT_FOOT]) * 256;
         }
+        if (shot[SHOT_AIMED]) { /* thrown as far as the enemy is away, but not farther than usual */
+            const Word enemy = hunted(s, 0), on = enemy ? (Word)W(enemy + C_ACTOR) : 0;
+            const int32_t away = on ? W(on + A_X) - W(actor(s) + A_X) : 0;
+            if (away) v[SLOWER] = (away < 0 ? -away : away) / 512 * 100 / shot[SHOT_AIMED];
+            if (v[SLOWER] > 100) v[SLOWER] = 100;
+        }
         CALL(F_OFFSET, actor(s), (Word)shot[SHOT_X], (Word)shot[SHOT_Y]);
+        if (shot[SHOT_TURNED]) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT); /* it looks back, and so does its strike */
         drawn_here(s, actor(s)); /* a hit also asks if a wall stands between the enemy and here */
         play(x, shot[SHOT_SOUND]);
         v[SPEEDS] = shot[SHOT_QUICK] >= 0 && enemy_reacting(s) ? shot[SHOT_QUICK] : shot[SHOT_SPEEDS];
         set_cursor(s, art->flight);
         /* The first frames stay where they are and may hit close by. */
         for (v[COUNT] = shot[SHOT_CHECKS]; v[COUNT] >= 0 && book[v[COUNT]].form != SOUL_NONE; ++v[COUNT]) {
+            if (book[v[COUNT]].v[CHECK_STEP]) continue;
             advance(s);
             SLEEP(2, 2);
-            if (shot_hits(x, book[v[COUNT]].v[STRIKE_PLACE])) goto contact;
+            if (shot_hits(x, book[v[COUNT]].v[STRIKE_PLACE], &blocked)) goto contact;
         }
         v[WRAPS] = WRAP_ARMED;
         v[LAST_X] = 0x7fff;
         v[COUNT] = 0;
         v[FALLS] = shot[SHOT_UP];
-        v[SLOWER] = 100;
+        if (!v[SLOWER]) v[SLOWER] = 100;
         if (h) goto homing;
 
         for (;;) {
@@ -1348,27 +1626,48 @@ static void shot_process(Act *x)
             if (falls) {
                 const Word a = actor(s);
                 if (shot[SHOT_STEER]) v[FALLS] = H(VA(G_HELD)) & UP ? -shot[SHOT_STEER] : H(VA(G_HELD)) & DOWN ? shot[SHOT_STEER] : 0;
-                else if (!v[LIES]) v[FALLS] += shot[SHOT_GRAVITY];
-                if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] >= 0 && W(a + A_Y) >= v[FLOOR_AT]) {
+                else if (!v[LIES] && !v[STRUCK]) v[FALLS] += shot[SHOT_GRAVITY]; /* it flies on straight through somebody */
+                if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] >= 0 && W(a + A_Y) >= v[FLOOR_AT] - NEARLY) {
                     PW(a + A_Y, v[FLOOR_AT]);
                     if (shot[SHOT_FLOOR] == FLOOR_BURST) goto ends;
-                    v[SLOWER] = v[SLOWER] * shot[SHOT_BOUNCE] / 100;
+                    play(x, shot[v[TOUCHES]++ % 2 && shot[SHOT_ROLLS_ON] >= 0 ? SHOT_ROLLS_ON : SHOT_ROLLS]);
+                    v[SLOWER] = v[SLOWER] * (shot[SHOT_ROLL] ? shot[SHOT_ROLL] : shot[SHOT_BOUNCE]) / 100;
                     v[FALLS] = -(v[FALLS] / 100 * shot[SHOT_BOUNCE]);
-                    if (shot[SHOT_FLOOR] == FLOOR_STOP || -v[FALLS] < SETTLES) {
+                    if (shot[SHOT_FLOOR] == FLOOR_STOP || -v[FALLS] < SETTLES || -v[FALLS] < shot[SHOT_GRAVITY] * 3 / 2) {
                         v[LIES] = 1;
                         v[FALLS] = v[SLOWER] = 0;
                     }
                 }
                 PW(a + A_YSPEED, v[FALLS]);
+                const int32_t room = v[FLOOR_AT] - W(a + A_Y); /* not below the floor */
+                if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] > 0 && (v[FALLS] >> 8) * 3 > room) PW(a + A_YSPEED, room / 3 * 256);
             }
             if (shot[SHOT_LIFE] && v[AGE] > shot[SHOT_LIFE]) goto ends;
             if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, shot[SHOT_TRAIL_X], 0);
-            if (shot[SHOT_HUM] >= 0 && ++v[COUNT] >= shot[SHOT_HUM_EVERY]) {
-                v[COUNT] = 0;
+            if (shot[SHOT_HUM] >= 0 && v[AGE] > 1 && (v[COUNT] += 2) >= shot[SHOT_HUM_EVERY]) { /* in half steps */
+                v[COUNT] -= shot[SHOT_HUM_EVERY];
                 play(x, shot[SHOT_HUM]);
             }
             if (rope && !rope_clip(s, rope[ROPE_REACH], 0)) goto done;
-            if ((!rope || H(actor(s) + A_CLIP)) && shot_hits(x, record)) goto contact;
+            int32_t now = v[AGE] >= shot[SHOT_FROM] ? record : 0;
+            for (int32_t k = shot[SHOT_CHECKS]; k >= 0 && book[k].form != SOUL_NONE; ++k)
+                if (book[k].v[CHECK_STEP] == v[AGE]) now = book[k].v[STRIKE_PLACE];
+            if (now && (!rope || H(actor(s) + A_CLIP)) && !v[STRUCK] && shot_hits(x, now, &blocked)) {
+                if (blocked && (shot[SHOT_BACK_X] || shot[SHOT_BACK_Y])) {
+                    impact_sound(x, impact, true);
+                    v[VX] = shot[SHOT_BACK_X];
+                    v[VY] = shot[SHOT_BACK_Y];
+                    /* It was still on its way when it was turned back: this step is half of each. */
+                    CALL(F_OFFSET, actor(s), (Word)(ahead * (W(actor(s) + A_XSPEED) < 0 ? -W(actor(s) + A_XSPEED) : W(actor(s) + A_XSPEED)) * 3 >> 16), (Word)(-(v[VY] * 3 >> 17)));
+                    goto away;
+                }
+                if (!shot[SHOT_THROUGH]) goto contact;
+                v[STRUCK] = 1;
+                if (impact) {
+                    impact_sound(x, impact, blocked);
+                    effect(x, actor(s), impact[IMPACT_EFFECT], 0, 0, FRONT, ACT_EFFECT, 0);
+                }
+            }
             advance(s);
             SLEEP(3, 1);
             if (shot[SHOT_WRAP] && v[WRAPS]) {
@@ -1386,6 +1685,8 @@ static void shot_process(Act *x)
                 v[WRAPS] = shot[SHOT_WRAP];
                 continue;
             }
+            /* What falls on the floor and rolls may be below the picture, where only its speed upward or downward counts. */
+            if (shot[SHOT_FLOOR]) PW(actor(s) + A_YSPEED, 0);
             if (CALL(F_OUTSIDE, actor(s), OUTSIDE)) goto done;
         }
 
@@ -1431,25 +1732,29 @@ static void shot_process(Act *x)
             }
             if ((v[VX] < 0 ? LEFT : 0) != (H(actor(s) + A_FLAGS) & LEFT)) CALL(F_FLIP, actor(s));
             if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, h[HOMING_TRAIL + 2 * v[FACES]], h[HOMING_TRAIL + 2 * v[FACES] + 1]);
-            if (shot_hits(x, record)) goto contact;
+            if (!h[HOMING_ARRIVES] && shot_hits(x, record, &blocked)) goto contact;
             advance(s);
             SLEEP(4, 1);
         }
     ends:
-        if (shot[SHOT_BLAST] >= 0) shot_hits(x, book[shot[SHOT_BLAST]].v[STRIKE_PLACE]);
+        if (shot[SHOT_BLAST] >= 0) shot_hits(x, book[shot[SHOT_BLAST]].v[STRIKE_PLACE], &blocked);
         else if (shot[SHOT_FLOOR] != FLOOR_BURST) goto done;
         goto contact;
 
     burst:
-        shot_hits(x, record);
+        shot_hits(x, record, &blocked);
 
     contact:
         if (rope) goto reel;
         if (impact) {
-            play(x, impact[IMPACT_SOUND]);
+            impact_sound(x, impact, blocked);
             effect(x, actor(s), impact[IMPACT_EFFECT], 0, 0, FRONT, ACT_EFFECT, 0);
         }
-        if (!art->impact_steps) goto done;
+        if (!art->impact_steps || (blocked && impact && impact[IMPACT_HITS])) goto done;
+        if (v[AGE] == 1 && !rope) { /* it hit before it was seen, about halfway to its first place */
+            const int32_t speed = W(actor(s) + A_XSPEED);
+            CALL(F_OFFSET, actor(s), (Word)(ahead * (speed < 0 ? -speed : speed) * 3 >> 17), 0);
+        }
         PW(actor(s) + A_XSPEED, 0);
         if (falls) PW(actor(s) + A_YSPEED, 0);
         if (impact && impact[IMPACT_AT] == AT_ENEMY) {
@@ -1462,17 +1767,42 @@ static void shot_process(Act *x)
                     v[ENEMY] = (int32_t)enemy;
                     v[ENEMY_ACTOR] = (int32_t)on;
                 }
-                PH(a + A_FLAGS, H(a + A_FLAGS) ^ LEFT);
-                CALL(F_OFFSET, a, (Word)impact[IMPACT_X], 0);
+                if (impact[IMPACT_TURN]) PH(a + A_FLAGS, H(a + A_FLAGS) ^ LEFT);
+                CALL(F_OFFSET, a, (Word)(ahead * impact[IMPACT_X]), (Word)impact[IMPACT_Y]);
             }
+        } else if (impact && (impact[IMPACT_FOLLOW] || impact[IMPACT_X] || impact[IMPACT_Y])) {
+            /* Where it was when it hit, seen from the one that was hit. */
+            const Word enemy = impact[IMPACT_FOLLOW] ? (Word)W(player(s) + C_ENEMY) : 0;
+            CALL(F_OFFSET, actor(s), (Word)(ahead * impact[IMPACT_X]), (Word)impact[IMPACT_Y]);
+            if (impact[IMPACT_TURN] == 1) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT);
+            v[ENEMY] = (int32_t)enemy;
+            v[ENEMY_ACTOR] = enemy ? W(enemy + C_ACTOR) : 0;
         }
         set_cursor(s, art->impact);
+        if (impact) PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -impact[IMPACT_SPEED] : impact[IMPACT_SPEED]);
         for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) v[KEPT + i] = W(actor(s) + follows[i]) - W((Word)v[ENEMY_ACTOR] + follows[i]);
         for (v[COUNT] = art->impact_steps; v[COUNT]; --v[COUNT]) {
+            if (impact && impact[IMPACT_SPEED_STEPS] && art->impact_steps - v[COUNT] == impact[IMPACT_SPEED_STEPS]) PW(actor(s) + A_XSPEED, 0);
             if (v[ENEMY_ACTOR] && W((Word)v[ENEMY] + C_ACTOR) != v[ENEMY_ACTOR]) v[ENEMY_ACTOR] = 0;
             for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) PW(actor(s) + follows[i], W((Word)v[ENEMY_ACTOR] + follows[i]) + v[KEPT + i]);
             advance(s);
             SLEEP(5, 1);
+        }
+        if (!impact || (!impact[IMPACT_AWAY_X] && !impact[IMPACT_AWAY_Y])) goto done;
+        v[VX] = impact[IMPACT_AWAY_X];
+        v[VY] = impact[IMPACT_AWAY_Y];
+        play(x, impact[IMPACT_AWAY_SOUND]);
+        set_cursor(s, art->flight);
+    away: /* It flies off, and touches nobody any more. */
+        if (art->away) set_cursor(s, art->away);
+        if (impact && impact[IMPACT_AWAY_AT]) CALL(F_OFFSET, actor(s), (Word)(ahead * impact[IMPACT_AWAY_AT]), 0);
+        if (impact && impact[IMPACT_AWAY_TURN]) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT);
+        for (v[COUNT] = 0; v[COUNT] < AWAY_LONGEST; ++v[COUNT]) {
+            PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -v[VX] : v[VX]);
+            PW(actor(s) + A_YSPEED, v[VY]);
+            advance(s);
+            SLEEP(20, 1);
+            if (CALL(F_OUTSIDE, actor(s), OUTSIDE)) break;
         }
         goto done;
 
@@ -1589,9 +1919,20 @@ static void held_in_air(Machine *s, Word a, int32_t y)
     PH(current(s) + C_AIRBORNE, H(current(s) + C_AIRBORNE) + 1);
 }
 
+/* What somebody says `step` steps after he was hit, once or again and again. */
+
+/* Away from him, while something holds him up. `rest` keeps what is less than half a dot. */
+static void drift(Machine *s, const int32_t *lifted, int32_t step, int32_t *rest)
+{
+    if (!lifted[LIFTED_DRIFT] || step < lifted[LIFTED_FROM]) return;
+    *rest += lifted[LIFTED_DRIFT] * 3;
+    CALL(F_OFFSET, actor(s), (Word) - (*rest >> 16), 0);
+    *rest &= 0xffff;
+}
+
 static void reaction(Act *x)
 {
-    enum { X, Y, GRAVITY, DISTANCE, COUNT, GAP, STALLED, SOUND_IN, SPEED };
+    enum { X, Y, GRAVITY, DISTANCE, COUNT, GAP, STALLED, SOUND_IN, SPEED, FROM_X, FROM_Y, FROM_LEFT };
     enum { FALL_POSE = 0x1e, HIT_POSE = 0x20, NEAR_WALL = 16, STALLS = 3, PULL_LONGEST = 40 };
     Machine *s = x->s;
     int32_t *v = x->v;
@@ -1606,6 +1947,7 @@ static void reaction(Act *x)
         if (r->form == TO_REELED) goto reeled;
         if (r->form == TO_LIFTED) goto lifted;
         if (r->form == TO_DAZED) goto dazed;
+        if (r->form == TO_LED) goto led;
         v[X] = r->v[KNOCK_X];
         v[Y] = r->v[KNOCK_Y];
         v[GRAVITY] = r->v[KNOCK_GRAVITY];
@@ -1647,7 +1989,17 @@ static void reaction(Act *x)
         PW(current(s) + C_ARG, H(actor(s) + A_FLAGS) & LEFT ? r->v[STAGGER_PUSH] : -r->v[STAGGER_PUSH]);
         CALL(F_MONK, actor(s));
         CALL(F_SPEED, actor(s), (Word)W(current(s) + C_ARG));
-        DO(5, F_PLAY_PRIMARY, 6, HIT_POSE);
+        if (r->v[STAGGER_STEPS]) {
+            /* As long as it is told, and the pose stays at its last picture. */
+            pose(s, HIT_POSE);
+            for (v[COUNT] = 0; v[COUNT] < r->v[STAGGER_STEPS]; ++v[COUNT]) {
+                say(x, &r->v[STAGGER_SOUND], v[COUNT]);
+                if (v[COUNT] % 3 == 0 && W(W(current(s) + C_CURSOR))) advance(s);
+                SLEEP(22, 1);
+            }
+            halt(s);
+        } else
+            DO(5, F_PLAY_PRIMARY, 6, HIT_POSE);
         DO(6, F_EXIT, actor(s));
         leave(x, 0);
         return;
@@ -1712,15 +2064,75 @@ static void reaction(Act *x)
         for (v[COUNT] = r->v[LIFTED_RISE]; v[COUNT]; --v[COUNT]) {
             v[Y] -= r->v[LIFTED_HEIGHT] * 256 / r->v[LIFTED_RISE];
             held_in_air(s, actor(s), v[Y]);
+            drift(s, r->v, v[DISTANCE]++, &v[X]);
             SLEEP(16, 1);
         }
         for (v[COUNT] = r->v[LIFTED_STEPS]; v[COUNT]; --v[COUNT]) {
             held_in_air(s, actor(s), v[Y] + (v[COUNT] / r->v[LIFTED_EVERY] & 1) * r->v[LIFTED_SWAY] * 256);
+            drift(s, r->v, v[DISTANCE]++, &v[X]);
             SLEEP(17, 1);
         }
         v[X] = r->v[LIFTED_X];
         v[Y] = r->v[LIFTED_Y];
         v[GRAVITY] = r->v[LIFTED_GRAVITY];
+        goto fall;
+
+    led:
+        /* Along with him, from place to place, as long as his move goes on. */
+        whole_file(s);
+        halt(s);
+        pose(s, HIT_POSE);
+        advance(s);
+        start_blink(x, r->v[LED_BLINK]);
+        if (r->v[LED_TURN] && !((H(player_actor(s) + A_FLAGS) ^ H(actor(s) + A_FLAGS)) & LEFT)) CALL(F_FLIP, actor(s));
+        v[X] = W(actor(s) + A_X) - W(player_actor(s) + A_X);
+        if (H(player_actor(s) + A_FLAGS) & LEFT) v[X] = -v[X];
+        v[Y] = W(actor(s) + A_Y) - W(player_actor(s) + A_Y);
+        if (r->v[LED_ALONE]) { /* from where he was, whatever the other one does now */
+            v[FROM_LEFT] = v[X] < 0 ? !(H(player_actor(s) + A_FLAGS) & LEFT) : (H(player_actor(s) + A_FLAGS) & LEFT) != 0;
+            v[FROM_X] = W(actor(s) + A_X);
+            v[FROM_Y] = W(actor(s) + A_Y);
+            v[X] = v[Y] = 0;
+        }
+        v[GAP] = -1;
+        for (v[COUNT] = 0;; v[COUNT] += 2) {
+            const int32_t *at = NULL;
+            int from = 0, i = r->v[LED_PLACES];
+            for (; x->cast->book[i].form != SOUL_NONE; from += at[LEAD_TICKS], ++i) {
+                at = x->cast->book[i].v;
+                if (v[COUNT] < from + at[LEAD_TICKS]) break;
+            }
+            if (x->cast->book[i].form == SOUL_NONE || (!r->v[LED_ALONE] && H(player(s) + C_ACTION) != SPECIAL)) break;
+            if (v[GAP] != i) {
+                /* Two places may share a step. */
+                for (int k = v[GAP] < 0 ? r->v[LED_PLACES] : v[GAP] + 1; k <= i; ++k) {
+                    const int32_t *there = x->cast->book[k].v;
+                    play(x, there[LEAD_SOUND]);
+                    if (!there[LEAD_DAMAGE]) continue;
+                    PH(x->frame + F_LEFT, there[LEAD_DAMAGE]);
+                    CALL(F_DAMAGE, current(s), x->frame + F_LEFT);
+                }
+                v[GAP] = i;
+                if (at[LEAD_POSE] == LEAD_HIT || at[LEAD_POSE] == LEAD_FALL) pose(s, at[LEAD_POSE] == LEAD_HIT ? HIT_POSE : FALL_POSE);
+                if (at[LEAD_POSE] != LEAD_SAME) advance(s);
+            }
+            /* The rest of the way to this place, a part of it in each step. */
+            const int32_t rest = from + at[LEAD_TICKS] - v[COUNT];
+            v[X] += (at[LEAD_X] * 256 - v[X]) / (rest > 2 ? rest : 2) * 2;
+            v[Y] += (at[LEAD_Y] * 256 - v[Y]) / (rest > 2 ? rest : 2) * 2;
+            const Word him = player_actor(s);
+            const bool alone = r->v[LED_ALONE];
+            PW(actor(s) + A_X, (alone ? v[FROM_X] : W(him + A_X)) + ((alone ? v[FROM_LEFT] : H(him + A_FLAGS) & LEFT) ? -v[X] : v[X]));
+            held_in_air(s, actor(s), (alone ? v[FROM_Y] : W(him + A_Y)) + v[Y]);
+            SLEEP(21, 1);
+        }
+        if (r->v[LED_ALONE]) {
+            v[X] = W(actor(s) + A_X) - W(player_actor(s) + A_X);
+            if (v[FROM_LEFT]) v[X] = -v[X];
+        }
+        v[X] = v[X] < 0 ? -r->v[LED_X] : r->v[LED_X]; /* the game counts away from the player, who may have thrown him behind */
+        v[Y] = r->v[LED_Y];
+        v[GRAVITY] = r->v[LED_GRAVITY];
         goto fall;
 
     dazed:
@@ -1730,6 +2142,7 @@ static void reaction(Act *x)
         halt(s);
         rope_pose(s, false);
         for (v[COUNT] = 0; v[COUNT] < r->v[DAZED_STEPS]; ++v[COUNT]) {
+            say(x, &r->v[DAZED_SOUND], v[COUNT]);
             if (r->v[DAZED_SPIN] && v[COUNT] && v[COUNT] % r->v[DAZED_SPIN] == 0) CALL(F_FLIP, actor(s));
             if (r->v[DAZED_SWAY]) CALL(F_OFFSET, actor(s), (Word)(v[COUNT] & 2 ? -r->v[DAZED_SWAY] : r->v[DAZED_SWAY]), 0);
             SLEEP(19, 1);
@@ -2109,7 +2522,7 @@ static void act_next(Machine *s, const Cast *cast)
         for (int i = 0; i < 4; ++i) s->cpu.r[4 + i] = given[i];
         if (his) {
             s->cpu.r[4] = 1;
-            s->cpu.r[5] = act_start(ACT_GRAB, 0);
+            s->cpu.r[5] = cast->move[cast->grab].v[MOVE_PROGRAM] >= 0 ? act_start(ACT_MOVE, (unsigned)cast->grab) : act_start(ACT_GRAB, 0);
         }
         leave(x, his ? VA(F_INPUT_TRANSFER) : VA(F_STOCK_BLOCK));
     } else if (kind == ACT_GRAB) grab_process(x);

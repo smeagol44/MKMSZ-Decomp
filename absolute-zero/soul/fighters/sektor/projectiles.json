@@ -1,19 +1,15 @@
 {
   "missile": {
     "art": "missile",
-    "speeds": [
-      6.6, 7.45074, 8.41116, 9.4954, 10.71938, 12.10117, 13.66106, 15.42204, 17.41, 19.65427,
-      21.9577, 22.39998
-    ],
-    "quick_speeds": [11.54997, 13.0388, 14.71957, 16.617, 18.759, 21.1771, 22.39998],
-    "at": [5, 38],
+    "at": [4.8, 38],
     "level": "body",
     "behind": true,
-    "sound": "missile",
-    "strike": {"box": [16, -15, 35, 31], "damage": 20, "blocked_damage": 2, "reaction": "missile"},
+    "strike": {"box": [22, -14, 31, 28], "damage": 20, "blocked_damage": 2, "reaction": "missile-2"},
     "trail": "smoke",
     "trail_x": -19,
-    "impact": {"sound": "explosion", "effect": "explosion"}
+    "speeds": [6.8, 7.4, 8.4, 9.5, 10.7, 12.1, 13.7, 15.4, 17.4, 19.7, 22, 22.4],
+    "impact": {"at": "enemy", "x": -24, "turned": false, "sound": "explosion"},
+    "sound": "missile"
   },
   "homing-missile": {
     "art": "homing-missile",
@@ -34,7 +30,8 @@
       "half_steps": 128,
       "marker": "target",
       "marker_at": [-12, 27],
-      "trail_at": [-24, 20, -30, 13, -36, 6, -19, 0, -24, -20, -30, -13, -36, -6, -19, 0]
+      "trail_at": [-24, 20, -30, 13, -36, 6, -19, 0, -24, -20, -30, -13, -36, -6, -19, 0],
+      "hits_on_arrival": true
     }
   }
 }

@@ -1,5 +1,14 @@
 {
-  "orb": {"do": "dazed", "steps": 26, "spin": 3, "blink": {"color": "#a040ff", "count": 8, "steps": 3}},
-  "bolt": {"do": "knockback", "x": 0, "y": -20.8, "gravity": 1.064},
-  "kick": {"do": "knockback", "x": 14, "y": -18.7, "gravity": 1.28}
+  "bolt": {"do": "knockback", "x": 0, "y": -21.1, "gravity": 1.06},
+  "orb": {
+    "spin": 3,
+    "blink": {"color": "#a040ff", "count": 8, "steps": 3},
+    "do": "dazed",
+    "steps": 36,
+    "sway": 2.5,
+    "sound": "orb-2",
+    "sound_after": 2,
+    "sound_every": 7
+  },
+  "super-kick": {"do": "knockback", "x": 14, "y": -18.2, "gravity": 1.82}
 }

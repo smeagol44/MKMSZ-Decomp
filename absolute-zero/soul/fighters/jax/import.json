@@ -223,9 +223,13 @@
     "missile-2": {"frame": "0x22ec"},
     "missile-3": {"frame": "0x2300"},
     "missile-4": {"frame": "0x2314"},
-    "missile-5": {"frame": "0x2328"}
+    "missile-5": {"frame": "0x2328"},
+    "missile-hit-1": {"frame": "0x233c"},
+    "missile-hit-2": {"frame": "0x2354"},
+    "missile-hit-3": {"frame": "0x2368"},
+    "missile-hit-4": {"frame": "0x237c"}
   },
-  "palettes": {"body": {"from": "0xb9ef8"}, "missile": {"from": "0xb9ef8"}},
+  "palettes": {"body": {"from": "0xb9ef8"}, "missile": {"from": "0xb9f80"}, "missile-hit": {"from": "0xb9fa4"}},
   "sounds": {
     "missile": 208,
     "grab": 316,
@@ -237,7 +241,13 @@
     "voice-launched-1": 140,
     "voice-launched-2": 141,
     "voice-jump-1": 137,
-    "voice-swept-1": 133
+    "voice-swept-1": 133,
+    "air-throw": 193,
+    "missile-2": 212,
+    "gotcha": 338,
+    "gotcha-2": 146,
+    "ground-pound": 62,
+    "ground-pound-2": 214
   },
   "icons": {
     "ice-blast": {

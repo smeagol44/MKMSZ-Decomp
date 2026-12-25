@@ -110,7 +110,7 @@ struct SoulForm {
     const SoulField *fields;
     unsigned count;
 };
-enum { SOUL_VALUES = 32, SOUL_NONE = -1 };
+enum { SOUL_VALUES = 48, SOUL_NONE = -1 };
 /* One step of a move program or one part. A list of steps lies in one piece
  * and ends with `form` SOUL_NONE. */
 typedef struct {

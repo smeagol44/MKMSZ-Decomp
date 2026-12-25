@@ -348,7 +348,7 @@ static int hub_walk(void)
     hub_nav(&h, HUB_ACCEPT);
     CHECK(h.screen == HUB_MEMBER && !hub_take(&h));
     /* One from the image can come again: at once as long as nobody changed him. */
-    roster.member[0].origin = (RosterOrigin){0, false, true};
+    roster.member[0].origin = (RosterOrigin){.older = true};
     hub_nav(&h, HUB_BACK);
     hub_nav(&h, HUB_ACCEPT);
     CHECK(h.count == 3 && h.rows[0].item == ROW_AGAIN);
@@ -370,7 +370,7 @@ static int hub_walk(void)
     h.selected = 2;
     hub_nav(&h, HUB_ACCEPT);
     CHECK(hub_take(&h) == HUB_UPDATE);
-    roster.member[0].origin = (RosterOrigin){-1, true, false};
+    roster.member[0].origin = (RosterOrigin){.fighter = -1, .changed = true};
     hub_enter(&h, HUB_SOUL);
     hub_nav(&h, HUB_DOWN);
     hub_nav(&h, HUB_ACCEPT);

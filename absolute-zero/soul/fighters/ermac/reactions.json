@@ -1,15 +1,38 @@
 {
-  "fireball": {"do": "stagger", "push": 9.6},
-  "lifted": {
-    "do": "lifted",
-    "height": 70,
-    "rise": 8,
-    "steps": 8,
-    "every": 2,
-    "sway": 2,
-    "x": 0,
-    "y": 24,
-    "gravity": 3
+  "fireball": {"do": "stagger", "push": 6.4, "steps": 14},
+  "telekinetic-slam": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 3, "y": 0},
+      {"ticks": 1, "x": 3, "y": 0},
+      {"ticks": 1, "x": 0, "y": -5},
+      {"ticks": 2, "x": 3, "y": -6},
+      {"ticks": 3, "x": 0, "y": -14, "pose": "fall"},
+      {"ticks": 1, "x": 3, "y": -12, "pose": "next"},
+      {"ticks": 2, "x": 0, "y": -19, "pose": "next"},
+      {"ticks": 3, "x": 3, "y": -21, "pose": "next"},
+      {"ticks": 3, "x": 0, "y": -33, "pose": "next"},
+      {"ticks": 2, "x": 0, "y": -53, "pose": "next"},
+      {"ticks": 2, "x": 0, "y": -82, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -101, "pose": "next"},
+      {"ticks": 2, "x": 0, "y": -146, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -163, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -173, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -177, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -173, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -163, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -146, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -122, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -92, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -54, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": -10, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": 0},
+      {"ticks": 8, "x": 0, "y": 0, "damage": 9}
+    ],
+    "x": -5.6,
+    "y": -13.9,
+    "gravity": 1.27,
+    "alone": true
   },
-  "teleport-punch": {"do": "knockback", "x": 6.4, "y": -6.8, "gravity": 1.0}
+  "teleport-punch": {"do": "stagger", "push": 4.8, "steps": 14}
 }

@@ -1,1 +1,6 @@
-{"beam": {"do": "stagger", "push": 9.2}, "spun": {"do": "dazed", "steps": 46, "spin": 3}}
+{
+  "air-beam": {"do": "knockback", "x": 0, "y": -9.8, "gravity": 1.7},
+  "beam": {"do": "stagger", "push": 6.4, "steps": 14},
+  "dash": {"spin": 3, "do": "dazed", "steps": 78},
+  "spun": {"do": "dazed", "steps": 46, "spin": 3}
+}

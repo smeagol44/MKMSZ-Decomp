@@ -6,18 +6,68 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "forward"], "window": 32}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "shoulder"},
-    {"do": "animate", "animation": "shoulder", "rate": 1},
-    {"do": "move", "speed": 18},
+    {"do": "afterimage", "art": "red-shadow", "steps": 15, "every": 4, "follows": 8},
     {
-      "do": "strike",
-      "strike": {"box": [66, 10, 66, 60], "damage": 24, "blocked_damage": 4, "reaction": "shoulder"},
-      "steps": 14,
-      "every_step": [{"do": "pass"}, {"do": "afterimage", "art": "red-shadow", "steps": 4}],
-      "hit": [{"do": "wait", "steps": 2}]
+      "do": "motion",
+      "poses": [
+        {"picture": "combo-2", "ticks": 2, "sound": "shoulder"},
+        {"picture": "shoulder-1", "ticks": 2},
+        {"picture": "shoulder-2", "ticks": 20, "x": 9}
+      ],
+      "strike": {"box": [58, 15, 56, 36], "damage": 12, "reaction": "red-shoulder", "blocked_damage": 2},
+      "strike_from": 5,
+      "strike_ticks": 19,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "shoulder-2", "ticks": 16, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "shoulder-1", "ticks": 3},
+            {"picture": "combo-2", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "shoulder-2", "ticks": 16, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "shoulder-1", "ticks": 3},
+            {"picture": "combo-2", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
     },
-    {"do": "stop"},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 16, "x": 0}, {"picture": "shoulder-1", "ticks": 3}, {"picture": "combo-2", "ticks": 3}],
+      "strike": {"box": [58, 15, 56, 36], "damage": 12, "reaction": "red-shoulder", "blocked_damage": 2},
+      "strike_ticks": 3,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "shoulder-2", "ticks": 16, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "shoulder-1", "ticks": 3},
+            {"picture": "combo-2", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "shoulder-2", "ticks": 16, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "shoulder-1", "ticks": 3},
+            {"picture": "combo-2", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

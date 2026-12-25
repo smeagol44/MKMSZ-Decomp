@@ -1,1 +1,12 @@
-{}
+{
+  "ice-fire": {
+    "palette": "ground-ice",
+    "frames": [
+      "ice-hit-1", "ice-hit-1", "ice-hit-2", "ice-hit-2", "ice-hit-3", "ice-hit-3",
+      "ice-hit-4", "ice-hit-4", "ice-hit-5", "ice-hit-5", "ice-hit-6", "ice-hit-6",
+      "ice-hit-7", "ice-hit-7", "ice-hit-8", "ice-hit-8", "ice-hit-9", "ice-hit-9"
+    ],
+    "steps": 1,
+    "reserve": 4
+  }
+}

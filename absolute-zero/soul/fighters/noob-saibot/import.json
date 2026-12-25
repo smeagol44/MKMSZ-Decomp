@@ -199,7 +199,8 @@
     "cast-2": {"frame": "0x205c"},
     "cast-3": {"frame": "0x2070"},
     "cast-4": {"frame": "0x2084"},
-    "cast-5": {"frame": "0x2098"}
+    "cast-5": {"frame": "0x2098"},
+    "teleport-slam-1": {"frame": "0x29d0"}
   },
   "art": {
     "cloud-1": {"frame": "0x3730"},
@@ -207,13 +208,35 @@
     "cloud-3": {"frame": "0x3758"},
     "cloud-4": {"frame": "0x3770"},
     "cloud-5": {"frame": "0x3788"},
-    "cloud-6": {"frame": "0x379c"},
     "cloud-7": {"frame": "0x37b0"},
-    "shadow-1": {"frame": "0x2638"},
-    "shadow-2": {"frame": "0x2624"},
-    "shadow-3": {"frame": "0x3318"}
+    "shadow-run-1": {"frame": "0x2bcc"},
+    "shadow-run-2": {"frame": "0x2be0"},
+    "shadow-run-4": {"frame": "0x2c08"},
+    "shadow-run-6": {"frame": "0x2c30"},
+    "shadow-run-8": {"frame": "0x2c58"},
+    "shadow-run-3": {"frame": "0x2bf4"},
+    "shadow-run-5": {"frame": "0x2c1c"},
+    "shadow-run-7": {"frame": "0x2c44"},
+    "shadow-hit-1": {"frame": "0x29d0"},
+    "shadow-throw-1": {"frame": "0x29e4"},
+    "shadow-throw-2": {"frame": "0x29f8"},
+    "shadow-throw-3": {"frame": "0x2a0c"},
+    "shadow-throw-4": {"frame": "0x2a20"},
+    "shadow-throw-5": {"frame": "0x2a34"},
+    "shadow-throw-6": {"frame": "0x2a48"},
+    "shadow-throw-7": {"frame": "0x2a5c"},
+    "teleport-slam-shadow-cast-1": {"frame": "0x2048"},
+    "teleport-slam-shadow-cast-3": {"frame": "0x2070"},
+    "teleport-slam-shadow-cast-5": {"frame": "0x2098"}
   },
-  "palettes": {"body": {"from": "0xbe6cc"}, "cloud": {"from": "0xbe974"}, "shadow": {"from": "0xbe6cc"}},
+  "palettes": {
+    "body": {"from": "0xbe6cc"},
+    "cloud": {"from": "0xbe974"},
+    "shadow": {"from": "0xbe6cc"},
+    "cloud-hit": {"from": "0xbe974"},
+    "shadow-hit": {"from": "0xbe6cc"},
+    "teleport-slam-shadow": {"from": "0xbe6cc"}
+  },
   "sounds": {
     "fireball": 272,
     "teleport": 270,
@@ -224,7 +247,16 @@
     "voice-hit-2": 121,
     "voice-launched-1": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "shadow-2": 125,
+    "shadow-3": 156,
+    "shadow-4": 84,
+    "shadow-5": 126,
+    "cloud": 185,
+    "cloud-2": 101,
+    "disabler": 81,
+    "shadow-6": 209,
+    "teleport-slam": 75
   },
   "icons": {
     "ice-blast": {

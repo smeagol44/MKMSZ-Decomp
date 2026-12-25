@@ -291,6 +291,7 @@ static bool renew(Desk *d, HubRequest what, const char *path, char error[SOUL_RE
         RosterImport done;
         if (!import(d, path, false, &done, error)) return false;
         SDL_snprintf(text, sizeof text, done.renewed == 1 ? "%u character is up to date now." : "%u characters are up to date now.", done.renewed);
+        if (done.merged) SDL_snprintf(text + SDL_strlen(text), sizeof text - SDL_strlen(text), " %u of yours got everything that is new and kept your changes. The old packages are in characters-kept.", done.merged);
         if (done.stayed) SDL_snprintf(text + SDL_strlen(text), sizeof text - SDL_strlen(text), " %u that you changed stayed. Choose one under Manage characters to import it again.", done.stayed);
         hub_say(h, text, true);
         return true;
@@ -397,6 +398,7 @@ void desk_import(Desk *d, const char *path)
     *text = 0;
     if (done.fresh) n += (size_t)SDL_snprintf(text, sizeof text, done.fresh == 1 ? "%u new character is ready. " : "%u new characters are ready. ", done.fresh);
     if (done.renewed) n += (size_t)SDL_snprintf(text + n, sizeof text - n, done.renewed == 1 ? "%u older one is up to date now. " : "%u older ones are up to date now. ", done.renewed);
+    if (done.merged) n += (size_t)SDL_snprintf(text + n, sizeof text - n, "%u that you changed got the rest that is new. The old packages are in characters-kept. ", done.merged);
     if (done.stayed) SDL_snprintf(text + n, sizeof text - n, "%u that you changed stayed as before.", done.stayed);
     hub_say(&d->hub, *text ? text : "All of its fighters are installed already. Manage characters can import one again.", true);
 }

@@ -1,4 +1,5 @@
 #include "extract.h"
+#include "merge.h"
 #include "donor.h"
 #include "poses.h"
 #include <byward/wess.h>
@@ -208,9 +209,9 @@ static void sprites(Job *j, const Json *import, Text *origins)
  * that shows it. */
 static const char *palette_of(const Json *art, const Json *effects, const char *picture)
 {
-    static const char *const lists[] = {"flight", "held", "tension", "directions", "impact"};
+    static const char *const lists[] = {"flight", "held", "tension", "directions", "impact", "away"};
     for (const Json *a = art->first; a; a = a->next)
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 6; ++i) {
             const Json *list = json_get(a, lists[i]);
             for (const Json *row = list ? list->first : NULL; row; row = row->next)
                 for (const Json *one = i == 3 ? row->first : row; one; one = i == 3 ? one->next : NULL) {
@@ -438,11 +439,11 @@ static void record(Job *j)
         return;
     }
     const uint64_t digest = soul_digest(&package, EXTRACT_RECORD);
+    char *text = digest ? merge_record(&package, EXTRACT_RECORD, digest) : NULL;
     soul_close(&package);
-    char text[96];
-    const int size = snprintf(text, sizeof text, "{\"from\": \"mkt\", \"digest\": \"%016" PRIx64 "\"}\n", digest);
-    if (digest) save(j, EXTRACT_RECORD, text, (size_t)size);
+    if (text) save(j, EXTRACT_RECORD, text, strlen(text));
     else fail(j, "The new package can't be read.");
+    free(text);
 }
 
 bool extract_aside(const uint8_t *donor, unsigned index, const char *folder, char made[EXTRACT_PATH], char error[SOUL_REASON])

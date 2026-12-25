@@ -6,11 +6,29 @@
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 24}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "fan"},
-    {"do": "hover"},
-    {"do": "animate", "animation": "air-fan", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "air-fan-1", "ticks": 2, "sound": "fan"},
+        {"picture": "air-fan-2", "ticks": 2},
+        {"picture": "air-fan-3", "ticks": 2}
+      ]
+    },
     {"do": "throw", "projectile": "fan"},
-    {"do": "leap", "y": 0, "gravity": 1.6},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "air-fan-4", "ticks": 3},
+        {"ticks": 13, "y": 1.69, "gravity": 0.425},
+        {"ticks": 2},
+        {"picture": "air-fan-4", "down": 2, "ticks": 1, "y": 9.38}
+      ],
+      "lands": true
+    },
+    {
+      "do": "motion",
+      "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-fan"}, {"picture": "jump-1", "ticks": 3}]
+    },
     {"do": "end"}
   ]
 }

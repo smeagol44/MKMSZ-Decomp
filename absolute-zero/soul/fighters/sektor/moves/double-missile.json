@@ -5,13 +5,14 @@
   "commands": [{"press": "low-punch", "sequence": ["back", "back", "forward"], "window": 32}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "panel"},
-    {"do": "animate", "animation": "open-chest", "rate": 2, "quick_rate": 1},
+    {
+      "do": "motion",
+      "poses": [{"picture": "open-chest-1", "ticks": 4, "sound": "panel"}, {"picture": "open-chest-2", "ticks": 4}]
+    },
     {"do": "throw", "projectile": "missile"},
-    {"do": "wait", "steps": 5},
+    {"do": "motion", "poses": [{"ticks": 10}]},
     {"do": "throw", "projectile": "missile"},
-    {"do": "wait", "steps": 24},
-    {"do": "animate", "animation": "close-chest", "rate": 2},
+    {"do": "motion", "poses": [{"ticks": 52}, {"picture": "open-chest-1", "ticks": 4}]},
     {"do": "end"}
   ]
 }

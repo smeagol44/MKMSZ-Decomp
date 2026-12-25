@@ -1,20 +1,28 @@
 {
   "orb": {
     "art": "orb",
-    "speed": 16,
-    "at": [0, 0],
+    "at": [0, -9],
     "level": "body",
-    "strike": {"box": [148, 37, 43, 34], "damage": 20, "blocked_damage": 3, "reaction": "orb"},
-    "sound": "orb",
-    "impact": {"sound": "orb-hit"}
+    "strike": {"box": [166, 45, 49, 16], "damage": 20, "blocked_damage": 3, "reaction": "orb"},
+    "speeds": [0, 0, 0, 0, 0, 16],
+    "strike_from": 7,
+    "checks": [
+      {"step": 3, "box": [84, 48, 51, 18]},
+      {"step": 4, "box": [104, 48, 54, 18]},
+      {"step": 6, "box": [141, 48, 61, 18]}
+    ],
+    "impact": {"at": "enemy", "x": -146, "turned": false, "speed": 3.2, "sound": "orb-hit"}
   },
   "bolt": {
     "art": "bolt",
     "from": "floor",
-    "speed": 0,
-    "at": [-45, -45],
+    "at": [44.2, -73],
     "level": "body",
-    "strike": {"box": [90, 0, 100, 165], "damage": 9, "blocked_damage": 3, "reaction": "bolt"},
-    "life": 14
+    "strike": {"box": [100, 123, 58, 87], "damage": 9, "blocked_damage": 3, "reaction": "bolt"},
+    "life": 14,
+    "turned": true,
+    "speed": 0,
+    "strike_from": 5,
+    "impact": {"at": "enemy", "x": 44, "turned": false, "sound": "bolt", "blocked_sound": "bolt-3"}
   }
 }

@@ -5,10 +5,16 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "back"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "animate", "animation": "fireball", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "fireball-1", "ticks": 4},
+        {"picture": "fireball-2", "ticks": 4},
+        {"picture": "fireball-3", "ticks": 4}
+      ]
+    },
     {"do": "throw", "projectile": "fireball"},
-    {"do": "wait", "steps": 10},
-    {"do": "finish", "rate": 2},
+    {"do": "motion", "poses": [{"ticks": 35, "sound": "fireball"}]},
     {"do": "end"}
   ]
 }

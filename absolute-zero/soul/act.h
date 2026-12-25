@@ -16,7 +16,7 @@
 enum { CAST_AT = 0x610000, CAST_END = 0x6c0000, CAST_VA = (int)0x80610000 };
 /* And that of the rival, who has a body only (build.h). */
 enum { RIVAL_AT = 0x400000, RIVAL_END = 0x4f0000, RIVAL_VA = (int)0x80400000 };
-enum { MOVES_MOST = 12, COMMANDS_MOST = 16, SHOTS_MOST = 8, REACTIONS_MOST = 6, ARTS_MOST = 16, EFFECTS_MOST = 16, ANIMATIONS_MOST = 160, SOUNDS_MOST = 48 };
+enum { MOVES_MOST = 12, COMMANDS_MOST = 16, SHOTS_MOST = 12, REACTIONS_MOST = 6, ARTS_MOST = 16, EFFECTS_MOST = 16, ANIMATIONS_MOST = 160, SOUNDS_MOST = 48 };
 
 /* Places are offsets in the fighter's file, or addresses in the part above. */
 typedef struct {
@@ -25,7 +25,7 @@ typedef struct {
 } CastAnimation;
 typedef struct {
     Word palette, entry; /* entry: a word with the place of the first script, as the game wants it */
-    Word flight, impact, tension, held, direction[ART_DIRECTIONS];
+    Word flight, impact, tension, held, away, direction[ART_DIRECTIONS];
     int width, height, impact_steps, tension_steps, tension_width, held_frames;
 } CastArt;
 typedef struct {

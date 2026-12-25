@@ -6,8 +6,14 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "forward"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "glow"},
-    {"do": "shield", "steps": 128, "blink": {"color": "#40ff80", "count": 32, "steps": 2}},
+    {
+      "do": "shield",
+      "steps": 128,
+      "sound": "glow",
+      "sound_after": 4,
+      "sound_every": 3,
+      "blink": {"color": "#40ff80", "count": 43, "steps": 1}
+    },
     {"do": "wait", "steps": 2},
     {"do": "end"}
   ]

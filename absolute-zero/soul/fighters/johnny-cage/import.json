@@ -190,12 +190,6 @@
     "cast-5": {"frame": "0x16e4"}
   },
   "art": {
-    "fire-1": {"part": "0x21b8"},
-    "fire-2": {"part": "0x21a4"},
-    "fire-3": {"part": "0x2190"},
-    "fire-4": {"part": "0x217c"},
-    "fire-5": {"part": "0x2168"},
-    "fire-6": {"part": "0x2154"},
     "fire-hit-1": {"frame": "0x21d8"},
     "fire-hit-2": {"frame": "0x21f0"},
     "fire-hit-3": {"frame": "0x2204"},
@@ -203,7 +197,10 @@
     "fire-hit-5": {"frame": "0x222c"},
     "fire-hit-6": {"frame": "0x2240"},
     "green-shadow-1": {"frame": "0x193c"},
-    "rising-shadow-1": {"frame": "0x25a4"}
+    "rising-shadow-1": {"frame": "0x25a4"},
+    "fire-7": {"frame": "0x21c4"},
+    "red-shadow-high-kick-2": {"frame": "0x18d8"},
+    "red-shadow-high-kick-4": {"frame": "0x1900"}
   },
   "palettes": {
     "body": {"from": "0xbb8ac"},
@@ -211,7 +208,7 @@
     "fire-hit": {"from": "0xbb9bc"},
     "green-shadow": {"from": "0xbb934"},
     "red-shadow": {"from": "0xbb978"},
-    "rising-shadow": {"from": "0xbb978"}
+    "rising-shadow": {"from": "0xbb934"}
   },
   "sounds": {
     "shadow": 400,
@@ -223,7 +220,8 @@
     "voice-launched-1": 127,
     "voice-launched-2": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "shadow-uppercut": 75
   },
   "icons": {
     "ice-blast": {

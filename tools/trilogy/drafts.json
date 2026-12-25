@@ -1,0 +1,79 @@
+{
+  "classic-sub-zero": {
+    "ice": {"waits": true, "reaction": "freeze"}
+  },
+  "cyber-smoke": {
+    "invisibility": {"by_hand": true}
+  },
+  "ermac": {
+    "teleport-punch": {"base": "hit"}
+  },
+  "jade": {
+    "glow": {"program": [{"do": "begin", "face": false}, {"do": "shield", "steps": 128, "sound": "glow", "sound_after": 4, "sound_every": 3, "blink": {"color": "#40ff80", "count": 43, "steps": 1}}, {"do": "wait", "steps": 2}, {"do": "end"}]},
+    "shots": {}
+  },
+  "kabal": {
+    "art": {"saw": {"impact": [["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1]], "impact_palette": "saw", "away": [["saw-6", 1]]}},
+    "shots": {"saw": {"at": [229, 124], "speed": -12.8, "turned": true, "strike": {"box": [18, -39, 30, 39], "damage": 18, "blocked_damage": 2, "reaction": "spun"}, "blocked_x": -25.6, "impact": {"at": "enemy", "x": 0, "turned": false, "follow": true, "away_x": -25.6, "sound": 303}, "sound": 303}},
+    "saw": {"keep_projectiles": true}
+  },
+  "kano": {
+    "rising-ball": {"by_hand": true}
+  },
+  "khameleon": {
+    "fan-lift": {"reaction": "fan-lift"},
+    "reactions": {"fan-lift": {"do": "lifted", "height": 83, "rise": 49, "steps": 8, "drift": 3.2, "drift_from": 24, "x": 0, "y": 0, "gravity": 1.7}},
+    "roll": {"change": [{"do": "motion", "nth": 0, "set": {"strike_ticks": 30}, "last": {"ticks": 8}}]}
+  },
+  "kitana": {
+    "fan-lift": {"reaction": "fan-lift"},
+    "reactions": {"fan-lift": {"do": "lifted", "height": 83, "rise": 49, "steps": 8, "drift": 3.2, "drift_from": 24, "x": 0, "y": 0, "gravity": 1.7}}
+  },
+  "liu-kang": {
+    "flying-kick": {"climbs": 30}
+  },
+  "mileena": {
+    "roll": {"change": [{"do": "motion", "nth": 0, "set": {"strike_ticks": 30}, "last": {"ticks": 8}}]}
+  },
+  "nightwolf": {
+    "reflector": {"put": [{"after": "begin", "steps": [{"do": "shield", "steps": 32}]}]}
+  },
+  "noob-saibot": {
+    "shots": {"shadow": {"speed": 20.8, "strike": {"box": [76, 0, 54, 80], "damage": 0, "blocked_damage": 0, "reaction": "shadow"}, "impact": {"x": 0, "follow": false, "sound": 100, "blocked_sound": 274, "speed": 15.6, "speed_steps": 11, "only_hits": true, "away_x": 20.8, "away_sound": 144}}},
+    "reactions": {"shadow": {"do": "led", "alone": true, "places": [{"ticks": 18, "x": 141, "y": 0}, {"ticks": 10, "x": 141, "y": 0}, {"ticks": 2, "x": 155, "y": 0, "pose": "fall", "sound": 109}, {"ticks": 4, "x": 115, "y": 0}, {"ticks": 4, "x": 76, "y": 0}, {"ticks": 4, "x": 58, "y": 0}, {"ticks": 4, "x": -5, "y": -13, "damage": 8, "pose": "next"}], "x": -5.6, "y": -20.8, "gravity": 1.7}},
+    "shadow": {"reaction": "shadow"}
+  },
+  "rain": {
+    "orb": {"waits": true}
+  },
+  "rayden": {
+    "shocker": {"by_hand": true},
+    "shots": {"reverse-lightning": {"at": [0, 0], "speed": null, "speeds": [0, 0, 0, 0, 16], "strike_from": 4, "checks": [{"step": 2, "box": [98, 33, 72, 15]}, {"step": 3, "box": [98, 33, 72, 15]}], "strike": {"box": [126, 33, 69, 15]}, "impact": {"x": -141, "turned": false}}}
+  },
+  "reptile": {
+    "invisibility": {"by_hand": true},
+    "elbow-dash": {"meets": 46}
+  },
+  "scorpion": {
+    "teleport-punch": {"base": "hit"}
+  },
+  "sektor": {
+    "shots": {"homing-missile": {"homing": {"hits_on_arrival": true}}}
+  },
+  "shang-tsung": {
+    "palettes": {"flame": {"from": "0xbc91c"}},
+    "art": {"flame": {"palette": "flame", "flight": [["0x3040", 2], ["0x3058", 2], ["0x306c", 2], ["0x3080", 2], ["0x3094", 2], ["0x30a8", 2], ["0x30bc", 2], ["0x30d0", 2], ["0x30e4", 2], ["0x30f8", 2]]}, "eruption": {"palette": "flame", "flight": [["0x310c", 2], ["0x3120", 2], ["0x3134", 2]]}},
+    "shots": {"flame-1": {"art": "flame", "at": [230, 99], "level": "body", "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "strike_from": 99, "life": 20, "speed": 0}, "eruption-1": {"art": "eruption", "at": [230, 99], "level": "body", "y": -13.6, "through": true, "sound": 316, "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}}, "flame-2": {"art": "flame", "at": [154, 99], "level": "body", "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "strike_from": 99, "life": 20, "speed": 0}, "eruption-2": {"art": "eruption", "at": [154, 99], "level": "body", "y": -13.6, "through": true, "sound": 316, "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}}, "flame-3": {"art": "flame", "at": [78, 99], "level": "body", "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "strike_from": 99, "life": 20, "speed": 0}, "eruption-3": {"art": "eruption", "at": [78, 99], "level": "body", "y": -13.6, "through": true, "sound": 316, "strike": {"box": [18, -91, 35, 84], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"}, "delay": 10}},
+    "volcanic-skulls": {"keep_projectiles": true, "projectiles": ["flame-1", "flame-2", "eruption-1", "flame-3", "eruption-2"], "put": [{"after": "throw", "nth": 3, "steps": [{"do": "throw", "projectile": "eruption-3"}]}]},
+    "reactions": {"thrown-up": {"do": "knockback", "x": -4.8, "y": -15.3, "gravity": 1.27}}
+  },
+  "sindel": {
+    "flight": {"program": [{"do": "begin", "face": false}, {"do": "sound", "sound": "fly"}, {"do": "show", "animation": "fly", "frame": 0}, {"do": "repeat", "count": 13, "steps": [{"do": "hover"}, {"do": "steer", "x": 0, "y": 6.6, "ceiling": 223, "climb": true}, {"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]}, {"do": "repeat", "count": 186, "steps": [{"do": "hover"}, {"do": "steer", "x": 10, "y": 8, "ceiling": 255}, {"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]}, {"do": "leap", "y": 0, "gravity": 1.2}, {"do": "end"}]},
+    "shots": {"wave": {"speed": 0, "speeds": null, "life": 18, "strike_from": 99, "strike": {"damage": 0, "blocked_damage": 0}}},
+    "scream": {"program": [{"do": "begin"}, {"do": "motion", "poses": [{"picture": "fire-1", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 1}, {"picture": "scream-1", "ticks": 3, "sound": "scream"}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}], "strike": {"box": [144, 7, 110, 60], "damage": 0, "blocked_damage": 0, "reaction": "scream"}, "strike_ticks": 15, "hit": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}], "blocked": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}], "strike_from": 1}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"picture": "scream-1", "ticks": 4}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}], "strike": {"box": [144, 7, 110, 60], "damage": 0, "blocked_damage": 0, "reaction": "scream"}, "strike_ticks": 16, "hit": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}], "blocked": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"picture": "scream-1", "ticks": 4}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}], "strike": {"box": [144, 7, 110, 60], "damage": 0, "blocked_damage": 0, "reaction": "scream"}, "strike_ticks": 16, "hit": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}], "blocked": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"picture": "scream-1", "ticks": 4}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-1", "ticks": 6}], "strike": {"box": [144, 7, 110, 60], "damage": 0, "blocked_damage": 0, "reaction": "scream"}, "strike_ticks": 16, "hit": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}], "blocked": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"picture": "scream-1", "ticks": 4}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-1", "ticks": 6}], "strike": {"box": [144, 7, 110, 60], "damage": 0, "blocked_damage": 0, "reaction": "scream"}, "strike_ticks": 16, "hit": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}], "blocked": [{"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}]}, {"do": "throw", "projectile": "wave"}, {"do": "motion", "poses": [{"ticks": 2}, {"picture": "scream-2", "ticks": 6}, {"picture": "scream-3", "ticks": 3}, {"picture": "fire-4", "ticks": 3}, {"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}]}, {"do": "motion", "poses": [{"picture": "scream-1", "ticks": 1}, {"picture": "fire-3", "ticks": 3}, {"picture": "fire-2", "ticks": 3}, {"picture": "fire-1", "ticks": 3}]}, {"do": "end"}], "projectiles": ["wave"]},
+    "reactions": {"scream": {"do": "dazed", "steps": 63, "sway": 3.6}}
+  },
+  "smoke": {
+    "teleport-punch": {"base": "hit"}
+  }
+}

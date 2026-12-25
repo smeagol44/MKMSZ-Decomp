@@ -1,1 +1,5 @@
-{"skull": {"do": "stagger", "push": 8}, "thrown-up": {"do": "knockback", "x": -2, "y": -12.8, "gravity": 1.6}}
+{
+  "thrown-up": {"do": "knockback", "x": -4.8, "y": -15.3, "gravity": 1.27},
+  "skull": {"do": "stagger", "push": 6.4, "steps": 14},
+  "skull-2": {"do": "stagger", "push": 6.4, "steps": 10}
+}

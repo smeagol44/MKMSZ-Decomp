@@ -1,16 +1,33 @@
 {
   "cloud": {
     "art": "cloud",
-    "speed": 16,
-    "at": [0, 0],
+    "at": [0, -9],
     "level": "body",
-    "strike": {"box": [140, 41, 80, 31], "damage": 5, "blocked_damage": 2, "reaction": "cloud"}
+    "strike": {"box": [162, 52, 50, 16], "damage": 5, "blocked_damage": 2, "reaction": "cloud"},
+    "speeds": [0, 0, 0, 16],
+    "strike_from": 5,
+    "checks": [{"step": 2, "box": [79, 55, 61, 11]}, {"step": 4, "box": [141, 55, 61, 11]}],
+    "blocked_x": -16,
+    "blocked_y": -8.5,
+    "impact": {"sound": "cloud-2"}
   },
   "shadow": {
     "art": "shadow",
-    "speed": 18,
-    "at": [0, 0],
+    "at": [-10.4, 0],
     "level": "body",
-    "strike": {"box": [76, 0, 54, 80], "damage": 14, "blocked_damage": 3, "reaction": "shadow"}
+    "strike": {"box": [76, 0, 54, 80], "damage": 0, "blocked_damage": 0, "reaction": "shadow"},
+    "speed": 20.8,
+    "impact": {
+      "speed_steps": 11,
+      "only_hits": true,
+      "x": 0,
+      "follow": false,
+      "sound": "shadow-2",
+      "blocked_sound": "shadow-3",
+      "speed": 15.6,
+      "away_x": 20.8,
+      "away_sound": "shadow-4"
+    },
+    "sound": "shadow-6"
   }
 }

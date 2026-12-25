@@ -5,12 +5,19 @@
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 18}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "acid"},
-    {"do": "hold", "art": "acid", "animation": "acid-spit", "from": 3, "at": [0, -38]},
-    {"do": "animate", "animation": "acid-spit", "rate": 3},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "acid-spit-1", "ticks": 3, "sound": "acid"},
+        {"picture": "acid-spit-2", "ticks": 3},
+        {"picture": "acid-spit-3", "ticks": 6}
+      ]
+    },
     {"do": "throw", "projectile": "acid"},
-    {"do": "wait", "steps": 15},
-    {"do": "finish", "rate": 4},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 31}, {"picture": "acid-spit-2", "ticks": 4}, {"picture": "acid-spit-1", "ticks": 4}]
+    },
     {"do": "end"}
   ]
 }

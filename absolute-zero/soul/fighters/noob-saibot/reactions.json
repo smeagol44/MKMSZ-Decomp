@@ -1,5 +1,49 @@
 {
-  "cloud": {"do": "dazed", "steps": 50, "blink": {"color": "#404060", "count": 16, "steps": 3}},
-  "shadow": {"do": "knockback", "x": 6.4, "y": -8.4, "gravity": 1.28},
-  "dropped": {"do": "lifted", "height": 60, "rise": 4, "steps": 2, "y": 26, "gravity": 3}
+  "shadow": {
+    "do": "led",
+    "x": -5.6,
+    "y": -20.8,
+    "gravity": 1.7,
+    "alone": true,
+    "places": [
+      {"ticks": 18, "x": 141, "y": 0},
+      {"ticks": 10, "x": 141, "y": 0},
+      {"ticks": 2, "x": 155, "y": 0, "pose": "fall", "sound": "shadow-5"},
+      {"ticks": 4, "x": 115, "y": 0},
+      {"ticks": 4, "x": 76, "y": 0},
+      {"ticks": 4, "x": 58, "y": 0},
+      {"ticks": 4, "x": -5, "y": -13, "damage": 8, "pose": "next"}
+    ]
+  },
+  "cloud": {
+    "blink": {"color": "#404060", "count": 16, "steps": 3},
+    "do": "stagger",
+    "push": 6.4,
+    "steps": 14,
+    "sound": "cloud",
+    "sound_after": 4
+  },
+  "teleport-slam": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 1, "x": 67, "y": 0, "pose": "fall"},
+      {"ticks": 1, "x": 59, "y": 11},
+      {"ticks": 1, "x": 59, "y": 11, "pose": "fall"},
+      {"ticks": 1, "x": 49, "y": 18, "pose": "next"},
+      {"ticks": 17, "x": 49, "y": 18},
+      {"ticks": 1, "x": 49, "y": 24},
+      {"ticks": 1, "x": 49, "y": 36},
+      {"ticks": 2, "x": 49, "y": 64},
+      {"ticks": 2, "x": 49, "y": 96},
+      {"ticks": 1, "x": 49, "y": 18, "pose": "fall"},
+      {"ticks": 8, "x": 49, "y": 18},
+      {"ticks": 1, "x": 49, "y": 28},
+      {"ticks": 1, "x": 49, "y": 28},
+      {"ticks": 1, "x": 51, "y": -8}
+    ],
+    "x": 3.2,
+    "y": -18.3,
+    "gravity": 1.7
+  }
 }

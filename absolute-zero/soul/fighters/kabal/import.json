@@ -216,9 +216,22 @@
     "saw-3": {"frame": "0x2928"},
     "saw-4": {"frame": "0x293c"},
     "saw-5": {"frame": "0x2950"},
-    "saw-6": {"frame": "0x2964"}
+    "saw-6": {"frame": "0x2964"},
+    "beam-hit-1": {"shared": "0xcc888", "pairs": "0xcca88"},
+    "beam-hit-2": {"shared": "0xcc8a0", "pairs": "0xcca88"},
+    "beam-hit-3": {"shared": "0xcc8b4", "pairs": "0xcca88"},
+    "beam-hit-4": {"shared": "0xcc8c8", "pairs": "0xcca88"},
+    "beam-hit-5": {"shared": "0xcc8dc", "pairs": "0xcca88"},
+    "beam-hit-6": {"shared": "0xcc8f0", "pairs": "0xcca88"},
+    "beam-hit-7": {"shared": "0xcc904", "pairs": "0xcca88"},
+    "beam-hit-8": {"shared": "0xcc918", "pairs": "0xcca88"}
   },
-  "palettes": {"body": {"from": "0xbd844"}, "beam": {"from": "0xbd8cc"}, "saw": {"from": "0xbd95c"}},
+  "palettes": {
+    "body": {"from": "0xbd844"},
+    "beam": {"from": "0xbd8cc"},
+    "saw": {"from": "0xbd95c"},
+    "beam-hit": {"from": "0xbc6e4"}
+  },
   "sounds": {
     "beam": 101,
     "beam-shout": 182,
@@ -230,7 +243,10 @@
     "voice-hit-2": 135,
     "voice-launched-1": 141,
     "voice-jump-1": 137,
-    "voice-swept-1": 138
+    "voice-swept-1": 138,
+    "saw-2": 284,
+    "air-beam": 75,
+    "saw-3": 194
   },
   "icons": {
     "ice-blast": {

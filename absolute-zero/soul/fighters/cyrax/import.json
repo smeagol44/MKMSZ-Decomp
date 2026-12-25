@@ -181,7 +181,9 @@
     "balance-3": {"frame": "0x2538"},
     "balance-4": {"frame": "0x254c"},
     "cast-1": {"frame": "0x1af4"},
-    "cast-2": {"frame": "0x1b08"}
+    "cast-2": {"frame": "0x1b08"},
+    "teleport-1": {"frame": "0x2d00"},
+    "teleport-2": {"frame": "0x2d14"}
   },
   "art": {
     "net-1": {"frame": "0x29c8"},
@@ -206,20 +208,32 @@
     "bomb-hit-5": {"shared": "0xcc8dc", "pairs": "0xcca88"},
     "bomb-hit-6": {"shared": "0xcc8f0", "pairs": "0xcca88"},
     "bomb-hit-7": {"shared": "0xcc904", "pairs": "0xcca88"},
-    "bomb-hit-8": {"shared": "0xcc918", "pairs": "0xcca88"}
+    "bomb-hit-8": {"shared": "0xcc918", "pairs": "0xcca88"},
+    "bomb-hit-9": {"shared": "0xcc92c", "pairs": "0xcca88"},
+    "bomb-hit-10": {"shared": "0xcc944", "pairs": "0xcca88"},
+    "bomb-hit-11": {"shared": "0xcc958", "pairs": "0xcca88"},
+    "bomb-hit-12": {"shared": "0xcc96c", "pairs": "0xcca88"},
+    "bomb-hit-13": {"shared": "0xcc980", "pairs": "0xcca88"},
+    "bomb-hit-14": {"shared": "0xcc994", "pairs": "0xcca88"},
+    "bomb-hit-15": {"shared": "0xcc9a8", "pairs": "0xcca88"},
+    "bomb-hit-16": {"shared": "0xcc9bc", "pairs": "0xcca88"},
+    "bomb-hit-17": {"shared": "0xcc9d0", "pairs": "0xcca88"},
+    "net-hit-7": {"frame": "0x2aa8"},
+    "net-hit-8": {"frame": "0x2abc"},
+    "net-hit-9": {"frame": "0x2ad0"}
   },
   "palettes": {
     "body": {"from": "0xbc1f8"},
     "net": {"from": "0xbc260"},
     "net-hit": {"from": "0xbc260"},
-    "bomb": {"from": "0xbc260"},
-    "bomb-hit": {"from": "0xbc6e4"}
+    "bomb": {"from": "0xbc284"},
+    "bomb-hit": {"from": "0xbc65c"},
+    "teleport-fire": {"from": "0xbc6e4"}
   },
   "sounds": {
     "net": 145,
     "net-shout": 149,
     "bomb": 161,
-    "bang": 162,
     "teleport": 163,
     "throw-throw": 159,
     "voice-attack-1": 66,
@@ -227,7 +241,12 @@
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
-    "voice-launched-2": 144
+    "voice-launched-2": 144,
+    "bomb-far": 148,
+    "bomb-far-2": 147,
+    "bomb-far-3": 146,
+    "teleport-2": 151,
+    "teleport-3": 152
   },
   "icons": {
     "ice-blast": {

@@ -5,19 +5,32 @@
   "commands": [{"press": "low-kick", "sequence": ["down", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "kick"},
-    {"do": "animate", "animation": "dash-kick", "rate": 1},
-    {"do": "pass"},
-    {"do": "move", "speed": 12.8},
     {
-      "do": "strike",
-      "strike": {"box": [97, 40, 91, 34], "damage": 19, "blocked_damage": 3, "reaction": "dash-kick"},
-      "steps": 16,
-      "every_step": [],
-      "hit": [{"do": "wait", "steps": 3}]
+      "do": "motion",
+      "poses": [
+        {"picture": "duck-2", "ticks": 1, "x": 6.4, "sound": "kick"},
+        {"picture": "high-kick-1", "ticks": 1},
+        {"picture": "high-kick-2", "ticks": 1},
+        {"picture": "high-kick-3", "ticks": 1},
+        {"picture": "high-kick-4", "ticks": 1},
+        {"picture": "low-kick-1", "ticks": 1},
+        {"picture": "low-kick-2", "ticks": 3, "x": 5.63},
+        {"ticks": 4, "x": 3.55},
+        {"ticks": 7, "x": 1.61, "shift_x": 0.9},
+        {"ticks": 33, "x": 0, "shift_x": 1}
+      ],
+      "strike": {"box": [94, 36, 92, 18], "damage": 19, "reaction": "dash-kick", "blocked_damage": 3},
+      "strike_from": 6,
+      "strike_ticks": 8,
+      "hit": [
+        {"do": "motion", "poses": [{"picture": "low-kick-2", "ticks": 16, "x": 0, "y": 0, "gravity": 0}]},
+        {"do": "end"}
+      ],
+      "blocked": [
+        {"do": "motion", "poses": [{"picture": "low-kick-2", "ticks": 32, "x": 0, "y": 0, "gravity": 0}]},
+        {"do": "end"}
+      ]
     },
-    {"do": "stop"},
-    {"do": "wait", "steps": 5},
     {"do": "end"}
   ]
 }

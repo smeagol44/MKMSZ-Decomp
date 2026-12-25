@@ -5,11 +5,20 @@
   "commands": [{"press": "high-punch", "sequence": ["down", "back"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "knife"},
-    {"do": "animate", "animation": "knife", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-1", "ticks": 3, "sound": "knife"},
+        {"picture": "knife-1", "ticks": 3},
+        {"picture": "knife-2", "ticks": 3},
+        {"picture": "knife-3", "ticks": 3},
+        {"picture": "knife-4", "ticks": 3},
+        {"picture": "knife-5", "ticks": 3},
+        {"picture": "knife-6", "ticks": 2}
+      ]
+    },
     {"do": "throw", "projectile": "knife"},
-    {"do": "wait", "steps": 6},
-    {"do": "finish", "rate": 2},
+    {"do": "motion", "poses": [{"ticks": 1}, {"picture": "knife-7", "ticks": 28}]},
     {"do": "end"}
   ]
 }

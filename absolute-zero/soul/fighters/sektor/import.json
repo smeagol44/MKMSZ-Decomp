@@ -210,7 +210,8 @@
     "homing-missile": {"from": "0xbc3ac"},
     "smoke": {"from": "0xbc638"},
     "explosion": {"from": "0xbc6e4"},
-    "target": {"from": "0xbc3d0"}
+    "target": {"from": "0xbc3d0"},
+    "missile-hit": {"from": "0xbc6e4"}
   },
   "sounds": {
     "teleport": 159,
@@ -227,7 +228,8 @@
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
-    "voice-launched-2": 144
+    "voice-launched-2": 144,
+    "teleport-uppercut": 75
   },
   "icons": {
     "ice-blast": {
