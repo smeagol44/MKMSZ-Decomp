@@ -4,7 +4,8 @@ SOUL, the Scriptable Object & Unit Loader, loads fighters from packages on disk.
 A package holds a character's definitions, pictures, colors, sounds, commands and
 moves in open formats. Adding or changing one needs a text editor and a paint
 program, not a compiler. [SOUL I](campaigns/soul/soul1.md) reports how it was made
-and checked.
+and checked, [SOUL II](campaigns/soul/soul2.md) how it learned the rest of the
+Trilogy's fighters. [All of them with their moves](soul-characters.md).
 
 * [Install and play](#install-and-play)
 * [Make a character](#make-a-character)
@@ -29,9 +30,10 @@ Open **Extras** in the main menu, then **S.O.U.L.**
 Who plays is chosen in **Randomizer**, under **Characters**. If the chosen one is
 missing or damaged, the menu says so and doesn't start with somebody else.
 
-The image is read once. Sektor, Reptile, Rayden and Cyber Smoke become four folders
-in under a second, and later launches need only those. An import never touches a
-character that is already installed: delete his folder to import him again. Only
+The image is read once. Its 28 fighters become 28 folders in a few seconds, and
+later launches need only those. An import never touches a
+character that is already installed: delete his folder to import him again, for example
+to get the finer colors and sounds that Sektor, Reptile, Rayden and Cyber Smoke have now. Only
 "Toasty!" and the voices of Temple's opening still read the image itself.
 
 Packages made from an image contain pictures and sounds of that game. They are for
@@ -95,7 +97,7 @@ use. `revision` is the author's own count.
 
 **Names** use `a` to `z`, `0` to `9`, `-` and `_`, up to 39 letters. **Pictures** are
 PNG: with a palette (its colors are matched to the package's lists), or with 32 bits
-a dot. Transparent dots are color 0. **Sounds** are WAV, 16 bits, one channel, 2,000
+a dot. Transparent dots are color 0. `body` may have 31 colors, and so may an art. **Sounds** are WAV, 16 bits, one channel, 2,000
 to 43,000 samples a second, with an optional loop. **JSON** is plain JSON. A key that
 isn't known is a mistake, so that a typing error can't pass in silence.
 
@@ -141,7 +143,9 @@ to everybody from the start.
 
 Each name has up to eight phases, and each phase is a list. The game asks for the
 player's states by name: `stance`, `walk-forward`, `jump`, `high-punch`, `throw` and
-so on. A state that is missing falls back to `stance`. All other names are for moves.
+so on. A state that is missing falls back to `stance`. `combo-2`, `combo-3` and `combo-4` are
+room for more pictures of combos. All other names are for moves. An animation that ends without
+a loop stays on its last picture.
 
 | Item | Meaning |
 |---|---|
@@ -191,13 +195,15 @@ A sound is `{"wave": "sounds/a.wav"}` with `level`, `volume`, `length` or `plays
 }
 ```
 
-`cost` is ice, of 166. A move may also say `in_air`, `enemy_within` (dots),
+`cost` is ice, of 166. A move may also say `in_air` (there too), `only_in_air`, `enemy_within` (dots),
 `cooldown`, `held` (how long high punch was down before its release), `together` (moves with
 the same number may each have one projectile out) and `again_ends_it`.
 
 A **command** has `press` (one or two of `high-punch`, `low-punch`, `high-kick`,
 `low-kick`, or `run` with `"hold": "block"`), or `"release": "high-punch"`, or only a
-`sequence`: up to six of `up`, `down`, `forward`, `back`, the last one last.
+`sequence`: up to six of `up`, `down`, `forward`, `back`, the last one last. A move for the
+ground and one with `only_in_air` may have the same command. In the air the game takes one button,
+not two together.
 
 ### Steps
 
@@ -208,10 +214,13 @@ A **command** has `press` (one or two of `high-punch`, `low-punch`, `high-kick`,
 | `animate`, `show`, `next`, `finish` | A whole phase; one picture; the ones after it; the rest. `start` hands an animation to the next leap. |
 | `wait` | `steps` |
 | `move`, `stop`, `pass`, `hover` | Forward at a speed; no longer; through fighters, or without falling, for one step |
-| `leap` | A jump with `x`, `y`, `gravity`, and optionally `steer`, a `strike`, and another gravity after a block |
-| `sink`, `rise`, `behind` | Into the ground, out of it, and to the enemy's other side in between |
+| `leap` | A jump with `y` and `gravity`, and `forward` (where he looks) or `x` (away from the nearest enemy, as the game counts it). Optionally `steer`, a `strike` with `strike_when` (`rising`, `falling` or `always`), `back_x` and `back_y` for the way back after it touched somebody, and another gravity after a block |
+| `sink`, `rise`, `behind`, `above` | Into the ground, out of it, to the enemy's other side, and over the enemy at a `height` |
+| `steer` | The pad moves him through the air for one step, with `x` and `y` for the speed. `climb` lets him rise, up to the `ceiling`. |
+| `shield` | Nothing touches him for so many `steps`. He may `blink`. |
 | `strike` | Tests a box for some steps. `every_step`, `hit` and `blocked` are lists of steps. |
 | `throw`, `hold` | A projectile; something that is in his hands until then |
+| `hurt` | More `damage` for the enemy whom one of his reactions still holds |
 | `carry` | Takes along the enemy whom a `carried` reaction holds |
 | `effect`, `afterimage`, `quake`, `shake`, `sound` | What the words say |
 | `vanish` | Enemies lose him. It costs ice at every interval until it is used up. |
@@ -229,10 +238,21 @@ against an enemy who is still reacting), `at`, `level`, `sound`, a `strike`, and
 optionally `checks` (boxes for the first pictures, before it flies), `trail`, `hum`,
 `wrap` (it comes back from the other side of the screen), `impact`, `homing` and `rope`.
 
+| Key | A projectile that |
+|---|---|
+| `from` | starts at `him`, at the `enemy`, or on the `floor` below the enemy |
+| `y`, `gravity` | flies up or down, or falls |
+| `floor`, `foot`, `bounce` | at the ground stops (`stop`), jumps up again (`bounce`, with so many percent of its speed) or goes off (`burst`). `foot` is how far its lower edge is from its place. |
+| `life`, `blast` | ends after so many steps, with a second strike |
+| `returns`, `steer` | turns around after so many steps; follows the pad up and down |
+
+`at` is where it starts, seen from his place. A picture that was drawn together with a pose has that in
+its origin already and needs `[0, 0]`.
+
 A **strike** is `{"box": [...], "damage": 20, "blocked_damage": 2, "reaction": "pushed"}`,
 and `unblockable` for a grab. That is the game's own mark, and its enemies don't look at it:
-one who guards takes the `blocked_damage`. The reaction is one of the game's (`hit`, `launch`,
-`uppercut`, `freeze`) or one from `reactions.json`:
+one who guards takes the `blocked_damage`. The reaction is one of the game's (`hit`, `pushed`,
+`stumble`, `sweep`, `knockdown`, `launch`, `uppercut`, `freeze`) or one from `reactions.json`:
 
 | `do` | The enemy |
 |---|---|
@@ -242,18 +262,20 @@ one who guards takes the `blocked_damage`. The reaction is one of the game's (`h
 | `carried` | hangs on the attacker |
 | `shocked` | is held in front of him, swaying |
 | `reeled` | is pulled in, then dazed |
+| `lifted` | goes up to a `height` with the speed `rise`, may hang there for `steps` with some `sway`, and falls with `x`, `y` and `gravity` |
+| `dazed` | stands helpless for `steps`. May `sway`, or turn around every `spin` steps. |
 
 ## Limits
 
 * One character is loaded at a time, as the player. Enemies and bosses are the game's.
-* 12 moves, 16 commands, 8 projectiles, 6 reactions, 16 sounds of his own (waves) and 48
-  names for sounds. Everything together has 704 KiB of the game's memory. A stage doesn't
+* 12 moves, 16 commands, 8 projectiles, 6 reactions, 28 sounds of his own (waves) and 48
+  names for sounds, 512 poses, 128 pictures of moves and 24 palettes. Everything together has 704 KiB of the game's memory. A stage doesn't
   open with a character who needs more, and says so.
-* A picture has up to 15 colors and up to 256 dots on a side. A pose is best kept
+* A picture has up to 31 colors and up to 256 dots on a side. A pose is best kept
   below 128 by 128.
 * The steps above are what a move can do. A new kind of step is C code in
   [act.c](../absolute-zero/soul/act.c). There is no scripting language: nothing in
-  the four fighters needed one, and a program made of steps can be checked in full
+  the Trilogy's 28 fighters needed one, and a program made of steps can be checked in full
   before it runs.
 * A package can't change the game's rules, stages or enemies.
 
@@ -266,14 +288,19 @@ one who guards takes the `blocked_damage`. The reaction is one of the game's (`h
 | Reading a character and checking what he refers to | [character.c](../absolute-zero/soul/character.c) |
 | Turning him into the game's tables, pictures and sounds | [build.c](../absolute-zero/soul/build.c), [body.c](../absolute-zero/soul/body.c), [sounds.c](../absolute-zero/soul/sounds.c), [icons.c](../absolute-zero/soul/icons.c) |
 | Running moves, projectiles and reactions | [act.c](../absolute-zero/soul/act.c) |
-| Taking the four fighters out of the owner's image | [extract.c](../absolute-zero/soul/extract.c), [fighters/](../absolute-zero/soul/fighters/) |
+| Taking the Trilogy's fighters out of the owner's image | [extract.c](../absolute-zero/soul/extract.c), [fighters/](../absolute-zero/soul/fighters/) |
 | The example | [starter.c](../absolute-zero/soul/starter.c), [starter/](../absolute-zero/soul/starter/) |
 | Installed packages | [roster.c](../absolute-zero/soul/roster.c) |
 
-**Another fighter from the same donor.** A folder under `fighters/` holds his
-definitions and `import.json`, which says where in the image each picture, color and
-sound lies. [recipe.py](../absolute-zero/soul/fighters/recipe.py) writes the
-mechanical part from a description of the MKMSZ-Randomizer.
+**The Trilogy's fighters.** A folder under `fighters/` holds the definitions of one and
+`import.json`, which says where in the image each picture, color and
+sound lies. The poses, combos, voices, colors and icons of 24 of them are written by
+[roster.py](../absolute-zero/soul/fighters/roster.py) from a *plan* of some lines in
+[plans/](../absolute-zero/soul/fighters/plans/): the fighter's number, which of his scripts belong to
+which move, and what his sounds are. Moves, projectiles and reactions are written by hand.
+Sektor, Reptile, Rayden and Cyber Smoke go through
+[recipe.py](../absolute-zero/soul/fighters/recipe.py) with a description of the MKMSZ-Randomizer.
+[matrix.py](../absolute-zero/soul/fighters/matrix.py) writes the [table](soul-characters.md) of everybody.
 
 **Another donor game** needs an extractor that writes the same package. Nothing after
 that point knows where a package came from.

@@ -23,7 +23,10 @@
         ["SPINS SO FAST THAT", "NOBODY CAN STAND", "NEAR HIM."]
       ]
     },
-    "super-slide": {"icon": "icons/super-slide.png", "help": [["DIVE KICK"], ["DOWN, HIGH KICK."]]},
+    "super-slide": {
+      "icon": "icons/super-slide.png",
+      "help": [["DIVE KICK"], ["IN THE AIR, DOWN,", "HIGH KICK."]]
+    },
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}
   },

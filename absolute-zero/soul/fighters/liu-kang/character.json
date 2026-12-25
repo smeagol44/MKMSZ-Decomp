@@ -14,7 +14,7 @@
     },
     "air-ice-blast": {
       "icon": "icons/air-ice-blast.png",
-      "help": [["AIR FIREBALL"], ["FORWARD, FORWARD,", "HIGH PUNCH."]]
+      "help": [["AIR FIREBALL"], ["IN THE AIR,", "FORWARD, FORWARD,", "HIGH PUNCH."]]
     },
     "ice-clone": {
       "icon": "icons/ice-clone.png",

@@ -20,7 +20,7 @@
       "icon": "icons/air-ice-blast.png",
       "help": [
         ["AIR FIREBALL"],
-        ["FORWARD, FORWARD,", "LOW PUNCH."],
+        ["IN THE AIR,", "FORWARD, FORWARD,", "LOW PUNCH."],
         ["A FIREBALL DOWN", "FROM THE AIR."]
       ]
     },

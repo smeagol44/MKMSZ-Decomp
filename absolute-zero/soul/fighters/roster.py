@@ -675,6 +675,11 @@ class Fighter:
             last = f"hold {last} and let go" if not names else f"let go of {last}"
         return ", ".join([*names, last] if last else names) + "."
 
+    def how(self, move):
+        """The command, and that he has to be in the air for it."""
+        text = self.command_text(move["commands"][0])
+        return f"in the air, {text}" if move.get("only_in_air") or "grab" in move else text
+
     def powers(self, arts, animations):
         shots = self.folder() / "projectiles.json"
         shots = json.loads(shots.read_text()) if shots.exists() else {}
@@ -692,7 +697,7 @@ class Fighter:
                 plans[power] = self.icon_of(first, arts, animations, shots)
                 parts = []
                 for name, move in by_power[power]:
-                    parts += [self.lines(move["title"]), self.lines(self.command_text(move["commands"][0]))]
+                    parts += [self.lines(move["title"]), self.lines(self.how(move))]
                     if name in about and len(by_power[power]) < 3:
                         parts.append(self.lines(about[name]))
                 row = {"icon": f"icons/{power}.png", "help": parts}

@@ -15,7 +15,11 @@
     },
     "air-ice-blast": {
       "icon": "icons/air-ice-blast.png",
-      "help": [["AIR THROW"], ["BLOCK."], ["TAKES AN ENEMY OUT", "OF THE AIR."]]
+      "help": [
+        ["AIR THROW"],
+        ["IN THE AIR, BLOCK."],
+        ["TAKES AN ENEMY OUT", "OF THE AIR."]
+      ]
     },
     "ice-clone": {
       "icon": "icons/ice-clone.png",

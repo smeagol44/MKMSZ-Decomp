@@ -20,7 +20,7 @@
       "icon": "icons/air-ice-blast.png",
       "help": [
         ["AIR FAN"],
-        ["FORWARD, FORWARD,", "HIGH PUNCH."],
+        ["IN THE AIR,", "FORWARD, FORWARD,", "HIGH PUNCH."],
         ["THE FAN, THROWN", "FROM THE AIR."]
       ]
     },

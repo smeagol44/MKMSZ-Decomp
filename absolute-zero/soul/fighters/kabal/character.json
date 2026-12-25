@@ -15,7 +15,7 @@
     },
     "air-ice-blast": {
       "icon": "icons/air-ice-blast.png",
-      "help": [["AIR PLASMA BURST"], ["BACK, BACK, HIGH", "PUNCH."]]
+      "help": [["AIR PLASMA BURST"], ["IN THE AIR, BACK,", "BACK, HIGH PUNCH."]]
     },
     "ice-clone": {
       "icon": "icons/ice-clone.png",
