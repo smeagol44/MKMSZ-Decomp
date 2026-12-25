@@ -37,7 +37,8 @@ Steam Deck and Windows, on its own engine, [Byward](byward/README.md). [Play](ab
 screen, main and pause menus and packages. [Aurora V](docs/campaigns/aurora/aurora5.md) runs continuous play with local
 saves, and [Aurora VI](docs/campaigns/aurora/aurora6.md) adds true widescreen,
 a sharper picture beside the original one, the story and the ending, and
-settings for video, sound and controls. The verified input route clears
+settings for video, sound and controls. [Aurora VII](docs/campaigns/aurora/aurora7.md)
+draws the game's words in full resolution. The verified input route clears
 Temple, Wind, Earth, Water and Fire and reaches Prison. Supply your own clean
 USA Rev. 0 image. No game media is included.
 

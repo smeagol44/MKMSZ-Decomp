@@ -13,6 +13,8 @@ from the engine, [Aurora V](../docs/campaigns/aurora/aurora5.md) the
 five-stage reference run and live play, and
 [Aurora VI](../docs/campaigns/aurora/aurora6.md) its picture, widescreen,
 sound and settings, with their limits.
+[Aurora VII](../docs/campaigns/aurora/aurora7.md) draws the game's words in full
+resolution and gave the menus the look of the original's.
 [randomizer/](randomizer/) is the Randomizer, a module beside the stock game:
 [Entropy I](../docs/campaigns/entropy/entropy1.md). [soul/](soul/) loads
 characters from [packages](../docs/soul.md), for the Randomizer and for the story
