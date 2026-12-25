@@ -60,8 +60,10 @@ generate, host and test, and isn't part of any package.
 | Whole multiworlds: `Generate.py`, `MultiServer.py`, the client's own code for 1 to 3 players, APQuest and ChecksFinder beside it | 14 seeds with random options, in 8 situations each: undisturbed, connections cut and programs ended at any moment, server restarts, password and TLS, DeathLink, the same slot twice, release and collect, refusals. At the end every world held exactly what the multiworld meant it to have |
 | The real stages | 36 random multiworlds, every pickup of all eight stages taken in the running game, with items, traps and shared deaths coming in meanwhile. Afterwards inventory, keys, powers and lives as expected |
 | The application in a window on a real server, beside APQuest | Refusal, connection, stage access, items both ways, the server gone and back, DeathLink, the goal, release and collect, a session made again from the server alone, an imported fighter |
-| Nonsense from the server: cut, damaged and made-up messages, 200 random orders of delivery | Nothing breaks, under the address and undefined behavior sanitizers too |
+| Nonsense from the server: cut, damaged and made-up messages, 200 random orders of delivery | Nothing breaks |
+| Address and undefined behavior sanitizers | Clean in the tests, in a whole multiworld in all 8 situations, and in the eight stages with the interpreter. The lifted code of the original itself shifts negative numbers, as before |
 | The offline Randomizer | Output of the private sweep equal to that of `main`, byte by byte, for nine seeds |
+| Together with [SOUL IV](https://github.com/smeagol44/MKMSZ-Decomp/pull/207), which was open at the time | Merges without a conflict. All 33 tests pass, and three more multiworlds in the real stages |
 | The original game | Digests `7dc16d36`, `b1087c80`, `6d82f43a`, `f33831c0`, 0 mismatches |
 
 [CI](../../../.github/workflows/archipelago.yml) repeats the first three against the real Archipelago 0.6.8 whenever this code changes, and checks a public certificate on
