@@ -6,6 +6,7 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "back"], "window": 36}],
   "program": [
     {"do": "begin", "face": false},
+    {"do": "shield", "steps": 32},
     {
       "do": "motion",
       "poses": [

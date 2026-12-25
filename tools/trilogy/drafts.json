@@ -9,7 +9,7 @@
     "teleport-punch": {"base": "hit"}
   },
   "jade": {
-    "glow": {"by_hand": true},
+    "glow": {"program": [{"do": "begin", "face": false}, {"do": "shield", "steps": 128, "sound": "glow", "sound_after": 4, "sound_every": 3, "blink": {"color": "#40ff80", "count": 43, "steps": 1}}, {"do": "wait", "steps": 2}, {"do": "end"}]},
     "shots": {}
   },
   "kabal": {
@@ -30,6 +30,9 @@
   },
   "liu-kang": {
     "flying-kick": {"climbs": 30}
+  },
+  "nightwolf": {
+    "reflector": {"put": [{"after": "begin", "steps": [{"do": "shield", "steps": 32}]}]}
   },
   "noob-saibot": {
     "shots": {"shadow": {"speed": 20.8, "strike": {"box": [76, 0, 54, 80], "damage": 0, "blocked_damage": 0, "reaction": "shadow"}, "impact": {"x": 0, "follow": false, "sound": 100, "blocked_sound": 274, "speed": 15.6, "speed_steps": 11, "only_hits": true, "away_x": 20.8, "away_sound": 144}}},
