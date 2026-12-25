@@ -74,7 +74,7 @@ generate, host and test, and isn't part of any package.
 | Nonsense from the server: cut, damaged and made-up messages, 200 random orders of delivery | Nothing breaks |
 | Address and undefined behavior sanitizers | Clean in the tests, in a whole multiworld in all 8 situations, and in the eight stages with the interpreter. The lifted code of the original itself shifts negative numbers, as before |
 | The offline Randomizer | Output of the private sweep equal to that of `main`, byte by byte, for nine seeds |
-| Together with [SOUL IV](https://github.com/smeagol44/MKMSZ-Decomp/pull/207), which was open at the time | Merges without a conflict. All 33 tests pass, and three more multiworlds in the real stages |
+| Together with [SOUL IV](../soul/soul4.md), merged into this branch without a conflict | All 33 tests, the world against the generator (30 more multiworlds), two whole multiworlds in all nine situations, two more in the real stages, the offline Randomizer against the new `main` for nine seeds, the original game's digests |
 | The original game | Digests `7dc16d36`, `b1087c80`, `6d82f43a`, `f33831c0`, 0 mismatches |
 
 [CI](../../../.github/workflows/archipelago.yml) repeats the first three against the real Archipelago 0.6.8 whenever this code changes, and checks a public certificate on
