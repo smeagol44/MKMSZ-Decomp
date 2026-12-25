@@ -551,7 +551,9 @@ static void climb(Job *j, const char *name, const Json *plan)
     static const double HEAD_UP = 15, LEAN_MOST = 30, LEAN_CLAMP = 40, CLOSE_ENOUGH = 1.5;
     Easel *e = &j->easel;
     const char *run_names[RUN_MOST], *head_name = json_text(plan, "head", NULL);
-    const int n = (int)shown(j, json_text(plan, "run", "run"), run_names);
+    const char *running = json_text(plan, "run", "run");
+    const int n = (int)shown(j, running, run_names);
+    if (!n) fail(j, "\"%s\" is made out of \"%s\", which shows nothing.", name, running);
     Runner run[RUN_MOST];
     int set[SETS][REACH];
     for (int i = 0; i < n && !j->bad; ++i) {

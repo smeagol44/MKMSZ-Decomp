@@ -4,6 +4,7 @@
 #include "build.h"
 #include "character.h"
 #include "extract.h"
+#include "poses.h"
 #include "roster.h"
 #include "starter.h"
 #include <inttypes.h>
@@ -131,6 +132,57 @@ static bool character_there(const char *path)
     Character *c = character_open(path, error);
     character_close(c);
     return c != NULL;
+}
+
+/* Poses for the ropes and ledges, out of the starter's others. */
+static int poses(void)
+{
+    static const char plan[] = "{\"rope-climb\": {\"make\": \"climb\", \"run\": \"run\", \"legs\": \"jump\"},"
+                               " \"ledge-hang\": {\"make\": \"hang\", \"body\": \"jump\", \"arm\": \"low-punch\"}}";
+    CHECK(soul_save(in("ada/poses.json"), plan, sizeof plan - 1) && poses_make(in("ada"), error));
+    static const char shown[] = "\"rope-climb\": [[\"rope-climb-1\", \"rope-climb-2\", \"rope-climb-3\", \"rope-climb-4\", \"rope-climb-5\", \"rope-climb-6\"]],\n"
+                                "  \"ledge-hang\": [[\"ledge-hang-1\", \"ledge-hang-2\", \"ledge-hang-3\"]],\n  ";
+    size_t size;
+    char *animations = (char *)soul_load(in("ada/animations.json"), 1 << 20, &size), *at = animations ? strstr(animations, "\"stance\"") : NULL;
+    char *more = malloc(size + sizeof shown);
+    CHECK(at && more);
+    snprintf(more, size + sizeof shown, "%.*s%s%s", (int)(at - animations), animations, shown, at);
+    CHECK(soul_save(in("ada/animations.json"), more, strlen(more)));
+    free(animations);
+    free(more);
+    Character *c = character_open(in("ada"), error);
+    CHECK(c);
+    unsigned climbing = 0, hanging = 0;
+    for (unsigned i = 0; i < c->sprites; ++i) {
+        const CharacterPicture *p = &c->sprite[i];
+        const bool rope = !strncmp(p->name, "rope-climb-", 11), ledge = !strncmp(p->name, "ledge-hang-", 11);
+        if (!rope && !ledge) continue;
+        /* A hand is at the place that he holds. */
+        CHECK(p->x > 0 && p->x < p->width && p->height > 40 && p->height < 160);
+        CHECK(!ledge || (p->y >= 0 && p->y < 20));
+        climbing += rope;
+        hanging += ledge;
+    }
+    CHECK(climbing == 6 && hanging == 3);
+    character_close(c);
+    /* The same each time. */
+    uint64_t digest[2];
+    for (int i = 0; i < 2; ++i) {
+        SoulPackage package;
+        CHECK((!i || poses_make(in("ada"), error)) && soul_open(&package, in("ada"), error));
+        digest[i] = soul_digest(&package, NULL);
+        soul_close(&package);
+    }
+    CHECK(digest[0] == digest[1]);
+    static const char *const bad[][2] = {{"{\"rope-climb\": {\"make\": \"swim\"}}", "no way to be made"},
+                                         {"{\"rope-climb\": {\"make\": \"climb\", \"run\": \"nobody\"}}", "\"nobody\", which shows nothing"}};
+    for (int i = 0; i < 2; ++i) {
+        CHECK(soul_save(in("ada/poses.json"), bad[i][0], strlen(bad[i][0])) && !poses_make(in("ada"), error));
+        CHECK(strstr(error, bad[i][1]));
+    }
+    *error = 0;
+    CHECK(soul_remove(in("ada")) && starter_write(root, "ada", "Ada", error));
+    return 0;
 }
 
 static Word big(const uint8_t *p)
@@ -285,8 +337,8 @@ int main(int argc, char **argv)
     if (argc != 2) return 2;
     snprintf(root, sizeof root, "%s", argv[1]);
     clear();
-    if (!soul_folder(root) || starter() || refusals() || rival() || vocabulary() || installed() || imported()) return 1;
+    if (!soul_folder(root) || starter() || refusals() || poses() || rival() || vocabulary() || installed() || imported()) return 1;
     clear();
-    puts("Characters: the starter, 14 refusals, a rival, more of the vocabulary and the installed ones");
+    puts("Characters: the starter, 14 refusals, made poses, a rival, more of the vocabulary and the installed ones");
     return 0;
 }
