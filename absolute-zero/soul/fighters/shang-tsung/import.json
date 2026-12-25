@@ -217,13 +217,21 @@
     "skull-1": {"frame": "0x2784"},
     "skull-2": {"frame": "0x2798"},
     "skull-3": {"frame": "0x27ac"},
-    "skull-4": {"frame": "0x2680"}
+    "skull-hit-1": {"shared": "0xcc888", "pairs": "0xcca88"},
+    "skull-hit-2": {"shared": "0xcc8a0", "pairs": "0xcca88"},
+    "skull-hit-3": {"shared": "0xcc8b4", "pairs": "0xcca88"},
+    "skull-hit-4": {"shared": "0xcc8c8", "pairs": "0xcca88"},
+    "skull-hit-5": {"shared": "0xcc8dc", "pairs": "0xcca88"},
+    "skull-hit-6": {"shared": "0xcc8f0", "pairs": "0xcca88"},
+    "skull-hit-7": {"shared": "0xcc904", "pairs": "0xcca88"},
+    "skull-hit-8": {"shared": "0xcc918", "pairs": "0xcca88"}
   },
   "palettes": {
     "body": {"from": "0xbc894"},
     "skull": {"from": "0xbc91c"},
     "rising": {"from": "0xbd100"},
-    "rising-hit": {"from": "0xbd100"}
+    "rising-hit": {"from": "0xbd100"},
+    "skull-hit": {"from": "0xbc6e4"}
   },
   "sounds": {
     "skull": 208,
@@ -235,7 +243,8 @@
     "voice-launched-2": 141,
     "voice-jump-1": 137,
     "voice-swept-1": 133,
-    "skull-2": 210,
+    "skull-2": 101,
+    "skull-3": 210,
     "volcanic-skulls": 66
   },
   "icons": {

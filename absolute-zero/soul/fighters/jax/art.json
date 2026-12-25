@@ -4,6 +4,9 @@
     "flight": [
       ["missile-1", 2], ["missile-2", 2], ["missile-3", 2], ["missile-4", 2], ["missile-5", 2],
       ["missile-4", 1]
-    ]
+    ],
+    "loop": 5,
+    "impact": [["missile-hit-1", 2], ["missile-hit-2", 2], ["missile-hit-3", 2], ["missile-hit-4", 2]],
+    "impact_palette": "missile-hit"
   }
 }

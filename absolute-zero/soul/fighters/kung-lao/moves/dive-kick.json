@@ -9,7 +9,7 @@
       "do": "motion",
       "poses": [
         {"picture": "jump-3", "ticks": 1, "x": 6.4, "y": 2.76, "sound": "voice-attack-1"},
-        {"picture": "flip-punch-1", "ticks": 2, "y": 2.98, "gravity": 0.21},
+        {"picture": "flip-punch-1", "ticks": 2, "y": 2.98, "gravity": 0.21, "sound": "dive"},
         {"picture": "flip-kick-1", "ticks": 2},
         {"picture": "flip-kick-2", "ticks": 10},
         {"ticks": 1},

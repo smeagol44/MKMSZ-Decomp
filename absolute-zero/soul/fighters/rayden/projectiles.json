@@ -3,15 +3,15 @@
     "art": "lightning",
     "at": [0, 0],
     "strike": {"box": [98, 33, 64, 15], "damage": 22, "blocked_damage": 4, "reaction": "lightning"},
-    "impact": {"x": -5, "follow": true},
-    "speeds": [0, 0, 0, 8, 16]
+    "speeds": [0, 0, 0, 0, 16],
+    "impact": {"at": "enemy", "x": -117, "turned": false, "follow": true}
   },
   "reverse-lightning": {
     "art": "lightning",
-    "speed": 0,
     "at": [0, 0],
     "strike": {"box": [98, 33, 64, 15], "damage": 22, "blocked_damage": 4, "reaction": "reverse-lightning"},
-    "impact": {"at": "enemy", "x": -109, "follow": true},
-    "wrap": 5
+    "wrap": 5,
+    "speed": 0,
+    "impact": {"x": 361, "follow": true}
   }
 }

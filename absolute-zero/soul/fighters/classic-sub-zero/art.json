@@ -1,20 +1,24 @@
 {
   "ice": {
     "palette": "ice",
-    "flight": [["ice-5", 1], ["ice-6", 4]],
-    "impact_palette": "ice-hit",
+    "flight": [["ice-6", 4]],
     "impact": [
       ["ice-hit-1", 2], ["ice-hit-2", 2], ["ice-hit-3", 2], ["ice-hit-4", 2], ["ice-hit-5", 2],
       ["ice-hit-6", 2], ["ice-hit-7", 2], ["ice-hit-8", 2], ["ice-hit-9", 2]
     ],
-    "loop": 1
+    "impact_palette": "ice-hit"
   },
   "ground-ice": {
     "palette": "ground-ice",
     "flight": [
-      ["ground-ice-1", 2], ["ground-ice-2", 41], ["ground-ice-3", 2], ["ground-ice-4", 2],
+      ["ground-ice-1", 1], ["ground-ice-2", 42], ["ground-ice-3", 2], ["ground-ice-4", 2],
       ["ground-ice-5", 2], ["ground-ice-6", 2], ["ground-ice-7", 2], ["ground-ice-8", 2]
     ],
-    "loop": 3
+    "loop": 7,
+    "impact": [
+      ["ground-ice-2", 42], ["ground-ice-3", 2], ["ground-ice-4", 2], ["ground-ice-5", 2],
+      ["ground-ice-6", 2], ["ground-ice-7", 2], ["ground-ice-8", 2]
+    ],
+    "impact_palette": "ground-ice-hit"
   }
 }

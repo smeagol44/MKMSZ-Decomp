@@ -1,15 +1,17 @@
 {
   "hat": {
     "art": "hat",
-    "speed": 12.8,
-    "at": [0, -0.2],
+    "at": [6.4, -1.7],
     "level": "body",
     "strike": {"box": [82, 33, 46, 37], "damage": 20, "blocked_damage": 2, "reaction": "hat"},
     "steer": 6,
     "hum": "hat",
     "hum_every": 9,
+    "speed": 12.8,
     "y": -3.6,
     "gravity": 0.64,
-    "impact": {"x": -9, "follow": true, "sound": "throw"}
+    "blocked_x": -12.8,
+    "blocked_y": -8.5,
+    "impact": {"at": "enemy", "x": -83, "turned": false, "follow": true, "sound": "throw"}
   }
 }

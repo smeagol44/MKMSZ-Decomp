@@ -1,21 +1,22 @@
 {
   "high-fire": {
     "art": "fire",
-    "speed": 16,
     "at": [25, 53.6],
     "level": "body",
     "strike": {"box": [10, -2, 34, 21], "damage": 21, "blocked_damage": 5, "reaction": "high-fire"},
-    "y": -16.6,
-    "gravity": 1.7
+    "speed": 16,
+    "y": -17,
+    "gravity": 1.67,
+    "impact": {"x": -8, "y": 6, "sound": "fire"}
   },
   "low-fire": {
     "art": "fire",
-    "speed": 19.2,
     "at": [25, 53.7],
     "level": "body",
     "strike": {"box": [10, -2, 34, 21], "damage": 21, "blocked_damage": 5, "reaction": "high-fire"},
-    "y": -9.9,
-    "gravity": 1.27,
-    "impact": {"x": -10, "sound": "fire"}
+    "speed": 19.2,
+    "y": -10.2,
+    "gravity": 1.24,
+    "impact": {"x": -10, "y": 3, "sound": "fire"}
   }
 }

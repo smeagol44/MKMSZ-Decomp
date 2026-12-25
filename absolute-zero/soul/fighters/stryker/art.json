@@ -2,13 +2,14 @@
   "grenade": {
     "palette": "grenade",
     "flight": [
-      ["grenade-1", 3], ["grenade-2", 2], ["grenade-3", 2], ["grenade-4", 2], ["grenade-5", 2],
+      ["grenade-1", 2], ["grenade-2", 2], ["grenade-3", 2], ["grenade-4", 2], ["grenade-5", 2],
       ["grenade-6", 2], ["grenade-1", 1]
     ],
-    "impact_palette": "grenade-hit",
+    "loop": 6,
     "impact": [
       ["grenade-hit-1", 2], ["grenade-hit-2", 2], ["grenade-hit-3", 2], ["grenade-hit-4", 2],
       ["grenade-hit-5", 2], ["grenade-hit-6", 2], ["grenade-hit-7", 2], ["grenade-hit-8", 2]
-    ]
+    ],
+    "impact_palette": "grenade-hit"
   }
 }

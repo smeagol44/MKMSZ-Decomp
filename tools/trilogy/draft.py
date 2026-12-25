@@ -94,7 +94,7 @@ def runs(rows):
 def poses(rows, name_of, state):
     """Rows to poses. `state` holds what goes on: x, y, g, pic, down, left."""
 
-    out = []
+    out, late = [], []
     for a, b, vx, vy, g, sx, sy in runs(rows):
         r, pose = rows[a], {}
         if (r["pic"], r["down"]) != (state["pic"], state["down"]):
@@ -123,15 +123,15 @@ def poses(rows, name_of, state):
         if abs(sy) >= 0.3:
             pose["shift_y"] = tidy(sy, 1)
         state["y"] += state["g"] * (b - a)
-        heard = [n for n in (name_of(e) for e in r["events"]) if n]
-        if heard:
-            pose["sound"] = heard[0]
+        late += [n for n in (name_of(e) for e in r["events"]) if n]
         out.append(pose)
-        for more in heard[1:]:  # each pose starts one sound
-            if out[-1]["ticks"] > 1:
-                left = out[-1]["ticks"] - 1
-                out[-1]["ticks"] = 1
-                out.append({"ticks": left, "sound": more})
+        while late:  # each pose starts one sound, so another one waits a tick
+            out[-1]["sound"] = late.pop(0)
+            if not late or out[-1]["ticks"] == 1:
+                break
+            left = out[-1]["ticks"] - 1
+            out[-1]["ticks"] = 1
+            out.append({"ticks": left})
     return out
 
 
@@ -513,7 +513,8 @@ class Draft:
             for t in out:
                 if t["rows"][-1][0] != i - 1:
                     continue
-                near = [s for s in left if abs(s[0] - t["rows"][-1][1]) < 45 and abs(s[1] - t["rows"][-1][2]) < 45 and (s[3] == t["kind"] or t["kind"] >= 0x700 and s[3] in range(0x100, 0x140) and s[2][:3] != "0" and not any(q[3] == t["kind"] for q in left))]
+                near = [s for s in left if (abs(s[0] - t["rows"][-1][1]) < 45 and abs(s[1] - t["rows"][-1][2]) < 45 and s[3] == t["rows"][-1][4]
+                        or s[3] in (t["kind"], 0x103, 0x10B) and (r["foe"][3] < self.takes[case][i - 1]["foe"][3] or self.takes[case][i - 1]["foe"][3] < self.takes[case][i - 2]["foe"][3] or s[3] == 0x10B))]
                 if near:
                     s = min(near, key=lambda s: abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]))
                     left.remove(s)
@@ -536,80 +537,91 @@ class Draft:
     def art_rows(self, name, seen, key):
         """[picture, ticks] to rows of an art, with pictures that may be new."""
 
-        out, late = [], 0.0
-        for pic, n, _ in seen:
+        out = []
+        for pic, steps, _ in seen:
             if all(c in "0123456789abcdef" for c in pic) and pic != "0":
                 word = int(pic, 16)
                 pic, _ = self.t.pictures.picture(word | (0x80000000 if word >= 0x10000 else 0), name if key == "flight" else f"{name}-hit")
             elif pic not in self.t.made["art"]:
                 self.notes.append(f"{name}: picture {pic} is not among the art")
                 return None
-            late += n / 2
-            steps = int(late + 0.5)
-            if steps:
-                out.append([pic, steps])
-                late -= steps
+            out.append([pic, steps])
         return out
 
+    @staticmethod
+    def place(track, tick):
+        """Where it is at a tick, also a little before and after what was seen."""
+
+        rows = {r[0]: r for r in track}
+        if tick in rows:
+            return rows[tick][1], rows[tick][2]
+        a, b = (track[0], track[min(1, len(track) - 1)]) if tick < track[0][0] else (track[-1], track[-min(2, len(track))])
+        n = max(abs(b[0] - a[0]), 1)
+        way = ((b[1] - a[1]) / n, (b[2] - a[2]) / n) if tick < track[0][0] else ((a[1] - b[1]) / n, (a[2] - b[2]) / n)
+        return a[1] + way[0] * (tick - a[0]), a[2] + way[1] * (tick - a[0])
+
+    def contact(self, case, track):
+        """A track cut where it met the enemy: what comes before and after, and how it goes on."""
+
+        rows = self.takes[case]
+        met = next((i for i, *_ in track if rows[i]["foe"][3] < rows[max(i - 1, 0)]["foe"][3] or rows[i]["foe"][2] not in REST + (0x700, 0x701)), None)
+        other = next((r[0] for r in track if r[4] != track[0][4]), None)  # it has become something else
+        met = min((n for n in (met, other) if n is not None), default=None)
+        if met is None:
+            return track, [], None
+        before, after = [r for r in track if r[0] < met], [r for r in track if r[0] >= met]
+        # The blow counts a tick before anything of it shows.
+        if before and len(after) > 1:
+            x, y = self.place(before, after[0][0])
+            if abs(after[0][1] - x) < 2 and abs(after[0][2] - y) < 2 and after[0][3] == before[-1][3]:
+                before.append(after.pop(0))
+        return before, after, rows[after[0][0]]["foe"] if after else None
+
     def projectile(self, name, shot, far, hit):
-        rows, foe = self.takes["far"], self.takes["far"]
-        start = far[0][0]
-        him = rows[start]
-        met = next((i for i, *_ in far if foe[i]["foe"][2] != foe[0]["foe"][2] or foe[i]["foe"][3] < foe[0]["foe"][3]), None)
-        ways = [(b[1] - a[1], b[2] - a[2]) for a, b in zip(far, far[1:])]
-        other = next((r[0] for r in far if r[4] != far[0][4]), None)  # it has become something else
-        met = min((v for v in (met, other) if v is not None), default=None)
-        flight = [r for r in far if met is None or r[0] < met]
-        after = [r for r in far if met is not None and r[0] >= met]
+        begins = far[0][0]
+        him = self.takes["far"][begins]
+        flight, after, _ = self.contact("far", far)
         if len(flight) < 2:
             self.notes.append(f"{name}: too short a flight")
             return
-        way = ways[: len(flight) - 1]
-        vx, vy = [w[0] for w in way], [w[1] for w in way]
-        new = dict(shot)
-        steady = sorted(vx)[len(vx) // 2]
-        g = (vy[-1] - vy[0]) / (len(vy) - 1) if len(vy) > 4 and abs(vy[-1] - vy[0]) > 0.5 else 0
-        if abs(g) > 0.02 and "floor" not in shot:
-            curved = max(abs(vy[0] + g * i - v) for i, v in enumerate(vy))
-            if curved > 0.5:
-                self.notes.append(f"{name}: no steady fall")
-                g = 0
-        still = next((i for i, v in enumerate(vx) if abs(v) > 0.3), len(vx))
-        at_x, at_y = flight[0][1] - him["x"], flight[0][2] - him["y"]
-        if not still:
-            at_x, at_y = at_x - vx[0], at_y - vy[0]
+        new, first = dict(shot), 2 * ((begins + 1) // 2) + 1  # the tick that our first step shows
+        steps = [self.place(flight, t) for t in range(first - 2, max(flight[-1][0], first) + 1, 2)]  # the first is where it would come from
+        vx, vy = [b[0] - a[0] for a, b in zip(steps, steps[1:])], [b[1] - a[1] for a, b in zip(steps, steps[1:])]
         if shot.get("from", "him") == "him":
-            new["at"] = [tidy(at_x, 1), tidy(at_y, 1)]
-        for k in ("speeds", "quick_speeds"):
-            new.pop(k, None)
-        pairs = [vx[i] + (vx[i + 1] if i + 1 < len(vx) else vx[i]) for i in range(0, len(vx), 2)]
-        flat = [p for p in pairs if abs(p - 2 * steady) < 0.4]
-        if len(flat) < len(pairs) - 1 and min(pairs) >= 0:
-            while len(pairs) > 1 and abs(pairs[-1] - pairs[-2]) < 0.4:
-                pairs.pop()
-            new["speeds"] = [tidy(p, 1) for p in pairs[:60]]
-            new.pop("speed", None)
+            new["at"] = [tidy(steps[0][0] - him["x"], 1), tidy(steps[0][1] - him["y"], 1)]
+        for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity"):
+            if k not in ("y", "gravity") or "floor" not in shot:
+                new.pop(k, None)
+        steady = sorted(vx)[len(vx) // 2]
+        if all(abs(v - steady) < 0.6 for v in vx):
+            new["speed"] = tidy(steady, 1)
+        elif min(vx) > -0.3:
+            speeds = [max(v, 0) for v in vx]
+            while len(speeds) > 1 and abs(speeds[-1] - speeds[-2]) < 0.4:
+                speeds.pop()
+            new["speeds"] = [tidy(v, 1) for v in speeds[:60]]
         else:
-            new["speed"] = tidy(2 * steady, 1)
-        if "floor" not in shot or "gravity" in shot:
-            g = g or 0
-            y = 2 * vy[min(still, len(vy) - 1)] - 3 * g if len(vy) else 0
-            for k, v in (("y", tidy(y, 1)), ("gravity", tidy(4 * g, 2))):
+            turns = next(i for i, v in enumerate(vx) if v < 0)
+            new["speed"] = tidy(sorted(vx[:turns] or [0])[turns // 2], 1)
+            self.notes.append(f"{name}: comes back at step {turns}")
+        if "floor" not in shot:
+            g = (vy[-1] - vy[0]) / (len(vy) - 1) if len(vy) > 3 else 0
+            if abs(g) < 0.04 or max(abs(vy[0] + g * i - v) for i, v in enumerate(vy)) > 1:
+                g = 0
+                if max(vy) - min(vy) > 1:
+                    self.notes.append(f"{name}: no steady fall")
+            for k, v in (("y", tidy((vy[0] if g else sorted(vy)[len(vy) // 2]) - g, 1)), ("gravity", tidy(g, 2))):
                 if v:
                     new[k] = v
-                else:
-                    new.pop(k, None)
         # The strike, from the take that hit.
-        source = self.takes.get("hit") or []
-        e = next((e for r in source + rows for e in r["events"] if e[0].endswith("strike")), None)
-        lost = losses(source)
+        source, order = self.takes.get("hit") or [], n_of(self.shots, name)
+        e = next((e for r in source + self.takes["far"] for e in r["events"] if e[0] in ("strike", "its strike")), None)
+        lost, old = losses(source), shot["strike"]
         if e and lost:
-            at = min(lost, key=lambda k: abs(k[0] - (hit[-1][0] if hit else k[0])))[0] if len(self.shots) > 1 and n_of(self.shots, name) else lost[0][0]
-            following = next_strike(source, at)
-            made = taken(source, at, following or len(source))
-            old = shot["strike"]
+            at = min(lost, key=lambda k: abs(k[0] - (hit[-1][0] if hit else k[0])))[0] if order else lost[0][0]
+            made = taken(source, at, next_strike(source, at) or len(source))
             chip = losses(self.takes.get("guard") or [])
-            chip = chip[min(n_of(self.shots, name), len(chip) - 1)][1] if chip else e[3]
+            chip = chip[min(order, len(chip) - 1)][1] if chip else e[3]
             new["strike"] = {"box": package_box(e[1]), "damage": e[2] or next(n for i, n in lost if i == at), "blocked_damage": chip, "reaction": old["reaction"]}
             if made:
                 new["strike"]["reaction"] = self.t.reaction(made, name, old["reaction"])
@@ -620,69 +632,101 @@ class Draft:
             new.pop("checks", None)
         elif not e:
             self.notes.append(f"{name}: no strike seen")
-        art = self.t.art[shot["art"]]
-        if shot["art"] not in self.t.used:
-            self.t.used.add(shot["art"])
-            seen = seen_of(flight)
-            loop = None
-            for first in range(len(seen)):
-                for size in range(1, (len(seen) - first) // 2 + 1):
-                    if all(seen[k][0] == seen[k + size][0] for k in range(first, len(seen) - size)):
-                        loop = (first, size)
-                        break
-                if loop:
-                    break
-            if loop:
-                first, size = loop
-                times = [max(seen[k + size * j][1] for j in range((len(seen) - k) // size + 1) if k + size * j < len(seen)) for k in range(first, first + size)]
-                around = [(seen[first + k][0], times[k], 0) for k in range(size)]
-                if sum(times) % 2:
-                    around *= 2
-                lead = seen[:first]
-                made = self.art_rows(shot["art"], lead + around, "flight")
-                begin = len(self.art_rows(shot["art"], lead, "flight") or []) if made else 0
-            else:
-                made, begin = self.art_rows(shot["art"], seen, "flight"), None
-                if made and "loop" in art and len(made) == len(art["flight"]):
-                    begin = art["loop"]
-                elif made:
-                    begin = len(made) - 1 if len(seen) == 1 or seen[-1][1] > 8 else 0
-            if made:
-                art["flight"] = made
-                art.pop("loop", None)
-                if begin:
-                    art["loop"] = begin
-                self.colors(shot["art"], flight[-1][5])
-            if after:
-                done = seen_of(after)
-                made = self.art_rows(shot["art"], done, "impact") if done[0][0] != seen[-1][0] or len(done) > 1 else None
-                if made:
-                    art["impact"], art["impact_palette"] = made, f"{shot['art']}-hit"
-                    self.colors(f"{shot['art']}-hit", after[0][5])
+        # After the hit: it flies on, or it stays at its place, at the enemy or with him, and may fly off then.
+        near = self.contact("hit", hit) if hit else ([], [], None)
+        case, (before, after, foe) = ("hit", near) if near[1] else ("far", self.contact("far", far))
+        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y")}
+        told.pop("sound", None)
+        rest, away = after, None
         if after:
-            told = dict(shot.get("impact", {}))
-            for k in ("at", "x", "y", "follow"):
-                told.pop(k, None)
-            i = after[0][0]
-            jump = (after[0][1] - flight[-1][1] - (vx[-1] if vx else 0), after[0][2] - flight[-1][2])
-            if abs(jump[0]) > 2:
-                told["x"] = tidy(jump[0], 0)
-            if abs(jump[1]) > 2 and not g:
-                told["y"] = tidy(jump[1], 0)
-            walked = after[-1][1] - after[0][1]
-            if abs(walked) > 8:
-                told["follow"] = True
-            heard = [self.t.sound(e[1], name) for r in rows[i - 1 : i + 2] for e in r["events"] if e[0] == "its sound"]
-            if heard and heard[0]:
-                told["sound"] = heard[0]
-            if told:
-                new["impact"] = told
-        begun = [self.t.sound(e[1], name) for r in rows[start : start + 2] for e in r["events"] if e[0] == "its sound"]
+            way = [(b[1] - a[1], b[2] - a[2]) for a, b in zip(after, after[1:])]
+            alike = [abs(w[0] - steady / 2) < 0.6 for w in way[:12]]
+            if len(way) > 5 and all(alike) and steady > 2:
+                new["through"], rest = True, []
+            else:
+                leaves = next((i for i, w in enumerate(way) if i > 3 and w[0] < -4 and all(abs(q[0] - w[0]) < 1 for q in way[i : i + 6])), None)
+                if leaves:
+                    away, rest = way[min(leaves + 2, len(way) - 1)], after[:leaves]
+                kept = rest[0]
+                from_foe = [a[1][0][1] - a[2][0] for a in (near, self.contact("far", far)) if a[1] and a[2]]
+                jumps = [a[1][0][1] - self.place(a[0], a[1][0][0])[0] for a in (near, self.contact("far", far)) if a[1] and a[0]]
+                turned = bool(after[0][6]) != bool(flight[-1][6])
+                spread = lambda v: max(v) - min(v) if len(v) > 1 else 99
+                at_him = spread(from_foe) + 3 < spread(jumps) or not jumps or turned and spread(jumps) > 3
+                if at_him:
+                    told["at"] = "enemy"
+                    told["x"] = tidy(from_foe[0] * (-1 if turned else 1), 0)
+                    if not turned:
+                        told["turned"] = False
+                else:
+                    told["x"] = tidy(jumps[0], 0)
+                    if turned:
+                        told["turned"] = True
+                deeper = [a[1][0][2] - self.place(a[0], a[1][0][0])[1] for a in (near, self.contact("far", far)) if a[0] and a[1]] or [0]
+                if abs(deeper[0]) > 2:
+                    told["y"] = tidy(deeper[0], 0)
+                if abs(told["x"]) < 2 and not at_him:
+                    told.pop("x")
+                if len(rest) > 6 and abs(rest[-1][1] - kept[1]) > 8:
+                    told["follow"] = True
+                if away:
+                    told["away_x"], told["away_y"] = tidy(2 * away[0], 1), tidy(2 * away[1], 1)
+        self.drawn(name, shot["art"], flight, first, rest)
+        heard = [self.t.sound(e[1], name) for r in self.takes[case][max((after or flight)[0][0] - 1, 0) : (after or flight)[0][0] + 2] for e in r["events"] if e[0] == "its sound"] if after else []
+        if heard and heard[0]:
+            told["sound"] = heard[0]
+        back = self.tracks("guard")
+        back = self.contact("guard", back[order]["rows"])[1] if order < len(back) else []
+        way = [(b[1] - a[1], b[2] - a[2]) for a, b in zip(back[2:], back[3:])]
+        for k in ("blocked_x", "blocked_y"):
+            new.pop(k, None)
+        if len(way) > 4 and way[0][0] < -2 and all(abs(w[0] - way[0][0]) + abs(w[1] - way[0][1]) < 1 for w in way[:8]):
+            new["blocked_x"], new["blocked_y"] = tidy(2 * way[0][0], 1), tidy(2 * way[0][1], 1)
+        new.pop("impact", None)
+        if told:
+            new["impact"] = told
+        begun = [self.t.sound(e[1], name) for r in self.takes["far"][begins : begins + 2] for e in r["events"] if e[0] == "its sound"]
+        new.pop("sound", None)
         if begun and begun[0]:
             new["sound"] = begun[0]
-        else:
-            new.pop("sound", None)
         self.t.shots[name] = new
+
+    def drawn(self, name, called, flight, first, rest):
+        """The pictures of the flight and of what follows, one for each step."""
+
+        art = self.t.art[called]
+        if called in self.t.used:
+            return
+        self.t.used.add(called)
+        by_tick = {r[0]: r for r in flight}
+        seen = seen_of([by_tick.get(t) or min(flight, key=lambda r: abs(r[0] - t)) for t in range(first, max(flight[-1][0], first) + 1, 2)])
+        loop = None
+        for begin in range(len(seen)):
+            for size in range(1, (len(seen) - begin) // 2 + 1):
+                if all(seen[k][0] == seen[k + size][0] for k in range(begin, len(seen) - size)) and (size > 1 or len(seen) == 1):
+                    loop = (begin, size)
+                    break
+            if loop:
+                break
+        if loop:
+            begin, size = loop
+            around = 2 * size if len(seen) >= begin + 2 * size + 1 else size  # two rounds, since a picture may last a step more in one of them
+            seen = seen[: begin + around]
+        else:
+            begin = len(seen) - 1
+        made = self.art_rows(called, seen, "flight")
+        if made:
+            art["flight"] = made
+            art.pop("loop", None)
+            if begin:
+                art["loop"] = begin
+            self.colors(called, flight[-1][5])
+        made = self.art_rows(called, seen_of(rest[::2]), "impact") if rest else None
+        for k in ("impact", "impact_palette"):
+            art.pop(k, None)
+        if made:
+            art["impact"], art["impact_palette"] = made, f"{called}-hit"
+            self.colors(f"{called}-hit", rest[0][5])
 
     def colors(self, name, at):
         if at and at >> 24 == 0x80:
@@ -695,7 +739,7 @@ def n_of(names, name):
 
 def seen_of(track):
     out = []
-    for t, x, y, pic, kind, colors in track:
+    for t, x, y, pic, kind, colors, left in track:
         if not out or out[-1][0] != pic:
             out.append([pic, 0, colors])
         out[-1][1] += 1

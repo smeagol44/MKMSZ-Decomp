@@ -1,18 +1,18 @@
 {
   "ice": {
     "art": "ice",
-    "speed": 16,
-    "at": [38, 47],
+    "at": [46, 47],
     "level": "body",
     "strike": {"box": [112, -14, 90, 28], "damage": 0, "blocked_damage": 0, "reaction": "freeze"},
-    "impact": {"x": -11, "sound": "ice-2"}
+    "speed": 16,
+    "impact": {"at": "enemy", "x": -118, "turned": false, "sound": "ice-2"}
   },
   "ground-ice": {
     "art": "ground-ice",
-    "speed": 0,
     "at": [0, 0],
     "level": "body",
     "strike": {"box": [137, 80, 91, 40], "damage": 0, "blocked_damage": 0, "reaction": "freeze"},
-    "life": 60
+    "life": 60,
+    "speed": 0
   }
 }

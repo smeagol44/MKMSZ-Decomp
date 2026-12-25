@@ -202,8 +202,7 @@
     "explosion-6": {"shared": "0xcc8f0", "pairs": "0x906a90"},
     "explosion-7": {"shared": "0xcc904", "pairs": "0x906a90"},
     "explosion-8": {"shared": "0xcc918", "pairs": "0x906a90"},
-    "target-1": {"part": "0x2c64"},
-    "missile-3": {"frame": "0x267c"}
+    "target-1": {"part": "0x2c64"}
   },
   "palettes": {
     "body": {"from": "0xbc12c"},
@@ -211,7 +210,8 @@
     "homing-missile": {"from": "0xbc3ac"},
     "smoke": {"from": "0xbc638"},
     "explosion": {"from": "0xbc6e4"},
-    "target": {"from": "0xbc3d0"}
+    "target": {"from": "0xbc3d0"},
+    "missile-hit": {"from": "0xbc6e4"}
   },
   "sounds": {
     "teleport": 159,

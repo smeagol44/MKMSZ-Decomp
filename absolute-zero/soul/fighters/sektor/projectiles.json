@@ -4,12 +4,12 @@
     "at": [4.8, 38],
     "level": "body",
     "behind": true,
-    "sound": "missile",
     "strike": {"box": [22, -14, 39, 28], "damage": 20, "blocked_damage": 2, "reaction": "missile-2"},
     "trail": "smoke",
     "trail_x": -19,
-    "impact": {"sound": "explosion", "effect": "explosion", "x": -11},
-    "speeds": [7, 7.9, 8.9, 10.1, 11.4, 12.9, 14.5, 16.4, 18.5, 20.9, 22.4]
+    "speeds": [6.8, 7.4, 8.4, 9.5, 10.7, 12.1, 13.7, 15.4, 17.4, 19.7, 22, 22.4],
+    "impact": {"effect": "explosion", "at": "enemy", "x": -24, "turned": false, "sound": "explosion"},
+    "sound": "missile"
   },
   "homing-missile": {
     "art": "homing-missile",

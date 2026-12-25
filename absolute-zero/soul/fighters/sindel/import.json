@@ -214,16 +214,26 @@
     "wave-6": {"frame": "0x2958"},
     "wave-7": {"frame": "0x296c"},
     "wave-8": {"frame": "0x2980"},
-    "wave-9": {"frame": "0x2994"}
+    "wave-9": {"frame": "0x2994"},
+    "fire-hit-1": {"frame": "0x2560"},
+    "fire-hit-2": {"frame": "0x2578"},
+    "fire-hit-3": {"frame": "0x258c"},
+    "fire-hit-4": {"frame": "0x25a0"},
+    "fire-hit-5": {"frame": "0x25b4"},
+    "fire-hit-6": {"frame": "0x25c8"},
+    "fire-hit-7": {"frame": "0x25dc"},
+    "fire-hit-8": {"frame": "0x25f0"}
   },
   "palettes": {
     "body": {"from": "0xba034"},
     "fire": {"from": "0xba158"},
     "air-fire": {"from": "0xba158"},
-    "wave": {"from": "0xba100"}
+    "wave": {"from": "0xba100"},
+    "fire-hit": {"from": "0xba158"}
   },
   "sounds": {
     "fire": 81,
+    "fire-shout": 101,
     "scream": 100,
     "fly": 102,
     "throw-reach": 99,

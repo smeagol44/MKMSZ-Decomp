@@ -8,15 +8,15 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "skull-1", "ticks": 3, "sound": "skull-2"},
+        {"picture": "skull-1", "ticks": 3, "sound": "skull-3"},
         {"picture": "skull-2", "ticks": 3},
         {"picture": "skull-3", "ticks": 15}
       ]
     },
     {"do": "throw", "projectile": "skull"},
-    {"do": "motion", "poses": [{"ticks": 8}, {"ticks": 12, "sound": "skull-2"}]},
+    {"do": "motion", "poses": [{"ticks": 8}, {"ticks": 12, "sound": "skull-3"}]},
     {"do": "throw", "projectile": "skull-2"},
-    {"do": "motion", "poses": [{"ticks": 8}, {"ticks": 12, "sound": "skull-2"}]},
+    {"do": "motion", "poses": [{"ticks": 8}, {"ticks": 12, "sound": "skull-3"}]},
     {"do": "throw", "projectile": "skull-3"},
     {
       "do": "motion",

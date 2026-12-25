@@ -1,39 +1,48 @@
 {
   "boomerang": {
     "art": "boomerang",
-    "speed": 14.4,
     "at": [57, 27],
     "level": "body",
     "strike": {"box": [28, -15, 42, 31], "damage": 20, "blocked_damage": 3, "reaction": "boomerang-back"},
-    "impact": {"follow": true}
+    "speed": 14.4,
+    "through": true,
+    "blocked_x": -14.4,
+    "blocked_y": -5.1
   },
   "boomerang-high": {
     "art": "boomerang",
-    "speed": 14.4,
     "at": [57, 27.6],
     "level": "body",
     "strike": {"box": [28, -15, 42, 31], "damage": 20, "blocked_damage": 3, "reaction": "boomerang-back"},
-    "y": 0.6,
-    "gravity": -2.55
+    "speed": 14.4,
+    "y": 1.2,
+    "gravity": -2.51,
+    "through": true,
+    "blocked_x": -14.4,
+    "blocked_y": -5.1
   },
   "boomerang-low": {
     "art": "boomerang",
-    "speed": 14.4,
     "at": [57, 26.7],
     "level": "body",
     "strike": {"box": [28, -15, 42, 31], "damage": 20, "blocked_damage": 3, "reaction": "boomerang-back"},
     "y": 2.6,
     "floor": "stop",
-    "impact": {"follow": true}
+    "speed": 14.4,
+    "through": true,
+    "blocked_x": -14.4,
+    "blocked_y": -5.1
   },
   "boomerang-back": {
     "art": "boomerang",
-    "speed": 14.4,
     "at": [57, 27],
     "level": "body",
     "strike": {"box": [28, -15, 42, 31], "damage": 20, "blocked_damage": 3, "reaction": "boomerang-back"},
     "returns": 26,
     "life": 90,
-    "impact": {"follow": true}
+    "speed": 14.4,
+    "through": true,
+    "blocked_x": -14.4,
+    "blocked_y": -5.1
   }
 }

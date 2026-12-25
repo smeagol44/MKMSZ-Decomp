@@ -4,8 +4,10 @@
     "at": [0, -9],
     "level": "body",
     "strike": {"box": [79, 55, 53, 11], "damage": 5, "blocked_damage": 2, "reaction": "cloud"},
-    "speeds": [0, 0, 8, 16],
-    "impact": {"x": -8, "sound": "cloud"}
+    "speeds": [0, 0, 0, 16],
+    "blocked_x": -16,
+    "blocked_y": -8.5,
+    "impact": {"sound": "cloud"}
   },
   "shadow": {
     "art": "shadow",

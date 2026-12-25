@@ -1,10 +1,10 @@
 {
   "spark": {
     "art": "spark",
-    "speed": 16,
     "at": [0, -10],
     "level": "body",
     "strike": {"box": [111, 28, 73, 16], "damage": 24, "blocked_damage": 6, "reaction": "spark"},
-    "impact": {"x": 16, "y": 10, "sound": "fury"}
+    "speeds": [0, 8, 16],
+    "impact": {"at": "enemy", "x": -102, "turned": false, "y": 10, "sound": "fury"}
   }
 }

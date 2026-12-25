@@ -1,7 +1,8 @@
 {
   "cloud": {
     "palette": "cloud",
-    "flight": [["cloud-1", 2], ["cloud-2", 2], ["cloud-3", 1], ["cloud-4", 2], ["cloud-5", 1]],
+    "flight": [["cloud-1", 1], ["cloud-2", 2], ["cloud-3", 2], ["cloud-4", 1], ["cloud-5", 2]],
+    "loop": 4,
     "impact": [["cloud-7", 2]],
     "impact_palette": "cloud-hit"
   },

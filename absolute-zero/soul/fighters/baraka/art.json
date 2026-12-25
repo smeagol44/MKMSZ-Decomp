@@ -1,12 +1,12 @@
 {
   "spark": {
     "palette": "spark",
-    "flight": [["spark-3", 2], ["spark-4", 6]],
-    "impact_palette": "spark-hit",
+    "flight": [["spark-3", 1], ["spark-4", 7]],
+    "loop": 1,
     "impact": [
       ["spark-hit-1", 2], ["spark-hit-2", 1], ["spark-hit-3", 2], ["spark-hit-4", 1],
       ["spark-hit-5", 2], ["spark-hit-6", 1], ["spark-hit-7", 2]
     ],
-    "loop": 1
+    "impact_palette": "spark-hit"
   }
 }

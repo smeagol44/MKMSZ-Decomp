@@ -1,7 +1,13 @@
 {
   "skull": {
     "palette": "skull",
-    "flight": [["skull-4", 1], ["skull-1", 2], ["skull-2", 2], ["skull-3", 2], ["skull-1", 2]]
+    "flight": [["skull-1", 2], ["skull-2", 2], ["skull-3", 2], ["skull-1", 2]],
+    "loop": 3,
+    "impact": [
+      ["skull-hit-1", 2], ["skull-hit-2", 2], ["skull-hit-3", 2], ["skull-hit-4", 2],
+      ["skull-hit-5", 2], ["skull-hit-6", 2], ["skull-hit-7", 2], ["skull-hit-8", 2]
+    ],
+    "impact_palette": "skull-hit"
   },
   "rising": {
     "palette": "rising",

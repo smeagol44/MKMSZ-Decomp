@@ -8,7 +8,7 @@
       "do": "motion",
       "poses": [
         {"picture": "combo-7", "ticks": 1, "sound": "super-kick"},
-        {"picture": "combo-8", "ticks": 1},
+        {"picture": "combo-8", "ticks": 1, "sound": "voice-attack-2"},
         {"picture": "combo-9", "ticks": 1},
         {"picture": "combo-10", "ticks": 1},
         {"picture": "combo-11", "ticks": 1},

@@ -9,7 +9,7 @@
       "do": "motion",
       "poses": [
         {"picture": "bicycle-1", "down": 8, "ticks": 1, "x": 4, "sound": "bicycle"},
-        {"ticks": 1, "x": 0},
+        {"ticks": 1, "x": 0, "sound": "bicycle-shout"},
         {"picture": "bicycle-2", "down": 16, "ticks": 1, "x": 4},
         {"ticks": 1, "x": 0},
         {"picture": "bicycle-3", "down": 24, "ticks": 1, "x": 4},

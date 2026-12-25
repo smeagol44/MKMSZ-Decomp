@@ -1,10 +1,10 @@
 {
   "rings": {
     "art": "rings",
-    "speed": 12.8,
-    "at": [0, 0],
+    "at": [6.4, 0],
     "level": "body",
     "strike": {"box": [77, 32, 50, 24], "damage": 19, "blocked_damage": 3, "reaction": "rings"},
-    "impact": {"x": 5, "follow": true, "sound": "rings-2"}
+    "speed": 12.8,
+    "impact": {"x": 12, "follow": true, "sound": "rings-2"}
   }
 }

@@ -2,7 +2,6 @@
   "forceball-hum": {"wave": "sounds/forceball-hum.wav", "level": 127, "length": 0.113},
   "forceball-hit": {"wave": "sounds/forceball-hit.wav", "level": 127, "length": 1.438},
   "acid": {"wave": "sounds/acid.wav", "level": 127, "length": 1.279},
-  "acid-hit": {"wave": "sounds/acid-hit.wav", "level": 127, "length": 0.421},
   "invisibility": {"wave": "sounds/invisibility.wav", "level": 127, "length": 1.458},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 115, "length": 0.254},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 115, "length": 0.221},

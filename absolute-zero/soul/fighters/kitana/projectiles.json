@@ -1,10 +1,12 @@
 {
   "fan": {
     "art": "fan",
-    "speed": 12.8,
     "at": [0, 20],
     "level": "body",
     "strike": {"box": [28, 13, 46, 14], "damage": 22, "blocked_damage": 3, "reaction": "fan"},
-    "impact": {"x": -16, "follow": true, "sound": "fan-2"}
+    "speed": 12.8,
+    "blocked_x": -12.8,
+    "blocked_y": -8.5,
+    "impact": {"x": -15, "follow": true, "away_x": -17.6, "away_y": -8.5, "sound": "fan-2"}
   }
 }

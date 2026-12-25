@@ -198,10 +198,9 @@
     "boomerang-4": {"frame": "0x3300"},
     "boomerang-5": {"frame": "0x3314"},
     "boomerang-6": {"frame": "0x3328"},
-    "boomerang-7": {"frame": "0x333c"},
-    "boomerang-8": {"frame": "0x3274"}
+    "boomerang-7": {"frame": "0x333c"}
   },
-  "palettes": {"body": {"from": "0xbef40"}, "boomerang": {"from": "0xbf0f8"}, "boomerang-hit": {"from": "0xbf0f8"}},
+  "palettes": {"body": {"from": "0xbef40"}, "boomerang": {"from": "0xbf0f8"}},
   "sounds": {
     "throw": 369,
     "kick": 372,

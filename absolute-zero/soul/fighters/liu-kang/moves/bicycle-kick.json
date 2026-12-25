@@ -10,7 +10,7 @@
       "do": "motion",
       "poses": [
         {"picture": "uppercut-6", "ticks": 1, "sound": "bicycle-kick"},
-        {"picture": "high-kick-1", "ticks": 1},
+        {"picture": "high-kick-1", "ticks": 1, "sound": "voice-attack-1"},
         {"picture": "high-kick-2", "ticks": 1},
         {"picture": "high-kick-3", "ticks": 1},
         {"picture": "low-kick-1", "ticks": 1},

@@ -112,8 +112,9 @@ const SoulForm move_forms[FORMS] = {FORM(DO_BEGIN, "begin", begin), BARE(DO_END,
 static const SoulField check_fields[] = {BOX(CHECK_X)};
 static const SoulForm check_form = {"checks", check_fields, 1};
 static const SoulField impact_fields[] = {NAME("sound", IMPACT_SOUND, NAME_SOUND, 0), NAME("effect", IMPACT_EFFECT, NAME_EFFECT, 0),
-    {.name = "at", .kind = SOUL_CHOICE, .words = "projectile enemy", .place = IMPACT_AT}, DOTS("x", IMPACT_X, 0), FLAG("follow", IMPACT_FOLLOW, 0), DOTS("y", IMPACT_Y, 0)};
-static const SoulForm impact_form = {"impact", impact_fields, 6};
+    {.name = "at", .kind = SOUL_CHOICE, .words = "projectile enemy", .place = IMPACT_AT}, DOTS("x", IMPACT_X, 0), FLAG("follow", IMPACT_FOLLOW, 0), DOTS("y", IMPACT_Y, 0),
+    FLAG("turned", IMPACT_TURN, -1), RATE("away_x", IMPACT_AWAY_X, 0), RATE("away_y", IMPACT_AWAY_Y, 0)};
+static const SoulForm impact_form = {"impact", impact_fields, sizeof impact_fields / sizeof *impact_fields};
 static const SoulField phase_fields[] = {NEED("half_steps", PHASE_TIME, 1, 999), {.name = "climb", .place = PHASE_CLIMB, .least = -9, .most = 9, .scale = HALF}};
 static const SoulForm phase_form = {"phases", phase_fields, 2};
 static const SoulField homing_fields[] = {PARTS("phases", HOMING_PHASES, phase_form, 0), COUNT("aim", HOMING_AIM, -200, 200, 0),
@@ -136,7 +137,7 @@ static const SoulField projectile_fields[] = {NAME("art", SHOT_ART, NAME_ART, 1)
     PART("rope", SHOT_ROPE, rope_form, 0), {.name = "from", .kind = SOUL_CHOICE, .words = "him enemy floor", .place = SHOT_PLACE},
     RATE("y", SHOT_UP, 0), RATE("gravity", SHOT_GRAVITY, 0), {.name = "floor", .kind = SOUL_CHOICE, .words = "none stop bounce burst", .place = SHOT_FLOOR},
     DOTS("foot", SHOT_FOOT, 0), COUNT("bounce", SHOT_BOUNCE, 0, 100, 50), COUNT("life", SHOT_LIFE, 1, 999, 0), PART("blast", SHOT_BLAST, strike_form, 0),
-    COUNT("returns", SHOT_RETURNS, 1, 99, 0), RATE("steer", SHOT_STEER, 0)};
+    COUNT("returns", SHOT_RETURNS, 1, 99, 0), RATE("steer", SHOT_STEER, 0), FLAG("through", SHOT_THROUGH, 0), RATE("blocked_x", SHOT_BACK_X, 0), RATE("blocked_y", SHOT_BACK_Y, 0)};
 const SoulForm projectile_form = {"projectile", projectile_fields, sizeof projectile_fields / sizeof *projectile_fields};
 
 static const SoulField bounce_fields[] = {RATE("x", BOUNCE_X, 0), RATE("y", BOUNCE_Y, 0), FALL("gravity", BOUNCE_GRAVITY, 1)};

@@ -1,10 +1,11 @@
 {
   "skull": {
     "art": "skull",
-    "speed": 12.8,
-    "at": [0, 0],
+    "at": [6.4, 0],
     "level": "body",
-    "strike": {"box": [84, 18, 80, 19], "damage": 13, "blocked_damage": 2, "reaction": "skull"}
+    "strike": {"box": [84, 18, 80, 19], "damage": 13, "blocked_damage": 2, "reaction": "skull"},
+    "speed": 12.8,
+    "impact": {"x": 115, "y": 29, "follow": true, "sound": "skull-2"}
   },
   "skull-2": {
     "art": "skull",

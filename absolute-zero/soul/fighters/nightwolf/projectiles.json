@@ -1,11 +1,11 @@
 {
   "arrow": {
     "art": "arrow",
-    "speed": 16,
     "at": [0, 0],
     "level": "body",
     "strike": {"box": [111, 33, 76, 16], "damage": 16, "blocked_damage": 3, "reaction": "arrow"},
-    "impact": {"x": -8, "sound": "arrow-2"},
+    "speed": 16,
+    "impact": {"sound": "arrow"},
     "sound": "arrow"
   }
 }

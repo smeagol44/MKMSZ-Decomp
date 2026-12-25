@@ -1,18 +1,19 @@
 {
   "beam": {
     "art": "beam",
-    "speed": 16,
-    "at": [12, 46],
+    "at": [20, 46],
     "level": "body",
     "strike": {"box": [51, -15, 46, 22], "damage": 23, "blocked_damage": 3, "reaction": "beam"},
+    "speed": 16,
     "impact": {"x": -8}
   },
   "air-beam": {
     "art": "beam",
-    "speed": 16,
     "at": [4.8, 13],
     "level": "body",
-    "strike": {"box": [51, -15, 46, 22], "damage": 23, "blocked_damage": 1, "reaction": "air-beam"}
+    "strike": {"box": [51, -15, 46, 22], "damage": 23, "blocked_damage": 1, "reaction": "air-beam"},
+    "speed": 16,
+    "through": true
   },
   "saw": {
     "art": "saw",

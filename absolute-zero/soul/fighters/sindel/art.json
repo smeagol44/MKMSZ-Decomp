@@ -1,5 +1,14 @@
 {
-  "fire": {"palette": "fire", "flight": [["fire-1", 2], ["fire-2", 2], ["fire-3", 2], ["fire-4", 2], ["fire-5", 2]]},
+  "fire": {
+    "palette": "fire",
+    "flight": [["fire-1", 2], ["fire-2", 2], ["fire-3", 2], ["fire-4", 2], ["fire-5", 1]],
+    "loop": 4,
+    "impact": [
+      ["fire-hit-1", 1], ["fire-hit-2", 1], ["fire-hit-3", 1], ["fire-hit-4", 1],
+      ["fire-hit-5", 1], ["fire-hit-6", 1], ["fire-hit-7", 1], ["fire-hit-8", 1]
+    ],
+    "impact_palette": "fire-hit"
+  },
   "air-fire": {
     "palette": "air-fire",
     "flight": [

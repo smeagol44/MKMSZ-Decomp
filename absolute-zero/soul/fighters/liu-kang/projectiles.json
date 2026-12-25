@@ -1,23 +1,25 @@
 {
   "high-fire": {
     "art": "fire",
-    "speed": 12.8,
     "at": [0, 0],
     "level": "body",
-    "strike": {"box": [58, 7, 43, 29], "damage": 22, "blocked_damage": 3, "reaction": "high-fire"}
+    "strike": {"box": [58, 7, 43, 29], "damage": 22, "blocked_damage": 3, "reaction": "high-fire"},
+    "speed": 12.8,
+    "impact": {"x": 146, "y": 13, "sound": "fire-shout"}
   },
   "low-fire": {
     "art": "fire",
-    "speed": 12.8,
     "at": [23, 40],
     "level": "body",
-    "strike": {"box": [58, 7, 43, 29], "damage": 22, "blocked_damage": 3, "reaction": "high-fire"}
+    "strike": {"box": [58, 7, 43, 29], "damage": 22, "blocked_damage": 3, "reaction": "high-fire"},
+    "speed": 12.8,
+    "impact": {"x": 146, "y": 13, "sound": "fire-shout"}
   },
   "air-fire": {
     "art": "fire",
-    "speed": 12.8,
     "at": [32, -34],
     "level": "body",
-    "strike": {"box": [58, 7, 43, 29], "damage": 22, "blocked_damage": 3, "reaction": "air-fire"}
+    "strike": {"box": [58, 7, 43, 29], "damage": 22, "blocked_damage": 3, "reaction": "air-fire"},
+    "speed": 12.8
   }
 }

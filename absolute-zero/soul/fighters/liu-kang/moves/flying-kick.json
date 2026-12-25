@@ -9,7 +9,7 @@
       "do": "motion",
       "poses": [
         {"picture": "stance-1", "ticks": 1, "x": 8, "y": -1.09, "sound": "kick"},
-        {"picture": "flip-kick-1", "ticks": 1},
+        {"picture": "flip-kick-1", "ticks": 1, "sound": "kick-shout"},
         {"picture": "flip-kick-2", "ticks": 1},
         {"picture": "fly-kick-1", "ticks": 13}
       ],

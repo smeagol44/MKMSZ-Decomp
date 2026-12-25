@@ -196,7 +196,6 @@
     "cast-4": {"frame": "0x20d4"}
   },
   "art": {
-    "ice-5": {"frame": "0x1688"},
     "ice-6": {"frame": "0x169c"},
     "ice-hit-1": {"frame": "0x16c4"},
     "ice-hit-2": {"frame": "0x16d8"},
@@ -220,7 +219,8 @@
     "body": {"from": "0xbe820"},
     "ice": {"from": "0xbb888"},
     "ice-hit": {"from": "0xbb888"},
-    "ground-ice": {"from": "0xbb888"}
+    "ground-ice": {"from": "0xbb888"},
+    "ground-ice-hit": {"from": "0xbb888"}
   },
   "sounds": {
     "ice": 267,

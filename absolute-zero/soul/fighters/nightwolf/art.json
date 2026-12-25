@@ -1,7 +1,7 @@
 {
   "arrow": {
     "palette": "arrow",
-    "flight": [["arrow-1", 2], ["arrow-2", 2]],
+    "flight": [["arrow-2", 2], ["arrow-1", 2]],
     "impact": [
       ["arrow-2", 2], ["arrow-hit-1", 2], ["arrow-hit-2", 2], ["arrow-hit-3", 2],
       ["arrow-hit-4", 2], ["arrow-hit-5", 2]

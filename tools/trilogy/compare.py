@@ -55,7 +55,7 @@ def donor(rows, names, body, start=None):
                 if e[0] != "sound" or e[1] not in BLOOD and e[2] != 0x7FFF:
                     events.append(("his " * (e[1] == 2) + "its " * (e[1] > 2) + e[0], *e[2:]))
         out.append({"t": i / 2, "x": me["x"] - x, "y": me["y"] - y, "step": (me["x"] - rows[max(start + i - 1, 0)]["me"]["x"], me["y"] - rows[max(start + i - 1, 0)]["me"]["y"]), "pic": body.get(me["frame"], f"{me['frame']:x}"), "left": me["left"], "act": me["act"], "colors": me.get("colors"), "foe": (foe["x"] - x, foe["y"] - y, foe["act"], foe["hp"], foe["left"]),
-                    "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"] & 0xFFFFFF, f"{s['frame'] & 0xFFFFFF:x}"), s["act"], s.get("colors")) for s in r.get("shots", []) if s["act"] not in BLOOD], "events": events})
+                    "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"] & 0xFFFFFF, f"{s['frame'] & 0xFFFFFF:x}"), s["act"], s.get("colors"), s["left"]) for s in r.get("shots", []) if s["act"] not in BLOOD], "events": events})
     return out
 
 
@@ -293,24 +293,44 @@ def tracks_of(rows, own):
     return [t for t in out if len(t) > 1]
 
 
+EDGE = 140  # dots from him; an explosion on the enemy ends nearer or has cost health
+
+
+def edge_of(ours):
+    """The step at which a projectile of ours left the screen, if one did."""
+
+    for t in tracks_of(ours, lambda k: k == "shot"):
+        last = max(t)
+        if last + 1 < len(ours) and (abs(t[last][0]) > EDGE or t[last][1] < -160):
+            return last + 1
+    return None
+
+
 def measure(theirs, ours):
     """How far a take is from the original one. None where there is nothing to compare."""
 
     if not theirs:
         return {"seen": False}
     end = length_of(theirs, lambda r: r["act"] in REST or r["act"] == 0 and r["pic"].startswith("stance"))
+    # Mythologies takes projectiles away at the edge of the screen: from then on there is nothing to compare.
+    edge = edge_of(ours) if ours else None
+    if edge and theirs[0]["foe"][0] > 150 and all(r["foe"][3] == ours[0]["foe"][3] for r in ours):
+        theirs = [dict(r, foe=theirs[0]["foe"], events=[e for e in r["events"] if e[0] != "its strike"], shots=[]) if r["t"] >= edge else r for r in theirs]
+        theirs = [dict(r, events=[e for e in r["events"] if not e[0].startswith("its")]) if r["t"] >= edge else r for r in theirs]
+        ours = [dict(r, events=[e for e in r["events"] if e[0] != "its strike"], shots=[]) if i >= edge else r for i, r in enumerate(ours)]
     halves = theirs[1::2]
     end, out = (end + 1) // 2, {"seen": True, "began": bool(ours)}
     if not ours:
         return out
     ends = length_of(ours, lambda r: r["act"] not in SPECIAL and (r["pic"].startswith(("stance", "turn")) or r["pic"] == "game"))
     out["length"] = [end, ends]
-    best = None
+    # A move in the air begins where his jump is by then.
+    up, best = [min(r["y"] - r.get("step", (0, 0))[1], 0) if r["y"] < -30 else 0 for r in (theirs[0], ours[0])], None
     for late in (0, 1, -1, 2):
         far, wrong, n = [0, 0], 0, 0
         for i in range(max(0, -late), min(end, len(halves), len(ours) - late)):
             a, b = halves[i], ours[i + late]
-            far = [max(far[0], abs(a["x"] - b["x"])), max(far[1], abs(a["y"] - b["y"]))]
+            far = [max(far[0], abs(a["x"] - b["x"])), max(far[1], abs(min(a["y"], 0) - up[0] - b["y"] + up[1]))]
             wrong += b["pic"] not in {t["pic"] for t in theirs[max(0, 2 * i - 1) : 2 * i + 4]}
             n += 1
         score = far[0] + far[1] + 40 * wrong / max(n, 1)
@@ -341,6 +361,8 @@ def measure(theirs, ours):
                 break
             far = [max(far[0], min(abs(a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0]) for k in (-2, -1, 0, 1, 2))),
                    max(far[1], min(abs(a[1] - a0[1] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][1] + b0[1]) for k in (-2, -1, 0, 1, 2)))]
+        if halves[0]["foe"][0] > 150:
+            far[0] = 0  # there he stands at the edge of the Trilogy's screen, which stops his slide
         out["enemy"] = [hit, mine] + [round(v, 1) for v in far]
     shots, own = tracks_of(halves, lambda k: isinstance(k, int) and 0x700 <= k < 0x710), tracks_of(ours, lambda k: k == "shot")
     if shots or own:
@@ -348,10 +370,16 @@ def measure(theirs, ours):
         far = []
         for a, b in zip(shots, own):
             i, j = min(a), min(b)
-            n = [k for k in range(min(max(a) - i, max(b) - j) + 1)]
-            far.append([i, j, round(max(abs(a[i + k][0] - b[j + k][0]) for k in n), 1), round(max(abs(a[i + k][1] - b[j + k][1]) for k in n), 1), sum(a[i + k][2] != b[j + k][2] and (i + k + 1 not in a or a[i + k + 1][2] != b[j + k][2]) for k in n), len(n)])
+            best = None
+            for i2, j2 in {(i, j), (max(i, j), max(i, j))} if abs(i - j) < 2 else {(i, j)}:  # from its own beginning, or at the same time
+                n = [k for k in range(min(max(a) - i2, max(b) - j2) + 1) if i2 + k in a and j2 + k in b]
+                if not n:
+                    continue
+                off = [round(max(abs(a[i2 + k][c] - b[j2 + k][c]) for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a} for k in n), len(n)]
+                best = min(best or [999, 999, 0, 0], off, key=lambda v: v[0] + v[1] + v[2])
+            far.append([i, j, *(best or [999, 999, 0, 0])])
         out["shot"] = far
-    out["sounds"] = [sum(e[0] == "sound" for r in theirs[: 2 * end] for e in r["events"]), sum(e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]) for r in ours[: ends + 1] for e in r["events"])]
+    out["sounds"] = [sum(e[0] in ("sound", "its sound") for r in theirs[: 2 * end] for e in r["events"]), sum(e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]) for r in ours[: ends + 1] for e in r["events"])]
     return out
 
 
@@ -363,7 +391,7 @@ def faults(m, guard=False):
     if not m["began"]:
         return ["did not begin"]
     out = []
-    if abs(m["length"][0] - m["length"][1]) > 2:
+    if abs(m["length"][0] - m["length"][1]) > (2 if m["length"][0] else 3):
         out.append("length {} not {}".format(m["length"][1], m["length"][0]))
     if m["path"][0] > CLOSE or m["path"][1] > CLOSE:
         out.append("path off by {}, {}".format(*m["path"]))

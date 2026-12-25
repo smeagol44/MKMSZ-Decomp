@@ -4,17 +4,17 @@
     "at": [0, -9],
     "level": "body",
     "strike": {"box": [84, 48, 43, 18], "damage": 20, "blocked_damage": 3, "reaction": "orb"},
-    "impact": {"sound": "orb-hit", "x": -27, "follow": true},
-    "speeds": [0, 0, 0, 0, 16]
+    "speeds": [0, 0, 0, 0, 16],
+    "impact": {"x": -51, "follow": true, "sound": "orb-hit"}
   },
   "bolt": {
     "art": "bolt",
     "from": "floor",
-    "speed": 0,
     "at": [-45, -45],
     "level": "body",
     "strike": {"box": [100, 123, 50, 87], "damage": 9, "blocked_damage": 3, "reaction": "bolt"},
     "life": 14,
+    "speed": 0,
     "impact": {"sound": "bolt"}
   }
 }
