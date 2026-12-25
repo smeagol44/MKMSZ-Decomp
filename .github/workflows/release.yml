@@ -53,7 +53,10 @@ jobs:
           set -euo pipefail
           revision="$(git rev-parse HEAD)"
           test "$revision" = "$GITHUB_SHA"
-          version="$(python absolute-zero/package/version.py --plan "$REQUESTED")"
+          # A failed earlier publication must not silently consume the first
+          # formal version. Read the release state before allocating a version.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft or (.prerelease | not)) | if .draft then "draft:" + .tag_name else "published:" + .tag_name end' > "$RUNNER_TEMP/release-state.txt"
+          version="$(python absolute-zero/package/version.py --release-state "$RUNNER_TEMP/release-state.txt" --plan "$REQUESTED")"
           kind=dry-run
           if [[ "$PUBLISH" == true ]]; then
             test "$GITHUB_EVENT_NAME" = workflow_dispatch

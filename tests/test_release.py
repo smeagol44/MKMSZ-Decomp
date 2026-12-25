@@ -34,6 +34,20 @@ class VersionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 version.plan("v0.7.0")
 
+    def test_partial_publication_stops_version_allocation(self):
+        # Simulate failure immediately after tag creation, then after draft upload.
+        with patch.object(version, "tags", return_value=[(0, 7, 0)]):
+            for state in ("", "draft:v0.7.0\n"):
+                for request in ("", "v0.7.0", "v0.8.0"):
+                    with self.assertRaisesRegex(ValueError, "Incomplete release state"):
+                        version.plan(request, state)
+            self.assertEqual(version.plan("", "published:v0.7.0\n"), "0.7.1")
+        # A published release whose tag disappeared also requires intervention.
+        with patch.object(version, "tags", return_value=[]):
+            with self.assertRaisesRegex(ValueError, "Incomplete release state"):
+                version.plan("", "published:v0.7.0\n")
+            self.assertEqual(version.plan("", ""), "0.7.0")
+
     def fake_git(self, *args):
         return REV if args == ("rev-parse", "HEAD") else str(ROOT) if args == ("rev-parse", "--show-toplevel") else ""
 
@@ -62,7 +76,8 @@ class VersionTests(unittest.TestCase):
             self.assertEqual(version.identity()["revision"], "unknown")
             self.assertEqual(version.identity()["kind"], "development")
         with patch.object(version, "git", side_effect=self.fake_git), patch.object(version, "tags", return_value=[(0, 7, 0)]), patch.dict(os.environ, {}, clear=True):
-            self.assertEqual(version.identity()["kind"], "release")
+            self.assertEqual(version.identity()["kind"], "tagged")
+            self.assertIn("-tagged+", version.identity()["version"])
 
     def test_header_unchanged(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(version, "git", side_effect=self.fake_git), patch.dict(os.environ, {}, clear=True):

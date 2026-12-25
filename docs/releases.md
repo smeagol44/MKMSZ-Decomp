@@ -24,8 +24,9 @@ resources use the numeric version and the full descriptive identity.
 - Pull request builds: `v0.7.0-pr.<number>+g<revision>`.
 - Release rehearsals: `v0.7.0-dryrun+g<revision>`.
 - Official release candidates built by the explicitly authorized workflow:
-  `v0.7.0`, with the exact full Git revision. A clean checkout at a stable tag
-  also reports that version. An unpacked source tree without Git metadata
+  `v0.7.0`, with the exact full Git revision. Clean local builds at a stable tag
+  report `v0.7.0-tagged+g<revision>` rather than implying a published package.
+  An unpacked source tree without Git metadata
   reports revision unknown and is never eligible for the release workflow.
 
 The numeric target can be raised in a normal reviewed PR when work warrants
@@ -54,7 +55,11 @@ reused tag; creates a tag atomically at the tested revision, creates a draft for
 assets, downloads and checks the checksums again, then publishes the draft
 as latest. Never bypass a failed check or silently move a tag. If publishing
 fails after tag or draft creation, leave both for review; inspect the tag target
-and any uploaded assets before resuming with the owner. Do not delete tags or releases
+and any uploaded assets before resuming with the owner. The next workflow preflight
+compares all stable Git tags against published releases and refuses incomplete
+state (including an orphan tag or visible draft); it will not silently skip
+v0.7.0 or allow an explicit higher version to bypass this check.
+Do not delete tags or releases
 without explicit authorization.
 
 A rehearsal publishes only a time-limited Actions artifact named

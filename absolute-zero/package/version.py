@@ -41,9 +41,27 @@ def next_version(base, history):
     return base
 
 
-def plan(request=""):
+def release_history(state, history):
+    """Reject incomplete publication before version allocation, even for an explicit request."""
+    published, drafts = set(), set()
+    for line in state.splitlines():
+        kind, sep, tag = line.partition(":")
+        if not sep or kind not in {"published", "draft"} or not tag:
+            raise ValueError("Invalid GitHub release-state receipt")
+        if tag.startswith("v") and SEMVER.fullmatch(tag[1:]):
+            (drafts if kind == "draft" else published).add(numeric(tag))
+    if drafts or set(history) != published:
+        bad = sorted(drafts | (set(history) ^ published))
+        versions = ", ".join("v" + dotted(v) for v in bad)
+        raise ValueError(f"Incomplete release state ({versions}); review the tag/draft before choosing another version")
+    return sorted(published)
+
+
+def plan(request="", state=None):
     base = numeric((ROOT / "absolute-zero/VERSION").read_text().strip())
     history = tags()
+    if state is not None:
+        history = release_history(state, history)
     chosen = numeric(request) if request else next_version(base, history)
     if history and chosen <= max(history):
         raise ValueError("Release version must be newer than every existing stable tag")
@@ -70,13 +88,13 @@ def identity():
         if expected != revision:
             raise ValueError("Release checkout does not match its planned revision")
     elif revision != "unknown" and clean and (exact := tags("--points-at", "HEAD")):
-        base, kind = max(exact), "release"
+        base, kind = max(exact), "tagged"
     else:
         base = next_version(base, tags("--merged", "HEAD") if revision != "unknown" else [])
         kind = "pr" if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" else "development"
     version = "v" + dotted(base)
     if kind != "release":
-        label = {"development": "dev", "pr": "pr", "dry-run": "dryrun"}[kind]
+        label = {"development": "dev", "pr": "pr", "dry-run": "dryrun", "tagged": "tagged"}[kind]
         if kind == "pr":
             match = re.fullmatch(r"refs/pull/([0-9]+)/(?:merge|head)", os.environ.get("GITHUB_REF", ""))
             if match:
@@ -100,13 +118,14 @@ def write_header(path, info):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", nargs="?", const="", metavar="VERSION")
+    parser.add_argument("--release-state", type=Path, help="read-only GitHub published/draft tag receipt")
     parser.add_argument("--cmake", action="store_true")
     parser.add_argument("--header", type=Path)
     parser.add_argument("--check", type=Path, help="compare the installed binary with this checkout")
     args = parser.parse_args()
     try:
         if args.plan is not None:
-            print(plan(args.plan))
+            print(plan(args.plan, args.release_state.read_text() if args.release_state else None))
         else:
             info = identity()
             if args.check:
