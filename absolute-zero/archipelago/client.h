@@ -79,7 +79,7 @@ typedef struct {
     ClientLogin login;
     ClientState state;
     char error[160];
-    bool wrong_password; /* the reason of a refusal */
+    bool wrong_password, wrong_name; /* the reason of a refusal */
 
     char room[AP_NAME * 2]; /* the name of the multiworld's seed */
     char server[16];        /* its version */

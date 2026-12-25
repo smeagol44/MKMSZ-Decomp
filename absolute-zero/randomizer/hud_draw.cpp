@@ -162,7 +162,7 @@ void draw_run(Canvas &c, const RunPicture &p, const Shape &shape, const Settings
         // Clear ink only measures. The right column ends with its last line.
         float end = below + 60;
         for (unsigned i = 0; i < p.key_count; ++i) end = words(s, RIGHT, end, 0, p.keys[i]);
-        if (p.link) end += 26;
+        if (p.link) end += 30;
         s.plate({LEFT - MARGIN, top - MARGIN}, {LEFT + WIDTH + MARGIN, 644}, 1, depth);
         s.plate({RIGHT - MARGIN, top - MARGIN}, {RIGHT + WIDTH + MARGIN, end - 6}, 1, depth);
     }

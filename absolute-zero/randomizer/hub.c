@@ -457,9 +457,11 @@ void hub_refresh(Hub *h)
     if (!h->linked || !h->lobby) return;
     const LinkState state = h->lobby->link.state;
     if (h->screen == HUB_WAIT) {
+        if (h->request == HUB_CONNECT) return; /* nobody has tried yet */
         if (h->lobby->seated) hub_sit(h);
         else if (state == LINK_FAILED || state == LINK_OFF) {
-            const HubField wrong = h->lobby->link.client.wrong_password ? FIELD_PASSWORD : FIELD_SERVER;
+            const Client *c = &h->lobby->link.client;
+            const HubField wrong = c->wrong_password ? FIELD_PASSWORD : c->wrong_name ? FIELD_NAME : FIELD_SERVER;
             show(h, h->up[HUB_WAIT]);
             for (int i = 0; i < h->count; ++i)
                 if (h->rows[i].item == ROW_TEXT && h->rows[i].choice == (int)wrong) choose(h, i);

@@ -378,6 +378,7 @@ static void hear_refusal(Client *c, const Json *j)
         for (unsigned i = 0; e->kind == JSON_TEXT && i < sizeof known / sizeof *known; ++i) {
             if (strcmp(e->text, known[i].code)) continue;
             c->wrong_password = i == 3;
+            c->wrong_name = i < 2;
             if (i == 3 && !*c->login.password) refuse(c, "This multiworld needs a password.");
             else if (i < 2) refuse(c, known[i].reason, c->login.name);
             else refuse(c, "%s", known[i].reason);

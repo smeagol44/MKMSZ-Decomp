@@ -329,7 +329,8 @@ static int menus(void)
     hub_row_text(&h, 2, label, sizeof label, value, sizeof value);
     CHECK(!strcmp(value, "***_"));
     press(&h, HUB_ACCEPT, 2);
-    CHECK(h.screen == HUB_WAIT && hub_take(&h) == HUB_CONNECT);
+    hub_refresh(&h);
+    CHECK(h.screen == HUB_WAIT && hub_take(&h) == HUB_CONNECT); /* it waits for the first try */
     hub_refresh(&h);
     CHECK(h.screen == HUB_JOIN); /* the link is off, so that came to nothing */
     press(&h, HUB_DOWN, 3);

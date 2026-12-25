@@ -190,9 +190,12 @@ static uint32_t grow_drawn(Growing *g, Drawn drawn)
     const uint32_t out = grow(g, NULL, 4 * frames + 8), records = grow(g, NULL, 0x14 * frames);
     uint8_t *base = g->image->data + g->start;
     for (uint32_t i = 0; i < frames && !*g->image->error; ++i) {
-        uint8_t pixels[DRAWN_SIDE * DRAWN_SIDE];
+        /* The game reads rows of whole words. */
+        enum { ROW = (DRAWN_SIDE + 3) & ~3 };
+        uint8_t pixels[DRAWN_SIDE * DRAWN_SIDE], rows[ROW * DRAWN_SIDE] = {0};
         drawn_picture(drawn, i, pixels);
-        const uint32_t at = grow_pixels(g, pixels, sizeof pixels), record = records + 0x14 * i;
+        for (int y = 0; y < DRAWN_SIDE; ++y) memcpy(rows + y * ROW, pixels + y * DRAWN_SIDE, DRAWN_SIDE);
+        const uint32_t at = grow_pixels(g, rows, sizeof rows), record = records + 0x14 * i;
         set32(base + out + 4 * i, record);
         set32(base + record, record + 8);
         set32(base + record + 8, at);
