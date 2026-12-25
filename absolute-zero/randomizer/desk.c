@@ -13,7 +13,7 @@
 enum { KEEP_STEPS = 300 }; /* write the run every ten seconds, and at each find */
 
 static const char file_run[] = "run.txt", file_before[] = "previous-run.txt", file_extras[] = "extras.txt",
-                  file_list[] = "spoiler.txt";
+                  file_list[] = "spoiler.txt", file_story[] = "story.txt";
 
 static char *load_text(const Desk *d, const char *name)
 {
@@ -67,6 +67,17 @@ static void save_extras(Desk *d)
     size_t n = choices_write(&d->hub.draft, 0, CHOICE_COUNT, text, sizeof text);
     n += (size_t)SDL_snprintf(text + n, sizeof text - n, "seed=%s\ndonor=%s\n", seed, d->donor ? d->donor : "");
     if (n < sizeof text) save_text(d, file_extras, text, n);
+}
+
+/* Beside the story's first save, not in the Randomizer's folder. */
+static void save_tale(const Desk *d)
+{
+    char text[4096];
+    size_t n = choices_write(&d->hub.tale, RUN_CHOICES, CHOICE_COUNT, text, sizeof text);
+    if (n < sizeof text) n += (size_t)SDL_snprintf(text + n, sizeof text - n, "slot=%d\n", d->hub.slot + 1);
+    char *path = d->home ? join_path(d->home, file_story) : NULL;
+    if (path && (n >= sizeof text || !replace_file(path, text, n))) SDL_Log("Story: %s", SDL_GetError());
+    SDL_free(path);
 }
 
 static char *line_of(const char *text, const char *key)
@@ -152,6 +163,33 @@ static void load_extras(Desk *d)
     SDL_free(text);
 }
 
+static void find_saves(Desk *d)
+{
+    d->hub.saved[0] = d->home ? saved_stage(d->home) : NULL;
+    d->hub.saved[1] = d->folder ? saved_stage(d->folder) : NULL;
+}
+
+static void load_tale(Desk *d)
+{
+    Hub *h = &d->hub;
+    char *path = d->home ? join_path(d->home, file_story) : NULL;
+    char *text = path ? SDL_LoadFile(path, NULL) : NULL;
+    SDL_free(path);
+    if (text) {
+        choices_read(&h->tale, RUN_CHOICES, CHOICE_COUNT, text);
+        char *slot = line_of(text, "slot");
+        h->slot = slot && !strcmp(slot, "2");
+        SDL_free(slot);
+        SDL_free(text);
+    } else if (!h->saved[0] && h->saved[1]) {
+        /* An older version had a second story in the Randomizer's menu, with
+         * its choices. Whoever played only that one goes on with it. */
+        memcpy(h->tale.value + RUN_CHOICES, h->draft.value + RUN_CHOICES, sizeof(int) * (CHOICE_COUNT - RUN_CHOICES));
+        SDL_strlcpy(h->tale.absent, h->draft.absent, sizeof h->tale.absent);
+        h->slot = 1;
+    }
+}
+
 /* How many new characters came out of the image, or -1 and why not. */
 static int import(Desk *d, const char *path, char error[SOUL_REASON])
 {
@@ -180,9 +218,8 @@ static bool from_donor(const char *id)
 
 /* Why the chosen character can't be played and what helps. False if he can.
  * `reason`: of an import that failed, or "". */
-static bool tell_absent(const Desk *d, const char *reason, char *text, size_t size)
+static bool tell_absent(const Desk *d, const Choices *c, const char *reason, char *text, size_t size)
 {
-    const Choices *c = &d->hub.draft;
     const char *name = choices_absent(c);
     if (!name) return false;
     for (unsigned i = 0; d->roster && i < d->roster->count; ++i) {
@@ -206,6 +243,10 @@ static bool is_package(const char *path)
 void desk_import(Desk *d, const char *path)
 {
     char error[SOUL_REASON] = "There is no folder for characters.", id[SOUL_ID], text[192];
+    if (!hub_imports(&d->hub)) {
+        hub_say(&d->hub, "Characters are imported on the main menu: Extras, S.O.U.L.", false);
+        return;
+    }
     if (is_package(path)) {
         const bool good = d->characters && roster_install(path, d->characters, id, error);
         if (good) {
@@ -264,12 +305,15 @@ void desk_open(Desk *d, const char *folder)
 {
     *d = (Desk){0};
     if (folder) {
+        d->home = SDL_strdup(folder);
         SDL_asprintf(&d->folder, "%srandomizer/", folder);
         SDL_asprintf(&d->characters, "%scharacters", folder);
     }
     hub_open(&d->hub);
     look(d);
     load_extras(d);
+    find_saves(d);
+    load_tale(d);
 }
 
 static void close_engine(Desk *d)
@@ -283,6 +327,7 @@ void desk_close(Desk *d)
 {
     close_engine(d);
     SDL_free(d->rom);
+    SDL_free(d->home);
     SDL_free(d->folder);
     SDL_free(d->donor);
     SDL_free(d->characters);
@@ -291,35 +336,29 @@ void desk_close(Desk *d)
     *d = (Desk){0};
 }
 
-/* Read the folder. True if the chosen one can't be played, with the reason. */
-static bool gather(Desk *d, char *text, size_t size)
+/* Read the folder. True if the one that `c` chose can't be played, with the reason. */
+static bool gather(Desk *d, const Choices *c, char *text, size_t size)
 {
     look(d);
     /* An image from before there were packages: its fighters are taken once,
      * and again when the chosen one is missing. The others stay as they are. */
     char error[SOUL_REASON] = "";
-    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || !soul_list(d->characters, false, NULL, NULL)) &&
+    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || from_donor(d->hub.tale.absent) || !soul_list(d->characters, false, NULL, NULL)) &&
         import(d, d->donor, error) < 0)
         SDL_Log("Characters: %s", error);
-    return tell_absent(d, error, text, size);
+    return tell_absent(d, c, error, text, size);
 }
 
-void desk_manage(Desk *d)
+void desk_enter(Desk *d, HubScreen door)
 {
-    char text[sizeof d->hub.notice];
-    const bool lost = gather(d, text, sizeof text);
-    hub_say(&d->hub, lost ? text : NULL, false);
-    hub_soul(&d->hub);
-}
-
-void desk_enter(Desk *d)
-{
-    char text[sizeof d->hub.notice];
-    const bool good = load_run(d);
-    if (d->folder) d->hub.saved = saved_stage(d->folder);
-    const bool lost = gather(d, text, sizeof text);
-    hub_say(&d->hub, !good ? "The run's file is damaged and was left as it is. A new run keeps a copy of it." : lost ? text : NULL, false);
-    hub_enter(&d->hub);
+    Hub *h = &d->hub;
+    char text[sizeof h->notice];
+    const bool good = load_run(d) || door != HUB_HOME;
+    find_saves(d);
+    const bool lost = gather(d, door == HUB_TALE ? &h->tale : &h->draft, text, sizeof text) ||
+                      (door == HUB_SOUL && tell_absent(d, &h->tale, "", text, sizeof text));
+    hub_say(h, !good ? "The run's file is damaged and was left as it is. A new run keeps a copy of it." : lost ? text : NULL, false);
+    hub_enter(h, door);
 }
 
 static bool load_rom(Desk *d, const char *path)
@@ -341,7 +380,7 @@ static Stage *open_stage(void *context, CampaignSave *save)
 {
     Desk *d = context;
     if (!d->story) return randomizer_play(d->engine, &d->hub.run, d->entered);
-    return randomizer_tell(d->engine, (unsigned)d->hub.draft.value[CHOICE_DIFFICULTY], save, d->hub.resume);
+    return randomizer_tell(d->engine, (unsigned)d->hub.tale.value[CHOICE_DIFFICULTY], save, d->hub.resume);
 }
 
 static bool after_step(void *context, const Stage *stage)
@@ -373,27 +412,29 @@ static const RunPicture *take_picture(void *context, const Stage *stage, bool bl
 {
     Desk *d = context;
     (void)blend;
-    hud_take(&d->picture, stage, d->story ? NULL : randomizer_plan(d->engine), d->rom, &d->map, &d->hub.draft);
+    hud_take(&d->picture, stage, d->story ? NULL : randomizer_plan(d->engine), d->rom, &d->map, d->story ? &d->hub.tale : &d->hub.draft);
     return &d->picture;
 }
 
-static Play *start(Desk *d, const char *rom, bool muted, bool story)
+/* A stage of the run, or the story with its save in `folder`. */
+static Play *start(Desk *d, const char *rom, bool muted, bool story, const char *folder)
 {
     char error[160], reason[SOUL_REASON];
     Hub *h = &d->hub;
     RunOptions o;
     Extras x;
+    Choices own = story ? h->tale : h->draft;
+    /* What the seed picks belongs to the run. The story goes by the last one. */
+    memcpy(own.seed, story ? h->draft.seed : h->rules.seed, sizeof own.seed);
     /* Never somebody else in his place without a word. */
-    if (tell_absent(d, "", error, sizeof error)) {
+    if (tell_absent(d, &own, "", error, sizeof error)) {
         SDL_SetError("%s", error);
         return NULL;
     }
     if (!load_rom(d, rom)) return NULL;
     close_engine(d);
-    choices_run(story ? &h->draft : &h->rules, &o);
+    choices_run(&h->rules, &o);
     o.story = h->draft.value[CHOICE_STORY] != 0;
-    Choices own = h->draft;
-    if (!story) memcpy(own.seed, h->rules.seed, sizeof own.seed); /* what the seed picks belongs to the run */
     choices_extras(&own, &x);
     d->story = story;
     d->entered = story ? -1 : world_stages[h->stage].number;
@@ -426,8 +467,17 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story)
     size_t size;
     const uint8_t *image = randomizer_image(d->engine, &size);
     const PlaySource source = {d, open_stage, after_step, take_picture, image, size};
-    if (story && d->folder) SDL_CreateDirectory(d->folder);
-    return play_from(rom, story ? d->folder : NULL, &source, muted);
+    return play_from(rom, folder, &source, muted);
+}
+
+Play *desk_tell(Desk *d, const char *rom, bool muted)
+{
+    const Hub *h = &d->hub;
+    const char *folder = h->slot ? d->folder : d->home;
+    if (folder) SDL_CreateDirectory(folder);
+    if (choices_original(&h->tale))
+        return campaign_open(rom, folder, false, muted, 0, 0, (unsigned)h->tale.value[CHOICE_DIFFICULTY], h->resume);
+    return start(d, rom, muted, true, folder);
 }
 
 /* The hub's run changes only once both files are written. */
@@ -479,17 +529,19 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
         }
         hub_say(h, "Pick a stage. All of them are open, and keys can be anywhere.", true);
         save_extras(d);
-        hub_enter(h);
+        hub_enter(h, HUB_MAP);
         return false;
-    case HUB_SAVE: save_extras(d); return false;
+    case HUB_SAVE:
+        if (h->story) save_tale(d);
+        else save_extras(d);
+        return false;
     case HUB_LIST: write_list(d); return false;
     case HUB_LOOK: look(d); return false;
     case HUB_EXAMPLE: add_example(d); return false;
     case HUB_FOLDER: open_characters(d); return false;
     case HUB_ENTER:
-    case HUB_STORY:
         hub_say(h, NULL, false);
-        *game = start(d, rom, muted, request == HUB_STORY);
+        *game = start(d, rom, muted, false, NULL);
         if (!*game) {
             SDL_Log("Randomizer: %s", SDL_GetError());
             /* The reason helps whoever changes a character. */
@@ -503,17 +555,10 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
 void desk_return(Desk *d, const char *problem)
 {
     Hub *h = &d->hub;
-    if (d->story) {
-        if (d->folder) h->saved = saved_stage(d->folder);
-        h->screen = HUB_HOME;
-        hub_enter(h);
-        if (problem) hub_say(h, problem, false);
-        return;
-    }
     /* The game was on its way to the next stage. */
     if (!h->draft.value[CHOICE_AFTER]) h->run.stage = (int8_t)d->entered;
     if (memcmp(&h->run, &d->written, sizeof h->run) && !save_run(d, &h->rules, &h->run) && !problem) problem = "The run can't be saved. Check free space and permissions.";
-    hub_enter(h);
+    hub_enter(h, HUB_MAP);
     if (problem) hub_say(h, problem, false);
     else if (h->run.won || h->run.over) hub_say(h, NULL, true); /* the map tells */
     else if (h->run.cleared >> h->stage & 1 && !d->cleared) {
@@ -523,9 +568,4 @@ void desk_return(Desk *d, const char *problem)
         SDL_snprintf(text, sizeof text, "%s cleared%s%s", world_stages[h->stage].name, *reward ? ":  " : ".", reward);
         hub_say(h, text, true);
     } else hub_say(h, "Your run is saved.", true);
-}
-
-const char *desk_leaving(const Desk *d)
-{
-    return d->story ? "Progress since your last save will be lost." : "Your run is kept. The stage itself starts again.";
 }

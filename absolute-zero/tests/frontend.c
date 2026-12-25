@@ -227,14 +227,19 @@ static bool menus(void)
 {
     Settings prefs = defaults();
     Front f;
-    front_open(&f, &prefs, NULL, false, NULL);
+    static Hub hub;
+    hub_open(&hub);
+    front_open(&f, &prefs, &hub, false, NULL);
     CHECK(f.screen == SCREEN_ROM);
     front_nav(&f, NAV_ACCEPT);
     CHECK(front_take(&f) == REQUEST_DIALOG);
     /* With a pad, or without a system dialog, the built-in list opens. */
     f.input = INPUT_PAD;
     CHECK(press(&f, NAV_ACCEPT, SCREEN_BROWSE) && f.entry_count && !f.folder);
-    CHECK(press(&f, NAV_BACK, SCREEN_ROM));
+    /* The list has its way back in view, for the mouse. */
+    CHECK(f.selected == 1 && !f.entries[0].path && press(&f, NAV_BACK, SCREEN_ROM) && press(&f, NAV_ACCEPT, SCREEN_BROWSE));
+    front_nav(&f, NAV_UP);
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_ROM));
 
     front_offer(&f, "folder/bad.z64");
     CHECK(run(&f, 1) == REQUEST_CHECK && !strcmp(f.path, "folder/bad.z64"));
@@ -295,14 +300,39 @@ static bool menus(void)
     CHECK(choose(&f, ITEM_PAGE, PAGE_AUDIO) && press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_AUDIO)) && fits(&f));
     CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS) && f.rows[f.selected].number == PAGE_AUDIO);
     CHECK(choose(&f, ITEM_PAGE, PAGE_GAME) && press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_GAME)) && fits(&f));
-    CHECK(choose(&f, ITEM_SETTING, SETTING_DIFFICULTY));
+    /* The difficulty is a matter of the story. */
+    CHECK(!choose(&f, ITEM_SETTING, SETTING_DIFFICULTY) && choose(&f, ITEM_SETTING, SETTING_BACKGROUND_PAUSE));
     CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS));
     CHECK(press(&f, NAV_BACK, SCREEN_MAIN) && f.selected == 1);
 
-    /* No saved game: Play leads to the splash, which waits for the load. */
-    front_nav(&f, NAV_UP);
-    front_nav(&f, NAV_ACCEPT);
-    CHECK(run(&f, 5) == REQUEST_LOAD && f.screen == SCREEN_SPLASH && !f.resume && f.splash >= 1);
+    /* The main menu, and each door to the hub and back out. */
+    static const Item items[] = {ITEM_PLAY, ITEM_OPTIONS, ITEM_EXTRAS, ITEM_EXIT};
+    static const struct {
+        Item first, second;
+        HubScreen door;
+        Screen outside;
+    } doors[] = {{ITEM_PLAY, ITEM_STORY, HUB_TALE, SCREEN_PLAY},
+                 {ITEM_PLAY, ITEM_RANDOMIZER, HUB_HOME, SCREEN_PLAY},
+                 {ITEM_EXTRAS, ITEM_SOUL, HUB_SOUL, SCREEN_EXTRAS}};
+    CHECK(f.count == 4);
+    for (int i = 0; i < 4; ++i) CHECK(f.rows[i].item == items[i]);
+    CHECK(fits(&f));
+    for (size_t i = 0; i < SDL_arraysize(doors); ++i) {
+        CHECK(choose(&f, doors[i].first, 0) && press(&f, NAV_ACCEPT, doors[i].outside) && fits(&f));
+        CHECK(f.rows[f.count - 1].item == ITEM_BACK);
+        CHECK(choose(&f, doors[i].second, 0) && *front_note(&f) && press(&f, NAV_ACCEPT, SCREEN_HUB) && f.door == doors[i].door);
+        hub_enter(&hub, f.door);
+        front_nav(&f, NAV_BACK);
+        CHECK(hub_take(&hub) == HUB_CLOSE);
+        front_outside(&f);
+        run(&f, 1);
+        CHECK(f.screen == doors[i].outside && f.rows[f.selected].item == doors[i].second && press(&f, NAV_BACK, SCREEN_MAIN));
+    }
+
+    /* The story leads to the splash, which waits for the load. */
+    CHECK(choose(&f, ITEM_PLAY, 0) && press(&f, NAV_ACCEPT, SCREEN_PLAY) && choose(&f, ITEM_STORY, 0) && press(&f, NAV_ACCEPT, SCREEN_HUB));
+    front_story(&f);
+    CHECK(run(&f, 5) == REQUEST_LOAD && f.screen == SCREEN_SPLASH && f.splash >= 1);
     CHECK(run(&f, 5) == REQUEST_NONE && f.screen == SCREEN_SPLASH);
     front_nav(&f, NAV_ACCEPT);
     CHECK(run(&f, .1f) == REQUEST_NONE && f.splash >= 1);
@@ -317,7 +347,7 @@ static bool menus(void)
     front_nav(&f, NAV_DOWN);
     CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));
     CHECK(!choose(&f, ITEM_ROM, 0) && choose(&f, ITEM_PAGE, PAGE_GAME));
-    CHECK(press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_GAME)) && !choose(&f, ITEM_SETTING, SETTING_DIFFICULTY));
+    CHECK(press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_GAME)));
     CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS));
     CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));
     /* Giving up a game takes a second, separate choice. */
@@ -327,11 +357,8 @@ static bool menus(void)
     front_nav(&f, NAV_ACCEPT);
     CHECK(front_take(&f) == REQUEST_TITLE);
 
-    front_saved(&f, "Wind");
     front_menu(&f);
-    CHECK(press(&f, NAV_ACCEPT, SCREEN_PLAY) && !strcmp(f.rows[0].value, "Wind"));
-    front_nav(&f, NAV_ACCEPT);
-    CHECK(run(&f, 5) == REQUEST_LOAD && f.resume);
+    CHECK(f.screen == SCREEN_MAIN && !f.selected);
     front_failed(&f, SCREEN_ROM, "Gone.");
     CHECK(f.screen == SCREEN_ROM);
     front_nav(&f, NAV_BACK);
@@ -345,12 +372,14 @@ static bool browsing(void)
     Settings prefs = defaults();
     Front f;
     char name[64];
+    static Hub hub;
+    hub_open(&hub);
     CHECK(SDL_CreateDirectory("list/inner") && SDL_SaveFile("list/notes.txt", "x", 1) && SDL_SaveFile("list/.hidden.z64", "x", 1));
     for (int i = 0; i < 20; ++i) {
         SDL_snprintf(name, sizeof name, "list/%c.Z64", 'a' + i);
         CHECK(SDL_SaveFile(name, "x", 1));
     }
-    front_open(&f, &prefs, NULL, false, NULL);
+    front_open(&f, &prefs, &hub, false, NULL);
     front_browse(&f);
     run(&f, 1);
     CHECK(f.screen == SCREEN_BROWSE);

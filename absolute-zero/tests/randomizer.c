@@ -120,13 +120,69 @@ static int run_files(void)
     return 0;
 }
 
+/* The story has a character, settings and saves of its own. */
+static int story_walk(Hub *h, const Roster *roster)
+{
+    char label[40], value[40];
+    hub_roster(h, roster);
+    const Choices before = h->draft;
+    hub_enter(h, HUB_TALE);
+    CHECK(h->count == 4 && h->rows[0].item == ROW_FRESH && choices_original(&h->tale) && !hub_imports(h));
+    hub_row_text(h, 0, label, sizeof label, value, sizeof value);
+    CHECK(!strcmp(label, "Start"));
+    h->tale.value[CHOICE_DIFFICULTY] = 2;
+    hub_nav(h, HUB_RIGHT);
+    CHECK(h->tale.value[CHOICE_DIFFICULTY] == 3 && hub_take(h) == HUB_SAVE);
+    hub_nav(h, HUB_ACCEPT);
+    CHECK(hub_take(h) == HUB_STORY && !h->resume);
+    h->saved[0] = "Wind";
+    hub_enter(h, HUB_TALE);
+    hub_row_text(h, 0, label, sizeof label, value, sizeof value);
+    CHECK(h->count == 5 && !strcmp(value, "Wind"));
+    hub_nav(h, HUB_ACCEPT);
+    CHECK(hub_take(h) == HUB_STORY && h->resume);
+    /* The other character, and back to the first. */
+    h->selected = 2;
+    hub_nav(h, HUB_ACCEPT);
+    CHECK(h->screen == HUB_ROSTER && !hub_manages(h) && hub_take(h) == HUB_LOOK && h->selected == 0);
+    hub_nav(h, HUB_DOWN);
+    hub_nav(h, HUB_ACCEPT);
+    CHECK(hub_take(h) == HUB_SAVE && h->tale.value[CHOICE_FIGHTER] == 1 && !choices_original(&h->tale));
+    hub_nav(h, HUB_BACK);
+    hub_nav(h, HUB_LEFT);
+    CHECK(hub_take(h) == HUB_SAVE && choices_original(&h->tale));
+    /* Each setting makes it another game except the difficulty and the slot. */
+    hub_nav(h, HUB_DOWN);
+    hub_nav(h, HUB_ACCEPT);
+    CHECK(h->screen == HUB_SETTINGS && h->rows[1].item == ROW_SLOT);
+    for (int i = 0; h->rows[i].item != ROW_BACK; ++i) {
+        const Choices kept = h->tale;
+        const int choice = h->rows[i].choice;
+        h->selected = i;
+        CHECK(choice != CHOICE_AFTER && choice != CHOICE_STORY && choice != CHOICE_FIGHTER);
+        if (!hub_row_open(h, i)) continue;
+        hub_nav(h, HUB_ACCEPT);
+        CHECK(hub_take(h) == HUB_SAVE && choices_original(&h->tale) == (i < 2));
+        h->tale = kept;
+        hub_enter(h, HUB_TALE);
+        h->selected = h->count - 2;
+        hub_nav(h, HUB_ACCEPT);
+    }
+    CHECK(h->slot == 1);
+    hub_enter(h, HUB_TALE);
+    CHECK(h->rows[0].item == ROW_FRESH);
+    h->slot = 0;
+    CHECK(!memcmp(&before, &h->draft, sizeof before));
+    return 0;
+}
+
 static int hub_walk(void)
 {
     static Hub h;
     char label[40], value[40];
     hub_open(&h);
-    hub_enter(&h);
-    CHECK(h.screen == HUB_HOME);
+    hub_enter(&h, HUB_HOME);
+    CHECK(h.screen == HUB_HOME && h.count == 4);
     hub_nav(&h, HUB_ACCEPT); /* a new run asks for a seed first */
     CHECK(h.screen == HUB_NEW && hub_take(&h) == HUB_SEED);
     hub_nav(&h, HUB_DOWN);
@@ -140,7 +196,10 @@ static int hub_walk(void)
     hub_type(&h, 'e');
     hub_nav(&h, HUB_ACCEPT);
     CHECK(!h.typing && !strcmp(h.draft.seed, "Ice"));
-    /* Every row changes and shows its value. */
+    /* The rules, from here and from the settings. Every row changes and shows its value. */
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_RULES && h.count == RUN_CHOICES + 1);
     for (int i = 0; i < h.count; ++i) {
         h.selected = i;
         for (int j = 0; j < 14; ++j) hub_nav(&h, HUB_RIGHT);
@@ -152,8 +211,10 @@ static int hub_walk(void)
             CHECK(h.draft.value[h.rows[i].choice] == c->low || c->high == c->low + 1);
         }
     }
+    CHECK(hub_take(&h) == HUB_SAVE);
+    hub_nav(&h, HUB_BACK);
+    CHECK(h.screen == HUB_NEW && h.rows[h.selected].item == ROW_RULES);
     h.selected = 0;
-    hub_take(&h);
     hub_nav(&h, HUB_ACCEPT);
     CHECK(hub_take(&h) == HUB_BEGIN);
 
@@ -166,7 +227,9 @@ static int hub_walk(void)
     CHECK(plan_make(&o.plan, &h.plan));
     run_new(&o, &h.run);
     h.have_run = true;
-    hub_enter(&h);
+    hub_enter(&h, HUB_HOME);
+    CHECK(h.rows[0].item == ROW_CONTINUE);
+    hub_nav(&h, HUB_ACCEPT);
     CHECK(h.screen == HUB_MAP);
     unsigned total = 0, open = 0;
     for (int i = 0; i < WORLD_STAGES; ++i) {
@@ -180,12 +243,14 @@ static int hub_walk(void)
     hub_nav(&h, HUB_ACCEPT);
     CHECK(h.stage == 7 && hub_take(&h) == HUB_ENTER);
     hub_nav(&h, HUB_DOWN);
-    CHECK(h.selected == 0 && h.rows[0].item == ROW_EXTRAS);
-    hub_nav(&h, HUB_ACCEPT);
-    CHECK(h.screen == HUB_EXTRAS);
+    CHECK(h.selected == 0 && h.rows[0].item == ROW_ROSTER);
+    hub_nav(&h, HUB_BACK);
+    CHECK(h.screen == HUB_HOME && h.rows[h.selected].item == ROW_CONTINUE);
+    h.selected = 2;
     /* Nobody else before a character is installed. */
+    CHECK(h.rows[2].item == ROW_ROSTER);
     hub_nav(&h, HUB_RIGHT);
-    CHECK(!h.draft.value[CHOICE_FIGHTER] && *h.notice);
+    CHECK(!h.draft.value[CHOICE_FIGHTER] && *h.notice && !hub_take(&h));
     static RosterMember members[3] = {{.file = {.id = "ada", .name = "Ada"}}, {.file = {.id = "zoe", .name = "Zoe"}},
                                       {.file = {.name = "broken", .error = "no manifest"}}};
     const Roster roster = {members, 3, 2}, fewer = {members + 1, 2, 1};
@@ -197,7 +262,6 @@ static int hub_walk(void)
     CHECK(h.draft.value[CHOICE_FIGHTER] == 1 && !h.draft.value[CHOICE_SPECIALS] && !h.draft.value[CHOICE_JUMP]);
     CHECK(hub_take(&h) == HUB_SAVE);
     /* The characters' own screen: Sub-Zero, two and a damaged one. */
-    hub_nav(&h, HUB_DOWN);
     hub_nav(&h, HUB_ACCEPT);
     CHECK(h.screen == HUB_ROSTER && hub_take(&h) == HUB_LOOK && hub_member(&h, h.selected) == &members[0]);
     hub_nav(&h, HUB_DOWN);
@@ -235,15 +299,15 @@ static int hub_walk(void)
     hub_roster(&h, NULL);
     CHECK(!h.draft.value[CHOICE_FIGHTER] && !strcmp(choices_absent(&h.draft), "zoe") && h.count == 2);
     hub_nav(&h, HUB_BACK);
-    CHECK(h.screen == HUB_EXTRAS && h.rows[h.selected].item == ROW_ROSTER);
-    hub_nav(&h, HUB_BACK);
-    CHECK(h.screen == HUB_MAP);
-    hub_nav(&h, HUB_BACK);
+    CHECK(h.screen == HUB_HOME && h.rows[h.selected].item == ROW_ROSTER);
     hub_nav(&h, HUB_BACK);
     CHECK(hub_take(&h) == HUB_CLOSE);
-    /* S.O.U.L. on its own: two ways to import, and the list with what manages it. */
-    hub_soul(&h);
-    CHECK(h.count == 4 && !hub_take(&h));
+    if (story_walk(&h, &roster)) return 1;
+    /* S.O.U.L.: two ways to import, and the list with what manages it. */
+    hub_enter(&h, HUB_SOUL);
+    CHECK(h.count == 3 && !hub_take(&h) && hub_imports(&h));
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_IMPORT && h.count == 3 && hub_imports(&h));
     hub_nav(&h, HUB_ACCEPT);
     CHECK(hub_take(&h) == HUB_IMAGE);
     hub_nav(&h, HUB_DOWN);
@@ -251,11 +315,37 @@ static int hub_walk(void)
     CHECK(hub_take(&h) == HUB_PACKAGE);
     hub_nav(&h, HUB_DOWN);
     hub_nav(&h, HUB_ACCEPT);
-    CHECK(h.screen == HUB_ROSTER && hub_take(&h) == HUB_LOOK && h.count == 4 && h.rows[1].item == ROW_EXAMPLE);
+    CHECK(h.screen == HUB_SOUL && h.rows[h.selected].item == ROW_IMPORT);
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(h.screen == HUB_ROSTER && hub_take(&h) == HUB_LOOK && h.count == 7 && h.rows[4].item == ROW_EXAMPLE && hub_imports(&h));
+    /* It shows who plays where, and choosing belongs to the two ways to play. */
+    hub_row_text(&h, 0, label, sizeof label, value, sizeof value);
+    CHECK(!strcmp(value, "In the story"));
+    hub_nav(&h, HUB_DOWN);
+    hub_nav(&h, HUB_ACCEPT);
+    CHECK(!hub_take(&h) && *h.notice && !h.tale.value[CHOICE_FIGHTER]);
     hub_nav(&h, HUB_BACK);
     CHECK(h.screen == HUB_SOUL && h.rows[h.selected].item == ROW_ROSTER && !hub_take(&h));
     hub_nav(&h, HUB_BACK);
     CHECK(h.screen == HUB_SOUL && hub_take(&h) == HUB_CLOSE);
+    /* Every screen has the way back in a row, and it leads out of the door. */
+    static const HubScreen doors[] = {HUB_HOME, HUB_TALE, HUB_SOUL};
+    for (int i = 0; i < 3; ++i) {
+        hub_enter(&h, doors[i]);
+        const int rows = h.count;
+        for (int j = 0; j < rows; ++j) {
+            hub_enter(&h, doors[i]);
+            h.selected = j;
+            hub_nav(&h, HUB_ACCEPT);
+            hub_take(&h);
+            if (h.screen == doors[i]) continue;
+            CHECK(h.rows[h.count - 1].item == ROW_BACK);
+            h.selected = h.count - 1;
+            hub_nav(&h, HUB_ACCEPT);
+            CHECK(h.screen == doors[i] && h.selected == j);
+        }
+    }
     return 0;
 }
 

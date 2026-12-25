@@ -106,7 +106,7 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
         still = SDL_GetTicks();
         /* Out of steps on the first screen: leave the program. */
         if (done == acts && front->screen == SCREEN_ROM) push_key(SDL_SCANCODE_ESCAPE);
-        if (done == acts && front->screen == SCREEN_HUB && ++waited > 40) {
+        if (done == acts && front->screen == SCREEN_HUB && !front->leaving && ++waited > 40) {
             SDL_Event e = {.type = SDL_EVENT_QUIT};
             SDL_PushEvent(&e);
         }
@@ -148,6 +148,8 @@ static Play *follow(const Act *acts_now, unsigned count)
 }
 #define FOLLOW(...) follow((const Act[]){__VA_ARGS__}, SDL_arraysize(((const Act[]){__VA_ARGS__})))
 
+#define PRESS(key) {SCREEN_HUB, KEY, SDL_SCANCODE_##key, NULL}
+
 static void launch_in(const char *folder, SDL_Window *window, Options *o)
 {
     Profile profile;
@@ -165,13 +167,12 @@ static void launch(SDL_Window *window, Options *o) { launch_in("./", window, o);
  * stage itself needs an image, which isn't there. */
 static int randomizer(SDL_Window *window)
 {
-#define PRESS(key) {SCREEN_HUB, KEY, SDL_SCANCODE_##key, NULL}
     Options o;
     launch(window, &o);
-    CHECK(shell.rom && shell.front.rows[1].item == ITEM_RANDOMIZER);
+    CHECK(shell.rom && shell.front.screen == SCREEN_MAIN);
     opened = 0;
-    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
-                  PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), {SCREEN_HUB, TEXT, 0, "Kuai Lianx"}, PRESS(SPACE),
+    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_DOWN, NULL},
+                  {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), {SCREEN_HUB, TEXT, 0, "Kuai Lianx"}, PRESS(SPACE),
                   PRESS(BACKSPACE), {SCREEN_HUB, TEXT, 0, "g"}, PRESS(RETURN), PRESS(UP), PRESS(RETURN)));
     const Hub *h = &shell.desk.hub;
     CHECK(!fault && h->screen == HUB_MAP && h->have_run && !strcmp(h->rules.seed, "Kuai Liang"));
@@ -184,9 +185,9 @@ static int randomizer(SDL_Window *window)
     /* The next launch finds it. Without a readable image the stage says so. */
     launch(window, &o);
     shell_randomizer(&shell);
-    CHECK(h->screen == HUB_MAP && !strcmp(h->rules.seed, seed));
+    CHECK(h->screen == HUB_HOME && h->rows[0].item == ROW_CONTINUE && !strcmp(h->rules.seed, seed));
     shell.quit = false;
-    CHECK(!FOLLOW(PRESS(RIGHT), PRESS(RETURN)));
+    CHECK(!FOLLOW(PRESS(RETURN), PRESS(RIGHT), PRESS(RETURN)));
     CHECK(!fault && !opened && h->screen == HUB_MAP && h->stage == 1 && strstr(h->notice, "can't be opened"));
 
     /* If the last run can't be kept, or the new one not written, the last one
@@ -233,16 +234,17 @@ static int randomizer(SDL_Window *window)
     CHECK(h->screen == HUB_HOME && !h->have_run && strstr(h->notice, "damaged"));
     shell_close(&shell);
 
-    /* The example is written, chosen and there again at the next launch, a
-     * dropped package goes into the folder, and a damaged one says why. */
+    /* The example is written, a dropped package goes into the folder, and a
+     * damaged one says why. Both ways to play choose from what is there. */
     launch(window, &o);
     shell.quit = false;
     CHECK(!h->draft.roster->count && shell.front.rows[2].item == ITEM_EXTRAS);
     CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_DOWN, NULL},
                   {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_EXTRAS, KEY, SDL_SCANCODE_RETURN, NULL},
                   PRESS(ESCAPE), {SCREEN_EXTRAS, KEY, SDL_SCANCODE_RETURN, NULL},
-                  PRESS(DOWN), PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), PRESS(RETURN)));
-    CHECK(!fault && h->screen == HUB_ROSTER && h->draft.roster->ready == 1 && h->draft.value[CHOICE_FIGHTER] == 1 && h->good);
+                  PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN)));
+    CHECK(!fault && hub_manages(h) && h->draft.roster->ready == 1 && h->selected == 1 && h->good);
+    CHECK(!h->draft.value[CHOICE_FIGHTER] && choices_original(&h->tale));
     char error[SOUL_REASON];
     CHECK(starter_write("made", "zoe", "Zoe", error) && SDL_SaveFile("wrong.soul", "junk", 4));
     shell.quit = false;
@@ -251,11 +253,31 @@ static int randomizer(SDL_Window *window)
     shell.quit = false;
     CHECK(!FOLLOW({SCREEN_HUB, DROP, 0, "made/zoe"}));
     CHECK(!fault && h->draft.roster->ready == 2 && h->good && SDL_GetPathInfo("characters/zoe.soul", NULL));
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(ESCAPE), PRESS(ESCAPE), {SCREEN_EXTRAS, KEY, SDL_SCANCODE_ESCAPE, NULL},
+                  {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL},
+                  {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_DOWN, NULL},
+                  {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN),
+                  /* The import has its own place. */
+                  {SCREEN_HUB, DROP, 0, "good.z64"}));
+    CHECK(!fault && h->screen == HUB_ROSTER && !h->story && !strcmp(choices_character(&h->draft)->file.id, "example"));
+    CHECK(!h->good && strstr(h->notice, "Extras, S.O.U.L.") && choices_original(&h->tale) && !shell.desk.donor);
+    opened = 0;
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(ESCAPE), PRESS(ESCAPE), {SCREEN_PLAY, KEY, SDL_SCANCODE_UP, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL},
+                  PRESS(DOWN), PRESS(LEFT), PRESS(RIGHT), PRESS(RIGHT), PRESS(UP), PRESS(RETURN)));
+    /* With him it isn't the plain campaign, and that needs the image. */
+    CHECK(!fault && !opened && h->screen == HUB_TALE && !strcmp(choices_character(&h->tale)->file.id, "zoe"));
+    CHECK(!h->good && strstr(h->notice, "can't be read"));
+    char *story = SDL_LoadFile("story.txt", NULL);
+    CHECK(story && strstr(story, "fighter=zoe\n") && strstr(story, "slot=1\n"));
+    SDL_free(story);
     shell_close(&shell);
     CHECK(SDL_SaveFile("characters/example/animations.json", "{}", 2));
     launch(window, &o); /* the chosen one can't be read any more */
     CHECK(h->draft.roster->ready == 1 && h->draft.roster->count == 2 && !h->draft.value[CHOICE_FIGHTER]);
     CHECK(!strcmp(h->draft.absent, "example"));
+    CHECK(!strcmp(choices_character(&h->tale)->file.id, "zoe"));
     shell_randomizer(&shell);
     CHECK(strstr(h->notice, "is damaged") && !h->good);
     shell_close(&shell);
@@ -298,12 +320,12 @@ static int older_choice(SDL_Window *window, const char *donor)
     CHECK(!strcmp(h->draft.absent, "cyber-smoke") && strstr(h->notice, "Cyber Smoke isn't installed") && !h->good);
     opened = 0;
     shell.quit = false;
-    CHECK(!FOLLOW(PRESS(RIGHT), PRESS(RETURN)));
+    CHECK(!FOLLOW(PRESS(RETURN), PRESS(RIGHT), PRESS(RETURN)));
     CHECK(!fault && !opened && h->screen == HUB_MAP && strstr(h->notice, "Cyber Smoke isn't installed"));
     /* Another extra changes and is written. */
     shell.quit = false;
-    CHECK(!FOLLOW(PRESS(DOWN), PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(DOWN), PRESS(RIGHT)));
-    CHECK(!fault && h->screen == HUB_EXTRAS && h->draft.value[CHOICE_OUTFIT] == 1 && !h->draft.value[CHOICE_MAP]);
+    CHECK(!FOLLOW(PRESS(DOWN), PRESS(DOWN), PRESS(RIGHT), PRESS(RETURN), PRESS(DOWN), PRESS(RIGHT)));
+    CHECK(!fault && h->screen == HUB_SETTINGS && h->draft.value[CHOICE_OUTFIT] == 1 && !h->draft.value[CHOICE_MAP]);
     shell_close(&shell);
     char *extras = SDL_LoadFile("older/randomizer/extras.txt", NULL), *after = SDL_LoadFile("older/randomizer/run.txt", NULL);
     CHECK(extras && strstr(extras, "fighter=cyber-smoke\n") && strstr(extras, "donor=gone.z64\n") && strstr(extras, seed));
@@ -318,7 +340,59 @@ static int older_choice(SDL_Window *window, const char *donor)
     shell_randomizer(&shell);
     CHECK(!*h->draft.absent && !strcmp(choices_character(&h->draft)->file.id, "cyber-smoke") && !*h->notice);
     shell_close(&shell);
-#undef PRESS
+    return 0;
+}
+
+/* One record, of this stage. */
+static void make_save(uint8_t save[SAVE_SIZE], uint8_t stage)
+{
+    memset(save, 0, SAVE_SIZE);
+    for (int i = 1; i < 14; ++i) save[4 + 4 * i + 3] = 1;
+    save[0x5c + 3] = 1;
+    save[0x60 + 3] = stage;
+}
+
+/* An older version had a second story, in the Randomizer's menu and with its
+ * extras. Both saves stay where they are and can be continued. */
+static int second_story(SDL_Window *window)
+{
+    static const char extras[] = "fighter=sub-zero\nturn=1\nmap=0\n";
+    static uint8_t second[SAVE_SIZE], first[SAVE_SIZE];
+    const Hub *h = &shell.desk.hub;
+    Options o;
+    make_save(second, 5);
+    make_save(first, 1);
+    CHECK(SDL_CreateDirectory("two/randomizer") && SDL_SaveFile("two/randomizer/campaign.sav", second, SAVE_SIZE));
+    CHECK(SDL_SaveFile("two/randomizer/extras.txt", extras, sizeof extras - 1));
+    /* Only that one: the story goes on with it as it was. */
+    launch_in("two/", window, &o);
+    CHECK(h->slot == 1 && !strcmp(h->saved[1], "Fire") && h->tale.value[CHOICE_TURN] && h->tale.value[CHOICE_NEWS] &&
+          !h->tale.value[CHOICE_MAP]);
+    shell_close(&shell);
+    /* Both: the main one stays the original game. */
+    CHECK(SDL_SaveFile("two/campaign.sav", first, SAVE_SIZE));
+    launch_in("two/", window, &o);
+    CHECK(!h->slot && !strcmp(h->saved[0], "Wind") && choices_original(&h->tale) && h->draft.value[CHOICE_TURN]);
+    shell.rom = SDL_strdup("good.z64");
+    front_menu(&shell.front);
+    opened = 0;
+    open_fails = false;
+    CHECK(FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(RETURN)) == &stand_in);
+    CHECK(!fault && opened == 1 && resumed && !strcmp(folder_seen, "two/"));
+    shell_return(&shell, NULL);
+    /* The other slot, in the settings. */
+    CHECK(FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(UP), PRESS(UP),
+                 PRESS(RETURN), PRESS(DOWN), PRESS(RIGHT), PRESS(ESCAPE), PRESS(DOWN), PRESS(DOWN), PRESS(RETURN)) == &stand_in);
+    CHECK(!fault && opened == 2 && resumed && !strcmp(folder_seen, "two/randomizer/"));
+    shell_close(&shell);
+    launch_in("two/", window, &o);
+    CHECK(h->slot == 1);
+    shell_close(&shell);
+    size_t size;
+    uint8_t *now = SDL_LoadFile("two/campaign.sav", &size), *other = SDL_LoadFile("two/randomizer/campaign.sav", NULL);
+    CHECK(now && size == SAVE_SIZE && !memcmp(now, first, size) && other && !memcmp(other, second, size));
+    SDL_free(now);
+    SDL_free(other);
     return 0;
 }
 
@@ -326,18 +400,15 @@ static int earlier_saves(SDL_Window *window)
 {
     static uint8_t save[SAVE_SIZE];
     Options o;
-    for (int i = 1; i < 14; ++i) save[4 + 4 * i + 3] = 1;
-    save[0x5c + 3] = 1;
-    save[0x60 + 3] = 3;
+    make_save(save, 3);
     CHECK(SDL_CreateDirectory("kept/Aurora") && SDL_SaveFile("kept/Aurora/campaign.sav", save, sizeof save));
     CHECK(SDL_CreateDirectory("kept/campaign.sav.tmp/blocked"));
     open_fails = false;
     opened = 0;
     launch_in("kept/", window, &o);
     CHECK(!FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
-                  {SCREEN_MAIN, KEY, SDL_SCANCODE_F11, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
-                  {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}));
-    CHECK(!fault && !opened && shell.profile.pending && strstr(shell.front.notice, "on hold"));
+                  {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(RETURN), PRESS(F11), PRESS(RETURN)));
+    CHECK(!fault && !opened && shell.profile.pending && shell.desk.hub.screen == HUB_TALE && strstr(shell.desk.hub.notice, "on hold"));
     int count = 0;
     SDL_free(SDL_GlobDirectory("kept", NULL, 0, &count));
     CHECK(count == 4); /* Aurora, its save, the obstacle and its folder */
@@ -347,8 +418,8 @@ static int earlier_saves(SDL_Window *window)
     CHECK(SDL_RemovePath("kept/campaign.sav.tmp/blocked") && SDL_RemovePath("kept/campaign.sav.tmp"));
     shell.quit = false;
     front_menu(&shell.front);
-    CHECK(FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL},
-                 {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}) == &stand_in);
+    CHECK(FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL},
+                 PRESS(RETURN), PRESS(RETURN)) == &stand_in);
     CHECK(!fault && opened == 1 && resumed && !strcmp(folder_seen, "kept/") && !strcmp(shell.profile.folder, "kept/"));
     size_t size = 0;
     void *now = SDL_LoadFile("kept/Aurora/campaign.sav", &size);
@@ -389,7 +460,7 @@ int main(int argc, char **argv)
     launch(window, &o);
     CHECK(FOLLOW({SCREEN_ROM, DROP, 0, "good.z64"}, {SCREEN_MAIN, STICK_DOWN, 0, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
-                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_DOWN, NULL},
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}, {SCREEN_OPTIONS, STICK_DOWN, 0, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
                  {SCREEN_PAGE + PAGE_AUDIO, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_LEFT, NULL},
@@ -404,10 +475,11 @@ int main(int argc, char **argv)
                  {SCREEN_CONTROLS, KEY, SDL_SCANCODE_ESCAPE, NULL},
                  {SCREEN_OPTIONS, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL},
                  {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
-                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
-                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_UP, NULL},
-                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_START, NULL}) == &stand_in);
-    CHECK(!fault && opened == 1 && !resumed && hard == 2 && volume == 90 && !strcmp(rom_seen, "good.z64"));
+                 {SCREEN_MAIN, BUTTON, SDL_GAMEPAD_BUTTON_START, NULL}, {SCREEN_PLAY, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
+                 {SCREEN_HUB, BUTTON, SDL_GAMEPAD_BUTTON_EAST, NULL}, {SCREEN_PLAY, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL},
+                 {SCREEN_HUB, BUTTON, SDL_GAMEPAD_BUTTON_DPAD_RIGHT, NULL},
+                 {SCREEN_HUB, BUTTON, SDL_GAMEPAD_BUTTON_SOUTH, NULL}) == &stand_in);
+    CHECK(!fault && opened == 1 && !resumed && hard == 3 && volume == 90 && !strcmp(rom_seen, "good.z64"));
     CHECK(shell.front.input == INPUT_PAD);
     const Controls *mine = &o.prefs.controls;
     CHECK(mine->pad[BIND_RUN] == PAD_LEFT_TRIGGER && mine->pad[BIND_TURN] == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
@@ -456,11 +528,10 @@ int main(int argc, char **argv)
 
     /* Second launch: straight to the menu, settings kept. */
     launch(window, &o);
-    CHECK(shell.front.screen == SCREEN_MAIN && o.prefs.volume == 90 && o.prefs.controls.key[BIND_RUN] == SDL_SCANCODE_SPACE);
+    CHECK(shell.front.screen == SCREEN_MAIN && o.prefs.volume == 90 && o.prefs.difficulty == 3 && o.prefs.controls.key[BIND_RUN] == SDL_SCANCODE_SPACE);
     open_fails = true;
-    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_MAIN, KEY, SDL_SCANCODE_UP, NULL},
-                  {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}));
-    CHECK(!fault && opened == 2 && strstr(shell.front.notice, "can't be started"));
+    CHECK(!FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(RETURN)));
+    CHECK(!fault && opened == 2 && strstr(shell.desk.hub.notice, "can't be started"));
     shell_close(&shell);
     if (randomizer(window) || older_choice(window, argc > 1 ? argv[1] : NULL)) return 1;
     launch(window, &o);
@@ -471,7 +542,7 @@ int main(int argc, char **argv)
     CHECK(shell.front.screen == SCREEN_ROM && strstr(shell.front.notice, "unavailable"));
     shell_close(&shell);
 
-    if (earlier_saves(window)) return 1;
+    if (second_story(window) || earlier_saves(window)) return 1;
 
     SDL_CloseJoystick(pad);
     SDL_DestroyWindow(window);

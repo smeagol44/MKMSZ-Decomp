@@ -1,6 +1,6 @@
 #ifndef AZ_CHOICES_H
 #define AZ_CHOICES_H
-/* What a player can choose for a run and beside it, one row of a table each:
+/* What a player can choose for a run, and beside it or for the story, one row of a table each:
  * the menu, the files and the game all go by it. Values are small numbers;
  * the seed is text. */
 #include "roster.h"
@@ -34,6 +34,10 @@ typedef struct {
 extern const ChoiceInfo choice_info[CHOICE_COUNT];
 
 void choices_default(Choices *c); /* without a roster */
+/* The story as the cartridge has it: Sub-Zero, his own controls and nothing on
+ * top. choices_original tells whether that is still so. */
+void choices_plain(Choices *c);
+bool choices_original(const Choices *c);
 /* The chosen package, or NULL for Sub-Zero and while the chosen one is absent. */
 const RosterMember *choices_character(const Choices *c);
 /* The absent one's name as far as it is known, or NULL. */

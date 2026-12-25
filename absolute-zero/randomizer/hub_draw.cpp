@@ -1,4 +1,4 @@
-// The Randomizer's menus, drawn from a const Hub.
+// The menus of Story, Randomizer and S.O.U.L., drawn from a const Hub.
 #include "draw.h"
 #include <algorithm>
 #include <cmath>
@@ -44,7 +44,18 @@ void footer(Canvas &c, const Front &f, const Hub &h, float a)
     }
 }
 
-void row(Canvas &c, const Hub &h, int i, float a)
+// With a value in any row all labels stand on the left, as in the options.
+bool any_value(const Hub &h)
+{
+    char label[40], value[40];
+    for (int i = 0; i < h.count && h.screen != HUB_MAP; ++i) {
+        hub_row_text(&h, i, label, sizeof label, value, sizeof value);
+        if (*value) return true;
+    }
+    return false;
+}
+
+void row(Canvas &c, const Hub &h, int i, bool left, float a)
 {
     char label[40], value[40];
     hub_row_text(&h, i, label, sizeof label, value, sizeof value);
@@ -57,11 +68,12 @@ void row(Canvas &c, const Hub &h, int i, float a)
     }
     const Color tint = fade(on ? 0xffffffff : 0xb9cddcff, a);
     const float y = b.y + b.h / 2;
-    if (!*value) {
+    if (!left) {
         c.text({b.x + b.w / 2, y - 15}, 23, tint, label, .5f, .3f, true);
         return;
     }
     c.text({b.x + 22, y - 14}, 22, tint, label, 0, .3f, true);
+    if (!*value) return;
     const float center = b.x + b.w * .75f, half = b.w * .25f - 22;
     c.text({center, y - 13}, 20, fade(on ? ICE : MUTED, a), clip(c, value, 20, 2 * half - 24).c_str(), .5f);
     if (on && open && hub_row_steps(&h, i) && !h.typing) {
@@ -177,13 +189,40 @@ void member(Canvas &c, const Hub &h, float a)
         y = paragraph(c, left + 28, y + 25, 17, 360, fade(TEXT, a), m->guide[i].command) + 12;
     }
 }
+
+const char *title(const Hub &h)
+{
+    switch (h.screen) {
+    case HUB_HOME: return "RANDOMIZER";
+    case HUB_TALE: return "STORY";
+    case HUB_SOUL: return "S.O.U.L.";
+    case HUB_NEW: return "NEW RUN";
+    case HUB_RULES: return "RULES OF NEW RUNS";
+    case HUB_REPLACE: return "REPLACE YOUR RUN?";
+    case HUB_SETTINGS: return h.story ? "STORY SETTINGS" : "RANDOMIZER SETTINGS";
+    case HUB_ROSTER: return hub_manages(&h) ? "MANAGE CHARACTERS" : h.story ? "CHARACTER FOR THE STORY" : "CHARACTER FOR THE RANDOMIZER";
+    case HUB_IMPORT: return "IMPORT CHARACTER";
+    default: return "";
+    }
+}
+
+const char *subtitle(const Hub &h)
+{
+    switch (h.screen) {
+    case HUB_HOME: return "Eight open stages. Keys, powers and items lie somewhere else each time.";
+    case HUB_TALE: return "The original campaign, from Temple to Fortress.";
+    case HUB_SOUL: return "Characters are your own files. Play them in Story and in Randomizer.";
+    case HUB_REPLACE: return "You have a run that isn't finished. A new one takes its place.";
+    case HUB_IMPORT: return "Installed characters can be chosen in Story and in Randomizer.";
+    default: return "";
+    }
+}
 }
 
 void draw_hub(Canvas &c, const Hub &h, const Front &f, float screen)
 {
     const float a = screen * h.shown * h.shown * (3 - 2 * h.shown);
-    static const char *const titles[] = {"RANDOMIZER", "", "NEW RUN", "FIGHTER AND EXTRAS", "REPLACE YOUR RUN?", "PLAY THE STORY", "CHARACTERS", "S.O.U.L."};
-    const bool tall = h.screen == HUB_NEW || h.screen == HUB_EXTRAS || h.screen == HUB_ROSTER;
+    const bool tall = hub_scrolls(&h);
     float note = 628;
     if (h.screen == HUB_MAP) {
         c.text({MIDDLE, 48}, 28, fade(TEXT, a), "CHOOSE A STAGE", .5f, 8, true);
@@ -192,17 +231,13 @@ void draw_hub(Canvas &c, const Hub &h, const Front &f, float screen)
         status(c, h, a);
         note = 548;
     } else {
-        c.text({MIDDLE, tall ? 52.f : 160.f}, 28, fade(TEXT, a), titles[h.screen], .5f, 8, true);
-        if (h.screen == HUB_REPLACE)
-            c.text({MIDDLE, 230}, 20, fade(MUTED, a), "You have a run that isn't finished. A new one takes its place.", .5f);
-        if (h.screen == HUB_SOUL)
-            c.text({MIDDLE, 206}, 20, fade(MUTED, a), "Characters are your own files. Play them in the Randomizer and in its story.", .5f);
-        if (h.screen == HUB_HOME)
-            c.text({MIDDLE, 206}, 20, fade(MUTED, a), "Eight open stages. Keys, powers and items lie somewhere else each time.", .5f);
+        c.text({MIDDLE, tall ? 52.f : 160.f}, 28, fade(TEXT, a), title(h), .5f, 8, true);
+        if (!tall) c.text({MIDDLE, 206}, 20, fade(MUTED, a), subtitle(h), .5f);
     }
     const int first = tall ? h.top : 0, last = tall ? std::min(h.top + int(HUB_VISIBLE), h.count) : h.count;
+    const bool left = any_value(h);
     for (int i = first; i < last; ++i) {
-        row(c, h, i, a);
+        row(c, h, i, left, a);
         const HubBox b = hub_box(&h, i);
         // The heading stays in sight while its rows scroll.
         const char *section = h.rows[i].section;
