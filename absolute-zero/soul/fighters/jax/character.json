@@ -1,0 +1,146 @@
+{
+  "run_rate": 3,
+  "moves": [],
+  "keeps": ["spine-rip"],
+  "powers": {
+    "ice-blast": {"icon": "empty", "help": "empty"},
+    "slide": {"icon": "icons/slide.png", "help": "stock"},
+    "directional-ice": {"icon": "empty", "help": "empty"},
+    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-clone": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "freeze-on-contact": {"icon": "empty", "help": "empty"},
+    "polar-blast": {"icon": "empty", "help": "empty"}
+  },
+  "voices": {
+    "attack": "voice-attack-1",
+    "hit": ["voice-hit-1", "voice-hit-2"],
+    "launched": ["voice-launched-1", "voice-launched-2"],
+    "jump": "voice-jump-1",
+    "swept": "voice-swept-1"
+  },
+  "combos": {
+    "high-punch": [
+      {
+        "press": "high-punch",
+        "within": 9,
+        "hit": ["combo", 3],
+        "rate": 2,
+        "recover": ["combo", 2],
+        "strike": "hit",
+        "then": [
+          {
+            "press": "low-punch",
+            "within": 9,
+            "hit": ["combo", 4],
+            "rate": 2,
+            "recover": ["high-punch", 5],
+            "strike": "hit",
+            "then": [
+              {
+                "press": "low-punch",
+                "within": 9,
+                "hit": ["combo", 5],
+                "rate": 2,
+                "recover": ["combo", 2],
+                "strike": 3,
+                "then": [
+                  {
+                    "press": "high-punch",
+                    "within": 9,
+                    "hit": ["combo", 6],
+                    "rate": 2,
+                    "recover": ["high-punch", 4],
+                    "strike": "knockback",
+                    "when": "away",
+                    "wait": 15
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "high-kick": [
+      {
+        "press": "high-kick",
+        "within": 9,
+        "hit": ["high-kick", 1],
+        "rate": 1,
+        "recover": ["knee", 2],
+        "strike": "hit",
+        "then": [
+          {
+            "press": "high-kick",
+            "within": 9,
+            "hit": ["roundhouse", 1],
+            "rate": 2,
+            "recover": ["knee", 2],
+            "strike": "knockback",
+            "when": "away",
+            "wait": 16
+          },
+          {
+            "press": "high-punch",
+            "within": 9,
+            "hit": ["combo", 1],
+            "rate": 2,
+            "recover": ["knee", 2],
+            "strike": "stumble",
+            "when": "down",
+            "then": [
+              {
+                "press": "high-punch",
+                "within": 9,
+                "hit": ["combo", 3],
+                "rate": 2,
+                "recover": ["combo", 2],
+                "strike": "hit",
+                "then": [
+                  {
+                    "press": "low-punch",
+                    "within": 9,
+                    "hit": ["combo", 4],
+                    "rate": 2,
+                    "recover": ["high-punch", 5],
+                    "strike": "hit",
+                    "then": [
+                      {
+                        "press": "low-punch",
+                        "within": 9,
+                        "hit": ["combo", 5],
+                        "rate": 2,
+                        "recover": ["combo", 2],
+                        "strike": 3,
+                        "then": [
+                          {
+                            "press": "high-punch",
+                            "within": 9,
+                            "hit": ["combo", 6],
+                            "rate": 2,
+                            "recover": [
+                              "high-punch",
+                              4
+                            ],
+                            "strike": "knockback",
+                            "when": "away",
+                            "wait": 15
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "knockback_damage": 10
+  },
+  "outfit": {"entries": [], "own": "blue"},
+  "throw_sounds": {"throw": "throw-throw"}
+}

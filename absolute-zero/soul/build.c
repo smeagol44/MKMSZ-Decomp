@@ -1,5 +1,6 @@
 #include "build.h"
 #include "extension.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -237,10 +238,11 @@ static void his_file(Body *y, const uint8_t *file)
                 found = s;
                 break;
             }
-            if (!found && word_from(file + entry_of(s)) == word_from(file + at)) found = s;
+            if (!found && word_from(file + at) && word_from(file + entry_of(s)) == word_from(file + at)) found = s;
         }
         if (!found) continue;
         const int own = character_animation(c, found->name);
+        if (own < 0 && !word_from(file + at)) continue;
         note(b, at, y->token[c->animation[own < 0 ? stance : own].first]);
     }
     for (unsigned r = 0; r < sizeof roles / sizeof *roles; ++r) {
@@ -708,6 +710,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     image_expect(image, PATCHED_RATE, 0x24040002, 0x24040000 | (Word)c->run_rate);
     image_expect(image, FILE_BASE, 0, 0x80291c10);
     help(b, c, image, clean);
+    if (getenv("SZ")) fprintf(stderr, "SIZE %u of %u\n", b->size, REGION);
     if (b->full) image_fail(image, "The character is too large", b->size);
     if (!*image->error && !character_icons(image, c, clean)) image_fail(image, "The icons don't fit", 0);
     free(y);

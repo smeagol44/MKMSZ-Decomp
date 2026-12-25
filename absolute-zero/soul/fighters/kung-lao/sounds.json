@@ -1,0 +1,10 @@
+{
+  "throw-throw": {"wave": "sounds/throw-throw.wav", "level": 110, "length": 0.812},
+  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 115, "length": 0.254},
+  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 115, "length": 0.221},
+  "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.35},
+  "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 120, "length": 0.863},
+  "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 120, "length": 0.854},
+  "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283}
+}

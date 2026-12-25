@@ -1,0 +1,89 @@
+{
+  "run_rate": 3,
+  "moves": [],
+  "keeps": ["spine-rip"],
+  "powers": {
+    "ice-blast": {"icon": "empty", "help": "empty"},
+    "slide": {"icon": "icons/slide.png", "help": "stock"},
+    "directional-ice": {"icon": "empty", "help": "empty"},
+    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-clone": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "freeze-on-contact": {"icon": "empty", "help": "empty"},
+    "polar-blast": {"icon": "empty", "help": "empty"}
+  },
+  "voices": {
+    "attack": ["voice-attack-1", "voice-attack-2"],
+    "hit": ["voice-hit-1", "voice-hit-2"],
+    "launched": "voice-launched-1",
+    "jump": "voice-jump-1",
+    "swept": "voice-swept-1"
+  },
+  "combos": {
+    "high-punch": [
+      {
+        "press": "high-punch",
+        "within": 9,
+        "hit": ["combo", 4],
+        "rate": 2,
+        "recover": ["combo-2", 2],
+        "strike": "stumble",
+        "then": [
+          {
+            "press": "low-punch",
+            "within": 9,
+            "hit": ["combo-3", 3],
+            "rate": 2,
+            "recover": ["combo-2", 2],
+            "strike": "hit",
+            "then": [
+              {
+                "press": "high-kick",
+                "within": 9,
+                "hit": ["combo-3", 3],
+                "rate": 2,
+                "recover": ["combo-2", 2],
+                "strike": "uppercut",
+                "wait": 16
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "high-kick": [
+      {
+        "press": "low-kick",
+        "within": 9,
+        "hit": ["combo-3", 6],
+        "rate": 1,
+        "recover": ["knee", 2],
+        "strike": "stumble",
+        "then": [
+          {
+            "press": "low-kick",
+            "within": 9,
+            "hit": ["combo-3", 6],
+            "rate": 1,
+            "recover": ["knee", 2],
+            "strike": "stumble",
+            "then": [
+              {
+                "press": "low-kick",
+                "within": 9,
+                "hit": ["combo-3", 6],
+                "rate": 1,
+                "recover": ["knee", 2],
+                "strike": "knockback",
+                "wait": 16
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "knockback_damage": 10
+  },
+  "outfit": {"entries": [], "own": "blue"}
+}

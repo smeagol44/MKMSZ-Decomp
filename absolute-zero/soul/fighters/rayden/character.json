@@ -141,6 +141,6 @@
     ],
     "knockback_damage": 10
   },
-  "outfit": {"entries": [2, 3, 4], "own": "blue"},
+  "outfit": {"entries": [3, 4, 5, 6, 7, 8, 9, 10, 11], "own": "blue"},
   "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]}
 }

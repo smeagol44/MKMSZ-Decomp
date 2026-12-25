@@ -1,0 +1,143 @@
+{
+  "stance": [["stance-1", "stance-2", "stance-3", "stance-4", "stance-5", {"loop": 0}]],
+  "walk-forward": [
+    [
+      "walk-forward-1", "walk-forward-2", "walk-forward-3", "walk-forward-4", "walk-forward-5",
+      "walk-forward-6", "walk-forward-7", {"loop": 0}
+    ]
+  ],
+  "walk-backward": [
+    [
+      "walk-forward-7", "walk-forward-6", "walk-forward-5", "walk-forward-4", "walk-forward-3",
+      "walk-forward-2", "walk-forward-1", {"loop": 0}
+    ]
+  ],
+  "turn": [["turn-1", "turn-2", {"do": "flip"}, "turn-1"]],
+  "duck": [["duck-1", "duck-2", "duck-3"]],
+  "duck-turn": [["duck-turn-1", "duck-turn-2", {"do": "flip"}, "duck-turn-1", "duck-3"]],
+  "duck-block": [["duck-block-1", "duck-block-2", "duck-block-3"]],
+  "duck-hit": [["duck-hit-1", "duck-hit-2", "duck-hit-1", "duck-hit-3"]],
+  "duck-punch": [["duck-block-1", "duck-punch-1", "duck-punch-2"], ["duck-punch-1", "duck-punch-1", "duck-3"]],
+  "duck-high-kick": [
+    ["duck-high-kick-1", "duck-high-kick-2", "duck-high-kick-3", "duck-high-kick-4"],
+    ["duck-high-kick-3", "duck-high-kick-2", "duck-high-kick-1", "duck-3"]
+  ],
+  "duck-low-kick": [
+    ["duck-low-kick-1", "duck-low-kick-2", "duck-low-kick-3"],
+    ["duck-low-kick-2", "duck-low-kick-1", "duck-3"]
+  ],
+  "uppercut": [["uppercut-1", "uppercut-2", "uppercut-3", "uppercut-4", {"quick": "uppercut-5"}], ["uppercut-6"]],
+  "block": [["block-1", "block-2", "block-3"]],
+  "high-punch": [
+    ["uppercut-6", "high-punch-1", "high-punch-2"],
+    ["high-punch-3", "high-punch-4", "high-punch-5"],
+    ["high-punch-4", "high-punch-3", {"go": ["high-punch", 0, 2]}],
+    ["high-punch-1", "uppercut-6"],
+    ["high-punch-5"],
+    ["high-punch-3", "low-punch-4", {"go": ["low-punch", 1, 2]}],
+    ["high-punch-4", "low-punch-1", {"go": ["low-punch", 0, 2]}]
+  ],
+  "low-punch": [
+    ["uppercut-6", "high-punch-1", "low-punch-1"],
+    ["low-punch-2", "low-punch-3", "low-punch-4"],
+    ["low-punch-3", "low-punch-2", {"go": ["low-punch", 0, 2]}],
+    ["low-punch-1", "high-punch-1"],
+    ["high-punch-5"],
+    ["low-punch-3", "low-punch-4", {"go": ["high-punch", 1, 2]}],
+    ["low-punch-3", "high-punch-4", {"go": ["high-punch", 0, 2]}]
+  ],
+  "combo": [
+    ["combo-1", {"move": 4}, "combo-2", {"move": 4}, "combo-3"],
+    ["combo-1", "combo-4"],
+    [{"move": 4}, "combo-3", {"move": 4}, "combo-5", {"move": 4}, "combo-6", {"move": 4}, "combo-7"],
+    [{"move": 4}, "combo-8", {"move": 4}, "combo-9", {"move": 4}, "combo-10", {"move": 4}, "combo-2"],
+    [{"move": 4}, "combo-3", {"move": 4}, "combo-5", {"move": 4}, "combo-6", {"move": 4}, "combo-7"],
+    ["combo-1", "combo-4"]
+  ],
+  "high-kick": [
+    ["high-kick-1", "high-kick-2", "high-kick-3", "high-kick-4", "high-kick-5", "high-kick-6"],
+    ["high-kick-5", "high-kick-4", "high-kick-3", "high-kick-2", "high-kick-1"]
+  ],
+  "low-kick": [
+    ["high-kick-1", "high-kick-2", "high-kick-3", "high-kick-4", "low-kick-1", "low-kick-2"],
+    ["low-kick-1", "high-kick-4", "high-kick-3", "high-kick-2", "high-kick-1"]
+  ],
+  "knee": [
+    ["knee-1", "knee-2", "knee-3"],
+    ["knee-2", "knee-1"],
+    [{"move": 3}, "knee-4", {"move": 3}, "knee-5", "knee-6"],
+    [{"move": 4}, "knee-1", {"move": 4}, "knee-7", {"move": 4}, "knee-8", {"move": 4}, "knee-9"],
+    [
+      {"move": 2.5}, "knee-10", {"move": 2.5}, "knee-11", {"move": 2.5}, "knee-2", {"move": 2.5}, "knee-12",
+      {"quick": "knee-13"}
+    ],
+    ["knee-12", "knee-2", "knee-11", "knee-10"],
+    ["knee-8", "knee-7", "knee-1"]
+  ],
+  "sweep-kick": [
+    ["sweep-kick-1", "sweep-kick-2", "sweep-kick-3", "sweep-kick-4", "sweep-kick-5"],
+    ["sweep-kick-6", "sweep-kick-7", "sweep-kick-8"]
+  ],
+  "roundhouse": [
+    ["knee-10", "knee-11", "knee-2", "knee-12", {"quick": "knee-13"}],
+    ["roundhouse-1", "roundhouse-2", "roundhouse-3"]
+  ],
+  "jump": [["jump-1", "jump-2", "jump-3"]],
+  "jump-kick": [["jump-kick-1", "jump-kick-2", "jump-kick-3"], ["jump-kick-2", "jump-kick-1"]],
+  "flip-punch": [["flip-punch-1", "flip-punch-2", "flip-punch-3"], ["flip-punch-2", "flip-punch-1"]],
+  "flip-kick": [
+    ["flip-kick-1", "flip-kick-2", "flip-kick-3"],
+    ["flip-kick-2", "flip-kick-1"],
+    ["flip-kick-3", "flip-kick-3", "flip-kick-3", "flip-kick-2", "flip-kick-1"]
+  ],
+  "forward-flip": [
+    [
+      "forward-flip-1", "forward-flip-2", "forward-flip-3", "forward-flip-4", "forward-flip-5",
+      "forward-flip-6", {"loop": 1}
+    ]
+  ],
+  "back-flip": [
+    [
+      "forward-flip-1", "forward-flip-6", "forward-flip-5", "forward-flip-4", "forward-flip-3",
+      "forward-flip-2", {"loop": 1}
+    ]
+  ],
+  "hit-high": [["hit-high-1", "hit-high-2", "hit-high-1", "hit-high-3"]],
+  "hit-low": [["hit-low-1", "hit-low-2", "hit-low-1", "hit-low-3"]],
+  "knockdown": [["knockdown-1", "knockdown-2", "knockdown-3", "knockdown-4", "knockdown-5"]],
+  "lying": [["lying-1"]],
+  "long-fall": [
+    [
+      "knockdown-5", "knockdown-5", "knockdown-5", "knockdown-5", "knockdown-5", "knockdown-5",
+      "knockdown-5", "knockdown-5", {"loop": 0}
+    ]
+  ],
+  "death": [
+    [
+      "knockdown-1", "knockdown-2", "knockdown-3", "knockdown-4", "knockdown-5", {"rate": 5}, "lying-1",
+      {"rate": 3}, "lying-1", "lying-1", "lying-1", "lying-1"
+    ],
+    ["lying-1"]
+  ],
+  "sweep-fall": [
+    ["sweep-fall-1", "sweep-fall-2", "sweep-fall-3", "sweep-fall-4", "sweep-fall-5"],
+    ["sweep-fall-6", "sweep-fall-7"]
+  ],
+  "stumble": [
+    ["stumble-1", "stumble-2", "stumble-3", "stumble-4", "stumble-5", "stumble-6"],
+    ["stumble-1", "stumble-2", "stumble-3", "stumble-4", "stumble-5", "stumble-6", {"loop": 0}]
+  ],
+  "getup": [["getup-1", "getup-2", "getup-3", "getup-4", "getup-5", "getup-6"]],
+  "sweep-getup": [
+    [
+      "sweep-getup-1", "sweep-getup-2", "sweep-getup-3", "sweep-getup-4", "sweep-getup-5",
+      "sweep-getup-6"
+    ]
+  ],
+  "throw": [["throw-1", "throw-2"], ["throw-3", "throw-4", "throw-5", "throw-6", "throw-7"], ["throw-7", "stance-1"]],
+  "slide": [["duck-1", "duck-turn-1", "duck-low-kick-3"]],
+  "pickup": [["uppercut-6", "high-punch-1", "high-punch-1", "low-punch-1", "low-punch-1"]],
+  "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", "run-8", {"loop": 0}]],
+  "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
+  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]]
+}

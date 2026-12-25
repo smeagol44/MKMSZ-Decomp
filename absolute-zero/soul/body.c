@@ -1,5 +1,5 @@
 /* The pictures of a character in the form of the game's own fighters: blocks
- * of 4 by 2 pixels, one list of all different blocks, and for each group of
+ * of 4 by 2 pixels with 4 or 5 bits for a color, one list of all different blocks, and for each group of
  * pictures a code of 13 ranges of that list and three for blank blocks. */
 #include "build.h"
 #include <stdlib.h>
@@ -8,9 +8,9 @@
 enum { RANGES = 13, LONGEST = 16, MODEL = 104, BLANKS = 3, GROUPS_MOST = 64 };
 static const uint8_t blank_bits[BLANKS] = {2, 2, 3}, blank_base[BLANKS] = {0, 4, 8};
 
-/* A block is its eight colors, the first one on top. */
+/* A block is its eight colors, a byte each, the first one on top. */
 typedef struct {
-    uint32_t *block;
+    uint64_t *block;
     unsigned count, group;
     int stride, rows;
 } Pose;
@@ -21,8 +21,8 @@ typedef struct {
 typedef struct {
     Pose *poses;
     unsigned poses_count, groups;
-    uint32_t *list; /* all blocks but the blank one, sorted by value */
-    unsigned count;
+    uint64_t *list; /* all blocks but the blank one, sorted by value */
+    unsigned count, depth; /* bits for a color */
     uint32_t *place; /* in the list as the game reads it */
 } Body;
 
@@ -40,7 +40,7 @@ static void whole(uint8_t *p, uint32_t n)
 
 static int ascending(const void *a, const void *b)
 {
-    const uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
+    const uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b;
     return (x > y) - (x < y);
 }
 
@@ -52,11 +52,11 @@ static bool pose(Pose *out, const CharacterPicture *p)
     out->block = calloc(out->count, sizeof *out->block);
     for (int y = 0; out->block && y < p->height; ++y)
         for (int x = 0; x < p->width; ++x)
-            out->block[y / 2 * (out->stride / 4) + x / 4] |= (p->pixels[y * p->width + x] & 15u) << (28 - 4 * (y % 2 * 4 + x % 4));
+            out->block[y / 2 * (out->stride / 4) + x / 4] |= (uint64_t)p->pixels[y * p->width + x] << (56 - 8 * (y % 2 * 4 + x % 4));
     return out->block != NULL;
 }
 
-static int find(const Body *b, uint32_t block)
+static int find(const Body *b, uint64_t block)
 {
     unsigned low = 0, high = b->count;
     while (low < high) {
@@ -220,7 +220,7 @@ uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t 
     enum { HEAD = 12 };
     Body b = {.poses = calloc(count + 1, sizeof(Pose)), .poses_count = count, .groups = count < GROUPS_MOST ? count : GROUPS_MOST};
     bool good = b.poses != NULL && count;
-    size_t room = 4 + MODEL * b.groups;
+    size_t room = 8 + MODEL * b.groups;
     unsigned longest = 0;
     for (unsigned i = 0; good && i < count; ++i) {
         unsigned run = 0;
@@ -239,7 +239,10 @@ uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t 
     b.place = malloc((blocks + 1) * sizeof *b.place);
     Range ranges[GROUPS_MOST][RANGES];
     Blank *blanks = plan_blanks(longest);
-    room += 4 * blocks;
+    b.depth = 4;
+    for (unsigned i = 0; i < b.count; ++i)
+        if (b.list[i] & 0x1010101010101010u) b.depth = 5;
+    room += b.depth * blocks;
     uint8_t *out = calloc(room, 1);
     good = good && uses && place && use && inverse && b.place && blanks && out;
     for (unsigned i = 0; good && i < count; ++i)
@@ -251,7 +254,9 @@ uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t 
         half(out + 2, (int)groups);
         for (unsigned i = 0; i < b.count; ++i) {
             inverse[b.place[i]] = i;
-            whole(out + 4 + MODEL * groups + 4 * b.place[i], b.list[i]);
+            uint64_t bits = 0; /* the eight colors with no room between them */
+            for (int k = 7; k >= 0; --k) bits = bits << b.depth | (b.list[i] >> 8 * k & 31);
+            for (unsigned k = 0; k < b.depth; ++k) out[4 + MODEL * groups + b.depth * b.place[i] + k] = (uint8_t)(bits >> 8 * (b.depth - 1 - k));
         }
     }
     for (unsigned g = 0; good && g < groups; ++g) {
@@ -264,7 +269,7 @@ uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t 
         }
         good = plan_ranges(place, use, n, ranges[g]);
         uint8_t *model = out + 4 + MODEL * g;
-        half(model + 4, 4);
+        half(model + 4, (int)b.depth);
         for (int i = 0; i < RANGES; ++i) {
             half(model + 6 + 2 * i, (int)ranges[g][i].bits);
             whole(model + 40 + 4 * i, ranges[g][i].base);
@@ -274,7 +279,7 @@ uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t 
             whole(model + 92 + 4 * i, blank_base[i]);
         }
     }
-    size_t end = 4 + MODEL * groups + 4 * blocks;
+    size_t end = (4 + MODEL * groups + b.depth * blocks + 3) & ~(size_t)3;
     for (unsigned i = 0; good && i < count; ++i) {
         const Pose *p = &b.poses[i];
         const Range *range = ranges[p->group];
