@@ -3,10 +3,10 @@
     "palette": "forceball",
     "flight": [
       ["forceball-held-4", 1], ["forceball-1", 1], ["forceball-2", 2], ["forceball-3", 1],
-      ["forceball-2", 2], ["forceball-1", 1], ["forceball-2", 2], ["forceball-3", 1]
+      ["forceball-2", 2]
     ],
     "held": ["forceball-held-1", "forceball-held-2", "forceball-held-3", "forceball-held-4"],
-    "loop": 7,
+    "loop": 1,
     "impact": [
       ["forceball-hit-1", 2], ["forceball-hit-2", 3], ["forceball-hit-3", 1],
       ["forceball-hit-4", 2], ["forceball-hit-5", 1], ["forceball-hit-6", 2]

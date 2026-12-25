@@ -3,9 +3,8 @@
     "palette": "fireball",
     "flight": [
       ["fireball-8", 2], ["fireball-9", 1], ["fireball-10", 2], ["fireball-11", 1],
-      ["fireball-12", 2], ["fireball-13", 1], ["fireball-8", 1]
+      ["fireball-12", 2], ["fireball-13", 1]
     ],
-    "loop": 6,
     "impact": [
       ["fireball-hit-10", 2], ["fireball-hit-11", 2], ["fireball-hit-12", 2],
       ["fireball-hit-13", 2], ["fireball-hit-14", 2], ["fireball-hit-15", 2],

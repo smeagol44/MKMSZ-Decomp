@@ -1253,11 +1253,22 @@ def n_of(names, name):
 
 
 def loop_of(seen):
-    """Where pictures begin to repeat, and after how many: or None."""
+    """Where pictures begin to repeat, and after how many: or None.
+
+    Two whole rounds say it. A flight that ends at the edge of the screen before that still says it
+    when a round of pictures that all differ begins again."""
+
+    def goes(begin, size):
+        return all(seen[k][0] == seen[k + size][0] for k in range(begin, len(seen) - size))
 
     for begin in range(len(seen)):
         for size in range(1, (len(seen) - begin) // 2 + 1):
-            if all(seen[k][0] == seen[k + size][0] for k in range(begin, len(seen) - size)) and (size > 1 or len(seen) == 1):
+            if goes(begin, size) and (size > 1 or len(seen) == 1):
+                return begin, size
+    for begin in range(len(seen)):
+        for size in range(3, len(seen) - begin):
+            names = [s[0] for s in seen[begin : begin + size]]
+            if goes(begin, size) and (len(set(names)) == size or len(seen) - begin - size >= 3):
                 return begin, size
     return None
 
