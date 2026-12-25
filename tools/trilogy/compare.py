@@ -463,6 +463,9 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
     own = tracks_of(ours, lambda k: k == "shot")
     shots = [{i // 2: s for i, s in t.items() if i % 2} for t in tracks_of(theirs, own_shot)]
     shots, brief = [t for t in shots if len(t) > 1], len(shots)
+    if len(own) < len(shots):  # one that hit before it left his hand is an effect here
+        shown = {s[2] for t in shots for s in t.values()}
+        own += [t for t in tracks_of(ours, lambda k: k == "effect") if t[min(t)][2] in shown][: len(shots) - len(own)]
     if shots or own:
         out["shots"] = [min(brief, max(len(shots), len(own))), len(own)]  # one that hits at once is hardly there
         far = []

@@ -30,7 +30,6 @@
       "strike_ticks": 80,
       "hit": [
         {"do": "effect", "effect": "scream-fire", "x": 0, "y": 0},
-        {"do": "throw", "projectile": "wave"},
         {
           "do": "motion",
           "poses": [
@@ -41,7 +40,6 @@
             {"picture": "scream-1", "ticks": 1}
           ]
         },
-        {"do": "throw", "projectile": "wave"},
         {
           "do": "motion",
           "poses": [

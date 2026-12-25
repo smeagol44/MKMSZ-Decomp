@@ -208,9 +208,9 @@ static void sprites(Job *j, const Json *import, Text *origins)
  * that shows it. */
 static const char *palette_of(const Json *art, const Json *effects, const char *picture)
 {
-    static const char *const lists[] = {"flight", "held", "tension", "directions", "impact"};
+    static const char *const lists[] = {"flight", "held", "tension", "directions", "impact", "away"};
     for (const Json *a = art->first; a; a = a->next)
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 6; ++i) {
             const Json *list = json_get(a, lists[i]);
             for (const Json *row = list ? list->first : NULL; row; row = row->next)
                 for (const Json *one = i == 3 ? row->first : row; one; one = i == 3 ? one->next : NULL) {

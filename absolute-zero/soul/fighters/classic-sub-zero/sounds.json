@@ -1,5 +1,6 @@
 {
   "ice": {"wave": "sounds/ice.wav", "level": 90, "length": 1.117},
+  "clone": {"wave": "sounds/clone.wav", "level": 105, "length": 0.417},
   "ground": {"wave": "sounds/ground.wav", "level": 90, "length": 0.796},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 115, "length": 0.254},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 115, "length": 0.221},

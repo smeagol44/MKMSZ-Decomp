@@ -580,7 +580,8 @@ class Draft:
                         if blocked:
                             step["blocked"] = blocked
             if (self.rope or self.waits) and self.used and hit:
-                step |= {"until": "projectile", "hit": hit, "blocked": blocked or [{"do": "end"}]}
+                bare = lambda steps: [s for s in steps if self.rope or s["do"] != "effect"]
+                step |= {"until": "projectile", "hit": bare(hit), "blocked": bare(blocked or [{"do": "end"}])}
             aim = self.aimed(rows, a, b) if reached else None
             if aim is not None:
                 step["aim"] = aim
@@ -621,6 +622,10 @@ class Draft:
             both = min(len(rows), len(base))
             other = next((i for i in range(1, both) if not near(rows[i], base[i]) or rows[i]["act"] != base[i]["act"]), both if len(rows) != len(base) else None)
             hurt = other if other is not None and any(e[0] == "strike" for r in rows for e in r["events"]) else hurt
+        burst = lambda r: any(self.shot(s[3]) or s[3] in self.BURSTS for s in r["shots"])
+        touch = next((i for i, (a, b) in enumerate(zip(rows, base)) if burst(a) and not burst(b)), None)
+        if touch is not None and not any(burst(r) for r in base[:touch]) and (hurt is None or touch < hurt):
+            hurt = touch  # a projectile that hasn't left his hand yet
         if hurt is None:
             if rows and not self.own.get("misses"):
                 self.notes.append(f"{case}: no reaction")
@@ -712,7 +717,7 @@ class Draft:
                 rest = rows[at:]
                 if rest:
                     seen = [] if flown else self.touched(rows, at)
-                    ends[case] = seen + self.list(rest, state(rows[at - 1]["left"])) + [{"do": "end"}]
+                    ends[case] = seen + [s for s in self.list(rest, state(rows[at - 1]["left"])) if not seen or s["do"] != "throw"] + [{"do": "end"}]
         self.used = 0
         if self.shots:
             self.projectiles()
@@ -808,7 +813,8 @@ class Draft:
                 if t["rows"][-1][4] == 0x10B:
                     near = [s for s in left if s[3] == 0x10B and abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]) < 8]
                 else:
-                    near = [s for s in left if (abs(s[0] - t["rows"][-1][1]) < 45 and abs(s[1] - t["rows"][-1][2]) < 45 and s[3] == t["rows"][-1][4]
+                    turns = lambda s: s[3] == t["kind"] and bool(s[5]) != bool(t["rows"][-1][6]) and abs(s[0] - t["rows"][-1][1]) < 150  # a picture turns about its own middle
+                    near = [s for s in left if turns(s) or (abs(s[0] - t["rows"][-1][1]) < 45 and abs(s[1] - t["rows"][-1][2]) < 45 and s[3] == t["rows"][-1][4]
                         or s[3] in (t["kind"], 0x103, 0x10B) and (r["foe"][3] < self.takes[case][i - 1]["foe"][3] or self.takes[case][i - 1]["foe"][3] < self.takes[case][i - 2]["foe"][3] or s[3] == 0x10B))]
                 if near:
                     s = min(near, key=lambda s: abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]))
@@ -896,7 +902,10 @@ class Draft:
             new["at"] = [tidy(steps[0][0] - him["x"], 1), tidy(steps[0][1] - him["y"], 1)]
         else:
             new["at"] = [tidy(steps[0][0] - him["foe"][0], 1), tidy(steps[0][1] - (json.loads((self.t.folder / "character.json").read_text()).get("ground", 119) - 119), 1)]
-        for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity", "checks", "strike_from"):
+        new.pop("turned", None)
+        if bool(flight[-1][6]) != bool(self.takes["far"][begins]["left"]):
+            new["turned"] = True
+        for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity", "checks", "strike_from", "steer"):
             if k not in ("y", "gravity") or shot.get("floor") != "bounce":
                 new.pop(k, None)
         steady = sorted(vx)[len(vx) // 2]
@@ -947,7 +956,7 @@ class Draft:
         # After the hit: it flies on, or it stays at its place, at the enemy or with him, and may fly off then.
         near = self.contact("hit", hit) if hit else ([], [], None)
         case, (before, after, foe) = ("hit", near) if near[1] else ("far", self.contact("far", far))
-        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y", "speed", "blocked_sound")}
+        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y", "away_turned", "away_at", "away_sound", "speed", "blocked_sound")}
         told.pop("sound", None)
         rest, away = after, None
         if after:
@@ -959,6 +968,18 @@ class Draft:
                 leaves = next((i for i, w in enumerate(way) if i > 3 and w[0] < -4 and all(abs(q[0] - w[0]) < 1 for q in way[i : i + 6])), None)
                 if leaves:
                     away, rest = way[min(leaves + 2, len(way) - 1)], after[:leaves]
+                    if bool(after[leaves][6]) == bool(rest[-1][6]):
+                        rest = after[: leaves + 1]
+                    else:
+                        told["away_turned"] = True
+                        told["away_at"] = tidy(after[leaves][1] - rest[-1][1] - away[0], 0)
+                    said = [e[1] for r in self.takes[case][after[leaves][0] - 1 : after[leaves][0] + 2] for e in r["events"] if e[0] == "its sound"]
+                    if said and self.t.sound(said[0], name):
+                        told["away_sound"] = self.t.sound(said[0], name)
+                    art = self.t.art[shot["art"]]
+                    seen = seen_of(after[leaves :: 2])
+                    if not {s[0] for s in seen} <= {r[3] for r in flight}:  # its back has pictures of its own
+                        art["away"] = self.art_rows(shot["art"] + "-away", around(seen), "flight")
                 kept = rest[0]
                 from_foe = [a[1][0][1] - a[2][0] for a in (near, self.contact("far", far)) if a[1] and a[2]]
                 jumps = [a[1][0][1] - a[0][-1][1] for a in (near, self.contact("far", far)) if a[1] and a[0]]
@@ -1018,9 +1039,9 @@ class Draft:
         # What it says again and again on its way.
         said = [(t, e[1]) for t, r in enumerate(self.takes["far"]) if begins + 1 < t < flight[-1][0] for e in r["events"] if e[0] == "its sound"]
         said = [(t, e) for t, e in said if [k for _, k in said].count(e) > 2]
+        new.pop("hum", None)
+        new.pop("hum_every", None)
         if said:
-            new.pop("hum", None)
-            new.pop("hum_every", None)
             hum = self.t.sound(said[0][1], name)
             if hum:
                 at = [t for t, e in said if e == said[0][1]]
@@ -1069,14 +1090,7 @@ class Draft:
             art.pop(k, None)
         by_tick = {r[0]: r for r in flight}
         seen = seen_of([by_tick.get(t) or min(flight, key=lambda r: abs(r[0] - t)) for t in range(first, max(flight[-1][0], first) + 1, 2)])
-        loop = None
-        for begin in range(len(seen)):
-            for size in range(1, (len(seen) - begin) // 2 + 1):
-                if all(seen[k][0] == seen[k + size][0] for k in range(begin, len(seen) - size)) and (size > 1 or len(seen) == 1):
-                    loop = (begin, size)
-                    break
-            if loop:
-                break
+        loop = loop_of(seen)
         if loop:
             begin, size = loop
             around = 2 * size if len(seen) >= begin + 2 * size + 1 else size  # two rounds, since a picture may last a step more in one of them
@@ -1110,6 +1124,23 @@ class Draft:
 
 def n_of(names, name):
     return names.index(name)
+
+
+def loop_of(seen):
+    """Where pictures begin to repeat, and after how many: or None."""
+
+    for begin in range(len(seen)):
+        for size in range(1, (len(seen) - begin) // 2 + 1):
+            if all(seen[k][0] == seen[k + size][0] for k in range(begin, len(seen) - size)) and (size > 1 or len(seen) == 1):
+                return begin, size
+    return None
+
+
+def around(seen):
+    """One round of pictures that go on and on."""
+
+    loop = loop_of(seen)
+    return seen[loop[0] : loop[0] + loop[1]] if loop else seen
 
 
 def seen_of(track):

@@ -20,6 +20,7 @@
     "level": "body",
     "strike": {"box": [100, 123, 58, 87], "damage": 9, "blocked_damage": 3, "reaction": "bolt"},
     "life": 14,
+    "turned": true,
     "speed": 0,
     "strike_from": 5,
     "impact": {"at": "enemy", "x": 44, "turned": false, "sound": "bolt", "blocked_sound": "bolt-3"}

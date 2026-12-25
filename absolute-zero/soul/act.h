@@ -25,7 +25,7 @@ typedef struct {
 } CastAnimation;
 typedef struct {
     Word palette, entry; /* entry: a word with the place of the first script, as the game wants it */
-    Word flight, impact, tension, held, direction[ART_DIRECTIONS];
+    Word flight, impact, tension, held, away, direction[ART_DIRECTIONS];
     int width, height, impact_steps, tension_steps, tension_width, held_frames;
 } CastArt;
 typedef struct {

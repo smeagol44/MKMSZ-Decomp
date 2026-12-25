@@ -438,7 +438,7 @@ static void arts(Build *b, const Character *c, Drawings *d)
         const CharacterArt *a = &c->art[i];
         CastArt *out = &b->cast.art[i];
         const bool other = a->impact_palette >= 0 && a->impact_palette != a->palette;
-        const RowList *lists[] = {&a->flight, &a->held, &a->tension, &a->impact};
+        const RowList *lists[] = {&a->flight, &a->held, &a->tension, &a->impact, &a->away};
         out->palette = palette(b, &c->palette[a->palette], other ? &c->palette[a->impact_palette] : NULL);
         Script s = script(b, c, d, a->flight, 0, a->loop, true);
         out->flight = s.at;
@@ -456,14 +456,15 @@ static void arts(Build *b, const Character *c, Drawings *d)
             out->tension_steps = s.steps;
             out->tension_width = s.width;
         }
+        if (a->away.count) out->away = script(b, c, d, a->away, 0, 0, true).at;
         if (a->impact.count) {
             s = script(b, c, d, a->impact, other ? ART_COLORS_MOST : 0, STOPS, true);
             out->impact = s.at;
             out->impact_steps = s.steps;
         }
         /* One texture for all of its pictures. */
-        for (unsigned k = 0; k < 4 + ART_DIRECTIONS; ++k) {
-            const RowList rows = k < 4 ? *lists[k] : a->direction[k - 4];
+        for (unsigned k = 0; k < 5 + ART_DIRECTIONS; ++k) {
+            const RowList rows = k < 5 ? *lists[k] : a->direction[k - 5];
             for (int n = 0; n < rows.count; ++n) {
                 const CharacterPicture *p = &c->picture[c->row[rows.first + n].picture];
                 if (p->width > out->width) out->width = p->width;

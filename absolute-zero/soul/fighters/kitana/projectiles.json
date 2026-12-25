@@ -8,14 +8,15 @@
     "blocked_x": -12.8,
     "blocked_y": -8.5,
     "impact": {
+      "away_sound": "fan-2",
       "at": "enemy",
       "x": -38,
       "turned": false,
       "follow": true,
       "away_x": -17.6,
       "away_y": -8.5,
-      "sound": "fan-2",
-      "blocked_sound": "fan-3"
+      "sound": "fan-3",
+      "blocked_sound": "fan-2"
     }
   }
 }

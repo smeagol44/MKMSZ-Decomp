@@ -460,7 +460,7 @@ static void arts(Reading *r)
         }
         CharacterArt *out = &c->art[c->arts++];
         const Json *directions = json_get(a, "directions");
-        only(r, a, "palette flight loop directions held tension impact impact_palette");
+        only(r, a, "palette flight loop directions held tension impact impact_palette away");
         snprintf(out->name, sizeof out->name, "%s", a->key);
         out->palette = palette(r, a, json_text(a, "palette", a->key));
         out->impact_palette = json_get(a, "impact") ? palette(r, a, json_text(a, "impact_palette", json_text(a, "palette", a->key))) : -1;
@@ -469,6 +469,7 @@ static void arts(Reading *r)
         out->held = rows(r, json_get(a, "held"), out->palette, false);
         out->tension = rows(r, json_get(a, "tension"), out->palette, true);
         out->impact = rows(r, json_get(a, "impact"), out->impact_palette, true);
+        out->away = rows(r, json_get(a, "away"), out->palette, true);
         if (!out->flight.count) complain(r, a, "\"%.60s\" needs \"flight\"", a->key);
         if (directions && (directions->kind != JSON_LIST || directions->count != ART_DIRECTIONS)) complain(r, a, "\"directions\" has to be 8 lists%s", "");
         for (unsigned i = 0; directions && i < ART_DIRECTIONS && !wrong(r); ++i) out->direction[i] = rows(r, json_at(directions, i), out->palette, true);

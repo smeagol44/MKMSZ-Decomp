@@ -225,6 +225,7 @@
   },
   "sounds": {
     "ice": 267,
+    "clone": 269,
     "ground": 268,
     "voice-attack-1": 122,
     "voice-attack-2": 123,

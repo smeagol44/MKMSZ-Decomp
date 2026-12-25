@@ -46,7 +46,7 @@ typedef struct {
 typedef struct {
     CharacterName name;
     int palette, impact_palette, loop;
-    RowList flight, direction[ART_DIRECTIONS], held, tension, impact;
+    RowList flight, direction[ART_DIRECTIONS], held, tension, impact, away;
 } CharacterArt;
 typedef struct {
     CharacterName name;

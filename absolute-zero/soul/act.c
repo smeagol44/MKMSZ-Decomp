@@ -1485,6 +1485,7 @@ static void shot_process(Act *x)
     const int32_t *rope = shot[SHOT_ROPE] < 0 ? NULL : book[shot[SHOT_ROPE]].v;
     const int32_t *impact = shot[SHOT_IMPACT] < 0 ? NULL : book[shot[SHOT_IMPACT]].v;
     const int32_t record = book[shot[SHOT_STRIKE]].v[STRIKE_PLACE];
+    const int ahead = shot[SHOT_TURNED] ? -1 : 1; /* the game places things where an actor looks */
     const bool falls = shot[SHOT_UP] || shot[SHOT_GRAVITY] || shot[SHOT_STEER] || shot[SHOT_FLOOR];
     bool blocked = false;
     switch (x->at) {
@@ -1525,6 +1526,7 @@ static void shot_process(Act *x)
             v[FLOOR_AT] = ground + (FEET - shot[SHOT_FOOT]) * 256;
         }
         CALL(F_OFFSET, actor(s), (Word)shot[SHOT_X], (Word)shot[SHOT_Y]);
+        if (shot[SHOT_TURNED]) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT); /* it looks back, and so does its strike */
         drawn_here(s, actor(s)); /* a hit also asks if a wall stands between the enemy and here */
         play(x, shot[SHOT_SOUND]);
         v[SPEEDS] = shot[SHOT_QUICK] >= 0 && enemy_reacting(s) ? shot[SHOT_QUICK] : shot[SHOT_SPEEDS];
@@ -1592,7 +1594,7 @@ static void shot_process(Act *x)
                     v[VX] = shot[SHOT_BACK_X];
                     v[VY] = shot[SHOT_BACK_Y];
                     /* It was still on its way when it was turned back: this step is half of each. */
-                    CALL(F_OFFSET, actor(s), (Word)((W(actor(s) + A_XSPEED) < 0 ? -W(actor(s) + A_XSPEED) : W(actor(s) + A_XSPEED)) * 3 >> 16), (Word)(-(v[VY] * 3 >> 17)));
+                    CALL(F_OFFSET, actor(s), (Word)(ahead * (W(actor(s) + A_XSPEED) < 0 ? -W(actor(s) + A_XSPEED) : W(actor(s) + A_XSPEED)) * 3 >> 16), (Word)(-(v[VY] * 3 >> 17)));
                     goto away;
                 }
                 if (!shot[SHOT_THROUGH]) goto contact;
@@ -1685,7 +1687,7 @@ static void shot_process(Act *x)
         if (!art->impact_steps) goto done;
         if (v[AGE] == 1 && !rope) { /* it hit before it was seen, about halfway to its first place */
             const int32_t speed = W(actor(s) + A_XSPEED);
-            CALL(F_OFFSET, actor(s), (Word)((speed < 0 ? -speed : speed) * 3 >> 17), 0);
+            CALL(F_OFFSET, actor(s), (Word)(ahead * (speed < 0 ? -speed : speed) * 3 >> 17), 0);
         }
         PW(actor(s) + A_XSPEED, 0);
         if (falls) PW(actor(s) + A_YSPEED, 0);
@@ -1700,12 +1702,12 @@ static void shot_process(Act *x)
                     v[ENEMY_ACTOR] = (int32_t)on;
                 }
                 if (impact[IMPACT_TURN]) PH(a + A_FLAGS, H(a + A_FLAGS) ^ LEFT);
-                CALL(F_OFFSET, a, (Word)impact[IMPACT_X], (Word)impact[IMPACT_Y]);
+                CALL(F_OFFSET, a, (Word)(ahead * impact[IMPACT_X]), (Word)impact[IMPACT_Y]);
             }
         } else if (impact && (impact[IMPACT_FOLLOW] || impact[IMPACT_X] || impact[IMPACT_Y])) {
             /* Where it was when it hit, seen from the one that was hit. */
             const Word enemy = impact[IMPACT_FOLLOW] ? (Word)W(player(s) + C_ENEMY) : 0;
-            CALL(F_OFFSET, actor(s), (Word)impact[IMPACT_X], (Word)impact[IMPACT_Y]);
+            CALL(F_OFFSET, actor(s), (Word)(ahead * impact[IMPACT_X]), (Word)impact[IMPACT_Y]);
             if (impact[IMPACT_TURN] == 1) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT);
             v[ENEMY] = (int32_t)enemy;
             v[ENEMY_ACTOR] = enemy ? W(enemy + C_ACTOR) : 0;
@@ -1722,8 +1724,12 @@ static void shot_process(Act *x)
         if (!impact || (!impact[IMPACT_AWAY_X] && !impact[IMPACT_AWAY_Y])) goto done;
         v[VX] = impact[IMPACT_AWAY_X];
         v[VY] = impact[IMPACT_AWAY_Y];
+        play(x, impact[IMPACT_AWAY_SOUND]);
         set_cursor(s, art->flight);
     away: /* It flies off, and touches nobody any more. */
+        if (art->away) set_cursor(s, art->away);
+        if (impact && impact[IMPACT_AWAY_AT]) CALL(F_OFFSET, actor(s), (Word)(ahead * impact[IMPACT_AWAY_AT]), 0);
+        if (impact && impact[IMPACT_AWAY_TURN]) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT);
         for (v[COUNT] = 0; v[COUNT] < AWAY_LONGEST; ++v[COUNT]) {
             PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -v[VX] : v[VX]);
             PW(actor(s) + A_YSPEED, v[VY]);

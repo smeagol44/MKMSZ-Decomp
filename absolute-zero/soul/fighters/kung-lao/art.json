@@ -2,6 +2,7 @@
   "hat": {
     "palette": "hat",
     "flight": [["hat-1", 3], ["hat-2", 2], ["hat-3", 2], ["hat-2", 2], ["hat-3", 2]],
+    "away": [["hat-away-1", 2], ["hat-away-2", 2]],
     "loop": 1,
     "impact": [
       ["hat-1", 1], ["hat-2", 2], ["hat-3", 2], ["hat-2", 2], ["hat-3", 2], ["hat-2", 2],

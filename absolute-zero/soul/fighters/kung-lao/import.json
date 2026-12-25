@@ -211,7 +211,13 @@
     "teleport-3": {"frame": "0x2950"},
     "teleport-4": {"frame": "0x2964"}
   },
-  "art": {"hat-1": {"frame": "0x24dc"}, "hat-2": {"frame": "0x24f4"}, "hat-3": {"frame": "0x250c"}},
+  "art": {
+    "hat-1": {"frame": "0x24dc"},
+    "hat-2": {"frame": "0x24f4"},
+    "hat-3": {"frame": "0x250c"},
+    "hat-away-1": {"frame": "0x2524"},
+    "hat-away-2": {"frame": "0x2538"}
+  },
   "palettes": {"body": {"from": "0xba99c"}, "hat": {"from": "0xbaaac"}, "hat-hit": {"from": "0xbaaac"}},
   "sounds": {
     "hat": 283,

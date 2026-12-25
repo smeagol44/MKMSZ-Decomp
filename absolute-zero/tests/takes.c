@@ -71,6 +71,7 @@ static const char *picture_of(Machine *s, Word file, Word frame)
     for (unsigned i = 0; !name && i < build->cast.arts; ++i) {
         name = drawn_in(s, build->cast.art[i].flight, &who->art[i].flight, file, frame);
         if (!name) name = drawn_in(s, build->cast.art[i].impact, &who->art[i].impact, file, frame);
+        if (!name) name = drawn_in(s, build->cast.art[i].away, &who->art[i].away, file, frame);
         for (int k = 0; !name && k < ART_DIRECTIONS; ++k) name = drawn_in(s, build->cast.art[i].direction[k], &who->art[i].direction[k], file, frame);
     }
     for (unsigned i = 0; !name && i < build->cast.effects; ++i) name = drawn_in(s, build->cast.effect[i].script, &who->effect[i].frames, file, frame);
