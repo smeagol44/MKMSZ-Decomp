@@ -11,7 +11,7 @@
  * settings on disk and the hand-over to the game and back. */
 typedef struct {
     Front front;
-    Desk desk;            /* the Randomizer */
+    Desk desk;            /* story, Randomizer and characters */
     Profile profile;      /* as saved */
     Settings *live;       /* with this launch's command-line choices */
     SDL_Window *window;
@@ -19,7 +19,7 @@ typedef struct {
     Devices devices;
     char *rom;            /* accepted image */
     bool muted, dialog, quit, failed;
-    bool hosted;          /* the game comes from the Randomizer */
+    bool hosted;          /* the game is a stage of a run */
     bool typing;          /* the system sends text */
     bool stopped;         /* the game itself reported an error */
     bool away;            /* another window has the focus */

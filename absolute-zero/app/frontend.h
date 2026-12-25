@@ -14,7 +14,7 @@ typedef enum {
     SCREEN_PLAY,
     SCREEN_EXTRAS,
     SCREEN_OPTIONS,
-    SCREEN_HUB, /* the menus of the Randomizer and the characters (randomizer/hub.h) */
+    SCREEN_HUB, /* the menus of Story, Randomizer and S.O.U.L. (randomizer/hub.h) */
     SCREEN_PAGE, /* one for each Page of settings.h, in its order */
     SCREEN_CONTROLS = SCREEN_PAGE + PAGE_CONTROLS,
     SCREEN_BINDS = SCREEN_PAGE + PAGE_COUNT,
@@ -28,7 +28,7 @@ typedef enum { NAV_UP, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_ACCEPT, NAV_BACK, NAV_
 typedef enum {
     REQUEST_NONE,
     REQUEST_DIALOG,  /* open the system's file dialog */
-    REQUEST_IMPORT,  /* Front.path is offered to the Randomizer */
+    REQUEST_IMPORT,  /* Front.path is offered as a character */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
     REQUEST_CONTROLS, /* keys or buttons were assigned, or all of a page reset */
@@ -44,8 +44,7 @@ typedef enum {
     ITEM_BROWSE,
     ITEM_EXIT,
     ITEM_PLAY,
-    ITEM_CONTINUE,
-    ITEM_NEW,
+    ITEM_STORY,
     ITEM_RANDOMIZER,
     ITEM_EXTRAS,
     ITEM_SOUL,
@@ -63,7 +62,7 @@ typedef enum {
 } Item;
 typedef struct {
     Item item;
-    Setting setting;  /* for ITEM_SETTING and the difficulty of ITEM_NEW */
+    Setting setting;  /* for ITEM_SETTING */
     const char *label;
     int number;       /* the Page or the Bind */
     char value[24];   /* empty if the row only does something */
@@ -85,7 +84,7 @@ typedef struct Front {
     Screen reader;    /* where Controls returns to */
     Screen picker;    /* where the list of files returns to */
     bool packages;    /* that list shows characters and no images */
-    bool leaving, checking, hover, first, resume, loaded, asked;
+    bool leaving, checking, hover, first, loaded, asked;
     Row rows[ROW_LIMIT];
     int count, selected, top;
     int last[SCREEN_COUNT];
@@ -93,9 +92,9 @@ typedef struct Front {
     int entry_count;
     char *folder; /* folder on show, or NULL for the list of places */
     char *path;
-    Hub *hub;         /* NULL: no Randomizer */
+    Hub *hub;
+    HubScreen door;   /* the one that leads to SCREEN_HUB */
     const char *leave_label, *leave_text; /* for the running game, or NULL */
-    const char *saved; /* stage of the newest saved game */
     char notice[192];
     bool good; /* the notice is no complaint */
     float waiting; /* seconds left for a key or button to assign, 0 if none */
@@ -111,8 +110,8 @@ typedef struct Front {
     double time, splash_time;
 } Front;
 
-/* saved must outlive the front end. notice may be NULL. */
-void front_open(Front *f, Settings *prefs, const char *saved, bool have_rom, const char *notice);
+/* The hub must outlive the front end. notice may be NULL. */
+void front_open(Front *f, Settings *prefs, Hub *hub, bool have_rom, const char *notice);
 void front_close(Front *f);
 void front_nav(Front *f, Nav nav);
 void front_point(Front *f, float x, float y, bool click);
@@ -128,13 +127,14 @@ void front_checked(Front *f, const char *problem);
 /* The game could not be opened, or stopped. Show why on the main menu or
  * the ROM screen. */
 void front_failed(Front *f, Screen screen, const char *problem);
-void front_saved(Front *f, const char *saved);
 void front_pause(Front *f);
 void front_menu(Front *f);
-/* The Randomizer's menus, and from there straight into a game. */
+/* The hub as it is, one step back from its doors, and from there into a run's
+ * stage at once or into the story behind the splash. */
 void front_hub(Front *f);
-void front_extras(Front *f);
+void front_outside(Front *f);
 void front_game(Front *f);
+void front_story(Front *f);
 void front_refresh(Front *f);
 Request front_take(Front *f);
 void front_tick(Front *f, float seconds);
@@ -144,6 +144,8 @@ extern "C" {
 #endif
 Box front_box(const Front *f, int row);
 int front_rows(const Front *f);
+/* What the selected row leads to, or "". */
+const char *front_note(const Front *f);
 #ifdef __cplusplus
 }
 #endif

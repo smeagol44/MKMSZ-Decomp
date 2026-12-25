@@ -65,7 +65,7 @@ static const struct {
                        PAGE_CONTROLS, VALUES(stick, reaches, NULL, 50, false)},
     [SETTING_RUMBLE] = {"vibration", "Vibration", "Where the original used the Rumble Pak", PAGE_CONTROLS,
                         CHOICE(rumble, switches, 1)},
-    [SETTING_DIFFICULTY] = {"difficulty", "Difficulty", "For new games. A saved game keeps its own", PAGE_GAME,
+    [SETTING_DIFFICULTY] = {"difficulty", "Difficulty", "For new games. A saved game keeps its own", PAGE_COUNT,
                             VALUES(difficulty, plain, levels, 2, false)},
     [SETTING_BACKGROUND_PAUSE] = {"background_pause", "Pause in the background", "When another window gets the focus", PAGE_GAME,
                                   CHOICE(background_pause, switches, 1)},

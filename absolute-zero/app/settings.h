@@ -46,6 +46,8 @@ typedef enum {
     SETTING_BACKGROUND_PAUSE,
     SETTING_COUNT
 } Setting;
+/* The pages of Options. PAGE_COUNT stands for none of them: the difficulty
+ * belongs to the story, whose own Settings show it. */
 typedef enum { PAGE_VIDEO, PAGE_AUDIO, PAGE_CONTROLS, PAGE_GAME, PAGE_COUNT } Page;
 
 #ifdef __cplusplus

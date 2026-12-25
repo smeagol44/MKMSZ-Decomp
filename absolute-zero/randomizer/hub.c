@@ -8,6 +8,28 @@ static void add(Hub *h, HubItem item, int choice, const char *section)
     if (h->count < HUB_ROWS) h->rows[h->count++] = (HubRow){item, choice, section};
 }
 
+static Choices *mine(Hub *h) { return h->story ? &h->tale : &h->draft; }
+static const Choices *chosen(const Hub *h) { return h->story ? &h->tale : &h->draft; }
+
+bool hub_manages(const Hub *h)
+{
+    return h->screen == HUB_ROSTER && h->up[HUB_ROSTER] == HUB_SOUL;
+}
+
+static void fill_settings(Hub *h)
+{
+    if (h->story) {
+        add(h, ROW_CHOICE, CHOICE_DIFFICULTY, "Game");
+        add(h, ROW_SLOT, 0, NULL);
+    } else add(h, ROW_RULES, 0, "Run");
+    for (int i = RUN_CHOICES; i < CHOICE_COUNT; ++i) {
+        if (i == CHOICE_FIGHTER || (i == CHOICE_HUE && !choice_open(chosen(h), CHOICE_HUE))) continue;
+        if (h->story && (i == CHOICE_AFTER || i == CHOICE_STORY)) continue;
+        add(h, ROW_CHOICE, i, choice_info[i].section);
+    }
+}
+
+/* Every screen ends with the way back. */
 static void fill(Hub *h)
 {
     h->count = 0;
@@ -15,53 +37,51 @@ static void fill(Hub *h)
     case HUB_HOME:
         if (h->have_run) add(h, ROW_CONTINUE, 0, NULL);
         add(h, ROW_NEW, 0, NULL);
-        add(h, ROW_EXTRAS, 0, NULL);
-        add(h, ROW_STORY, 0, NULL);
-        add(h, ROW_BACK, 0, NULL);
+        add(h, ROW_ROSTER, CHOICE_FIGHTER, NULL);
+        add(h, ROW_SETTINGS, 0, NULL);
+        break;
+    case HUB_TALE:
+        if (h->saved[h->slot]) add(h, ROW_RESUME, 0, NULL);
+        add(h, ROW_FRESH, CHOICE_DIFFICULTY, NULL);
+        add(h, ROW_ROSTER, CHOICE_FIGHTER, NULL);
+        add(h, ROW_SETTINGS, 0, NULL);
         break;
     case HUB_MAP:
-        add(h, ROW_EXTRAS, 0, NULL);
+        add(h, ROW_ROSTER, CHOICE_FIGHTER, NULL);
+        add(h, ROW_SETTINGS, 0, NULL);
         add(h, ROW_LIST, 0, NULL);
-        add(h, ROW_BACK, 0, NULL);
         break;
     case HUB_NEW:
         add(h, ROW_BEGIN, 0, NULL);
         add(h, ROW_SEED, 0, NULL);
+        add(h, ROW_RULES, 0, NULL);
+        break;
+    case HUB_RULES:
         for (int i = 0; i < RUN_CHOICES; ++i) add(h, ROW_CHOICE, i, choice_info[i].section);
-        add(h, ROW_BACK, 0, NULL);
         break;
-    case HUB_EXTRAS:
-        for (int i = RUN_CHOICES; i < CHOICE_COUNT; ++i) {
-            if (i == CHOICE_HUE && !choice_open(&h->draft, CHOICE_HUE)) continue;
-            add(h, ROW_CHOICE, i, choice_info[i].section);
-            if (i == CHOICE_FIGHTER) add(h, ROW_ROSTER, 0, NULL);
-        }
-        add(h, ROW_BACK, 0, NULL);
-        break;
+    case HUB_SETTINGS: fill_settings(h); break;
     case HUB_REPLACE:
+        /* The safe answer first. */
         add(h, ROW_BACK, 0, NULL);
         add(h, ROW_REPLACE, 0, NULL);
-        break;
-    case HUB_TALE:
-        if (h->saved) add(h, ROW_RESUME, 0, NULL);
-        add(h, ROW_FRESH, CHOICE_DIFFICULTY, NULL);
-        add(h, ROW_BACK, 0, NULL);
-        break;
+        return;
     case HUB_ROSTER:
         for (int i = -1; i < (h->draft.roster ? (int)h->draft.roster->count : 0); ++i) add(h, ROW_MEMBER, i, NULL);
-        if (h->list == HUB_SOUL) {
-            add(h, ROW_EXAMPLE, 0, NULL);
-            add(h, ROW_FOLDER, 0, NULL);
-        }
-        add(h, ROW_BACK, 0, NULL);
+        if (!hub_manages(h)) break;
+        add(h, ROW_EXAMPLE, 0, NULL);
+        add(h, ROW_FOLDER, 0, NULL);
         break;
     case HUB_SOUL:
+        add(h, ROW_IMPORT, 0, NULL);
+        add(h, ROW_ROSTER, 0, NULL);
+        break;
+    case HUB_IMPORT:
         add(h, ROW_IMAGE, 0, NULL);
         add(h, ROW_PACKAGE, 0, NULL);
-        add(h, ROW_ROSTER, 0, NULL);
-        add(h, ROW_BACK, 0, NULL);
         break;
+    case HUB_SCREENS: break;
     }
+    add(h, ROW_BACK, 0, NULL);
 }
 
 /* The map's stages are chosen like rows in front of the first one. */
@@ -81,6 +101,26 @@ static void show(Hub *h, HubScreen screen)
     h->marker = (float)h->selected;
 }
 
+/* Each save goes with the character and the settings it was played with. The
+ * difficulty is one for both: it is of new games, a save has its own. */
+void hub_swap(Hub *h)
+{
+    const Choices other = h->parked;
+    h->parked = h->tale;
+    h->tale = other;
+    h->tale.value[CHOICE_DIFFICULTY] = h->parked.value[CHOICE_DIFFICULTY];
+    h->slot = !h->slot;
+}
+
+/* Forward to a screen that leads back here. */
+static void go(Hub *h, HubScreen screen)
+{
+    hub_say(h, NULL, false);
+    h->last[h->screen] = h->selected;
+    h->up[screen] = h->screen;
+    show(h, screen);
+}
+
 void hub_say(Hub *h, const char *text, bool good)
 {
     snprintf(h->notice, sizeof h->notice, "%s", text ? text : "");
@@ -91,40 +131,49 @@ void hub_open(Hub *h)
 {
     memset(h, 0, sizeof *h);
     choices_default(&h->draft);
+    choices_plain(&h->tale);
+    choices_plain(&h->parked);
     show(h, HUB_HOME);
 }
 
-void hub_enter(Hub *h)
+void hub_enter(Hub *h, HubScreen screen)
 {
-    show(h, h->have_run ? HUB_MAP : HUB_HOME);
+    h->story = screen == HUB_TALE;
+    h->up[HUB_MAP] = HUB_HOME;
+    h->last[HUB_HOME] = 0;
+    show(h, screen);
 }
 
-void hub_soul(Hub *h)
+bool hub_imports(const Hub *h)
 {
-    show(h, HUB_SOUL);
+    return h->screen == HUB_SOUL || h->screen == HUB_IMPORT || hub_manages(h);
 }
 
-static bool scrolls(const Hub *h)
+bool hub_scrolls(const Hub *h)
 {
-    return h->screen == HUB_NEW || h->screen == HUB_EXTRAS || h->screen == HUB_ROSTER;
+    return h->screen == HUB_RULES || h->screen == HUB_SETTINGS || h->screen == HUB_ROSTER;
 }
 
 static void choose(Hub *h, int row)
 {
+    if (row >= h->count) row = h->count - 1;
+    if (row < first(h)) row = first(h);
     h->selected = row;
-    if (!scrolls(h)) return;
+    if (!hub_scrolls(h)) return;
     if (row < h->top) h->top = row;
     if (row >= h->top + HUB_VISIBLE) h->top = row - HUB_VISIBLE + 1;
 }
 
 void hub_roster(Hub *h, const Roster *roster)
 {
+    const int row = h->selected;
     choices_roster(&h->draft, roster);
     choices_roster(&h->rules, roster);
+    choices_roster(&h->tale, roster);
+    choices_roster(&h->parked, roster);
     fill(h);
-    if (h->screen != HUB_ROSTER) return;
-    h->top = 0;
-    choose(h, h->draft.value[CHOICE_FIGHTER]);
+    if (h->screen == HUB_ROSTER) h->top = 0;
+    choose(h, h->screen == HUB_ROSTER && !hub_manages(h) ? chosen(h)->value[CHOICE_FIGHTER] : row);
 }
 
 void hub_seek(Hub *h, const char *id)
@@ -135,37 +184,38 @@ void hub_seek(Hub *h, const char *id)
 
 static void leave(Hub *h)
 {
-    const int from = h->from;
     hub_say(h, NULL, false);
-    switch (h->screen) {
-    case HUB_HOME:
-    case HUB_SOUL: h->request = HUB_CLOSE; break;
-    case HUB_EXTRAS: show(h, h->back); break;
-    case HUB_REPLACE: show(h, HUB_NEW); break;
-    case HUB_ROSTER:
-        show(h, h->list);
-        choose(h, from);
-        break;
-    default: show(h, HUB_HOME); break;
+    if (h->screen <= HUB_SOUL) {
+        h->request = HUB_CLOSE;
+        return;
     }
+    const HubScreen to = h->up[h->screen];
+    show(h, to);
+    choose(h, h->last[to]);
+    h->marker = (float)h->selected;
 }
 
+/* Left and right, or accepting a row that has nothing else to do. */
 static void change(Hub *h, int direction)
 {
     const HubRow *row = &h->rows[h->selected];
+    Choices *c = mine(h);
+    if (!hub_row_steps(h, h->selected)) return;
     if (row->item == ROW_SEED) {
         h->request = HUB_SEED;
         return;
     }
-    if (row->item != ROW_CHOICE && row->item != ROW_FRESH) return;
-    if (!choice_open(&h->draft, (Choice)row->choice)) return;
-    if (row->choice == CHOICE_FIGHTER && !*h->draft.absent && !(h->draft.roster && h->draft.roster->ready)) {
-        hub_say(h, "Nobody else is here yet. Import characters on the main menu: Extras, S.O.U.L.", false);
-        return;
+    if (row->item == ROW_SLOT) hub_swap(h);
+    else {
+        if (!choice_open(c, (Choice)row->choice)) return;
+        if (row->choice == CHOICE_FIGHTER && !*c->absent && !(c->roster && c->roster->ready)) {
+            hub_say(h, "Nobody else is here yet. Import characters on the main menu: Extras, S.O.U.L.", false);
+            return;
+        }
+        choice_step(c, (Choice)row->choice, direction);
     }
     hub_say(h, NULL, false);
-    choice_step(&h->draft, (Choice)row->choice, direction);
-    if (h->screen == HUB_EXTRAS) h->request = HUB_SAVE;
+    h->request = HUB_SAVE;
     fill(h);
 }
 
@@ -173,14 +223,19 @@ static void change(Hub *h, int direction)
 static void pick(Hub *h)
 {
     const RosterMember *m = hub_member(h, h->selected);
+    Choices *c = mine(h);
     char text[SOUL_ID + 32];
     if (m && *m->file.error) {
         hub_say(h, "This package can't be used. The reason is on the right.", false);
         return;
     }
-    h->draft.value[CHOICE_FIGHTER] = h->rows[h->selected].choice + 1;
-    *h->draft.absent = 0;
-    choices_roster(&h->draft, h->draft.roster); /* closes what doesn't go with him */
+    if (hub_manages(h)) {
+        hub_say(h, "Choose who plays under Play: Story or Randomizer, then Character.", true);
+        return;
+    }
+    c->value[CHOICE_FIGHTER] = h->rows[h->selected].choice + 1;
+    *c->absent = 0;
+    choices_roster(c, c->roster); /* closes what doesn't go with him */
     snprintf(text, sizeof text, "You play %s.", m ? m->file.name : "Sub-Zero");
     hub_say(h, text, true);
     h->request = HUB_SAVE;
@@ -195,39 +250,33 @@ static void activate(Hub *h)
         return;
     }
     switch (h->rows[h->selected].item) {
-    case ROW_CHOICE: change(h, 0); break;
+    case ROW_CHOICE:
+    case ROW_SLOT: change(h, 0); break;
     case ROW_SEED: h->typing = h->fresh = true; break;
     case ROW_BEGIN:
-        if (h->have_run && !h->run.over && !h->run.won) show(h, HUB_REPLACE);
+        if (h->have_run && !h->run.over && !h->run.won) go(h, HUB_REPLACE);
         else h->request = HUB_BEGIN;
         break;
     case ROW_REPLACE: h->request = HUB_BEGIN; break;
-    case ROW_CONTINUE: hub_say(h, NULL, false); show(h, HUB_MAP); break;
+    case ROW_CONTINUE: go(h, HUB_MAP); break;
     case ROW_NEW:
-        hub_say(h, NULL, false);
         if (!h->draft.seed[0]) h->request = HUB_SEED;
-        show(h, HUB_NEW);
+        go(h, HUB_NEW);
         break;
-    case ROW_EXTRAS:
-        hub_say(h, NULL, false);
-        h->back = h->screen;
-        show(h, HUB_EXTRAS);
-        break;
-    case ROW_STORY: hub_say(h, NULL, false); show(h, HUB_TALE); break;
+    case ROW_RULES: go(h, HUB_RULES); break;
+    case ROW_SETTINGS: go(h, HUB_SETTINGS); break;
     case ROW_RESUME:
     case ROW_FRESH:
         h->resume = h->rows[h->selected].item == ROW_RESUME;
         h->request = HUB_STORY;
         break;
     case ROW_ROSTER:
-        hub_say(h, NULL, false);
-        h->from = h->selected;
-        h->list = h->screen;
-        show(h, HUB_ROSTER);
-        choose(h, h->draft.value[CHOICE_FIGHTER]);
+        go(h, HUB_ROSTER);
+        if (!hub_manages(h)) choose(h, chosen(h)->value[CHOICE_FIGHTER]);
         h->request = HUB_LOOK;
         break;
     case ROW_MEMBER: pick(h); break;
+    case ROW_IMPORT: go(h, HUB_IMPORT); break;
     case ROW_IMAGE: h->request = HUB_IMAGE; break;
     case ROW_PACKAGE: h->request = HUB_PACKAGE; break;
     case ROW_EXAMPLE: h->request = HUB_EXAMPLE; break;
@@ -290,19 +339,20 @@ HubBox hub_box(const Hub *h, int row)
 {
     const float y = (float)row;
     switch (h->screen) {
-    case HUB_MAP: return row < 0 ? hub_card(row + WORLD_STAGES) : (HubBox){190 + 310 * y, 586, 280, 48};
-    case HUB_NEW:
-    case HUB_EXTRAS: return (HubBox){290, 126 + 46 * (y - (float)h->top), 700, 42};
+    case HUB_MAP: return row < 0 ? hub_card(row + WORLD_STAGES) : (HubBox){100 + 275 * y, 586, 255, 48};
+    case HUB_RULES:
+    case HUB_SETTINGS: return (HubBox){290, 126 + 46 * (y - (float)h->top), 700, 42};
     case HUB_ROSTER: return (HubBox){90, 126 + 46 * (y - (float)h->top), 500, 42};
     case HUB_REPLACE: return (HubBox){440, 340 + 56 * y, 400, 48};
-    default: return (HubBox){400, 270 + 56 * y, 480, 48};
+    case HUB_NEW: return (HubBox){290, 270 + 56 * y, 700, 48}; /* room for a seed */
+    default: return (HubBox){360, 270 + 56 * y, 560, 48};
     }
 }
 
 void hub_point(Hub *h, float x, float y, bool click)
 {
     for (int i = first(h); i < h->count; ++i) {
-        if (scrolls(h) && (i < h->top || i >= h->top + HUB_VISIBLE)) continue;
+        if (hub_scrolls(h) && (i < h->top || i >= h->top + HUB_VISIBLE)) continue;
         const HubBox b = hub_box(h, i);
         if (x < b.x || x >= b.x + b.w || y < b.y || y >= b.y + b.h) continue;
         if (h->typing && i != h->selected) {
@@ -320,7 +370,7 @@ void hub_point(Hub *h, float x, float y, bool click)
 
 void hub_wheel(Hub *h, int rows)
 {
-    if (!scrolls(h)) return;
+    if (!hub_scrolls(h)) return;
     int top = h->top - rows, most = h->count - HUB_VISIBLE;
     if (top > most) top = most;
     if (top < 0) top = 0;
@@ -389,7 +439,9 @@ unsigned hub_found(const Hub *h)
 bool hub_row_steps(const Hub *h, int row)
 {
     const HubItem item = h->rows[row].item;
-    return item == ROW_CHOICE || item == ROW_FRESH || item == ROW_SEED;
+    /* The rows of the map stand side by side, so left and right go along them. */
+    if (item == ROW_ROSTER) return h->screen == HUB_HOME || h->screen == HUB_TALE;
+    return item == ROW_CHOICE || item == ROW_FRESH || item == ROW_SEED || item == ROW_SLOT;
 }
 
 const RosterMember *hub_member(const Hub *h, int row)
@@ -401,56 +453,82 @@ bool hub_row_open(const Hub *h, int row)
 {
     const RosterMember *m = hub_member(h, row);
     if (m) return !*m->file.error;
-    return h->rows[row].item != ROW_CHOICE || choice_open(&h->draft, (Choice)h->rows[row].choice);
+    return h->rows[row].item != ROW_CHOICE || choice_open(chosen(h), (Choice)h->rows[row].choice);
+}
+
+static bool plays(const Choices *c, int member)
+{
+    return !*c->absent && c->value[CHOICE_FIGHTER] == member + 1;
+}
+
+static const char *member_text(const Hub *h, const RosterMember *m, int member)
+{
+    if (m && *m->file.error) return "Damaged";
+    if (!hub_manages(h)) return plays(chosen(h), member) ? "In play" : "Choose";
+    const bool story = plays(&h->tale, member) || plays(&h->parked, member), run = plays(&h->draft, member);
+    return story && run ? "In both modes" : story ? "In the story" : run ? "In the Randomizer" : m ? "Installed" : "Built in";
 }
 
 void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *value, size_t value_size)
 {
     static const char *const labels[] = {
         [ROW_SEED] = "Seed", [ROW_BEGIN] = "Start this run", [ROW_CONTINUE] = "Continue", [ROW_NEW] = "New run",
-        [ROW_EXTRAS] = "Fighter and extras", [ROW_STORY] = "Play the story", [ROW_ROSTER] = "Characters",
-        [ROW_LIST] = "Write a spoiler list", [ROW_BACK] = "Back", [ROW_REPLACE] = "Start the new run",
-        [ROW_RESUME] = "Continue", [ROW_FRESH] = "New game", [ROW_MEMBER] = "Sub-Zero", [ROW_IMAGE] = "Import from ROM",
-        [ROW_PACKAGE] = "Import from package",
-        [ROW_EXAMPLE] = "Add an example",
-        [ROW_FOLDER] = "Open their folder"};
+        [ROW_RULES] = "Rules", [ROW_SETTINGS] = "Settings", [ROW_ROSTER] = "Character", [ROW_LIST] = "Spoiler list",
+        [ROW_BACK] = "Back", [ROW_REPLACE] = "Start the new run", [ROW_RESUME] = "Continue", [ROW_FRESH] = "New game",
+        [ROW_SLOT] = "Save slot", [ROW_MEMBER] = "Sub-Zero", [ROW_IMPORT] = "Import character", [ROW_IMAGE] = "From ROM",
+        [ROW_PACKAGE] = "From package", [ROW_EXAMPLE] = "Add an example", [ROW_FOLDER] = "Open their folder"};
     const RosterMember *m = hub_member(h, row);
     const HubRow *r = &h->rows[row];
     const char *text = r->item == ROW_CHOICE ? choice_info[r->choice].label : labels[r->item];
     if (h->screen == HUB_SOUL && r->item == ROW_ROSTER) text = "Manage characters";
     if (h->screen == HUB_REPLACE && r->item == ROW_BACK) text = "Keep my run";
+    if (h->screen == HUB_SETTINGS && r->item == ROW_RULES) text = "Rules of new runs";
+    if (r->item == ROW_FRESH && !h->saved[h->slot]) text = "Start";
     if (m) text = m->file.name;
     snprintf(label, label_size, "%s", text);
     *value = 0;
-    if (r->item == ROW_RESUME) snprintf(value, value_size, "%s", h->saved);
-    if (r->item == ROW_CHOICE || r->item == ROW_FRESH) choice_text(&h->draft, (Choice)r->choice, value, value_size);
-    if (r->item == ROW_SEED) snprintf(value, value_size, "%s%s", h->draft.seed, h->typing ? "_" : "");
-    if (r->item == ROW_ROSTER && h->screen == HUB_SOUL)
-        snprintf(value, value_size, "%u installed", h->draft.roster ? h->draft.roster->count : 0);
-    else if (r->item == ROW_ROSTER) snprintf(value, value_size, "Choose");
-    if (r->item == ROW_MEMBER) snprintf(value, value_size, "%s", m && *m->file.error ? "Damaged" : r->choice + 1 == h->draft.value[CHOICE_FIGHTER] && !*h->draft.absent ? "In play" : "Choose");
-    if (r->item == ROW_IMAGE) snprintf(value, value_size, "Trilogy");
-    if (r->item == ROW_PACKAGE) snprintf(value, value_size, ".soul");
-    if (r->item == ROW_CONTINUE) snprintf(value, value_size, "%s", h->run.won ? "Finished" : h->run.over ? "Over" : h->rules.seed);
+    switch (r->item) {
+    case ROW_RESUME: snprintf(value, value_size, "%s", h->saved[h->slot]); break;
+    case ROW_CHOICE:
+    case ROW_FRESH: choice_text(chosen(h), (Choice)r->choice, value, value_size); break;
+    case ROW_SEED: snprintf(value, value_size, "%s%s", h->draft.seed, h->typing ? "_" : ""); break;
+    case ROW_SLOT: snprintf(value, value_size, "%d:  %s", h->slot + 1, h->saved[h->slot] ? h->saved[h->slot] : "Empty"); break;
+    case ROW_ROSTER:
+        if (h->screen == HUB_SOUL) snprintf(value, value_size, "%u installed", h->draft.roster ? h->draft.roster->count : 0);
+        /* The map has no room for both. */
+        else if (h->screen != HUB_MAP) choice_text(chosen(h), CHOICE_FIGHTER, value, value_size);
+        break;
+    case ROW_RULES: snprintf(value, value_size, "Choose"); break;
+    case ROW_MEMBER: snprintf(value, value_size, "%s", member_text(h, m, r->choice)); break;
+    case ROW_IMAGE: snprintf(value, value_size, "Trilogy"); break;
+    case ROW_PACKAGE: snprintf(value, value_size, ".soul"); break;
+    case ROW_CONTINUE: snprintf(value, value_size, "%s", h->run.won ? "Finished" : h->run.over ? "Over" : h->rules.seed); break;
+    default: break;
+    }
 }
 
 const char *hub_note(const Hub *h)
 {
     if (h->selected < 0) return "";
-    switch (h->rows[h->selected].item) {
+    const HubItem item = h->rows[h->selected].item;
+    switch (item) {
     case ROW_CHOICE: return choice_info[h->rows[h->selected].choice].note;
-    case ROW_FRESH: return "Has its own save, beside the one of the main menu";
+    case ROW_RESUME: return choices_original(&h->tale) ? "The original game, from the last save" : "From the last save, with your character and settings";
+    case ROW_FRESH: return choices_original(&h->tale) ? "The original game. Left and right: difficulty" : "With your character and settings. Left and right: difficulty";
+    case ROW_SLOT: return "Two stories side by side, each with its own save, character and settings";
     case ROW_SEED: return h->typing ? "Type any text. The same text gives the same run" : "Left and right: another one. Enter: type your own";
+    case ROW_CONTINUE: return "The stage map of your run";
     case ROW_NEW: return "Choose a seed and the rules";
-    case ROW_STORY: return "The original game with your fighter, controls and display";
-    case ROW_EXTRAS: return "Who you play, how it controls and what it shows";
+    case ROW_RULES: return "What a run asks of you and what lies where. It keeps them once it has begun";
+    case ROW_SETTINGS: return h->story ? "Difficulty, save slot, controls and what is shown. Only for the story" : "Rules, controls and what is shown. Only for the Randomizer";
     case ROW_ROSTER: return h->screen == HUB_SOUL ? "Who is installed and what they can do, an example to change, and their folder"
-                                                  : "Who is installed and what they can do. More of them: main menu, Extras, S.O.U.L.";
+                                                  : "Who you play. More of them: main menu, Extras, S.O.U.L.";
+    case ROW_IMPORT: return "From your own Mortal Kombat Trilogy, or a character that somebody made";
     case ROW_IMAGE: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2. Needed once, then its fighters are your own files";
     case ROW_PACKAGE: return "A character that somebody made. It can also be dropped on this window";
     case ROW_EXAMPLE: return "A drawn figure with two moves, to change into a character of your own";
     case ROW_FOLDER: return "Put packages there or change them. Come back to this screen to see them";
-    case ROW_LIST: return "Where everything is, as a text file. For when you are stuck";
+    case ROW_LIST: return "Writes where everything is into a text file. For when you are stuck";
     default: return "";
     }
 }

@@ -157,12 +157,12 @@ void rom(Canvas &c, const Front &f, float a)
     c.outline({b.x, b.y}, {b.x + b.w, b.y + b.h}, 6, fade(0x00dff690, a), 1.5f);
     rows(c, f, a);
     notice(c, f, a, 526);
-    footer(c, f, a, "Select", f.first ? "Exit" : "Back");
+    footer(c, f, a, "Select", f.first ? "Quit" : "Back");
 }
 
 void browse(Canvas &c, const Front &f, float a)
 {
-    heading(c, a, 62, f.picker == SCREEN_HUB && f.packages ? "CHOOSE A PACKAGE" : "CHOOSE YOUR ROM");
+    heading(c, a, 62, f.picker != SCREEN_HUB ? "CHOOSE YOUR ROM" : f.packages ? "CHOOSE A PACKAGE" : "CHOOSE THE TRILOGY ROM");
     std::string where = f.folder ? f.folder : "Places";
     c.text({MIDDLE, 114}, 19, fade(MUTED, a), clip(c, where, 19, 800, true).c_str(), .5f);
     c.box({228, 158}, {1052, 578}, 10, fade(0x0f294a70, a));
@@ -178,9 +178,13 @@ void browse(Canvas &c, const Front &f, float a)
         Color icon = fade(e.folder ? 0x6f94b0ff : ICE, a);
         float x = b.x + 20, y = b.y + 21;
         if (!e.path) {
-            c.line({x + 9, y + 7}, {x + 9, y - 6}, icon, 2);
-            c.line({x + 9, y - 7}, {x + 3, y - 1}, icon, 2);
-            c.line({x + 9, y - 7}, {x + 15, y - 1}, icon, 2);
+            // Up, or left on the first list, which leads back to the menu.
+            auto at = [&](float along, float across) {
+                return f.folder ? Point{x + 9 + across, y - along} : Point{x + 9 - along, y + across};
+            };
+            c.line(at(-7, 0), at(6, 0), icon, 2);
+            c.line(at(7, 0), at(1, -6), icon, 2);
+            c.line(at(7, 0), at(1, 6), icon, 2);
         } else if (e.folder) {
             c.box({x, y - 8}, {x + 8, y - 2}, 1.5f, icon);
             c.box({x, y - 5}, {x + 19, y + 8}, 2, icon);
@@ -211,13 +215,15 @@ void options(Canvas &c, const Front &f, float a)
 
 void page(Canvas &c, const Front &f, float a)
 {
-    static const char *const names[PAGE_COUNT] = {"VIDEO", "AUDIO", "CONTROLS", "GAME"};
+    static const char *const names[PAGE_COUNT] = {"VIDEO", "AUDIO", "CONTROLS", "GAMEPLAY"};
     heading(c, a, 62, names[f.screen - SCREEN_PAGE]);
     rows(c, f, a);
     const Row &row = f.rows[f.selected];
     if (f.notice[0]) notice(c, f, a, 622);
     else if (row.item == ITEM_SETTING)
-        c.text({MIDDLE, 622}, 20, fade(MUTED, a), setting_note(f.prefs, row.setting), .5f);
+        c.text({MIDDLE, 622}, 20, fade(MUTED, a), front_note(&f), .5f);
+    if (f.screen == SCREEN_PAGE + PAGE_GAME && f.behind != SCREEN_PAUSE)
+        c.text({MIDDLE, 276}, 20, fade(MUTED, a), "Difficulty, rules and fighting controls belong to Story and Randomizer: Play, then Settings.", .5f);
     footer(c, f, a, row.item == ITEM_SETTING ? "Change" : "Select", "Back");
 }
 
@@ -290,8 +296,8 @@ void draw_front_end(Canvas &c, const Front &f)
     case SCREEN_PLAY:
     case SCREEN_EXTRAS:
         rows(c, f, a);
-        notice(c, f, a, f.hub && f.screen == SCREEN_MAIN ? 630 : 618);
-        if (f.screen == SCREEN_EXTRAS && f.selected == 0) c.text({MIDDLE, 618}, 19, fade(MUTED, a), "Scriptable Object & Unit Loader: import characters and manage them", .5f);
+        notice(c, f, a, 632);
+        if (!f.notice[0]) c.text({MIDDLE, 632}, 19, fade(MUTED, a), front_note(&f), .5f);
         footer(c, f, a, "Select", f.screen == SCREEN_MAIN ? nullptr : "Back");
         break;
     case SCREEN_HUB: draw_hub(c, *f.hub, f, a); break;

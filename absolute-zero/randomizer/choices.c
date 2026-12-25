@@ -33,8 +33,8 @@ const ChoiceInfo choice_info[CHOICE_COUNT] = {
     [CHOICE_ALL_KEYS] = {"all_keys", "All keys", "Every door opens from the start", "For trying things out", 0, 1, 0, off_on},
     [CHOICE_ALL_POWERS] = {"all_powers", "All powers", "Every power from the start", NULL, 0, 1, 0, off_on},
 
-    [CHOICE_FIGHTER] = {"fighter", "Fighter", "Who you play. More of them: main menu, Extras, S.O.U.L.", "Fighter", 0, 0, 0, NULL},
-    [CHOICE_OUTFIT] = {"outfit", "Outfit", "Color of the clothing", NULL, 0, OUTFIT_HUE, 0, outfits},
+    [CHOICE_FIGHTER] = {"fighter", "Fighter", "Who you play. More of them: main menu, Extras, S.O.U.L.", NULL, 0, 0, 0, NULL},
+    [CHOICE_OUTFIT] = {"outfit", "Outfit", "Color of the clothing", "Fighter", 0, OUTFIT_HUE, 0, outfits},
     [CHOICE_HUE] = {"hue", "Color", "Around the color wheel, from red over green and blue", NULL, 0, 35, 20, NULL},
     [CHOICE_TURN] = {"turn", "Turning", "Automatic: face the way you walk, and hold Turn to walk backwards", "Controls", 0, 1, 0, turns},
     [CHOICE_ATTACK] = {"attack", "Attacks", "Modern: one attack button, and a direction decides the attack", NULL, 0, 1, 0, styles},
@@ -43,16 +43,37 @@ const ChoiceInfo choice_info[CHOICE_COUNT] = {
     [CHOICE_RUN] = {"run", "Running", "Automatic: run, and hold Run to walk", NULL, 0, 1, 0, runs},
     [CHOICE_MAP] = {"map", "Minimap", "The stage around you, with what still lies there", "Display", 0, 1, 1, off_on},
     [CHOICE_NEWS] = {"messages", "Messages", "Names what you find, and where it belongs", NULL, 0, 1, 1, off_on},
-    [CHOICE_TOASTY] = {"toasty", "Toasty!", "From your own Mortal Kombat Trilogy image", NULL, 0, 1, 1, off_on},
+    [CHOICE_TOASTY] = {"toasty", "Toasty!", "With Mortal Kombat Trilogy imported from ROM", NULL, 0, 1, 1, off_on},
     [CHOICE_AFTER] = {"after", "After a stage", "Where a cleared stage leads", "Stages", 0, 1, 0, after},
     [CHOICE_STORY] = {"story", "Temple's opening", "The story and the walk to the gate", NULL, 0, 1, 0, scenes},
-    [CHOICE_VOICE] = {"voice", "Opening voices", "One line of the opening from the Trilogy image. The seed picks it", NULL, 0, 1, 1, off_on},
+    [CHOICE_VOICE] = {"voice", "Opening voices", "One line of the opening, with Trilogy imported from ROM. The seed picks it", NULL, 0, 1, 1, off_on},
 };
 
 void choices_default(Choices *c)
 {
     memset(c, 0, sizeof *c);
     for (int i = 0; i < CHOICE_COUNT; ++i) c->value[i] = choice_info[i].normal;
+}
+
+/* The rows that the story has. The others are about the way through a run. */
+static bool told(int i)
+{
+    return i >= RUN_CHOICES && i != CHOICE_AFTER && i != CHOICE_STORY;
+}
+
+void choices_plain(Choices *c)
+{
+    choices_default(c);
+    for (int i = RUN_CHOICES; i < CHOICE_COUNT; ++i)
+        if (told(i) && i != CHOICE_HUE) c->value[i] = 0;
+}
+
+bool choices_original(const Choices *c)
+{
+    if (*c->absent) return false;
+    for (int i = RUN_CHOICES; i < CHOICE_COUNT; ++i)
+        if (told(i) && i != CHOICE_HUE && c->value[i]) return false;
+    return true;
 }
 
 static int highest(const Choices *c, Choice which)

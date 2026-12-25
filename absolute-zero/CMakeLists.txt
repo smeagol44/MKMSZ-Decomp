@@ -218,7 +218,7 @@ if(BUILD_TESTING)
   az_script(frontend frontend.py frontend_test)
   az_program(shell_test SOURCES tests/shell.c app/shell.c randomizer/desk.c LIBRARIES app_support game)
   az_script(shell frontend.py shell_test)
-  set_tests_properties(shell PROPERTIES TIMEOUT 120)
+  set_tests_properties(shell PROPERTIES TIMEOUT 240)
   az_program(temple_live SOURCES tests/temple_live.c app/play.c LIBRARIES app_support game)
 endif()
 

@@ -21,14 +21,15 @@ Open **Extras** in the main menu, then **S.O.U.L.**
 
 | Row | What it does |
 |---|---|
-| Import from ROM | Takes your own Mortal Kombat Trilogy image (N64, USA, Rev. 2; `.z64`, `.v64` or `.n64`). |
-| Import from package | Takes a `.soul` file. Dropping either on the window does the same. |
+| Import character, From ROM | Takes your own Mortal Kombat Trilogy image (N64, USA, Rev. 2; `.z64`, `.v64` or `.n64`). |
+| Import character, From package | Takes a `.soul` file. Dropping either on the window does the same while one of these screens is open. |
 | Manage characters | Everybody who is installed, with portrait, moves and commands. A damaged package shows its first mistake with file and line. |
 | Add an example | In that list. Writes *Ember*, a complete character to play and to change. It needs no other game. |
 | Open their folder | In that list. Shows where packages lie: `characters/` in the application's data folder. |
 
-Who plays is chosen in **Randomizer**, under **Characters**. If the chosen one is
-missing or damaged, the menu says so and doesn't start with somebody else.
+Everybody who is installed can play in both modes. Who plays is chosen under **Play**,
+in **Story** and in **Randomizer**, under **Character**. If the chosen one is missing or
+damaged, the menu says so and doesn't start with somebody else.
 
 The image is read once. Its 28 fighters become 28 folders in a few seconds, and
 later launches need only those. An import never touches a
@@ -55,7 +56,7 @@ your own use. Don't pass them on.
    soul check characters/shade
    ```
 
-4. Choose the character in **Randomizer**, **Characters** and start a run or the story. A change
+4. Choose the character under **Play**, in **Story** or **Randomizer**, and start. A change
    takes effect the next time a stage opens.
 5. To give a character of your own to somebody, pack him:
 

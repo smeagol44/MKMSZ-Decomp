@@ -137,8 +137,8 @@ character or Randomizer. Faces are entered after that decision now, and the test
 
 **Extras → S.O.U.L.** in the main menu imports the Trilogy image or a `.soul` file, also by
 drag and drop. Its list shows who is installed, with a portrait and his moves and
-commands, adds an example character, and opens the folder. **Randomizer → Characters**
-only chooses who plays. A damaged package stays in the list
+commands, adds an example character, and opens the folder. **Character**, under Play in
+Story and in Randomizer, only chooses who plays. A damaged package stays in the list
 with its first mistake, by file and line, and can't be chosen. If a chosen character
 is gone or damaged, the choice stays, the menu says what helps, and nothing starts with
 somebody else in his place. Runs, extras and the old choice of a fighter from Entropy I are

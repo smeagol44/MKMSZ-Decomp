@@ -1,20 +1,35 @@
 #ifndef AZ_HUB_H
 #define AZ_HUB_H
-/* The Randomizer's own menus: a run and its stages, the choices for a new
- * one and the extras. Beside them S.O.U.L., where characters are imported and
- * managed. State only, as app/frontend.h: it opens nothing and draws nothing, and randomizer/desk.c carries out what it asks for.
+/* The menus of the two ways to play, each with its own character and
+ * settings: the story, and the Randomizer with a run, its stages and the rules
+ * of a new one. Beside them S.O.U.L., where characters are imported and
+ * managed for both. State only, as app/frontend.h: it opens nothing and draws
+ * nothing, and randomizer/desk.c carries out what it asks for.
  * Positions are on the logical 1280 x 720 canvas. */
 #include "choices.h"
 
-typedef enum { HUB_HOME, HUB_MAP, HUB_NEW, HUB_EXTRAS, HUB_REPLACE, HUB_TALE, HUB_ROSTER, HUB_SOUL } HubScreen;
+typedef enum {
+    HUB_HOME, /* the Randomizer */
+    HUB_TALE, /* the story */
+    HUB_SOUL,
+    /* The three above are doors: the front end leads there, and back from there. */
+    HUB_MAP,
+    HUB_NEW,
+    HUB_RULES,
+    HUB_REPLACE,
+    HUB_SETTINGS, /* of the story or the Randomizer */
+    HUB_ROSTER,   /* to choose who plays, or from S.O.U.L. to manage them */
+    HUB_IMPORT,
+    HUB_SCREENS
+} HubScreen;
 typedef enum { HUB_UP, HUB_DOWN, HUB_LEFT, HUB_RIGHT, HUB_ACCEPT, HUB_BACK } HubNav;
 typedef enum {
     HUB_NOTHING,
-    HUB_CLOSE,  /* back to the main menu, from HUB_SOUL to its extras */
+    HUB_CLOSE,  /* back to where the front end came from */
     HUB_BEGIN,  /* a new run from Hub.draft */
     HUB_ENTER,  /* play Hub.stage of the run */
-    HUB_STORY,  /* the game as it is, with the extras. Hub.resume: go on from its save */
-    HUB_SAVE,   /* the extras changed */
+    HUB_STORY,  /* play the story. Hub.resume: go on from its save */
+    HUB_SAVE,   /* the choices of this way to play changed */
     HUB_LOOK,   /* read the installed characters again */
     HUB_IMAGE,  /* choose the other image */
     HUB_PACKAGE, /* choose a package */
@@ -28,8 +43,8 @@ typedef struct {
     float x, y, w, h;
 } HubBox;
 typedef enum {
-    ROW_CHOICE, ROW_SEED, ROW_BEGIN, ROW_CONTINUE, ROW_NEW, ROW_EXTRAS, ROW_STORY, ROW_ROSTER, ROW_LIST, ROW_BACK,
-    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_MEMBER, ROW_IMAGE, ROW_PACKAGE, ROW_EXAMPLE, ROW_FOLDER
+    ROW_CHOICE, ROW_SEED, ROW_BEGIN, ROW_CONTINUE, ROW_NEW, ROW_RULES, ROW_SETTINGS, ROW_ROSTER, ROW_LIST, ROW_BACK,
+    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_SLOT, ROW_MEMBER, ROW_IMPORT, ROW_IMAGE, ROW_PACKAGE, ROW_EXAMPLE, ROW_FOLDER
 } HubItem;
 typedef struct {
     HubItem item;
@@ -37,20 +52,24 @@ typedef struct {
     const char *section; /* a heading above the row */
 } HubRow;
 
-enum { HUB_ROWS = ROSTER_MOST + 5, HUB_VISIBLE = 10 };
+enum { HUB_ROWS = ROSTER_MOST + 5, HUB_VISIBLE = 10, STORY_SLOTS = 2 };
 typedef struct Hub {
-    HubScreen screen, back; /* where the extras lead back to */
-    HubScreen list;         /* where the characters lead back to: HUB_EXTRAS to choose one, HUB_SOUL to manage them */
-    int from;               /* the row there */
+    HubScreen screen;
+    HubScreen up[HUB_SCREENS]; /* where each leads back to */
+    int last[HUB_SCREENS];     /* and the row there */
+    bool story;                /* the settings and the character are the story's */
     HubRow rows[HUB_ROWS];
     int count, selected, top;
-    Choices draft;          /* for a new run, and the extras in use */
+    Choices draft;          /* for a new run, and the Randomizer's settings in use */
+    Choices tale;           /* the story's. Of a run's rules it has the difficulty */
+    Choices parked;         /* those of the story in the other save slot */
     /* The run. The menu only reads it. */
     bool have_run;
     Choices rules;
     Progress run;
     Plan plan;
-    const char *saved;      /* stage of the story's newest save, or NULL */
+    const char *saved[STORY_SLOTS]; /* stage of the story's newest save, or NULL */
+    int slot;
     bool typing, fresh, resume; /* fresh: the first letter replaces the seed */
     int stage;              /* index into world_stages */
     char notice[192];
@@ -60,13 +79,15 @@ typedef struct Hub {
 } Hub;
 
 void hub_open(Hub *h);
+void hub_swap(Hub *h); /* to the story in the other save slot */
 /* The installed characters changed. */
 void hub_roster(Hub *h, const Roster *roster);
 /* Show this one, if their screen is open. */
 void hub_seek(Hub *h, const char *id);
-/* To the map if there is a run, else to the first screen. */
-void hub_enter(Hub *h);
-void hub_soul(Hub *h);
+/* Through a door, or straight to the map of the run. */
+void hub_enter(Hub *h, HubScreen screen);
+/* A file that the player offers is a character here. */
+bool hub_imports(const Hub *h);
 void hub_nav(Hub *h, HubNav nav);
 void hub_point(Hub *h, float x, float y, bool click);
 void hub_wheel(Hub *h, int rows);
@@ -85,6 +106,8 @@ HubBox hub_card(int stage);
 void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *value, size_t value_size);
 const char *hub_note(const Hub *h);
 bool hub_row_open(const Hub *h, int row);
+bool hub_scrolls(const Hub *h);
+bool hub_manages(const Hub *h); /* the characters, instead of choosing one */
 /* The character in the row, NULL for Sub-Zero and for other rows. */
 const RosterMember *hub_member(const Hub *h, int row);
 bool hub_row_steps(const Hub *h, int row); /* left and right change it */

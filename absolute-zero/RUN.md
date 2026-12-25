@@ -24,7 +24,16 @@ The first launch asks for the image. Drop it on the window or choose
 image named `MKMSZ.z64` next to the program or AppImage is found without
 asking. The location is remembered and checked at every launch. If the
 image is gone or has changed, the same screen returns. The main menu
-follows, and **Play** offers **Continue** when there is a save.
+follows:
+
+| Main menu | What is in it |
+|---|---|
+| **Play** | **Story**, the original game, and the **Randomizer**. Each has *Start* or *New run*, *Continue* when there is something to continue, *Character*, and *Settings* of its own |
+| **Options** | What holds for the whole program: *Video*, *Audio*, *Controls*, *Gameplay* and *Change ROM* |
+| **Extras** | **S.O.U.L.**, where characters are imported and managed for both modes |
+| **Quit** | |
+
+Every screen ends with **Back**.
 
 | Menus | Keyboard | Gamepad (Xbox labels) |
 |---|---|---|
@@ -59,21 +68,39 @@ and `--gpu d3d12` exists for deliberate comparison.
 
 ## Options
 
-The main menu and the pause menu have the same options. Changes show at once
-and are saved.
+The main menu and the pause menu have the same options, except for *Change ROM*,
+which only the main menu has. Changes show at once and are saved.
 
 | Page | What it has |
 |---|---|
 | Video | **Picture** chooses between two complete looks. *Original* is the console's 240 lines in 4:3 at 30 pictures per second with its own texture filter. *Enhanced*, the default, is wide, sharp and smooth. Below it are the parts: fullscreen, aspect ratio, place of the status display, resolution, scaling, textures, antialiasing, frame rate, V-Sync and smooth motion |
 | Audio | Volume, separate music and effects, stereo or mono, sound in the background |
 | Controls | Keys and buttons, stick threshold, vibration |
-| Game | Difficulty of new games, pause in the background |
+| Gameplay | Pause in the background |
+| Change ROM | Another copy of your image, for example after it moved |
 
-No option changes how the game plays. A wide picture shows more of the
+Difficulty belongs to each mode and is in its *Settings*. No option changes how the
+game plays. A wide picture shows more of the
 stage to both sides, but fighters act, appear and leave as they do on the
 console. *Scaling* matters only for a resolution below that of the window.
 Vibration needs a gamepad with motors and follows the places where the
 original used the Rumble Pak.
+
+## Story
+
+**Start** begins the original game. Left and right on that row choose the
+difficulty. Once there is a save, the row is called **New game** and **Continue**
+stands above it with the stage that it leads to.
+
+- **Character**: Sub-Zero, or anybody who is [installed](#other-fighters).
+- **Settings**: difficulty, save slot, colors, other controls, minimap and
+  messages. They are the story's own, apart from those of the Randomizer.
+
+As long as Sub-Zero plays and the settings are as they came, this is exactly the
+original game. The two save slots are two stories side by side, each with its own
+character and settings. Slot 1 has the save of earlier versions. Slot 2 has that of
+the story which used to be in the Randomizer, with the fighter and the settings
+that it had there.
 
 ### First playthrough
 
@@ -112,33 +139,34 @@ After the end of a game the main menu returns.
 | Linux and Deck | `~/.local/share/AbsoluteZero/` |
 | Windows | `%APPDATA%\AbsoluteZero\` |
 
-`campaign.sav` holds up to 14 records in the game's own format, and
-`settings.ini` is plain text. Keep a backup of the save before you
+`campaign.sav` holds up to 14 records in the game's own format, `settings.ini`
+is plain text, and so is `story.txt` with the story's character and settings. The
+second save slot has both files in `randomizer`. Keep a backup of the save before you
 experiment. Practice starts share it if you choose Yes. If the file is
 damaged, the menu says so and leaves it alone.
 
 Development builds up to Aurora V kept both in a folder named `Aurora`
 inside this one. The first launch copies the save out of it once and never
-changes the originals. If that fails, Play stays on hold and tries again each
+changes the originals. If that fails, the story doesn't start and tries again each
 time, so that a new save can't hide the old ones. Check free space and
 permissions of the folder. A build from before that change does not see newer
 saves.
 
 ## Randomizer
 
-**Randomizer** in the main menu opens a second way to play. All eight stages
+**Play**, **Randomizer** is a second way to play. All eight stages
 are open from the start, and keys, powers and items lie somewhere else in every
-seed. Your normal game and its saves are not touched.
+seed. The story and its saves are not touched.
 
 - **New run**: a seed (type one, or keep the one that is offered) and the
   rules. Everything you need can always be reached.
-- **The stage map** shows what you have found, which keys belong where and how
+- **Continue** opens the stage map. It shows what you have found, which keys belong where and how
   many places are in reach. A run is written to disk as you play. Leave a stage
   at any time; it starts again when you return, without what you took.
-- **Fighter and extras**: another fighter, colors, other controls, minimap and
-  messages. They can change between stages.
-- **Play the story**: the normal game with those extras, and its own save.
-- **Write a spoiler list** tells where everything is.
+- **Character** and **Settings**: another fighter, the rules of new runs, colors,
+  other controls, minimap and messages. They can change between stages, but a run
+  keeps the rules that it began with.
+- **Spoiler list**, on the stage map, writes down where everything is.
 
 Stand at an item and use Interact to take it. In the inventory, Run switches
 pages: four boxes, the keys of this stage and the powers.
@@ -147,17 +175,18 @@ pages: four boxes, the keys of this stage and the powers.
 
 Scorpion, Kitana, Liu Kang, Sektor and 24 more come from your own image of **Mortal
 Kombat Trilogy for Nintendo 64, USA Rev. 2** (12 MiB, `.z64`, `.v64` or `.n64`).
-In the main menu open **Extras**, **S.O.U.L.** and choose **Import from ROM**, or
-drop the image on the window. All 28 become packages in the folder `characters`, and from then on the image isn't
+In the main menu open **Extras**, **S.O.U.L.**, **Import character** and choose
+**From ROM**, or drop the image on the window while one of these screens is open. All 28 become packages in the folder `characters`, and from then on the image isn't
 needed for them. It is only read. While it stays where it was it also brings
 "Toasty!" and other voices for Temple's opening, both of which can be switched off.
 
 **Manage characters** lists everybody who is installed, with his moves. **Add an
-example** writes a character to change, without any other game. **Import from
-package** takes a `.soul` file from somebody else. [How to make one](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul.md#make-a-character).
+example** writes a character to change, without any other game. **Import character**,
+**From package** takes a `.soul` file from somebody else. [How to make one](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul.md#make-a-character).
 
-Choose who plays in **Randomizer**, under **Characters**. If the chosen one is missing or
-damaged, the menu says so and keeps the choice until you import him or pick another.
+Everybody who is installed can play in both modes. Choose under **Character** in
+**Story** and in **Randomizer**. If the chosen one is missing or damaged, the menu
+says so and keeps the choice until you import him or pick another.
 
 Packages made from the image hold pictures and sounds of that game. Keep them to
 yourself.
@@ -170,7 +199,7 @@ are on one page. A move opens with the experience, or the Randomizer's pickup, o
 that it stands for. **Manage characters** shows them for each fighter too.
 
 Files are in the folder below, under `randomizer`: `run.txt`, the run before it,
-`extras.txt` and the spoiler list. Characters lie beside it, in `characters`.
+`extras.txt` with its character and settings, and the spoiler list. Characters lie beside it, in `characters`.
 
 ## Command line
 
