@@ -1,14 +1,38 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["fireball", "air-fireball", "scream", "flight"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [["FIREBALL"], ["FORWARD, FORWARD,", "LOW PUNCH."]]
+    },
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["FLIGHT"],
+        ["BACK, BACK,", "FORWARD, HIGH KICK."],
+        ["HOLD A DIRECTION TO", "STEER HER THROUGH", "THE AIR."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [
+        ["AIR FIREBALL"],
+        ["FORWARD, FORWARD,", "LOW PUNCH."],
+        ["A FIREBALL DOWN", "FROM THE AIR."]
+      ]
+    },
     "ice-clone": {"icon": "empty", "help": "empty"},
-    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [
+        ["BANSHEE SCREAM"],
+        ["FORWARD, FORWARD,", "FORWARD, HIGH", "PUNCH."],
+        ["STUNS AN ENEMY WITH", "HER VOICE."]
+      ]
+    },
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}

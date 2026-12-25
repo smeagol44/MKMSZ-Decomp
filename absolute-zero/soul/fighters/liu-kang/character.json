@@ -1,15 +1,30 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["high-fire", "low-fire", "air-fire", "flying-kick", "bicycle-kick"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [["HIGH FIREBALL"], ["FORWARD, FORWARD,", "HIGH PUNCH."]]
+    },
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
-    "ice-clone": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [["FLYING KICK"], ["FORWARD, FORWARD,", "HIGH KICK."]]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [["AIR FIREBALL"], ["FORWARD, FORWARD,", "HIGH PUNCH."]]
+    },
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [["LOW FIREBALL"], ["FORWARD, FORWARD,", "LOW PUNCH."]]
+    },
     "ice-shatter": {"icon": "empty", "help": "empty"},
-    "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
+    "super-slide": {
+      "icon": "icons/super-slide.png",
+      "help": [["BICYCLE KICK"], ["BACK, FORWARD, LOW", "KICK."]]
+    },
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}
   },

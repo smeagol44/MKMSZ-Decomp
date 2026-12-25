@@ -1,0 +1,16 @@
+{
+  "title": "Hat Throw",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "low-punch", "sequence": ["back", "forward"], "window": 20}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "throw"},
+    {"do": "animate", "animation": "hat", "rate": 1},
+    {"do": "throw", "projectile": "hat"},
+    {"do": "wait", "steps": 6},
+    {"do": "finish", "rate": 1},
+    {"do": "animate", "animation": "hat-back", "rate": 2},
+    {"do": "end"}
+  ]
+}

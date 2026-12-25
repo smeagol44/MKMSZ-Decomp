@@ -1,0 +1,16 @@
+{
+  "title": "Air Plasma Burst",
+  "power": "air-ice-blast",
+  "cost": 28,
+  "only_in_air": true,
+  "commands": [{"press": "high-punch", "sequence": ["back", "back"], "window": 20}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "hover"},
+    {"do": "show", "animation": "beam", "frame": 2},
+    {"do": "throw", "projectile": "air-beam"},
+    {"do": "wait", "steps": 3},
+    {"do": "leap", "y": 0, "gravity": 1.6},
+    {"do": "end"}
+  ]
+}

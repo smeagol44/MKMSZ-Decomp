@@ -1,1 +1,36 @@
-{}
+{
+  "skull": {
+    "art": "skull",
+    "speed": 14.4,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [122, 18, 97, 20], "damage": 13, "blocked_damage": 2, "reaction": "skull"},
+    "sound": "skull"
+  },
+  "skull-2": {
+    "art": "skull",
+    "speed": 14.4,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [122, 18, 97, 20], "damage": 9, "blocked_damage": 2, "reaction": "skull"},
+    "sound": "skull"
+  },
+  "skull-3": {
+    "art": "skull",
+    "speed": 14.4,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [122, 18, 97, 20], "damage": 9, "blocked_damage": 2, "reaction": "skull"},
+    "sound": "skull"
+  },
+  "rising": {
+    "art": "rising",
+    "speed": 0,
+    "at": [-72, 30],
+    "level": "body",
+    "from": "floor",
+    "y": -16,
+    "strike": {"box": [50, -20, 100, 60], "damage": 8, "blocked_damage": 3, "reaction": "thrown-up"},
+    "life": 22
+  }
+}

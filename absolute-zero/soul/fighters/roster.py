@@ -17,7 +17,7 @@ used here. Only a developer needs this; a template holds nothing of either game.
 
 A plan names scripts like this: "1:9/4" is phase 4 of entry 9 of his second
 table, "1:9" all of its phases. "0+1" joins phases, "~" behind one reverses it,
-"[1:3]" takes a part, and "@2" behind everything loops to picture 2.
+"!" takes what is drawn over him, "[1:3]" a part, and "@2" behind everything loops to picture 2.
 "recolor" lists, by palette, those that the donor shows in other colors than his.
 "^1:9/0,2" keeps what the donor draws over him, with "#0x1234" for its colors.
 "0x1234" in place of "1:9" is a script by its place, "fx:4" one of the effects
@@ -222,8 +222,8 @@ class Fighter:
         for part in phases.split(",") if phases else [str(i) for i in range(len(got) if not bounded else 1)]:
             row = []
             for one in part.split("+"):
-                n, back, a, b = re.fullmatch(r"(\d+)(~?)(?:\[(\d*):(\d*)\])?", one).groups()
-                frames = got[int(n)]
+                n, over, back, a, b = re.fullmatch(r"(\d+)(!?)(~?)(?:\[(\d*):(\d*)\])?", one).groups()
+                frames = [v for _, kind, v in self.read(at, 24)[int(n)] if kind in ("create", "helper")] if over else got[int(n)]
                 frames = frames[int(a or 0) : int(b) if b else None]
                 row += frames[::-1] if back else frames
             rows.append(row)
@@ -500,7 +500,7 @@ class Fighter:
         for ref in refs:
             words = [int(ref[1:], 16)] if ref.startswith("#") else [w for row in self.reference(ref)[0] for w in row]
             for w in words:
-                made, colors = self.picture(w, name, spec.get("origin"), spec.get("mirror", False))
+                made, colors = self.picture(w, name, spec.get("origin" if key == "flight" else f"{key}_origin"), spec.get("mirror", False))
                 found = found or colors
                 rows.append([made, steps])
         return rows, found

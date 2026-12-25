@@ -1,0 +1,17 @@
+{
+  "title": "Air Fireball",
+  "power": "air-ice-blast",
+  "cost": 28,
+  "only_in_air": true,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 18}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "hover"},
+    {"do": "sound", "sound": "fire-shout"},
+    {"do": "animate", "animation": "air-fire", "rate": 1},
+    {"do": "throw", "projectile": "air-fire"},
+    {"do": "wait", "steps": 2},
+    {"do": "leap", "y": 0, "gravity": 1.6},
+    {"do": "end"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Flying Kick",
+  "power": "directional-ice",
+  "cooldown": 40,
+  "commands": [{"press": "high-kick", "sequence": ["forward", "forward"], "window": 18}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "kick"},
+    {"do": "sound", "sound": "kick-shout"},
+    {"do": "animate", "animation": "fly-kick", "rate": 1},
+    {
+      "do": "leap",
+      "forward": 16,
+      "y": -5.2,
+      "gravity": 1.28,
+      "strike": {"box": [99, 33, 75, 48], "damage": 23, "blocked_damage": 4, "reaction": "kick"},
+      "strike_when": "always",
+      "rate": 0
+    },
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

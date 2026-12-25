@@ -1,0 +1,41 @@
+{
+  "title": "Blade Fury",
+  "power": "ice-shatter",
+  "cooldown": 64,
+  "commands": [{"press": "low-punch", "sequence": ["back", "back", "back"], "window": 34}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "fury"},
+    {"do": "animate", "animation": "fury", "rate": 1},
+    {"do": "finish", "rate": 1},
+    {"do": "sound", "sound": "fury"},
+    {"do": "animate", "animation": "fury-loop", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [90, 12, 80, 74], "damage": 8, "blocked_damage": 2, "reaction": "cut"},
+      "steps": 1
+    },
+    {"do": "sound", "sound": "fury"},
+    {"do": "animate", "animation": "fury-loop", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [90, 12, 80, 74], "damage": 8, "blocked_damage": 2, "reaction": "cut"},
+      "steps": 1
+    },
+    {"do": "sound", "sound": "fury"},
+    {"do": "animate", "animation": "fury-loop", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [90, 12, 80, 74], "damage": 8, "blocked_damage": 2, "reaction": "cut"},
+      "steps": 1
+    },
+    {"do": "animate", "animation": "fury-loop", "rate": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [90, 12, 80, 74], "damage": 16, "blocked_damage": 4, "reaction": "cut-away"},
+      "steps": 2
+    },
+    {"do": "wait", "steps": 3},
+    {"do": "end"}
+  ]
+}

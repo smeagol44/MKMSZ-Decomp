@@ -1,0 +1,14 @@
+{
+  "title": "Bomb",
+  "power": "ice-clone",
+  "cost": 32,
+  "commands": [{"press": "high-kick", "sequence": ["forward", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "bomb"},
+    {"do": "animate", "animation": "bomb", "rate": 1},
+    {"do": "throw", "projectile": "bomb-near"},
+    {"do": "wait", "steps": 4},
+    {"do": "end"}
+  ]
+}

@@ -1,13 +1,30 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["beam", "air-beam", "dash", "saw"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {"icon": "icons/ice-blast.png", "help": [["PLASMA BURST"], ["BACK, BACK, HIGH", "PUNCH."]]},
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
-    "ice-clone": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["NOMAD DASH"],
+        ["BACK, FORWARD, LOW", "KICK."],
+        ["RUNS PAST SO FAST", "THAT AN ENEMY SPINS", "AROUND, HELPLESS."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [["AIR PLASMA BURST"], ["BACK, BACK, HIGH", "PUNCH."]]
+    },
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [
+        ["GROUND SAW"],
+        ["BACK, BACK, BACK,", "HIGH KICK."],
+        ["RUNS ALONG THE", "FLOOR AND TRIPS", "ENEMIES."]
+      ]
+    },
     "ice-shatter": {"icon": "empty", "help": "empty"},
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},

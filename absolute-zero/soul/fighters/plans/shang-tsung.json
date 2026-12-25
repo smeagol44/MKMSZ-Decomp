@@ -1,5 +1,20 @@
 {
   "fighter": 12,
   "name": "Shang Tsung",
-  "color": "#d0a020"
+  "color": "#d0a020",
+  "sounds": {"skull": 0, "rise": 1, "morph": 4},
+  "scripts": {"skull": "^0:36/0#0x800bd100", "rise": "1:30/0,1,2"},
+  "art": {
+    "skull": {"flight": ["0:67/0"], "steps": 2, "palette": "0x800bd100"},
+    "rising": {
+      "flight": ["0:67/0"],
+      "steps": 2,
+      "palette": "0x800bd100",
+      "impact": ["0:67/0"],
+      "impact_steps": 3,
+      "impact_palette": "0x800bd100"
+    }
+  },
+  "effects": {},
+  "about": {"volcanic-skulls": "Skulls shoot out of the ground under an enemy."}
 }

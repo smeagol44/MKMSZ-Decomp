@@ -1,1 +1,5 @@
-{}
+{
+  "cut": {"do": "stagger", "push": 9.2},
+  "dive": {"do": "knockback", "x": 8, "y": -6, "gravity": 1.2},
+  "spun": {"do": "knockback", "x": 2.4, "y": -18, "gravity": 1.6}
+}

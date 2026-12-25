@@ -1,0 +1,14 @@
+{
+  "title": "Low Fireball",
+  "power": "ice-clone",
+  "cost": 28,
+  "commands": [{"press": "low-punch", "sequence": ["forward", "forward"], "window": 18}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "fire-shout"},
+    {"do": "animate", "animation": "low-fire", "rate": 1},
+    {"do": "throw", "projectile": "low-fire"},
+    {"do": "wait", "steps": 8},
+    {"do": "end"}
+  ]
+}

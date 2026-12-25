@@ -1,5 +1,20 @@
 {
   "fighter": 25,
   "name": "Baraka",
-  "color": "#c0a080"
+  "color": "#c0a080",
+  "sounds": {"spark": 2, "fury": 3, "spin": 4},
+  "scripts": {"spark": "0:36/0,1,2", "fury": "1:0/0,1", "swipe": "1:1/0", "spin": "1:3/0@0", "fury-loop": "1:0/1[2:]"},
+  "art": {
+    "spark": {
+      "flight": ["0:67/0", "0:67/1"],
+      "steps": 2,
+      "loop": 2,
+      "palette": "0x800b9d5c",
+      "impact": ["0:67/2"],
+      "impact_steps": 2,
+      "impact_palette": "0x800b9d5c"
+    }
+  },
+  "effects": {},
+  "about": {"blade-spin": "Spins with his blades out."}
 }

@@ -1,0 +1,15 @@
+{
+  "title": "Two Flaming Skulls",
+  "power": "air-ice-blast",
+  "cost": 36,
+  "commands": [{"press": "high-punch", "sequence": ["back", "back", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "skull", "rate": 1},
+    {"do": "throw", "projectile": "skull"},
+    {"do": "wait", "steps": 9},
+    {"do": "throw", "projectile": "skull-2"},
+    {"do": "wait", "steps": 8},
+    {"do": "end"}
+  ]
+}

@@ -1,5 +1,13 @@
 {
   "fighter": 11,
   "name": "Sheeva",
-  "color": "#c03030"
+  "color": "#c03030",
+  "sounds": {"fire": 4, "fire-shout": 3, "stomp-shout": 0, "stomp": 1},
+  "scripts": {"fire": "^0:36/0", "fire-end": "0:36/1", "stomp": "1:0/0", "stomp-end": "1:0/1,2"},
+  "art": {"fire": {"flight": ["0:36/0![4:]"], "steps": 2}},
+  "effects": {},
+  "about": {
+    "ground-pound": "Shakes everyone who stands before her.",
+    "teleport-stomp": "Jumps up and comes down on an enemy."
+  }
 }

@@ -126,5 +126,21 @@
   "pickup": [["high-punch-1", "low-punch-1", "low-punch-1", "low-punch-2", "low-punch-2"]],
   "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", {"loop": 0}]],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
-  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]]
+  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
+  "net": [["sweep-getup-5", "sweep-getup-6"]],
+  "bomb": [["stance-1", "stance-2", "stance-3", "stance-4", "stance-5", "stance-6"]],
+  "fall-apart": [
+    [
+      "fall-apart-1", "fall-apart-2", "fall-apart-3", "fall-apart-3", "fall-apart-4", "fall-apart-5",
+      "throw-1", "throw-2", "throw-2", "throw-3", "throw-4", "throw-5", "fall-apart-6", "throw-6",
+      "throw-7"
+    ]
+  ],
+  "get-together": [
+    [
+      "throw-7", "throw-6", "fall-apart-6", "throw-5", "throw-4", "throw-3", "throw-2", "throw-2",
+      "throw-1", "fall-apart-5", "fall-apart-4", "fall-apart-3", "fall-apart-3", "fall-apart-2",
+      "fall-apart-1"
+    ]
+  ]
 }

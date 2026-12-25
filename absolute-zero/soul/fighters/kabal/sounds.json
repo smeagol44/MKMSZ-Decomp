@@ -1,4 +1,8 @@
 {
+  "beam": {"wave": "sounds/beam.wav", "level": 115, "length": 0.604},
+  "beam-shout": {"wave": "sounds/beam-shout.wav", "level": 110, "length": 1.042},
+  "dash": {"wave": "sounds/dash.wav", "level": 105, "length": 0.988},
+  "saw": {"wave": "sounds/saw.wav", "level": 95, "length": 0.154},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 118, "length": 0.225},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 115, "length": 0.233},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 115, "length": 0.204},

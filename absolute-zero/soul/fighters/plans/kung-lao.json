@@ -1,5 +1,10 @@
 {
   "fighter": 9,
   "name": "Kung Lao",
-  "color": "#3060c0"
+  "color": "#3060c0",
+  "sounds": {"hat": 1, "throw": 3, "dive": 0, "teleport": 4, "spin": 2},
+  "scripts": {"hat": "^0:36/0", "hat-back": "0:36/1", "dive": "0:24/0", "sink": "0:22/0", "spin": "1:2/0@0"},
+  "art": {"hat": {"flight": ["0:36/3"], "steps": 1}},
+  "effects": {},
+  "about": {"hat": "Hold up or down to steer the hat.", "spin": "Spins so fast that nobody can stand near him."}
 }

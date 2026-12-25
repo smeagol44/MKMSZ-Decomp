@@ -1,0 +1,23 @@
+{
+  "title": "Dive Kick",
+  "power": "super-slide",
+  "only_in_air": true,
+  "commands": [{"press": "high-kick", "sequence": ["down"], "window": 16}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "dive"},
+    {"do": "show", "animation": "dive", "frame": 1},
+    {
+      "do": "leap",
+      "forward": 12.8,
+      "y": 10,
+      "gravity": 0.8,
+      "strike": {"box": [64, 10, 84, 110], "damage": 15, "blocked_damage": 2, "reaction": "dive"},
+      "strike_when": "always",
+      "back_x": -6,
+      "back_y": -6.8
+    },
+    {"do": "wait", "steps": 2},
+    {"do": "end"}
+  ]
+}

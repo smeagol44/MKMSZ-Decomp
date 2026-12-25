@@ -125,5 +125,13 @@
   "pickup": [["high-punch-1", "low-punch-1", "low-punch-1", "low-punch-2", "low-punch-2"]],
   "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", {"loop": 0}]],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
-  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4"]]
+  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4"]],
+  "fire": [["fire-1", "fire-2", "fire-3", "fire-4"]],
+  "scream": [["fire-1", "fire-2", "fire-3", "fire-4"], ["scream-1", "scream-2", "scream-2", "scream-3", "fire-4"]],
+  "fly": [
+    [
+      "fly-1", "fly-2", "fly-2", "fly-2", "fly-2", "fly-2", "fly-3", "fly-1", "fly-4", "fly-5", "fly-6",
+      {"loop": 2}
+    ]
+  ]
 }

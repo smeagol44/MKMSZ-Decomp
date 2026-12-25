@@ -1,0 +1,14 @@
+{
+  "title": "Ground Saw",
+  "power": "ice-clone",
+  "cost": 32,
+  "commands": [{"press": "high-kick", "sequence": ["back", "back", "back"], "window": 36}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "saw-throw", "rate": 2},
+    {"do": "throw", "projectile": "saw"},
+    {"do": "wait", "steps": 10},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

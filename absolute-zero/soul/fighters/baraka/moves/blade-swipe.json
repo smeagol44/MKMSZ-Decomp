@@ -1,0 +1,18 @@
+{
+  "title": "Blade Swipe",
+  "power": "directional-ice",
+  "cooldown": 20,
+  "commands": [{"press": "high-punch", "sequence": ["back", "back"], "window": 20}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "fury"},
+    {"do": "animate", "animation": "swipe", "rate": 2},
+    {
+      "do": "strike",
+      "strike": {"box": [116, 20, 94, 50], "damage": 22, "blocked_damage": 6, "reaction": "cut-away"},
+      "steps": 3
+    },
+    {"do": "wait", "steps": 3},
+    {"do": "end"}
+  ]
+}

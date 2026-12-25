@@ -461,6 +461,20 @@ static bool allowed(Act *x)
     return enemy_within(s, m->v[MOVE_RANGE]) != 0;
 }
 
+/* A command may stand twice, once for the ground and once for the air: whether
+ * this is the other one. */
+static bool elsewhere(Act *x, int move)
+{
+    Machine *s = x->s;
+    const Cast *cast = x->cast;
+    bool two = false;
+    for (unsigned i = 0; i < cast->moves; ++i) two |= cast->move[i].v[MOVE_AIR_ONLY];
+    if (!two) return false;
+    const Word c = player(s);
+    const int32_t *v = cast->move[move].v;
+    return W((Word)W(c + C_ACTOR) + A_Y) < W(c + C_GROUND) ? !v[MOVE_AIR] && !v[MOVE_AIR_ONLY] : v[MOVE_AIR_ONLY];
+}
+
 /* ---- Programs ------------------------------------------------------------ */
 
 /* Behind the nearest enemy, on the floor there. */
@@ -881,7 +895,7 @@ static void action(Act *x)
             const Word a = actor(s);
             const int32_t height = W(current(s) + C_GROUND) - W(a + A_Y);
             CALL(F_SPEED, a, (Word)(pad & RIGHT ? q[STEER_X] : pad & TO_LEFT ? -q[STEER_X] : 0));
-            PW(a + A_YSPEED, pad & UP && height < q[STEER_CEILING] * 256 ? -q[STEER_Y] : pad & DOWN && height > q[STEER_Y] * 2 ? q[STEER_Y] : 0);
+            PW(a + A_YSPEED, (pad & UP || q[STEER_CLIMB]) && height < q[STEER_CEILING] * 256 ? -q[STEER_Y] : pad & DOWN && height > q[STEER_Y] * 2 ? q[STEER_Y] : 0);
             NEXT;
         }
         if (p->form == DO_SHIELD) {
@@ -2053,7 +2067,7 @@ static void act_next(Machine *s, const Cast *cast)
     if (kind == ACT_MOVE) action(x);
     else if (kind == ACT_TEST) {
         const CastCommand *c = &cast->command[x->who];
-        if (((Word)H(VA(G_HELD)) & c->held) != c->held) { /* the lines after it */
+        if (((Word)H(VA(G_HELD)) & c->held) != c->held || elsewhere(x, c->move)) { /* the lines after it */
             s->cpu.r[4] = c->next;
             leave(x, VA(F_PARSE));
         } else {

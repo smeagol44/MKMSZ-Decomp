@@ -1,4 +1,8 @@
 {
+  "fire": {"wave": "sounds/fire.wav", "level": 95, "length": 0.904},
+  "fire-shout": {"wave": "sounds/fire-shout.wav", "level": 110, "length": 0.75},
+  "stomp-shout": {"wave": "sounds/stomp-shout.wav", "level": 105, "length": 0.65},
+  "stomp": {"wave": "sounds/stomp.wav", "level": 115, "length": 0.808},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 110, "length": 0.163},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 110, "length": 0.246},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 110, "length": 0.354},

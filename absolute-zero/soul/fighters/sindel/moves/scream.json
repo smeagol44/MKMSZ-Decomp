@@ -1,0 +1,16 @@
+{
+  "title": "Banshee Scream",
+  "power": "ice-shatter",
+  "cost": 40,
+  "cooldown": 120,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "forward", "forward"], "window": 32}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "scream"},
+    {"do": "animate", "animation": "scream", "rate": 2},
+    {"do": "throw", "projectile": "wave"},
+    {"do": "wait", "steps": 16},
+    {"do": "finish", "rate": 3},
+    {"do": "end"}
+  ]
+}

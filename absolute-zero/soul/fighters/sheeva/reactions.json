@@ -1,1 +1,5 @@
-{}
+{
+  "crushed": {"do": "knockback", "x": 1.6, "y": -6, "gravity": 1.8},
+  "fire": {"do": "stagger", "push": 9.6},
+  "shaken": {"do": "knockback", "x": 0, "y": -6.8, "gravity": 1.2}
+}

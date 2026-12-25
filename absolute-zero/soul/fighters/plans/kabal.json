@@ -1,5 +1,16 @@
 {
   "fighter": 10,
   "name": "Kabal",
-  "color": "#806040"
+  "color": "#806040",
+  "sounds": {"beam": 0, "beam-shout": 1, "dash": 2, "saw": 3},
+  "scripts": {"beam": "0:36/0,1[0:3],2", "saw-throw": "1:0/0,1", "dash": "1:1/0[0:8]@3", "dash-end": "1:1/1"},
+  "art": {
+    "beam": {"flight": ["0:67/0"], "steps": 1, "loop": 2, "palette": "0x800bd8cc"},
+    "saw": {"flight": ["1:2/0"], "steps": 1, "palette": "0x800bd95c"}
+  },
+  "effects": {},
+  "about": {
+    "dash": "Runs past so fast that an enemy spins around, helpless.",
+    "saw": "Runs along the floor and trips enemies."
+  }
 }

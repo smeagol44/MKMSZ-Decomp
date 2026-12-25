@@ -1,4 +1,7 @@
 {
+  "skull": {"wave": "sounds/skull.wav", "level": 105, "length": 1.367},
+  "rise": {"wave": "sounds/rise.wav", "level": 110, "length": 1.15},
+  "morph": {"wave": "sounds/morph.wav", "level": 90, "length": 0.679},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 118, "length": 0.225},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 115, "length": 0.204},
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 110, "length": 0.404},

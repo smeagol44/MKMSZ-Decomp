@@ -54,7 +54,8 @@ static const SoulField leap[] = {RATE("x", LEAP_X, 0), RATE("y", LEAP_Y, 0), FAL
     RATE("forward", LEAP_FORWARD, 0)};
 static const SoulField behind[] = {{.name = "distance", .place = COUNT_VALUE, .needed = 1, .least = 1, .most = 300, .scale = DOT}};
 static const SoulField above[] = {{.name = "height", .place = COUNT_VALUE, .needed = 1, .least = 0, .most = 300, .scale = DOT}};
-static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), {.name = "ceiling", .place = STEER_CEILING, .least = 0, .most = 400, .scale = DOT, .other = 2 * 160}};
+static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), {.name = "ceiling", .place = STEER_CEILING, .least = 0, .most = 400, .scale = DOT, .other = 2 * 160},
+    FLAG("climb", STEER_CLIMB, 0)};
 static const SoulField shield[] = {NEED("steps", SHIELD_STEPS, 1, 999), PART("blink", SHIELD_BLINK, blink_form, 0)};
 static const SoulField hurt[] = {NEED("damage", HURT_DAMAGE, 1, 250)};
 static const SoulField afterimage[] = {NAME("art", AFTER_ART, NAME_ART, 1), NEED("steps", AFTER_STEPS, 1, 99)};
@@ -152,8 +153,7 @@ int stock_reaction(const char *name)
     static const struct {
         const char *name;
         int number;
-    } known[] = {{"sweep", 0x04}, {"uppercut", 0x08}, {"launch", 0x0c}, {"hit", 0x10}, {"metal-launch", 0x1a}, {"pushed", 0x24}, {"slam", 0x28},
-        {"freeze", 0x2c}, {"knockdown", 0x2d}, {"high-rise", 0x33}, {"straight-up", 0x34}, {"stumble", 0x35}, {"shaking-launch", 0x3c}};
+    } known[] = {{"sweep", 0x04}, {"uppercut", 0x08}, {"launch", 0x0c}, {"hit", 0x10}, {"pushed", 0x24}, {"freeze", 0x2c}, {"knockdown", 0x2d}, {"stumble", 0x35}};
     for (size_t i = 0; i < sizeof known / sizeof *known; ++i)
         if (!strcmp(known[i].name, name)) return known[i].number;
     return -1;

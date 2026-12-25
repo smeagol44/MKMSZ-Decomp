@@ -1,0 +1,14 @@
+{
+  "title": "Far Bomb",
+  "power": "ice-shatter",
+  "cost": 32,
+  "commands": [{"press": "high-kick", "sequence": ["back", "back", "forward"], "window": 36}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "bomb"},
+    {"do": "animate", "animation": "bomb", "rate": 1},
+    {"do": "throw", "projectile": "bomb-far"},
+    {"do": "wait", "steps": 4},
+    {"do": "end"}
+  ]
+}
