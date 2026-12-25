@@ -353,46 +353,70 @@ static void make_save(uint8_t save[SAVE_SIZE], uint8_t stage)
 }
 
 /* An older version had a second story, in the Randomizer's menu and with its
- * extras. Both saves stay where they are and can be continued. */
+ * extras. Both saves stay where they are and can be continued as they were. */
 static int second_story(SDL_Window *window)
 {
-    static const char extras[] = "fighter=sub-zero\nturn=1\nmap=0\n";
+    static const char extras[] = "fighter=example\nturn=1\nmap=0\n", other[] = "fighter=sub-zero\nturn=0\nmap=1\n", plain[] = "fighter=sub-zero\n";
     static uint8_t second[SAVE_SIZE], first[SAVE_SIZE];
     const Hub *h = &shell.desk.hub;
+    char error[SOUL_REASON];
     Options o;
     make_save(second, 5);
     make_save(first, 1);
-    CHECK(SDL_CreateDirectory("two/randomizer") && SDL_SaveFile("two/randomizer/campaign.sav", second, SAVE_SIZE));
-    CHECK(SDL_SaveFile("two/randomizer/extras.txt", extras, sizeof extras - 1));
-    /* Only that one: the story goes on with it as it was. */
+#define AS_IT_WAS(c) (choices_character(c) && !strcmp(choices_character(c)->file.id, "example") && (c)->value[CHOICE_TURN] && \
+                      (c)->value[CHOICE_NEWS] && !(c)->value[CHOICE_MAP])
+    /* Only that one: the story goes on with it. */
+    CHECK(starter_write("two/characters", "example", "Example", error) && SDL_CreateDirectory("two/randomizer"));
+    CHECK(SDL_SaveFile("two/randomizer/campaign.sav", second, SAVE_SIZE) && SDL_SaveFile("two/randomizer/extras.txt", extras, sizeof extras - 1));
     launch_in("two/", window, &o);
-    CHECK(h->slot == 1 && !strcmp(h->saved[1], "Fire") && h->tale.value[CHOICE_TURN] && h->tale.value[CHOICE_NEWS] &&
-          !h->tale.value[CHOICE_MAP]);
+    CHECK(h->slot == 1 && !strcmp(h->saved[1], "Fire") && AS_IT_WAS(&h->tale) && choices_original(&h->parked));
     shell_close(&shell);
-    /* Both: the main one stays the original game. */
-    CHECK(SDL_SaveFile("two/campaign.sav", first, SAVE_SIZE));
-    launch_in("two/", window, &o);
-    CHECK(!h->slot && !strcmp(h->saved[0], "Wind") && choices_original(&h->tale) && h->draft.value[CHOICE_TURN]);
+
+    /* Both: the main one comes first and stays the original game. */
+    CHECK(starter_write("both/characters", "example", "Example", error) && SDL_CreateDirectory("both/randomizer"));
+    CHECK(SDL_SaveFile("both/campaign.sav", first, SAVE_SIZE) && SDL_SaveFile("both/randomizer/campaign.sav", second, SAVE_SIZE));
+    CHECK(SDL_SaveFile("both/randomizer/extras.txt", extras, sizeof extras - 1));
+    launch_in("both/", window, &o);
+    CHECK(!h->slot && !strcmp(h->saved[0], "Wind") && choices_original(&h->tale) && AS_IT_WAS(&h->draft) && AS_IT_WAS(&h->parked));
+    shell_close(&shell);
+    /* The Randomizer's choices change before the other slot is ever used. */
+    CHECK(SDL_SaveFile("both/randomizer/extras.txt", other, sizeof other - 1));
+    launch_in("both/", window, &o);
+    CHECK(!h->slot && choices_original(&h->tale) && !h->draft.value[CHOICE_FIGHTER] && AS_IT_WAS(&h->parked));
     shell.rom = SDL_strdup("good.z64");
     front_menu(&shell.front);
     opened = 0;
     open_fails = false;
     CHECK(FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(RETURN)) == &stand_in);
-    CHECK(!fault && opened == 1 && resumed && !strcmp(folder_seen, "two/"));
+    CHECK(!fault && opened == 1 && resumed && !strcmp(folder_seen, "both/"));
     shell_return(&shell, NULL);
-    /* The other slot, in the settings. */
-    CHECK(FOLLOW({SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(UP), PRESS(UP),
-                 PRESS(RETURN), PRESS(DOWN), PRESS(RIGHT), PRESS(ESCAPE), PRESS(DOWN), PRESS(DOWN), PRESS(RETURN)) == &stand_in);
-    CHECK(!fault && opened == 2 && resumed && !strcmp(folder_seen, "two/randomizer/"));
+    /* The other slot, in the settings, and Continue. With its fighter it needs
+     * the image, which the stand-in isn't: the plain campaign doesn't start. */
+    shell.quit = false;
+#define OTHER_SLOT {SCREEN_MAIN, KEY, SDL_SCANCODE_RETURN, NULL}, {SCREEN_PLAY, KEY, SDL_SCANCODE_RETURN, NULL}, PRESS(UP), PRESS(UP), \
+                   PRESS(RETURN), PRESS(DOWN), PRESS(RIGHT), PRESS(ESCAPE), PRESS(DOWN), PRESS(DOWN), PRESS(RETURN)
+    CHECK(!FOLLOW(OTHER_SLOT));
+    CHECK(!fault && opened == 1 && h->screen == HUB_TALE && h->slot == 1 && h->resume && AS_IT_WAS(&h->tale) && choices_original(&h->parked));
     shell_close(&shell);
-    launch_in("two/", window, &o);
-    CHECK(h->slot == 1);
+    launch_in("both/", window, &o);
+    CHECK(h->slot == 1 && AS_IT_WAS(&h->tale) && choices_original(&h->parked));
+    shell_close(&shell);
+#undef AS_IT_WAS
+    /* The second slot's save lies in its own folder. */
+    CHECK(SDL_SaveFile("both/story.txt", plain, sizeof plain - 1) && SDL_SaveFile("both/randomizer/story.txt", plain, sizeof plain - 1));
+    launch_in("both/", window, &o);
+    CHECK(!h->slot && choices_original(&h->parked));
+    shell.rom = SDL_strdup("good.z64");
+    front_menu(&shell.front);
+    CHECK(FOLLOW(OTHER_SLOT) == &stand_in);
+    CHECK(!fault && opened == 2 && resumed && !strcmp(folder_seen, "both/randomizer/"));
+#undef OTHER_SLOT
     shell_close(&shell);
     size_t size;
-    uint8_t *now = SDL_LoadFile("two/campaign.sav", &size), *other = SDL_LoadFile("two/randomizer/campaign.sav", NULL);
-    CHECK(now && size == SAVE_SIZE && !memcmp(now, first, size) && other && !memcmp(other, second, size));
+    uint8_t *now = SDL_LoadFile("both/campaign.sav", &size), *kept = SDL_LoadFile("both/randomizer/campaign.sav", NULL);
+    CHECK(now && size == SAVE_SIZE && !memcmp(now, first, size) && kept && !memcmp(kept, second, size));
     SDL_free(now);
-    SDL_free(other);
+    SDL_free(kept);
     return 0;
 }
 

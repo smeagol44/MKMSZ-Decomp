@@ -101,6 +101,17 @@ static void show(Hub *h, HubScreen screen)
     h->marker = (float)h->selected;
 }
 
+/* Each save goes with the character and the settings it was played with. The
+ * difficulty is one for both: it is of new games, a save has its own. */
+void hub_swap(Hub *h)
+{
+    const Choices other = h->parked;
+    h->parked = h->tale;
+    h->tale = other;
+    h->tale.value[CHOICE_DIFFICULTY] = h->parked.value[CHOICE_DIFFICULTY];
+    h->slot = !h->slot;
+}
+
 /* Forward to a screen that leads back here. */
 static void go(Hub *h, HubScreen screen)
 {
@@ -121,6 +132,7 @@ void hub_open(Hub *h)
     memset(h, 0, sizeof *h);
     choices_default(&h->draft);
     choices_plain(&h->tale);
+    choices_plain(&h->parked);
     show(h, HUB_HOME);
 }
 
@@ -158,6 +170,7 @@ void hub_roster(Hub *h, const Roster *roster)
     choices_roster(&h->draft, roster);
     choices_roster(&h->rules, roster);
     choices_roster(&h->tale, roster);
+    choices_roster(&h->parked, roster);
     fill(h);
     if (h->screen == HUB_ROSTER) h->top = 0;
     choose(h, h->screen == HUB_ROSTER && !hub_manages(h) ? chosen(h)->value[CHOICE_FIGHTER] : row);
@@ -192,7 +205,7 @@ static void change(Hub *h, int direction)
         h->request = HUB_SEED;
         return;
     }
-    if (row->item == ROW_SLOT) h->slot = (h->slot + 1) % STORY_SLOTS;
+    if (row->item == ROW_SLOT) hub_swap(h);
     else {
         if (!choice_open(c, (Choice)row->choice)) return;
         if (row->choice == CHOICE_FIGHTER && !*c->absent && !(c->roster && c->roster->ready)) {
@@ -452,7 +465,7 @@ static const char *member_text(const Hub *h, const RosterMember *m, int member)
 {
     if (m && *m->file.error) return "Damaged";
     if (!hub_manages(h)) return plays(chosen(h), member) ? "In play" : "Choose";
-    const bool story = plays(&h->tale, member), run = plays(&h->draft, member);
+    const bool story = plays(&h->tale, member) || plays(&h->parked, member), run = plays(&h->draft, member);
     return story && run ? "In both modes" : story ? "In the story" : run ? "In the Randomizer" : m ? "Installed" : "Built in";
 }
 
@@ -502,7 +515,7 @@ const char *hub_note(const Hub *h)
     case ROW_CHOICE: return choice_info[h->rows[h->selected].choice].note;
     case ROW_RESUME: return choices_original(&h->tale) ? "The original game, from the last save" : "From the last save, with your character and settings";
     case ROW_FRESH: return choices_original(&h->tale) ? "The original game. Left and right: difficulty" : "With your character and settings. Left and right: difficulty";
-    case ROW_SLOT: return "Two stories side by side. Continue and new saves use the one chosen here";
+    case ROW_SLOT: return "Two stories side by side, each with its own save, character and settings";
     case ROW_SEED: return h->typing ? "Type any text. The same text gives the same run" : "Left and right: another one. Enter: type your own";
     case ROW_CONTINUE: return "The stage map of your run";
     case ROW_NEW: return "Choose a seed and the rules";

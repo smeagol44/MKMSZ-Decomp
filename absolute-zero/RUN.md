@@ -97,9 +97,10 @@ stands above it with the stage that it leads to.
   messages. They are the story's own, apart from those of the Randomizer.
 
 As long as Sub-Zero plays and the settings are as they came, this is exactly the
-original game. The two save slots are two stories side by side. Slot 1 has the
-save of earlier versions, slot 2 that of the story which used to be in the
-Randomizer.
+original game. The two save slots are two stories side by side, each with its own
+character and settings. Slot 1 has the save of earlier versions. Slot 2 has that of
+the story which used to be in the Randomizer, with the fighter and the settings
+that it had there.
 
 ### First playthrough
 
@@ -140,7 +141,7 @@ After the end of a game the main menu returns.
 
 `campaign.sav` holds up to 14 records in the game's own format, `settings.ini`
 is plain text, and so is `story.txt` with the story's character and settings. The
-second save slot is `randomizer/campaign.sav`. Keep a backup of the save before you
+second save slot has both files in `randomizer`. Keep a backup of the save before you
 experiment. Practice starts share it if you choose Yes. If the file is
 damaged, the menu says so and leaves it alone.
 

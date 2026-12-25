@@ -62,6 +62,7 @@ typedef struct Hub {
     int count, selected, top;
     Choices draft;          /* for a new run, and the Randomizer's settings in use */
     Choices tale;           /* the story's. Of a run's rules it has the difficulty */
+    Choices parked;         /* those of the story in the other save slot */
     /* The run. The menu only reads it. */
     bool have_run;
     Choices rules;
@@ -78,6 +79,7 @@ typedef struct Hub {
 } Hub;
 
 void hub_open(Hub *h);
+void hub_swap(Hub *h); /* to the story in the other save slot */
 /* The installed characters changed. */
 void hub_roster(Hub *h, const Roster *roster);
 /* Show this one, if their screen is open. */

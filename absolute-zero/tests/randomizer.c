@@ -171,7 +171,14 @@ static int story_walk(Hub *h, const Roster *roster)
     CHECK(h->slot == 1);
     hub_enter(h, HUB_TALE);
     CHECK(h->rows[0].item == ROW_FRESH);
-    h->slot = 0;
+    /* Each slot keeps its character and settings. The difficulty is for both. */
+    h->tale.value[CHOICE_FIGHTER] = h->tale.value[CHOICE_TURN] = 1;
+    h->tale.value[CHOICE_DIFFICULTY] = 4;
+    hub_swap(h);
+    CHECK(!h->slot && choices_original(&h->tale) && h->tale.value[CHOICE_DIFFICULTY] == 4);
+    hub_swap(h);
+    CHECK(h->slot == 1 && h->tale.value[CHOICE_FIGHTER] == 1 && h->tale.value[CHOICE_TURN]);
+    hub_swap(h);
     CHECK(!memcmp(&before, &h->draft, sizeof before));
     return 0;
 }

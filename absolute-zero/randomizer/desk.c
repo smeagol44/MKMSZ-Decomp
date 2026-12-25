@@ -69,15 +69,20 @@ static void save_extras(Desk *d)
     if (n < sizeof text) save_text(d, file_extras, text, n);
 }
 
-/* Beside the story's first save, not in the Randomizer's folder. */
+/* The story of each save slot has its choices beside its save. The first file
+ * also says which slot is in use. */
 static void save_tale(const Desk *d)
 {
-    char text[4096];
-    size_t n = choices_write(&d->hub.tale, RUN_CHOICES, CHOICE_COUNT, text, sizeof text);
-    if (n < sizeof text) n += (size_t)SDL_snprintf(text + n, sizeof text - n, "slot=%d\n", d->hub.slot + 1);
-    char *path = d->home ? join_path(d->home, file_story) : NULL;
-    if (path && (n >= sizeof text || !replace_file(path, text, n))) SDL_Log("Story: %s", SDL_GetError());
-    SDL_free(path);
+    const Hub *h = &d->hub;
+    const char *folders[STORY_SLOTS] = {d->home, d->folder};
+    for (int i = 0; i < STORY_SLOTS; ++i) {
+        char text[4096];
+        size_t n = choices_write(i == h->slot ? &h->tale : &h->parked, RUN_CHOICES, CHOICE_COUNT, text, sizeof text);
+        if (!i && n < sizeof text) n += (size_t)SDL_snprintf(text + n, sizeof text - n, "slot=%d\n", h->slot + 1);
+        char *path = folders[i] ? join_path(folders[i], file_story) : NULL;
+        if (path && (n >= sizeof text || !SDL_CreateDirectory(folders[i]) || !replace_file(path, text, n))) SDL_Log("Story: %s", SDL_GetError());
+        SDL_free(path);
+    }
 }
 
 static char *line_of(const char *text, const char *key)
@@ -173,21 +178,25 @@ static void load_tale(Desk *d)
 {
     Hub *h = &d->hub;
     char *path = d->home ? join_path(d->home, file_story) : NULL;
-    char *text = path ? SDL_LoadFile(path, NULL) : NULL;
+    char *first = path ? SDL_LoadFile(path, NULL) : NULL, *second = load_text(d, file_story);
     SDL_free(path);
-    if (text) {
-        choices_read(&h->tale, RUN_CHOICES, CHOICE_COUNT, text);
-        char *slot = line_of(text, "slot");
-        h->slot = slot && !strcmp(slot, "2");
-        SDL_free(slot);
-        SDL_free(text);
-    } else if (!h->saved[0] && h->saved[1]) {
+    char *slot = first ? line_of(first, "slot") : NULL;
+    if (first) choices_read(&h->tale, RUN_CHOICES, CHOICE_COUNT, first);
+    if (second) choices_read(&h->parked, RUN_CHOICES, CHOICE_COUNT, second);
+    const bool adopt = !second && h->saved[1];
+    if (adopt) {
         /* An older version had a second story in the Randomizer's menu, with
-         * its choices. Whoever played only that one goes on with it. */
-        memcpy(h->tale.value + RUN_CHOICES, h->draft.value + RUN_CHOICES, sizeof(int) * (CHOICE_COUNT - RUN_CHOICES));
-        SDL_strlcpy(h->tale.absent, h->draft.absent, sizeof h->tale.absent);
-        h->slot = 1;
+         * the Randomizer's choices. It goes on with them in the second slot. */
+        memcpy(h->parked.value + RUN_CHOICES, h->draft.value + RUN_CHOICES, sizeof(int) * (CHOICE_COUNT - RUN_CHOICES));
+        SDL_strlcpy(h->parked.absent, h->draft.absent, sizeof h->parked.absent);
     }
+    /* Whoever played only that one finds it first. */
+    if (first ? slot && !strcmp(slot, "2") : adopt && !h->saved[0]) hub_swap(h);
+    /* Now, before the Randomizer's choices change. */
+    if (adopt) save_tale(d);
+    SDL_free(slot);
+    SDL_free(first);
+    SDL_free(second);
 }
 
 /* How many new characters came out of the image, or -1 and why not. */
@@ -343,7 +352,8 @@ static bool gather(Desk *d, const Choices *c, char *text, size_t size)
     /* An image from before there were packages: its fighters are taken once,
      * and again when the chosen one is missing. The others stay as they are. */
     char error[SOUL_REASON] = "";
-    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || from_donor(d->hub.tale.absent) || !soul_list(d->characters, false, NULL, NULL)) &&
+    if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || from_donor(d->hub.tale.absent) || from_donor(d->hub.parked.absent) ||
+                                      !soul_list(d->characters, false, NULL, NULL)) &&
         import(d, d->donor, error) < 0)
         SDL_Log("Characters: %s", error);
     return tell_absent(d, c, error, text, size);
