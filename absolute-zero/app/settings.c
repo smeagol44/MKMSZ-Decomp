@@ -320,7 +320,9 @@ void profile_open(Profile *p, char *folder)
         return;
     }
     char *rest = text, *line;
+    bool lettered = false;
     while ((line = SDL_strtok_r(rest, "\r\n", &rest)) != NULL) {
+        lettered = lettered || !strncmp(line, "text=", 5);
         if (*line == '#' || read_line(p, line)) continue;
         char *more = NULL;
         if (SDL_asprintf(&more, "%s%s\n", p->extra ? p->extra : "", line) < 0) continue;
@@ -328,6 +330,12 @@ void profile_open(Profile *p, char *folder)
         p->extra = more;
     }
     SDL_free(text);
+    /* Files from before this setting: the original picture stays one. */
+    if (!lettered) {
+        Settings original = p->prefs;
+        original.text = 0;
+        if (!picture_of(&original)) p->prefs.text = 0;
+    }
 }
 
 bool profile_save(const Profile *p)

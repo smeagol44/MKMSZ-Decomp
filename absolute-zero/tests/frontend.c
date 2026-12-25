@@ -72,6 +72,20 @@ static bool settings(void)
     CHECK(p.prefs.volume == 100 && p.prefs.cap == 120 && p.prefs.difficulty == 2 && p.prefs.fullscreen);
     CHECK(p.rom && !strcmp(p.rom, "/a b"));
     CHECK(profile_save(&p) && contains("settings.ini", "\nfuture_option=3\n"));
+    /* A file from before the setting of the text keeps its picture. */
+    Profile older;
+    static const char original[] = "aspect=0\nhud=0\nresolution=1\ntexture_filter=0\nantialiasing=1\nsmooth_motion=0\n";
+    CHECK(SDL_SaveFile("settings.ini", original, sizeof original - 1));
+    profile_open(&older, SDL_strdup("./"));
+    char look[32];
+    setting_text(&older.prefs, SETTING_PICTURE, look, sizeof look);
+    CHECK(older.prefs.text == 0 && !strcmp(look, "Original"));
+    profile_close(&older);
+    CHECK(SDL_SaveFile("settings.ini", original, sizeof original - 17));
+    profile_open(&older, SDL_strdup("./"));
+    CHECK(older.prefs.text == 1);
+    profile_close(&older);
+    CHECK(profile_save(&p));
     /* A write that can't finish leaves the file and the folder as they were. */
     CHECK(SDL_CreateDirectory("settings.ini.tmp"));
     p.prefs.volume = 10;

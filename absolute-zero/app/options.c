@@ -65,7 +65,13 @@ bool options(int argc, char **argv, Options *o)
         else if (arg[0] != '-' && !o->rom)
             o->rom = arg;
         else if (!strcmp(arg, "--compact"))
-            o->compact = true;
+            o->width = 640, o->height = 360;
+        else if (!strcmp(arg, "--size") && i + 1 < argc) {
+            char rest;
+            if (SDL_sscanf(argv[++i], "%dx%d%c", &o->width, &o->height, &rest) != 2 || o->width < 320 || o->height < 200 ||
+                o->width > 16384 || o->height > 16384)
+                return false;
+        }
         else if (!strcmp(arg, "--no-overlay"))
             o->prefs.overlay = false;
         else if (!strcmp(arg, "--latest"))

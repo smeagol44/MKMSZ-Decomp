@@ -241,7 +241,7 @@ static const char usage[] =
     "absolute-zero --rom MKMSZ.z64        straight into the campaign, without menus\n"
     "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
     "  [--tour] [--replay | --verify]\n"
-    "either: [--fps 0|30|60|90|120|144|165|240|360] [--gpu vulkan|d3d12|auto] [--mute] [--compact]\n"
+    "either: [--fps 0|30|60|90|120|144|165|240|360] [--gpu vulkan|d3d12|auto] [--mute] [--compact | --size WIDTHxHEIGHT]\n"
     "  [--no-overlay] [--latest] [--set KEY=VALUE]...\n"
     "\nFor development\n"
     "  --night-signal                     timing demo without game data\n"
@@ -350,7 +350,7 @@ int main(int argc, char **argv)
     if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
     if (o.at) flags = SDL_WINDOW_HIDDEN;
     const char *title = game ? "Absolute Zero  /  Practice" : o.demo ? "Absolute Zero  /  Night Signal" : "Absolute Zero";
-    SDL_Window *window = ok ? SDL_CreateWindow(title, o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
+    SDL_Window *window = ok ? SDL_CreateWindow(title, o.width ? o.width : 1280, o.height ? o.height : 720, flags) : NULL;
     if (window) {
         SDL_SetWindowMinimumSize(window, 640, 360);
         window_icon(window);

@@ -34,14 +34,17 @@ for mode in ("overlay", "clean"):
     analyze(log, replay=True)
     print(mode, capture(png), "PNG bytes")
 
-menus = out / "menus"
-menus.mkdir(exist_ok=True)
-for path in menus.glob("*.png"):
-    path.unlink()
-subprocess.run([str(exe), "--menu-tour", str(menus)], check=True, timeout=60)
-screens = sorted(menus.glob("*.png"))
-if {p.stem for p in screens} != SCREENS:
-    raise RuntimeError(f"unexpected menu screens: {[p.stem for p in screens]}")
-if len({p.read_bytes() for p in screens}) != len(SCREENS):
-    raise RuntimeError("two menu screens look the same")
-print("menus", *(f"{p.stem}={capture(p)}" for p in screens))
+# All menus, wide and in 4:3, with the lettering of the game and with the
+# clear one. (The original text of the game doesn't change the menus.)
+for size, text in (("1280x720", 1), ("1024x768", 1), ("1280x720", 2), ("1024x768", 2)):
+    menus = out / ("menus" if (size, text) == ("1280x720", 1) else f"menus-{size}-{text}")
+    menus.mkdir(exist_ok=True)
+    for path in menus.glob("*.png"):
+        path.unlink()
+    subprocess.run([str(exe), "--menu-tour", str(menus), "--size", size, "--set", f"text={text}"], check=True, timeout=60)
+    screens = sorted(menus.glob("*.png"))
+    if {p.stem for p in screens} != SCREENS:
+        raise RuntimeError(f"unexpected menu screens: {[p.stem for p in screens]}")
+    if len({p.read_bytes() for p in screens}) != len(SCREENS):
+        raise RuntimeError("two menu screens look the same")
+    print(menus.name, *(f"{p.stem}={capture(p)}" for p in screens))

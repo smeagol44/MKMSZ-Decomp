@@ -206,6 +206,11 @@ target_link_libraries(wess_render PRIVATE byward_desktop)
 target_compile_definitions(wess_render PRIVATE WESS_WITH_SDL)
 byward_copy_sdl(wess_render)
 
+# Private, like the drivers above.
+if(BUILD_TESTING)
+  az_program(text_looks SOURCES tests/text_looks.c LIBRARIES app_support)
+endif()
+
 # Icon files drawn from the official SVG by the same code as the window icon.
 add_executable(make_icon tools/make_icon.c)
 target_link_libraries(make_icon PRIVATE byward_desktop)

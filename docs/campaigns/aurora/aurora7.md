@@ -56,9 +56,12 @@ the spacing are the original's. The shapes between are those of the font.
 | `story` | the pages between stages | Kreon |
 | `clear` | *Accessible* | Atkinson Hyperlegible Next |
 
-All are under the SIL Open Font License, cut to Latin letters by
-[make.py](../../../absolute-zero/assets/fonts/make.py) and listed in the
-packages' notices. The menus use the same six.
+All are under the SIL Open Font License.
+[make.py](../../../absolute-zero/assets/fonts/make.py) makes them again: it takes
+each source by address and SHA-256, one weight of it, cuts it to Latin letters and
+gives it another name, as the license asks. The license text of each lies beside
+it as `<name>-OFL.txt`, and every package has it in `licenses/`. The menus use the
+same six.
 
 ### Other fonts and other languages
 
@@ -94,7 +97,8 @@ explanations and a medallion that turns. Nothing glides. Those are the parts of
   stage choice and in what a run shows beside the stage.
 - **What stayed.** Every screen, row and function, where they are in the tree of
   the menus, keyboard, mouse and gamepad, the official marks unmodified and
-  the Byward Engine splash.
+  the Byward Engine splash. Saves are untouched. A settings file from before
+  *Game text* that asked for the *Original* picture gets the original text with it.
 
 ## Verification
 
@@ -106,17 +110,22 @@ Private runs used the owner's image, read-only. Nothing from it is in Git.
 | `--campaign`, `--temple`, `--duel`, `--solo` with `--verify` | `7dc16d36` with 0 mismatches, `b1087c80`, `6d82f43a`, `f33831c0`, as before |
 | [lettering](../../../byward/tests/lettering.c), new | a font made inside the test: every pixel of a letter where its box says, border, shadow, missing letters, cut and foreign files |
 | [scene](../../../byward/tests/scene.cpp), [wess_audio](../../../byward/tests/wess_audio.c), [frontend](../../../absolute-zero/tests/frontend.c), extended | text at window lines over a coarser picture, a rendered effect, materials without an image, all typefaces, a player's own font, the sound of each step |
-| Installed program, [window.py](../../../absolute-zero/tests/window.py) | every menu picture, on software Vulkan |
+| [text_looks](../../../absolute-zero/tests/text_looks.c), new, private | all eight stages on random input with inventory and prompts, the ending and the credits: 10,026 pictures in all three kinds of text. Every quad that isn't a letter is the same, down to its texels and its place in the order, also the 17,020 letters with something drawn over them. The 677,106 compared letters of the two new kinds keep colors, fade and blending, and lie within half a pixel of the window. Guest memory is unchanged |
+| *Original* text against the build before this branch | 22 captured pictures of stages, inventory, loading, story and credits are equal in every pixel |
+| Installed program, [window.py](../../../absolute-zero/tests/window.py) | the whole tour of 34 menu pictures in 16:9 and 4:3, with the game's lettering and the clear one, on software Vulkan |
 | Live program under X11 with keys | menus, start of the story, pause, options and back. Recorded sound: one effect for each step |
 | Menus with and without an image, in *Accessible* | looked at in 640 x 360, 1024 x 768, 1280 x 720, 1280 x 800, 1920 x 1080 and 3440 x 1440 |
 | Game in all three text modes | status display, inventory, loading screens, story pages and credits, looked at up to 2560 x 1440 |
 | `src/`, `asm/`, `config/` | no change |
 
 `--menu-tour FOLDER --rom FILE` writes a picture of every menu with the materials
-of an image.
+of an image, `--size WIDTHxHEIGHT` in another size.
 
 ## Limits
 
+* With a *Resolution* below the window's, whatever is drawn after the first letter
+  of a picture has the window's lines too. That keeps it over the letters, but a
+  panel or symbol there is finer than the stage behind it.
 * The *x* beside the number of lives and all other symbols are part of larger
   pictures and stay pixels.
 * *CHECK POINT* is recognized in the image's data. It was not seen in play.

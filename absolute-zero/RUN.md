@@ -360,7 +360,8 @@ does not guarantee that many frames reach the display. Try `--compact`
 (640 × 360), or `--fps 0` to remove the cap. The default is 1280 × 720
 with a 120 FPS cap. For live input with logging use `./absolute-zero --log live.csv`.
 `--menu-tour FOLDER` writes a picture of every menu screen, also without an image.
-With `--rom FILE` they show its emblem and medallion.
+With `--rom FILE` they show its emblem and medallion. `--size 1024x768` and other
+sizes work for every start in a window.
 
 ## Device record
 
