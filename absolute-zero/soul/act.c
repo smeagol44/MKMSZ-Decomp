@@ -1546,7 +1546,7 @@ static void shot_process(Act *x)
             if (falls) {
                 const Word a = actor(s);
                 if (shot[SHOT_STEER]) v[FALLS] = H(VA(G_HELD)) & UP ? -shot[SHOT_STEER] : H(VA(G_HELD)) & DOWN ? shot[SHOT_STEER] : 0;
-                else if (!v[LIES]) v[FALLS] += shot[SHOT_GRAVITY];
+                else if (!v[LIES] && !v[STRUCK]) v[FALLS] += shot[SHOT_GRAVITY]; /* it flies on straight through somebody */
                 if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] >= 0 && W(a + A_Y) >= v[FLOOR_AT]) {
                     PW(a + A_Y, v[FLOOR_AT]);
                     if (shot[SHOT_FLOOR] == FLOOR_BURST) goto ends;
@@ -1574,6 +1574,8 @@ static void shot_process(Act *x)
                     impact_sound(x, impact, true);
                     v[VX] = shot[SHOT_BACK_X];
                     v[VY] = shot[SHOT_BACK_Y];
+                    /* It was still on its way when it was turned back: this step is half of each. */
+                    CALL(F_OFFSET, actor(s), (Word)((W(actor(s) + A_XSPEED) < 0 ? -W(actor(s) + A_XSPEED) : W(actor(s) + A_XSPEED)) * 3 >> 16), (Word)(-(v[VY] * 3 >> 17)));
                     goto away;
                 }
                 if (!shot[SHOT_THROUGH]) goto contact;

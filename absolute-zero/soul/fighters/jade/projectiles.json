@@ -26,9 +26,10 @@
     "at": [57, 26.7],
     "level": "body",
     "strike": {"box": [28, -15, 34, 31], "damage": 20, "blocked_damage": 3, "reaction": "boomerang-back"},
-    "y": 2.6,
     "floor": "stop",
     "speed": 14.4,
+    "y": -0.5,
+    "gravity": 1.03,
     "through": true,
     "blocked_x": -14.4,
     "blocked_y": -5.1

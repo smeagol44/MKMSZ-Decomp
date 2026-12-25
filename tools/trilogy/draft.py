@@ -863,7 +863,7 @@ class Draft:
         else:
             new["at"] = [tidy(steps[0][0] - him["foe"][0], 1), tidy(steps[0][1] - (json.loads((self.t.folder / "character.json").read_text()).get("ground", 119) - 119), 1)]
         for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity", "checks", "strike_from"):
-            if k not in ("y", "gravity") or "floor" not in shot:
+            if k not in ("y", "gravity") or shot.get("floor") != "bounce":
                 new.pop(k, None)
         steady = sorted(vx)[len(vx) // 2]
         if all(abs(v - steady) < 0.6 for v in vx):
@@ -877,7 +877,7 @@ class Draft:
             turns = next(i for i, v in enumerate(vx) if v < 0)
             new["speed"] = tidy(sorted(vx[:turns] or [0])[turns // 2], 1)
             self.notes.append(f"{name}: comes back at step {turns}")
-        if "floor" not in shot:
+        if shot.get("floor") != "bounce":
             g = (vy[-1] - vy[0]) / (len(vy) - 1) if len(vy) > 3 else 0
             if abs(g) < 0.04 or max(abs(vy[0] + g * i - v) for i, v in enumerate(vy)) > 1:
                 g = 0

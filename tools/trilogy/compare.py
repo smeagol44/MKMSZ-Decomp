@@ -466,14 +466,15 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
         for a, b in zip(shots, own):
             i, j = min(a), min(b)
             best = None
+            late = lambda m: (-2, -1, 0, 1, 2) if mine is not None and m >= mine else (-1, 0, 1)  # a step early or late, and the hit another one
             for i2, j2 in {(i, j), (max(i, j), max(i, j))} if abs(i - j) < 2 else {(i, j)}:  # from its own beginning, or at the same time
                 n = [k for k in range(min(max(a) - i2, max(b) - j2) + 1) if i2 + k in a and j2 + k in b]
                 if not n:
                     continue
-                near = lambda k: min((abs(a[m][0] - b[j2 + k][0]), abs(a[m][1] - b[j2 + k][1])) for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a)  # a step early or late
-                off = [round(max(near(k)[c] for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a} for k in n), len(n)]
+                near = lambda k: min((abs(a[m][0] - b[j2 + k][0]), abs(a[m][1] - b[j2 + k][1])) for m in (i2 + k + d for d in late(j2 + k)) if m in a)
+                off = [round(max(near(k)[c] for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k + d for d in late(j2 + k)) if m in a} for k in n), len(n)]
                 best = min(best or [999, 999, 0, 0], off, key=lambda v: v[0] + v[1] + v[2])
-            far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(a) - i if roped else max(b) - j])  # the Trilogy draws the taut rope in another way
+            far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(a) - i if roped or abs(b[max(b)][0]) > EDGE else max(b) - j])  # the Trilogy draws the taut rope in another way, and has no edge
         out["shot"] = far
     # Sounds of the move itself, by the Trilogy's numbers; how a hit sounds is the enemy's.
     out["sounds"] = [sorted([r["t"], e[1]] for r in theirs[: 2 * end] for e in r["events"] if e[0] in ("sound", "its sound") and sounds.get(e[1], [e[1]]) != [()]),
