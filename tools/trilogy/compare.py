@@ -117,6 +117,7 @@ def native(lines, before, ground=119, special=SPECIAL):
     x, y = rows[max(start - 1, 0)]["x"], 0
     rows[start]["from"] = rows[max(start - 1, 0)]["y"]
     rows[start]["start"] = start
+    rows[start]["onset"] = start - before - 4  # play() looks from four steps before the last press on
     for i, r in enumerate(rows):
         r["t"] = i - start
         r["x"] -= x
@@ -307,7 +308,11 @@ def played(args, name, wanted, theirs, nearer):
         else:
             out[now].append(line)
     ground = json.loads((folder / "character.json").read_text()).get("ground", 119)
+    let_go = {p.stem for p in folder.glob("moves/*.json") if "release" in json.loads(p.read_text())["commands"][0]}
     made = {t: native(out[t], n, ground) if not t.startswith("basic/") else native(out[t], 0, special=range(0x10000)) for t, n in before.items()}
+    for t, rows in made.items():
+        if rows and "onset" in rows[0] and t.split("/")[0] in let_go:
+            rows[0]["onset"] -= 3  # the last of the command is letting go, after the press
     for take in wanted:
         if take.split("/")[0] in air:
             tried = [(n, made.pop(f"{take}#{n}")) for n in WAITS]
@@ -336,6 +341,11 @@ def reference(args, name):
             for case in (*record.CASES, record.MISS):
                 if f"{theirs}/{case}" in other:
                     out[f"{move}/{case}"] = donor(other[f"{theirs}/{case}"]["rows"], names_of(who), names_of(who, True))
+    for who in {name} | {how["like"].split("/")[0] for how in extra(name).values() if "like" in how}:
+        for take, how in record.takes(who):  # how long after the command the move began
+            for t in [take] if who == name else [f"{m}/{take.split('/')[1]}" for m, e in extra(name).items() if e.get("like") == f"{who}/{take.split('/')[0]}"]:
+                if out.get(t) and "start" in out[t][0] and not t.startswith("basic/"):
+                    out[t][0]["onset"] = (out[t][0]["start"] - record.pressed(how["script"], how.get("air", 0))) / 2
     return out
 
 
@@ -412,6 +422,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
         return out
     ends = length_of(ours, lambda r: r["act"] not in SPECIAL and (r["pic"].startswith(("stance", "turn")) or r["pic"] == "game"))
     out["length"] = [end, ends]
+    out["onset"] = [theirs[0].get("onset"), ours[0].get("onset")]
     # A move in the air begins where his jump is by then.
     up, best = [min(r["y"] - r.get("step", (0, 0))[1], 0) if r["y"] < -30 else 0 for r in (theirs[0], ours[0])], None
     for late in (0, 1, -1, 2):
@@ -484,7 +495,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
             far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(a) - i if roped or abs(b[max(b)][0]) > EDGE else max(b) - j])  # the Trilogy draws the taut rope in another way, and has no edge
         out["shot"] = far
     # Sounds of the move itself, by the Trilogy's numbers; how a hit sounds is the enemy's.
-    out["sounds"] = [sorted([r["t"], e[1]] for r in theirs[: 2 * end] for e in r["events"] if e[0] in ("sound", "its sound") and sounds.get(e[1], [e[1]]) != [()]),
+    out["sounds"] = [sorted([r["t"], e[1]] for r in theirs[: 2 * max(end, ends) + 2] for e in r["events"] if e[0] in ("sound", "its sound") and sounds.get(e[1], [e[1]]) != [()]),
                      sorted([r["t"], e[1]] for r in ours[: ends + 1] for e in r["events"] if e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]))]
     return out
 
@@ -555,7 +566,9 @@ def roped(args, name, move):
     return made.exists() and any(f'"projectile": "{n}"' in made.read_text() for n, s in shots.items() if "rope" in s)
 
 
-def table(args):
+def takes_of(args, names, workers=None):
+    """{fighter: {take: measure}} and what the sounds of each play."""
+
     known = {}
 
     def one(name):
@@ -565,9 +578,12 @@ def table(args):
         ours = play(args, name, wanted, theirs)
         return name, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known[name], roped(args, name, t.split("/")[0])) for t in wanted}
 
-    names = [args.fighter] if args.fighter else list(record.numbers())
-    with ThreadPoolExecutor(os.cpu_count()) as pool:
-        out = dict(pool.map(one, names))
+    with ThreadPoolExecutor(workers or os.cpu_count()) as pool:
+        return dict(pool.map(one, names)), known
+
+
+def table(args):
+    out, known = takes_of(args, [args.fighter] if args.fighter else list(record.numbers()))
     if args.json:
         Path(args.json).write_text(json.dumps(out, indent=1))
     good = every = 0
