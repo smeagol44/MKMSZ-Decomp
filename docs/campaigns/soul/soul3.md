@@ -66,8 +66,22 @@ The images are private, so runs with a game are repeated locally.
 | `roster_play random`: 28 fighters on 8 stages, 1,500 steps each | 224 of 224 |
 | Made pictures against the research's own script | 252 of 252 equal |
 | Update of a SOUL II folder, one character changed in it, in the application's menus | 26 renewed, 1 new, the changed Jax left alone |
-| [upgrade.py](../../../absolute-zero/tests/upgrade.py), from SOUL II's own tool | 11 of 11 |
-@@REGRESSION@@
+| [upgrade.py](../../../absolute-zero/tests/upgrade.py), from the tools of SOUL I and of SOUL II | 11 of 11 each |
+| *Scorpion in Temple* set to Cyber Smoke in the application's menus, story started with Kano | both stand in the opening as themselves |
+| Address and undefined behavior sanitizers | 28 pairs of fighters and all places in play, random play on three stages, and 300 packages damaged on purpose. Two findings, both fixed: a pose plan with absurd numbers, and a pointer that a menu text made and never used |
+
+**The game without characters** is as before:
+
+| Check | Result |
+|---|---|
+| Campaign, 37,376 steps | digest `7dc16d36`, 0 mismatches, 0 unproven |
+| Temple, encounter, duel, live Temple | `b1087c80`, `f33831c0`, `6d82f43a`, `2c02fb00` |
+| Original and native machine side by side through the campaign (`lockstep`) | 0 words differ outside of stacks |
+| Campaign paths, stage paths, sounds | 70 cases, all stages, 70 placements, 0 failures |
+| Randomizer sweep, 12 seeds | 0 failures |
+| CTest, whole application | 30 of 30. None needs a game |
+| Window test and menu tour with the installed program | passes |
+| `tools/boundaries.py` | holds: Byward knows no game |
 
 `roster_play` doesn't only ask whether a run survives. It fails if the player or the stand-in ever shows a picture that isn't his.
 Contact sheets of these situations were looked at too: standing side by side, pickup, rope, ledge, post, spikes, deaths, ice, the opening.
