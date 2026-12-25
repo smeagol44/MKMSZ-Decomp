@@ -27,7 +27,8 @@
           "poses": [{"picture": "trip-4", "ticks": 6, "x": 0, "y": 0, "gravity": 0}, {"picture": "trip-5", "ticks": 4}]
         },
         {"do": "end"}
-      ]
+      ],
+      "keeps": 31
     },
     {"do": "end"}
   ]

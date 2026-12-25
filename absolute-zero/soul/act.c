@@ -783,6 +783,20 @@ static int32_t motion_aim(Act *x, const int32_t *q)
     return (left ? -off : off) / ticks * 128;
 }
 
+/* How fast he has to rise so that he is so high when he reaches the enemy in front of him. */
+static int32_t motion_climb(Act *x, const int32_t *q, int32_t rises)
+{
+    enum { RANGE = 320, NEAREST = 40 * 512 };
+    Machine *s = x->s;
+    const Word a = actor(s), enemy = q[MOTION_CLIMBS] ? enemy_within(s, RANGE) : 0;
+    const int32_t speed = x->cast->book[q[MOTION_POSES]].v[POSE_X];
+    if (!enemy || speed == SAME || speed <= 0) return rises;
+    int32_t between = W(enemy + A_X) - W(a + A_X);
+    if (H(a + A_FLAGS) & LEFT) between = -between;
+    if (between <= 0) return rises;
+    return -(int32_t)((int64_t)q[MOTION_CLIMBS] * 512 * speed / (between < NEAREST ? NEAREST : between));
+}
+
 /* The next step of it. */
 static int motion_step(Act *x, int32_t *n, const int32_t *q)
 {
@@ -802,7 +816,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
         if (!n[M_LEFT] && !over) {
             if (p[POSE_TURN]) CALL(F_FLIP, a);
             if (p[POSE_X] != SAME) n[M_X] = H(a + A_FLAGS) & LEFT ? -p[POSE_X] : p[POSE_X];
-            if (p[POSE_Y] != SAME) n[M_Y] = p[POSE_Y];
+            if (p[POSE_Y] != SAME) n[M_Y] = n[M_POSE] == q[MOTION_POSES] ? motion_climb(x, q, p[POSE_Y]) : p[POSE_Y];
             if (p[POSE_GRAVITY] != SAME) n[M_GRAVITY] = p[POSE_GRAVITY];
             if (p[POSE_SHIFT_X] || p[POSE_SHIFT_Y]) CALL(F_OFFSET, a, (Word)p[POSE_SHIFT_X], (Word)p[POSE_SHIFT_Y]);
             if (p[POSE_SHIFT_Y] < -FAR_UP) PW(a + A_DRAWN + 4, W(a + A_Y)); /* he appears there, whatever lies between */
@@ -827,6 +841,12 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
     n[M_LATE] = ticks - k;
     int32_t down = n[M_SUM_Y];
     const int32_t below = (q[MOTION_LANDS] && down > 0 ? ground_of(s) : W(c + C_GROUND)) - W(a + A_Y);
+    if (q[MOTION_NEAR] && n[M_SUM_X]) { /* the enemy's body stops him */
+        const Word enemy = enemy_within(s, 592);
+        const int way = n[M_SUM_X] < 0 ? -1 : 1;
+        const int32_t room = enemy ? (W(enemy + A_X) - W(a + A_X)) * way - q[MOTION_NEAR] * 512 : 0;
+        if (enemy && room > -q[MOTION_NEAR] * 512 && n[M_SUM_X] * way / 128 > room) n[M_SUM_X] = room > 0 ? room * 128 * way : 0;
+    }
     if (q[MOTION_PASSES]) PH(a + A_FLAGS, H(a + A_FLAGS) & ~LIT);
     PW(a + A_XSPEED, n[M_SUM_X] / 3 * 2);
     if (down || below > 0) {

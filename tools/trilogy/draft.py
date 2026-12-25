@@ -18,6 +18,7 @@ drafts.json says what a recording can't tell, for each fighter and move:
     change        [{"do": what a step does, "nth": 0, "set": {...}, "drop": [...]}]
     projectiles   the names of those that it throws, in order
     reaction      the name of what happens to the enemy
+    climbs        how high he is when he reaches the enemy, whose distance sets how steep he flies
     waits         he holds still until his projectile has hit, and goes on as in that take
     keep_projectiles, passes, misses
 and for a fighter, under "shots", "art" and "reactions", entries that are added to the files.
@@ -586,6 +587,10 @@ class Draft:
             if aim is not None:
                 step["aim"] = aim
             ys = [r["y"] for r in rows[a:b]]
+            if reached and self.near and a <= self.met and (a or b >= self.met - 1) and max(abs(r["dx"]) for r in rows[a:b]) > 1 and "aim" not in step:
+                step["keeps"] = self.near
+            if reached is not None and not a and self.own.get("climbs"):
+                step["climbs"] = self.own["climbs"]
             if min(ys) < -1 and (ys[-1] > -1 or b == len(rows)):
                 step["lands"] = True
                 state |= {"x": 0, "y": 0, "g": 0}
@@ -635,6 +640,9 @@ class Draft:
         if apart is not None and all(near(a, b) for a, b in zip(rows, base)) and abs(len(rows) - len(base)) < 4:
             apart = None  # the enemy's body only stood in his way a little
         if apart is not None and apart < hurt - 1:
+            gap = abs(rows[0]["foe"][0] - rows[hurt]["x"])  # their bodies met
+            if case == "hit" and all(r["x"] <= b["x"] + 1 and r["dx"] > -4 for r, b in zip(rows[1:hurt], base[1:hurt])) and base[min(hurt, len(base) - 1)]["x"] - rows[hurt]["x"] > 5:
+                self.near = max(28, round(gap))
             self.notes.append(f"{case}: another way from tick {apart}, before the hit at {hurt}")
         return rows, hurt, apart is not None
 
@@ -679,7 +687,7 @@ class Draft:
             return None
         state = lambda left, new=False: {"pic": None, "down": 0, "x": 0 if new else 99, "y": 0 if new else 99, "g": 0 if new else 99, "left": left}
         ends, reached = {}, None
-        self.grab, self.blows = False, 0
+        self.grab, self.blows, self.near = False, 0, 0
         for case in ("hit", "guard"):
             if case == self.own.get("base"):
                 rows, at, _ = (base, 1, None) if self.takes_him else self.after(base, case)

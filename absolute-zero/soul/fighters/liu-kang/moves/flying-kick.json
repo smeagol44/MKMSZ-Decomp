@@ -52,7 +52,9 @@
           ]
         },
         {"do": "end"}
-      ]
+      ],
+      "keeps": 28,
+      "climbs": 30
     },
     {
       "do": "motion",

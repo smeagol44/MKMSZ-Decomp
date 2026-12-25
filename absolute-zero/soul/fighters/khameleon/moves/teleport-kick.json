@@ -70,7 +70,8 @@
           "poses": [{"picture": "jump-2", "ticks": 3, "sound": "roll-2"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
-      ]
+      ],
+      "keeps": 39
     },
     {
       "do": "motion",

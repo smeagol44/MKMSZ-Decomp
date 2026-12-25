@@ -104,7 +104,8 @@
           "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-fire"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
-      ]
+      ],
+      "keeps": 65
     },
     {
       "do": "motion",
