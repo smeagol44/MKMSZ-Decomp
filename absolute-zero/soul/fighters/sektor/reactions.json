@@ -2,5 +2,5 @@
   "missile": {"do": "stagger", "push": 6.4, "steps": 8},
   "missile-2": {"do": "stagger", "push": 6.4, "steps": 14},
   "teleport-uppercut": {"do": "stagger", "push": -6, "steps": 1},
-  "teleport-uppercut-2": {"do": "knockback", "x": -1.6, "y": -17.8, "gravity": 1.28}
+  "teleport-uppercut-2": {"do": "knockback", "x": -1.6, "y": -18.4, "gravity": 1.27}
 }

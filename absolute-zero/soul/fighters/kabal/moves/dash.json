@@ -25,10 +25,12 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "dash-2", "ticks": 5, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "dash-2", "ticks": 1, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 1, "x": -3},
+            {"picture": "dash-3", "ticks": 8, "x": 0, "shift_x": -3},
+            {"picture": "dash-2", "ticks": 7},
             {"picture": "dash-1", "ticks": 2},
-            {"ticks": 1, "x": 1},
-            {"ticks": 2, "x": 0},
+            {"ticks": 3, "x": 0.33},
             {"ticks": 1, "x": -4},
             {"ticks": 2, "x": 0},
             {"ticks": 1, "x": 4},

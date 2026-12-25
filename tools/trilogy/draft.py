@@ -68,6 +68,17 @@ def near(a, b):
 
 
 # ---- Speeds ---------------------------------------------------------------------
+def even(rows):
+    """Whether one speed brings him within a dot of all these places."""
+
+    mean, off = sum(r["dx"] for r in rows) / len(rows), 0
+    for r in rows:
+        off += r["dx"] - mean
+        if abs(off) > 1:
+            return False
+    return True
+
+
 def runs(rows):
     """Pieces with one picture, one speed and one pull: first, last + 1, x, y, gravity, shift x, shift y."""
 
@@ -88,8 +99,9 @@ def runs(rows):
                 if a + 2 < end and abs(rows[a + 2]["dy"] - rows[a + 1]["dy"] - g) > CLOSE:
                     g = 0
                 n = a
-                while n < end and abs(rows[n]["dx"] - vx) < CLOSE and abs(rows[n]["dy"] - (vy + g * (n - a))) < CLOSE:
+                while n < end and abs(rows[n]["dx"] - vx) < (CLOSE if abs(vx) < 1 else 2) and abs(rows[n]["dy"] - (vy + g * (n - a))) < CLOSE and even(rows[a : n + 1]):
                     n += 1
+                vx = sum(r["dx"] for r in rows[a:n]) / (n - a)
                 if skip and n - a < 3:
                     continue
                 if n - a >= 3 and g:  # the pull is small, so it is measured over the whole way
@@ -196,12 +208,12 @@ def taken(rows, at, end):
     if g < 0.05 and down > 8:
         g = vy[down - 3] - vy[down - 4]
     first = down
-    while first > 1 and abs(vy[first] - vy[first - 1] - g) < 0.12 and abs(vx[first - 1] - vx[down - 1]) < 0.5:
+    while first > 1 and abs(vy[first] - vy[first - 1] - g) < 0.12:  # a shaking screen also moves x
         first -= 1
     g = (vy[down] - vy[first]) / (down - first) if down - first > 2 else g
     if g < 0.05 or down - first < 4:
         return None
-    fly = {"x": tidy(2 * vx[first + 1], 1), "y": tidy(2 * vy[first] - 3 * g, 1), "gravity": tidy(4 * g, 2)}
+    fly = {"x": tidy(2 * sorted(vx[first + 1 : down])[(down - first - 1) // 2], 1), "y": tidy(2 * vy[first] - 3 * g, 1), "gravity": tidy(4 * g, 2)}
     if first <= 3:
         return {"do": "knockback"} | fly
     places, was = [], 0
@@ -422,6 +434,11 @@ class Draft:
             hits = [i for i, _ in lost if w[0] <= i <= w[1] + 2]
             if hits and k + 1 < len(found):
                 w[1] = min(w[1], max(hits[0], w[0] + 1))
+        for w in found:  # he may turn with the blow, which has to land where he looked
+            for r in rows[w[0] + 1 : w[0] + 3]:
+                r["left"] = rows[w[0]]["left"]
+        shocks = lost[:1] if reached is not None and not found and not self.shots else []  # the ground shakes, and hurts who stands on it
+        cuts |= {i for i, _ in shocks}
         hurts = [(i, n) for i, n in lost if not any(w[0] <= i <= w[1] + 4 for w in found)] if reached is None and not hit else []
         cuts |= {i for i, _ in hurts}
         for i in cuts:
@@ -441,6 +458,10 @@ class Draft:
                 self.used += 1
             if a in quakes:
                 out.append({"do": "quake", "y": min(abs(quakes[a][1]), 12), "count": min(quakes[a][2], 30) if len(quakes[a]) > 2 else 6, "steps": 1})
+            for i, n in shocks:
+                if i == a:
+                    made = self.strike(("strike", (440, 66, 440, 56), n, n, 0), rows, a, len(rows))
+                    out.append({"do": "strike", "strike": made | {"unblockable": True}, "steps": 1})
             for i, n in hurts:
                 if i == a:
                     out.append({"do": "hurt", "damage": n})
@@ -491,6 +512,10 @@ class Draft:
             hurt = lost[0][0]
         if case == "hit" and "foe_when_hit" in self.own and lost:
             hurt = lost[0][0]
+        if case == "guard" and not lost and rows:  # nothing but his own way tells when it was blocked
+            both = min(len(rows), len(base))
+            other = next((i for i in range(1, both) if not near(rows[i], base[i]) or rows[i]["act"] != base[i]["act"]), both if len(rows) != len(base) else None)
+            hurt = other if other is not None and any(e[0] == "strike" for r in rows for e in r["events"]) else hurt
         if hurt is None:
             if rows and not self.own.get("misses"):
                 self.notes.append(f"{case}: no reaction")

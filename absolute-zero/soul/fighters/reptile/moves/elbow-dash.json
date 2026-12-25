@@ -24,7 +24,7 @@
         {"picture": "run-5", "ticks": 1},
         {"picture": "run-6", "ticks": 1}
       ],
-      "strike": {"box": [46, 9, 43, 100], "damage": 13, "reaction": "elbow-hold"},
+      "strike": {"box": [46, 9, 43, 100], "damage": 13, "reaction": "elbow-dash"},
       "strike_from": 1,
       "strike_ticks": 15,
       "hit": [
@@ -42,7 +42,15 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "run-4", "ticks": 1, "x": 4, "y": 0, "gravity": 0},
+            {"picture": "run-4", "ticks": 1, "x": 4, "y": 0, "gravity": 0, "sound": "elbow-dash"},
+            {"ticks": 1, "x": 0, "sound": "elbow-dash-2"},
+            {"ticks": 2, "x": -3.5},
+            {"ticks": 2, "x": 0},
+            {"ticks": 1, "x": 4},
+            {"ticks": 2, "x": 0},
+            {"ticks": 1, "x": -4},
+            {"ticks": 2, "x": 0},
+            {"ticks": 1, "x": 4},
             {"ticks": 2, "x": 0},
             {"ticks": 1, "x": -4},
             {"ticks": 2, "x": 0},

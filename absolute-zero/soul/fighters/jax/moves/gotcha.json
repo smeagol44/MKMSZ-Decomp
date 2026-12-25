@@ -58,7 +58,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "gotcha-2", "ticks": 7, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "gotcha-2", "ticks": 19, "x": 0, "y": 0, "gravity": 0},
             {"picture": "gotcha-1", "ticks": 6}
           ]
         },

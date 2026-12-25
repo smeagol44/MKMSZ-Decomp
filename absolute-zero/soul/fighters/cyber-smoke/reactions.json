@@ -1,5 +1,5 @@
 {
   "teleport-uppercut": {"do": "stagger", "push": -6, "steps": 1},
-  "teleport-uppercut-2": {"do": "knockback", "x": -1.6, "y": -17.8, "gravity": 1.28},
+  "teleport-uppercut-2": {"do": "knockback", "x": -1.6, "y": -18.4, "gravity": 1.27},
   "spear": {"do": "reeled", "speed": 12.79999, "stop": 52, "daze": 32, "sound": "reel", "sound_after": 2}
 }

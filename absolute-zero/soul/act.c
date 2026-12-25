@@ -1007,7 +1007,7 @@ static void action(Act *x)
         }
         if (p->form == DO_HURT) {
             const Word enemy = (Word)W(NOTE(N_STRICKEN));
-            if (enemy && H(enemy + C_HEALTH) && (Word)W(enemy + C_START) >= act_start(ACT_REACTION, 0) && (Word)W(enemy + C_START) < act_start(ACT_REACTION, REACTIONS_MOST)) {
+            if (enemy && H(enemy + C_HEALTH) && (H(enemy + C_STATE) & 4 || ((Word)W(enemy + C_START) >= act_start(ACT_REACTION, 0) && (Word)W(enemy + C_START) < act_start(ACT_REACTION, REACTIONS_MOST)))) {
                 PH(x->frame + F_LEFT, q[HURT_DAMAGE]);
                 CALL(F_DAMAGE, enemy, x->frame + F_LEFT);
             }

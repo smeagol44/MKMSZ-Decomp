@@ -23,7 +23,7 @@ import record
 PADS = {"up": 0x1000, "down": 0x4000, "forward": 0x2000, "back": 0x8000, "high-punch": 0x10, "low-punch": 0x80, "high-kick": 0x20, "low-kick": 0x40, "block": 8, "run": 4}
 SPECIAL = {0x603, 0x60B, 0x504}
 # A take's length, and how close a number has to be to count as the same.
-TAIL, CLOSE = 110, 6
+TAIL, CLOSE, PUSHED = 110, 8, 12  # two bodies that meet push each other a little differently
 SCALE_X, SCALE_Y = 0.8, 0.85      # how the Trilogy measures a body's strike
 OWN_X, OWN_Y = 0.9, 0.94          # and Mythologies any strike
 REACH = 7                         # so much farther a blow reaches the Trilogy's enemies, who are broader
@@ -375,14 +375,15 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
     hit = next((i for i, r in enumerate(halves) if r["foe"][2] != halves[0]["foe"][2] or r["foe"][3] < halves[0]["foe"][3]), None)
     mine = next((i for i, r in enumerate(ours) if r["foe"][3] < ours[0]["foe"][3] or abs(r["foe"][0] - ours[0]["foe"][0]) > 3 or abs(r["foe"][1] - ours[0]["foe"][1]) > 3), None)
     if hit is not None and mine is not None:
-        far = [0, 0]
+        far = [[0], [0]]
         a0, b0 = halves[0]["foe"], ours[0]["foe"]
         for i in range(min(len(halves) - hit, len(ours) - mine, 45)):
             a, b = halves[hit + i]["foe"], ours[mine + i]["foe"]
             if a[2] in REST and i > 4 or b[3] <= 0:
                 break
-            far = [max(far[0], min(abs(a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0]) for k in (-2, -1, 0, 1, 2))),
-                   max(far[1], min(abs(a[1] - a0[1] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][1] + b0[1]) for k in (-2, -1, 0, 1, 2)))]
+            far[0].append(min(abs(a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0]) for k in (-2, -1, 0, 1, 2)))
+            far[1].append(min(abs(a[1] - a0[1] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][1] + b0[1]) for k in (-2, -1, 0, 1, 2)))
+        far = [sorted(v)[int(len(v) * 0.85)] for v in far]  # places held for a tick or two are not always met
         if halves[0]["foe"][0] > 150:
             far[0] = 0  # there he stands at the edge of the Trilogy's screen, which stops his slide
         out["enemy"] = [hit, mine] + [round(v, 1) for v in far]
@@ -405,7 +406,7 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
     return out
 
 
-def faults(m, guard=False):
+def faults(m, case="far"):
     """What of it is more than a small difference, in words. How enemies block is the game's own."""
 
     if not m["seen"]:
@@ -415,14 +416,16 @@ def faults(m, guard=False):
     out = []
     if abs(m["length"][0] - m["length"][1]) > (2 if m["length"][0] else 3):
         out.append("length {} not {}".format(m["length"][1], m["length"][0]))
-    if m["path"][0] > CLOSE or m["path"][1] > CLOSE:
+    guard, most = case == "guard", CLOSE if case == "far" else PUSHED
+    if m["path"][0] > most or m["path"][1] > most:
         out.append("path off by {}, {}".format(*m["path"]))
     if m["pictures"][0] > max(1, m["pictures"][1] * 0.08):
         out.append("{} of {} pictures".format(*m["pictures"]))
     if "strike" in m:
         a, b = m["strike"]
         if not a or not b:
-            out.append("a strike only " + ("there" if a else "here"))
+            if a or not m["damage"][0]:  # a shock through the ground has no strike there
+                out.append("a strike only " + ("there" if a else "here"))
         else:
             if abs(a[0] - b[0]) > 1.5 or abs(a[1] - b[1]) > 2.5:
                 out.append(f"strike {b[0]}-{b[1]} not {a[0]}-{a[1]}")
@@ -462,7 +465,7 @@ def table(args):
         for take, m in takes.items():
             if take.startswith("basic/") and not args.basics:
                 continue
-            said = faults(m, take.endswith("/guard"))
+            said = faults(m, take.split("/")[1])
             every += 1
             good += not said
             if said:

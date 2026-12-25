@@ -5,11 +5,10 @@
     "places": [
       {"ticks": 1, "x": 54, "y": 28},
       {"ticks": 1, "x": 46, "y": -31, "pose": "fall"},
-      {"ticks": 31, "x": 47, "y": -31, "pose": "next"},
-      {"ticks": 1, "x": 50, "y": -36, "pose": "next"}
+      {"ticks": 31, "x": 47, "y": -31, "pose": "next"}
     ],
     "x": 6.4,
-    "y": -9.7,
+    "y": -10.7,
     "gravity": 2.12
   },
   "leg-grab": {

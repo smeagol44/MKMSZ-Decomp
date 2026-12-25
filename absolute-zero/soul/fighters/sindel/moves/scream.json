@@ -57,31 +57,12 @@
       ],
       "blocked": [
         {"do": "throw", "projectile": "wave"},
-        {
-          "do": "motion",
-          "poses": [
-            {"picture": "fire-4", "ticks": 3, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "scream-1", "ticks": 2}
-          ]
-        },
+        {"do": "throw", "projectile": "wave"},
         {"do": "throw", "projectile": "wave"},
         {
           "do": "motion",
           "poses": [
-            {"ticks": 1},
-            {"picture": "scream-2", "ticks": 6},
-            {"picture": "scream-3", "ticks": 3},
-            {"picture": "fire-4", "ticks": 3},
-            {"picture": "scream-1", "ticks": 3}
-          ]
-        },
-        {"do": "throw", "projectile": "wave"},
-        {
-          "do": "motion",
-          "poses": [
-            {"picture": "scream-2", "ticks": 6},
-            {"picture": "scream-3", "ticks": 1},
-            {"picture": "fire-3", "ticks": 3},
+            {"picture": "fire-3", "ticks": 3, "x": 0, "y": 0, "gravity": 0},
             {"picture": "fire-2", "ticks": 3},
             {"picture": "fire-1", "ticks": 3}
           ]

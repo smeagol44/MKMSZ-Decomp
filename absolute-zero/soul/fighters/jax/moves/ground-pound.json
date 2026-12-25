@@ -18,6 +18,11 @@
       ]
     },
     {"do": "quake", "y": 9, "count": 14, "steps": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [497, 70, 494, 60], "damage": 21, "reaction": "ground-pound", "unblockable": true},
+      "steps": 1
+    },
     {"do": "motion", "poses": [{"ticks": 27, "sound": "ground-pound-2"}]},
     {"do": "end"}
   ]

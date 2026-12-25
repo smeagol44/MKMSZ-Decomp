@@ -45,7 +45,6 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "square-1", "ticks": 8, "x": 8, "y": 0, "gravity": 0},
             {"picture": "jump-2", "ticks": 5, "turn": true, "x": 0, "y": 2.13, "gravity": 0.422},
             {"ticks": 10},
             {"picture": "jump-2", "down": 3, "ticks": 1, "y": 8.1}

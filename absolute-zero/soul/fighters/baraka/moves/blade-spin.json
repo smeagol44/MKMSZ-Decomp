@@ -33,8 +33,8 @@
           "do": "motion",
           "poses": [
             {"picture": "spin-5", "ticks": 1, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "spin-3", "ticks": 2, "turn": true, "sound": "blade-spin"},
-            {"picture": "spin-2", "ticks": 2},
+            {"picture": "spin-3", "ticks": 2, "sound": "blade-spin"},
+            {"picture": "spin-2", "ticks": 2, "turn": true},
             {"picture": "spin-1", "ticks": 2, "turn": true},
             {"picture": "spin-2", "ticks": 3},
             {"picture": "spin-3", "ticks": 3},
@@ -53,8 +53,8 @@
           "do": "motion",
           "poses": [
             {"picture": "spin-5", "ticks": 1, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "spin-3", "ticks": 2, "turn": true, "sound": "blade-spin"},
-            {"picture": "spin-2", "ticks": 2},
+            {"picture": "spin-3", "ticks": 2, "sound": "blade-spin"},
+            {"picture": "spin-2", "ticks": 2, "turn": true},
             {"picture": "spin-1", "ticks": 2, "turn": true},
             {"picture": "spin-2", "ticks": 3},
             {"picture": "spin-3", "ticks": 3},

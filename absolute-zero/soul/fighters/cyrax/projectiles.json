@@ -12,7 +12,7 @@
     "art": "bomb",
     "at": [0, 33.6],
     "level": "body",
-    "strike": {"box": [50, -65, 73, 79], "damage": 18, "blocked_damage": 18, "reaction": "bomb-near"},
+    "strike": {"box": [50, -65, 73, 79], "damage": 18, "blocked_damage": 18, "reaction": "bomb-far"},
     "y": -3.0,
     "gravity": 2.0,
     "floor": "bounce",

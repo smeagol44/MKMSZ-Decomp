@@ -10,15 +10,8 @@
       "poses": [
         {"picture": "dash-1", "ticks": 3, "sound": "dash"},
         {"picture": "dash-2", "ticks": 3},
-        {"picture": "dash-3", "ticks": 9, "x": 8},
-        {"ticks": 1, "x": 7.75},
-        {"ticks": 1, "x": 7.51},
-        {"ticks": 1, "x": 7.27},
-        {"ticks": 1, "x": 7.05},
-        {"ticks": 1, "x": 6.82},
-        {"ticks": 1, "x": 6.61},
-        {"ticks": 1, "x": 6.41},
-        {"ticks": 1, "x": 6.21}
+        {"picture": "dash-3", "ticks": 11, "x": 7.93},
+        {"ticks": 6, "x": 6.73}
       ],
       "strike": {"box": [90, 33, 76, 20], "damage": 22, "reaction": "dash-punch", "blocked_damage": 3},
       "strike_from": 7,

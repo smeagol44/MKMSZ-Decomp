@@ -79,8 +79,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "choke-3", "ticks": 3, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "choke-2", "ticks": 5},
+            {"picture": "choke-2", "ticks": 5, "x": 0, "y": 0, "gravity": 0},
             {"picture": "choke-1", "ticks": 5}
           ]
         },
