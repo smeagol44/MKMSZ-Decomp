@@ -1,5 +1,5 @@
 #include "poses.h"
-#include <byward/canvas.h>
+#include <byward/cutout.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -56,7 +56,7 @@ static double most(double a, double b)
 {
     return a > b ? a : b;
 }
-static int share(const Canvas *c, double of)
+static int share(const Cutout *c, double of)
 {
     return (int)(c->height * of);
 }
@@ -102,7 +102,7 @@ static Point origin_of(const Job *j, const char *name)
 }
 
 /* A sprite without its empty edges. `origin` moves along. */
-static Canvas sprite(Job *j, const char *name, Point *origin)
+static Cutout sprite(Job *j, const char *name, Point *origin)
 {
     char path[1300], reason[SOUL_REASON];
     size_t size = 0;
@@ -113,7 +113,7 @@ static Canvas sprite(Job *j, const char *name, Point *origin)
         free(data);
         free(p.pixels);
         fail(j, "The sprite %s has to be a PNG with a palette.", name ? name : "?");
-        return (Canvas){0};
+        return (Cutout){0};
     }
     free(data);
     if (!j->colors.colors) {
@@ -125,11 +125,11 @@ static Canvas sprite(Job *j, const char *name, Point *origin)
                 if (!memcmp(p.palette[i], p.palette[k], 3)) j->same[i] = (uint8_t)k;
         }
     }
-    Canvas c = canvas_new(&j->easel, p.width, p.height);
+    Cutout c = cutout_new(&j->easel, p.width, p.height);
     for (int i = 0; i < c.width * c.height; ++i) c.dots[i] = p.pixels[i] < j->colors.colors ? j->same[p.pixels[i]] : 0;
     free(p.pixels);
     Extent kept;
-    c = canvas_trim(&j->easel, &c, &kept);
+    c = cutout_trim(&j->easel, &c, &kept);
     if (!c.dots) fail(j, "The sprite %s is empty.", name);
     if (origin) {
         const Point at = origin_of(j, name);
@@ -151,7 +151,7 @@ static unsigned shown(const Job *j, const char *animation, const char *names[RUN
     return n;
 }
 
-static void keep(Job *j, const char *animation, unsigned number, const Canvas *c, double x, double y)
+static void keep(Job *j, const char *animation, unsigned number, const Cutout *c, double x, double y)
 {
     SoulPicture p = j->colors;
     /* The game measures some poses by the size of the picture, in steps of 4. */
@@ -221,7 +221,7 @@ static void keep_origins(Job *j)
 /* He runs to the right with an arm ahead of him: how he holds on to something
  * once he is turned upright. */
 typedef struct {
-    Canvas body, upper;     /* the picture, and what is left of it above the waist */
+    Cutout body, upper;     /* the picture, and what is left of it above the waist */
     Point waist, neck, fist;
     double hips;            /* where legs hang from */
 } Runner;
@@ -229,13 +229,13 @@ typedef struct {
 static const double WAIST = .45, NECK = .14;
 enum { SEAM = 4 }; /* the body fades into the legs in so many rows on both sides */
 
-static Runner runner(Easel *e, Canvas body)
+static Runner runner(Easel *e, Cutout body)
 {
     static const uint8_t threshold[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
     Runner r = {.body = body};
     const int w = body.width, waist = share(&body, WAIST), neck = share(&body, NECK);
     int left, right, a, b;
-    if (!canvas_row(&body, waist, &left, &right) || !canvas_row(&body, neck, &a, &b)) return r;
+    if (!cutout_row(&body, waist, &left, &right) || !cutout_row(&body, neck, &a, &b)) return r;
     r.neck = (Point){middle(a, b), neck};
     r.waist = (Point){middle(left, right), waist};
     /* The fist: the foremost dots between shoulder and hip. */
@@ -244,34 +244,34 @@ static Runner runner(Easel *e, Canvas body)
     double sum = 0;
     unsigned n = 0;
     for (int y = from; y < to; ++y)
-        if (canvas_row(&body, y, &a, &b) && b > front) front = b;
+        if (cutout_row(&body, y, &a, &b) && b > front) front = b;
     for (int y = from; y < to; ++y)
-        if (canvas_at(&body, front, y) || (front > 0 && canvas_at(&body, front - 1, y))) sum += y, ++n;
+        if (cutout_at(&body, front, y) || (front > 0 && cutout_at(&body, front - 1, y))) sum += y, ++n;
     const double height = n ? sum / n : from;
     sum = n = 0;
     for (int y = from; y < to; ++y)
         for (int x = front - 5; x <= front; ++x)
-            if (canvas_at(&body, x, y) && fabs(y - height) <= 6) sum += y, ++n;
+            if (cutout_at(&body, x, y) && fabs(y - height) <= 6) sum += y, ++n;
     r.fist = (Point){front - 2, n ? sum / n : height};
     /* The other hand, if it's behind him. */
     const int low = share(&body, .36), high = share(&body, .5);
     int back = w;
     double behind_x = 0, behind_y = -1;
     for (int y = low; y < high; ++y)
-        if (canvas_row(&body, y, &a, &b) && a < back) back = a;
+        if (cutout_row(&body, y, &a, &b) && a < back) back = a;
     if (back < left - 4) {
         sum = n = 0;
         for (int y = low; y < high; ++y)
-            if (canvas_at(&body, back, y) || canvas_at(&body, back + 1, y)) sum += y, ++n;
+            if (cutout_at(&body, back, y) || cutout_at(&body, back + 1, y)) sum += y, ++n;
         behind_x = back + 2;
         behind_y = n ? sum / n : -1;
     }
     /* Everything above the waist, with an uneven edge, and with the hands
      * where they reach below it. */
-    r.upper = canvas_new(e, w, share(&body, .62));
+    r.upper = cutout_new(e, w, share(&body, .62));
     for (int y = 0; y < r.upper.height; ++y)
         for (int x = 0; x < w; ++x) {
-            const uint8_t dot = canvas_at(&body, x, y);
+            const uint8_t dot = cutout_at(&body, x, y);
             bool stays = y < waist + 1;
             if (waist - SEAM <= y && y <= waist + SEAM && left - 1 <= x && x <= right + 1) {
                 const int shift = (x * 37 + 11) % 5 - 2;
@@ -279,7 +279,7 @@ static Runner runner(Easel *e, Canvas body)
             }
             stays |= r.fist.y > waist - 4 && x >= r.fist.x - 7 && y <= r.fist.y + 5;
             stays |= behind_y > waist - 4 && x <= behind_x + 6 && y <= behind_y + 5;
-            if (dot && stays) canvas_set(&r.upper, x, y, dot);
+            if (dot && stays) cutout_set(&r.upper, x, y, dot);
         }
     /* A forearm in the row of the waist would push the legs aside. */
     r.hips = r.waist.x;
@@ -289,7 +289,7 @@ static Runner runner(Easel *e, Canvas body)
             int wide = 0, wide_at = 0;
             for (int x = 0; x < w; ++x) {
                 const int start = x;
-                while (x < w && canvas_at(&body, x, y)) ++x;
+                while (x < w && cutout_at(&body, x, y)) ++x;
                 if (x - start > wide) wide = x - start, wide_at = start;
             }
             if (wide && wide < narrowest) {
@@ -323,44 +323,44 @@ static double line_of(const Point *p, unsigned n)
 }
 
 /* Feet that hang down instead of standing. */
-static Canvas dangling(Easel *e, const Canvas *body, double degrees)
+static Cutout dangling(Easel *e, const Cutout *body, double degrees)
 {
     const int w = body->width, h = body->height, feet = (int)most(4, share(body, .09)), ankle = h - feet;
     int a, b;
-    const double x = canvas_row(body, ankle, &a, &b) ? middle(a, b) : w / 2.;
-    Canvas out = canvas_new(e, w + 2 * feet, h + 2 * feet), low = canvas_new(e, out.width, out.height);
-    const Canvas top = canvas_cut(e, body, (Extent){0, 0, w, ankle}), bottom = canvas_cut(e, body, (Extent){0, ankle, w, h});
-    canvas_paste(&out, &top, feet, 0);
-    canvas_paste(&low, &bottom, feet, ankle);
-    low = canvas_turn(e, &low, -degrees, feet + x, ankle);
-    canvas_paste(&out, &low, 0, 0);
-    return canvas_trim(e, &out, NULL);
+    const double x = cutout_row(body, ankle, &a, &b) ? middle(a, b) : w / 2.;
+    Cutout out = cutout_new(e, w + 2 * feet, h + 2 * feet), low = cutout_new(e, out.width, out.height);
+    const Cutout top = cutout_cut(e, body, (Extent){0, 0, w, ankle}), bottom = cutout_cut(e, body, (Extent){0, ankle, w, h});
+    cutout_paste(&out, &top, feet, 0);
+    cutout_paste(&low, &bottom, feet, ankle);
+    low = cutout_turn(e, &low, -degrees, feet + x, ankle);
+    cutout_paste(&out, &low, 0, 0);
+    return cutout_trim(e, &out, NULL);
 }
 
 /* The legs of somebody who stands with his arms at his sides, from a little
  * above the waist on. The arms hide the thighs, so those are filled from the
  * legs below, within the outline that he had. */
-static Canvas legs_of(Easel *e, const Canvas *body, double *hips)
+static Cutout legs_of(Easel *e, const Cutout *body, double *hips)
 {
     const int w = body->width, h = body->height, waist = share(body, WAIST), clear = share(body, .62), high = h - (waist - SEAM);
     int first, last, a, front, thigh;
     *hips = 0;
-    if (!canvas_row(body, waist, &first, &front) || !canvas_row(body, clear, &a, &thigh)) return (Canvas){0};
+    if (!cutout_row(body, waist, &first, &front) || !cutout_row(body, clear, &a, &thigh)) return (Cutout){0};
     *hips = middle(first, front);
-    Canvas seen = canvas_cut(e, body, (Extent){0, clear, w, h}), out = canvas_new(e, w, high);
-    seen = canvas_grow(e, &seen, 3);
+    Cutout seen = cutout_cut(e, body, (Extent){0, clear, w, h}), out = cutout_new(e, w, high);
+    seen = cutout_grow(e, &seen, 3);
     for (int i = 0; i < high && out.dots && seen.dots; ++i) {
         const int y = waist - SEAM + i;
         int row = y < waist ? waist : y;
         if (row > h - 1) row = h - 1;
-        if (!canvas_row(body, row, &first, &last)) continue;
+        if (!cutout_row(body, row, &first, &last)) continue;
         if (y < clear) last = whole(front + (thigh - front) * most(0, y - waist) / most(1, clear - waist));
         const int from = (int)least(seen.height - 1, (i + .5) / high * seen.height);
         int l, r;
-        if (last < first || !canvas_row(&seen, from, &l, &r)) continue;
+        if (last < first || !cutout_row(&seen, from, &l, &r)) continue;
         for (int x = first; x <= last; ++x) {
             const int at = (int)(l + (x - first + .5) / (last - first + 1) * (r - l + 1));
-            canvas_set(&out, x, i, canvas_at(&seen, at < l ? l : at > r ? r : at, from));
+            cutout_set(&out, x, i, cutout_at(&seen, at < l ? l : at > r ? r : at, from));
         }
     }
     return out;
@@ -385,53 +385,53 @@ static int look_of(const Job *j, uint8_t dot)
 }
 
 typedef struct {
-    Canvas all;
+    Cutout all;
     double angle; /* of the hat */
     Point middle;
 } Head;
-static void spread(const Job *j, const Canvas *body, Canvas *seen, Canvas *all, const bool *hats, int rows, int x, int y)
+static void spread(const Job *j, const Cutout *body, Cutout *seen, Cutout *all, const bool *hats, int rows, int x, int y)
 {
     for (int v = y - 1; v <= y + 1; ++v)
         for (int u = x - 1; u <= x + 1; ++u) {
-            const uint8_t dot = v < rows ? canvas_at(body, u, v) : 0;
-            if (!dot || canvas_at(seen, u, v) || !hats[dot]) continue;
-            canvas_set(seen, u, v, 1);
-            canvas_set(all, u, v, 1);
+            const uint8_t dot = v < rows ? cutout_at(body, u, v) : 0;
+            if (!dot || cutout_at(seen, u, v) || !hats[dot]) continue;
+            cutout_set(seen, u, v, 1);
+            cutout_set(all, u, v, 1);
             spread(j, body, seen, all, hats, rows, u, v);
         }
 }
-static Head head_of(Job *j, const Canvas *body, int rows, bool face)
+static Head head_of(Job *j, const Cutout *body, int rows, bool face)
 {
     const int w = body->width;
-    Head out = {.all = canvas_new(&j->easel, w, rows)};
-    Canvas hat = canvas_new(&j->easel, w, rows);
+    Head out = {.all = cutout_new(&j->easel, w, rows)};
+    Cutout hat = cutout_new(&j->easel, w, rows);
     bool hats[COLORS] = {false};
     int brim = -1, left = w, right = 0, lowest = 0;
     double n = 0, x0 = 0, y0 = 0, xx = 0, yy = 0, xy = 0;
     for (int y = 0; y < rows; ++y) {
         int light = 0, dark = 0, all = 0;
         for (int x = 0; x < w; ++x) {
-            const int look = look_of(j, canvas_at(body, x, y));
+            const int look = look_of(j, cutout_at(body, x, y));
             light += look == LIGHT || look == SHIRT;
             dark += look == DARK;
             all += look != NO_DOT;
         }
         if (brim < 0 && dark && light < all * .5) brim = y;
         for (int x = 0; x < w; ++x) {
-            const uint8_t dot = canvas_at(body, x, y);
+            const uint8_t dot = cutout_at(body, x, y);
             const int look = look_of(j, dot);
             if (look == NO_DOT || look == CLOTHES) continue;
             if (brim < 0 || y <= brim + 1) {
-                canvas_set(&out.all, x, y, 1);
+                cutout_set(&out.all, x, y, 1);
                 if (look == DARK) continue;
-                canvas_set(&hat, x, y, 1);
+                cutout_set(&hat, x, y, 1);
                 hats[dot] = true;
                 if (x < left) left = x;
                 if (x > right) right = x;
                 lowest = y;
                 ++n, x0 += x, y0 += y;
             } else if (look == DARK || (face && look != SHIRT))
-                canvas_set(&out.all, x, y, 1);
+                cutout_set(&out.all, x, y, 1);
         }
     }
     if (!n) return out;
@@ -439,33 +439,33 @@ static Head head_of(Job *j, const Canvas *body, int rows, bool face)
     for (int y = 0; y < rows; ++y)
         for (int x = 0; x < w; ++x) {
             /* Below the hat only what is under the front of it: no shoulder. */
-            if (face && y > lowest && x < left + .2 * (right - left)) canvas_set(&out.all, x, y, 0);
-            if (canvas_at(&hat, x, y)) xx += (x - x0) * (x - x0), yy += (y - y0) * (y - y0), xy += (x - x0) * (y - y0);
+            if (face && y > lowest && x < left + .2 * (right - left)) cutout_set(&out.all, x, y, 0);
+            if (cutout_at(&hat, x, y)) xx += (x - x0) * (x - x0), yy += (y - y0) * (y - y0), xy += (x - x0) * (y - y0);
         }
     out.angle = .5 * atan2(2 * xy, xx - yy) * 180 / 3.14159265358979323846;
     out.middle = (Point){x0, y0};
     if (!face) {
-        Canvas seen = canvas_cut(&j->easel, &hat, (Extent){0, 0, w, rows});
+        Cutout seen = cutout_cut(&j->easel, &hat, (Extent){0, 0, w, rows});
         for (int y = 0; y < rows; ++y)
             for (int x = 0; x < w; ++x)
-                if (canvas_at(&hat, x, y)) spread(j, body, &seen, &out.all, hats, rows, x, y);
+                if (cutout_at(&hat, x, y)) spread(j, body, &seen, &out.all, hats, rows, x, y);
     }
     return out;
 }
 
-static void change_head(Job *j, Runner *r, const Canvas *from)
+static void change_head(Job *j, Runner *r, const Cutout *from)
 {
     enum { EDGE = 30 };
     const Head was = head_of(j, &r->body, share(&r->body, .22), false), now = head_of(j, from, share(from, .21), true);
-    Canvas head = canvas_new(&j->easel, from->width + 2 * EDGE, from->height + 2 * EDGE);
+    Cutout head = cutout_new(&j->easel, from->width + 2 * EDGE, from->height + 2 * EDGE);
     for (int y = 0; y < now.all.height; ++y)
         for (int x = 0; x < now.all.width; ++x)
-            if (canvas_at(&now.all, x, y)) canvas_set(&head, x + EDGE, y + EDGE, canvas_at(from, x, y));
-    head = canvas_turn_smooth(&j->easel, &head, now.angle - was.angle, EDGE + now.middle.x, EDGE + now.middle.y);
+            if (cutout_at(&now.all, x, y)) cutout_set(&head, x + EDGE, y + EDGE, cutout_at(from, x, y));
+    head = cutout_turn_smooth(&j->easel, &head, now.angle - was.angle, EDGE + now.middle.x, EDGE + now.middle.y);
     for (int y = 0; y < was.all.height; ++y)
         for (int x = 0; x < was.all.width; ++x)
-            if (canvas_at(&was.all, x, y)) canvas_set(&r->upper, x, y, 0);
-    canvas_paste(&r->upper, &head, whole(was.middle.x - now.middle.x - EDGE), whole(was.middle.y - now.middle.y - EDGE));
+            if (cutout_at(&was.all, x, y)) cutout_set(&r->upper, x, y, 0);
+    cutout_paste(&r->upper, &head, whole(was.middle.x - now.middle.x - EDGE), whole(was.middle.y - now.middle.y - EDGE));
 }
 
 /* ---- Climbing a rope -------------------------------------------------------------- */
@@ -525,23 +525,23 @@ static double gap_of(const Runner *r, double lean)
     double front[256];
     unsigned n = 0;
     for (int y = share(&r->body, .2), a, b; y < share(&r->body, .4) && n < 256; ++y)
-        if (fabs(y - r->fist.y) >= 7 && canvas_row(&r->body, y, &a, &b)) front[n++] = turned(b - r->waist.x, y - r->waist.y, lean).x;
+        if (fabs(y - r->fist.y) >= 7 && cutout_row(&r->body, y, &a, &b)) front[n++] = turned(b - r->waist.x, y - r->waist.y, lean).x;
     return turned(held(r).x, held(r).y, lean).x - median(front, n);
 }
 
 /* A longer or shorter forearm: only its rows change. */
-static Canvas reaching(Easel *e, const Runner *r, double gap, double wanted, double lean)
+static Cutout reaching(Easel *e, const Runner *r, double gap, double wanted, double lean)
 {
     const int fist = (int)r->fist.y;
     int elbow = r->body.width;
     for (int y = fist - 10, a, b; y < fist + 7; ++y)
-        if (canvas_row(&r->body, y, &a, &b) && b < elbow) elbow = b;
+        if (cutout_row(&r->body, y, &a, &b) && b < elbow) elbow = b;
     const double need = (gap - wanted) / cos(lean * 3.14159265358979323846 / 180);
     const double scale = most(.4, least(1.6, 1 - need / most(1, r->fist.x - elbow)));
     const int wide = r->body.width + (int)most(0, (r->body.width - elbow) * (scale - 1)) + 2;
-    Canvas out = canvas_cut(e, &r->body, (Extent){0, 0, wide, r->body.height});
+    Cutout out = cutout_cut(e, &r->body, (Extent){0, 0, wide, r->body.height});
     for (int y = fist - 5; y < fist + 6; ++y)
-        for (int x = elbow + 1; x < wide; ++x) canvas_set(&out, x, y, canvas_at(&r->body, whole(elbow + (x - elbow) / scale), y));
+        for (int x = elbow + 1; x < wide; ++x) cutout_set(&out, x, y, cutout_at(&r->body, whole(elbow + (x - elbow) / scale), y));
     return out;
 }
 
@@ -595,35 +595,35 @@ static void climb(Job *j, const char *name, const Json *plan)
         if (fabs(gap[i] - wanted) > CLOSE_ENOUGH) part[i] = runner(e, reaching(e, &part[i], gap[i], wanted, lean));
     }
     double hips;
-    Canvas legs = sprite(j, json_text(plan, "legs", "side-1"), NULL);
+    Cutout legs = sprite(j, json_text(plan, "legs", "side-1"), NULL);
     legs = dangling(e, &legs, 60);
     legs = legs_of(e, &legs, &hips);
-    const Canvas other_head = head_name ? sprite(j, head_name, NULL) : (Canvas){0};
+    const Cutout other_head = head_name ? sprite(j, head_name, NULL) : (Cutout){0};
     const char *stance[RUN_MOST];
     Point stands = {0};
-    const Canvas standing = shown(j, "stance", stance) ? sprite(j, stance[0], &stands) : (Canvas){0};
+    const Cutout standing = shown(j, "stance", stance) ? sprite(j, stance[0], &stands) : (Cutout){0};
     if (j->bad) return;
     const double feet = standing.height - stands.y + 12; /* he hangs so far below where he'd stand */
     for (int i = 0; i < CLIMB; ++i) {
         Runner *r = &part[i];
         if (other_head.dots) change_head(j, r, &other_head);
-        Canvas pad = canvas_new(e, r->upper.width + 2 * EDGE, r->upper.height + 2 * EDGE), head = canvas_new(e, pad.width, pad.height);
-        canvas_paste(&pad, &r->upper, EDGE, EDGE);
+        Cutout pad = cutout_new(e, r->upper.width + 2 * EDGE, r->upper.height + 2 * EDGE), head = cutout_new(e, pad.width, pad.height);
+        cutout_paste(&pad, &r->upper, EDGE, EDGE);
         const int neck = EDGE + (int)r->neck.y;
-        const Canvas above = canvas_cut(e, &pad, (Extent){0, 0, pad.width, neck + 2}), below = canvas_cut(e, &pad, (Extent){0, neck, pad.width, pad.height});
-        canvas_paste(&head, &above, 0, 0);
-        head = canvas_turn_smooth(e, &head, HEAD_UP, EDGE + r->neck.x, neck);
-        pad = canvas_new(e, pad.width, pad.height);
-        canvas_paste(&pad, &below, 0, neck);
-        canvas_paste(&pad, &head, 0, 0);
+        const Cutout above = cutout_cut(e, &pad, (Extent){0, 0, pad.width, neck + 2}), below = cutout_cut(e, &pad, (Extent){0, neck, pad.width, pad.height});
+        cutout_paste(&head, &above, 0, 0);
+        head = cutout_turn_smooth(e, &head, HEAD_UP, EDGE + r->neck.x, neck);
+        pad = cutout_new(e, pad.width, pad.height);
+        cutout_paste(&pad, &below, 0, neck);
+        cutout_paste(&pad, &head, 0, 0);
         const Point waist = {EDGE + r->waist.x, EDGE + r->waist.y};
-        pad = canvas_turn_smooth(e, &pad, lean, waist.x, waist.y);
+        pad = cutout_turn_smooth(e, &pad, lean, waist.x, waist.y);
         const Point fist = turned(held(r).x, held(r).y, lean), hang = turned(r->hips - r->waist.x, 0, lean);
-        Canvas whole_body = canvas_new(e, pad.width + legs.width + 40, pad.height + legs.height + 40);
-        canvas_paste(&whole_body, &legs, whole(waist.x + hang.x - hips), whole(waist.y + hang.y) - SEAM);
-        canvas_paste(&whole_body, &pad, 0, 0);
+        Cutout whole_body = cutout_new(e, pad.width + legs.width + 40, pad.height + legs.height + 40);
+        cutout_paste(&whole_body, &legs, whole(waist.x + hang.x - hips), whole(waist.y + hang.y) - SEAM);
+        cutout_paste(&whole_body, &pad, 0, 0);
         Extent kept;
-        const Canvas done = canvas_trim(e, &whole_body, &kept);
+        const Cutout done = cutout_trim(e, &whole_body, &kept);
         keep(j, name, (unsigned)i + 1, &done, waist.x + fist.x - kept.left, done.height - feet);
     }
 }
@@ -631,20 +631,20 @@ static void climb(Job *j, const char *name, const Json *plan)
 /* ---- Hanging from a ledge ------------------------------------------------------------ */
 
 /* The arm of a punch, straight ahead of him. */
-static Canvas arm_of(Easel *e, const Canvas *body, double place)
+static Cutout arm_of(Easel *e, const Cutout *body, double place)
 {
     const int w = body->width, h = body->height;
     int front = 0, first = h, last = 0, a, b;
     for (int y = share(body, .45); y < share(body, .65); ++y)
-        if (canvas_row(body, y, &a, &b) && b > front) front = b;
+        if (cutout_row(body, y, &a, &b) && b > front) front = b;
     const int from = front + 10 < w - 1 ? front + 10 : w - 1;
     for (int y = 0; y < share(body, .55); ++y)
-        if (canvas_row(body, y, &a, &b) && b >= from) {
+        if (cutout_row(body, y, &a, &b) && b >= from) {
             if (y < first) first = y;
             last = y;
         }
-    const Canvas out = canvas_cut(e, body, (Extent){(int)place + 8, first > 1 ? first - 1 : 0, w, last + 2 < h ? last + 2 : h});
-    return canvas_trim(e, &out, NULL);
+    const Cutout out = cutout_cut(e, body, (Extent){(int)place + 8, first > 1 ? first - 1 : 0, w, last + 2 < h ? last + 2 : h});
+    return cutout_trim(e, &out, NULL);
 }
 
 static void hang(Job *j, const char *name, const Json *plan)
@@ -654,54 +654,54 @@ static void hang(Job *j, const char *name, const Json *plan)
     Easel *e = &j->easel;
     const char *names[RUN_MOST], *arm_name = json_text(plan, "arm", NULL);
     Point place = {0};
-    Canvas arm = {0}, body = sprite(j, json_text(plan, "body", "side-1"), NULL);
+    Cutout arm = {0}, body = sprite(j, json_text(plan, "body", "side-1"), NULL);
     for (int i = 0, n = arm_name ? 0 : (int)shown(j, "low-punch", names); i < n; ++i) {
         Point at;
-        const Canvas c = sprite(j, names[i], &at);
+        const Cutout c = sprite(j, names[i], &at);
         if (c.width >= arm.width) arm = c, place = at;
     }
     if (arm_name) arm = sprite(j, arm_name, &place);
     if (j->bad) return;
     arm = arm_of(e, &arm, place.x);
-    arm = canvas_turn_whole(e, &arm, 70);
-    arm = canvas_trim(e, &arm, NULL);
+    arm = cutout_turn_whole(e, &arm, 70);
+    arm = cutout_trim(e, &arm, NULL);
     int shoulder = share(&body, .19), a = 0, b = 0;
     body = dangling(e, &body, 60);
     /* His head goes up around the neck. */
     const int neck = share(&body, NECK), before = body.height;
-    canvas_row(&body, neck, &a, &b);
-    Canvas pad = canvas_new(e, body.width + 2 * EDGE, body.height + 2 * EDGE), head = canvas_new(e, pad.width, pad.height);
-    const Canvas below = canvas_cut(e, &body, (Extent){0, neck, body.width, body.height}), above = canvas_cut(e, &body, (Extent){0, 0, body.width, neck + 2});
-    canvas_paste(&pad, &below, EDGE, EDGE + neck);
-    canvas_paste(&head, &above, EDGE, EDGE);
-    head = canvas_turn(e, &head, HEAD_UP, EDGE + middle(a, b), EDGE + neck);
-    canvas_paste(&pad, &head, 0, 0);
-    body = canvas_trim(e, &pad, NULL);
+    cutout_row(&body, neck, &a, &b);
+    Cutout pad = cutout_new(e, body.width + 2 * EDGE, body.height + 2 * EDGE), head = cutout_new(e, pad.width, pad.height);
+    const Cutout below = cutout_cut(e, &body, (Extent){0, neck, body.width, body.height}), above = cutout_cut(e, &body, (Extent){0, 0, body.width, neck + 2});
+    cutout_paste(&pad, &below, EDGE, EDGE + neck);
+    cutout_paste(&head, &above, EDGE, EDGE);
+    head = cutout_turn(e, &head, HEAD_UP, EDGE + middle(a, b), EDGE + neck);
+    cutout_paste(&pad, &head, 0, 0);
+    body = cutout_trim(e, &pad, NULL);
     shoulder += body.height - before;
-    if (!canvas_row(&body, shoulder, &a, &b)) {
+    if (!cutout_row(&body, shoulder, &a, &b)) {
         fail(j, "\"%s\" finds no shoulder.", name);
         return;
     }
     const int shoulder_x = (a + b) / 2;
     int left = arm.width, right = 0;
     for (int y = arm.height - 6; y < arm.height; ++y)
-        if (canvas_row(&arm, y, &a, &b)) left = a < left ? a : left, right = b > right ? b : right;
-    Canvas all = canvas_new(e, body.width + 2 * arm.width, body.height + arm.height);
-    canvas_paste(&all, &arm, arm.width + shoulder_x - (left + right) / 2, shoulder + 10);
-    canvas_paste(&all, &body, arm.width, arm.height);
-    all = canvas_trim(e, &all, NULL);
-    pad = canvas_new(e, all.width + 2 * EDGE, all.height + EDGE);
-    canvas_paste(&pad, &all, EDGE, EDGE / 2);
+        if (cutout_row(&arm, y, &a, &b)) left = a < left ? a : left, right = b > right ? b : right;
+    Cutout all = cutout_new(e, body.width + 2 * arm.width, body.height + arm.height);
+    cutout_paste(&all, &arm, arm.width + shoulder_x - (left + right) / 2, shoulder + 10);
+    cutout_paste(&all, &body, arm.width, arm.height);
+    all = cutout_trim(e, &all, NULL);
+    pad = cutout_new(e, all.width + 2 * EDGE, all.height + EDGE);
+    cutout_paste(&pad, &all, EDGE, EDGE / 2);
     /* He swings around the hand. */
-    const int top = canvas_extent(&pad).top;
+    const int top = cutout_extent(&pad).top;
     double sum = 0, n = 0;
     for (int x = 0; x < pad.width; ++x)
-        if (canvas_at(&pad, x, top + 2)) sum += x, ++n;
+        if (cutout_at(&pad, x, top + 2)) sum += x, ++n;
     const double hand = n ? sum / n : pad.width / 2.;
     for (int i = 0; i < HANGS; ++i) {
-        const Canvas swung = canvas_turn_smooth(e, &pad, i == 1 ? -SWING : i == 2 ? SWING : 0, hand, top);
+        const Cutout swung = cutout_turn_smooth(e, &pad, i == 1 ? -SWING : i == 2 ? SWING : 0, hand, top);
         Extent kept;
-        const Canvas done = canvas_trim(e, &swung, &kept);
+        const Cutout done = cutout_trim(e, &swung, &kept);
         /* The hand has to stay at the ledge, whoever he is. */
         keep(j, name, (unsigned)i + 1, &done, hand - kept.left - 6, top - kept.top + 5 - j->raise);
     }

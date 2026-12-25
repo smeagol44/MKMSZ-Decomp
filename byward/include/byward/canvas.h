@@ -1,47 +1,75 @@
-#ifndef BYWARD_CANVAS_H
-#define BYWARD_CANVAS_H
-/* Pictures of a few colors that are cut up, turned and put together again:
- * what making one pose out of others needs. A dot is the number of a color,
- * 0 for none, and nothing here mixes colors or makes new ones. */
-#include <stdbool.h>
-#include <stdint.h>
+#pragma once
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+#include <byward/asset.h>
+#include <byward/pacing.h>
+#include <byward/scene.h>
 
-typedef struct {
-    int width, height;
-    uint8_t *dots;
-} Canvas;
+// What a game draws on: a logical canvas of 1280 x 720, centered in the
+// window at the largest size that fits. Colors are straight RGBA in reading
+// order, 0xrrggbbaa.
+struct Point { float x, y; };
+using Color = uint32_t;
 
-/* Canvases live as long as their easel. When memory runs out, `failed` is
- * set and what comes back has no dots, which all functions here accept. */
-typedef struct {
-    void **sheet;
-    unsigned count, room;
-    bool failed;
-} Easel;
-void easel_clear(Easel *easel);
-Canvas canvas_new(Easel *easel, int width, int height);
-uint8_t canvas_at(const Canvas *c, int x, int y); /* 0 outside */
-void canvas_set(Canvas *c, int x, int y, uint8_t dot);
+// Texture colors keep the byte order of texels: red in the first byte.
+using Tint = uint32_t;
+struct Corner {
+    Point at;
+    float u, v; // 0 to 1
+    Tint tint;
+};
 
-typedef struct {
-    int left, top, right, bottom; /* the last two are outside */
-} Extent;
-Extent canvas_extent(const Canvas *c); /* of what isn't empty */
-/* A piece, also one that reaches beyond the edges. */
-Canvas canvas_cut(Easel *easel, const Canvas *c, Extent piece);
-Canvas canvas_trim(Easel *easel, const Canvas *c, Extent *kept);
-/* Everything in `from` that isn't empty, with its corner at x, y. */
-void canvas_paste(Canvas *to, const Canvas *from, int x, int y);
-/* The first and the last dot of a row. False if it's empty. */
-bool canvas_row(const Canvas *c, int y, int *first, int *last);
+// A line of a diagnostics panel.
+enum class Tone { Normal, Accent, Muted, Gap, Plot };
+struct PanelLine {
+    Tone tone;
+    std::string text;
+    const Meter *plot = nullptr;
+};
 
-/* Turned counterclockwise by degrees around a point, in the same frame. */
-Canvas canvas_turn(Easel *easel, const Canvas *c, double degrees, double x, double y);
-/* The same with smooth edges: eight times as large while it's turned, with
- * the Scale2x rule in between. It is known as RotSprite. */
-Canvas canvas_turn_smooth(Easel *easel, const Canvas *c, double degrees, double x, double y);
-/* Around its middle, in a frame that it fits in. */
-Canvas canvas_turn_whole(Easel *easel, const Canvas *c, double degrees);
-/* Twice as large by the Scale2x rule, `times` times. */
-Canvas canvas_grow(Easel *easel, const Canvas *c, int times);
-#endif
+struct Canvas {
+    // Shapes
+    virtual void line(Point a, Point b, Color c, float width = 1) = 0;
+    virtual void triangle(Point a, Point b, Point d, Color c) = 0;
+    virtual void disc(Point p, float radius, Color c) = 0;
+    virtual void ellipse(Point p, float rx, float ry, Color c) = 0;
+    virtual void box(Point a, Point b, float radius, Color c) = 0;
+    virtual void outline(Point a, Point b, float radius, Color c, float width) = 0;
+    virtual void wash(Point a, Point b, Color top, Color bottom) = 0;
+    // The whole window, whatever its shape.
+    virtual void cover(Color top, Color bottom) = 0;
+    virtual void clip(Point a, Point b) = 0;
+    virtual void unclip() = 0;
+
+    // Text. align is 0 left, .5 center, 1 right. A label is centered and
+    // uses the plain built-in font of the diagnostics.
+    virtual void text(Point at, float size, Color c, const char *s, float align = 0,
+                      float tracking = 0, bool strong = false) = 0;
+    virtual float measure(const char *s, float size, float tracking = 0, bool strong = false) = 0;
+    virtual void label(Point at, float size, Color c, const char *s) = 0;
+    // An SVG, centered, at the given height. The asset has to stay in memory.
+    virtual void mark(const Asset &svg, Point center, float height, float alpha) = 0;
+
+    // Textures live in numbered slots of the game's choosing. load() copies
+    // w * h pixels into the corner of a texture of side * tall, but only if
+    // the key or the size differ from what the slot holds.
+    enum { TEXTURES = 64 };
+    virtual void load(unsigned slot, uint64_t key, const uint32_t *pixels, int side, int tall, int w, int h) = 0;
+    virtual void quads(unsigned slot, const std::vector<Corner> &corners) = 0; // four each, clockwise
+    virtual void sprite(unsigned slot, Point a, Point b, Point uv0, Point uv1, Tint tint = 0xffffffff) = 0;
+    // Hard texel edges for what follows. Off at the start of a frame.
+    virtual void crisp(bool on) = 0;
+    // A picture between a and b, from a slot that holds all its textures.
+    virtual void scene(unsigned slot, Point a, Point b, const SceneLook &look, const SceneQuad *quads,
+                       std::size_t count) = 0;
+
+    // Diagnostics, in window units rather than on the logical canvas. pivot
+    // is the point of the panel, from 0,0 to 1,1, that goes to `at`.
+    virtual Point window() const = 0;
+    virtual const char *backend() const = 0;
+    virtual void panel(const char *id, Point at, Point pivot, const std::vector<PanelLine> &lines) = 0;
+protected:
+    ~Canvas() = default;
+};
