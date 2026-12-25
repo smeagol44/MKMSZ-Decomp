@@ -13,7 +13,9 @@ SCREENS = {"rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "op
            "audio", "controls", "binds", "binds-waiting", "gameplay", "splash", "pause", "pause-leave",
            "play-randomizer", "story", "story-saved", "story-settings", "story-character",
            "randomizer", "randomizer-new", "randomizer-rules", "randomizer-run", "randomizer-replace", "randomizer-map",
-           "randomizer-settings", "extras", "soul", "soul-import", "soul-manage", "soul-example", "soul-member", "soul-delete"}
+           "randomizer-settings", "extras", "soul", "soul-import", "soul-manage", "soul-example", "soul-member", "soul-delete",
+           "archipelago", "archipelago-new", "archipelago-join", "archipelago-wait", "archipelago-map", "archipelago-room",
+           "archipelago-hints", "archipelago-ask", "archipelago-messages", "archipelago-sessions", "archipelago-session"}
 
 
 def capture(png):
