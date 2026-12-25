@@ -20,11 +20,11 @@
         {"picture": "forward-flip-5", "down": 62, "ticks": 2},
         {"picture": "forward-flip-6", "down": 62, "ticks": 2},
         {"picture": "forward-flip-2", "down": 62, "ticks": 2},
-        {"picture": "forward-flip-3", "down": 62, "ticks": 1}
+        {"picture": "forward-flip-3", "down": 62, "ticks": 8}
       ],
       "strike": {"box": [37, 11, 53, 38], "damage": 16, "reaction": "roll", "blocked_damage": 3},
       "strike_from": 3,
-      "strike_ticks": 23,
+      "strike_ticks": 30,
       "hit": [
         {
           "do": "motion",

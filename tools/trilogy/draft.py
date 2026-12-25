@@ -457,6 +457,8 @@ def corrected(program, own):
         found = [s for s in steps_of(program) if s["do"] == how["do"]]
         step = found[how.get("nth", 0)]
         step.update(how.get("set", {}))
+        if "last" in how:
+            step["poses"][-1].update(how["last"])
         for k in how.get("drop", []):
             step.pop(k, None)
     for how in own.get("put", []):
@@ -929,7 +931,9 @@ class Draft:
         e = next(e for r in rows + source for e in r["events"] if e[0] == "its strike")
         made, blocked = taken(source, at, len(source)), losses(self.takes["guard"])
         burst = [(i, *s) for i, r in enumerate(source) for s in r["shots"] if s[3] == self.BLAST]
-        blast = {"box": package_box(e[1]), "damage": struck[0][1], "blocked_damage": blocked[0][1] if blocked else struck[0][1], "reaction": self.t.reaction(made, "blast", "blast")}
+        x, y, width, height = e[1]
+        wide = (x + compare.REACH, y, width + 2 * compare.REACH, height)  # it has no front and back
+        blast = {"box": package_box(wide), "damage": struck[0][1], "blocked_damage": blocked[0][1] if blocked else struck[0][1], "reaction": self.t.reaction(made, "blast", "blast")}
         new["strike"], new["blast"] = blast, blast
         said = [e[1] for r in source[max(bursts(source) - 2, 0) : bursts(source) + 3] for e in r["events"] if e[0] == "its sound"]
         new["impact"] = {"y": tidy(burst[0][2] - lies, 0)}

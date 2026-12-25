@@ -22,7 +22,8 @@
   },
   "khameleon": {
     "fan-lift": {"reaction": "fan-lift"},
-    "reactions": {"fan-lift": {"do": "lifted", "height": 83, "rise": 49, "steps": 8, "drift": 3.2, "drift_from": 24, "x": 0, "y": 0, "gravity": 1.7}}
+    "reactions": {"fan-lift": {"do": "lifted", "height": 83, "rise": 49, "steps": 8, "drift": 3.2, "drift_from": 24, "x": 0, "y": 0, "gravity": 1.7}},
+    "roll": {"change": [{"do": "motion", "nth": 0, "set": {"strike_ticks": 30}, "last": {"ticks": 8}}]}
   },
   "kitana": {
     "fan-lift": {"reaction": "fan-lift"},
@@ -30,6 +31,9 @@
   },
   "liu-kang": {
     "flying-kick": {"climbs": 30}
+  },
+  "mileena": {
+    "roll": {"change": [{"do": "motion", "nth": 0, "set": {"strike_ticks": 30}, "last": {"ticks": 8}}]}
   },
   "nightwolf": {
     "reflector": {"put": [{"after": "begin", "steps": [{"do": "shield", "steps": 32}]}]}

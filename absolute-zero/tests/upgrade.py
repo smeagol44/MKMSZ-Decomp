@@ -76,7 +76,11 @@ def main():
         good &= check(all(files(folder / who) == files(fresh / who) for who in first if who not in (EDITED, BROKEN)), f"the other {len(first) - 2} old ones are as a fresh import makes them")
         if merges:
             mine, new_ones = files(folder / EDITED), files(fresh / EDITED)
-            good &= check([k for k in {*mine, *new_ones} if mine.get(k) != new_ones.get(k)] == [f"moves/{move.name}"], f"of {EDITED} all is new but his move")
+            other = {k for k in {*mine, *new_ones} if mine.get(k) != new_ones.get(k)} - {f"moves/{move.name}"}
+            # What his move names and the new version has no more comes along.
+            entries = lambda where, k: json.loads((where / EDITED / k).read_text()) if (where / EDITED / k).exists() else {}
+            whole = all(k not in new_ones or k.endswith(".json") and all(entries(folder, k).get(n) == v for n, v in entries(fresh, k).items()) for k in other if "/" not in k)
+            good &= check(whole and all("/" not in k or k not in new_ones for k in other), f"of {EDITED} all is new but his move" + (f", which still needs entries in {', '.join(sorted(other))}" if other else ""))
             good &= check(files(Path(f"{folder}-kept") / EDITED) == {k.split("/", 1)[1]: v for k, v in before.items() if k.startswith(f"{EDITED}/")}, f"the old {EDITED} is kept whole")
         good &= check(len(there) == len(set(there)), f"{said}, {len(there)} in all, nobody twice")
         good &= check(set(first) | {OWN, SAME_NAME, NEW} <= set(there), "old, own and new ones are there")
