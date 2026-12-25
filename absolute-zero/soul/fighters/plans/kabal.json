@@ -2,6 +2,7 @@
   "fighter": 10,
   "name": "Kabal",
   "color": "#806040",
+  "clothes": [10, 18],
   "sounds": {"beam": 0, "beam-shout": 1, "dash": 2, "saw": 3},
   "scripts": {"beam": "0:36/0,1[0:3],2", "saw-throw": "1:0/0,1", "dash": "1:1/0[0:8]@3", "dash-end": "1:1/1"},
   "art": {

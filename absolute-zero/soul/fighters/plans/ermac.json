@@ -2,6 +2,7 @@
   "fighter": 20,
   "name": "Ermac",
   "color": "#d02020",
+  "clothes": [17, 31],
   "sounds": {"fireball": 9, "fireball-hit": 13, "teleport": 12, "lift": 15},
   "scripts": {"fireball": "1:27/0+1", "lift": "1:12/0", "rush": "0:24/0"},
   "art": {

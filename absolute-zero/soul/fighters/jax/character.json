@@ -168,6 +168,6 @@
     ],
     "knockback_damage": 10
   },
-  "outfit": {"entries": [], "own": "blue"},
+  "outfit": {"entries": [12, 13, 14, 15, 16, 17, 18], "own": "blue"},
   "throw_sounds": {"throw": "pound"}
 }

@@ -2,6 +2,7 @@
   "fighter": 2,
   "name": "Jax",
   "color": "#6040a0",
+  "clothes": [12, 18],
   "sounds": {"missile": 0, "grab": 6, "dash": 3, "pound": 5},
   "scripts": {
     "missile": "0:36/0,1",

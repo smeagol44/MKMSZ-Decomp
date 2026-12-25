@@ -2,6 +2,7 @@
   "fighter": 4,
   "name": "Johnny Cage",
   "color": "#2040c0",
+  "clothes": [16, 21],
   "sounds": {"shadow": 1, "fire": 2, "uppercut": 4},
   "scripts": {"fire": "0:36/0,1", "shadow-uppercut": "1:0/0,1", "shadow-kick": "1:1/0,1"},
   "art": {

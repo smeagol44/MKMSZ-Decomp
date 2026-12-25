@@ -20,11 +20,11 @@ table, "1:9" all of its phases. "0+1" joins phases, "~" behind one reverses it,
 "!" takes what is drawn over him, "[1:3]" a part, and "@2" behind everything loops to picture 2.
 "recolor" lists, by palette, those that the donor shows in other colors than his.
 "^1:9/0,2" keeps what the donor draws over him, with "#0x1234" for its colors.
+"clothes" are the first and the last of the body's colors that an outfit changes.
 "0x1234" in place of "1:9" is a script by its place, "fx:4" one of the effects
 that all fighters share.
 """
 
-import colorsys
 import json
 import re
 import sys
@@ -707,18 +707,14 @@ class Fighter:
         return plans, powers
 
     def outfit(self):
-        """The colors of his clothes: those with the hue that the plan names."""
+        """The colors of his clothes. The donor keeps those together, and the plan
+        has the first and the last. Grey ones have no hue to change: []."""
 
-        told = self.plan.get("outfit", self.plan["color"])
-        want = colorsys.rgb_to_hsv(*(int(told[i : i + 2], 16) / 255 for i in (1, 3, 5)))
-        entries = []
-        for i, c in enumerate(self.colors[1:32], 1):
-            h, s, v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(c)))
-            near = abs(h - want[0])
-            if min(near, 1 - near) < self.plan.get("outfit_width", 0.07) and s > 0.3 and v > 0.08:
-                entries.append(i)
-        own = max(range(3), key=lambda k: int(told[1 + 2 * k : 3 + 2 * k], 16))
-        return {"entries": entries, "own": ("red", "green", "blue")[own]}
+        first, last = self.plan["clothes"] or (1, 0)
+        entries = list(range(first, last + 1))
+        r, g, b = rgb(self.colors[(first + last) // 2])
+        own = "blue" if b > 0.7 * max(r, g) else "green" if g > r else "red"
+        return {"entries": entries, "own": own}
 
     # ---- All of it -----------------------------------------------------------------------------
     def write(self):

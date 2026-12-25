@@ -2,6 +2,7 @@
   "fighter": 0,
   "name": "Kano",
   "color": "#c02020",
+  "clothes": [24, 29],
   "sounds": {"knife": 1, "swipe": 0, "ball": 4},
   "scripts": {
     "knife": "0:36/0,1",

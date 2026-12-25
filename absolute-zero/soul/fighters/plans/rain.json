@@ -2,6 +2,7 @@
   "fighter": 26,
   "name": "Rain",
   "color": "#8030c0",
+  "clothes": [17, 31],
   "sounds": {"orb": 9, "orb-hit": 13, "thunder": 12, "kick": 4},
   "scripts": {"orb": "1:29/0,1", "call": "1:12/0", "kick": "1:18/0,1"},
   "art": {

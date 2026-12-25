@@ -2,6 +2,7 @@
   "fighter": 17,
   "name": "Mileena",
   "color": "#b030a0",
+  "clothes": [21, 31],
   "sounds": {"sai": 8, "teleport": 7, "roll": 10},
   "scripts": {"sai": "1:20/0", "air-sai": "1:20/1", "tele-kick": "0:25/2", "roll": "0:26/0"},
   "art": {"sai": {"flight": ["1:20/3"], "steps": 1, "loop": 2, "impact": ["1:20/4"], "impact_steps": 1}},

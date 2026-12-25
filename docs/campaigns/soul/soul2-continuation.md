@@ -7,10 +7,7 @@ pull request 204. The [report](soul2.md) has design and results. The decisions a
 ## State
 
 28 characters are in and tested. Open: playtests and balance, Shang Tsung's morphs, the two
-bosses, an editor. The new menus of pull request 203 were tried together with this branch: they merge
-without a conflict and need no change here. Once they are on main, merge main and check: an old story save in its slot
-with its character, the double at the start of the story with a body of 31 colors, `upgrade.py`, and
-the four older fighters against main.
+bosses, an editor. The menus of pull request 203 are merged in, and the upgrade from SOUL I was repeated with them.
 
 ## Work on a fighter
 
@@ -41,6 +38,8 @@ soul extract MKT.z64 FOLDER kabal && soul check FOLDER/kabal
 - An air throw needs both `air-reach` and `air-hold`. Scripts of the ninjas are `1:10`,
   those of the robots `1:6/1` and `1:6/0`, Jax's Backbreaker `1:5/0`.
 - A projectile's place counts from the pose that is shown while it is thrown.
+- A fighter's clothes are one row of neighboring colors in his palette. Finding them by hue took skin for red clothes and missed
+  Sonya, Jax and Kung Lao, so plans name the row in `clothes`.
 - Temple's light is warm. Judge colors on another stage.
 - Motaro's and Shao Kahn's banks have another packing. The reader of the fighters gives noise.
 - A move that starts nothing looks good in every comparison. Look for the action `603`, `60b` in

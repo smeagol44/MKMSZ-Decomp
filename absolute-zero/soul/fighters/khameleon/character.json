@@ -117,5 +117,5 @@
     ],
     "knockback_damage": 10
   },
-  "outfit": {"entries": [5, 6, 9, 10, 11, 12, 13], "own": "red"}
+  "outfit": {"entries": [], "own": "red"}
 }

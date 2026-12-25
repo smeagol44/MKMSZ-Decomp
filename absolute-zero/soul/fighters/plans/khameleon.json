@@ -2,6 +2,7 @@
   "fighter": 27,
   "name": "Khameleon",
   "color": "#a0a0a0",
+  "clothes": [],
   "combos_of": 15,
   "sounds": {"fan": 0, "lift": 2, "square": 4, "sai": 8, "teleport": 7, "roll": 10, "kick": 6},
   "scripts": {

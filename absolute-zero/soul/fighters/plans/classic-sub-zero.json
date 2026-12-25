@@ -2,6 +2,7 @@
   "fighter": 21,
   "name": "Classic Sub-Zero",
   "color": "#2060d0",
+  "clothes": [17, 31],
   "sounds": {"ice": 11, "clone": 23, "ground": 14},
   "scripts": {"ice": "1:17/0", "ground-ice": "1:16/0"},
   "art": {

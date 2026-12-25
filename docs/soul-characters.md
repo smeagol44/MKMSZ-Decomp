@@ -18,7 +18,7 @@ moves and commands are the ones that the game uses.
 **What everybody has:** his own pictures for all states of the game's player, with up to
 31 colors; punches, kicks, uppercut, sweep, roundhouse, jump attacks and a throw; his own combos
 from the Trilogy; his voices and the sounds of his moves; an icon, a help text and a
-command for each move; an outfit in other colors; and the powers of the game that unlock his moves one
+command for each move; other colors for the clothes; and the powers of the game that unlock his moves one
 by one, in the story and in the Randomizer.
 
 **What nobody has:** fatalities and other finishers, Aggressor, Brutalities, and moves
@@ -38,13 +38,13 @@ of the running game. This game has no place for them. Damage follows this game's
 | [Johnny Cage](#johnny-cage) | Full | yes | 5 / 5 / 5 | 2 / 2 |  |
 | [Kabal](#kabal) | Full | yes | 4 / 4 / 4 | 8 / 8 | Ground Saw has a command without Run. The dash leaves the enemy spinning. |
 | [Kano](#kano) | Full | yes | 6 / 6 / 6 | 6 / 6 | Both Cannonballs have commands in place of held buttons. |
-| [Khameleon](#khameleon) | Full | yes | 5 / 5 / 4 | 2 / 2 | Has moves of Kitana and Mileena at the same time. In the Trilogy she changes between them. |
+| [Khameleon](#khameleon) | Full | yes | 5 / 5 / 4 | 2 / 2 | Has moves of Kitana and Mileena at the same time. In the Trilogy she changes between them. Her grey clothes stay grey with every outfit. |
 | [Kitana](#kitana) | Full | yes | 4 / 4 / 3 | 2 / 2 |  |
 | [Kung Lao](#kung-lao) | Full | yes | 4 / 4 / 3 | 3 / 3 | The spin has a command in place of repeated Run. |
 | [Liu Kang](#liu-kang) | Full | yes | 5 / 5 / 5 | 4 / 4 | Bicycle Kick has a command in place of a held button. |
 | [Mileena](#mileena) | Full | yes | 3 / 3 / 3 | 5 / 5 |  |
 | [Nightwolf](#nightwolf) | Full | yes | 5 / 5 / 4 | 3 / 3 | Spirit Shield keeps everything off him. It doesn't send projectiles back. |
-| [Noob Saibot](#noob-saibot) | Full | yes | 3 / 3 / 3 | 2 / 2 | The cloud holds an enemy. Disabled buttons would mean nothing to this game's enemies. |
+| [Noob Saibot](#noob-saibot) | Full | yes | 3 / 3 / 3 | 2 / 2 | The cloud holds an enemy. Disabled buttons would mean nothing to this game's enemies. He stays black with every outfit. |
 | [Rain](#rain) | Full | yes | 3 / 3 / 3 | 3 / 3 | The orb carries an enemy up and drops him. It isn't steered. |
 | [Rayden](#rayden) | Full | yes | 5 / 5 / 4 | 3 / 3 |  |
 | [Reptile](#reptile) | Full | yes | 5 / 5 / 4 | 3 / 3 |  |
@@ -53,7 +53,7 @@ of the running game. This game has no place for them. Damage follows this game's
 | [Shang Tsung](#shang-tsung) | Partial | yes | 4 / 4 / 4 | 3 / 3 | Missing: morphs into others. One character is loaded at a time. The eruption comes out where the enemy stands. |
 | [Sheeva](#sheeva) | Full | yes | 3 / 3 / 3 | 5 / 5 |  |
 | [Sindel](#sindel) | Full | yes | 4 / 4 / 3 | 5 / 5 | Flight ends by itself or with a second press. |
-| [Human Smoke](#smoke) | Full | yes | 3 / 3 / 3 | 5 / 5 |  |
+| [Human Smoke](#smoke) | Full | yes | 3 / 3 / 3 | 5 / 5 | His clothes are grey, so the outfit setting doesn't show. |
 | [Sonya](#sonya) | Full | yes | 4 / 4 / 4 | 7 / 7 | Leg Grab throws the enemy without the pair of them drawn together. |
 | [Stryker](#stryker) | Full | yes | 5 / 5 / 5 | 4 / 4 | Baton Toss throws the enemy without the pair of them drawn together. |
 

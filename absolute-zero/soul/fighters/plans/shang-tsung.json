@@ -2,6 +2,7 @@
   "fighter": 12,
   "name": "Shang Tsung",
   "color": "#d0a020",
+  "clothes": [18, 30],
   "sounds": {"skull": 0, "rise": 1, "morph": 4},
   "scripts": {"skull": "^0:36/0#0x800bd100", "rise": "1:30/0,1,2"},
   "art": {

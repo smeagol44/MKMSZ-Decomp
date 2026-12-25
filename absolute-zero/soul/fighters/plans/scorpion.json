@@ -2,6 +2,7 @@
   "fighter": 18,
   "name": "Scorpion",
   "color": "#e0b020",
+  "clothes": [17, 31],
   "sounds": {"spear": 2, "teleport": 12, "reel": 0},
   "scripts": {"spear": "1:9/0,1", "rush": "0:24/0", "air-reach": "1:10/0", "air-hold": "1:10/1"},
   "art": {

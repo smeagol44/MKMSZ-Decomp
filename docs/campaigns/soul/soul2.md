@@ -76,10 +76,10 @@ roster_play.py build/absolute-zero/linux-gcc/probe MKMSZ.z64 FOLDER moves      #
 |---|---|
 | Every special move, next to an enemy | all 117 start, 104 do damage, 13 have none by design ([moves.tsv](soul2/moves.tsv)) |
 | Every string of every combo | all 105 land with every press ([combos.tsv](soul2/combos.tsv)) |
-| Random input on all eight stages, mostly 1,200 to 1,500 steps | 476 runs, none stopped with an error |
+| Random input on all eight stages, mostly 1,200 to 1,500 steps | 532 runs, none stopped with an error |
 | Normal attacks, throws, hits, falls, deaths, air throws | looked at as contact sheets, all 28 |
 | Address and undefined behavior sanitizers | 28 fighters with random input, and 320 packages damaged on purpose, 51 of which could still be played: no finding |
-| One import in the application, in a window | "28 new characters are ready", list, portraits, commands, and the story starts with Sheeva. This was a private build together with the menus of [PR 203](https://github.com/smeagol44/MKMSZ-Decomp/pull/203) |
+| One import in the application, in a window | "28 new characters are ready", list, portraits, commands, and the story starts with Sheeva |
 
 **Coming from SOUL I.** An import never touches what is there. [upgrade.py](../../../absolute-zero/tests/upgrade.py)
 builds a player's folder with main's own tool (the four fighters, Rayden with an edited move, a character of
@@ -92,14 +92,18 @@ the player's own, and another own one in a `.soul` file with the id `scorpion`),
 | Second import | 0 new, nothing changes |
 | Kabal, the edited Rayden and both own characters | play, with the Trilogy image out of reach |
 
-The same in the application's window, with a Randomizer run in progress and Cyber Smoke chosen: the run and all choices
-stay as they were, and he is still chosen though 24 others now stand around him in the list. The only line that
-changes is the remembered place of the Trilogy image. The run then went on with Human Smoke, after the
-image had been moved away. The story's own choice comes with the menus of PR 203 and has to be tried again after the merge.
+The same in the application's window, with the menus of [PR 203](https://github.com/smeagol44/MKMSZ-Decomp/pull/203)
+and a folder from before them: a story save, a second one from the Randomizer's old story, and Reptile chosen there.
+
+* Slot 1 goes on in Wind with Sub-Zero and slot 2 in Fire with Reptile, before the import and after it. Both saves keep every byte.
+* The import says "24 new characters are ready", a second one that all are installed. The Randomizer still has
+  Reptile, though the list around him has grown, and a run in progress stays.
+* With the Trilogy image moved away, a new story starts with Sonya and a run goes on with Human Smoke. The
+  double at the start of the story has the 31 colors of the body.
 
 **The four older fighters** have the same definitions as before. The 46 inputs of
 [SOUL I](soul1/moves.tsv) end in equal states at every step in main's build and in this one,
-and so do 204 random runs. Their old packages load unchanged.
+and so do 204 random runs. After the merge of PR 203 the inputs and 48 new random runs were repeated against the new main. Their old packages load unchanged.
 
 **The game without characters** is untouched: outside of `soul/`, the list of templates and
 a test, no code of the application or of Byward changed.
@@ -126,6 +130,7 @@ a test, no code of the application or of Byward changed.
 * **Moves against this game's enemies.** Noob Saibot's cloud holds an enemy, since disabled buttons mean
   nothing to one. Rain's orb isn't steered. Nightwolf's shield sends nothing back. Sonya's leg grab and Stryker's
   baton toss show both fighters by themselves, without the donor's shared drawing.
+* **Outfits** color the clothes of 25. Khameleon, Human Smoke and Noob Saibot wear grey and black, which has no hue to change.
 * **No finishers**, Aggressor or moves of the running game.
 * Some poses this game needs and the Trilogy lacks, such as climbing and pushing, are the closest that a fighter has.
 

@@ -2,6 +2,7 @@
   "fighter": 6,
   "name": "Sindel",
   "color": "#8030b0",
+  "clothes": [25, 31],
   "sounds": {"fire": 2, "fire-shout": 3, "scream": 1, "fly": 5},
   "scripts": {"fire": "0:36/0", "scream": "1:0/0,1", "fly": "1:2/0+1@2"},
   "art": {

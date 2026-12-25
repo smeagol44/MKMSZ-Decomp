@@ -2,6 +2,7 @@
   "fighter": 8,
   "name": "Cyrax",
   "color": "#e0c020",
+  "clothes": [2, 14],
   "sounds": {"net": 5, "net-shout": 11, "bomb": 1, "bang": 2, "teleport": 3},
   "scripts": {
     "net": "1:0/0",

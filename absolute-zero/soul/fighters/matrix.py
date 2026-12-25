@@ -33,13 +33,13 @@ NOTES = {
     "johnny-cage": "",
     "kabal": "Ground Saw has a command without Run. The dash leaves the enemy spinning.",
     "kano": "Both Cannonballs have commands in place of held buttons.",
-    "khameleon": "Has moves of Kitana and Mileena at the same time. In the Trilogy she changes between them.",
+    "khameleon": "Has moves of Kitana and Mileena at the same time. In the Trilogy she changes between them. Her grey clothes stay grey with every outfit.",
     "kitana": "",
     "kung-lao": "The spin has a command in place of repeated Run.",
     "liu-kang": "Bicycle Kick has a command in place of a held button.",
     "mileena": "",
     "nightwolf": "Spirit Shield keeps everything off him. It doesn't send projectiles back.",
-    "noob-saibot": "The cloud holds an enemy. Disabled buttons would mean nothing to this game's enemies.",
+    "noob-saibot": "The cloud holds an enemy. Disabled buttons would mean nothing to this game's enemies. He stays black with every outfit.",
     "rain": "The orb carries an enemy up and drops him. It isn't steered.",
     "rayden": "",
     "reptile": "",
@@ -48,7 +48,7 @@ NOTES = {
     "shang-tsung": "-morphs into others. One character is loaded at a time. The eruption comes out where the enemy stands.",
     "sheeva": "",
     "sindel": "Flight ends by itself or with a second press.",
-    "smoke": "",
+    "smoke": "His clothes are grey, so the outfit setting doesn't show.",
     "sonya": "Leg Grab throws the enemy without the pair of them drawn together.",
     "stryker": "Baton Toss throws the enemy without the pair of them drawn together.",
 }
@@ -72,7 +72,7 @@ moves and commands are the ones that the game uses.
 **What everybody has:** his own pictures for all states of the game's player, with up to
 31 colors; punches, kicks, uppercut, sweep, roundhouse, jump attacks and a throw; his own combos
 from the Trilogy; his voices and the sounds of his moves; an icon, a help text and a
-command for each move; an outfit in other colors; and the powers of the game that unlock his moves one
+command for each move; other colors for the clothes; and the powers of the game that unlock his moves one
 by one, in the story and in the Randomizer.
 
 **What nobody has:** fatalities and other finishers, Aggressor, Brutalities, and moves

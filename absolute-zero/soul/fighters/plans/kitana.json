@@ -2,6 +2,7 @@
   "fighter": 15,
   "name": "Kitana",
   "color": "#2050d0",
+  "clothes": [21, 31],
   "sounds": {"fan": 0, "lift": 2, "square": 4},
   "scripts": {"fan": "0:36/0,1,2", "air-fan": "1:0/0,1", "lift": "1:1/0,1", "square": "1:3/0"},
   "art": {"fan": {"flight": ["0:36/3"], "steps": 1}},
