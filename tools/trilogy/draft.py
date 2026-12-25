@@ -270,6 +270,9 @@ def taken(rows, at, end, alone=False):
 
 
 # ---- A whole program ------------------------------------------------------------------
+HEADS = 36  # how far below the top of a standing fighter a strike has to reach
+
+
 def package_box(box):
     """A strike's box as a package says it. The Trilogy's enemies stand broader, so a blow has to reach a little farther here."""
 
@@ -986,8 +989,6 @@ class Draft:
                 before.append(after.pop(0))
         return before, after, rows[after[0][0]]["foe"] if after else None
 
-    HEADS = 36  # how far below the top of a standing fighter a strike has to reach
-
     def projectile(self, name, shot, far, hit):
         begins = far[0][0]
         him = self.takes["far"][begins]
@@ -1036,8 +1037,8 @@ class Draft:
         e = next((s for s in struck if s[1] == max(flying, key=flying.count)), struck[0]) if len(flying) > 3 else struck[0] if struck else None
         if e and not any(k in new for k in ("y", "gravity")):  # Mythologies' enemies aren't as tall
             low = new["at"][1] + e[1][1] + e[1][3]
-            if self.HEADS - 21 < low < self.HEADS - 8:
-                e = (e[0], (*e[1][:3], e[1][3] + round(self.HEADS - low)), *e[2:])
+            if HEADS - 21 < low < HEADS - 8:
+                e = (e[0], (*e[1][:3], e[1][3] + round(HEADS - low)), *e[2:])
         lost, old = losses(source), shot["strike"]
         if e and lost:
             at = min(lost, key=lambda k: abs(k[0] - (hit[-1][0] if hit else k[0])))[0] if order else lost[0][0]

@@ -717,6 +717,9 @@ static void reactions(Reading *r)
     c->book.steps_count = STEP_FORMS;
 }
 
+/* In the order of normal_records in build.c. */
+static const char normal_strikes[] =
+    "high-punch low-punch high-kick low-kick roundhouse sweep-kick uppercut duck-punch duck-low-kick duck-high-kick jump-kick jump-punch flip-punch flip-kick";
 static const char buttons[] = "high-punch low-punch block high-kick low-kick run";
 static const uint16_t button_mask[] = {0x10, 0x80, 0x08, 0x20, 0x40, 0x04};
 static const uint8_t button_table[] = {TABLE_HIGH_PUNCH, TABLE_LOW_PUNCH, TABLES_ALL, TABLE_HIGH_KICK, TABLE_LOW_KICK, TABLE_RUN};
@@ -932,9 +935,24 @@ static void himself(Reading *r)
     Character *c = r->c;
     Json *root = json(r, "character.json");
     if (!root) return;
-    only(r, root, "ground run_rate moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
+    only(r, root, "ground run_rate stance_rate strikes moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
     c->ground = number(r, root, "ground", 60, 200, GROUND);
     c->run_rate = number(r, root, "run_rate", 1, 20, 3);
+    c->stance_rate = number(r, root, "stance_rate", 1, 20, 3);
+    const Json *strikes = json_get(root, "strikes");
+    if (strikes) only(r, strikes, normal_strikes);
+    for (const Json *j = strikes ? strikes->first : NULL; j && !wrong(r); j = j->next) {
+        const int n = word(normal_strikes, j->key);
+        if (n < 0 || j->kind != JSON_LIST || j->count != 4) {
+            complain(r, j, "a strike has to be four numbers: x, y, width and height%s", "");
+            return;
+        }
+        for (unsigned i = 0; i < 4; ++i) {
+            const Json *one = json_at(j, i);
+            if (one->kind != JSON_NUMBER || one->number < (i < 2 ? -200 : 1) || one->number > 200) complain(r, one, "a strike's numbers have to be from -200 or 1 to 200%s", "");
+            else c->strike[n][i] = (int16_t)lround(one->number);
+        }
+    }
     const Json *voices = json_get(root, "voices"), *thrown = json_get(root, "throw_sounds"), *combos = json_get(root, "combos");
     const Json *needs = json_get(root, "needs"), *keeps = json_get(root, "keeps"), *outfit = json_get(root, "outfit"), *pulse = json_get(root, "overdrive");
     if (voices) only(r, voices, "attack hit launched jump swept landing slide");

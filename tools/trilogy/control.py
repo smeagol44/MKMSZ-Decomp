@@ -104,12 +104,10 @@ def main():
                 shutil.copytree(Path(packages) / name, folder)
                 close = [t.split("/")[0] for t, m in one[name].items() if t.endswith("/" + case) and not t.startswith("basic/") and not compare.faults(m, case, known[name])]
                 wanted[name] = [m for m in close if (folder / "moves" / f"{m}.json").exists() and spoil(folder, m, how)]
-            args.packages = scratch
+            wanted = {name: moves for name, moves in wanted.items() if moves}
+            args.packages, args.moves = scratch, wanted
+            made, heard = compare.takes_of(args, list(wanted))
             for name, moves in wanted.items():
-                if not moves:
-                    continue
-                args.moves = moves
-                made, heard = compare.takes_of(args, [name], 1)
                 for move in moves:
                     m = made[name][f"{move}/{case}"]
                     if not m["began"]:

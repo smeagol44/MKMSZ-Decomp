@@ -54,11 +54,11 @@
     ["combo-9", "combo-8", "combo-7"]
   ],
   "high-kick": [
-    ["high-kick-1", "high-kick-2", "high-kick-3", "high-kick-4", "high-kick-5", "high-kick-6"],
+    ["high-kick-2", "high-kick-4", "high-kick-6", "high-kick-6"],
     ["high-kick-5", "high-kick-4", "high-kick-3", "high-kick-2", "high-kick-1"]
   ],
   "low-kick": [
-    ["high-kick-1", "high-kick-2", "high-kick-3", "high-kick-4", "high-kick-5", "low-kick-1"],
+    ["high-kick-2", "high-kick-4", "low-kick-1", "low-kick-1"],
     ["high-kick-5", "high-kick-4", "high-kick-3", "high-kick-2", "high-kick-1"]
   ],
   "knee": [
@@ -68,10 +68,13 @@
     ["knee-7", "knee-8", "knee-9", "knee-10"]
   ],
   "sweep-kick": [
-    ["sweep-kick-1", "sweep-kick-2", "sweep-kick-3", "sweep-kick-4", "sweep-kick-5"],
+    ["sweep-kick-1", "sweep-kick-3", "sweep-kick-4", "sweep-kick-5"],
     ["sweep-kick-6", "sweep-kick-7", "sweep-kick-8"]
   ],
-  "roundhouse": [["knee-10", "knee-9", "knee-8", "knee-7", "knee-6"], ["knee-5", "knee-4", "knee-3"]],
+  "roundhouse": [
+    ["knee-10", "knee-9", "knee-9", "knee-8", "knee-7", "knee-7", "knee-6", "knee-6", "knee-6"],
+    ["knee-5", "knee-4", "knee-3"]
+  ],
   "jump": [["jump-1", "jump-2", "jump-3"]],
   "jump-kick": [["jump-kick-1", "jump-kick-2", "jump-kick-3"], ["jump-kick-2", "jump-kick-1"]],
   "flip-punch": [["flip-punch-1", "flip-punch-2", "flip-punch-3"], ["flip-punch-2", "flip-punch-1"]],

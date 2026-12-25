@@ -553,6 +553,25 @@ static void combos(Build *b, const Character *c, Image *image)
     if (c->knockback_damage && !*image->error) image->data[KNOCKBACK_STRIKE + DAMAGE] = (uint8_t)c->knockback_damage;
 }
 
+/* The blows that everybody has. The game keeps their records for the player alone; only how far
+ * they reach is the fighter's own, what they do stays as it is balanced for the game's enemies. */
+static void normals(const Character *c, Image *image)
+{
+    static const struct {
+        uint32_t at, x_y;
+    } normal_records[NORMAL_STRIKES] = {
+        {0xb0134, 0x00420006}, {0xb0144, 0x00470014}, {0xb0104, 0x003c000a}, {0xb0114, 0x004f002a}, {0xb01e4, 0x004a0000}, {0xb0154, 0x00550067}, {0xb0194, 0x0030ffee},
+        {0xb0164, 0x004d0034}, {0xb0184, 0x004e0060}, {0xb0174, 0x004d0035}, {0xb01b4, 0x0040ffef}, {0xb01a4, 0x0041000c}, {0xb01d4, 0x0041000c}, {0xb01c4, 0x0042001f}};
+    for (int i = 0; i < NORMAL_STRIKES; ++i) {
+        const int16_t *box = c->strike[i];
+        if (!box[2]) continue;
+        image_expect(image, normal_records[i].at, normal_records[i].x_y, (Word)box[0] << 16 | ((Word)box[1] & 0xffff));
+        image_put(image, normal_records[i].at + 4, (Word)box[2] << 16 | (Word)box[3]);
+    }
+    enum { STANCE_RATES = 0xa044c + 4, FOUR_KINDS = 0x06060606 };
+    image_expect(image, STANCE_RATES, FOUR_KINDS, (FOUR_KINDS & 0xffffff) | (Word)c->stance_rate << 25);
+}
+
 /* ---- Commands ----------------------------------------------------------------------------------- */
 
 enum { COMMAND_SIZE = 0x2c };
@@ -807,6 +826,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     memcpy(cast->reaction, c->reaction, sizeof cast->reaction);
     for (unsigned i = 0; i < c->reactions; ++i) image_expect(image, REACTION_TABLE + 4u * reaction_slots[i], 0x8004e0c0, act_start(ACT_REACTION, i));
     combos(b, c, image);
+    normals(c, image);
     commands(b, c, image, clean);
     image_expect(image, TRANSFER_LIMIT, 0x2cc20003, 0x2cc20004);
     for (int i = 0; i < POWERS; ++i)

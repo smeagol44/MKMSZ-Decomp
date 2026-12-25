@@ -574,7 +574,8 @@ def takes_of(args, names, workers=None):
     def one(name):
         known[name] = sounds_of(args, name)
         theirs = reference(args, name)
-        wanted = [t for t in theirs if not args.moves or t.split("/")[0] in args.moves]
+        only = args.moves[name] if isinstance(args.moves, dict) else args.moves
+        wanted = [t for t in theirs if not only or t.split("/")[0] in only]
         ours = play(args, name, wanted, theirs)
         return name, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known[name], roped(args, name, t.split("/")[0])) for t in wanted}
 

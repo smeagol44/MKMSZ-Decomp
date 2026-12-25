@@ -143,5 +143,22 @@
     "knockback_damage": 10
   },
   "outfit": {"entries": [3, 4, 5, 6, 7, 8, 9, 10, 11], "own": "blue"},
-  "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]}
+  "overdrive": {"time": 420, "fade": 5, "colors": ["#0040e0", "#0080f0", "#00b0e0", "#0070c8", "#1048f0", "#0098d0"]},
+  "stance_rate": 3,
+  "strikes": {
+    "high-punch": [72, 18, 60, 33],
+    "low-punch": [73, 30, 60, 21],
+    "high-kick": [86, 15, 60, 32],
+    "low-kick": [96, 40, 60, 31],
+    "roundhouse": [79, 5, 60, 45],
+    "sweep-kick": [99, 97, 60, 31],
+    "uppercut": [77, -9, 60, 60],
+    "duck-punch": [70, 55, 58, 26],
+    "duck-low-kick": [90, 109, 60, 24],
+    "duck-high-kick": [86, 51, 60, 24],
+    "jump-kick": [94, 18, 60, 33],
+    "jump-punch": [96, 7, 58, 33],
+    "flip-punch": [96, 7, 60, 38],
+    "flip-kick": [98, 36, 60, 35]
+  }
 }
