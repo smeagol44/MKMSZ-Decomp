@@ -7,6 +7,9 @@
  *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
  *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
  *         [--heal STEPS] the player gets his health back every so many steps
+ *         [--rewind STEPS] an experiment for playing over a network: every so many steps go on
+ *              as many with another input, return and go on with the right one. The last line's
+ *              digest of the memory has to stay what it is without. Needs BYWARD_THREADS=off
  *         [--weak STEP] from there on a hit is enough for each enemy
  *         [--put STEP:X:Y,...] put the player there, in the units that --state tells
  *         [--changes STEP] tell each new action of the player from there on
@@ -19,6 +22,7 @@
  *         [--outfit MODE] a value of the outfit's choice
  *         [--character PACKAGE] with --seed
  *         [--rival PACKAGE] who stands in for Temple's Scorpion, with --seed
+ *         [--everywhere 1] and for every other enemy
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
  * PAD is a hexadecimal mask as in campaign_pad. */
 #include "build.h"
@@ -204,6 +208,49 @@ static void told_state(Machine *s, Word base, Word at, char *out, size_t size)
     snprintf(out + used, size - used, "+%x", at - base - best);
 }
 
+/* All that a stage is, apart from what it reads. Threads on the host's stacks
+ * aren't in it, so the original's own switches have to be in use. */
+typedef struct {
+    Registers cpu;
+    Word bank;
+    bool side;
+    uint8_t *ram, *hooks, *state;
+} Moment;
+
+static bool keep(Moment *m, const Machine *s)
+{
+    if (!m->ram) {
+        m->ram = malloc(RAM_SIZE);
+        m->hooks = malloc(sizeof s->hooks);
+        m->state = malloc(s->state_size);
+    }
+    if (!m->ram || !m->hooks || !m->state) return false;
+    m->cpu = s->cpu;
+    m->bank = s->bank;
+    m->side = s->side;
+    memcpy(m->ram, s->ram, RAM_SIZE);
+    memcpy(m->hooks, s->hooks, sizeof s->hooks);
+    memcpy(m->state, s->state, s->state_size);
+    return true;
+}
+
+static void back_to(const Moment *m, Machine *s)
+{
+    s->cpu = m->cpu;
+    s->bank = m->bank;
+    s->side = m->side;
+    memcpy(s->ram, m->ram, RAM_SIZE);
+    memcpy(s->hooks, m->hooks, sizeof s->hooks);
+    memcpy(s->state, m->state, s->state_size);
+}
+
+static unsigned long long digest(const Machine *s)
+{
+    unsigned long long h = 0xcbf29ce484222325;
+    for (unsigned i = 0; i < RAM_SIZE; ++i) h = (h ^ s->ram[i]) * 0x100000001b3;
+    return h;
+}
+
 static void weaken(Machine *s)
 {
     for (Word node = word_at(s, 0x80111eac); node; node = word_at(s, node)) {
@@ -281,11 +328,13 @@ static void report(const Stage *s, const Plan *plan)
 int main(int argc, char **argv)
 {
     const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
-    unsigned changes = UINT32_MAX, poses = UINT32_MAX, tape = 0, heal = 0, weak = UINT32_MAX;
+    unsigned changes = UINT32_MAX, poses = UINT32_MAX, tape = 0, heal = 0, rewind_by = 0, weak = UINT32_MAX;
     Character *character = NULL, *rival = NULL;
     int outfit = 0, toasty_seen = 0;
     const char *package = NULL, *opponent = NULL;
     int doing = -1, facing = -1;
+    Moment moment = {0};
+    bool everywhere = false;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
@@ -305,11 +354,13 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
         else if (!strcmp(argv[i], "--character")) package = argv[i + 1];
         else if (!strcmp(argv[i], "--rival")) opponent = argv[i + 1];
+        else if (!strcmp(argv[i], "--everywhere")) everywhere = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--donor")) donor = argv[i + 1];
         else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--poses")) poses = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--heal")) heal = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--rewind")) rewind_by = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--weak")) weak = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--tape")) tape = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
@@ -337,7 +388,7 @@ int main(int argc, char **argv)
         if (opponent && !rival) return fprintf(stderr, "%s\n", reason), 1;
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
-                          .outfit = {outfit, 60}, .character = character, .rival = rival, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
+                          .outfit = {outfit, 60}, .character = character, .rival = rival, .everywhere = everywhere, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
         r = randomizer_open(rom, &o, &x, error, sizeof error);
         free((void *)(uintptr_t)x.donor);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
@@ -377,6 +428,12 @@ int main(int argc, char **argv)
             visit(stage_machine(s), visits, step);
             place(stage_machine(s), spots, step);
             start(stage_machine(s), starts, step);
+            if (rewind_by && step % rewind_by == 0) {
+                if (!keep(&moment, stage_machine(s))) return 1;
+                for (unsigned i = 0; i < rewind_by; ++i)
+                    if (!stage_step(s, (uint16_t)(pad ^ 0xa010))) printf("%u the wrong way: %s\n", step, stage_error(s));
+                back_to(&moment, stage_machine(s));
+            }
             if (!stage_step(s, (uint16_t)pad) || !visual_sample(v, s)) {
                 fprintf(stderr, "step %u: %s\n", step, stage_error(s));
                 result = 1;
@@ -409,6 +466,7 @@ int main(int argc, char **argv)
         }
     }
     const LiftStats stats = lift_stats(stage_machine(s));
+    if (rewind_by) printf("memory %016llx after going back every %u steps\n", digest(stage_machine(s)), rewind_by);
     printf("steps %u calls %llu unproven %llu missing %u\n", step, stats.calls, stats.leftovers, visual_present(v, 1)->misses);
     visual_close(v);
     stage_close(s);
@@ -417,5 +475,8 @@ int main(int argc, char **argv)
     character_close(rival);
     free(rom);
     free(other);
+    free(moment.ram);
+    free(moment.hooks);
+    free(moment.state);
     return result;
 }

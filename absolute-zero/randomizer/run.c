@@ -638,6 +638,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 }
                 /* Without an imported player the game has its own rival already. */
                 if (character || r->extras.rival) rival_build(&r->rival, r->extras.rival, &r->image, rom);
+                for (unsigned i = 0; r->rival.body.region && r->extras.everywhere && i < ENEMY_RECORDS; ++i) image_put(&r->image, enemy_records[i].record, 0x12);
                 r->extras.toasty &= r->extras.donor && toasty_picture(r->extras.donor, r->toasty);
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
                 if (r->extras.donor && r->extras.voice >= 0) image_voice(&r->image, rom, r->extras.donor, r->extras.voice);
