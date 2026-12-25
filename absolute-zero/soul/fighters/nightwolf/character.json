@@ -1,4 +1,5 @@
 {
+  "ground": 119,
   "run_rate": 3,
   "moves": ["arrow", "hatchet", "reflector", "shoulder", "red-shoulder"],
   "keeps": ["spine-rip"],

@@ -72,6 +72,8 @@ typedef struct {
  * make a run. */
 Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const Extras *extras, char *error, size_t size);
 void randomizer_close(Randomizer *r);
+/* The character as it lies in the game's memory. For tests. */
+const struct Build *randomizer_build(const Randomizer *r);
 const Plan *randomizer_plan(const Randomizer *r);
 void run_new(const RunOptions *options, Progress *run);
 /* Enter a stage by the game's number. */

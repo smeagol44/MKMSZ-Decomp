@@ -224,7 +224,7 @@ static int nearest(const uint8_t rgba[4], const uint16_t *color, int count, int 
 
 /* Without an origin a sprite stands with its feet on the ground, which lies
  * this far below the player's place, and other pictures lie around theirs. */
-enum { SPRITE_SIDE = 256, PICTURE_SIDE = 256, FEET = 120 };
+enum { SPRITE_SIDE = 256, PICTURE_SIDE = 256, FEET = 117, GROUND = 119 };
 
 static void picture(Reading *r, const Json *where, CharacterPicture *out, const char *folder, const char *name, const uint16_t *color, int count, int most)
 {
@@ -261,6 +261,7 @@ static void picture(Reading *r, const Json *where, CharacterPicture *out, const 
     else {
         out->x = (int)origin->first->number;
         out->y = (int)origin->first->next->number;
+        out->told = true;
     }
 }
 
@@ -921,7 +922,8 @@ static void himself(Reading *r)
     Character *c = r->c;
     Json *root = json(r, "character.json");
     if (!root) return;
-    only(r, root, "run_rate moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
+    only(r, root, "ground run_rate moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
+    c->ground = number(r, root, "ground", 60, 200, GROUND);
     c->run_rate = number(r, root, "run_rate", 1, 20, 3);
     const Json *voices = json_get(root, "voices"), *thrown = json_get(root, "throw_sounds"), *combos = json_get(root, "combos");
     const Json *needs = json_get(root, "needs"), *keeps = json_get(root, "keeps"), *outfit = json_get(root, "outfit"), *pulse = json_get(root, "overdrive");
@@ -979,6 +981,56 @@ static void himself(Reading *r)
     if (!wrong(r)) moves(r, json_get(root, "moves"));
 }
 
+/* ---- The ground ------------------------------------------------------------------ */
+
+static void lower(int32_t *place, int32_t by)
+{
+    *place -= by;
+}
+
+static void settle_strike(Character *c, int32_t strike, int raise)
+{
+    if (strike >= 0) lower(&c->book.step[strike].v[STRIKE_Y], raise);
+}
+
+static void settle_step(void *context, SoulStep *s)
+{
+    Character *c = context;
+    int32_t *v = s->v;
+    const int raise = c->ground - GROUND;
+    if (s->form == DO_STRIKE) settle_strike(c, v[TRY_STRIKE], raise);
+    else if (s->form == DO_RISE) settle_strike(c, v[RISE_STRIKE], raise);
+    else if (s->form == DO_LEAP) settle_strike(c, v[LEAP_STRIKE], raise);
+    else if (s->form == DO_HOLD) lower(&v[HOLD_Y], 2 * raise);
+    else if (s->form == DO_EFFECT) lower(&v[EFFECT_Y], 2 * raise);
+    else if (s->form == DO_AFTERIMAGE) {
+        const RowList flight = c->art[v[AFTER_ART]].flight;
+        for (int i = flight.first; i < flight.first + flight.count; ++i) c->picture[c->row[i].picture].leans = true;
+    }
+}
+
+/* Another game puts a fighter's place at another height above the ground, often
+ * another one for each fighter. Everything that hangs on his place goes along,
+ * so that he and what he does stand on this game's ground. What a projectile
+ * does once it flies hangs on its own place and stays as it is. */
+static void settle(Character *c)
+{
+    const int raise = c->ground - GROUND;
+    if (!raise) return;
+    for (unsigned i = 0; i < c->sprites; ++i)
+        if (c->sprite[i].told) c->sprite[i].y += raise;
+    for (unsigned i = 0; i < c->moves; ++i) character_steps(c, c->move[i].v[MOVE_PROGRAM], settle_step, c);
+    for (unsigned i = 0; i < c->pictures; ++i)
+        if (c->picture[i].leans) c->picture[i].y += raise;
+    for (unsigned i = 0; i < c->shots; ++i)
+        if (c->shot[i][SHOT_PLACE] == PLACE_HIM) lower(&c->shot[i][SHOT_Y], 2 * raise);
+    for (unsigned i = 0; i < c->reactions; ++i) {
+        SoulStep *s = &c->book.step[c->reaction[i]];
+        if (s->form == TO_SHOCKED) lower(&s->v[SHOCKED_Y], 2 * raise);
+    }
+    if (c->puffing) lower(&c->puffs[PUFFS_Y], 2 * raise);
+}
+
 Character *character_open(const char *path, char error[SOUL_REASON])
 {
     Character *c = calloc(1, sizeof *c);
@@ -1012,6 +1064,7 @@ Character *character_open(const char *path, char error[SOUL_REASON])
     if (!wrong(r)) effects(r);
     if (!wrong(r)) reactions(r);
     if (!wrong(r)) himself(r);
+    if (!wrong(r)) settle(c);
     snprintf(error, SOUL_REASON, "%s", c->book.error);
     for (unsigned i = 0; i < r->files; ++i) json_free(&r->file[i]);
     soul_close(&r->package);

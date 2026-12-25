@@ -46,6 +46,7 @@ WHEN = {1: "away", 3: "toward", 4: "down", 6: "up"}
 NEVER, KNOCKBACK_DAMAGE = 7, 10
 ROOTS = {"high-punch": 0x800A8EB0, "high-kick": 0x800A8F28}
 RAM = 0x80000000
+GROUNDS = 0xA3620
 POWERS = ("ice-blast", "slide", "directional-ice", "air-ice-blast", "ice-clone", "ice-shatter", "super-slide",
           "freeze-on-contact", "polar-blast")
 MOST_COMBOS = 4  # as many states has the game room for
@@ -716,6 +717,10 @@ class Fighter:
         own = "blue" if b > 0.7 * max(r, g) else "green" if g > r else "red"
         return {"entries": entries, "own": own}
 
+    def ground(self):
+        """How far his place lies above the ground: the donor keeps a height for each fighter."""
+        return int.from_bytes(self.mkt[GROUNDS + 2 * self.id :][:2], "big")
+
     # ---- All of it -----------------------------------------------------------------------------
     def write(self):
         folder = self.folder()
@@ -744,6 +749,7 @@ class Fighter:
                              "palettes": colors, "sounds": waves, "icons": plans})
         kept = folder / "character.json"
         whole = json.loads(kept.read_text()) if kept.exists() else {"run_rate": 3, "moves": []}
+        whole = {"ground": self.ground()} | {k: v for k, v in whole.items() if k != "ground"}
         whole["keeps"] = self.plan.get("keeps", ["spine-rip"])
         whole |= {"powers": powers, "voices": said, "combos": self.combos(), "outfit": self.outfit()}
         if throw:

@@ -150,6 +150,10 @@ static void scripts(Body *y, bool write)
         bool again = false;
         for (unsigned k = 0; k < i && !again; ++k) again = c->animation[k].first == first;
         if (again) continue;
+        /* The game plays some scripts back to their start, picking something up
+         * for one, and stops at the end of whatever lies before them. */
+        if (write) put(b, 0);
+        at += 4;
         /* It ends where the next one begins. */
         unsigned end = c->tokens, phases = 0, last = c->tokens;
         for (unsigned k = 0; k < c->animations; ++k)
@@ -657,6 +661,9 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
         room(b, 4 + 64);
         put(b, 0);
         y->clear = shape(b, blank, 8, 8, 0, 0);
+        b->blank = blank;
+        b->sprites = c->sprites;
+        for (unsigned i = 0; i < c->sprites; ++i) b->image[i] = y->image[i];
     }
     for (unsigned t = 0; t < c->tokens; ++t)
         if (c->token[t].kind == TOKEN_SHOW || c->token[t].kind == TOKEN_QUICK) sprite_shape(y, c->token[t].a, c->token[t].b);
@@ -744,4 +751,15 @@ void build_arrives(Machine *s, const Build *b, Word address)
         const BuildWord *w = &b->word[i];
         put32(s, w->at & 0x80000000u ? w->at : address + w->at, w->to - (0x80000000u | (address & 0x7fffffffu)));
     }
+}
+
+int build_shows(Machine *s, const Build *b, Word actor)
+{
+    enum { A_FRAME = 0x74, A_FILE = 0x98 };
+    const Word file = word_at(s, actor + A_FILE), frame = word_at(s, actor + A_FRAME);
+    const Word pixels = frame ? file + word_at(s, file + word_at(s, frame)) : 0;
+    if (b->blank && pixels == b->blank) return SHOWS_NOTHING;
+    for (unsigned i = 0; i < b->sprites; ++i)
+        if (pixels == b->image[i]) return (int)i;
+    return SHOWS_THE_GAMES;
 }

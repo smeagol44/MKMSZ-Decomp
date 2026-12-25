@@ -1,4 +1,5 @@
 {
+  "ground": 118,
   "run_rate": 3,
   "moves": ["sai", "teleport-kick", "roll"],
   "keeps": ["spine-rip"],

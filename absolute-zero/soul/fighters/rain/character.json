@@ -1,4 +1,5 @@
 {
+  "ground": 116,
   "run_rate": 3,
   "moves": ["orb", "lightning", "super-kick"],
   "keeps": ["spine-rip"],

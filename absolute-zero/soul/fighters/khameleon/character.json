@@ -1,4 +1,5 @@
 {
+  "ground": 118,
   "run_rate": 3,
   "moves": ["fan", "sai", "teleport-kick", "roll", "fan-lift"],
   "keeps": ["spine-rip"],

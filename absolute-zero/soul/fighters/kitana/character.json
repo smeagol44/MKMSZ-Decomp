@@ -1,4 +1,5 @@
 {
+  "ground": 118,
   "run_rate": 3,
   "moves": ["fan", "air-fan", "fan-lift", "square-punch"],
   "keeps": ["spine-rip"],

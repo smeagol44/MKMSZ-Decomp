@@ -16,12 +16,14 @@ typedef struct {
     Word at; /* an address in the character's part, or an offset in the file */
     Word to;
 } BuildWord;
-typedef struct {
+typedef struct Build {
     Cast cast;
     uint8_t *region; /* what lies from CAST_AT on */
     BuildWord *word;
     unsigned size, words, words_room;
     Word next_sound; /* where the image has room for the next one */
+    Word image[SPRITES_MOST], blank; /* the pictures of his poses, and the one with nothing on it */
+    unsigned sprites;
     bool full;
 } Build;
 
@@ -31,6 +33,10 @@ void character_build(Build *out, const Character *character, Image *image, const
 void build_free(Build *build);
 /* His file has just been loaded to `address`, or a stage begins (0). */
 void build_arrives(Machine *s, const Build *build, Word address);
+
+/* Which of his sprites an actor shows, or one of these. For tests. */
+enum { SHOWS_NOTHING = -1, SHOWS_THE_GAMES = -2 };
+int build_shows(Machine *s, const Build *build, Word actor);
 
 /* ---- Parts of it --------------------------------------------------------- */
 

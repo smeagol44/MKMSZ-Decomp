@@ -665,6 +665,11 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
     return NULL;
 }
 
+const Build *randomizer_build(const Randomizer *r)
+{
+    return &r->build;
+}
+
 void randomizer_close(Randomizer *r)
 {
     if (!r) return;

@@ -1,4 +1,5 @@
 {
+  "ground": 122,
   "run_rate": 3,
   "moves": ["lightning", "reverse-lightning", "teleport", "torpedo", "shocker"],
   "keeps": ["spine-rip", "polar-blast"],

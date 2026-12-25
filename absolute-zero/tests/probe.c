@@ -7,11 +7,15 @@
  *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
  *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
  *         [--changes STEP] tell each new action of the player from there on
+ *         [--poses STEP] tell each new picture of the player from there on: the name of
+ *              the character's sprite, "nothing", or "game" for one that isn't his. Without
+ *              a character, the state of the player's file whose script he is in
  *         [--extras turn,attack,specials,jump,run] other controls, with --seed
  *         [--outfit MODE] a value of the outfit's choice
  *         [--character PACKAGE] with --seed
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
  * PAD is a hexadecimal mask as in campaign_pad. */
+#include "build.h"
 #include "cartridge.h"
 #include "character.h"
 #include "extension.h"
@@ -161,6 +165,49 @@ static void visit(Machine *s, const char *list, unsigned step)
     }
 }
 
+/* The player's file: two tables of offsets, and what they lead to. */
+static void told_state(Machine *s, Word base, Word at, char *out, size_t size)
+{
+    enum { SECOND = 0x2b, SECOND_AT = 0x104 };
+    Word best = 0;
+    snprintf(out, size, "?");
+    for (Word i = 0; i < SECOND_AT / 4 + SECOND; ++i) {
+        const Word start = word_at(s, base + 4 * i);
+        if (!start || start > at - base || start < best) continue;
+        if (start > best) *out = 0;
+        best = start;
+        const size_t used = strlen(out);
+        snprintf(out + used, size - used, "%s%x:%x", used ? "=" : "", i >= SECOND_AT / 4, i >= SECOND_AT / 4 ? i - SECOND_AT / 4 : i);
+    }
+    const size_t used = strlen(out);
+    snprintf(out + used, size - used, "+%x", at - base - best);
+}
+
+static void told_pose(Stage *stage, const Build *build, const Character *c, unsigned step, unsigned long pad, bool first)
+{
+    enum { A_X = 0x2c, A_Y = 0x30, A_BASE = 0x98, C_CURSOR = 0x6e4, FLIP = 0x10 };
+    static Word last;
+    static char was[120];
+    Machine *s = stage_machine(stage);
+    const Word actor = word_at(s, 0x802e73dc);
+    if (!actor) return;
+    char now[120];
+    if (c) {
+        const int n = build_shows(s, build, actor);
+        snprintf(now, sizeof now, "%s", n >= 0 ? c->sprite[n].name : n == SHOWS_NOTHING ? "nothing" : "game");
+    } else
+        snprintf(now, sizeof now, "%x", word_at(s, actor + 0x74) - word_at(s, actor + A_BASE));
+    const Word shape = word_at(s, actor + 0x74);
+    if (!first && shape == last && !strcmp(was, now)) return;
+    last = shape;
+    snprintf(was, sizeof was, "%s", now);
+    const Word base = word_at(s, actor + A_BASE), cursor = word_at(s, word_at(s, actor + 4) + C_CURSOR);
+    char state[80] = "";
+    if (cursor >= base && cursor < base + FIGHTER_FILE_SIZE) told_state(s, base, cursor, state, sizeof state);
+    printf("%u pose %s act %x pad %lx x %d y %d %s %s\n", step, now, stage_state(stage)->player.action, pad, (int)word_at(s, actor + A_X) >> 8,
+           (int)word_at(s, actor + A_Y) >> 8, half_at(s, actor + 0x8c) & FLIP ? "<" : ">", state);
+}
+
 static bool option(const char *list, const char *name)
 {
     const char *at = list ? strstr(list, name) : NULL;
@@ -187,7 +234,8 @@ static void report(const Stage *s, const Plan *plan)
 int main(int argc, char **argv)
 {
     const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
-    unsigned changes = UINT32_MAX;
+    unsigned changes = UINT32_MAX, poses = UINT32_MAX;
+    Character *character = NULL;
     int outfit = 0, toasty_seen = 0;
     const char *package = NULL;
     int doing = -1, facing = -1;
@@ -211,6 +259,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--donor")) donor = argv[i + 1];
         else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--poses")) poses = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
         else return 2;
     }
@@ -230,14 +279,13 @@ int main(int argc, char **argv)
         Progress run;
         seed_from_text(seed, o.plan.seed);
         char reason[SOUL_REASON];
-        Character *character = package ? character_open(package, reason) : NULL;
+        character = package ? character_open(package, reason) : NULL;
         if (package && !character) return fprintf(stderr, "%s\n", reason), 1;
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
                           .outfit = {outfit, 60}, .character = character, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
         r = randomizer_open(rom, &o, &x, error, sizeof error);
         free((void *)(uintptr_t)x.donor);
-        character_close(character);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
         plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
         if (option(options, "spoil")) puts(text);
@@ -280,6 +328,7 @@ int main(int argc, char **argv)
                 puts("");
                 if (r) report(s, randomizer_plan(r));
             }
+            if (step >= poses) told_pose(s, r ? randomizer_build(r) : NULL, character, step, pad, step == poses);
             if (step >= changes) {
                 Machine *m = stage_machine(s);
                 const Word actor = word_at(m, 0x802e73dc);
@@ -298,6 +347,7 @@ int main(int argc, char **argv)
     visual_close(v);
     stage_close(s);
     randomizer_close(r);
+    character_close(character);
     free(rom);
     free(other);
     return result;
