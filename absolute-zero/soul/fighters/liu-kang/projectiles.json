@@ -5,7 +5,7 @@
     "level": "body",
     "strike": {"box": [192, 15, 88, 18], "damage": 22, "blocked_damage": 3, "reaction": "high-fire"},
     "speed": 12.8,
-    "impact": {"x": 146, "y": 13, "sound": "fire-shout"}
+    "impact": {"x": 153, "y": 13, "sound": "fire-shout"}
   },
   "low-fire": {
     "art": "fire",

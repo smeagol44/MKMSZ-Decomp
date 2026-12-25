@@ -6,9 +6,9 @@
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "motion", "poses": [{"picture": "stance-1", "ticks": 3}]},
+    {"do": "motion", "poses": [{"picture": "stance-1", "ticks": 2}]},
     {"do": "throw", "projectile": "shadow"},
-    {"do": "motion", "poses": [{"ticks": 8}]},
+    {"do": "motion", "poses": [{"ticks": 9}]},
     {"do": "end"}
   ]
 }

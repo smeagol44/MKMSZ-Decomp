@@ -446,7 +446,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
         hit = mine = 0
     if hit is not None and mine is not None:
         far = [[0], [0]]
-        a0, b0 = halves[0]["foe"], ours[0]["foe"]
+        a0, b0 = (side[max(n - 1, 0)]["foe"] for side, n in ((halves, hit), (ours, mine)))  # from where he stood when it hit him
         for i in range(min(len(halves) - hit, len(ours) - mine, 45)):
             a, b = halves[hit + i]["foe"], ours[mine + i]["foe"]
             if a[2] in REST and i > 4 or b[3] <= 0:

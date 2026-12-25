@@ -61,11 +61,13 @@
             {"ticks": 1},
             {"picture": "flip-kick-1", "ticks": 15},
             {"ticks": 5},
-            {"picture": "flip-kick-1", "down": 6, "ticks": 1, "y": 1.2},
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "roll-2"},
-            {"picture": "jump-1", "ticks": 3}
+            {"picture": "flip-kick-1", "down": 6, "ticks": 1, "y": 4.2}
           ],
           "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "roll-2"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ]
@@ -106,11 +108,13 @@
             {"ticks": 1},
             {"picture": "flip-kick-1", "ticks": 15},
             {"ticks": 5},
-            {"picture": "flip-kick-1", "down": 6, "ticks": 1, "y": 1.2},
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "roll-2"},
-            {"picture": "jump-1", "ticks": 3}
+            {"picture": "flip-kick-1", "down": 6, "ticks": 1, "y": 4.2}
           ],
           "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "roll-2"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ],

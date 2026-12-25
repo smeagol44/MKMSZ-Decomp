@@ -10,11 +10,11 @@
       "poses": [
         {"picture": "orb-1", "ticks": 3, "sound": "orb"},
         {"picture": "orb-2", "ticks": 3},
-        {"picture": "orb-3", "ticks": 3}
+        {"picture": "orb-3", "ticks": 2}
       ]
     },
     {"do": "throw", "projectile": "orb"},
-    {"do": "motion", "poses": [{"ticks": 85}]},
+    {"do": "motion", "poses": [{"ticks": 86}]},
     {"do": "end"}
   ]
 }

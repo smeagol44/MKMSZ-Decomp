@@ -13,14 +13,14 @@
         {"picture": "forceball-2", "ticks": 3},
         {"picture": "forceball-3", "ticks": 3},
         {"picture": "forceball-4", "ticks": 3},
-        {"picture": "forceball-5", "ticks": 3}
+        {"picture": "forceball-5", "ticks": 2}
       ]
     },
     {"do": "throw", "projectile": "slow-forceball"},
     {
       "do": "motion",
       "poses": [
-        {"ticks": 8},
+        {"ticks": 9},
         {"picture": "forceball-4", "ticks": 4},
         {"picture": "forceball-3", "ticks": 4},
         {"picture": "forceball-2", "ticks": 4},

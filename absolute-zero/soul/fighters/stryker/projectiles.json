@@ -1,7 +1,7 @@
 {
   "grenade-high": {
     "art": "grenade",
-    "at": [31.4, 21.9],
+    "at": [18.6, 31.5],
     "level": "body",
     "strike": {"box": [28, -17, 40, 33], "damage": 21, "blocked_damage": 4, "reaction": "grenade-high"},
     "y": -8.4,
@@ -9,11 +9,12 @@
     "floor": "burst",
     "blast": {"box": [70, -30, 140, 130], "damage": 21, "blocked_damage": 4, "reaction": "blast"},
     "speed": 12.8,
-    "impact": {"x": -7, "y": 3, "sound": "grenade-high"}
+    "strike_from": 2,
+    "impact": {"sound": "grenade-high"}
   },
   "grenade-low": {
     "art": "grenade",
-    "at": [31.4, 24.4],
+    "at": [18.6, 28.9],
     "level": "body",
     "strike": {"box": [28, -17, 40, 33], "damage": 21, "blocked_damage": 4, "reaction": "grenade-high"},
     "y": -2.4,
@@ -21,6 +22,7 @@
     "floor": "burst",
     "blast": {"box": [70, -30, 140, 130], "damage": 21, "blocked_damage": 4, "reaction": "blast"},
     "speed": 12.8,
-    "impact": {"x": -7, "sound": "grenade-high"}
+    "strike_from": 2,
+    "impact": {"sound": "grenade-high"}
   }
 }

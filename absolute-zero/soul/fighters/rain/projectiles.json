@@ -4,14 +4,14 @@
     "at": [0, -9],
     "level": "body",
     "strike": {"box": [166, 45, 49, 16], "damage": 20, "blocked_damage": 3, "reaction": "orb"},
-    "speeds": [0, 0, 0, 0, 16],
-    "strike_from": 6,
+    "speeds": [0, 0, 0, 0, 0, 16],
+    "strike_from": 7,
     "checks": [
-      {"step": 2, "box": [84, 48, 51, 18]},
-      {"step": 3, "box": [104, 48, 54, 18]},
-      {"step": 5, "box": [141, 48, 61, 18]}
+      {"step": 3, "box": [84, 48, 51, 18]},
+      {"step": 4, "box": [104, 48, 54, 18]},
+      {"step": 6, "box": [141, 48, 61, 18]}
     ],
-    "impact": {"x": -51, "speed": 3.2, "sound": "orb-hit"}
+    "impact": {"at": "enemy", "x": -146, "turned": false, "speed": 3.2, "sound": "orb-hit"}
   },
   "bolt": {
     "art": "bolt",

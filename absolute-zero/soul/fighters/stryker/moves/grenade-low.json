@@ -10,13 +10,14 @@
       "poses": [
         {"picture": "grenade-1", "ticks": 3},
         {"picture": "grenade-2", "ticks": 3},
-        {"picture": "grenade-3", "ticks": 3}
+        {"picture": "grenade-3", "ticks": 2}
       ]
     },
     {"do": "throw", "projectile": "grenade-low"},
     {
       "do": "motion",
       "poses": [
+        {"ticks": 1},
         {"picture": "grenade-4", "ticks": 1, "sound": "voice-attack-1"},
         {"ticks": 3, "sound": "grenade"},
         {"picture": "grenade-5", "ticks": 4},

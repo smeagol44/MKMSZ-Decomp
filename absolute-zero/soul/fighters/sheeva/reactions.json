@@ -1,5 +1,5 @@
 {
   "fire": {"do": "stagger", "push": 6.4, "steps": 14},
-  "ground-pound": {"do": "stagger", "push": 4, "steps": 2},
-  "teleport-stomp": {"do": "stagger", "push": 6, "steps": 1}
+  "ground-pound": {"do": "stagger", "push": 4, "steps": 14},
+  "teleport-stomp": {"do": "stand", "steps": 52}
 }

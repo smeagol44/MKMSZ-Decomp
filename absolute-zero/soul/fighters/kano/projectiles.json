@@ -5,6 +5,6 @@
     "level": "body",
     "strike": {"box": [32, -10, 39, 30], "damage": 19, "blocked_damage": 3, "reaction": "knife"},
     "speed": 12.8,
-    "impact": {"x": 4, "sound": "knife-2"}
+    "impact": {"x": 10, "sound": "knife-2"}
   }
 }

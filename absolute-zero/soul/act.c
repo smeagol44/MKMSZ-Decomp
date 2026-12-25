@@ -775,11 +775,14 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
     const int32_t before = n[M_TICK];
     const int ticks = 2 + n[M_LATE];
     enum { FAR_UP = 80 };
+    /* Somebody who comes down keeps his last picture until he is there. */
+    const bool falls = q[MOTION_LANDS] && ground_of(s) < FAR_BELOW && !on_ground(s);
     int k = 0;
     for (; k < ticks; ++k) {
         const int32_t *p = book[n[M_POSE]].v;
-        if (!n[M_LEFT]) {
-            if (book[n[M_POSE]].form == SOUL_NONE) break;
+        const bool over = !n[M_LEFT] && book[n[M_POSE]].form == SOUL_NONE;
+        if (over && (!falls || n[M_Y] <= 0)) break;
+        if (!n[M_LEFT] && !over) {
             if (p[POSE_TURN]) CALL(F_FLIP, a);
             if (p[POSE_X] != SAME) n[M_X] = H(a + A_FLAGS) & LEFT ? -p[POSE_X] : p[POSE_X];
             if (p[POSE_Y] != SAME) n[M_Y] = p[POSE_Y];
@@ -798,7 +801,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
         n[M_SUM_Y] += n[M_Y];
         n[M_Y] += n[M_GRAVITY];
         ++n[M_TICK];
-        if (!--n[M_LEFT]) ++n[M_POSE];
+        if (!over && !--n[M_LEFT]) ++n[M_POSE];
     }
     if (k <= n[M_LATE]) {
         if (k) n[M_LATE] = 0;
@@ -1661,6 +1664,10 @@ static void shot_process(Act *x)
             effect(x, actor(s), impact[IMPACT_EFFECT], 0, 0, FRONT, ACT_EFFECT, 0);
         }
         if (!art->impact_steps) goto done;
+        if (v[AGE] == 1 && !rope) { /* it hit before it was seen, about halfway to its first place */
+            const int32_t speed = W(actor(s) + A_XSPEED);
+            CALL(F_OFFSET, actor(s), (Word)((speed < 0 ? -speed : speed) * 3 >> 17), 0);
+        }
         PW(actor(s) + A_XSPEED, 0);
         if (falls) PW(actor(s) + A_YSPEED, 0);
         if (impact && impact[IMPACT_AT] == AT_ENEMY) {

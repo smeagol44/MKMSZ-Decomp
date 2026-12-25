@@ -7,7 +7,7 @@
     "speed": 16,
     "y": -17,
     "gravity": 1.67,
-    "impact": {"x": -8, "y": 6, "sound": "fire"}
+    "impact": {"sound": "fire"}
   },
   "low-fire": {
     "art": "fire",
@@ -17,6 +17,6 @@
     "speed": 19.2,
     "y": -10.2,
     "gravity": 1.24,
-    "impact": {"x": -10, "y": 3, "sound": "fire"}
+    "impact": {"sound": "fire"}
   }
 }

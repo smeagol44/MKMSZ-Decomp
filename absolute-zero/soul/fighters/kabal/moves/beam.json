@@ -10,13 +10,14 @@
       "poses": [
         {"picture": "beam-1", "ticks": 3},
         {"picture": "beam-2", "ticks": 3},
-        {"picture": "beam-3", "ticks": 3}
+        {"picture": "beam-3", "ticks": 2}
       ]
     },
     {"do": "throw", "projectile": "beam"},
     {
       "do": "motion",
       "poses": [
+        {"ticks": 1},
         {"picture": "beam-4", "ticks": 28, "sound": "beam-shout"},
         {"picture": "beam-3", "ticks": 5},
         {"picture": "beam-2", "ticks": 5},

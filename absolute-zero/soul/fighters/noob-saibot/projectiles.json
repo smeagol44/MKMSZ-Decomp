@@ -13,11 +13,11 @@
   },
   "shadow": {
     "art": "shadow",
-    "at": [10.4, 0],
+    "at": [-10.4, 0],
     "level": "body",
     "strike": {"box": [76, 0, 54, 80], "damage": 14, "blocked_damage": 3, "reaction": "shadow"},
     "speed": 20.8,
-    "impact": {"x": -3, "follow": true, "sound": "shadow-2"},
+    "impact": {"x": 8, "follow": true, "sound": "shadow-2"},
     "sound": "shadow-3"
   }
 }

@@ -208,6 +208,7 @@
     "rings-2": {"frame": "0x231c"},
     "rings-3": {"frame": "0x2330"},
     "rings-4": {"frame": "0x2344"},
+    "rings-5": {"frame": "0x2150"},
     "rings-hit-1": {"frame": "0x2358"},
     "rings-hit-2": {"frame": "0x236c"},
     "rings-hit-3": {"frame": "0x2380"},

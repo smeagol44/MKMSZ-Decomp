@@ -92,7 +92,7 @@
     },
     {
       "do": "motion",
-      "poses": [{"ticks": 5}],
+      "poses": [{"ticks": 4}],
       "strike": {"box": [168, 40, 106, 14], "damage": 0, "reaction": "ice"},
       "strike_from": 2,
       "strike_ticks": 1,
@@ -120,7 +120,7 @@
     {"do": "throw", "projectile": "ice"},
     {
       "do": "motion",
-      "poses": [{"ticks": 16}, {"picture": "ice-2", "ticks": 4}, {"picture": "ice-1", "ticks": 4}]
+      "poses": [{"ticks": 17}, {"picture": "ice-2", "ticks": 4}, {"picture": "ice-1", "ticks": 4}]
     },
     {"do": "end"}
   ]

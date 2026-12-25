@@ -14,11 +14,11 @@
         {"picture": "knife-3", "ticks": 3},
         {"picture": "knife-4", "ticks": 3},
         {"picture": "knife-5", "ticks": 3},
-        {"picture": "knife-6", "ticks": 3}
+        {"picture": "knife-6", "ticks": 2}
       ]
     },
     {"do": "throw", "projectile": "knife"},
-    {"do": "motion", "poses": [{"picture": "knife-7", "ticks": 28}]},
+    {"do": "motion", "poses": [{"ticks": 1}, {"picture": "knife-7", "ticks": 28}]},
     {"do": "end"}
   ]
 }

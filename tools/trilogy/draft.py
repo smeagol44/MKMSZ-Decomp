@@ -204,7 +204,7 @@ def taken(rows, at, end):
         dizzy = sum(f[2] == DAZED for f in foe)
         if dizzy > 20:
             return {"do": "dazed", "steps": round(dizzy / 2)}
-        if not moving:
+        if len(moving) < max(3, len(foe) / 12):
             return {"do": "stand", "steps": max(1, round(len(foe) / 2))}
         sway = sum(1 for a, b in zip(vx, vx[1:]) if a * b < 0)
         if sway > 3:
@@ -484,11 +484,13 @@ class Draft:
                     quakes[i] = e
             if any(self.named(e) for e in r["events"]):
                 r["cut"] = True
+        if reached is not None:  # a throw waits for the next whole step
+            thrown = [i - i % 2 for i in thrown]
         shade, trail = self.shadow(rows) if reached is not None else (None, None)
         fires = self.bursts(rows) if reached is not None else {}
         cuts |= set(thrown) | set(moved) | set(quakes) | {shade or 0} | set(fires)
         for i in range(1, len(rows)):  # he comes down, and the floor stops him
-            if rows[i]["y"] > -1.2 > rows[i - 1]["y"] and rows[i]["dy"] > 0.5:
+            if rows[i]["y"] > -1.2 > rows[i - 1]["y"] and rows[i]["dy"] > 0.5 or rows[i]["y"] >= 0 > rows[i - 1]["y"] and rows[i]["dy"] > 0.3 and i not in cuts and i - 1 not in cuts:
                 rows[i]["dy"] += 3
                 rows[i]["cut"] = True
                 cuts.add(i + 1)
@@ -510,7 +512,7 @@ class Draft:
                 w[1] = min(w[1], max(hits[0], w[0] + 1))
             elif hits and w[1] <= hits[0] + 1:
                 w[1] = hits[0] + 3  # our steps are longer, and may touch him a little later
-        if reached is not None and found and not self.holds and not self.takes_him and lost and not any(w[0] <= lost[0][0] <= w[1] + 4 for w in found) and lost[0][0] > found[-1][1]:
+        if reached is not None and found and not self.holds and not self.takes_him and lost and not any(w[0] <= lost[0][0] <= w[1] + 4 for w in found) and lost[0][0] > found[-1][1] and rows[lost[0][0] - 2]["foe"][2] in REST:
             found[-1][:2] = [lost[0][0] - 1, lost[0][0] + 1]  # he falls on him, who is hurt when he arrives
         for w in found:  # he may turn with the blow, which has to land where he looked
             for r in rows[w[0] + 1 : w[0] + 3]:
@@ -549,7 +551,9 @@ class Draft:
                 out.append({"do": "quake", "y": min(abs(quakes[a][1]), 12), "count": min(quakes[a][2], 30) if len(quakes[a]) > 2 else 6, "steps": 1})
             for i, n in shocks:
                 if i == a:
-                    made = self.strike(("strike", (440, 66, 440, 56), n, n, 0), rows, a, len(rows))
+                    near = self.ticks("hit")  # far away he slides only to the edge of the screen
+                    at = next((k for k, _ in losses(near)), None)
+                    made = self.strike(("strike", (440, 66, 440, 56), n, n, 0), *((rows, a, len(rows)) if at is None else (near, at, len(near))))
                     out.append({"do": "strike", "strike": made | {"unblockable": True}, "steps": 1})
             for i, n in hurts:
                 if i == a:
@@ -851,7 +855,7 @@ class Draft:
         if len(flight) < 2:
             self.notes.append(f"{name}: too short a flight")
             return
-        new, first = dict(shot), 2 * ((begins + 1) // 2) + 1  # the tick that our first step shows
+        new, first = dict(shot), 2 * (begins // 2) + 1  # the tick that our first step shows
         steps = [self.place(flight, t) for t in range(first - 2, max(flight[-1][0], first) + 1, 2)]  # the first is where it would come from
         vx, vy = [b[0] - a[0] for a, b in zip(steps, steps[1:])], [b[1] - a[1] for a, b in zip(steps, steps[1:])]
         if shot.get("from", "him") == "him":
@@ -920,7 +924,7 @@ class Draft:
                     away, rest = way[min(leaves + 2, len(way) - 1)], after[:leaves]
                 kept = rest[0]
                 from_foe = [a[1][0][1] - a[2][0] for a in (near, self.contact("far", far)) if a[1] and a[2]]
-                jumps = [a[1][0][1] - self.place(a[0], a[1][0][0])[0] for a in (near, self.contact("far", far)) if a[1] and a[0]]
+                jumps = [a[1][0][1] - a[0][-1][1] for a in (near, self.contact("far", far)) if a[1] and a[0]]
                 turned = bool(after[0][6]) != bool(flight[-1][6])
                 spread = lambda v: max(v) - min(v) if len(v) > 1 else 99
                 at_him = not jumps or spread(from_foe) < (1.5 if len(jumps) > 1 else 3) or len(jumps) > 1 and spread(from_foe) + 3 < spread(jumps) or turned and spread(jumps) > 3
@@ -933,14 +937,15 @@ class Draft:
                     told["x"] = tidy(jumps[0], 0)
                     if turned:
                         told["turned"] = True
-                deeper = [a[1][0][2] - self.place(a[0], a[1][0][0])[1] for a in (near, self.contact("far", far)) if a[0] and a[1]] or [0]
+                deeper = [a[1][0][2] - a[0][-1][2] for a in (near, self.contact("far", far)) if a[0] and a[1]] or [0]
                 if abs(deeper[0]) > 2:
                     told["y"] = tidy(deeper[0], 0)
                 if abs(told["x"]) < 2 and not at_him:
                     told.pop("x")
-                if len(rest) > 6 and abs(rest[-1][1] - kept[1]) > 8:
-                    own, his = rest[6][1] - rest[1][1], self.takes[case][rest[6][0]]["foe"][0] - self.takes[case][rest[1][0]]["foe"][0]
-                    told |= {"follow": True} if abs(own - his) < 3 else {"speed": tidy(own / 5 * 2, 1)}
+                n = min(6, len(rest) - 1)
+                if n > 2 and abs(rest[-1][1] - kept[1]) > 8:
+                    own, his = rest[n][1] - rest[1][1], self.takes[case][rest[n][0]]["foe"][0] - self.takes[case][rest[1][0]]["foe"][0]
+                    told |= {"follow": True} if n == 6 and abs(own - his) < 3 else {"speed": tidy(own / (n - 1) * 2, 1)}
                 if away:
                     told["away_x"], told["away_y"] = tidy(2 * away[0], 1), tidy(2 * away[1], 1)
         self.drawn(name, shot["art"], flight, first, rest)

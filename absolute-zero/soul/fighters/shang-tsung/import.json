@@ -217,6 +217,7 @@
     "skull-1": {"frame": "0x2784"},
     "skull-2": {"frame": "0x2798"},
     "skull-3": {"frame": "0x27ac"},
+    "skull-4": {"frame": "0x2680"},
     "skull-hit-1": {"shared": "0xcc888", "pairs": "0xcca88"},
     "skull-hit-2": {"shared": "0xcc8a0", "pairs": "0xcca88"},
     "skull-hit-3": {"shared": "0xcc8b4", "pairs": "0xcca88"},

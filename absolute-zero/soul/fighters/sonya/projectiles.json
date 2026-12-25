@@ -1,10 +1,12 @@
 {
   "rings": {
     "art": "rings",
-    "at": [6.4, 0],
+    "at": [-6.4, 0],
     "level": "body",
     "strike": {"box": [103, 32, 48, 10], "damage": 19, "blocked_damage": 3, "reaction": "rings"},
     "speed": 12.8,
-    "impact": {"x": 5, "speed": 3.2, "sound": "rings-2"}
+    "strike_from": 2,
+    "checks": [{"step": 1, "box": [91, 32, 58, 24]}],
+    "impact": {"x": 12, "speed": 3.2, "sound": "rings-2"}
   }
 }

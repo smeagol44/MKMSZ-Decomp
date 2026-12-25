@@ -1,7 +1,8 @@
 {
   "ice": {
     "palette": "ice",
-    "flight": [["ice-6", 4]],
+    "flight": [["ice-5", 1], ["ice-6", 4]],
+    "loop": 1,
     "impact": [
       ["ice-hit-1", 2], ["ice-hit-2", 2], ["ice-hit-3", 2], ["ice-hit-4", 2], ["ice-hit-5", 2],
       ["ice-hit-6", 2], ["ice-hit-7", 2], ["ice-hit-8", 2], ["ice-hit-9", 2]

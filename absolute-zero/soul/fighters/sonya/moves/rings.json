@@ -12,11 +12,11 @@
         {"picture": "rings-2", "ticks": 3},
         {"picture": "rings-3", "ticks": 3},
         {"picture": "rings-4", "ticks": 3},
-        {"picture": "rings-5", "ticks": 3}
+        {"picture": "rings-5", "ticks": 2}
       ]
     },
     {"do": "throw", "projectile": "rings"},
-    {"do": "motion", "poses": [{"ticks": 35}]},
+    {"do": "motion", "poses": [{"ticks": 36}]},
     {"do": "end"}
   ]
 }

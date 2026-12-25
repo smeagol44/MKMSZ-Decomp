@@ -1,11 +1,11 @@
 {
   "beam": {
     "art": "beam",
-    "at": [20, 46],
+    "at": [4, 46],
     "level": "body",
     "strike": {"box": [51, -15, 49, 22], "damage": 23, "blocked_damage": 3, "reaction": "beam"},
     "speed": 16,
-    "impact": {"x": -8}
+    "strike_from": 2
   },
   "air-beam": {
     "art": "beam",

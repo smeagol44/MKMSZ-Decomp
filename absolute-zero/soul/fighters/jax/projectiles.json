@@ -17,6 +17,6 @@
     "speeds": [0, 6.4, 12.8],
     "strike_from": 2,
     "checks": [{"step": 1, "box": [78, 43, 76, 23]}],
-    "impact": {"x": 376, "y": 47, "speed": 10.2}
+    "impact": {"x": 383, "y": 47, "speed": 10.2}
   }
 }

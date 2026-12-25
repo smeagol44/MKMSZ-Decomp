@@ -50,5 +50,5 @@
     "y": -10.6,
     "gravity": 1.7
   },
-  "ground-pound": {"do": "stagger", "push": 4, "steps": 4}
+  "ground-pound": {"do": "stagger", "push": 4, "steps": 14}
 }

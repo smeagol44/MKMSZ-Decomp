@@ -20,7 +20,7 @@
   "wave": {
     "palette": "wave",
     "flight": [
-      ["wave-1", 2], ["wave-2", 2], ["wave-3", 3], ["wave-1", 3], ["wave-2", 2], ["wave-3", 3],
+      ["wave-1", 3], ["wave-2", 2], ["wave-3", 3], ["wave-1", 3], ["wave-2", 2], ["wave-3", 3],
       ["wave-1", 3], ["wave-2", 2], ["wave-3", 3], ["wave-1", 3], ["wave-2", 2], ["wave-3", 3],
       ["wave-1", 3], ["wave-2", 2], ["wave-3", 3], ["wave-4", 2], ["wave-5", 3], ["wave-6", 2],
       ["wave-7", 3], ["wave-8", 2], ["wave-9", 3]
