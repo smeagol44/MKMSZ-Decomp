@@ -83,7 +83,11 @@ static bool service(Machine *s, Word pc)
         if (guards) put16(s, guards + C_ACTION, BLOCKS);
         const Word r = s->cpu.r[4];
         const size_t used = strlen(events);
-        if (r >= 0x80000000u)
+        static Word last;
+        static int width;
+        const bool piece = r == last && r >= 0x80000000u && (int16_t)half_at(s, r + 4) < width; /* of the same box once more */
+        if (!piece && r >= 0x80000000u) last = r, width = (int16_t)half_at(s, r + 4);
+        if (r >= 0x80000000u && !piece)
             snprintf(events + used, sizeof events - used, " strike %d,%d,%d,%d %x %x %s", (int16_t)half_at(s, r), (int16_t)half_at(s, r + 2), (int16_t)half_at(s, r + 4),
                      (int16_t)half_at(s, r + 6), half_at(s, r + 8), half_at(s, r + 10), half_at(s, word_at(s, CURRENT) + C_CLASS) == 1 ? "him" : half_at(s, word_at(s, CURRENT) + C_CLASS) == SHOT ? "shot" : "enemy");
     } else if (telling && pc == DAMAGE)

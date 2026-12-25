@@ -263,7 +263,24 @@ static Word enemy_within(Machine *s, int range)
 
 /* A strike of the current process against everyone it may hit: whether it
  * connected, and with `blocked` how. */
-enum { GRABS = 3 };
+enum { GRABS = 3, NARROW = 24 };
+/* The game looks whether one box has a corner or the middle of the other in it.
+ * A box that is wider than somebody and lower than him passes through him, so
+ * it is also tried in pieces. */
+static bool touches(Machine *s, Word record)
+{
+    if ((CALL(F_STRIKE, record, 0) & 0xffff) == HIT) return true;
+    const int far = SH(record), width = SH(record + 4);
+    bool hit = false;
+    for (int at = 0; !hit && width > NARROW && at < width; at += NARROW) {
+        PH(record, far - at);
+        PH(record + 4, width - at < NARROW ? width - at : NARROW);
+        hit = (CALL(F_STRIKE, record, 0) & 0xffff) == HIT;
+    }
+    PH(record, far);
+    PH(record + 4, width);
+    return hit;
+}
 static bool strike(Act *x, Word record, bool *blocked)
 {
     Machine *s = x->s;
@@ -273,7 +290,7 @@ static bool strike(Act *x, Word record, bool *blocked)
     if (grab) PH(VA(G_NO_BLOCKS), 1);
     const Word near = H(record + 10) & 0xff ? 0 : (Word)CALL(F_NEAREST, 0);
     const uint32_t health = near ? H(near + C_HEALTH) : 0;
-    const bool hit = (CALL(F_STRIKE, record, 0) & 0xffff) == HIT;
+    const bool hit = touches(s, record);
     if (near && hit && H(VA(G_BLOCKED)) && health) PH(near + C_HEALTH, health); /* the game takes at least one */
     if (grab) PH(VA(G_NO_BLOCKS), blocks);
     if (blocked) *blocked = hit && H(VA(G_BLOCKED));
