@@ -3,7 +3,32 @@
 #   game         MKMSZ as a guest of Byward: stages, sound, rendering data
 #   app_support  sessions, menus, settings and options, without a window
 cmake_minimum_required(VERSION 3.24)
-project(AbsoluteZero VERSION 0.6.0 LANGUAGES C)
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+set(version_tool "${CMAKE_CURRENT_SOURCE_DIR}/package/version.py")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${version_tool}" --cmake
+                OUTPUT_VARIABLE version_number OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+project(AbsoluteZero VERSION ${version_number} LANGUAGES C)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION "${version_tool}")
+# Track the checked-out ref for Windows numeric resource metadata as well.
+find_package(Git QUIET)
+if(Git_FOUND)
+  foreach(git_name HEAD packed-refs)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --path-format=absolute --git-path "${git_name}"
+                    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE git_path OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(EXISTS "${git_path}")
+      set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${git_path}")
+    endif()
+  endforeach()
+  execute_process(COMMAND "${GIT_EXECUTABLE}" symbolic-ref -q HEAD WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+                  OUTPUT_VARIABLE git_ref OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  if(git_ref)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --path-format=absolute --git-path "${git_ref}"
+                    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" OUTPUT_VARIABLE git_path OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+    if(EXISTS "${git_path}")
+      set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${git_path}")
+    endif()
+  endif()
+endif()
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -256,7 +281,16 @@ target_link_libraries(absolute-zero PRIVATE app_support archipelago game)
 # The program carries its own artwork and fonts, so nothing has to be found
 # at run time. The SVG file is used unmodified.
 byward_embed(absolute-zero app_mark=assets/Absolute-Zero.svg)
-target_compile_definitions(absolute-zero PRIVATE AZ_VERSION="${PROJECT_VERSION}")
+# Always refresh the identity, even after a tracked edit or checkout in an existing build tree.
+add_custom_target(az_build_version
+  COMMAND "${Python3_EXECUTABLE}" "${version_tool}" --header "${CMAKE_CURRENT_BINARY_DIR}/az_version.h"
+  BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/az_version.h" VERBATIM)
+add_dependencies(absolute-zero az_build_version)
+target_include_directories(absolute-zero PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+if(BUILD_TESTING)
+  add_test(NAME version COMMAND absolute-zero --version)
+  set_tests_properties(version PROPERTIES PASS_REGULAR_EXPRESSION "Absolute Zero v[0-9]+\.[0-9]+\.[0-9]+.*revision")
+endif()
 byward_warnings(absolute-zero)
 byward_copy_sdl(absolute-zero)
 if(WIN32)

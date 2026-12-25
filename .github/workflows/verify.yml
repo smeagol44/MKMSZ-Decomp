@@ -10,15 +10,18 @@ on:
   schedule:
     - cron: '23 5 * * 1'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision: {type: string, required: true}
 permissions:
   contents: read
 concurrency:
-  group: verify-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.event_name, github.sha) }}
+  group: verify-${{ github.workflow }}-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.event_name, github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: '1'
   # Only a pull request run may reuse a result. Every other run measures and stores.
-  REUSE: ${{ github.event_name == 'pull_request' }}
+  REUSE: ${{ github.event_name == 'pull_request' && inputs.revision == '' }}
 jobs:
   verify:
     # make test, as two shards on two runners (tools/ci_tests.py): tests/toolchain, and
@@ -33,6 +36,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -64,6 +69,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -117,6 +124,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -176,6 +185,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -238,6 +249,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:

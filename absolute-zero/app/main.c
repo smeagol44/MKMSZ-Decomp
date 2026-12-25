@@ -1,3 +1,4 @@
+#include "az_version.h"
 #include "controls.h"
 #include "options.h"
 #include "play.h"
@@ -237,6 +238,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
 
 static const char usage[] =
     "absolute-zero                        main menu\n"
+    "absolute-zero --version              show build version and source revision\n"
     "absolute-zero --randomizer           straight to the Randomizer's menu\n"
     "absolute-zero --rom MKMSZ.z64        straight into the campaign, without menus\n"
     "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
@@ -293,6 +295,11 @@ static bool application(SDL_Window *window, Renderer *r, Options *o, Profile *pr
 
 int main(int argc, char **argv)
 {
+    if (argc == 2 && !strcmp(argv[1], "--version")) {
+        puts(AZ_BUILD_INFO);
+        return 0;
+    }
+    SDL_Log("%s", AZ_BUILD_INFO);
 #ifdef _WIN32
     /* Started from Explorer, a console holds this program alone. */
     DWORD owner[2];

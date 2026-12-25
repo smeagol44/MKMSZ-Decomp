@@ -1,4 +1,5 @@
 #include <winver.h>
+#include "az_version.h"
 
 1 ICON "absolute-zero.ico"
 
@@ -17,7 +18,8 @@ BEGIN
       VALUE "InternalName", "absolute-zero"
       VALUE "OriginalFilename", "absolute-zero.exe"
       VALUE "ProductName", "Absolute Zero"
-      VALUE "ProductVersion", "@PROJECT_VERSION@"
+      VALUE "ProductVersion", AZ_VERSION
+      VALUE "Comments", AZ_BUILD_INFO
     END
   END
   BLOCK "VarFileInfo"

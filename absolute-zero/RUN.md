@@ -411,3 +411,7 @@ device, method, camera rate, sample count, median, range and p95 over
 at least 20 spaced presses. Flag any mechanical proxy or rolling-shutter
 uncertainty. Keep keyboard and pad results separate. No pass threshold
 is set. A CSV submission time alone cannot measure this.
+
+## Build identity
+
+Run `absolute-zero --version` (Windows: `absolute-zero.exe --version`) to report the semantic version, build kind and full source revision. The menu and diagnostic overlay display the build version. [Official releases and checksums](https://github.com/smeagol44/MKMSZ-Decomp/releases/latest) are separate from development and dry-run artifacts.

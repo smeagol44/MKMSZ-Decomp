@@ -45,3 +45,5 @@ translates their commands.
 | Entropy | [I, the Randomizer and imported fighters](campaigns/entropy/entropy1.md) |
 | SOUL | [I, characters as data](campaigns/soul/soul1.md) · [II, the Trilogy's roster](campaigns/soul/soul2.md) · [III, groundwork](campaigns/soul/soul3.md) · [IV, fidelity](campaigns/soul/soul4.md) · [Playing them: what to look at](campaigns/soul/soul4-playtest.md) · [Who can do what](soul-characters.md) · [The format, and making a character](soul.md) · [Ropes, ledges and other made poses](soul-poses.md) · [Several fighters at once](soul-instances.md) |
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |
+
+- [Versioning and releases (Atlas IV)](releases.md) — owner-authorized publication only.
