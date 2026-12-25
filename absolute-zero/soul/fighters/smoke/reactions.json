@@ -1,4 +1,24 @@
 {
+  "air-throw": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 58, "y": 10, "pose": "fall"},
+      {"ticks": 1, "x": 58, "y": 10, "pose": "next"},
+      {"ticks": 1, "x": 48, "y": 16, "pose": "next"},
+      {"ticks": 2, "x": 48, "y": 16, "pose": "next"},
+      {"ticks": 1, "x": 32, "y": 24, "pose": "next"},
+      {"ticks": 2, "x": 32, "y": 24, "pose": "next"},
+      {"ticks": 1, "x": 0, "y": 23, "pose": "next"},
+      {"ticks": 2, "x": 0, "y": 23, "pose": "next"},
+      {"ticks": 1, "x": -11, "y": 16, "pose": "next"},
+      {"ticks": 2, "x": -11, "y": 16, "pose": "next"},
+      {"ticks": 1, "x": -74, "y": -14, "pose": "next"},
+      {"ticks": 2, "x": -74, "y": -14, "pose": "next"}
+    ],
+    "x": -14.4,
+    "y": -0.8,
+    "gravity": 1.06
+  },
   "spear": {"do": "reeled", "speed": 12.8, "stop": 52, "daze": 32},
   "teleport-punch": {"do": "stagger", "push": -4.8, "steps": 14}
 }

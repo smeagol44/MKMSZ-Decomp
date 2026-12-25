@@ -190,7 +190,7 @@ def taken(rows, at, end):
     foe = [r["foe"] for r in rows[at:end]]
     x0, y0 = rows[at - 1]["foe"][:2]
     if y0 < -30:  # somebody who was jumping
-        y0 = 0
+        y0 = min(foe[-1][1], 0)
     rest = next((i for i, f in enumerate(foe) if i > 4 and f[2] in REST), len(foe))
     foe = foe[:rest]
     if len(foe) < 2:
