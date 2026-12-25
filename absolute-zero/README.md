@@ -16,7 +16,8 @@ sound and settings, with their limits.
 [randomizer/](randomizer/) is the Randomizer, a module beside the stock game:
 [Entropy I](../docs/campaigns/entropy/entropy1.md). [soul/](soul/) loads
 characters from [packages](../docs/soul.md), for the Randomizer and for the story
-with another fighter.
+with another fighter. [28 of them](../docs/soul-characters.md) come out of an owner's
+Mortal Kombat Trilogy image.
 
 Use `--campaign` for the full recording or `--temple` for the old regression with `--verify` or `--replay`. A scripted ROM run
 without a mode retains Aurora II solo behavior. `--duel` runs Aurora III.
