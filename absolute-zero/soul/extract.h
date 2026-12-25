@@ -26,7 +26,8 @@ int extract_find(const char *id);
  * have a lower one: raise it in the template when what comes out changes. */
 int extract_revision(unsigned index);
 /* What a package tells of its origin: {"from": "mkt", "digest": the
- * soul_digest of everything else as the import left it}. */
+ * soul_digest of everything else as the import left it, "files": a number for
+ * each file, by which merge.c finds those that were changed since}. */
 #define EXTRACT_RECORD "imported.json"
 /* Write a complete package next to those in `folder`, under a name that no
  * list shows. `donor` has passed donor_check. The caller moves it. */

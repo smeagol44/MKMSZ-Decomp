@@ -1,6 +1,7 @@
 #include "roster.h"
 #include "character.h"
 #include "extract.h"
+#include "merge.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -136,10 +137,11 @@ RosterOrigin roster_origin(const SoulEntry *file)
     snprintf(id, sizeof id, "%s", *file->id ? file->id : file->name);
     char *dot = strchr(id, '.');
     if (dot) *dot = 0;
-    RosterOrigin o = {extract_find(id), true, false};
+    RosterOrigin o = {.fighter = extract_find(id), .changed = true};
     SoulPackage p;
     if (o.fighter < 0 || !soul_open(&p, file->path, error)) return o;
     o.changed = !as_imported(&p, id);
+    o.mergeable = merge_known(&p);
     o.older = p.revision < extract_revision((unsigned)o.fighter);
     soul_close(&p);
     return o;
@@ -155,10 +157,15 @@ static bool renewable(const RosterMember *m)
     return m->origin.older && !roster_guarded(m);
 }
 
+static bool mergeable(const RosterMember *m)
+{
+    return m->origin.fighter >= 0 && m->origin.older && m->origin.changed && m->origin.mergeable;
+}
+
 unsigned roster_older(const Roster *roster)
 {
     unsigned n = 0;
-    for (unsigned i = 0; roster && i < roster->count; ++i) n += renewable(&roster->member[i]);
+    for (unsigned i = 0; roster && i < roster->count; ++i) n += renewable(&roster->member[i]) || mergeable(&roster->member[i]);
     return n;
 }
 
@@ -240,6 +247,25 @@ static bool renew(const SoulEntry *old, bool guarded, unsigned fighter, const ui
     return good;
 }
 
+/* The new import with his changes in it. The old package is kept as well.
+ * False also if the two don't fit together; then nothing has happened. */
+static bool merge(const SoulEntry *old, unsigned fighter, const uint8_t *donor, const char *folder, char error[SOUL_REASON])
+{
+    char made[EXTRACT_PATH], to[ROSTER_PATH], kept[ROSTER_PATH];
+    unsigned his = 0;
+    SoulPackage package;
+    if (!extract_aside(donor, fighter, folder, made, error)) return false;
+    bool good = soul_open(&package, old->path, error);
+    if (good) {
+        good = merge_changes(&package, made, &his, error);
+        soul_close(&package);
+    }
+    snprintf(to, sizeof to, "%.1000s/%s", folder, extract_id(fighter));
+    good = good && roster_exchange(made, to, old->path, true, folder, kept, error);
+    if (!good) soul_remove(made);
+    return good;
+}
+
 bool roster_renew(const RosterMember *m, const uint8_t *donor, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON])
 {
     if (m->origin.fighter < 0) return fail(error, "This character isn't one of the Trilogy's", m->file.name);
@@ -264,6 +290,10 @@ bool roster_import(const Roster *roster, const uint8_t *donor, const char *folde
         char path[ROSTER_PATH], kept[ROSTER_PATH];
         for (unsigned k = 0; k < roster->count && !m; ++k)
             if (roster->member[k].origin.fighter == (int)i) m = &roster->member[k];
+        if (m && mergeable(m) && merge(&m->file, i, donor, folder, error)) {
+            ++done->merged;
+            continue;
+        }
         if (m && !renewable(m)) {
             done->stayed += m->origin.older;
             continue;

@@ -18,6 +18,7 @@ typedef struct {
     int fighter;  /* extract_id's index, or -1 for a package of another origin */
     bool changed; /* since the import. Also if that can't be told */
     bool older;   /* imported by a version whose packages were less complete */
+    bool mergeable; /* it can be told what was changed */
 } RosterOrigin;
 typedef struct {
     SoulEntry file;         /* file.error: why it can't be played, or "" */
@@ -46,13 +47,14 @@ RosterOrigin roster_origin(const SoulEntry *file);
 extern "C"
 #endif
 bool roster_guarded(const RosterMember *member);
-/* Those that roster_import would renew. */
+/* Those that roster_import would renew or merge. */
 unsigned roster_older(const Roster *roster);
 
 /* What an import did: characters that weren't there, older ones that are
- * renewed, and older ones that stay because their owner changed them. */
+ * renewed, older ones with their owner's changes in them that got everything
+ * else new, and those that stay because that isn't possible. */
 typedef struct {
-    unsigned fresh, renewed, stayed;
+    unsigned fresh, renewed, merged, stayed;
 } RosterImport;
 /* The fighters from the Trilogy image, into `folder`: the older ones of
  * `roster`, and if `missing` those that it doesn't have. False: the reason in
