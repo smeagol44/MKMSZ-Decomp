@@ -151,12 +151,13 @@ static void scripts(Body *y, bool write)
         for (unsigned k = 0; k < i && !again; ++k) again = c->animation[k].first == first;
         if (again) continue;
         /* It ends where the next one begins. */
-        unsigned end = c->tokens, phases = 0;
+        unsigned end = c->tokens, phases = 0, last = c->tokens;
         for (unsigned k = 0; k < c->animations; ++k)
             if (c->animation[k].first > first && (unsigned)c->animation[k].first < end) end = (unsigned)c->animation[k].first;
         for (unsigned t = (unsigned)first; t < end; ++t) {
             const CharacterToken *k = &c->token[t];
             phases += k->kind == TOKEN_END;
+            if (k->kind == TOKEN_SHOW || k->kind == TOKEN_QUICK) last = t;
             if (!write) {
                 y->token[t] = at;
                 at += 4u * words[k->kind];
@@ -196,6 +197,11 @@ static void scripts(Body *y, bool write)
             if (back) put(b, 1), link(b, start);
             else link(b, frame_shape(y, stance, 0));
             put(b, 0);
+        }
+        /* Who asks for still more stays on the last picture. */
+        if (last < end) {
+            if (write) put(b, 1), link(b, y->token[last]);
+            at += 8;
         }
     }
 }
