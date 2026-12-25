@@ -9,5 +9,11 @@
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 110, "length": 0.458},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 110, "length": 0.829},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 110, "length": 0.292},
-  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.354}
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.354},
+  "bicycle-kick": {"wave": "sounds/bicycle-kick.wav", "level": 95, "length": 0.271},
+  "bicycle-kick-2": {"wave": "sounds/bicycle-kick-2.wav", "level": 112, "length": 0.188},
+  "leg-grab": {"wave": "sounds/leg-grab.wav", "level": 100, "length": 0.379},
+  "leg-grab-2": {"wave": "sounds/leg-grab-2.wav", "level": 115, "length": 1.008},
+  "leg-grab-3": {"wave": "sounds/leg-grab-3.wav", "level": 100, "length": 0.267},
+  "rings-2": {"wave": "sounds/rings-2.wav", "level": 127, "length": 0.675}
 }

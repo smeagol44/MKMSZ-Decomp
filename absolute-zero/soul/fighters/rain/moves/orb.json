@@ -5,10 +5,35 @@
   "commands": [{"press": "high-punch", "sequence": ["down", "forward"], "window": 24}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "animate", "animation": "orb", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "orb-1", "ticks": 3, "sound": "orb"},
+        {"picture": "orb-2", "ticks": 3},
+        {"picture": "orb-3", "ticks": 2}
+      ]
+    },
     {"do": "throw", "projectile": "orb"},
-    {"do": "wait", "steps": 16},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 86}],
+      "until": "projectile",
+      "hit": [
+        {"do": "motion", "poses": [{"picture": "orb-3", "ticks": 65, "x": 0, "y": 0, "gravity": 0}]},
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "orb-3", "ticks": 41, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "orb-2", "ticks": 3},
+            {"picture": "orb-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

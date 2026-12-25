@@ -1,5 +1,29 @@
 {
-  "blast": {"do": "knockback", "x": 3.2, "y": -15.2, "gravity": 1.44},
-  "shot": {"do": "stagger", "push": 6},
-  "tossed": {"do": "knockback", "x": -12, "y": -12.8, "gravity": 2.0}
+  "baton-toss": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": -6, "y": 10},
+      {"ticks": 4, "x": -39, "y": 11},
+      {"ticks": 1, "x": -68, "y": -22, "pose": "fall"},
+      {"ticks": 2, "x": -68, "y": -22, "pose": "next"},
+      {"ticks": 1, "x": -69, "y": 1},
+      {"ticks": 2, "x": -69, "y": 1},
+      {"ticks": 1, "x": -37, "y": 8},
+      {"ticks": 2, "x": -49, "y": 8},
+      {"ticks": 1, "x": 44, "y": 16},
+      {"ticks": 1, "x": 50, "y": 16},
+      {"ticks": 1, "x": 50, "y": 16},
+      {"ticks": 1, "x": 131, "y": -15, "pose": "fall"},
+      {"ticks": 2, "x": 131, "y": -15, "pose": "next"},
+      {"ticks": 1, "x": 52, "y": -71, "pose": "next"},
+      {"ticks": 2, "x": 52, "y": -71, "pose": "next"}
+    ],
+    "x": -12.8,
+    "y": -10.6,
+    "gravity": 1.7
+  },
+  "baton-trip": {"do": "stand", "steps": 22},
+  "grenade-high": {"do": "stagger", "push": 6.4, "steps": 14},
+  "riot-gun": {"do": "stagger", "push": 4.8, "steps": 24},
+  "blast": {"do": "knockback", "x": 3.2, "y": -15.2, "gravity": 1.44}
 }

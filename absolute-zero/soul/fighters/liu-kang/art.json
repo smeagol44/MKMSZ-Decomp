@@ -1,1 +1,12 @@
-{"fire": {"palette": "fire", "flight": [["fire-1", 1], ["fire-2", 1], ["fire-1", 1], ["fire-2", 1]]}}
+{
+  "fire": {
+    "palette": "fire",
+    "flight": [["fire-3", 17]],
+    "impact": [
+      ["air-fire-fire-1", 2], ["air-fire-fire-2", 2], ["air-fire-fire-3", 2],
+      ["air-fire-fire-4", 2], ["air-fire-fire-5", 2], ["air-fire-fire-6", 2],
+      ["air-fire-fire-7", 2], ["air-fire-fire-8", 2]
+    ],
+    "impact_palette": "fire-hit"
+  }
+}

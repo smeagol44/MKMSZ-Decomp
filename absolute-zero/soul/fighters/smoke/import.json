@@ -208,14 +208,16 @@
   "sounds": {
     "spear": 323,
     "teleport": 185,
-    "reel": 361,
     "voice-attack-1": 136,
     "voice-attack-2": 116,
     "voice-hit-1": 134,
     "voice-hit-2": 135,
     "voice-launched-1": 141,
     "voice-jump-1": 137,
-    "voice-swept-1": 138
+    "voice-swept-1": 138,
+    "air-throw": 139,
+    "spear-2": 362,
+    "teleport-punch": 75
   },
   "icons": {
     "ice-blast": {

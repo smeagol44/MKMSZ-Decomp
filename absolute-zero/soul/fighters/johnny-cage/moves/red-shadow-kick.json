@@ -6,18 +6,89 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "forward"], "window": 32}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "shadow"},
-    {"do": "animate", "animation": "shadow-kick", "rate": 1},
-    {"do": "move", "speed": 19.2},
+    {"do": "afterimage", "art": "red-shadow", "steps": 15, "every": 2, "follows": 8},
     {
-      "do": "strike",
-      "strike": {"box": [133, 46, 97, 36], "damage": 24, "blocked_damage": 3, "reaction": "kick"},
-      "steps": 14,
-      "every_step": [{"do": "pass"}, {"do": "afterimage", "art": "red-shadow", "steps": 4}],
-      "hit": [{"do": "wait", "steps": 2}]
+      "do": "motion",
+      "poses": [
+        {"picture": "high-kick-2", "ticks": 2, "x": 6, "sound": "shadow"},
+        {"picture": "high-kick-3", "ticks": 2},
+        {"picture": "high-kick-4", "ticks": 2},
+        {"picture": "low-kick-1", "ticks": 13}
+      ],
+      "strike": {"box": [126, 41, 93, 15], "damage": 24, "reaction": "red-shadow-kick", "blocked_damage": 7},
+      "strike_from": 11,
+      "strike_ticks": 8,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "high-kick-5", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "high-kick-5", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "keeps": 45
     },
-    {"do": "stop"},
-    {"do": "finish", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 20, "x": 0},
+        {"picture": "high-kick-5", "ticks": 3},
+        {"picture": "high-kick-4", "ticks": 3},
+        {"picture": "high-kick-3", "ticks": 3},
+        {"picture": "high-kick-2", "ticks": 3},
+        {"picture": "high-kick-1", "ticks": 3}
+      ],
+      "strike": {"box": [126, 41, 93, 15], "damage": 24, "reaction": "red-shadow-kick", "blocked_damage": 7},
+      "strike_ticks": 3,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "high-kick-5", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "high-kick-5", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

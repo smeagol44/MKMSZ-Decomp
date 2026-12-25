@@ -90,6 +90,12 @@ jobs:
         run: cmake -S absolute-zero -B out -G "Visual Studio 17 2022" -A x64 -T ClangCL -DBYWARD_LIFT=ON
       - run: cmake --build out --config Release --parallel 4
       - run: ctest --test-dir out -C Release -V
+      - name: Read and update characters under the address sanitizer
+        if: matrix.cc == 'gcc'
+        run: |
+          cmake -S absolute-zero -B sanitized -G Ninja -DAZ_APP=OFF -DBYWARD_LIFT=OFF -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer" "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+          cmake --build sanitized --parallel 4 --target character_test
+          sanitized/character_test sanitized/characters
       - run: cmake --install out --config Release --prefix package
       - name: Refuse anything but the listed package files
         run: python absolute-zero/package/contents.py package

@@ -173,8 +173,6 @@
     "cast-2": {"frame": "0x169c"}
   },
   "art": {
-    "spark-1": {"frame": "0x1fac"},
-    "spark-2": {"frame": "0x1fc4"},
     "spark-3": {"frame": "0x1fd8"},
     "spark-4": {"frame": "0x1fec"},
     "spark-hit-1": {"frame": "0x2000"},
@@ -196,7 +194,11 @@
     "voice-launched-1": 140,
     "voice-launched-2": 141,
     "voice-jump-1": 137,
-    "voice-swept-1": 133
+    "voice-swept-1": 133,
+    "blade-fury": 67,
+    "blade-fury-2": 66,
+    "blade-spin": 334,
+    "blade-swipe": 383
   },
   "icons": {
     "ice-blast": {

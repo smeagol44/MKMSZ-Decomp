@@ -204,22 +204,27 @@
     "orb-4": {"frame": "0x3840"},
     "orb-5": {"frame": "0x3854"},
     "orb-6": {"frame": "0x386c"},
-    "orb-7": {"frame": "0x3880"},
     "bolt-1": {"frame": "0x38f8"},
     "bolt-2": {"frame": "0x3910"},
     "bolt-3": {"frame": "0x3924"},
-    "bolt-4": {"frame": "0x3950"}
+    "bolt-hit-1": {"frame": "0x3978"},
+    "bolt-hit-2": {"frame": "0x398c"},
+    "orb-hit-1": {"frame": "0x3894"},
+    "orb-hit-2": {"frame": "0x38a8"},
+    "orb-hit-3": {"frame": "0x38bc"},
+    "orb-hit-4": {"frame": "0x38d0"},
+    "orb-hit-5": {"frame": "0x38e4"}
   },
   "palettes": {
     "body": {"from": "0xbe754"},
-    "orb": {"from": "0xbe754"},
+    "orb": {"from": "0xbea00"},
     "bolt": {"from": "0xbea88"},
-    "bolt-hit": {"from": "0xbea88"}
+    "bolt-hit": {"from": "0xbea88"},
+    "orb-hit": {"from": "0xbea00"}
   },
   "sounds": {
     "orb": 148,
     "orb-hit": 187,
-    "thunder": 185,
     "kick": 270,
     "voice-attack-1": 122,
     "voice-attack-2": 123,
@@ -227,7 +232,11 @@
     "voice-hit-2": 121,
     "voice-launched-1": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "bolt": 200,
+    "bolt-3": 208,
+    "orb-2": 374,
+    "super-kick": 62
   },
   "icons": {
     "ice-blast": {

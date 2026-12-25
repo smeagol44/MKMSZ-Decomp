@@ -1,1 +1,23 @@
-{}
+{
+  "teleport-punch-fire": {
+    "palette": "teleport-punch-fire",
+    "frames": [
+      "teleport-punch-fire-1", "teleport-punch-fire-2", "teleport-punch-fire-2",
+      "teleport-punch-fire-3", "teleport-punch-fire-4", "teleport-punch-fire-4"
+    ],
+    "steps": 1,
+    "reserve": 4
+  },
+  "teleport-punch-fire-2": {
+    "palette": "teleport-punch-fire",
+    "frames": [
+      "teleport-punch-fire-5", "teleport-punch-fire-5", "teleport-punch-fire-6",
+      "teleport-punch-fire-7", "teleport-punch-fire-7", "teleport-punch-fire-8",
+      "teleport-punch-fire-9", "teleport-punch-fire-9", "teleport-punch-fire-1",
+      "teleport-punch-fire-2", "teleport-punch-fire-2", "teleport-punch-fire-3",
+      "teleport-punch-fire-4", "teleport-punch-fire-4"
+    ],
+    "steps": 1,
+    "reserve": 4
+  }
+}

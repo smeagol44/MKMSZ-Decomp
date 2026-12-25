@@ -6,11 +6,27 @@
   "commands": [{"press": ["high-punch", "low-punch"], "sequence": ["forward", "forward"], "window": 24}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "hold", "art": "forceball", "animation": "forceball", "from": 1, "at": [0, -38]},
-    {"do": "animate", "animation": "forceball", "rate": 3},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "forceball-1", "ticks": 3},
+        {"picture": "forceball-2", "ticks": 3},
+        {"picture": "forceball-3", "ticks": 3},
+        {"picture": "forceball-4", "ticks": 3},
+        {"picture": "forceball-5", "ticks": 2}
+      ]
+    },
     {"do": "throw", "projectile": "fast-forceball"},
-    {"do": "wait", "steps": 8},
-    {"do": "finish", "rate": 4},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 9},
+        {"picture": "forceball-4", "ticks": 4},
+        {"picture": "forceball-3", "ticks": 4},
+        {"picture": "forceball-2", "ticks": 4},
+        {"picture": "forceball-1", "ticks": 4}
+      ]
+    },
     {"do": "end"}
   ]
 }

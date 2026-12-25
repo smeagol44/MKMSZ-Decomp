@@ -6,21 +6,56 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "down", "back"], "window": 24}],
   "program": [
     {"do": "begin"},
-    {"do": "animate", "animation": "lift", "rate": 1},
-    {"do": "sound", "sound": "lift"},
-    {"do": "quake", "y": 3, "count": 8, "steps": 2},
     {
-      "do": "strike",
-      "strike": {"box": [206, -10, 206, 140], "damage": 9, "blocked_damage": 0, "reaction": "lifted"},
-      "steps": 8,
-      "hit": [
-        {"do": "wait", "steps": 20},
-        {"do": "quake", "y": 8, "count": 8, "steps": 1},
-        {"do": "wait", "steps": 4}
-      ],
-      "blocked": [{"do": "wait", "steps": 10}]
+      "do": "motion",
+      "poses": [
+        {"picture": "lift-1", "ticks": 2},
+        {"picture": "lift-2", "ticks": 2},
+        {"picture": "lift-3", "ticks": 2},
+        {"picture": "lift-4", "ticks": 2},
+        {"picture": "lift-5", "ticks": 2}
+      ]
     },
-    {"do": "wait", "steps": 12},
+    {"do": "quake", "y": 3, "count": 8, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 66, "sound": "lift"},
+        {"picture": "lift-4", "ticks": 2},
+        {"picture": "lift-3", "ticks": 2},
+        {"picture": "lift-2", "ticks": 2},
+        {"picture": "lift-1", "ticks": 2}
+      ],
+      "strike": {"box": [191, 33, 110, 81], "damage": 0, "reaction": "telekinetic-slam"},
+      "strike_from": 1,
+      "strike_ticks": 16,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "lift-5", "ticks": 10, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "lift-4", "ticks": 2},
+            {"picture": "lift-3", "ticks": 2},
+            {"picture": "lift-2", "ticks": 2},
+            {"picture": "lift-1", "ticks": 2}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "lift-5", "ticks": 50, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "lift-4", "ticks": 2},
+            {"picture": "lift-3", "ticks": 2},
+            {"picture": "lift-2", "ticks": 2},
+            {"picture": "lift-1", "ticks": 2}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

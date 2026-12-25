@@ -6,11 +6,17 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "back"], "window": 36}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "reflector"},
-    {"do": "shield", "steps": 60, "blink": {"color": "#40c0ff", "count": 12, "steps": 2}},
-    {"do": "animate", "animation": "shield-up", "rate": 1},
-    {"do": "finish", "rate": 2},
-    {"do": "wait", "steps": 4},
+    {"do": "shield", "steps": 32},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "shield-up-1", "ticks": 5, "sound": "reflector"},
+        {"picture": "shield-up-2", "ticks": 5},
+        {"picture": "shield-up-4", "ticks": 50},
+        {"picture": "shield-up-2", "ticks": 4},
+        {"picture": "shield-up-1", "ticks": 4}
+      ]
+    },
     {"do": "end"}
   ]
 }

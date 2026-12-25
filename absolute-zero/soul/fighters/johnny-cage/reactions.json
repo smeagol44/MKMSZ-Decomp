@@ -1,5 +1,5 @@
 {
-  "fire": {"do": "knockback", "x": 6.4, "y": -8.4, "gravity": 1.28},
-  "uppercut": {"do": "knockback", "x": 5.6, "y": -18.0, "gravity": 1.8},
-  "kick": {"do": "knockback", "x": 9.6, "y": -6.8, "gravity": 1.2}
+  "high-fire": {"do": "stagger", "push": 6.4, "steps": 14},
+  "red-shadow-kick": {"do": "stagger", "push": 9.6, "steps": 10},
+  "shadow-uppercut": {"do": "knockback", "x": 5.6, "y": -21.7, "gravity": 1.7}
 }

@@ -1,1 +1,13 @@
-{}
+{
+  "air-fire-fire": {
+    "palette": "air-fire-fire",
+    "frames": [
+      "air-fire-fire-1", "air-fire-fire-1", "air-fire-fire-2", "air-fire-fire-2",
+      "air-fire-fire-3", "air-fire-fire-3", "air-fire-fire-4", "air-fire-fire-4",
+      "air-fire-fire-5", "air-fire-fire-5", "air-fire-fire-6", "air-fire-fire-6",
+      "air-fire-fire-7", "air-fire-fire-7", "air-fire-fire-8", "air-fire-fire-8"
+    ],
+    "steps": 1,
+    "reserve": 4
+  }
+}

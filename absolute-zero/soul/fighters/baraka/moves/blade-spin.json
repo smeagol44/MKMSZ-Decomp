@@ -6,18 +6,66 @@
   "commands": [{"press": "high-kick", "sequence": ["forward", "down", "forward"], "window": 32}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "spin"},
-    {"do": "show", "animation": "spin", "frame": 0},
     {
-      "do": "strike",
-      "strike": {"box": [148, 20, 220, 60], "damage": 16, "blocked_damage": 4, "reaction": "cut-away"},
-      "steps": 36,
-      "every_step": [{"do": "next", "frames": 1}],
+      "do": "motion",
+      "poses": [
+        {"picture": "spin-1", "ticks": 2},
+        {"picture": "spin-2", "ticks": 2},
+        {"picture": "spin-3", "ticks": 2},
+        {"picture": "spin-4", "ticks": 2},
+        {"picture": "spin-5", "ticks": 3},
+        {"picture": "spin-4", "ticks": 1, "turn": true, "sound": "blade-spin"},
+        {"picture": "spin-3", "ticks": 2},
+        {"picture": "spin-2", "ticks": 2},
+        {"picture": "spin-1", "ticks": 2, "turn": true},
+        {"picture": "spin-2", "ticks": 3},
+        {"picture": "spin-3", "ticks": 3},
+        {"picture": "spin-4", "ticks": 3},
+        {"picture": "spin-5", "ticks": 4},
+        {"picture": "spin-4", "ticks": 4, "turn": true},
+        {"picture": "spin-3", "ticks": 4}
+      ],
+      "strike": {"box": [100, 18, 78, 21], "damage": 16, "reaction": "blade-spin-3", "blocked_damage": 3},
+      "strike_from": 11,
+      "strike_ticks": 2,
+      "strikes_behind": true,
       "hit": [
         {
-          "do": "repeat",
-          "count": 16,
-          "steps": [{"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]
+          "do": "motion",
+          "poses": [
+            {"picture": "spin-5", "ticks": 1, "turn": true, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "spin-3", "ticks": 2},
+            {"picture": "spin-2", "ticks": 2, "turn": true},
+            {"picture": "spin-1", "ticks": 2, "turn": true},
+            {"picture": "spin-2", "ticks": 3},
+            {"picture": "spin-3", "ticks": 3},
+            {"picture": "spin-4", "ticks": 3},
+            {"picture": "spin-5", "ticks": 4},
+            {"picture": "spin-4", "ticks": 4, "turn": true},
+            {"picture": "spin-3", "ticks": 4}
+          ],
+          "strike": {"box": [100, 18, 78, 21], "damage": 1, "reaction": "blade-spin", "blocked_damage": 2},
+          "strike_ticks": 6
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "spin-5", "ticks": 1, "turn": true, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "spin-3", "ticks": 2},
+            {"picture": "spin-2", "ticks": 2, "turn": true},
+            {"picture": "spin-1", "ticks": 2, "turn": true},
+            {"picture": "spin-2", "ticks": 3},
+            {"picture": "spin-3", "ticks": 3},
+            {"picture": "spin-4", "ticks": 3},
+            {"picture": "spin-5", "ticks": 4},
+            {"picture": "spin-4", "ticks": 4, "turn": true},
+            {"picture": "spin-3", "ticks": 4}
+          ],
+          "strike": {"box": [100, 18, 78, 21], "damage": 3, "reaction": "blade-spin-2", "blocked_damage": 3},
+          "strike_ticks": 4
         },
         {"do": "end"}
       ]

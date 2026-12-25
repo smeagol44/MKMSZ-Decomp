@@ -1,24 +1,30 @@
 {
   "net": {
     "palette": "net",
-    "flight": [["net-1", 1], ["net-2", 1], ["net-3", 1], ["net-4", 1], ["net-5", 1]],
+    "flight": [["net-1", 1], ["net-2", 1], ["net-3", 1], ["net-4", 1], ["net-5", 18]],
     "loop": 4,
-    "impact_palette": "net-hit",
     "impact": [
-      ["net-hit-1", 6], ["net-hit-2", 6], ["net-hit-3", 6], ["net-hit-4", 6], ["net-hit-3", 6],
-      ["net-hit-5", 6], ["net-hit-6", 6]
-    ]
+      ["net-5", 1], ["net-hit-1", 2], ["net-hit-2", 2], ["net-hit-3", 2], ["net-hit-4", 2],
+      ["net-hit-3", 2], ["net-hit-5", 2], ["net-hit-6", 2], ["net-hit-1", 2], ["net-hit-2", 2],
+      ["net-hit-3", 2], ["net-hit-4", 2], ["net-hit-3", 2], ["net-hit-5", 2], ["net-hit-6", 2],
+      ["net-hit-1", 2], ["net-hit-2", 2], ["net-hit-3", 2], ["net-hit-4", 2], ["net-hit-3", 2],
+      ["net-hit-5", 2], ["net-hit-6", 2], ["net-hit-1", 2], ["net-hit-2", 2], ["net-hit-3", 1],
+      ["net-hit-7", 1], ["net-hit-8", 1], ["net-hit-9", 1]
+    ],
+    "impact_palette": "net-hit"
   },
   "bomb": {
     "palette": "bomb",
     "flight": [
-      ["bomb-1", 1], ["bomb-2", 1], ["bomb-3", 1], ["bomb-4", 1], ["bomb-1", 1], ["bomb-1", 1],
-      ["bomb-1", 1], ["bomb-1", 1]
+      ["bomb-1", 2], ["bomb-2", 1], ["bomb-3", 2], ["bomb-4", 1], ["bomb-1", 8], ["bomb-2", 1],
+      ["bomb-3", 2], ["bomb-4", 1], ["bomb-1", 8], ["bomb-2", 1], ["bomb-3", 2], ["bomb-4", 1]
     ],
-    "impact_palette": "bomb-hit",
+    "loop": 4,
     "impact": [
-      ["bomb-hit-1", 1], ["bomb-hit-2", 1], ["bomb-hit-3", 1], ["bomb-hit-4", 1],
-      ["bomb-hit-5", 1], ["bomb-hit-6", 1], ["bomb-hit-7", 1], ["bomb-hit-8", 1]
-    ]
+      ["bomb-hit-9", 2], ["bomb-hit-10", 2], ["bomb-hit-11", 2], ["bomb-hit-12", 2],
+      ["bomb-hit-13", 2], ["bomb-hit-14", 2], ["bomb-hit-15", 2], ["bomb-hit-16", 2],
+      ["bomb-hit-17", 2]
+    ],
+    "impact_palette": "bomb-hit"
   }
 }

@@ -40,7 +40,7 @@ BUTTON = {"high-punch": 0x10, "low-punch": 0x80, "high-kick": 0x20, "low-kick": 
 HELD_WAY = {"away": 0x8000, "toward": 0x2000, "up": 0x1000, "down": 0x4000}
 WAIT = 200  # the first inputs after a stage opens start no moves
 STARTED = {"603", "60b"}
-HELD = {"504"}  # an air throw
+HELD = {"504"}  # an air throw of the older kind; a newer one is a move with a program
 # Steps of walking, waiting and walking again that end close to the first enemy while he can be hit.
 CLOSE = ((342, 12, 5), (346, 48, 7))
 SPACES = (7, 5, 9, 11, 13, 16)
@@ -91,11 +91,11 @@ def entry(move, command, mirrored=False):
     tape, held = [], BUTTON[command["hold"]] if "hold" in command else 0
     if "release" in command:
         tape.append((move.get("held", 60) // 2 + 12, BUTTON[command["release"]]))
+    if held:  # first, or he would jump
+        tape.append((3, held))
     for word in command.get("sequence", []):
         pad = WAY[word]
-        tape += [(2, pad ^ 0xA000 if mirrored and pad & 0xA000 else pad), (1, 0)]
-    if held:
-        tape.append((3, held))
+        tape += [(2, (pad ^ 0xA000 if mirrored and pad & 0xA000 else pad) | held), (1, held)]
     if pressed(command):
         tape.append((3, pressed(command) | held))
     return tape
@@ -125,7 +125,7 @@ def moves(player, name):
             actions = [re.search(r" act (\S+)", s)[1] for s in states]
             ice = [int(re.search(r" mana (\d+)", s)[1]) for s in states]
             grabs = "grab" in made
-            begun = [i for i, act in enumerate(actions) if act in (HELD if grabs else STARTED)]
+            begun = [i for i, act in enumerate(actions) if act in (HELD | STARTED if grabs else STARTED)]
             if not begun and not grabs and not any(act in HELD for act in actions):
                 begun = [i for i in range(1, len(ice)) if ice[i] < ice[i - 1]]  # some leave his action as it is
             if begun:  # damage before it is another attack's

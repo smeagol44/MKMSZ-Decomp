@@ -248,7 +248,12 @@
     "voice-hit-2": 135,
     "voice-launched-1": 141,
     "voice-jump-1": 137,
-    "voice-swept-1": 138
+    "voice-swept-1": 138,
+    "baton-toss": 139,
+    "baton-toss-2": 66,
+    "baton-toss-3": 75,
+    "baton-trip": 62,
+    "grenade-high": 148
   },
   "icons": {
     "ice-blast": {

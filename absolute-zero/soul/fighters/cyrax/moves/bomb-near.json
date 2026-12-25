@@ -5,10 +5,15 @@
   "commands": [{"press": "high-kick", "sequence": ["forward", "forward"], "window": 24}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "bomb"},
-    {"do": "animate", "animation": "bomb", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "sweep-getup-5", "ticks": 4, "sound": "net-shout"},
+        {"picture": "sweep-getup-6", "ticks": 4}
+      ]
+    },
     {"do": "throw", "projectile": "bomb-near"},
-    {"do": "wait", "steps": 4},
+    {"do": "motion", "poses": [{"ticks": 26}, {"picture": "sweep-getup-5", "ticks": 4}]},
     {"do": "end"}
   ]
 }

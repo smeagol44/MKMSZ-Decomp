@@ -5,11 +5,21 @@
   "commands": [{"press": "high-punch", "sequence": ["back", "back", "forward"], "window": 24}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "animate", "animation": "skull", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "skull-1", "ticks": 3, "sound": "skull-3"},
+        {"picture": "skull-2", "ticks": 3},
+        {"picture": "skull-3", "ticks": 14}
+      ]
+    },
     {"do": "throw", "projectile": "skull"},
-    {"do": "wait", "steps": 9},
+    {"do": "motion", "poses": [{"ticks": 9}, {"ticks": 11, "sound": "skull-3"}]},
     {"do": "throw", "projectile": "skull-2"},
-    {"do": "wait", "steps": 8},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 9}, {"picture": "skull-2", "ticks": 4}, {"picture": "skull-1", "ticks": 4}]
+    },
     {"do": "end"}
   ]
 }

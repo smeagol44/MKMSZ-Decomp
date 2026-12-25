@@ -46,7 +46,7 @@ typedef struct {
 typedef struct {
     CharacterName name;
     int palette, impact_palette, loop;
-    RowList flight, direction[ART_DIRECTIONS], held, tension, impact;
+    RowList flight, direction[ART_DIRECTIONS], held, tension, impact, away;
 } CharacterArt;
 typedef struct {
     CharacterName name;
@@ -56,8 +56,9 @@ typedef struct {
     int32_t drift[2];
 } CharacterEffect;
 
+enum { NORMAL_STRIKES = 14 };
 typedef struct {
-    int wave, level, volume, plays;
+    int wave, level, volume, plays, pitch; /* pitch: half tones above the recording */
     double play[PLAYS_MOST][2]; /* seconds: when, and how long */
 } SoundLayer;
 typedef struct {
@@ -114,7 +115,8 @@ typedef struct Character {
     unsigned sprites, pictures, palettes, tokens, rows, animations, arts, effects, sounds, waves, moves, commands, options, shots, reactions;
     int body_colors; /* with 0 */
     uint16_t body_color[BODY_COLORS];
-    int voice[VOICES_OF_PLAYER], throw_sound[THROW_STAGES], combo[2], knockback_damage, run_rate;
+    int voice[VOICES_OF_PLAYER], throw_sound[THROW_STAGES], combo[2], knockback_damage, run_rate, stance_rate;
+    int16_t strike[NORMAL_STRIKES][4]; /* how far his own blows reach, or 0 wide */
     int ground;           /* how far his place lies above the ground in the package */
     unsigned keeps;       /* KEEP_* */
     int needs[POWERS];    /* the power whose place in the order counts instead, or -1 */

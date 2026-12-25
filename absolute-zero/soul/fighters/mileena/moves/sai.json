@@ -6,10 +6,17 @@
   "commands": [{"release": "high-punch"}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "sai"},
-    {"do": "animate", "animation": "sai", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "sai-1", "ticks": 7, "sound": "sai"},
+        {"picture": "sai-2", "ticks": 3},
+        {"picture": "sai-3", "ticks": 3},
+        {"picture": "sai-4", "ticks": 3}
+      ]
+    },
     {"do": "throw", "projectile": "sai"},
-    {"do": "wait", "steps": 6},
+    {"do": "motion", "poses": [{"ticks": 37}]},
     {"do": "end"}
   ]
 }

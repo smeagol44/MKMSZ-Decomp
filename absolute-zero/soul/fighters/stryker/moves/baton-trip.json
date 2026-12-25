@@ -5,14 +5,31 @@
   "commands": [{"press": "low-punch", "sequence": ["forward", "back"], "window": 24}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "baton"},
-    {"do": "animate", "animation": "trip", "rate": 1},
     {
-      "do": "strike",
-      "strike": {"box": [131, 80, 116, 40], "damage": 26, "blocked_damage": 4, "reaction": "sweep"},
-      "steps": 4
+      "do": "motion",
+      "poses": [
+        {"picture": "trip-1", "ticks": 4, "x": 4.8, "sound": "baton"},
+        {"picture": "trip-2", "ticks": 4},
+        {"picture": "trip-3", "ticks": 4, "sound": "baton-trip"},
+        {"picture": "trip-4", "ticks": 4},
+        {"picture": "trip-5", "ticks": 32, "x": 0},
+        {"picture": "trip-4", "ticks": 4},
+        {"picture": "trip-3", "ticks": 4},
+        {"picture": "trip-2", "ticks": 4},
+        {"picture": "trip-1", "ticks": 4}
+      ],
+      "strike": {"box": [124, 90, 119, 3], "damage": 26, "reaction": "baton-trip", "unblockable": true},
+      "strike_from": 16,
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [{"picture": "trip-4", "ticks": 6, "x": 0, "y": 0, "gravity": 0}, {"picture": "trip-5", "ticks": 4}]
+        },
+        {"do": "end"}
+      ],
+      "keeps": 31
     },
-    {"do": "finish", "rate": 2},
     {"do": "end"}
   ]
 }

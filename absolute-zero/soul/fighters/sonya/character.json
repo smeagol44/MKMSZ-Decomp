@@ -208,5 +208,22 @@
     ],
     "knockback_damage": 10
   },
-  "outfit": {"entries": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], "own": "green"}
+  "outfit": {"entries": [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], "own": "green"},
+  "stance_rate": 4,
+  "strikes": {
+    "high-punch": [66, 16, 60, 28],
+    "low-punch": [72, 36, 60, 17],
+    "high-kick": [81, 14, 60, 41],
+    "low-kick": [88, 44, 60, 28],
+    "roundhouse": [79, 12, 60, 27],
+    "sweep-kick": [98, 100, 60, 24],
+    "uppercut": [77, -6, 59, 61],
+    "duck-punch": [66, 57, 60, 31],
+    "duck-low-kick": [102, 99, 60, 28],
+    "duck-high-kick": [78, 46, 60, 56],
+    "jump-kick": [70, 19, 60, 57],
+    "jump-punch": [70, 15, 59, 45],
+    "flip-punch": [70, 15, 59, 45],
+    "flip-kick": [72, 32, 60, 31]
+  }
 }

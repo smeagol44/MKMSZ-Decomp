@@ -5,11 +5,19 @@
   "commands": [{"press": "high-punch", "sequence": ["forward", "down", "back"], "window": 32}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "fire"},
-    {"do": "animate", "animation": "fire", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [{"picture": "fire-1", "ticks": 8, "sound": "fire"}, {"picture": "fire-2", "ticks": 4}]
+    },
     {"do": "throw", "projectile": "high-fire"},
-    {"do": "wait", "steps": 5},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "fire-4", "ticks": 4},
+        {"picture": "fire-5", "ticks": 4},
+        {"picture": "fire-6", "ticks": 36}
+      ]
+    },
     {"do": "end"}
   ]
 }

@@ -249,7 +249,6 @@
     "forceball-hum": 368,
     "forceball-hit": 365,
     "acid": 366,
-    "acid-hit": 367,
     "invisibility": 148,
     "voice-attack-1": 122,
     "voice-attack-2": 123,
@@ -257,7 +256,10 @@
     "voice-hit-2": 121,
     "voice-launched-1": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "elbow-dash": 86,
+    "elbow-dash-2": 75,
+    "elbow-dash-3": 84
   },
   "icons": {
     "ice-blast": {

@@ -5,13 +5,21 @@
   "commands": [{"press": "low-punch", "sequence": ["back", "back", "forward"], "window": 32}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "throw"},
-    {"do": "show", "animation": "boomerang", "frame": 0},
-    {"do": "wait", "steps": 3},
-    {"do": "animate", "animation": "boomerang", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "boomerang-1", "ticks": 1, "sound": "throw"},
+        {"ticks": 1, "sound": "boomerang-back"},
+        {"ticks": 4, "sound": "boomerang-back-2"},
+        {"picture": "boomerang-2", "ticks": 4},
+        {"picture": "boomerang-3", "ticks": 4}
+      ]
+    },
     {"do": "throw", "projectile": "boomerang-back"},
-    {"do": "wait", "steps": 12},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 32}, {"picture": "boomerang-2", "ticks": 3}, {"picture": "boomerang-1", "ticks": 3}]
+    },
     {"do": "end"}
   ]
 }

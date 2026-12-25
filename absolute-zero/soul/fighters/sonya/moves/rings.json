@@ -5,11 +5,18 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "rings"},
-    {"do": "animate", "animation": "rings", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "rings-1", "ticks": 3, "sound": "rings"},
+        {"picture": "rings-2", "ticks": 3},
+        {"picture": "rings-3", "ticks": 3},
+        {"picture": "rings-4", "ticks": 3},
+        {"picture": "rings-5", "ticks": 2}
+      ]
+    },
     {"do": "throw", "projectile": "rings"},
-    {"do": "wait", "steps": 5},
-    {"do": "finish", "rate": 2},
+    {"do": "motion", "poses": [{"ticks": 36}]},
     {"do": "end"}
   ]
 }

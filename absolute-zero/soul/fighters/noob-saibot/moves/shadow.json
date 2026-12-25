@@ -6,11 +6,9 @@
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "shadow"},
-    {"do": "show", "animation": "rush", "frame": 0},
-    {"do": "wait", "steps": 1},
+    {"do": "motion", "poses": [{"picture": "stance-1", "ticks": 2}]},
     {"do": "throw", "projectile": "shadow"},
-    {"do": "wait", "steps": 12},
+    {"do": "motion", "poses": [{"ticks": 9}]},
     {"do": "end"}
   ]
 }

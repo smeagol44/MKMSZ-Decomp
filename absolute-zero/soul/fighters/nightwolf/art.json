@@ -1,4 +1,13 @@
 {
-  "arrow": {"palette": "arrow", "flight": [["arrow-1", 2], ["arrow-2", 2]]},
-  "red-shadow": {"palette": "red-shadow", "flight": [["red-shadow-1", 1]]}
+  "arrow": {
+    "palette": "arrow",
+    "flight": [["arrow-2", 2], ["arrow-1", 2]],
+    "impact": [
+      ["arrow-2", 2], ["arrow-hit-1", 2], ["arrow-hit-2", 2], ["arrow-hit-3", 2],
+      ["arrow-hit-4", 2], ["arrow-hit-5", 2]
+    ],
+    "impact_palette": "arrow-hit"
+  },
+  "red-shadow": {"palette": "red-shadow", "flight": [["red-shadow-combo-2", 2], ["red-shadow-1", 13]]},
+  "shoulder-shadow": {"palette": "shoulder-shadow", "flight": [["red-shadow-combo-2", 2], ["red-shadow-1", 13]]}
 }

@@ -5,9 +5,31 @@
   "commands": [{"press": "low-punch", "sequence": ["back", "back"], "window": 20}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "animate", "animation": "spear"},
-    {"do": "sound", "sound": "spear"},
+    {"do": "motion", "poses": [{"picture": "spear-1", "ticks": 2}, {"picture": "spear-2", "ticks": 2}]},
     {"do": "throw", "projectile": "spear"},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 50, "sound": "spear"}, {"picture": "spear-1", "ticks": 2}],
+      "until": "projectile",
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [{"picture": "spear-2", "ticks": 32, "x": 0, "y": 0, "gravity": 0}, {"ticks": 1, "sound": "reel-1"}]
+        },
+        {"do": "motion", "poses": [{"picture": "spear-1", "ticks": 90}], "until": "rope"},
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "spear-2", "ticks": 42, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "spear-1", "ticks": 2}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

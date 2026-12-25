@@ -5,10 +5,29 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "back"], "window": 36}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "animate", "animation": "saw-throw", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "duck-1", "ticks": 4, "sound": "saw-3"},
+        {"picture": "duck-2", "ticks": 4},
+        {"picture": "duck-3", "ticks": 4},
+        {"picture": "uppercut-1", "ticks": 4},
+        {"picture": "uppercut-2", "ticks": 4},
+        {"picture": "uppercut-3", "ticks": 12}
+      ]
+    },
     {"do": "throw", "projectile": "saw"},
-    {"do": "wait", "steps": 10},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 24},
+        {"picture": "uppercut-2", "ticks": 3},
+        {"picture": "uppercut-1", "ticks": 3},
+        {"picture": "duck-3", "ticks": 3},
+        {"picture": "duck-2", "ticks": 3},
+        {"picture": "duck-1", "ticks": 3}
+      ]
+    },
     {"do": "end"}
   ]
 }

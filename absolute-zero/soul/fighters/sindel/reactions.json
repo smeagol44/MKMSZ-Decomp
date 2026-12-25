@@ -1,1 +1,6 @@
-{"fire": {"do": "stagger", "push": 9.2}, "shaken": {"do": "dazed", "steps": 50, "sway": 3}}
+{
+  "scream": {"do": "dazed", "steps": 63, "sway": 3.6},
+  "fire": {"do": "stagger", "push": 9.2},
+  "fire-2": {"do": "stagger", "push": 6.4, "steps": 14},
+  "shaken": {"do": "dazed", "steps": 50, "sway": 3}
+}

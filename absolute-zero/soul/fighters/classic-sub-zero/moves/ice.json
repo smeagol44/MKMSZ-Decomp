@@ -5,9 +5,162 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "animate", "animation": "ice", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "ice-1", "ticks": 4, "sound": "ice"},
+        {"picture": "ice-2", "ticks": 4},
+        {"picture": "ice-3", "ticks": 8}
+      ],
+      "strike": {"box": [92, 40, 51, 14], "damage": 0, "reaction": "freeze"},
+      "strike_from": 12,
+      "strike_ticks": 4,
+      "hit": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "ice-2"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "clone"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
+    {
+      "do": "motion",
+      "poses": [{"ticks": 3}],
+      "strike": {"box": [128, 40, 87, 14], "damage": 0, "reaction": "freeze"},
+      "strike_from": 2,
+      "strike_ticks": 1,
+      "hit": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "ice-2"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "clone"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
+    {
+      "do": "motion",
+      "poses": [{"ticks": 3}],
+      "strike": {"box": [153, 40, 111, 14], "damage": 0, "reaction": "freeze"},
+      "strike_from": 2,
+      "strike_ticks": 1,
+      "hit": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "ice-2"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "clone"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
+    {
+      "do": "motion",
+      "poses": [{"ticks": 4}],
+      "strike": {"box": [168, 40, 106, 14], "damage": 0, "reaction": "freeze"},
+      "strike_from": 2,
+      "strike_ticks": 1,
+      "hit": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "ice-2"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {"do": "effect", "effect": "ice-fire", "x": -25, "y": 47},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "clone"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "throw", "projectile": "ice"},
-    {"do": "wait", "steps": 12},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 17}, {"picture": "ice-2", "ticks": 4}, {"picture": "ice-1", "ticks": 4}],
+      "until": "projectile",
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "ice-2"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "ice-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "clone"},
+            {"picture": "ice-2", "ticks": 4},
+            {"picture": "ice-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

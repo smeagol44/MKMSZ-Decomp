@@ -5,10 +5,16 @@
   "commands": [{"press": "low-kick", "sequence": ["down", "back"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "ground"},
-    {"do": "animate", "animation": "ground-ice", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "ground-ice-1", "ticks": 3, "sound": "ground"},
+        {"picture": "ground-ice-2", "ticks": 3},
+        {"picture": "ground-ice-3", "ticks": 18}
+      ]
+    },
     {"do": "throw", "projectile": "ground-ice"},
-    {"do": "wait", "steps": 10},
+    {"do": "motion", "poses": [{"ticks": 32}]},
     {"do": "end"}
   ]
 }

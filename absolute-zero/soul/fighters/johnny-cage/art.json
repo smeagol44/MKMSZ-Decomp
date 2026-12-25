@@ -1,15 +1,20 @@
 {
   "fire": {
     "palette": "fire",
-    "flight": [["fire-1", 2], ["fire-2", 2], ["fire-3", 2], ["fire-4", 2], ["fire-5", 2], ["fire-6", 2]],
-    "loop": 2,
-    "impact_palette": "fire-hit",
+    "flight": [["fire-7", 17]],
     "impact": [
-      ["fire-hit-1", 1], ["fire-hit-2", 1], ["fire-hit-3", 1], ["fire-hit-4", 1],
-      ["fire-hit-5", 1], ["fire-hit-6", 1]
-    ]
+      ["fire-hit-1", 2], ["fire-hit-2", 1], ["fire-hit-3", 2], ["fire-hit-4", 1],
+      ["fire-hit-5", 2], ["fire-hit-6", 1]
+    ],
+    "impact_palette": "fire-hit"
   },
-  "green-shadow": {"palette": "green-shadow", "flight": [["green-shadow-1", 1]]},
-  "red-shadow": {"palette": "red-shadow", "flight": [["green-shadow-1", 1]]},
-  "rising-shadow": {"palette": "rising-shadow", "flight": [["rising-shadow-1", 1]]}
+  "green-shadow": {
+    "palette": "green-shadow",
+    "flight": [["red-shadow-high-kick-2", 2], ["red-shadow-high-kick-4", 2], ["green-shadow-1", 11]]
+  },
+  "red-shadow": {
+    "palette": "red-shadow",
+    "flight": [["red-shadow-high-kick-2", 2], ["red-shadow-high-kick-4", 2], ["green-shadow-1", 11]]
+  },
+  "rising-shadow": {"palette": "rising-shadow", "flight": [["rising-shadow-1", 15]]}
 }

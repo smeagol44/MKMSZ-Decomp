@@ -1,16 +1,29 @@
 {
   "fan": {
     "art": "fan",
-    "speed": 12.8,
     "at": [0, 20],
     "level": "body",
-    "strike": {"box": [30, -1, 45, 31], "damage": 22, "blocked_damage": 3, "reaction": "cut"}
+    "strike": {"box": [28, 13, 38, 14], "damage": 22, "blocked_damage": 3, "reaction": "fan"},
+    "speed": 12.8,
+    "blocked_x": -12.8,
+    "blocked_y": -8.5,
+    "impact": {
+      "away_sound": "fan-2",
+      "at": "enemy",
+      "x": -38,
+      "turned": false,
+      "follow": true,
+      "away_x": -17.6,
+      "away_y": -8.5,
+      "sound": "fan-3",
+      "blocked_sound": "fan-2"
+    }
   },
   "sai": {
     "art": "sai",
-    "speed": 17.6,
-    "at": [0, 0],
+    "at": [46, 18],
     "level": "body",
-    "strike": {"box": [58, -29, 58, 52], "damage": 24, "blocked_damage": 3, "reaction": "sai"}
+    "strike": {"box": [48, -7, 63, 22], "damage": 16, "blocked_damage": 2, "reaction": "sai"},
+    "speed": 17.6
   }
 }

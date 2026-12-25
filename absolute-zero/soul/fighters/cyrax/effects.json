@@ -1,1 +1,21 @@
-{}
+{
+  "teleport-fire": {
+    "palette": "teleport-fire",
+    "frames": [
+      "bomb-hit-1", "bomb-hit-1", "bomb-hit-2", "bomb-hit-2", "bomb-hit-3", "bomb-hit-3",
+      "bomb-hit-4", "bomb-hit-4", "bomb-hit-5", "bomb-hit-5", "bomb-hit-6", "bomb-hit-6",
+      "bomb-hit-6", "bomb-hit-7", "bomb-hit-7", "bomb-hit-8", "bomb-hit-8"
+    ],
+    "steps": 1,
+    "reserve": 4
+  },
+  "teleport-fire-2": {
+    "palette": "teleport-fire",
+    "frames": [
+      "bomb-hit-8", "bomb-hit-7", "bomb-hit-6", "bomb-hit-5", "bomb-hit-4",
+      "bomb-hit-3", "bomb-hit-3", "bomb-hit-2", "bomb-hit-1"
+    ],
+    "steps": 1,
+    "reserve": 4
+  }
+}

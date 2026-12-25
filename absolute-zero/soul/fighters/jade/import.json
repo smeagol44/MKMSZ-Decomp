@@ -200,7 +200,7 @@
     "boomerang-6": {"frame": "0x3328"},
     "boomerang-7": {"frame": "0x333c"}
   },
-  "palettes": {"body": {"from": "0xbef40"}, "boomerang": {"from": "0xbef40"}},
+  "palettes": {"body": {"from": "0xbef40"}, "boomerang": {"from": "0xbf0f8"}},
   "sounds": {
     "throw": 369,
     "kick": 372,
@@ -211,7 +211,9 @@
     "voice-hit-2": 108,
     "voice-launched-1": 114,
     "voice-jump-1": 111,
-    "voice-swept-1": 106
+    "voice-swept-1": 106,
+    "boomerang-back": 81,
+    "boomerang-back-2": 188
   },
   "icons": {
     "ice-blast": {

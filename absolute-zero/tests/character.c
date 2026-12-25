@@ -4,6 +4,7 @@
 #include "build.h"
 #include "character.h"
 #include "extract.h"
+#include "merge.h"
 #include "poses.h"
 #include "roster.h"
 #include "starter.h"
@@ -335,6 +336,116 @@ static uint64_t digest_of(const char *path)
     return digest;
 }
 
+static bool holds(const char *path, const char *part)
+{
+    size_t size;
+    char *text = (char *)soul_load(path, 1 << 20, &size);
+    const bool there = text && strstr(text, part);
+    free(text);
+    return there;
+}
+static bool replace(const char *path, const char *part, const char *with)
+{
+    size_t size;
+    char *text = (char *)soul_load(path, 1 << 20, &size), *at = text ? strstr(text, part) : NULL;
+    char *out = at ? malloc(size + strlen(with) + 1) : NULL;
+    const int n = out ? sprintf(out, "%.*s%s%s", (int)(at - text), text, with, at + strlen(part)) : 0;
+    const bool good = n && soul_save(path, out, (size_t)n);
+    free(text);
+    free(out);
+    return good;
+}
+
+/* A newer version of a package that somebody has changed: his files stay his,
+ * all others are the new ones, and a definition of his gets new entries. */
+static int merged(void)
+{
+    SoulPackage p;
+    unsigned his = 0;
+    CHECK(starter_write(in("merge"), "ada", "Ada", error) && starter_write(in("newer"), "ada", "Ada", error));
+    CHECK(soul_open(&p, in("merge/ada"), error) && !merge_known(&p));
+    CHECK(!merge_changes(&p, in("newer/ada"), &his, error) && *error);
+    char *record = merge_record(&p, EXTRACT_RECORD, soul_digest(&p, EXTRACT_RECORD));
+    soul_close(&p);
+    CHECK(record && soul_save(in("merge/ada/" EXTRACT_RECORD), record, strlen(record)));
+    free(record);
+    /* The new version: another title of one move and another reach. */
+    CHECK(replace(in("newer/ada/moves/spark.json"), "\"Spark\"", "\"Better Spark\""));
+    CHECK(replace(in("newer/ada/character.json"), "{", "{\n  \"stance_rate\": 4, \"strikes\": {\"uppercut\": [60, -17, 50, 60]},"));
+    CHECK(replace(in("newer/ada/soul.json"), "\"revision\": 1", "\"revision\": 7"));
+    /* His: a name, how fast he runs, and a file. */
+    CHECK(replace(in("merge/ada/soul.json"), "\"Ada\"", "\"Ada the 2nd\""));
+    CHECK(replace(in("merge/ada/character.json"), "\"run_rate\": 3", "\"run_rate\": 9") && soul_save(in("merge/ada/readme.txt"), "mine", 4));
+    CHECK(soul_open(&p, in("merge/ada"), error) && merge_known(&p) && merge_changes(&p, in("newer/ada"), &his, error) && his == 3);
+    CHECK(holds(in("newer/ada/moves/spark.json"), "Better Spark") && holds(in("newer/ada/readme.txt"), "mine"));
+    CHECK(holds(in("newer/ada/character.json"), "\"run_rate\": 9") && holds(in("newer/ada/character.json"), "\"uppercut\": [60, -17"));
+    CHECK(holds(in("newer/ada/soul.json"), "Ada the 2nd") && holds(in("newer/ada/soul.json"), "\"revision\": 7"));
+    /* The same again changes nothing, and what can't be read is no result. */
+    CHECK(merge_changes(&p, in("newer/ada"), &his, error) && his == 1);
+    soul_close(&p);
+    CHECK(replace(in("merge/ada/character.json"), "\"run_rate\": 9", "\"run_rate\": 900") && soul_open(&p, in("merge/ada"), error));
+    CHECK(!merge_changes(&p, in("newer/ada"), &his, error) && *error);
+    soul_close(&p);
+    CHECK(soul_remove(in("merge/ada")) && soul_remove(in("newer/ada")));
+    return 0;
+}
+
+/* A text without a space gets a comma, a new line and two spaces for every entry, so it grows by more
+ * than both had. Once the new version brings them, and once his old one, for something that he names. */
+static int merged_compact(void)
+{
+    enum { EXTRA = 40 };
+    SoulPackage p;
+    unsigned his = 0;
+    char text[EXTRA * 24 + 80];
+    CHECK(starter_write(in("merge"), "ada", "Ada", error) && starter_write(in("newer"), "ada", "Ada", error));
+    CHECK(soul_open(&p, in("merge/ada"), error));
+    char *record = merge_record(&p, EXTRACT_RECORD, soul_digest(&p, EXTRACT_RECORD));
+    soul_close(&p);
+    CHECK(record && soul_save(in("merge/ada/" EXTRACT_RECORD), record, strlen(record)));
+    free(record);
+    size_t n = (size_t)sprintf(text, "{");
+    for (int i = 0; i < EXTRA; ++i) n += (size_t)sprintf(text + n, "%s\"n%d\":{\"game\":%d}", i ? "," : "", i, 100 + i);
+    sprintf(text + n, "}");
+    CHECK(soul_save(in("newer/ada/sounds.json"), text, strlen(text)));
+    static const char own[] = "{\"spark\":{\"wave\":\"sounds/spark.wav\"},\"burst\":{\"wave\":\"sounds/burst.wav\"}}";
+    CHECK(soul_save(in("merge/ada/sounds.json"), own, sizeof own - 1));
+    CHECK(soul_open(&p, in("merge/ada"), error));
+    const uint64_t old = digest_of(in("merge/ada"));
+    CHECK(merge_changes(&p, in("newer/ada"), &his, error) && his == 1);
+    CHECK(holds(in("newer/ada/sounds.json"), "sounds/burst.wav"));
+    CHECK(holds(in("newer/ada/sounds.json"), "},\n  \"n0\":{\"game\":100},\n  \"n1\"") && holds(in("newer/ada/sounds.json"), "\"n39\":{\"game\":139}\n}\n"));
+    soul_close(&p);
+
+    /* His move names forty sounds that the new version has no more. */
+    CHECK(soul_remove(in("newer/ada")) && starter_write(in("newer"), "ada", "Ada", error));
+    char whole[sizeof text + sizeof own], steps[EXTRA * 40 + 40];
+    sprintf(whole, "%.*s,%s", (int)sizeof own - 2, own, text + 1);
+    CHECK(soul_save(in("merge/ada/sounds.json"), whole, strlen(whole)));
+    CHECK(soul_open(&p, in("merge/ada"), error)); /* the old version had them, so this file is no change of his */
+    record = merge_record(&p, EXTRACT_RECORD, soul_digest(&p, EXTRACT_RECORD));
+    soul_close(&p);
+    CHECK(record && soul_save(in("merge/ada/" EXTRACT_RECORD), record, strlen(record)));
+    free(record);
+    n = (size_t)sprintf(steps, "\"program\": [");
+    for (int i = 0; i < EXTRA; ++i) n += (size_t)sprintf(steps + n, "{\"do\":\"sound\",\"sound\":\"n%d\"},", i);
+    CHECK(replace(in("merge/ada/moves/spark.json"), "\"program\": [", steps));
+    CHECK(soul_save(in("newer/ada/sounds.json"), own, sizeof own - 1));
+    CHECK(soul_open(&p, in("merge/ada"), error) && merge_changes(&p, in("newer/ada"), &his, error) && his == 1);
+    CHECK(holds(in("newer/ada/sounds.json"), "\"n0\":{\"game\":100},\n  \"n1\"") && holds(in("newer/ada/sounds.json"), "\"n39\":{\"game\":139}\n}\n"));
+
+    /* A file that can't be written is no update, and the old one is as it was. */
+    CHECK(digest_of(in("merge/ada")) != old);
+    const uint64_t before = digest_of(in("merge/ada"));
+    CHECK(soul_remove(in("newer/ada")) && starter_write(in("newer"), "ada", "Ada", error));
+    CHECK(!remove(in("newer/ada/moves/spark.json")) && soul_folder(in("newer/ada/moves/spark.json")));
+    *error = 0;
+    CHECK(!merge_changes(&p, in("newer/ada"), &his, error) && *error && digest_of(in("merge/ada")) == before);
+    soul_close(&p);
+    CHECK(soul_remove(in("merge/ada")) && soul_remove(in("newer/ada")));
+    return 0;
+}
+
 /* An exchange that fails leaves everything as it was, wherever it fails: his
  * package under another name, and somebody else's where the new one goes. */
 static int exchanged(void)
@@ -388,7 +499,7 @@ int main(int argc, char **argv)
     if (argc != 2) return 2;
     snprintf(root, sizeof root, "%s", argv[1]);
     clear();
-    if (!soul_folder(root) || starter() || refusals() || poses() || rival() || vocabulary() || installed() || imported() || exchanged()) return 1;
+    if (!soul_folder(root) || starter() || refusals() || poses() || rival() || vocabulary() || installed() || imported() || merged() || merged_compact() || exchanged()) return 1;
     clear();
     puts("Characters: the starter, 14 refusals, made poses, a rival, more of the vocabulary, the installed ones and exchanges that fail");
     return 0;

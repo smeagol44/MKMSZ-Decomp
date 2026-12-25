@@ -224,7 +224,7 @@
     "fan-5": {"frame": "0x2cf0"},
     "fan-6": {"frame": "0x2c50"}
   },
-  "palettes": {"body": {"from": "0xbeeb8"}, "fan": {"from": "0xbeeb8"}},
+  "palettes": {"body": {"from": "0xbeeb8"}, "fan": {"from": "0xbeeb8"}, "fan-hit": {"from": "0xbeeb8"}},
   "sounds": {
     "fan": 369,
     "lift": 371,
@@ -235,7 +235,10 @@
     "voice-hit-2": 108,
     "voice-launched-1": 114,
     "voice-jump-1": 111,
-    "voice-swept-1": 106
+    "voice-swept-1": 106,
+    "fan-2": 81,
+    "fan-3": 370,
+    "air-fan": 75
   },
   "icons": {
     "ice-blast": {

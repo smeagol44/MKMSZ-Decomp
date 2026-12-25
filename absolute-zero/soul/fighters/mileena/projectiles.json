@@ -1,9 +1,9 @@
 {
   "sai": {
     "art": "sai",
-    "speed": 17.6,
-    "at": [0, 0],
+    "at": [46, 18],
     "level": "body",
-    "strike": {"box": [58, -29, 58, 52], "damage": 24, "blocked_damage": 3, "reaction": "sai"}
+    "strike": {"box": [48, -7, 63, 22], "damage": 16, "blocked_damage": 2, "reaction": "sai"},
+    "speed": 17.6
   }
 }

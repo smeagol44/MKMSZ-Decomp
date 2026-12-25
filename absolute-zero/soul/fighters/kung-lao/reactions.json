@@ -1,5 +1,5 @@
 {
-  "cut": {"do": "stagger", "push": 9.2},
-  "dive": {"do": "knockback", "x": 8, "y": -6, "gravity": 1.2},
-  "spun": {"do": "knockback", "x": 2.4, "y": -18, "gravity": 1.6}
+  "dive-kick": {"do": "knockback", "x": 4.8, "y": -14, "gravity": 1.7},
+  "hat": {"do": "stagger", "push": 4.8, "steps": 18},
+  "spin": {"do": "knockback", "x": 3.2, "y": -20.7, "gravity": 1.27}
 }

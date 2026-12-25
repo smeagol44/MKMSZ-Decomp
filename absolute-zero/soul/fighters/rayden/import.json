@@ -178,19 +178,19 @@
     "lightning-4": {"frame": "0x1ffc"},
     "lightning-5": {"frame": "0x2010"},
     "lightning-6": {"frame": "0x2024"},
-    "lightning-hit-1": {"frame": "0x2024", "mirror": true, "origin": [-111, -31]},
     "lightning-hit-2": {"frame": "0x2038", "mirror": true, "origin": [-92, -3]},
     "lightning-hit-3": {"frame": "0x204c", "mirror": true, "origin": [-82, 0]},
     "lightning-hit-4": {"frame": "0x2060", "mirror": true, "origin": [-74, 6]},
     "lightning-hit-5": {"frame": "0x2074", "mirror": true, "origin": [-68, 11]},
     "lightning-hit-6": {"frame": "0x2088", "mirror": true, "origin": [-69, 12]},
-    "lightning-hit-7": {"frame": "0x209c", "mirror": true, "origin": [-67, 11]},
     "teleport-ghost-1": {"frame": "0x1d70"},
     "teleport-ghost-2": {"frame": "0x1d58"},
     "teleport-ghost-3": {"frame": "0x1d40"},
     "teleport-ghost-4": {"frame": "0x1d28"},
     "teleport-ghost-5": {"frame": "0x1d10"},
-    "teleport-ghost-6": {"frame": "0x1d88"}
+    "teleport-ghost-6": {"frame": "0x1d88"},
+    "lightning-7": {"frame": "0x1f98"},
+    "lightning-8": {"frame": "0x1fac"}
   },
   "palettes": {
     "body": {"from": "0xb9aac"},
@@ -204,7 +204,6 @@
     "shock-2": 399,
     "appear": 389,
     "torpedo-hit": 390,
-    "shout-1": 392,
     "shout-2": 393,
     "shout-3": 394,
     "slam": 395,
@@ -214,7 +213,11 @@
     "voice-launched-1": 127,
     "voice-launched-2": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "lightning-2": 397,
+    "lightning-2-2": 398,
+    "lightning-2-3": 399,
+    "teleport": 388
   },
   "icons": {
     "ice-blast": {

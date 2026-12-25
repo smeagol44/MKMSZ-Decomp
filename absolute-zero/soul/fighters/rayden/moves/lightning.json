@@ -5,10 +5,17 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "lightning"},
-    {"do": "animate", "animation": "lightning", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "lightning-1", "ticks": 3, "sound": "lightning"},
+        {"picture": "lightning-2", "ticks": 3},
+        {"picture": "lightning-3", "ticks": 3},
+        {"picture": "lightning-4", "ticks": 3}
+      ]
+    },
     {"do": "throw", "projectile": "lightning"},
-    {"do": "wait", "steps": 18},
+    {"do": "motion", "poses": [{"ticks": 36}]},
     {"do": "end"}
   ]
 }
