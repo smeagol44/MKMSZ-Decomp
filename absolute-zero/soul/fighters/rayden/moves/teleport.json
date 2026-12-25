@@ -7,7 +7,7 @@
   "program": [
     {"do": "begin", "face": false},
     {"do": "cooldown"},
-    {"do": "behind", "distance": -67},
+    {"do": "behind", "distance": 67},
     {
       "do": "motion",
       "poses": [

@@ -6,6 +6,7 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "forward"], "window": 32}],
   "program": [
     {"do": "begin"},
+    {"do": "afterimage", "art": "red-shadow", "steps": 15, "every": 2, "follows": 8},
     {
       "do": "motion",
       "poses": [

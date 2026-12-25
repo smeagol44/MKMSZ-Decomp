@@ -224,7 +224,7 @@
     "fan-5": {"frame": "0x2cf0"},
     "fan-6": {"frame": "0x2c50"}
   },
-  "palettes": {"body": {"from": "0xbeeb8"}, "fan": {"from": "0xbeeb8"}},
+  "palettes": {"body": {"from": "0xbeeb8"}, "fan": {"from": "0xbeeb8"}, "fan-hit": {"from": "0xbeeb8"}},
   "sounds": {
     "fan": 369,
     "lift": 371,

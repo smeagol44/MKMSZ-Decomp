@@ -219,9 +219,23 @@
     "fireball-hit-14": {"shared": "0xcc8dc", "pairs": "0xcca88"},
     "fireball-hit-15": {"shared": "0xcc8f0", "pairs": "0xcca88"},
     "fireball-hit-16": {"shared": "0xcc904", "pairs": "0xcca88"},
-    "fireball-hit-17": {"shared": "0xcc918", "pairs": "0xcca88"}
+    "fireball-hit-17": {"shared": "0xcc918", "pairs": "0xcca88"},
+    "teleport-punch-fire-1": {"shared": "0xcc92c", "pairs": "0xcca88"},
+    "teleport-punch-fire-2": {"shared": "0xcc944", "pairs": "0xcca88"},
+    "teleport-punch-fire-3": {"shared": "0xcc958", "pairs": "0xcca88"},
+    "teleport-punch-fire-4": {"shared": "0xcc96c", "pairs": "0xcca88"},
+    "teleport-punch-fire-5": {"shared": "0xcc980", "pairs": "0xcca88"},
+    "teleport-punch-fire-6": {"shared": "0xcc994", "pairs": "0xcca88"},
+    "teleport-punch-fire-7": {"shared": "0xcc9a8", "pairs": "0xcca88"},
+    "teleport-punch-fire-8": {"shared": "0xcc9bc", "pairs": "0xcca88"},
+    "teleport-punch-fire-9": {"shared": "0xcc9d0", "pairs": "0xcca88"}
   },
-  "palettes": {"body": {"from": "0xbe8a8"}, "fireball": {"from": "0xbe554"}, "fireball-hit": {"from": "0xbc6e4"}},
+  "palettes": {
+    "body": {"from": "0xbe8a8"},
+    "fireball": {"from": "0xbe554"},
+    "fireball-hit": {"from": "0xbc6e4"},
+    "teleport-punch-fire": {"from": "0xbc65c"}
+  },
   "sounds": {
     "fireball": 148,
     "fireball-hit": 187,

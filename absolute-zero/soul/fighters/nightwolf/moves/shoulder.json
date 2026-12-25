@@ -5,6 +5,7 @@
   "commands": [{"press": "low-kick", "sequence": ["forward", "forward"], "window": 20}],
   "program": [
     {"do": "begin"},
+    {"do": "afterimage", "art": "shoulder-shadow", "steps": 15, "every": 4, "follows": 8},
     {
       "do": "motion",
       "poses": [

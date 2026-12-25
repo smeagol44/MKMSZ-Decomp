@@ -11,7 +11,13 @@
         {"picture": "shadow-uppercut-1", "ticks": 4, "sound": "fire"},
         {"picture": "shadow-uppercut-2", "ticks": 4},
         {"picture": "shadow-uppercut-3", "ticks": 4},
-        {"picture": "shadow-uppercut-4", "ticks": 4},
+        {"picture": "shadow-uppercut-4", "ticks": 4}
+      ]
+    },
+    {"do": "afterimage", "art": "rising-shadow", "steps": 15, "every": 2, "follows": 8},
+    {
+      "do": "motion",
+      "poses": [
         {"ticks": 1, "x": 8, "y": -9.62},
         {"ticks": 1, "y": -9.13},
         {"ticks": 1, "y": -8.77},
@@ -29,7 +35,7 @@
         {"ticks": 1, "y": 12.62}
       ],
       "strike": {"box": [88, 6, 54, 54], "damage": 29, "reaction": "shadow-uppercut", "blocked_damage": 6},
-      "strike_from": 17,
+      "strike_from": 1,
       "strike_ticks": 10,
       "hit": [
         {

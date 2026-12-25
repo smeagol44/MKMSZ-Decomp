@@ -38,7 +38,8 @@ static const SoulForm blink_form = {"blink", blink_fields, 3};
 
 static const SoulField pose_fields[] = {NAME("picture", POSE_PICTURE, NAME_PICTURE, 0), NEED("ticks", POSE_TICKS, 1, 999), {.name = "x", .place = POSE_X, .least = -60, .most = 60, .scale = HALF, .other = SAME},
     {.name = "y", .place = POSE_Y, .least = -60, .most = 60, .scale = HALF, .other = SAME}, {.name = "gravity", .place = POSE_GRAVITY, .least = -20, .most = 20, .scale = HALF, .other = SAME},
-    DOTS("shift_x", POSE_SHIFT_X, 0), DOTS("shift_y", POSE_SHIFT_Y, 0), FLAG("turn", POSE_TURN, 0), NAME("sound", POSE_SOUND, NAME_SOUND, 0), COUNT("down", POSE_DOWN, -300, 300, 0)};
+    DOTS("shift_x", POSE_SHIFT_X, 0), DOTS("shift_y", POSE_SHIFT_Y, 0), FLAG("turn", POSE_TURN, 0), NAME("sound", POSE_SOUND, NAME_SOUND, 0), COUNT("down", POSE_DOWN, -300, 300, 0),
+    FLAG("hidden", POSE_HIDDEN, 0)};
 static const SoulForm pose_form = {"poses", pose_fields, sizeof pose_fields / sizeof *pose_fields};
 static const SoulField lead_fields[] = {NEED("ticks", LEAD_TICKS, 1, 999), DOTS("x", LEAD_X, 0), DOTS("y", LEAD_Y, 0),
     {.name = "pose", .kind = SOUL_CHOICE, .words = "same hit fall next", .place = LEAD_POSE}};
@@ -67,7 +68,8 @@ static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), 
     FLAG("climb", STEER_CLIMB, 0)};
 static const SoulField shield[] = {NEED("steps", SHIELD_STEPS, 1, 999), PART("blink", SHIELD_BLINK, blink_form, 0)};
 static const SoulField hurt[] = {NEED("damage", HURT_DAMAGE, 1, 250)};
-static const SoulField afterimage[] = {NAME("art", AFTER_ART, NAME_ART, 1), NEED("steps", AFTER_STEPS, 1, 99)};
+static const SoulField afterimage[] = {NAME("art", AFTER_ART, NAME_ART, 1), NEED("steps", AFTER_STEPS, 1, 99),
+    COUNT("every", AFTER_EVERY, 1, 99, 0), COUNT("follows", AFTER_FOLLOWS, 0, 99, 0)};
 static const SoulField quake[] = {DOTS("y", QUAKE_Y, 0), NEED("count", QUAKE_COUNT, 1, 99), NEED("steps", QUAKE_STEPS, 1, 99)};
 static const SoulField shake[] = {DOTS("x", SHAKE_X, 0), DOTS("y", SHAKE_Y, 0), NEED("count", SHAKE_COUNT, 1, 99), NEED("steps", SHAKE_STEPS, 1, 99)};
 static const SoulField repeat[] = {NEED("count", REPEAT_COUNT, 1, 999), STEPS("steps", REPEAT_STEPS, 1)};

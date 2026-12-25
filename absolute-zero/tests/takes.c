@@ -247,14 +247,14 @@ int main(int argc, char **argv)
                        half_at(s, me + A_FLAGS) & LEFT ? 'L' : 'R', half_at(s, c + C_ICE));
                 printf(" foe %.2f %.2f %x %x %d %c ground %.2f", dots((int32_t)word_at(s, on + A_X), x0), dots((int32_t)word_at(s, on + A_Y), y0), half_at(s, foe + C_ACTION),
                        half_at(s, foe + C_STATE), (int16_t)half_at(s, foe + C_HEALTH), half_at(s, on + A_FLAGS) & LEFT ? 'L' : 'R', dots((int32_t)word_at(s, c + C_GROUND), y0));
-                for (Word a = word_at(s, ACTORS); a; a = word_at(s, a))
-                    if (half_at(s, a + A_CLASS) == SHOT || half_at(s, a + A_CLASS) == EFFECT) {
-                        const char *picture = picture_of(s, word_at(s, a + A_FILE), word_at(s, a + A_FRAME));
-                        printf(" %s %.2f %.2f", half_at(s, a + A_CLASS) == SHOT ? "shot" : "effect", dots((int32_t)word_at(s, a + A_X), x0),
-                               dots((int32_t)word_at(s, a + A_Y), y0));
-                        if (picture) printf(" %s", picture);
-                        else printf(" %x", word_at(s, a + A_FRAME) & 0xffffff);
-                    }
+                for (Word a = word_at(s, ACTORS); a; a = word_at(s, a)) {
+                    const int class = half_at(s, a + A_CLASS);
+                    const char *picture = a == me || a == on ? NULL : picture_of(s, word_at(s, a + A_FILE), word_at(s, a + A_FRAME));
+                    if (class != SHOT && class != EFFECT && !picture) continue;
+                    printf(" %s %.2f %.2f", class == SHOT ? "shot" : class == EFFECT ? "effect" : "trail", dots((int32_t)word_at(s, a + A_X), x0), dots((int32_t)word_at(s, a + A_Y), y0));
+                    if (picture) printf(" %s", picture);
+                    else printf(" %x", word_at(s, a + A_FRAME) & 0xffffff);
+                }
                 puts(events);
             }
         }

@@ -72,11 +72,12 @@ def donor(rows, names, body, start=None):
             elif e[0] in ("sound", "shake", "jump"):
                 if e[0] != "sound" or e[1] not in BLOOD and e[2] != 0x7FFF:
                     events.append(("his " * (e[1] == 2) + "its " * (e[1] > 2) + e[0], *e[2:]))
-        out.append({"t": i / 2, "x": me["x"] - x, "y": me["y"] - y, "step": (me["x"] - rows[max(start + i - 1, 0)]["me"]["x"], me["y"] - rows[max(start + i - 1, 0)]["me"]["y"]), "pic": body.get(me["frame"], f"{me['frame']:x}"), "left": me["left"], "act": me["act"], "colors": me.get("colors"), "foe": (foe["x"] - x, foe["y"] - y, foe["act"], foe["hp"], foe["left"]),
+        out.append({"t": i / 2, "x": me["x"] - x, "y": me["y"] - y, "step": (me["x"] - rows[max(start + i - 1, 0)]["me"]["x"], me["y"] - rows[max(start + i - 1, 0)]["me"]["y"]), "pic": "nothing" if me.get("flags", 0) & HIDDEN else body.get(me["frame"], f"{me['frame']:x}"), "left": me["left"], "act": me["act"], "colors": me.get("colors"), "foe": (foe["x"] - x, foe["y"] - y, foe["act"], foe["hp"], foe["left"]),
                     "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"] & 0xFFFFFF, f"{s['frame'] & 0xFFFFFF:x}"), s["act"], s.get("colors"), s["left"]) for s in r.get("shots", []) if s["act"] not in BLOOD], "events": events})
     return out
 
 
+HIDDEN = 0x20  # a mark of an object that isn't drawn
 BLOOD = set(range(0x200, 0x210)) | {0x11, 0x12}
 
 
@@ -90,7 +91,7 @@ def native(lines, before, ground=119, special=SPECIAL):
                "foe": (float(w[9]), float(w[10]), int(w[11], 16), int(w[13]), int(w[14] == "L")), "shots": [], "events": []}
         i = 17
         while i < len(w):
-            if w[i] in ("shot", "effect"):
+            if w[i] in ("shot", "effect", "trail"):
                 row["shots"].append((float(w[i + 1]), float(w[i + 2]) + ground - 119, w[i + 3], w[i]))
                 i += 4
             elif w[i] == "strike":
@@ -298,12 +299,15 @@ def length_of(rows, resting):
     return max((i for i, r in enumerate(rows) if not resting(r)), default=-1) + 1
 
 
+BURSTS = (0x103, 0x10B)  # what a projectile becomes when it hits
+
+
 def tracks_of(rows, own):
     """The projectiles of a take, each as {step: (x, y, picture)}. `own` is what they are called there."""
 
     out = []
     for i, r in enumerate(rows):
-        left = [s for s in r["shots"] if own(s[3])]
+        left = [s for s in r["shots"] if own(s[3]) or s[3] in BURSTS]
         for t in out:
             x, y, _ = t.get(i - 1, (None, 0, 0))
             near = [s for s in left if x is not None and abs(s[0] - x) < 60 and abs(s[1] - y) < 60]
@@ -311,7 +315,7 @@ def tracks_of(rows, own):
                 s = min(near, key=lambda s: abs(s[0] - x) + abs(s[1] - y))
                 left.remove(s)
                 t[i] = s[:3]
-        out += [{i: s[:3]} for s in left]
+        out += [{i: s[:3]} for s in left if own(s[3])]
     return [t for t in out if len(t) > 1]
 
 
@@ -349,17 +353,21 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
     # A move in the air begins where his jump is by then.
     up, best = [min(r["y"] - r.get("step", (0, 0))[1], 0) if r["y"] < -30 else 0 for r in (theirs[0], ours[0])], None
     for late in (0, 1, -1, 2):
-        far, wrong, n = [0, 0], 0, 0
+        far, wrong, n, where = [0, 0], 0, 0, 0
         for i in range(max(0, -late), min(end, len(halves), len(ours) - late)):
-            a, b = halves[i], ours[i + late]
-            far = [max(far[0], abs(a["x"] - b["x"])), max(far[1], abs(min(a["y"], 0) - up[0] - b["y"] + up[1]))]
+            b = ours[i + late]
+            near = [(abs(r["x"] - b["x"]), abs(min(r["y"], 0) - up[0] - b["y"] + up[1])) for r in theirs[2 * i : 2 * i + 3]]  # within a tick
+            off = min(near, key=sum)
+            if max(off) > max(far):
+                where = i + late
+            far = [max(far[0], off[0]), max(far[1], off[1])]
             wrong += b["pic"] not in {t["pic"] for t in theirs[max(0, 2 * i - 1) : 2 * i + 4]}
             n += 1
         score = far[0] + far[1] + 40 * wrong / max(n, 1)
         if best is None or score < best[0] - 0.5:
-            best = (score, late, far, wrong, n)
-    _, late, far, wrong, n = best
-    out |= {"late": late, "path": [round(v, 1) for v in far], "pictures": [wrong, n]}
+            best = (score, late, far, wrong, n, where)
+    _, late, far, wrong, n, where = best
+    out |= {"late": late, "path": [round(v, 1) for v in far] + [where], "pictures": [wrong, n]}
 
     def struck(rows, step):
         at = [(i * step, e) for i, r in enumerate(rows) for e in r["events"] if e[0] in ("strike", "its strike")]
@@ -400,7 +408,7 @@ def measure(theirs, ours, own_shot=shot_kinds({})):
                     continue
                 off = [round(max(abs(a[i2 + k][c] - b[j2 + k][c]) for k in n), 1) for c in (0, 1)] + [sum(b[j2 + k][2] not in {a[m][2] for m in (i2 + k - 1, i2 + k, i2 + k + 1) if m in a} for k in n), len(n)]
                 best = min(best or [999, 999, 0, 0], off, key=lambda v: v[0] + v[1] + v[2])
-            far.append([i, j, *(best or [999, 999, 0, 0])])
+            far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(b) - j])
         out["shot"] = far
     out["sounds"] = [sum(e[0] in ("sound", "its sound") for r in theirs[: 2 * end] for e in r["events"]), sum(e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]) for r in ours[: ends + 1] for e in r["events"])]
     return out
@@ -418,7 +426,7 @@ def faults(m, case="far"):
         out.append("length {} not {}".format(m["length"][1], m["length"][0]))
     guard, most = case == "guard", CLOSE if case == "far" else PUSHED
     if m["path"][0] > most or m["path"][1] > most:
-        out.append("path off by {}, {}".format(*m["path"]))
+        out.append("path off by {}, {} at {}".format(*m["path"]))
     if m["pictures"][0] > max(1, m["pictures"][1] * 0.08):
         out.append("{} of {} pictures".format(*m["pictures"]))
     if "strike" in m:
@@ -440,9 +448,11 @@ def faults(m, case="far"):
         out.append("enemy reacts at {} not {}".format(m["enemy"][1], m["enemy"][0]))
     if "shots" in m and m["shots"][0] != m["shots"][1]:
         out.append("{} projectiles not {}".format(*m["shots"][::-1]))
-    for i, j, x, y, wrong, n in m.get("shot", []):
+    for i, j, x, y, wrong, n, its, mine in m.get("shot", []):
         if abs(i - j) > 1 or x > CLOSE or y > CLOSE or wrong > max(1, n * 0.1):
             out.append(f"projectile at {j} not {i}, off by {x}, {y}, {wrong} of {n} pictures")
+        elif abs(its - mine) > 3 + its * 0.15:
+            out.append(f"projectile seen for {mine} steps not {its}")
     if m["sounds"][0] != m["sounds"][1]:
         out.append("{} sounds not {}".format(*m["sounds"][::-1]))
     return out

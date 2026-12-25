@@ -6,5 +6,27 @@
     "impact": [["cloud-7", 2]],
     "impact_palette": "cloud-hit"
   },
-  "shadow": {"palette": "shadow", "flight": [["shadow-1", 2], ["shadow-2", 2], ["shadow-3", 2]], "loop": 1}
+  "shadow": {
+    "palette": "shadow",
+    "flight": [
+      ["shadow-run-2", 1], ["shadow-run-4", 1], ["shadow-run-6", 1], ["shadow-run-8", 1],
+      ["shadow-run-1", 1], ["shadow-run-3", 1], ["shadow-run-5", 1], ["shadow-run-7", 1]
+    ],
+    "loop": 7,
+    "impact": [
+      ["shadow-hit-1", 11], ["shadow-throw-1", 3], ["shadow-throw-2", 2], ["shadow-throw-3", 1],
+      ["shadow-throw-4", 2], ["shadow-throw-5", 1], ["shadow-throw-6", 2], ["shadow-throw-7", 7],
+      ["shadow-throw-6", 1], ["shadow-throw-5", 2], ["shadow-throw-4", 1], ["shadow-throw-3", 2],
+      ["shadow-throw-2", 1], ["shadow-throw-1", 3], ["shadow-run-1", 1], ["shadow-run-2", 1],
+      ["shadow-run-3", 1], ["shadow-run-4", 1]
+    ],
+    "impact_palette": "shadow-hit"
+  },
+  "teleport-slam-shadow": {
+    "palette": "teleport-slam-shadow",
+    "flight": [
+      ["teleport-slam-shadow-cast-1", 2], ["teleport-slam-shadow-cast-3", 2],
+      ["teleport-slam-shadow-cast-5", 8]
+    ]
+  }
 }

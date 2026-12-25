@@ -115,7 +115,7 @@ class Recorder(lab.Lab):
 
     @staticmethod
     def told(o, x, y):
-        out = {"x": round(o["x"] - x, 2), "y": round(o["y"] - y, 2), "frame": o["frame"], "left": int(o["left"]), "colors": o["colors"]}
+        out = {"x": round(o["x"] - x, 2), "y": round(o["y"] - y, 2), "frame": o["frame"], "left": int(o["left"]), "colors": o["colors"], "flags": o["flags"]}
         return out | {"act": o.get("action", o.get("id", 0))} | ({"hp": o["health"]} if "health" in o else {})
 
     def event(self, e):

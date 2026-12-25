@@ -519,8 +519,8 @@ static void step_strikes(void *context, SoulStep *s)
     if (s->form == DO_MOTION) {
         strike_part(w->b, s->v[MOTION_STRIKE]);
         for (SoulStep *p = &w->b->cast.book[s->v[MOTION_POSES]]; p->form != SOUL_NONE; ++p) {
-            if (p->v[POSE_PICTURE] < 0) continue;
-            const Word drawn = sprite_shape(w->body, p->v[POSE_PICTURE], p->v[POSE_DOWN]);
+            if (p->v[POSE_PICTURE] < 0 && !p->v[POSE_HIDDEN]) continue;
+            const Word drawn = p->v[POSE_HIDDEN] ? w->body->clear : sprite_shape(w->body, p->v[POSE_PICTURE], p->v[POSE_DOWN]);
             align(w->b, 4);
             put(w->b, 0);
             const Word one = HERE(w->b); /* a script of one picture, which stays */

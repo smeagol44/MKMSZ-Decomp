@@ -1,0 +1,23 @@
+{
+  "cyber-smoke": {
+    "invisibility": {"by_hand": true}
+  },
+  "ermac": {
+    "teleport-punch": {"base": "hit"}
+  },
+  "jade": {
+    "glow": {"by_hand": true}
+  },
+  "reptile": {
+    "invisibility": {"by_hand": true}
+  },
+  "scorpion": {
+    "teleport-punch": {"base": "hit"}
+  },
+  "sindel": {
+    "flight": {"by_hand": true}
+  },
+  "smoke": {
+    "teleport-punch": {"base": "hit"}
+  }
+}

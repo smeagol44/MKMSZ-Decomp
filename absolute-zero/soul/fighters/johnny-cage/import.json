@@ -198,7 +198,9 @@
     "fire-hit-6": {"frame": "0x2240"},
     "green-shadow-1": {"frame": "0x193c"},
     "rising-shadow-1": {"frame": "0x25a4"},
-    "fire-7": {"frame": "0x21c4"}
+    "fire-7": {"frame": "0x21c4"},
+    "red-shadow-high-kick-2": {"frame": "0x18d8"},
+    "red-shadow-high-kick-4": {"frame": "0x1900"}
   },
   "palettes": {
     "body": {"from": "0xbb8ac"},
@@ -206,7 +208,7 @@
     "fire-hit": {"from": "0xbb9bc"},
     "green-shadow": {"from": "0xbb934"},
     "red-shadow": {"from": "0xbb978"},
-    "rising-shadow": {"from": "0xbb978"}
+    "rising-shadow": {"from": "0xbb934"}
   },
   "sounds": {
     "shadow": 400,

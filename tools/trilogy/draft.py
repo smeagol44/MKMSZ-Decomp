@@ -8,8 +8,17 @@ WORK is the folder of record.py and REFERENCE a checkout of the MKMSZ-Randomizer
 A draft is a list of motions: the pictures, speeds, strikes and sounds of the recorded move, tick by
 tick. The take with an enemy far away gives the move itself. The ones with an enemy in reach give
 what follows a hit or a blocked strike, if that is something else, and what happens to him. The same
-takes give a projectile's way, pictures, colors and strike. drafts.json says what a recording can't
-tell, and which moves are written by hand.
+takes give a projectile's way, pictures, colors and strike.
+
+drafts.json says what a recording can't tell, for each fighter and move:
+    by_hand       the template's move stays as it is
+    program       the whole program, written by hand
+    base          the take that the move is written from, instead of "far"
+    put           [{"before" or "after": what a step does, "nth": 0, "steps": [...]}]
+    change        [{"do": what a step does, "nth": 0, "set": {...}, "drop": [...]}]
+    projectiles   the names of those that it throws, in order
+    keep_projectiles, passes, misses
+and for a fighter, under "shots", "art" and "reactions", entries that are added to the files.
 """
 
 import argparse
@@ -120,7 +129,7 @@ def poses(rows, name_of, state):
     for a, b, vx, vy, g, sx, sy in runs(rows):
         r, pose = rows[a], {}
         if (r["pic"], r["down"]) != (state["pic"], state["down"]):
-            pose["picture"] = r["pic"]
+            pose |= {"hidden": True} if r["pic"] == "nothing" else {"picture": r["pic"]}
             if r["down"]:
                 pose["down"] = r["down"]
             state["pic"], state["down"] = r["pic"], r["down"]
@@ -284,6 +293,7 @@ class Template:
         self.name, self.own, self.folder = name, own, record.FIGHTERS / name
         read = lambda n: json.loads((self.folder / n).read_text())
         self.made, self.sounds, self.art, self.shots, self.reactions = (read(f"{n}.json") for n in ("import", "sounds", "art", "projectiles", "reactions"))
+        self.effects = read("effects.json")
         mkt = Path(args.mkt).read_bytes()
         self.bank, self.sound_of, self.text = sound.MktSoundBank(mkt), roster.Fighter.sound, roster.text
 
@@ -295,7 +305,10 @@ class Template:
                 self.donor = body_build.Donor(mkt, number)
 
         self.pictures = Pictures(self.made["fighter"], self.made["art"])
-        self.used, self.new, self.events, self.notes = set(), {}, {}, []
+        for k, into in (("art", self.art), ("shots", self.shots), ("reactions", self.reactions)):
+            for n, v in own.get(k, {}).items():
+                into[n] = into.get(n, {}) | v
+        self.used, self.new, self.events, self.notes = set(), {n: self.reactions[n] for n in own.get("reactions", {})}, {}, []
         self.frames = compare.names_of(name) | compare.names_of(name, True)
         self.frames = {n: at for at, n in self.frames.items()}
 
@@ -330,7 +343,7 @@ class Template:
     def pose(self, pic, move):
         """The name of a picture of the body, which may be new."""
 
-        if pic in self.made["sprites"]:
+        if pic in self.made["sprites"] or pic == "nothing":
             return pic
         at = self.frames.get(pic) or int(pic, 16)
         name = next((n for n, v in self.made["sprites"].items() if v.get("frame") == hex(at)), None)
@@ -338,6 +351,29 @@ class Template:
             taken_by = [n for n in self.made["sprites"] if n.startswith(f"{move}-")]
             name = pic if pic in self.frames else f"{move}-{1 + max((int(n.rpartition('-')[2]) for n in taken_by if n.rpartition('-')[2].isdigit()), default=0)}"
             self.made["sprites"][name] = {"frame": hex(at)}
+        return name
+
+    def effect(self, move, seen, colors):
+        """The name of an effect with these pictures, one for each step."""
+
+        found = []
+        for pic in seen:
+            if all(c in "0123456789abcdef" for c in pic):
+                if pic == "0":
+                    return None
+                word = int(pic, 16)
+                pic, _ = self.pictures.picture(word | (0x80000000 if word >= 0x10000 else 0), f"{move}-fire")
+            found.append(pic)
+        for name, e in self.effects.items():
+            if e["frames"] == found and e["steps"] == 1:
+                return name
+        name = f"{move}-fire"
+        while name in self.effects:
+            stem, _, k = name.rpartition("-")
+            name = f"{stem}-{int(k) + 1}" if k.isdigit() else f"{name}-2"
+        palette = next((n for n, v in self.made["palettes"].items() if v == {"from": hex(colors & 0xFFFFFF)}), name)
+        self.made["palettes"][palette] = {"from": hex(colors & 0xFFFFFF)}
+        self.effects[name] = {"palette": palette, "frames": found, "steps": 1, "reserve": 4}
         return name
 
     def reaction(self, made, move, old=None):
@@ -353,6 +389,22 @@ class Template:
             name = f"{stem}-{int(k) + 1}" if k.isdigit() and stem else f"{name}-2"
         self.new[name] = kept | made if made["do"] in ("stagger", "led", "dazed") else made
         return name
+
+
+def corrected(program, own):
+    """A draft with the steps that drafts.json adds or changes."""
+
+    for how in own.get("change", []):
+        found = [s for s in steps_of(program) if s["do"] == how["do"]]
+        step = found[how.get("nth", 0)]
+        step.update(how.get("set", {}))
+        for k in how.get("drop", []):
+            step.pop(k, None)
+    for how in own.get("put", []):
+        where, name = next((k, how[k]) for k in ("before", "after") if k in how)
+        at = [i for i, s in enumerate(program) if s["do"] == name][how.get("nth", 0)]
+        program[at + (where == "after") : at + (where == "after")] = how["steps"]
+    return program
 
 
 class Draft:
@@ -421,7 +473,9 @@ class Draft:
                     quakes[i] = e
             if any(self.named(e) for e in r["events"]):
                 r["cut"] = True
-        cuts |= set(thrown) | set(moved) | set(quakes)
+        shade, trail = self.shadow(rows) if reached is not None else (None, None)
+        fires = self.bursts(rows) if reached is not None else {}
+        cuts |= set(thrown) | set(moved) | set(quakes) | {shade or 0} | set(fires)
         for i in range(1, len(rows)):  # he comes down, and the floor stops him
             if rows[i]["y"] > -1.2 > rows[i - 1]["y"] and rows[i]["dy"] > 0.5:
                 rows[i]["dy"] += 3
@@ -448,10 +502,14 @@ class Draft:
         for a, b in zip(order, order[1:]):
             if a in moved:
                 foe = moved[a]["foe"]
-                beyond = 1 if foe[0] > rows[max(a - 1, 0)]["x"] else -1
+                beyond = 1 if foe[0] > moved[a]["x"] - moved[a]["dx"] else -1
                 out.append({"do": "behind", "distance": round((moved[a]["x"] - foe[0]) * beyond) or 1} | ({"height": round(-moved[a]["y"])} if moved[a]["y"] < -2 else {}))
                 rows[a]["dx"], rows[a]["dy"] = (rows[a + 1]["dx"], rows[a + 1]["dy"]) if a + 1 < len(rows) else (0, 0)
                 state["left"] = rows[a]["left"]
+            if a in fires:
+                out.append(fires[a])
+            if trail and a == shade:
+                out.append(trail)
             for _ in range(thrown.count(a)):
                 if self.shots:
                     out.append({"do": "throw", "projectile": self.shots[min(self.used, len(self.shots) - 1)]})
@@ -537,6 +595,9 @@ class Draft:
         self.grab, self.blows = False, 0
         for case in ("hit", "guard"):
             if case == self.own.get("base"):
+                rows, at, _ = self.after(base, case)
+                if rows:
+                    reached, self.met = (rows, at, next_strike(rows, at)), at
                 continue
             rows, at, other = self.after(base, case)
             if rows is None or not windows(base) and self.shots:
@@ -560,6 +621,51 @@ class Draft:
             self.notes.append("no strike in the base take")
         head = [s for s in self.move.get("program", []) if s["do"] in ("begin", "cooldown")] or [{"do": "begin"}]
         return head + body + [{"do": "end"}]
+
+    SHADOW = 0x104
+
+    def shadow(self, rows):
+        """What trails behind him in another color, a picture that catches up with him now and then: its first tick, and the step."""
+
+        track = [(i, *s) for i, r in enumerate(getattr(rows, "whole", rows)) for s in r["shots"] if s[3] == self.SHADOW]
+        if not track:
+            return None, None
+        name = next((s["art"] for s in steps_of(self.move.get("program", [])) if s["do"] == "afterimage"), f"{self.name}-shadow")
+        drawn = self.art_rows(name, seen_of(track[::2]), "flight")
+        if not drawn:
+            return None, None
+        self.t.art[name] = {"palette": name, "flight": drawn}
+        self.t.used.add(name)
+        self.colors(name, track[0][5])
+        first, moves = track[0][0], [b[0] for a, b in zip(track, track[1:]) if a[1:3] != b[1:3]]
+        step = {"do": "afterimage", "art": name, "steps": round(len(track) / 2)}
+        if moves:
+            step |= {"every": max(1, round((moves[0] - first) / 2)), "follows": round((moves[-1] - first) / 2)}
+        return first, step
+
+    BURSTS = (0x10B, 0x10D)
+
+    def bursts(self, rows):
+        """Fire and explosions at his own place, which come from no projectile: {tick: step}"""
+
+        out, open_, near = {}, [], lambda a, b: abs(a[0] - b[0]) < 60 and abs(a[1] - b[1]) < 60
+        whole = getattr(rows, "whole", rows)
+        for i, r in enumerate(whole):
+            before = [s for s in whole[i - 1]["shots"] if self.shot(s[3]) or s[3] in self.BURSTS] if i else []
+            for s in r["shots"]:
+                if s[3] not in self.BURSTS:
+                    continue
+                t = next((t for t in open_ if t[-1][0] == i - 1 and near(t[-1][1:], s)), None)
+                if t:
+                    t.append((i, *s))
+                elif not any(near(b, s) for b in before) and i < len(rows) and abs(s[0] - r["x"]) < 15:
+                    open_.append([(i, *s)])
+        for t in open_:
+            seen = [r[3] for r in t[::2]]
+            made = self.t.effect(self.name, seen, t[0][5])
+            if made and len(t) > 6:
+                out[t[0][0]] = {"do": "effect", "effect": made, "y": tidy(t[0][2] - rows[t[0][0]]["y"], 0)}
+        return out
 
     # ---- Projectiles --------------------------------------------------------------
     def tracks(self, case):
@@ -600,6 +706,10 @@ class Draft:
             if all(c in "0123456789abcdef" for c in pic) and pic != "0":
                 word = int(pic, 16)
                 pic, _ = self.t.pictures.picture(word | (0x80000000 if word >= 0x10000 else 0), name if key == "flight" else f"{name}-hit")
+            elif pic not in self.t.made["art"] and pic in self.t.made["sprites"]:  # his own body
+                at = self.t.made["sprites"][pic].get("frame")
+                pic = next((n for n, v in self.t.made["art"].items() if v == {"frame": at}), f"{name}-{pic}")
+                self.t.made["art"][pic] = {"frame": at}
             elif pic not in self.t.made["art"]:
                 self.notes.append(f"{name}: picture {pic} is not among the art")
                 return None
@@ -753,9 +863,13 @@ class Draft:
         """The pictures of the flight and of what follows, one for each step."""
 
         art = self.t.art[called]
-        if called in self.t.used:
+        if called in self.t.own.get("art", {}):
             return
+        if called in self.t.used:
+            return self.burst(called, rest)
         self.t.used.add(called)
+        for k in ("impact", "impact_palette"):
+            art.pop(k, None)
         by_tick = {r[0]: r for r in flight}
         seen = seen_of([by_tick.get(t) or min(flight, key=lambda r: abs(r[0] - t)) for t in range(first, max(flight[-1][0], first) + 1, 2)])
         loop = None
@@ -779,9 +893,15 @@ class Draft:
             if begin:
                 art["loop"] = begin
             self.colors(called, flight[-1][5])
-        made = self.art_rows(called, seen_of(rest[::2]), "impact") if rest else None
-        for k in ("impact", "impact_palette"):
-            art.pop(k, None)
+        self.burst(called, rest)
+
+    def burst(self, called, rest):
+        """The pictures of what follows a hit, which projectiles with the same art share."""
+
+        art = self.t.art[called]
+        if not rest or "impact" in art:
+            return
+        made = self.art_rows(called, seen_of(rest[::2]), "impact")
         if made:
             art["impact"], art["impact_palette"] = made, f"{called}-hit"
             self.colors(f"{called}-hit", rest[0][5])
@@ -836,8 +956,12 @@ def fighter(args, name, moves):
                         t.new.setdefault(strike["reaction"], t.reactions[strike["reaction"]])
             continue
         d = Draft(t, path.stem, takes, said)
-        program = d.program()
+        program = said["program"] if "program" in said else corrected(d.program() or [], said)
         print(f"{name}/{path.stem}:", "; ".join(dict.fromkeys(d.notes)) or "ok")
+        for s in steps_of(said.get("program", [])):
+            for strike in [s.get("strike")] + [t.shots[s["projectile"]].get(k) for k in ("strike", "blast") if s["do"] == "throw"]:
+                if isinstance(strike, dict) and strike.get("reaction") in t.reactions:
+                    t.new.setdefault(strike["reaction"], t.reactions[strike["reaction"]])
         if program:
             done[path] = d.move | {"program": program}
     for shot in t.shots.values():
@@ -863,11 +987,11 @@ def fighter(args, name, moves):
     t.sounds = {n: s for n, s in t.sounds.items() if n in keep}
     waves = json.dumps(t.sounds)
     t.made["sounds"] = {n: w for n, w in t.made["sounds"].items() if f'"sounds/{n}.wav"' in waves}
-    drawn = json.dumps([t.art, json.loads((t.folder / "effects.json").read_text())])
+    drawn = json.dumps([t.art, t.effects])
     t.made["art"] = {n: v for n, v in t.made["art"].items() if json.dumps(n) in drawn}
     if len(t.made["sounds"]) > MOST_SOUNDS:
         print(f"{name}: {len(t.made['sounds'])} recordings")
-    for n, v in (("import", t.made), ("sounds", t.sounds), ("art", t.art)):
+    for n, v in (("import", t.made), ("sounds", t.sounds), ("art", t.art), ("effects", t.effects)):
         (t.folder / f"{n}.json").write_text(t.text(v) + "\n")
     (t.folder / "projectiles.json").write_text(told(t.shots) + "\n")
     (t.folder / "reactions.json").write_text(told(t.new) + "\n")

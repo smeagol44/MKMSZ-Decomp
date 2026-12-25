@@ -8,5 +8,6 @@
     ],
     "impact_palette": "arrow-hit"
   },
-  "red-shadow": {"palette": "red-shadow", "flight": [["red-shadow-1", 1]]}
+  "red-shadow": {"palette": "red-shadow", "flight": [["red-shadow-combo-2", 2], ["red-shadow-1", 13]]},
+  "shoulder-shadow": {"palette": "shoulder-shadow", "flight": [["red-shadow-combo-2", 2], ["red-shadow-1", 13]]}
 }

@@ -5,7 +5,12 @@
       ["beam-1", 2], ["beam-2", 1], ["beam-3", 2], ["beam-4", 1], ["beam-5", 2], ["beam-6", 1],
       ["beam-7", 2], ["beam-8", 1], ["beam-3", 2], ["beam-4", 1], ["beam-5", 1]
     ],
-    "loop": 10
+    "loop": 10,
+    "impact": [
+      ["beam-hit-1", 2], ["beam-hit-2", 2], ["beam-hit-3", 2], ["beam-hit-4", 2],
+      ["beam-hit-5", 2], ["beam-hit-6", 2], ["beam-hit-7", 2], ["beam-hit-8", 2]
+    ],
+    "impact_palette": "beam-hit"
   },
   "saw": {
     "palette": "saw",

@@ -1198,9 +1198,11 @@ static void unbuild(Act *x)
     CALL(F_TEXTURE_FREE, (Word)W(x->frame + F_TEXTURE_AT));
 }
 
+/* With `every` it catches up with him so often, always a step late, while it `follows`. */
 static void afterimage_process(Act *x)
 {
     static const uint8_t fields[] = {A_PATH, A_PATH_AT, A_X, A_Y, A_Z};
+    enum { LEFT_STEPS, GONE_STEPS };
     Machine *s = x->s;
     int32_t *v = x->v;
     const int32_t *step = own_step(x);
@@ -1208,10 +1210,17 @@ static void afterimage_process(Act *x)
     switch (x->at) {
     case 0:
         BUILD(1, art, art->entry, W(actor(s) + A_LEVEL));
-        for (Word i = 0; i < 5; ++i) PW(actor(s) + fields[i], W(NOTE(N_AFTER + i)));
-        PH(actor(s) + A_FLAGS, (H(actor(s) + A_FLAGS) & ~LEFT) | (W(NOTE(N_AFTER + 5)) & LEFT));
         set_cursor(s, art->flight);
-        for (v[0] = step[AFTER_STEPS]; v[0]; --v[0]) {
+        for (v[LEFT_STEPS] = step[AFTER_STEPS], v[GONE_STEPS] = 0; v[LEFT_STEPS]; --v[LEFT_STEPS], ++v[GONE_STEPS]) {
+            const bool follows = step[AFTER_EVERY] && v[GONE_STEPS] <= step[AFTER_FOLLOWS];
+            if (!v[GONE_STEPS] || (follows && v[GONE_STEPS] % step[AFTER_EVERY] == 0)) {
+                for (Word i = 0; i < 5; ++i) PW(actor(s) + fields[i], W(NOTE(N_AFTER + i)));
+                PH(actor(s) + A_FLAGS, (H(actor(s) + A_FLAGS) & ~LEFT) | (W(NOTE(N_AFTER + 5)) & LEFT));
+            }
+            if (follows) {
+                for (Word i = 0; i < 5; ++i) PW(NOTE(N_AFTER + i), W(player_actor(s) + fields[i]));
+                PW(NOTE(N_AFTER + 5), H(player_actor(s) + A_FLAGS));
+            }
             advance(s);
             SLEEP(2, 1);
         }

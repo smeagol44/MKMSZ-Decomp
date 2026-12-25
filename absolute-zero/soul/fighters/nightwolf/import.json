@@ -231,13 +231,15 @@
     "arrow-hit-2": {"frame": "0x2380"},
     "arrow-hit-3": {"frame": "0x2394"},
     "arrow-hit-4": {"frame": "0x23a8"},
-    "arrow-hit-5": {"frame": "0x23bc"}
+    "arrow-hit-5": {"frame": "0x23bc"},
+    "red-shadow-combo-2": {"frame": "0x1a08"}
   },
   "palettes": {
     "body": {"from": "0xbb614"},
     "arrow": {"from": "0xbb69c"},
-    "red-shadow": {"from": "0xbb978"},
-    "arrow-hit": {"from": "0xbb69c"}
+    "red-shadow": {"from": "0xbb5d0"},
+    "arrow-hit": {"from": "0xbb69c"},
+    "shoulder-shadow": {"from": "0xbb58c"}
   },
   "sounds": {
     "bow": 188,

@@ -8,7 +8,13 @@
     ],
     "impact_palette": "fire-hit"
   },
-  "green-shadow": {"palette": "green-shadow", "flight": [["green-shadow-1", 1]]},
-  "red-shadow": {"palette": "red-shadow", "flight": [["green-shadow-1", 1]]},
-  "rising-shadow": {"palette": "rising-shadow", "flight": [["rising-shadow-1", 1]]}
+  "green-shadow": {
+    "palette": "green-shadow",
+    "flight": [["red-shadow-high-kick-2", 2], ["red-shadow-high-kick-4", 2], ["green-shadow-1", 11]]
+  },
+  "red-shadow": {
+    "palette": "red-shadow",
+    "flight": [["red-shadow-high-kick-2", 2], ["red-shadow-high-kick-4", 2], ["green-shadow-1", 11]]
+  },
+  "rising-shadow": {"palette": "rising-shadow", "flight": [["rising-shadow-1", 15]]}
 }
