@@ -74,12 +74,28 @@ roster_play.py build/absolute-zero/linux-gcc/probe MKMSZ.z64 FOLDER moves      #
 
 | Check | Result |
 |---|---|
-| Every special move, next to an enemy | all 117 start. Damage arrives, except where a move has none by design |
-| Every string of every combo | lands until its last hit, all 28 |
+| Every special move, next to an enemy | all 117 start, 104 do damage, 13 have none by design ([moves.tsv](soul2/moves.tsv)) |
+| Every string of every combo | all 105 land with every press ([combos.tsv](soul2/combos.tsv)) |
 | Random input on all eight stages, mostly 1,200 to 1,500 steps | 476 runs, none stopped with an error |
 | Normal attacks, throws, hits, falls, deaths, air throws | looked at as contact sheets, all 28 |
 | Address and undefined behavior sanitizers | 28 fighters with random input, and 320 packages damaged on purpose, 51 of which could still be played: no finding |
 | One import in the application, in a window | "28 new characters are ready", list, portraits, commands, and the story starts with Sheeva. This was a private build together with the menus of [PR 203](https://github.com/smeagol44/MKMSZ-Decomp/pull/203) |
+
+**Coming from SOUL I.** An import never touches what is there. [upgrade.py](../../../absolute-zero/tests/upgrade.py)
+builds a player's folder with main's own tool (the four fighters, Rayden with an edited move, a character of
+the player's own, and another own one in a `.soul` file with the id `scorpion`), then imports twice with this version:
+
+| Check | Result |
+|---|---|
+| Files that were there | all 970 have the same SHA-256 |
+| First import | 23 new, 29 in all, nobody twice. The own `scorpion` stays, so the Trilogy's doesn't come |
+| Second import | 0 new, nothing changes |
+| Kabal, the edited Rayden and both own characters | play, with the Trilogy image out of reach |
+
+The same in the application's window, with a Randomizer run in progress and Cyber Smoke chosen: the run and all choices
+stay as they were, and he is still chosen though 24 others now stand around him in the list. The only line that
+changes is the remembered place of the Trilogy image. The run then went on with Human Smoke, after the
+image had been moved away. The story's own choice comes with the menus of PR 203 and has to be tried again after the merge.
 
 **The four older fighters** have the same definitions as before. The 46 inputs of
 [SOUL I](soul1/moves.tsv) end in equal states at every step in main's build and in this one,

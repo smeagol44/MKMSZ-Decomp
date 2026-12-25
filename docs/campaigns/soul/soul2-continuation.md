@@ -8,7 +8,9 @@ pull request 204. The [report](soul2.md) has design and results. The decisions a
 
 28 characters are in and tested. Open: playtests and balance, Shang Tsung's morphs, the two
 bosses, an editor. The new menus of pull request 203 were tried together with this branch: they merge
-without a conflict and need no change here.
+without a conflict and need no change here. Once they are on main, merge main and check: an old story save in its slot
+with its character, the double at the start of the story with a body of 31 colors, `upgrade.py`, and
+the four older fighters against main.
 
 ## Work on a fighter
 
@@ -24,6 +26,7 @@ soul extract MKT.z64 FOLDER kabal && soul check FOLDER/kabal
 * `roster.py` overwrites `animations.json`, `art.json`, `effects.json`, `sounds.json`, `import.json` and
   the generated parts of `character.json`. Moves, projectiles and reactions are written by hand, and it leaves them alone.
 * Sektor, Reptile, Rayden and Cyber Smoke come from `recipe.py` and have no plan.
+* `roster_play.py ... moves` and `combos` write the records in [soul2/](soul2/) that `matrix.py` shows. Renew them after a change of a move.
 * `matrix.py --check` fails if the page is old. Notes and missing moves are in its table.
 
 ## Learned on the way

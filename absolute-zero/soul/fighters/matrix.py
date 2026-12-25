@@ -1,5 +1,9 @@
 """Write docs/soul-characters.md, the table of who is in and what he can do.
 
+What he can do comes from the templates in this folder. What was seen in the running
+game comes from the records of tests/roster_play.py in docs/campaigns/soul/soul2. A move or a combo
+without a record is shown as not checked.
+
     matrix.py            # writes it from the templates in this folder
     matrix.py --check    # fails if it's out of date
 """
@@ -9,6 +13,7 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
+RECORDS = HERE.parents[2] / "docs" / "campaigns" / "soul" / "soul2"
 OUT = HERE.parents[2] / "docs" / "soul-characters.md"
 WAYS = {"forward": "F", "back": "B", "up": "U", "down": "D"}
 BUTTONS = {"high-punch": "HP", "low-punch": "LP", "high-kick": "HK", "low-kick": "LK", "block": "Block", "run": "Run"}
@@ -60,6 +65,9 @@ moves and commands are the ones that the game uses.
 |---|---|
 | Full | All of his special moves are in, as in the Trilogy's list of moves. Differences are in the notes. |
 | Partial | He is complete to play, but the named move is missing |
+| Loads | `soul extract` and `soul check` accept him. That alone says nothing about his moves |
+| Moves, 4 / 4 / 3 | Defined / seen to start in the running game / seen to damage the first enemy |
+| Combos, 3 / 3 | Strings / seen to hit with every press |
 
 **What everybody has:** his own pictures for all states of the game's player, with up to
 31 colors; punches, kicks, uppercut, sweep, roundhouse, jump attacks and a throw; his own combos
@@ -88,8 +96,21 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def record(name):
+    rows = [line.split("\t") for line in (RECORDS / name).read_text(encoding="utf-8").splitlines()[1:]]
+    return {(who, what): (first, damage) for who, what, first, damage in rows}
+
+
+def seen(row):
+    """A move in the running game."""
+    if not row or row[0] != "started":
+        return "not checked" if not row else "doesn't start"
+    return "starts, does no damage" if row[1] == "-" else f"hits, {row[1]}"
+
+
 def page():
     names, moves, total, full = [], [], 0, 0
+    played, strings = record("moves.tsv"), record("combos.tsv")
     for folder in sorted(p.parent for p in HERE.glob("*/character.json")):
         who, he = read(folder / "soul.json"), read(folder / "character.json")
         note = NOTES[folder.name]
@@ -98,19 +119,22 @@ def page():
         total += len(he["moves"])
         combos = sum(leaves(t) for t in he.get("combos", {}).values() if isinstance(t, list))
         text = " ".join(filter(None, [f"Missing: {missing.strip()}." if missing else "", rest.strip()]))
-        names.append(f"| [{who['name']}](#{folder.name}) | {'Partial' if missing else 'Full'} | {len(he['moves'])} | {combos} | {text} |")
-        moves.append(f'\n<a id="{folder.name}"></a>\n\n### {who["name"]}\n\n| Move | Command | Unlocked by |\n|---|---|---|\n')
+        rows = [played.get((folder.name, m)) for m in he["moves"]]
+        starts, hits = (sum(seen(r).startswith(mark) for r in rows) for mark in (("starts", "hits"), "hits"))
+        whole = sum(len(set(hit.split(" of "))) == 1 for (i, _), (hit, _) in strings.items() if i == folder.name)
+        names.append(f"| [{who['name']}](#{folder.name}) | {'Partial' if missing else 'Full'} | yes | {len(he['moves'])} / {starts} / {hits} | {combos} / {whole} | {text} |")
+        moves.append(f'\n<a id="{folder.name}"></a>\n\n### {who["name"]}\n\n| Move | Command | Unlocked by | In the running game |\n|---|---|---|---|\n')
         for name in he["moves"]:
             m = read(folder / "moves" / f"{name}.json")
             where = ", in the air" if m.get("only_in_air") else ", also in the air" if m.get("in_air") and not m.get("grab") else ""
             where = ", in the air" if "grab" in m else where
             said = " or ".join(command(c) for c in m["commands"])
-            moves.append(f"| {m['title']} | {said}{where} | {POWERS[m['power']]} |\n")
-    body = [HEAD, "## Overview\n\n", "| Character | Special moves | Moves | Combos | Notes |\n|---|---|---:|---:|---|\n"]
+            moves.append(f"| {m['title']} | {said}{where} | {POWERS[m['power']]} | {seen(played.get((folder.name, name)))} |\n")
+    body = [HEAD, "## Overview\n\n", "| Character | Special moves | Loads | Moves | Combos | Notes |\n|---|---|---|---:|---:|---|\n"]
     body += [n + "\n" for n in names]
     body.append(f"\n{len(names)} characters, {total} special moves, {full} characters full.\n\n")
     body.append(TAIL)
-    body.append("## Moves\n\nF, B, U and D are forward, back, up and down, one after the other. HP, LP, HK and LK are the punches and kicks.\n")
+    body.append("## Moves\n\nF, B, U and D are forward, back, up and down, one after the other. HP, LP, HK and LK are the punches and kicks.\nThe last column has the health that the first enemy of Temple lost. Moves without damage are ice, nets, teleports, shields, invisibility, flight and lifts.\n")
     return "".join(body + moves)
 
 
@@ -125,7 +149,7 @@ or being thrown. The two hidden entries 28 and 29 of the Trilogy's list repeat o
 **Checked for each of them** in the running game: every state, every normal attack, the throw,
 falls and death by eye, every special move with an enemy, every combo until its last
 hit, and eight stages with random input. The [report](campaigns/soul/soul2.md) has the
-numbers. Nobody has played whole campaigns with all of them yet, and balance is a first guess.
+numbers, and the records are [moves.tsv](campaigns/soul/soul2/moves.tsv) and [combos.tsv](campaigns/soul/soul2/combos.tsv). Nobody has played whole campaigns with all of them yet, and balance is a first guess.
 
 """
 

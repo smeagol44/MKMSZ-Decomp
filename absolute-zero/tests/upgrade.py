@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Private: importing the Trilogy again into a folder that somebody already uses.
+
+  upgrade.py OLD/soul NEW/soul PROBE MKMSZ.z64 MKT.z64
+
+OLD/soul is the tool of a version that knows fewer fighters, such as SOUL I's
+(main at 89e1377). With it this makes a player's folder: its fighters, one of them
+edited, a character of the player's own, and another own one that has the name
+of a fighter of the new version, as a .soul file. Then the new version imports twice.
+
+Every file that was there has to stay as it is, nobody may be there twice, the second import
+may add nothing, and a new fighter has to play with the Trilogy image out of reach.
+"""
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+EDITED, OWN, SAME_NAME, NEW = "rayden", "my-own", "scorpion", "kabal"
+
+
+def run(*command):
+    done = subprocess.run([str(c) for c in command], capture_output=True, text=True, timeout=300)
+    if done.returncode:
+        sys.exit(f"{' '.join(map(str, command))}\n{done.stdout}{done.stderr}")
+    return done.stdout
+
+
+def files(folder):
+    return {str(p.relative_to(folder)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+def people(folder):
+    return sorted(p.stem if p.suffix == ".soul" else p.name for p in folder.iterdir())
+
+
+def check(good, text):
+    print("ok  " if good else "BAD ", text)
+    return good
+
+
+def main():
+    if len(sys.argv) != 6:
+        sys.exit(__doc__)
+    old, new, probe, image, donor = (Path(a).resolve() for a in sys.argv[1:])
+    good = True
+    with tempfile.TemporaryDirectory() as scratch:
+        folder, aside = Path(scratch) / "characters", Path(scratch) / "aside"
+        folder.mkdir()
+        run(old, "extract", donor, folder)
+        first = people(folder)
+        move = next(p for p in sorted((folder / EDITED / "moves").glob("*.json")) if '"damage"' in p.read_text())
+        text = json.loads(move.read_text())
+        move.write_text(json.dumps(text | {"title": "My Own Bolt"}, indent=2))
+        run(old, "new", folder, OWN, "Mine")
+        run(old, "new", aside, SAME_NAME, "Not That One")
+        run(old, "pack", aside / SAME_NAME, folder / f"{SAME_NAME}.soul")
+        before = files(folder)
+
+        said = run(new, "import", donor, folder).strip()
+        after, there = files(folder), people(folder)
+        good &= check(all(after.get(k) == v for k, v in before.items()), f"{len(before)} files of {len(first)} old, 1 own and 1 packed character are as they were")
+        good &= check(len(there) == len(set(there)), f"{said}, {len(there)} in all, nobody twice")
+        good &= check(set(first) | {OWN, SAME_NAME, NEW} <= set(there), "old, own and new ones are there")
+        good &= check(run(new, "import", donor, folder).strip() == "0 new" and files(folder) == after, "a second import adds and changes nothing")
+        good &= check("My Own Bolt" in move.read_text(), f"{EDITED} still has his edited move")
+        run(new, "check", *sorted(folder.iterdir()))
+        good &= check(True, "all of them load")
+        for who in (NEW, EDITED, OWN, f"{SAME_NAME}.soul"):
+            text = run(probe, image, "--stage", 0, "--seed", "abc", "--options", "powers", "--character", folder / who, "--run", "300:0,60:2000,3:10")
+            good &= check("unproven 0 missing 0" in text, f"{who} plays, without the Trilogy image")
+    return not good
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -7,7 +7,7 @@
 Inputs come from the packages themselves, so this works for any character.
 
 moves   Enters each move at some distances from the first enemy. It has to start.
-        Shows the most damage that it did, or "-" if it isn't a strike.
+        Shows the most damage from its start on, or "-" if it isn't a strike.
 combos  Enters each string of a character's combos close to the first enemy and
         looks for a timing at which every press hits.
 random  Plays by chance: walks, jumps, attacks and all moves, also mirrored and
@@ -31,7 +31,8 @@ WAY = {"forward": 0x2000, "back": 0x8000, "up": 0x1000, "down": 0x4000}
 BUTTON = {"high-punch": 0x10, "low-punch": 0x80, "high-kick": 0x20, "low-kick": 0x40, "block": 8, "run": 4}
 HELD_WAY = {"away": 0x8000, "toward": 0x2000, "up": 0x1000, "down": 0x4000}
 WAIT = 200  # the first inputs after a stage opens start no moves
-STARTED = {"603", "60b", "504"}
+STARTED = {"603", "60b"}
+HELD = {"504"}  # an air throw
 # Steps of walking, waiting and walking again that end close to the first enemy while he can be hit.
 CLOSE = ((342, 12, 5), (346, 48, 7))
 SPACES = (7, 5, 9, 11, 13, 16)
@@ -112,10 +113,15 @@ def moves(player, name):
             tape = [t for t in tape if t[0]]
             at = length(tape)
             states, fault = player.run(name, tape + [(100, 0)], range(at - 2, at + 98, 2))
-            started |= any(re.search(r" act (\S+)", s)[1] in STARTED for s in states)
+            actions = [re.search(r" act (\S+)", s)[1] for s in states]
             ice = [int(re.search(r" mana (\d+)", s)[1]) for s in states]
-            started |= any(b < a for a, b in zip(ice, ice[1:]))  # some leave his action as it is
-            most = max(most, sum(losses(states)))
+            grabs = "grab" in made
+            begun = [i for i, act in enumerate(actions) if act in (HELD if grabs else STARTED)]
+            if not begun and not grabs and not any(act in HELD for act in actions):
+                begun = [i for i in range(1, len(ice)) if ice[i] < ice[i - 1]]  # some leave his action as it is
+            if begun:  # damage before it is another attack's
+                started = True
+                most = max(most, sum(losses(states[max(begun[0] - 1, 0):])))
             wrong = wrong or fault
         good &= started and not wrong
         lines.append(f"{name}\t{move}\t{'started' if started else 'NOT STARTED'}\t{most or '-'}\t{wrong}")
