@@ -663,6 +663,29 @@ static void grab_files(Cast *cast, const Image *image)
     }
 }
 
+/* The game shows whoever is frozen in one row of blues, from dark to light.
+ * His colors get those that the game's own fighter has for the same light. */
+static void freeze(uint8_t *file, const uint16_t *color)
+{
+    enum { FROZEN_PALETTE = 0x45954 };
+    uint8_t ice[2 * BODY_COLORS];
+    memcpy(ice, file + FROZEN_PALETTE, sizeof ice);
+#define LIGHT(n) (2 * ((n) & 31) + 5 * ((n) >> 5 & 31) + ((n) >> 10 & 31))
+    for (int i = 1; i < BODY_COLORS; ++i) {
+        int best = 1, least = 1 << 20;
+        for (int k = 1; k < BODY_COLORS; ++k) {
+            const uint8_t *p = file + FIGHTER_PALETTE + 2 * k;
+            const int away = LIGHT(color[i]) - LIGHT(p[0] << 8 | p[1]);
+            if (away * away < least) {
+                least = away * away;
+                best = k;
+            }
+        }
+        memcpy(file + FROZEN_PALETTE + 2 * i, ice + 2 * best, 2);
+    }
+#undef LIGHT
+}
+
 /* Pictures and scripts of the body. The shapes come first, since a script's
  * words have to follow each other. */
 static void body(Body *y)
@@ -733,14 +756,8 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     uint8_t *file = image->data + FIGHTER_FILE_ROM;
     if (memcmp(file, clean + FIGHTER_FILE_ROM, FIGHTER_FILE_SIZE)) image_fail(image, "The fighter's file has changed", FIGHTER_FILE_ROM);
     his_file(y, clean + FIGHTER_FILE_ROM);
+    freeze(file, c->body_color);
     for (int i = 0; i < BODY_COLORS; ++i) half_to(file + FIGHTER_PALETTE + 2 * i, c->body_color[i]);
-    /* Scorpion waits at the start of the story in the player's body, with colors
-     * of his own. He gets this body's, with the clothes in yellow. */
-    for (int i = 0; i < BODY_COLORS; ++i) half_to(file + DOUBLE_PALETTE + 2 * i, c->body_color[i]);
-    for (unsigned i = 0; i < c->clothes.count; ++i) {
-        const unsigned at = c->clothes.entry[i];
-        half_to(file + DOUBLE_PALETTE + 2 * at, outfit_color(&(Outfit){.mode = OUTFIT_YELLOW}, c->clothes.own, c->body_color[at]));
-    }
     falls(y, image);
 
     arts(b, c, d);
@@ -820,29 +837,6 @@ void build_arrives(Machine *s, const Build *b, Word address)
 }
 
 /* ---- The rival ------------------------------------------------------------ */
-
-/* The game shows whoever is frozen in one row of blues, from dark to light.
- * His colors get those that the game's own fighter has for the same light. */
-static void freeze(uint8_t *file, const uint16_t *color)
-{
-    enum { FROZEN_PALETTE = 0x45954 };
-    uint8_t ice[2 * BODY_COLORS];
-    memcpy(ice, file + FROZEN_PALETTE, sizeof ice);
-#define LIGHT(n) (2 * ((n) & 31) + 5 * ((n) >> 5 & 31) + ((n) >> 10 & 31))
-    for (int i = 1; i < BODY_COLORS; ++i) {
-        int best = 1, least = 1 << 20;
-        for (int k = 1; k < BODY_COLORS; ++k) {
-            const uint8_t *p = file + FIGHTER_PALETTE + 2 * k;
-            const int away = LIGHT(color[i]) - LIGHT(p[0] << 8 | p[1]);
-            if (away * away < least) {
-                least = away * away;
-                best = k;
-            }
-        }
-        memcpy(file + FROZEN_PALETTE + 2 * i, ice + 2 * best, 2);
-    }
-#undef LIGHT
-}
 
 void rival_build(Rival *r, const Character *c, Image *image, const uint8_t *clean)
 {

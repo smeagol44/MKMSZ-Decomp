@@ -1,6 +1,7 @@
 /* Character packages without any media: the starter, what is wrong with a
  * package, the installed ones and a move's steps.
  *   character_test FOLDER    (made anew, in the build folder) */
+#include "build.h"
 #include "character.h"
 #include "extract.h"
 #include "roster.h"
@@ -132,6 +133,67 @@ static bool character_there(const char *path)
     return c != NULL;
 }
 
+static Word big(const uint8_t *p)
+{
+    return (Word)p[0] << 24 | (Word)p[1] << 16 | (Word)p[2] << 8 | p[3];
+}
+static void put_big(uint8_t *p, Word n)
+{
+    for (int i = 0; i < 4; ++i) p[i] = (uint8_t)(n >> (24 - 8 * i));
+}
+
+/* A second fighter in an image that has only the places that he changes. */
+static int rival(void)
+{
+    enum { KIND = 0xa0f6c, PACKAGE = 0xb2108, OPENING = 0xcb144, FROZEN = 0x45954, FALL = 0x1e };
+    static const Word loads[][3] = {{0, 0x3c028029, 0x8c421c10}, {0x38, 0x3c118029, 0x8e311c10}, {0x64, 0x3c028029, 0x8c421c10},
+                                    {0x1d4, 0x3c028029, 0x8c421c10}, {0x1f8, 0x3c028029, 0x8c421c10}};
+    uint8_t *clean = calloc(1, 16 << 20), *file = clean ? clean + FIGHTER_FILE_ROM : NULL;
+    Character *c = character_open(in("ada"), error);
+    CHECK(clean && c);
+    put_big(clean + KIND, 0x802e6e48);
+    put_big(clean + PACKAGE, 0x802e6e48);
+    for (int i = 0; i < 5; ++i) put_big(clean + OPENING + loads[i][0], loads[i][1]), put_big(clean + OPENING + loads[i][0] + 4, loads[i][2]);
+    put_big(file + 4 * FALL, 0x1000);
+    /* Two lights, and their ice. */
+    file[FIGHTER_PALETTE + 2 * 32] = 0x7f, file[FIGHTER_PALETTE + 2 * 32 + 1] = 0xff;
+    for (int i = 0; i < 256; ++i) file[FROZEN + 2 * i] = i == 32 ? 0x55 : 0x11;
+    for (int own = 0; own < 2; ++own) {
+        Image image = image_open(clean);
+        Rival r;
+        CHECK(image.data);
+        rival_build(&r, own ? c : NULL, &image, clean);
+        snprintf(error, sizeof error, "%s", image.error);
+        CHECK(!*error && !r.body.full && r.body.at == (Word)RIVAL_VA && r.body.size < r.body.limit);
+        const uint8_t *his = r.body.region;
+        /* The game finds his file by his kind, in the opening too, and never the player's. */
+        CHECK(big(image.data + KIND) == r.pointer && big(image.data + PACKAGE) == r.pointer && big(his + r.pointer - r.body.at) == r.body.at);
+        for (int i = 0; i < 5; ++i) {
+            const Word high = big(image.data + OPENING + loads[i][0]), low = big(image.data + OPENING + loads[i][0] + 4);
+            CHECK((high << 16) + (Word)(int16_t)low == r.pointer && high >> 16 == loads[i][1] >> 16 && low >> 16 == loads[i][2] >> 16);
+        }
+        /* The picks lie in his own fall, at the same places as the player's in the game's. */
+        CHECK(own ? r.fall > r.body.at + FIGHTER_FILE_SIZE && r.fall < r.pointer : r.fall == r.body.at + 0x1000);
+        if (!own) CHECK(r.fall_at[0] == r.fall + 4 && r.fall_at[4] == r.fall + 28 && !r.body.words);
+        for (int i = 0; i < RIVAL_HOOKS; ++i) CHECK(r.fall_at[i] >= r.fall && r.fall_at[i] < r.pointer);
+        /* All that is filled in later lies in him and leads into him. */
+        for (unsigned i = 0; i < r.body.words; ++i) {
+            const BuildWord w = r.body.word[i];
+            const Word at = w.at & 0x80000000u ? w.at - r.body.at : w.at;
+            CHECK(at + 4 <= r.body.size && w.to - r.body.at < r.body.size);
+        }
+        if (own) {
+            CHECK(!memcmp(his + FIGHTER_PALETTE, his + DOUBLE_PALETTE, 2 * BODY_COLORS));
+            for (int i = 1; i < BODY_COLORS; ++i) CHECK(his[FROZEN + 2 * i] == 0x55 || his[FROZEN + 2 * i] == 0x11);
+        } else CHECK(!memcmp(his, file, FIGHTER_FILE_SIZE));
+        rival_free(&r);
+        free(image.data);
+    }
+    character_close(c);
+    free(clean);
+    return 0;
+}
+
 static int installed(void)
 {
     char id[SOUL_ID], kept[ROSTER_PATH];
@@ -223,8 +285,8 @@ int main(int argc, char **argv)
     if (argc != 2) return 2;
     snprintf(root, sizeof root, "%s", argv[1]);
     clear();
-    if (!soul_folder(root) || starter() || refusals() || vocabulary() || installed() || imported()) return 1;
+    if (!soul_folder(root) || starter() || refusals() || rival() || vocabulary() || installed() || imported()) return 1;
     clear();
-    puts("Characters: the starter, 14 refusals, more of the vocabulary and the installed ones");
+    puts("Characters: the starter, 14 refusals, a rival, more of the vocabulary and the installed ones");
     return 0;
 }
