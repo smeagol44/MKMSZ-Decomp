@@ -87,7 +87,7 @@ static void apply_setting(Shell *s, Play *game)
 }
 
 static const char uncopied[] =
-    "Your earlier saves couldn't be copied, so Play is on hold. Check free space and permissions.";
+    "Your earlier saves couldn't be copied, so Story is on hold. Check free space and permissions.";
 
 static void remember(Shell *s)
 {
@@ -117,10 +117,10 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
         remember(s);
     }
     if (s->rom && s->profile.pending) SDL_strlcpy(notice, uncopied, sizeof notice);
-    front_open(&s->front, s->live, saved_stage(s->profile.folder), s->rom != NULL, notice);
     desk_open(&s->desk, s->profile.folder);
-    s->front.hub = &s->desk.hub;
-    front_refresh(&s->front);
+    /* The story's rows show the difficulty that the settings keep. */
+    s->desk.hub.tale.value[CHOICE_DIFFICULTY] = (int)s->live->difficulty;
+    front_open(&s->front, s->live, &s->desk.hub, s->rom != NULL, notice);
     open_pad(&s->devices);
     if (s->devices.pad) s->front.input = INPUT_PAD;
 }
@@ -134,11 +134,16 @@ void shell_close(Shell *s)
     profile_close(&s->profile);
 }
 
+static void enter_hub(Shell *s, HubScreen door)
+{
+    s->front.door = door;
+    desk_enter(&s->desk, door);
+    front_hub(&s->front);
+}
+
 void shell_randomizer(Shell *s)
 {
-    if (!s->rom) return;
-    desk_enter(&s->desk);
-    front_hub(&s->front);
+    if (s->rom) enter_hub(s, HUB_HOME);
 }
 
 /* ---- Input ---- */
@@ -385,7 +390,7 @@ Request shell_step(Shell *s, Play *game)
     return r;
 }
 
-/* ---- The Randomizer ---- */
+/* ---- Story, Randomizer and characters ---- */
 
 /* The system's keyboard, on a screen or not, while a seed is typed. */
 static void follow_typing(Shell *s)
@@ -400,17 +405,23 @@ static void follow_typing(Shell *s)
 /* What its menus ask for. True: a game is open. */
 static bool serve(Shell *s, Play **game)
 {
+    const Hub *h = &s->desk.hub;
     const HubRequest wanted = hub_take(&s->desk.hub);
-    if (wanted == HUB_CLOSE && s->desk.hub.screen == HUB_SOUL) front_extras(&s->front);
-    else if (wanted == HUB_CLOSE) front_menu(&s->front);
+    if (s->live->difficulty != (unsigned)h->tale.value[CHOICE_DIFFICULTY]) {
+        s->live->difficulty = (unsigned)h->tale.value[CHOICE_DIFFICULTY];
+        setting_copy(&s->profile.prefs, s->live, SETTING_DIFFICULTY);
+        save(s);
+    }
+    if (wanted == HUB_CLOSE) front_outside(&s->front);
+    else if (wanted == HUB_STORY) front_story(&s->front);
     else if (wanted == HUB_IMAGE || wanted == HUB_PACKAGE) open_dialog(s, wanted == HUB_PACKAGE);
     else if (desk_serve(&s->desk, wanted, s->rom, s->muted, game)) {
         s->clock = SDL_GetTicksNS();
         if (!*game) return false;
         set_levels(s, *game);
         s->hosted = true;
-        s->front.leave_label = s->desk.story ? "Leave" : "Stage map";
-        s->front.leave_text = desk_leaving(&s->desk);
+        s->front.leave_label = "Stage map";
+        s->front.leave_text = "Your run is kept. The stage itself starts again.";
         front_game(&s->front);
         return true;
     }
@@ -421,14 +432,20 @@ static bool serve(Shell *s, Play **game)
 
 static Play *load(Shell *s)
 {
-    Play *game = campaign_open(s->rom, s->profile.folder, false, s->muted, 0, 0,
-                               s->live->difficulty, s->front.resume);
+    Play *game = desk_tell(&s->desk, s->rom, s->muted);
     if (!game) {
         SDL_Log("Game: %s", SDL_GetError());
         return NULL;
     }
     set_levels(s, game);
     return game;
+}
+
+/* The story didn't start. Back to its menu, with the reason. */
+static void explain(Shell *s, const char *text, bool good)
+{
+    enter_hub(s, HUB_TALE);
+    hub_say(&s->desk.hub, text, good);
 }
 
 Play *shell_menu(Shell *s)
@@ -451,8 +468,8 @@ Play *shell_menu(Shell *s)
         uint64_t began = SDL_GetTicksNS();
         const Screen before = s->front.screen;
         Request r = shell_step(s, NULL);
-        if (s->front.screen == SCREEN_HUB && before == SCREEN_MAIN) desk_enter(&s->desk);
-        if (s->front.screen == SCREEN_HUB && before == SCREEN_EXTRAS) desk_manage(&s->desk);
+        if (s->front.screen == SCREEN_HUB && (before == SCREEN_PLAY || before == SCREEN_EXTRAS))
+            desk_enter(&s->desk, s->front.door);
         follow_typing(s);
         if (s->front.screen == SCREEN_SPLASH) SDL_HideCursor();
         /* The requests below can take a moment, so show the frame first. */
@@ -481,20 +498,21 @@ Play *shell_menu(Shell *s)
                 /* Offer what was copied before anything new starts. */
                 bool copied = profile_adopt(&s->profile);
                 if (copied) save(s);
-                front_saved(&s->front, copied ? saved_stage(s->profile.folder) : NULL);
-                front_failed(&s->front, SCREEN_MAIN, copied ? "Your earlier saves are here now." : uncopied);
-                s->front.good = copied;
+                explain(s, copied ? "Your earlier saves are here now." : uncopied, copied);
                 s->clock = SDL_GetTicksNS();
                 break;
             }
             game = load(s);
             if (game) s->front.loaded = true;
             else {
+                char reason[sizeof s->desk.hub.notice];
+                SDL_strlcpy(reason, SDL_GetError(), sizeof reason);
                 const char *problem = rom_problem(s->rom);
                 if (problem) front_failed(&s->front, SCREEN_ROM, problem);
-                else front_failed(&s->front, SCREEN_MAIN,
-                                  s->front.resume ? "The saved game can't be loaded. Its file was left as it is."
-                                                  : "The game can't be started.");
+                /* The reason helps whoever changes a character. */
+                else if (s->desk.hub.tale.value[CHOICE_FIGHTER] || *s->desk.hub.tale.absent) explain(s, reason, false);
+                else explain(s, s->desk.hub.resume ? "The saved game can't be loaded. Its file was left as it is."
+                                                   : "The game can't be started.", false);
             }
             s->clock = SDL_GetTicksNS();
             break;
@@ -521,7 +539,6 @@ Play *shell_menu(Shell *s)
 
 void shell_return(Shell *s, const char *problem)
 {
-    front_saved(&s->front, saved_stage(s->profile.folder));
     if (s->hosted) {
         s->hosted = false;
         s->front.leave_label = s->front.leave_text = NULL;
@@ -562,6 +579,7 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     } stops[] = {
         {"main", {0}, 0, 2},
         {"play", {NAV_ACCEPT}, 1, 1},
+        {"play-randomizer", {NAV_DOWN}, 1, 1},
         {"options", {NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 3, 1},
         {"video", {NAV_ACCEPT, NAV_DOWN, NAV_DOWN}, 3, 1},
         {"video-textures", {NAV_DOWN, NAV_DOWN, NAV_DOWN}, 3, 1},
@@ -569,8 +587,8 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
         {"controls", {NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 3, 1},
         {"binds", {NAV_ACCEPT, NAV_DOWN}, 2, 1},
         {"binds-waiting", {NAV_ACCEPT}, 1, .3f},
-        {"game", {NAV_BACK, NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 5, 1},
-        {"splash", {NAV_BACK, NAV_BACK, NAV_UP, NAV_ACCEPT, NAV_ACCEPT}, 5, 1.8f},
+        {"gameplay", {NAV_BACK, NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 5, 1},
+        {"extras", {NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 4, 1},
     };
     (void)window;
     if (!SDL_CreateDirectory(folder)) return false;
@@ -578,9 +596,12 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     Front front;
     char file[1024];
     bool ok = true;
+    Hub hub;
+    hub_open(&hub);
+    hub.tale.value[CHOICE_DIFFICULTY] = (int)prefs.difficulty;
 #define SHOT(name, seconds)                                                                                  \
     (SDL_snprintf(file, sizeof file, "%s/%s.png", folder, name), ok = ok && settle(renderer, &front, seconds, file))
-    front_open(&front, &prefs, NULL, false, NULL);
+    front_open(&front, &prefs, &hub, false, NULL);
     SHOT("rom", 1);
     front.hover = true;
     SHOT("rom-drop", .1f);
@@ -591,7 +612,7 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     SHOT("rom-refused", .5f);
     front_close(&front);
 
-    front_open(&front, &prefs, "Earth", true, NULL);
+    front_open(&front, &prefs, &hub, true, NULL);
     for (size_t i = 0; i < SDL_arraysize(stops); ++i) {
         for (int j = 0; j < stops[i].count; ++j) {
             front_nav(&front, stops[i].moves[j]);
@@ -604,55 +625,75 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const char *folder)
     front_nav(&front, NAV_UP);
     front_nav(&front, NAV_ACCEPT);
     SHOT("pause-leave", 1);
-    front_close(&front);
+    front_menu(&front);
+    front_story(&front);
+    for (int k = 0; k < 40; ++k) front_tick(&front, 1.f / 60);
+    SHOT("splash", 1.8f);
 
-    /* The Randomizer: a new run, its map and the extras. */
-    Hub hub;
-    RunOptions rules;
-    hub_open(&hub);
-    SDL_strlcpy(hub.draft.seed, "0123456789ABCDEF", sizeof hub.draft.seed);
-    front_open(&front, &prefs, NULL, true, NULL);
-    front.hub = &hub;
-    front_hub(&front);
-    hub_enter(&hub);
-    SHOT("randomizer", 1);
-    hub_nav(&hub, HUB_ACCEPT);
-    SHOT("randomizer-new", 1);
-    choices_run(&hub.draft, &rules);
-    hub.rules = hub.draft;
-    hub.have_run = plan_make(&rules.plan, &hub.plan);
-    run_new(&rules, &hub.run);
-    hub_enter(&hub);
-    ok = ok && hub.have_run;
-    SHOT("randomizer-map", 1);
-    for (int i = 0; i < 2; ++i) hub_nav(&hub, HUB_DOWN);
-    hub_nav(&hub, HUB_ACCEPT);
-    SHOT("randomizer-extras", 1);
-    /* The characters, with the example as the only one. */
+    /* The story, before and after there is a save. */
     char problem[SOUL_REASON];
     Roster roster = {0};
+    RunOptions rules;
+#define PRESS(nav, times)                                                                                    \
+    for (int i = 0; i < (times); ++i) hub_nav(&hub, nav)
+    SDL_strlcpy(hub.draft.seed, "0123456789ABCDEF", sizeof hub.draft.seed);
+    front_hub(&front);
+    hub_enter(&hub, HUB_TALE);
+    SHOT("story", 1);
+    hub.saved[0] = "Earth";
+    hub_enter(&hub, HUB_TALE);
+    SHOT("story-saved", 1);
+    PRESS(HUB_DOWN, 3);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("story-settings", 1);
+    /* Characters, with the example as the only one. */
+    hub_enter(&hub, HUB_SOUL);
+    SHOT("soul", 1);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("soul-import", 1);
     SDL_snprintf(file, sizeof file, "%s/characters", folder);
     ok = ok && (soul_list(file, false, NULL, NULL) || starter_write(file, "example", "Example", problem));
     roster_open(&roster, file);
     hub_roster(&hub, &roster);
-    choice_step(&hub.draft, CHOICE_FIGHTER, 1);
-    hub_nav(&hub, HUB_DOWN);
-    hub_nav(&hub, HUB_ACCEPT);
     ok = ok && roster.ready == 1;
-    SHOT("randomizer-characters", 1);
-    /* Extras of the main menu, and from there the same list to manage. */
-    front_menu(&front);
-    SHOT("main-randomizer", 2);
-    front_extras(&front);
-    SHOT("extras", 1);
-    front_hub(&front);
-    hub_soul(&hub);
-    SHOT("soul", 1);
-    for (int i = 0; i < 2; ++i) hub_nav(&hub, HUB_DOWN);
-    hub_nav(&hub, HUB_ACCEPT);
-    SHOT("soul-characters", 1);
-    hub_nav(&hub, HUB_DOWN);
+    choice_step(&hub.tale, CHOICE_FIGHTER, 1);
+    hub_nav(&hub, HUB_BACK);
+    PRESS(HUB_DOWN, 1);
+    PRESS(HUB_ACCEPT, 1);
+    PRESS(HUB_DOWN, 1);
+    SHOT("soul-manage", 1);
+    PRESS(HUB_DOWN, 1);
     SHOT("soul-example", 1);
+    hub_enter(&hub, HUB_TALE);
+    PRESS(HUB_DOWN, 2);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("story-character", 1);
+
+    /* The Randomizer: a new run, its rules and its map. */
+    hub_enter(&hub, HUB_HOME);
+    SHOT("randomizer", 1);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("randomizer-new", 1);
+    PRESS(HUB_DOWN, 2);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("randomizer-rules", 1);
+    choices_run(&hub.draft, &rules);
+    hub.rules = hub.draft;
+    hub.have_run = plan_make(&rules.plan, &hub.plan);
+    run_new(&rules, &hub.run);
+    ok = ok && hub.have_run;
+    hub_enter(&hub, HUB_HOME);
+    SHOT("randomizer-run", 1);
+    PRESS(HUB_DOWN, 1);
+    PRESS(HUB_ACCEPT, 2);
+    SHOT("randomizer-replace", 1);
+    hub_enter(&hub, HUB_MAP);
+    SHOT("randomizer-map", 1);
+    PRESS(HUB_DOWN, 2);
+    PRESS(HUB_RIGHT, 1);
+    PRESS(HUB_ACCEPT, 1);
+    SHOT("randomizer-settings", 1);
+#undef PRESS
     roster_close(&roster);
     front_close(&front);
 #undef SHOT

@@ -7,7 +7,7 @@
 
 enum { OUTFIT_COLORS = 31 };
 /* The choices. From 1 to 7: red, green, purple, orange, yellow, cyan, pink. */
-enum { OUTFIT_OWN, OUTFIT_SEED = 8, OUTFIT_RAINBOW, OUTFIT_HUE };
+enum { OUTFIT_OWN, OUTFIT_YELLOW = 5, OUTFIT_SEED = 8, OUTFIT_RAINBOW, OUTFIT_HUE };
 /* What the clothes are to begin with. Sub-Zero's blue takes red and green by
  * swapped channels, which keeps every shade; another's blue doesn't. */
 typedef enum { OWN_SUBZERO, OWN_RED, OWN_GREEN, OWN_BLUE } OwnColor;

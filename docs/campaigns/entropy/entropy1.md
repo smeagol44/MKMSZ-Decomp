@@ -74,7 +74,7 @@ follow the recipe when a stage opens, in about a tenth of a second.
 | Automatic turning, one attack button, simple special moves, jump on the kicks, automatic running | Yes. Special moves and jump for Sub-Zero only, as in the reference |
 | Minimap with items, keys, enemies | Yes, beside the 4:3 picture or over the sides of a wide one |
 | Sektor, Reptile, Rayden, Cyber Smoke | Yes: body, sounds, icons, help texts and every move |
-| Fighter without the Randomizer | **Play the story**, with its own save |
+| Fighter without the Randomizer | Yes. **Play the story** then, **Play → Story → Character** since the menus were reorganized |
 | "Toasty!" | Yes, same hits, odds and timing |
 | Voices of Temple's opening | Yes, same voice for the same seed |
 | `.z64`, `.v64`, `.n64` | For the Trilogy image. The game's own image still has to be `.z64` |

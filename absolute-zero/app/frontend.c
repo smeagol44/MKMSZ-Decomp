@@ -14,7 +14,7 @@
 /* Seconds to press the key or button to assign. */
 #define WAIT 6
 
-static const char *const page_names[PAGE_COUNT] = {"Video", "Audio", "Controls", "Game"};
+static const char *const page_names[PAGE_COUNT] = {"Video", "Audio", "Controls", "Gameplay"};
 
 static void add(Front *f, Item item, const char *label)
 {
@@ -41,8 +41,6 @@ static void add_page(Front *f, Page page)
     if (page == PAGE_CONTROLS) add(f, ITEM_BINDS, "Keys and buttons");
     for (int i = 0; i < SETTING_COUNT; ++i) {
         if (setting_page((Setting)i) != page) continue;
-        /* The running game was started with its difficulty. */
-        if (i == SETTING_DIFFICULTY && f->behind == SCREEN_PAUSE) continue;
         add_setting(f, ITEM_SETTING, setting_label((Setting)i), (Setting)i);
     }
     if (page == PAGE_CONTROLS) add(f, ITEM_DEFAULTS, "Restore defaults");
@@ -54,22 +52,18 @@ void front_refresh(Front *f)
     switch (f->screen) {
     case SCREEN_ROM:
         add(f, ITEM_BROWSE, "Browse");
-        if (f->first) add(f, ITEM_EXIT, "Exit");
+        if (f->first) add(f, ITEM_EXIT, "Quit");
         else add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_MAIN:
         add(f, ITEM_PLAY, "Play");
-        if (f->hub) {
-            add(f, ITEM_RANDOMIZER, "Randomizer");
-            add(f, ITEM_EXTRAS, "Extras");
-        }
         add(f, ITEM_OPTIONS, "Options");
-        add(f, ITEM_EXIT, "Exit");
+        add(f, ITEM_EXTRAS, "Extras");
+        add(f, ITEM_EXIT, "Quit");
         break;
     case SCREEN_PLAY:
-        add(f, ITEM_CONTINUE, "Continue");
-        SDL_strlcpy(f->rows[0].value, f->saved ? f->saved : "", sizeof f->rows[0].value);
-        add_setting(f, ITEM_NEW, "New game", SETTING_DIFFICULTY);
+        add(f, ITEM_STORY, "Story");
+        add(f, ITEM_RANDOMIZER, "Randomizer");
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_EXTRAS:
@@ -113,6 +107,8 @@ int front_rows(const Front *f)
     return f->screen == SCREEN_BROWSE ? f->entry_count : f->count;
 }
 
+static void open_folder(Front *f, const char *folder, const char *came_from);
+
 static void enter(Front *f, Screen screen)
 {
     f->screen = f->next = screen;
@@ -122,7 +118,8 @@ static void enter(Front *f, Screen screen)
         f->splash_time = 0;
         f->asked = f->loaded = false;
     }
-    if (screen != SCREEN_BROWSE) f->selected = f->last[screen];
+    if (screen == SCREEN_BROWSE) open_folder(f, NULL, NULL);
+    else f->selected = f->last[screen];
     front_refresh(f);
     if (f->selected >= front_rows(f)) f->selected = 0;
     f->marker = (float)f->selected;
@@ -141,11 +138,23 @@ static void say(Front *f, const char *text, bool good)
     f->good = good;
 }
 
-void front_open(Front *f, Settings *prefs, const char *saved, bool have_rom, const char *notice)
+const char *front_note(const Front *f)
+{
+    if (f->screen == SCREEN_BROWSE || !f->count) return "";
+    switch (f->rows[f->selected].item) {
+    case ITEM_STORY: return "The original campaign, with any character you have";
+    case ITEM_RANDOMIZER: return "Eight open stages. Keys, powers and items lie somewhere else each time";
+    case ITEM_SOUL: return "Scriptable Object & Unit Loader: import characters and manage them";
+    case ITEM_SETTING: return setting_note(f->prefs, f->rows[f->selected].setting);
+    default: return "";
+    }
+}
+
+void front_open(Front *f, Settings *prefs, Hub *hub, bool have_rom, const char *notice)
 {
     *f = (Front){0};
     f->prefs = prefs;
-    f->saved = saved;
+    f->hub = hub;
     f->first = !have_rom;
     f->accept = "A";
     f->back = "B";
@@ -221,6 +230,7 @@ static void list_places(Front *f)
                  {SDL_FOLDER_DOCUMENTS, "Documents"},
                  {SDL_FOLDER_DESKTOP, "Desktop"},
                  {SDL_FOLDER_HOME, "Home"}};
+    put_entry(f, "Back", NULL, true);
     for (size_t i = 0; i < SDL_arraysize(known); ++i) {
         const char *path = SDL_GetUserFolder(known[i].which);
         if (path && SDL_GetPathInfo(path, NULL)) put_entry(f, known[i].name, path, true);
@@ -254,7 +264,7 @@ static void open_folder(Front *f, const char *folder, const char *came_from)
         memmove(f->entries + 1, f->entries, sizeof(Entry) * (size_t)(f->entry_count - 1));
         f->entries[0] = up;
     } else list_places(f);
-    f->selected = path && f->entry_count > 1 ? 1 : 0;
+    f->selected = f->entry_count > 1 ? 1 : 0;
     for (int i = 0; from && i < f->entry_count; ++i)
         if (f->entries[i].path && !strcmp(f->entries[i].path, from)) f->selected = i;
     f->top = SDL_max(0, f->selected - LIST_VISIBLE + 1);
@@ -288,7 +298,6 @@ void front_browse(Front *f)
 {
     if (f->screen != SCREEN_ROM && f->screen != SCREEN_HUB) return;
     f->picker = f->screen;
-    open_folder(f, NULL, NULL);
     go(f, SCREEN_BROWSE);
 }
 
@@ -342,12 +351,6 @@ void front_failed(Front *f, Screen screen, const char *problem)
     enter(f, screen);
 }
 
-void front_saved(Front *f, const char *saved)
-{
-    f->saved = saved;
-    front_refresh(f);
-}
-
 void front_pause(Front *f)
 {
     f->last[SCREEN_PAUSE] = f->last[SCREEN_LEAVE] = 0;
@@ -371,16 +374,23 @@ void front_hub(Front *f)
     enter(f, SCREEN_HUB);
 }
 
-void front_extras(Front *f)
+void front_outside(Front *f)
 {
+    f->behind = SCREEN_MAIN;
     say(f, NULL, false);
-    enter(f, SCREEN_EXTRAS);
+    f->last[SCREEN_PLAY] = f->door == HUB_HOME; /* the row that leads back in */
+    enter(f, f->door == HUB_SOUL ? SCREEN_EXTRAS : SCREEN_PLAY);
 }
 
 void front_game(Front *f)
 {
     enter(f, SCREEN_GAME);
     f->curtain = 1;
+}
+
+void front_story(Front *f)
+{
+    go(f, SCREEN_SPLASH);
 }
 
 /* ---- Input ---- */
@@ -435,10 +445,11 @@ static void change(Front *f, const Row *row, int direction)
     front_refresh(f);
 }
 
-static void play(Front *f, bool resume)
+static void go_in(Front *f, HubScreen door)
 {
-    f->resume = resume;
-    go(f, SCREEN_SPLASH);
+    f->door = door;
+    say(f, NULL, false);
+    go(f, SCREEN_HUB);
 }
 
 static void activate(Front *f)
@@ -462,21 +473,14 @@ static void activate(Front *f)
     case ITEM_EXIT: f->request = REQUEST_EXIT; break;
     case ITEM_PLAY:
         say(f, NULL, false);
-        if (f->saved) {
-            f->last[SCREEN_PLAY] = 0;
-            go(f, SCREEN_PLAY);
-        } else play(f, false);
+        go(f, SCREEN_PLAY);
         break;
-    case ITEM_CONTINUE: play(f, true); break;
-    case ITEM_NEW: play(f, false); break;
+    case ITEM_STORY: go_in(f, HUB_TALE); break;
+    case ITEM_RANDOMIZER: go_in(f, HUB_HOME); break;
+    case ITEM_SOUL: go_in(f, HUB_SOUL); break;
     case ITEM_EXTRAS:
         say(f, NULL, false);
         go(f, SCREEN_EXTRAS);
-        break;
-    case ITEM_RANDOMIZER:
-    case ITEM_SOUL:
-        say(f, NULL, false);
-        go(f, SCREEN_HUB);
         break;
     case ITEM_OPTIONS:
         say(f, NULL, false);
@@ -574,7 +578,7 @@ Box front_box(const Front *f, int row)
 {
     float y = (float)row;
     switch (f->screen) {
-    case SCREEN_MAIN: return (Box){440, (f->hub ? 408 : 436) + (f->hub ? 44 : 56) * y, 400, f->hub ? 40 : 48};
+    case SCREEN_MAIN: return (Box){440, 412 + 52 * y, 400, 46};
     case SCREEN_ROM: return (Box){520, 418 + 58 * y + (y > 0 ? 100 : 0), 240, 48};
     case SCREEN_BROWSE: return (Box){240, 170 + 44 * (y - (float)f->top), 800, 42};
     case SCREEN_OPTIONS: return (Box){460, 176 + 58 * y, 360, 48};

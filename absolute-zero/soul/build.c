@@ -661,6 +661,13 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     if (memcmp(file, clean + FIGHTER_FILE_ROM, FIGHTER_FILE_SIZE)) image_fail(image, "The fighter's file has changed", FIGHTER_FILE_ROM);
     his_file(y, clean + FIGHTER_FILE_ROM);
     for (int i = 0; i < BODY_COLORS; ++i) half_to(file + FIGHTER_PALETTE + 2 * i, c->body_color[i]);
+    /* Scorpion waits at the start of the story in the player's body, with colors
+     * of his own. He gets this body's, with the clothes in yellow. */
+    for (int i = 0; i < BODY_COLORS; ++i) half_to(file + DOUBLE_PALETTE + 2 * i, c->body_color[i]);
+    for (unsigned i = 0; i < c->clothes.count; ++i) {
+        const unsigned at = c->clothes.entry[i];
+        half_to(file + DOUBLE_PALETTE + 2 * at, outfit_color(&(Outfit){.mode = OUTFIT_YELLOW}, c->clothes.own, c->body_color[at]));
+    }
     falls(y, image);
 
     arts(b, c, d);

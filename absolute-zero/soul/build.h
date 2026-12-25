@@ -3,12 +3,12 @@
 /* A character as the game's own data: what a package holds becomes pictures,
  * scripts, commands and sounds in the forms that the game reads, and the
  * numbers that the runtime of moves goes by (act.h). Most of it lies in the
- * character's part of memory; his file in the image only changes its palette. */
+ * character's part of memory; his file in the image only changes its palettes. */
 #include "character.h"
 #include "image.h"
 
 /* His file in the cartridge and the parts of it. */
-enum { FIGHTER_FILE = 0x87, FIGHTER_FILE_ROM = 0x748920, FIGHTER_FILE_SIZE = 0x459e0, FIGHTER_PALETTE = 0x4584c };
+enum { FIGHTER_FILE = 0x87, FIGHTER_FILE_ROM = 0x748920, FIGHTER_FILE_SIZE = 0x459e0, FIGHTER_PALETTE = 0x4584c, DOUBLE_PALETTE = 0x458d0 };
 
 /* The game counts from the start of his file, whose place in memory a stage
  * decides. These words are written when it's known. */
