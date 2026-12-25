@@ -20,6 +20,8 @@ typedef enum {
     HUB_SETTINGS, /* of the story or the Randomizer */
     HUB_ROSTER,   /* to choose who plays, or from S.O.U.L. to manage them */
     HUB_IMPORT,
+    HUB_MEMBER,   /* one of them, to delete or to import again */
+    HUB_SURE,     /* before something of the player's goes */
     HUB_SCREENS
 } HubScreen;
 typedef enum { HUB_UP, HUB_DOWN, HUB_LEFT, HUB_RIGHT, HUB_ACCEPT, HUB_BACK } HubNav;
@@ -34,6 +36,9 @@ typedef enum {
     HUB_IMAGE,  /* choose the other image */
     HUB_PACKAGE, /* choose a package */
     HUB_EXAMPLE, /* write one to begin with */
+    HUB_DELETE,  /* hub_target */
+    HUB_AGAIN,   /* import hub_target again */
+    HUB_UPDATE,  /* import again whoever an older version imported */
     HUB_FOLDER, /* show where the characters lie */
     HUB_LIST,   /* write down where everything is */
     HUB_SEED    /* a new seed into Hub.draft */
@@ -44,7 +49,8 @@ typedef struct {
 } HubBox;
 typedef enum {
     ROW_CHOICE, ROW_SEED, ROW_BEGIN, ROW_CONTINUE, ROW_NEW, ROW_RULES, ROW_SETTINGS, ROW_ROSTER, ROW_LIST, ROW_BACK,
-    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_SLOT, ROW_MEMBER, ROW_IMPORT, ROW_IMAGE, ROW_PACKAGE, ROW_EXAMPLE, ROW_FOLDER
+    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_SLOT, ROW_MEMBER, ROW_IMPORT, ROW_IMAGE, ROW_PACKAGE, ROW_EXAMPLE, ROW_FOLDER,
+    ROW_AGAIN, ROW_DELETE, ROW_UPDATE
 } HubItem;
 typedef struct {
     HubItem item;
@@ -60,6 +66,8 @@ typedef struct Hub {
     bool story;                /* the settings and the character are the story's */
     HubRow rows[HUB_ROWS];
     int count, selected, top;
+    int target;             /* his place in the roster, or -1 */
+    HubRequest sure;        /* what HUB_SURE asks about */
     Choices draft;          /* for a new run, and the Randomizer's settings in use */
     Choices tale;           /* the story's. Of a run's rules it has the difficulty */
     Choices parked;         /* those of the story in the other save slot */
@@ -108,6 +116,10 @@ const char *hub_note(const Hub *h);
 bool hub_row_open(const Hub *h, int row);
 bool hub_scrolls(const Hub *h);
 bool hub_manages(const Hub *h); /* the characters, instead of choosing one */
+/* The character that HUB_MEMBER is about, or NULL. */
+const RosterMember *hub_target(const Hub *h);
+/* What a deletion changes beside the package, or "". */
+const char *hub_loss(const Hub *h);
 /* The character in the row, NULL for Sub-Zero and for other rows. */
 const RosterMember *hub_member(const Hub *h, int row);
 bool hub_row_steps(const Hub *h, int row); /* left and right change it */

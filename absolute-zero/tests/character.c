@@ -2,8 +2,10 @@
  * package, the installed ones and a move's steps.
  *   character_test FOLDER    (made anew, in the build folder) */
 #include "character.h"
+#include "extract.h"
 #include "roster.h"
 #include "starter.h"
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,7 +55,7 @@ static int starter(void)
     CHECK(!starter_write(root, "ada", "Ada", error)); /* never over another one */
     Character *c = character_open(in("ada"), error);
     CHECK(c && !strcmp(c->id, "ada") && !strcmp(c->name, "Ada") && c->moves == 2 && c->commands == 2 && c->sounds == 2);
-    for (const StateSlot *s = state_slots; s->name; ++s) CHECK(character_animation(c, s->name) >= 0 || !strncmp(s->name, "combo-", 6)); /* more combos are extra */
+    for (const StateSlot *s = state_slots; s->name; ++s) CHECK(character_animation(c, s->name) >= 0 || !strncmp(s->name, "combo-", 6) || !strcmp(s->name, "impaled")); /* more combos are extra */
     /* Forward, forward and low punch, the newest first, on either side. */
     const CharacterCommand *k = &c->command[0];
     CHECK(k->table == TABLE_LOW_PUNCH && k->mask == 0x80 && k->count == 2 && k->right[0] == 9 && k->left[1] == 8);
@@ -118,26 +120,92 @@ static int vocabulary(void)
     return 0;
 }
 
+static bool ends(const char *text, const char *end)
+{
+    return strlen(text) >= strlen(end) && !strcmp(text + strlen(text) - strlen(end), end);
+}
+
+static bool character_there(const char *path)
+{
+    Character *c = character_open(path, error);
+    character_close(c);
+    return c != NULL;
+}
+
 static int installed(void)
 {
-    char id[SOUL_ID];
+    char id[SOUL_ID], kept[ROSTER_PATH];
     Roster r;
     roster_open(&r, in("nowhere"));
     CHECK(!r.count && roster_find(&r, "ada") == -1);
     roster_close(&r);
-    /* From outside into the folder as one file, twice, and never over a folder. */
-    CHECK(roster_install(in("ada"), in("cast"), id, error) && !strcmp(id, "ada"));
-    CHECK(roster_install(in("cast/ada.soul"), in("cast"), id, error));
+    /* From outside into the folder as one file, and the same one again. */
+    CHECK(roster_install(in("ada"), in("cast"), id, kept, error) && !strcmp(id, "ada") && !*kept);
+    CHECK(roster_install(in("cast/ada.soul"), in("cast"), id, kept, error) && !*kept);
     CHECK(starter_write(in("cast"), "zoe", "Zoe", error) && starter_write(in("cast"), "bad", "Bad", error));
-    CHECK(!roster_install(in("cast/zoe"), in("cast"), id, error) && strstr(error, "folder"));
+    /* Somebody's folder with the same id is kept, each time under a name of its own. */
+    CHECK(starter_write(in("."), "zoe", "Zoe the second", error));
+    CHECK(roster_install(in("zoe"), in("cast"), id, kept, error) && ends(kept, "cast-kept/zoe") && soul_list(kept, false, NULL, NULL));
+    CHECK(soul_remove(in("cast/zoe.soul")) && starter_write(in("cast"), "zoe", "Zoe", error));
+    CHECK(roster_install(in("zoe"), in("cast"), id, kept, error) && ends(kept, "cast-kept/zoe-2"));
     CHECK(soul_save(in("cast/bad/animations.json"), "{}", 2) && soul_save(in("junk.soul"), "junk", 4));
-    CHECK(!roster_install(in("junk.soul"), in("cast"), id, error) && *error);
+    CHECK(!roster_install(in("junk.soul"), in("cast"), id, kept, error) && *error);
     roster_open(&r, in("cast"));
     CHECK(r.count == 3 && r.ready == 2 && roster_find(&r, "ada") == 0 && roster_find(&r, "zoe") == 1 && roster_find(&r, "bad") == -1);
     CHECK(!strcmp(r.member[2].file.name, "Bad") && *r.member[2].file.error);
+    CHECK(!strcmp(r.member[1].file.name, "Zoe the second"));
     const RosterMember *m = &r.member[0];
+    CHECK(m->origin.fighter == -1 && roster_guarded(m) && !roster_older(&r));
     CHECK(m->guides == 2 && !strcmp(m->guide[0].title, "Spark") && !strcmp(m->guide[0].command, "Forward, forward, low punch"));
     CHECK(m->width > 20 && m->height > 90 && m->key == r.member[1].key);
+    /* Deleted, but not lost. Also a damaged one. */
+    CHECK(!roster_renew(m, NULL, in("cast"), kept, error) && *error);
+    CHECK(roster_remove(m, in("cast"), kept, error) && ends(kept, "cast-kept/ada.soul") && character_there(kept));
+    CHECK(roster_remove(&r.member[2], in("cast"), kept, error) && ends(kept, "cast-kept/bad"));
+    roster_close(&r);
+    roster_open(&r, in("cast"));
+    CHECK(r.count == 1 && r.ready == 1);
+    roster_close(&r);
+    return 0;
+}
+
+/* A fighter of the Trilogy without its image: a package of that name with the
+ * import's record in it. */
+static int imported(void)
+{
+    char text[80], kept[ROSTER_PATH];
+    SoulPackage p;
+    Roster r;
+    CHECK(extract_find("jax") >= 0 && extract_find("ada") == -1 && extract_revision(0) >= 2);
+    CHECK(starter_write(in("mine"), "jax", "Jax", error) && soul_open(&p, in("mine/jax"), error));
+    const uint64_t digest = soul_digest(&p, EXTRACT_RECORD);
+    CHECK(digest && digest != soul_digest(&p, SOUL_MANIFEST));
+    /* One file has the same number as the folder. */
+    CHECK(soul_pack(&p, in("mine/jax.soul"), error));
+    soul_close(&p);
+    CHECK(soul_open(&p, in("mine/jax.soul"), error) && soul_digest(&p, EXTRACT_RECORD) == digest);
+    soul_close(&p);
+    CHECK(soul_remove(in("mine/jax.soul")));
+    /* Without the record nobody knows whose work it is. */
+    roster_open(&r, in("mine"));
+    CHECK(r.ready == 1 && r.member[0].origin.fighter >= 0 && r.member[0].origin.changed && r.member[0].origin.older && !roster_older(&r));
+    roster_close(&r);
+    snprintf(text, sizeof text, "{\"digest\": \"%016" PRIx64 "\"}", digest);
+    CHECK(soul_save(in("mine/jax/" EXTRACT_RECORD), text, strlen(text)));
+    roster_open(&r, in("mine"));
+    CHECK(!r.member[0].origin.changed && r.member[0].origin.older && roster_older(&r) == 1 && !roster_guarded(&r.member[0]));
+    CHECK(soul_save(in("mine/jax/readme.txt"), "mine", 4));
+    roster_close(&r);
+    roster_open(&r, in("mine"));
+    CHECK(r.member[0].origin.changed && !roster_older(&r));
+    CHECK(soul_remove(in("mine/jax/readme.txt")) == false && !remove(in("mine/jax/readme.txt")));
+    roster_close(&r);
+    roster_open(&r, in("mine"));
+    CHECK(!roster_guarded(&r.member[0]) && roster_remove(&r.member[0], in("mine"), kept, error) && !*kept);
+    CHECK(!soul_list(in("mine-kept"), false, NULL, NULL));
+    roster_close(&r);
+    roster_open(&r, in("mine"));
+    CHECK(!r.count);
     roster_close(&r);
     return 0;
 }
@@ -145,8 +213,9 @@ static int installed(void)
 /* What an earlier run left. */
 static void clear(void)
 {
-    static const char *const folders[] = {"ada", "cast/zoe", "cast/bad"};
-    for (int i = 0; i < 3; ++i) soul_remove(in(folders[i]));
+    static const char *const packages[] = {"ada", "zoe", "cast/zoe", "cast/zoe.soul", "cast/bad", "cast/ada.soul", "cast-kept/zoe", "cast-kept/zoe-2",
+                                           "cast-kept/bad", "cast-kept/ada.soul", "mine/jax", "mine/jax.soul"};
+    for (size_t i = 0; i < sizeof packages / sizeof *packages; ++i) soul_remove(in(packages[i]));
 }
 
 int main(int argc, char **argv)
@@ -154,7 +223,7 @@ int main(int argc, char **argv)
     if (argc != 2) return 2;
     snprintf(root, sizeof root, "%s", argv[1]);
     clear();
-    if (!soul_folder(root) || starter() || refusals() || vocabulary() || installed()) return 1;
+    if (!soul_folder(root) || starter() || refusals() || vocabulary() || installed() || imported()) return 1;
     clear();
     puts("Characters: the starter, 14 refusals, more of the vocabulary and the installed ones");
     return 0;

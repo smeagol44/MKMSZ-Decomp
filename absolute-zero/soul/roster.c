@@ -62,6 +62,7 @@ static bool look(RosterMember *m, SoulEntry *file)
     guides(m, c);
     portrait(m, c);
     character_close(c);
+    m->origin = roster_origin(file);
     return true;
 }
 
@@ -76,7 +77,11 @@ void roster_open(Roster *roster, const char *folder)
         for (unsigned i = 0; i < count; ++i) roster->ready += look(&roster->member[roster->ready], &entry[i]);
         roster->count = roster->ready;
         for (unsigned i = 0; i < count; ++i)
-            if (*entry[i].error) roster->member[roster->count++].file = entry[i];
+            if (*entry[i].error) {
+                RosterMember *m = &roster->member[roster->count++];
+                m->file = entry[i];
+                m->origin = roster_origin(&m->file);
+            }
     }
     free(entry);
 }
@@ -94,51 +99,218 @@ int roster_find(const Roster *roster, const char *id)
     return -1;
 }
 
-/* Or something of his that can't be read any more: that isn't ours to replace. */
-static bool installed(const Roster *roster, const char *folder, const char *id)
+/* ---- Where a package comes from ------------------------------------------- */
+
+/* Versions before the record wrote these packages. Their digests tell whether
+ * somebody has changed one since. */
+static const struct {
+    const char *id;
+    uint64_t digest;
+} earlier[] = {
+#include "earlier.inc"
+};
+
+static bool as_imported(const SoulPackage *p, const char *id)
 {
-    char path[1024];
-    if (snprintf(path, sizeof path, "%s/%s", folder, id) >= (int)sizeof path || soul_list(path, false, NULL, NULL)) return true;
-    for (unsigned i = 0; i < roster->count; ++i)
-        if (!strcmp(roster->member[i].file.id, id)) return true;
+    char error[SOUL_REASON];
+    size_t size;
+    const uint64_t now = soul_digest(p, EXTRACT_RECORD);
+    uint8_t *data = soul_read(p, EXTRACT_RECORD, &size, error);
+    if (data) {
+        JsonFile file = json_read((const char *)data, size);
+        const char *text = file.root ? json_text(file.root, "digest", "") : "";
+        const bool same = now && strtoull(text, NULL, 16) == now;
+        json_free(&file);
+        free(data);
+        return same;
+    }
+    for (size_t i = 0; now && i < sizeof earlier / sizeof *earlier; ++i)
+        if (earlier[i].digest == now && !strcmp(earlier[i].id, id)) return true;
     return false;
 }
 
-int roster_import(const Roster *roster, const uint8_t *donor, const char *folder, char error[SOUL_REASON])
+RosterOrigin roster_origin(const SoulEntry *file)
 {
-    int count = 0;
-    for (unsigned i = 0; extract_id(i); ++i) {
-        if (installed(roster, folder, extract_id(i))) continue;
-        if (!extract_character(donor, i, folder, error)) return -1;
-        ++count;
-    }
-    return count;
+    char id[SOUL_ID], error[SOUL_REASON];
+    /* One that can't be opened is known by the name of its folder. */
+    snprintf(id, sizeof id, "%s", *file->id ? file->id : file->name);
+    char *dot = strchr(id, '.');
+    if (dot) *dot = 0;
+    RosterOrigin o = {extract_find(id), true, false};
+    SoulPackage p;
+    if (o.fighter < 0 || !soul_open(&p, file->path, error)) return o;
+    o.changed = !as_imported(&p, id);
+    o.older = p.revision < extract_revision((unsigned)o.fighter);
+    soul_close(&p);
+    return o;
 }
 
-bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char error[SOUL_REASON])
+bool roster_guarded(const RosterMember *m)
+{
+    return m->origin.fighter < 0 || m->origin.changed;
+}
+
+static bool renewable(const RosterMember *m)
+{
+    return m->origin.older && !roster_guarded(m);
+}
+
+unsigned roster_older(const Roster *roster)
+{
+    unsigned n = 0;
+    for (unsigned i = 0; roster && i < roster->count; ++i) n += renewable(&roster->member[i]);
+    return n;
+}
+
+/* ---- Changing what is installed ------------------------------------------- */
+
+static bool fail(char error[SOUL_REASON], const char *what, const char *path)
+{
+    snprintf(error, SOUL_REASON, "%s: %.150s", what, path);
+    return false;
+}
+
+static bool is_there(const char *path)
+{
+    size_t size;
+    uint8_t *file = soul_load(path, SOUL_MOST, &size);
+    free(file);
+    return file || soul_list(path, false, NULL, NULL);
+}
+
+/* A package leaves its place in one step, to where it is kept or to a name
+ * that no list shows. `to` is that place. */
+static bool set_aside(const char *path, const char *folder, bool guarded, char to[ROSTER_PATH], char error[SOUL_REASON])
+{
+    const char *name = path + strlen(path);
+    while (name > path && name[-1] != '/') --name;
+    const char *dot = strrchr(name, '.');
+    const int stem = dot ? (int)(dot - name) : (int)strlen(name);
+    char kept[1100];
+    if (!guarded) {
+        snprintf(to, ROSTER_PATH, "%.1000s/.old-%.100s", folder, name);
+        soul_remove(to); /* of a program that was stopped */
+    } else {
+        snprintf(kept, sizeof kept, "%.1000s-kept", folder);
+        if (!soul_folder(kept)) return fail(error, "This folder can't be written", kept);
+        unsigned n = 1;
+        do {
+            if (n == 1) snprintf(to, ROSTER_PATH, "%s/%.80s", kept, name);
+            else snprintf(to, ROSTER_PATH, "%s/%.*s-%u%s", kept, stem < 80 ? stem : 80, name, n, dot ? dot : "");
+        } while (is_there(to) && ++n < 1000);
+    }
+    return soul_rename(path, to) || fail(error, "This can't be moved. Is it open in another program?", path);
+}
+
+/* `made` takes the place of the character's package `old`, if there is one. */
+static bool exchange(const char *made, const char *to, const SoulEntry *old, bool guarded, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON])
+{
+    char aside[ROSTER_PATH] = "";
+    *kept = 0;
+    bool good = !old || set_aside(old->path, folder, guarded, aside, error);
+    /* Whatever else has this name was somebody's as well. */
+    if (good && is_there(to)) good = set_aside(to, folder, true, kept, error);
+    if (good && !soul_rename(made, to)) {
+        good = fail(error, "This can't be written", to);
+        if (*aside) soul_rename(aside, old->path);
+    }
+    if (!good) return false;
+    if (guarded) snprintf(kept, ROSTER_PATH, "%s", aside);
+    else if (*aside) soul_remove(aside);
+    return true;
+}
+
+static bool renew(const SoulEntry *old, bool guarded, unsigned fighter, const uint8_t *donor, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON])
+{
+    char made[EXTRACT_PATH], to[ROSTER_PATH];
+    snprintf(to, sizeof to, "%.1000s/%s", folder, extract_id(fighter));
+    if (!extract_aside(donor, fighter, folder, made, error)) return false;
+    const bool good = exchange(made, to, old, guarded, folder, kept, error);
+    if (!good) soul_remove(made);
+    return good;
+}
+
+bool roster_renew(const RosterMember *m, const uint8_t *donor, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON])
+{
+    if (m->origin.fighter < 0) return fail(error, "This character isn't one of the Trilogy's", m->file.name);
+    return renew(&m->file, roster_guarded(m), (unsigned)m->origin.fighter, donor, folder, kept, error);
+}
+
+bool roster_remove(const RosterMember *m, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON])
+{
+    char aside[ROSTER_PATH];
+    *kept = 0;
+    if (!set_aside(m->file.path, folder, roster_guarded(m), aside, error)) return false;
+    if (roster_guarded(m)) snprintf(kept, ROSTER_PATH, "%s", aside);
+    else soul_remove(aside);
+    return true;
+}
+
+bool roster_import(const Roster *roster, const uint8_t *donor, const char *folder, bool missing, RosterImport *done, char error[SOUL_REASON])
+{
+    *done = (RosterImport){0};
+    for (unsigned i = 0; extract_id(i); ++i) {
+        const RosterMember *m = NULL;
+        char path[ROSTER_PATH], kept[ROSTER_PATH];
+        for (unsigned k = 0; k < roster->count && !m; ++k)
+            if (roster->member[k].origin.fighter == (int)i) m = &roster->member[k];
+        if (m && !renewable(m)) {
+            done->stayed += m->origin.older;
+            continue;
+        }
+        /* Something of his that isn't in the list isn't ours to replace. */
+        snprintf(path, sizeof path, "%.1000s/%s", folder, extract_id(i));
+        if (!m && (!missing || is_there(path))) continue;
+        if (!renew(m ? &m->file : NULL, false, i, donor, folder, kept, error)) return false;
+        ++*(m ? &done->renewed : &done->fresh);
+    }
+    return true;
+}
+
+/* The package that counts for this id, as soul_scan has it. */
+static bool installed(const char *folder, const char *id, SoulEntry *found)
+{
+    unsigned count = 0;
+    SoulEntry *entry = soul_scan(folder, &count);
+    bool there = false;
+    for (unsigned i = 0; i < count && !there; ++i)
+        if (!*entry[i].error && !strcmp(entry[i].id, id)) {
+            *found = entry[i];
+            there = true;
+        }
+    free(entry);
+    return there;
+}
+
+bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char kept[ROSTER_PATH], char error[SOUL_REASON])
 {
     Character *c = character_open(path, error);
     if (!c) return false;
-    char to[1024], part[1040];
+    char to[ROSTER_PATH], part[ROSTER_PATH];
     snprintf(id, SOUL_ID, "%s", c->id);
-    const bool folder_there = snprintf(to, sizeof to, "%s/%s", folder, c->id) < (int)sizeof to && soul_list(to, false, NULL, NULL);
-    const bool fits = snprintf(to, sizeof to, "%s/%s" SOUL_ENDING, folder, c->id) < (int)sizeof to;
+    snprintf(to, sizeof to, "%.1000s/%s" SOUL_ENDING, folder, id);
+    snprintf(part, sizeof part, "%.1000s/.%s-new" SOUL_ENDING, folder, id);
     character_close(c);
-    if (folder_there) {
-        snprintf(error, SOUL_REASON, "There is a folder with the character %s already. Remove that one first.", id);
-        return false;
-    }
-    SoulPackage package;
-    if (!fits || !soul_folder(folder)) {
-        snprintf(error, SOUL_REASON, "The folder for characters can't be written.");
-        return false;
-    }
+    *kept = 0;
+    if (!soul_folder(folder)) return fail(error, "The folder for characters can't be written", folder);
+    SoulPackage package, before;
     if (!soul_open(&package, path, error)) return false;
+    const uint64_t digest = soul_digest(&package, NULL);
     /* Complete under another name first, so that a full disk ruins nothing. */
-    snprintf(part, sizeof part, "%s.part", to);
-    bool good = soul_pack(&package, part, error);
+    bool good = soul_pack(&package, part, error), guarded = false;
     soul_close(&package);
-    if (good && !(good = soul_rename(part, to))) snprintf(error, SOUL_REASON, "The package can't be written.");
-    if (!good) remove(part);
+    SoulEntry old;
+    const bool there = good && installed(folder, id, &old);
+    if (there) {
+        const RosterOrigin o = roster_origin(&old);
+        guarded = o.fighter < 0 || o.changed;
+        char ignored[SOUL_REASON];
+        if (guarded && soul_open(&before, old.path, ignored)) {
+            if (soul_digest(&before, NULL) == digest) guarded = false; /* the same one again */
+            soul_close(&before);
+        }
+    }
+    good = good && exchange(part, to, there ? &old : NULL, guarded, folder, kept, error);
+    if (!good) soul_remove(part);
     return good;
 }

@@ -4,8 +4,8 @@ hanging on a rope and from a ledge, balancing, and calling a power.
 
 The first two are made from other pictures of him while he is imported, as
 poses.json says and soul/poses.c does. This tool adds the pictures that they
-are made from, and the animations that show the results. roster.py and recipe.py
-call it; it can also be run on templates that are there:
+are made from, and the animations that show the results. Run it after roster.py
+or recipe.py, which write a template without them:
 
     poses.py REFERENCE CLEAN.z64 MKT.z64 [fighter ...]
 """

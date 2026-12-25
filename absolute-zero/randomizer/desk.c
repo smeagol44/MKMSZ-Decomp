@@ -199,30 +199,120 @@ static void load_tale(Desk *d)
     SDL_free(second);
 }
 
-/* How many new characters came out of the image, or -1 and why not. */
-static int import(Desk *d, const char *path, char error[SOUL_REASON])
+/* The older characters, and if `missing` also those that aren't there. */
+static bool import(Desk *d, const char *path, bool missing, RosterImport *done, char error[SOUL_REASON])
 {
     const char *problem;
+    *done = (RosterImport){0};
     if (!d->characters) {
         SDL_strlcpy(error, "There is no folder for characters.", SOUL_REASON);
-        return -1;
+        return false;
     }
     uint8_t *donor = load_donor(path, &problem);
     if (!donor) {
         SDL_strlcpy(error, problem, SOUL_REASON);
-        return -1;
+        return false;
     }
-    const int count = roster_import(d->roster, donor, d->characters, error);
+    const bool good = roster_import(d->roster, donor, d->characters, missing, done, error);
     SDL_free(donor);
     look(d);
-    return count;
+    return good;
+}
+
+/* The last two parts of a path are enough to find it. */
+static const char *place(const char *path)
+{
+    const char *at = path + SDL_strlen(path);
+    for (int parts = 0; at > path && ((at[-1] != '/' && at[-1] != '\\') || ++parts < 2);) --at;
+    return at;
+}
+
+static bool chose(const Choices *c, const RosterMember *m)
+{
+    return *c->absent ? !strcmp(c->absent, m->file.id) : choices_character(c) == m;
+}
+
+/* The one the hub's question was about. His saves go on with Sub-Zero. */
+static void delete_character(Desk *d)
+{
+    Hub *h = &d->hub;
+    const RosterMember *m = hub_target(h);
+    char error[SOUL_REASON], kept[ROSTER_PATH], text[sizeof h->notice], name[SOUL_ID];
+    if (!m || !d->characters) return;
+    SDL_strlcpy(name, m->file.name, sizeof name);
+    Choices *all[] = {&h->draft, &h->tale, &h->parked};
+    bool his[SDL_arraysize(all)];
+    for (size_t i = 0; i < SDL_arraysize(all); ++i) his[i] = chose(all[i], m);
+    if (!roster_remove(m, d->characters, kept, error)) {
+        hub_say(h, error, false);
+        return;
+    }
+    for (size_t i = 0; i < SDL_arraysize(all); ++i) {
+        if (!his[i]) continue;
+        all[i]->value[CHOICE_FIGHTER] = 0;
+        *all[i]->absent = 0;
+    }
+    look(d);
+    if (his[0]) save_extras(d);
+    if (his[1] || his[2]) save_tale(d);
+    if (*kept) SDL_snprintf(text, sizeof text, "%s is out of the list. The package is in %s", name, place(kept));
+    else SDL_snprintf(text, sizeof text, "%s is deleted.", name);
+    hub_say(h, text, true);
+}
+
+/* Import again what `what` says, from the image at `path`. False: that image
+ * can't be used, with the reason. */
+static bool renew(Desk *d, HubRequest what, const char *path, char error[SOUL_REASON])
+{
+    Hub *h = &d->hub;
+    char text[sizeof h->notice], kept[ROSTER_PATH];
+    if (what == HUB_UPDATE) {
+        RosterImport done;
+        if (!import(d, path, false, &done, error)) return false;
+        SDL_snprintf(text, sizeof text, done.renewed == 1 ? "%u character is up to date now." : "%u characters are up to date now.", done.renewed);
+        if (done.stayed) SDL_snprintf(text + SDL_strlen(text), sizeof text - SDL_strlen(text), " %u that you changed stayed. Choose one under Manage characters to import it again.", done.stayed);
+        hub_say(h, text, true);
+        return true;
+    }
+    const RosterMember *m = hub_target(h);
+    const char *problem;
+    uint8_t *donor = m ? load_donor(path, &problem) : NULL;
+    if (!m) return true;
+    if (!donor) {
+        SDL_strlcpy(error, problem, SOUL_REASON);
+        return false;
+    }
+    const bool good = roster_renew(m, donor, d->characters, kept, error);
+    SDL_free(donor);
+    SDL_snprintf(text, sizeof text, "%s", good ? *kept ? "Imported again. The one before is in " : "Imported again." : error);
+    if (good) SDL_strlcat(text, place(kept), sizeof text);
+    look(d);
+    hub_say(h, text, good);
+    return true;
+}
+
+/* With the image that is known, or else the player shows where it is. */
+static void import_again(Desk *d, HubRequest what)
+{
+    char error[SOUL_REASON] = "";
+    if (!d->characters || (d->donor && renew(d, what, d->donor, error))) return;
+    d->waiting = what;
+    d->hub.request = HUB_IMAGE;
+    hub_say(&d->hub, "Choose your Mortal Kombat Trilogy image.", true);
 }
 
 static bool from_donor(const char *id)
 {
-    for (unsigned i = 0; extract_id(i); ++i)
-        if (!strcmp(extract_id(i), id)) return true;
-    return false;
+    return extract_find(id) >= 0;
+}
+
+static void remember_donor(Desk *d, const char *path)
+{
+    char *donor = SDL_strdup(path);
+    if (!donor) return;
+    SDL_free(d->donor);
+    d->donor = donor; /* also for Toasty and the voices */
+    save_extras(d);
 }
 
 /* Why the chosen character can't be played and what helps. False if he can.
@@ -251,35 +341,43 @@ static bool is_package(const char *path)
 
 void desk_import(Desk *d, const char *path)
 {
-    char error[SOUL_REASON] = "There is no folder for characters.", id[SOUL_ID], text[192];
+    char error[SOUL_REASON] = "There is no folder for characters.", id[SOUL_ID], text[192], kept[ROSTER_PATH];
+    const HubRequest waiting = d->waiting;
+    d->waiting = HUB_NOTHING;
     if (!hub_imports(&d->hub)) {
         hub_say(&d->hub, "Characters are imported on the main menu: Extras, S.O.U.L.", false);
         return;
     }
     if (is_package(path)) {
-        const bool good = d->characters && roster_install(path, d->characters, id, error);
+        const bool good = d->characters && roster_install(path, d->characters, id, kept, error);
         if (good) {
             look(d);
             hub_seek(&d->hub, id);
             const int at = roster_find(d->roster, id);
-            SDL_snprintf(text, sizeof text, "%s is installed.", at < 0 ? id : d->roster->member[at].file.name);
+            SDL_snprintf(text, sizeof text, *kept ? "%s is installed. The one before is in %s" : "%s is installed.",
+                         at < 0 ? id : d->roster->member[at].file.name, place(kept));
         }
         hub_say(&d->hub, good ? text : error, good);
         return;
     }
-    const int count = import(d, path, error);
-    if (count < 0) {
+    /* The image that was asked for, unless the player went elsewhere since. */
+    if (waiting && d->hub.screen == (waiting == HUB_AGAIN ? HUB_MEMBER : HUB_SOUL)) {
+        if (renew(d, waiting, path, error)) remember_donor(d, path);
+        else hub_say(&d->hub, error, false);
+        return;
+    }
+    RosterImport done;
+    if (!import(d, path, true, &done, error)) {
         hub_say(&d->hub, error, false);
         return;
     }
-    char *donor = SDL_strdup(path);
-    if (donor) {
-        SDL_free(d->donor);
-        d->donor = donor; /* for Toasty and the voices */
-    }
-    SDL_snprintf(text, sizeof text, count == 1 ? "%d new character is ready." : "%d new characters are ready.", count);
-    hub_say(&d->hub, count ? text : "All of its fighters are installed already. Remove a folder to import it again.", true);
-    save_extras(d);
+    remember_donor(d, path);
+    size_t n = 0;
+    *text = 0;
+    if (done.fresh) n += (size_t)SDL_snprintf(text, sizeof text, done.fresh == 1 ? "%u new character is ready. " : "%u new characters are ready. ", done.fresh);
+    if (done.renewed) n += (size_t)SDL_snprintf(text + n, sizeof text - n, done.renewed == 1 ? "%u older one is up to date now. " : "%u older ones are up to date now. ", done.renewed);
+    if (done.stayed) SDL_snprintf(text + n, sizeof text - n, "%u that you changed stayed as before.", done.stayed);
+    hub_say(&d->hub, *text ? text : "All of its fighters are installed already. Manage characters can import one again.", true);
 }
 
 static void open_characters(Desk *d)
@@ -352,22 +450,37 @@ static bool gather(Desk *d, const Choices *c, char *text, size_t size)
     /* An image from before there were packages: its fighters are taken once,
      * and again when the chosen one is missing. The others stay as they are. */
     char error[SOUL_REASON] = "";
+    RosterImport done;
     if (d->donor && d->characters && (from_donor(d->hub.draft.absent) || from_donor(d->hub.tale.absent) || from_donor(d->hub.parked.absent) ||
                                       !soul_list(d->characters, false, NULL, NULL)) &&
-        import(d, d->donor, error) < 0)
+        !import(d, d->donor, true, &done, error))
         SDL_Log("Characters: %s", error);
     return tell_absent(d, c, error, text, size);
+}
+
+/* An older version's characters still play. False if there is nothing to say. */
+static bool tell_older(const Desk *d, HubScreen door, char *text, size_t size)
+{
+    const unsigned n = roster_older(d->roster);
+    const RosterMember *m = door == HUB_SOUL ? NULL : choices_character(door == HUB_TALE ? &d->hub.tale : &d->hub.draft);
+    if (door == HUB_SOUL && n)
+        SDL_snprintf(text, size, n == 1 ? "%u character is from an older version. Update characters corrects that." : "%u characters are from an older version. Update characters corrects them.", n);
+    else if (m && m->origin.older && !roster_guarded(m)) SDL_snprintf(text, size, "%s is from an older version. The main menu has an update: Extras, S.O.U.L.", m->file.name);
+    else return false;
+    return true;
 }
 
 void desk_enter(Desk *d, HubScreen door)
 {
     Hub *h = &d->hub;
+    d->waiting = HUB_NOTHING;
     char text[sizeof h->notice];
     const bool good = load_run(d) || door != HUB_HOME;
     find_saves(d);
     const bool lost = gather(d, door == HUB_TALE ? &h->tale : &h->draft, text, sizeof text) ||
                       (door == HUB_SOUL && tell_absent(d, &h->tale, "", text, sizeof text));
     hub_say(h, !good ? "The run's file is damaged and was left as it is. A new run keeps a copy of it." : lost ? text : NULL, false);
+    if (good && !lost && tell_older(d, door, text, sizeof text)) hub_say(h, text, true);
     hub_enter(h, door);
 }
 
@@ -548,6 +661,9 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
     case HUB_LIST: write_list(d); return false;
     case HUB_LOOK: look(d); return false;
     case HUB_EXAMPLE: add_example(d); return false;
+    case HUB_DELETE: delete_character(d); return false;
+    case HUB_AGAIN:
+    case HUB_UPDATE: import_again(d, request); return false;
     case HUB_FOLDER: open_characters(d); return false;
     case HUB_ENTER:
         hub_say(h, NULL, false);

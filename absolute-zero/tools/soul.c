@@ -5,6 +5,7 @@
 #include "poses.h"
 #include "roster.h"
 #include "starter.h"
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,9 +13,10 @@
 static int usage(void)
 {
     fputs("soul extract TRILOGY.z64 FOLDER [ID ...]  packages of the fighters that the program knows, in place of older ones\n"
-          "soul import TRILOGY.z64 FOLDER           the same as the application does it: whoever is there stays as he is\n"
+          "soul import TRILOGY.z64 FOLDER           the same as the application does it: new ones and updates, but nobody that you changed\n"
           "soul new FOLDER ID [NAME]                a character to begin with, without any image\n"
           "soul poses FOLDER ...                    makes the poses that a package's poses.json asks for\n"
+          "soul list FOLDER                         who is installed there, and where each comes from\n"
           "soul check PACKAGE ...                    reads folders or .soul files as the game does\n"
           "soul pack FOLDER FILE.soul                one file of a folder\n",
           stderr);
@@ -40,12 +42,13 @@ static int import(const char *image, const char *folder)
     uint8_t *donor = trilogy(image);
     if (!donor) return 1;
     roster_open(&roster, folder);
-    const int count = roster_import(&roster, donor, folder, error);
+    RosterImport done;
+    const bool good = roster_import(&roster, donor, folder, true, &done, error);
     roster_close(&roster);
     free(donor);
-    if (count < 0) fprintf(stderr, "%s\n", error);
-    else printf("%d new\n", count);
-    return count < 0;
+    if (!good) fprintf(stderr, "%s\n", error);
+    printf("%u new, %u updated, %u changed by you and left as they are\n", done.fresh, done.renewed, done.stayed);
+    return !good;
 }
 
 static int extract(int count, char **arg)
@@ -107,6 +110,26 @@ static int pack(const char *folder, const char *file)
     return !good;
 }
 
+static int list(const char *folder)
+{
+    Roster roster;
+    roster_open(&roster, folder);
+    for (unsigned i = 0; i < roster.count; ++i) {
+        const RosterMember *m = &roster.member[i];
+        SoulPackage package;
+        char error[SOUL_REASON];
+        uint64_t digest = 0;
+        if (soul_open(&package, m->file.path, error)) {
+            digest = soul_digest(&package, EXTRACT_RECORD);
+            soul_close(&package);
+        }
+        printf("%-18s %016" PRIx64 " %s%s%s\n", *m->file.id ? m->file.id : m->file.name, digest, m->origin.fighter < 0 ? "own" : m->origin.changed ? "changed" : "imported",
+               m->origin.older ? " older" : "", *m->file.error ? " damaged" : "");
+    }
+    roster_close(&roster);
+    return 0;
+}
+
 static int start(const char *folder, const char *id, const char *name)
 {
     char error[SOUL_REASON];
@@ -122,6 +145,7 @@ int main(int count, char **arg)
     if (count == 4 && !strcmp(arg[1], "import")) return import(arg[2], arg[3]);
     if ((count == 4 || count == 5) && !strcmp(arg[1], "new")) return start(arg[2], arg[3], arg[count - 1]);
     if (count >= 3 && !strcmp(arg[1], "poses")) return poses(count - 2, arg + 2);
+    if (count == 3 && !strcmp(arg[1], "list")) return list(arg[2]);
     if (count >= 3 && !strcmp(arg[1], "check")) return check(count - 2, arg + 2);
     if (count == 4 && !strcmp(arg[1], "pack")) return pack(arg[2], arg[3]);
     return usage();

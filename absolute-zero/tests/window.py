@@ -13,7 +13,7 @@ SCREENS = {"rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "op
            "audio", "controls", "binds", "binds-waiting", "gameplay", "splash", "pause", "pause-leave",
            "play-randomizer", "story", "story-saved", "story-settings", "story-character",
            "randomizer", "randomizer-new", "randomizer-rules", "randomizer-run", "randomizer-replace", "randomizer-map",
-           "randomizer-settings", "extras", "soul", "soul-import", "soul-manage", "soul-example"}
+           "randomizer-settings", "extras", "soul", "soul-import", "soul-manage", "soul-example", "soul-member", "soul-delete"}
 
 
 def capture(png):

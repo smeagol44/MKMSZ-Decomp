@@ -246,6 +246,25 @@ bool soul_json(const SoulPackage *p, const char *name, JsonFile *out, char error
     return out->root || because(error, "%s, %s", name, out->error);
 }
 
+uint64_t soul_digest(const SoulPackage *p, const char *but)
+{
+    uint64_t sum = 14695981039346656037u;
+    char error[SOUL_REASON];
+    for (unsigned i = 0; i < soul_count(p); ++i) {
+        const char *name = soul_name(p, i);
+        size_t size;
+        if (but && !strcmp(name, but)) continue;
+        uint8_t *data = soul_read(p, name, &size, error);
+        if (!data) return 0;
+        for (const char *c = name; *c; ++c) sum = (sum ^ (uint8_t)*c) * 1099511628211u;
+        sum *= 1099511628211u; /* a zero, which is in no name */
+        for (int k = 0; k < 32; k += 8) sum = (sum ^ (uint8_t)((uint32_t)size >> k)) * 1099511628211u;
+        for (size_t k = 0; k < size; ++k) sum = (sum ^ data[k]) * 1099511628211u;
+        free(data);
+    }
+    return sum;
+}
+
 /* ---- Writing ------------------------------------------------------------- */
 
 typedef struct {

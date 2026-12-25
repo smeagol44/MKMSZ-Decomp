@@ -217,7 +217,8 @@ static void scripts(Body *y, bool write)
 
 /* ---- His file --------------------------------------------------------------------- */
 
-enum { FIRST_ENTRIES = 0x41, SECOND_ENTRIES = 0x2b, SECOND_TABLE = 0x104, STOCK_SCRIPTS = 0x1b0, STOCK_SCRIPTS_END = 0x14ac, MOST_ROLES = 128, STOCK_EFFECTS = 0x3e544 };
+enum { FIRST_ENTRIES = 0x41, SECOND_ENTRIES = 0x2b, SECOND_TABLE = 0x104, STOCK_SCRIPTS = 0x1b0, STOCK_SCRIPTS_END = 0x14ac, MOST_ROLES = 128, STOCK_EFFECTS = 0x3e544,
+       FIRST_EFFECT = 0x1394 }; /* pictures of effects that stand before the scripts' end */
 static Word entry_of(const StateSlot *s)
 {
     return (s->table ? SECOND_TABLE : 0) + 4u * s->slot;
@@ -809,7 +810,8 @@ int build_shows(Machine *s, const Build *b, Word actor)
     const Word file = word_at(s, actor + A_FILE), frame = word_at(s, actor + A_FRAME);
     const Word pixels = frame ? file + word_at(s, file + word_at(s, frame)) : 0;
     if (b->blank && pixels == b->blank) return SHOWS_NOTHING;
-    if (file == word_at(s, 0x80291c10) && frame >= file + STOCK_EFFECTS && frame < file + FIGHTER_FILE_SIZE) return SHOWS_AN_EFFECT;
+    const Word at = frame - file;
+    if (file == word_at(s, 0x80291c10) && ((at >= STOCK_EFFECTS && at < FIGHTER_FILE_SIZE) || (at >= FIRST_EFFECT && at < STOCK_SCRIPTS_END))) return SHOWS_AN_EFFECT;
     for (unsigned i = 0; i < b->sprites; ++i)
         if (pixels == b->image[i]) return (int)i;
     return SHOWS_THE_GAMES;

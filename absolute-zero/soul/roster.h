@@ -10,6 +10,15 @@ enum { ROSTER_MOST = 64, PORTRAIT_SIDE = 128, GUIDE_TITLE = 48, GUIDE_TEXT = 100
 typedef struct {
     char title[GUIDE_TITLE], command[GUIDE_TEXT];
 } Guide;
+/* A fighter that the program can take from the Trilogy image keeps a note of
+ * how the import left him. Somebody's own work is never overwritten or
+ * deleted: it goes to the folder of kept packages, "characters-kept" beside
+ * "characters". */
+typedef struct {
+    int fighter;  /* extract_id's index, or -1 for a package of another origin */
+    bool changed; /* since the import. Also if that can't be told */
+    bool older;   /* imported by a version whose packages were less complete */
+} RosterOrigin;
 typedef struct {
     SoulEntry file;         /* file.error: why it can't be played, or "" */
     unsigned pictures, sounds, guides;
@@ -17,6 +26,7 @@ typedef struct {
     int width, height;      /* of the portrait, his stance */
     uint64_t key;           /* another one for another portrait */
     uint32_t portrait[PORTRAIT_SIDE * PORTRAIT_SIDE];
+    RosterOrigin origin;
 } RosterMember;
 /* Those that can be played come first. */
 typedef struct {
@@ -30,12 +40,31 @@ void roster_close(Roster *roster);
 /* The place among those that can be played, or -1. */
 int roster_find(const Roster *roster, const char *id);
 
-/* Every fighter that the program can take from the Trilogy image and that
- * `roster` doesn't have yet, into `folder`. An installed one stays as it is,
- * because its owner may have changed it. Returns how many are new, or -1 and
- * the reason. */
-int roster_import(const Roster *roster, const uint8_t *donor, const char *folder, char error[SOUL_REASON]);
+RosterOrigin roster_origin(const SoulEntry *file);
+/* Whether there is something in it that an import can't bring back. */
+#ifdef __cplusplus
+extern "C"
+#endif
+bool roster_guarded(const RosterMember *member);
+/* Those that roster_import would renew. */
+unsigned roster_older(const Roster *roster);
+
+/* What an import did: characters that weren't there, older ones that are
+ * renewed, and older ones that stay because their owner changed them. */
+typedef struct {
+    unsigned fresh, renewed, stayed;
+} RosterImport;
+/* The fighters from the Trilogy image, into `folder`: the older ones of
+ * `roster`, and if `missing` those that it doesn't have. False: the reason in
+ * `error`; what was done until then is complete. */
+bool roster_import(const Roster *roster, const uint8_t *donor, const char *folder, bool missing, RosterImport *done, char error[SOUL_REASON]);
+enum { ROSTER_PATH = 1200 };
+/* The same fighter as the import makes him, in place of this one. `kept` is
+ * where this one went if he is guarded, or "". */
+bool roster_renew(const RosterMember *member, const uint8_t *donor, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON]);
+/* Out of the list. */
+bool roster_remove(const RosterMember *member, const char *folder, char kept[ROSTER_PATH], char error[SOUL_REASON]);
 /* Checks a .soul file or a package's folder and puts it into `folder` as one
- * file. `id` is the character's. */
-bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char error[SOUL_REASON]);
+ * file, in place of the character with the same id. */
+bool roster_install(const char *path, const char *folder, char id[SOUL_ID], char kept[ROSTER_PATH], char error[SOUL_REASON]);
 #endif
