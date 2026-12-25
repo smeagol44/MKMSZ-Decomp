@@ -3,12 +3,30 @@
   "orb": {
     "spin": 3,
     "blink": {"color": "#a040ff", "count": 8, "steps": 3},
+    "sway": 2.5,
     "do": "dazed",
     "steps": 36,
-    "sway": 2.5,
     "sound": "orb-2",
     "sound_after": 2,
     "sound_every": 7
   },
-  "super-kick": {"do": "knockback", "x": 14, "y": -18.2, "gravity": 1.82}
+  "super-kick": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 7, "y": -9},
+      {"ticks": 5, "x": 42, "y": -47, "pose": "fall"},
+      {"ticks": 5, "x": 77, "y": -73, "pose": "next"},
+      {"ticks": 5, "x": 112, "y": -88, "pose": "next"},
+      {"ticks": 3, "x": 133, "y": -91, "pose": "next"},
+      {"ticks": 3, "x": 154, "y": -91, "pose": "next"},
+      {"ticks": 1, "x": -158, "y": -90, "pose": "next"},
+      {"ticks": 4, "x": -130, "y": -81, "pose": "next"},
+      {"ticks": 4, "x": -102, "y": -64, "pose": "next"},
+      {"ticks": 1, "x": -105, "y": -59, "pose": "next"}
+    ],
+    "x": 7,
+    "y": 10,
+    "gravity": 1.82,
+    "alone": true
+  }
 }

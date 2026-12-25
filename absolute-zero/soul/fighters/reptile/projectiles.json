@@ -12,7 +12,7 @@
   "slow-forceball": {
     "art": "forceball",
     "at": [-2.4, 0],
-    "strike": {"box": [96, 39, 58, 55], "damage": 18, "blocked_damage": 2, "reaction": "fast-forceball"},
+    "strike": {"box": [96, 39, 58, 55], "damage": 18, "blocked_damage": 2, "reaction": "slow-forceball"},
     "speed": 4.8,
     "strike_from": 2,
     "impact": {"sound": "forceball-hit"},

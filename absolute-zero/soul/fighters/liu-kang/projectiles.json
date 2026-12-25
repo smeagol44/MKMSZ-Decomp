@@ -9,11 +9,11 @@
   },
   "low-fire": {
     "art": "fire",
-    "speed": 18,
-    "at": [-70, 42],
+    "at": [23, 40],
     "level": "body",
-    "strike": {"box": [198, 11, 86, 21], "damage": 22, "blocked_damage": 3, "reaction": "fire"},
-    "sound": "fire"
+    "strike": {"box": [192, 14, 116, 17], "damage": 22, "blocked_damage": 3, "reaction": "high-fire"},
+    "speed": 12.8,
+    "impact": {"x": 152, "y": 13, "sound": "fire-shout"}
   },
   "air-fire": {
     "art": "fire",

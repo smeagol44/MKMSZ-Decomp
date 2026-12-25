@@ -23,7 +23,7 @@ enum Game {
     G_EYE_REQUEST = 0x2eccc6, G_EYE_EFFECT = 0xa5fa0,
     G_STATE = 0x2ece2c, G_STAGE_STATE = 0x2ece18,
     G_FLOORS = 0x290998, G_FLOOR = 0xc2568, G_FLOOR_ON = 0x1ae580,
-    G_TRANSFERS = 0xa1050, G_HELD = 0xbf2ee, G_MONK_FILE = 0x1ae46c, G_STAGE = 0x9a910,
+    G_TRANSFERS = 0xa1050, G_HELD = 0xbf2ee, G_APART = 0x2e83e0, /* so many steps no body holds up another */ G_MONK_FILE = 0x1ae46c, G_STAGE = 0x9a910,
 
     F_CREATE = 0x2830c,     /* controller_clone_alloc */
     F_LEAVE = 0x28564,      /* ends the process */
@@ -801,6 +801,27 @@ static int32_t motion_aim(Act *x, const int32_t *q)
     return (left ? -off : off) / ticks * 128;
 }
 
+/* The game slows bodies that fly close to each other. For the time of a move or a flight it lets that be, as in its own throws. */
+static void apart(Machine *s, int steps)
+{
+    if (SH(VA(G_APART)) < steps) PH(VA(G_APART), steps);
+}
+/* How many steps a flight from here lasts, about. */
+static int flight_time(Machine *s, int32_t y, int32_t gravity)
+{
+    enum { MOST = 60, LANDS = 2 };
+    int32_t height = (W(current(s) + C_GROUND) - W(actor(s) + A_Y)) >> 9;
+    if (gravity <= 0 || height > 400) return MOST;
+    if (height < 0) height = 0;
+    int n = 0;
+    /* In dots with 8 bits below: a speed is 2/3 of what the game stores for it, a pull a third. */
+    for (int32_t speed = y / 171, at = -height * 256; n < MOST && (at < 0 || speed < 0); ++n) {
+        at += speed;
+        speed += gravity / 85;
+    }
+    return n + LANDS;
+}
+
 /* How fast he has to rise so that he is so high when he reaches the enemy in front of him. */
 static int32_t motion_climb(Act *x, const int32_t *q, int32_t rises)
 {
@@ -877,6 +898,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
         if (enemy && room > -q[MOTION_NEAR] * 512 && n[M_SUM_X] * way / 128 > room) n[M_SUM_X] = room > 0 ? room * 128 * way : 0;
     }
     if (q[MOTION_PASSES]) PH(a + A_FLAGS, H(a + A_FLAGS) & ~LIT);
+    if (!q[MOTION_NEAR]) apart(s, 2);
     PW(a + A_XSPEED, n[M_SUM_X] / 3 * 2);
     if (down || below > 0) {
         if (q[MOTION_LANDS] && down > 0 && down / 128 >= below) down = below > 0 ? below * 128 : 0;
@@ -1919,7 +1941,19 @@ static void held_in_air(Machine *s, Word a, int32_t y)
     PH(current(s) + C_AIRBORNE, H(current(s) + C_AIRBORNE) + 1);
 }
 
-/* What somebody says `step` steps after he was hit, once or again and again. */
+/* To a place on his level, but not into a wall. */
+static void bring(Act *x, int32_t to)
+{
+    enum { WALL = 4 };
+    Machine *s = x->s;
+    const Word a = actor(s);
+    const int32_t way = to - W(a + A_X), side = way < 0 ? -1 : 1;
+    if (!way) return;
+    CALL(F_ROOM, a, x->frame + F_LEFT, x->frame + F_RIGHT);
+    int32_t room = W(x->frame + (way < 0 ? F_LEFT : F_RIGHT)) - WALL;
+    if (room < 0) room = 0;
+    PW(a + A_X, way * side >> 8 > room ? W(a + A_X) + side * room * 256 : to);
+}
 
 /* Away from him, while something holds him up. `rest` keeps what is less than half a dot. */
 static void drift(Machine *s, const int32_t *lifted, int32_t step, int32_t *rest)
@@ -1969,6 +2003,7 @@ static void reaction(Act *x)
         PW(current(s) + C_EACH_STEP, 0);
         more(x, 0, 5);
         more(x, 1, FALL_POSE);
+        apart(s, flight_time(s, v[Y], v[GRAVITY]));
         DO(2, F_JUMP, actor(s), (Word)v[X], (Word)v[Y], (Word)v[GRAVITY]);
         DO(3, F_LAND, 0);
         leave(x, 0);
@@ -2122,7 +2157,7 @@ static void reaction(Act *x)
             v[Y] += (at[LEAD_Y] * 256 - v[Y]) / (rest > 2 ? rest : 2) * 2;
             const Word him = player_actor(s);
             const bool alone = r->v[LED_ALONE];
-            PW(actor(s) + A_X, (alone ? v[FROM_X] : W(him + A_X)) + ((alone ? v[FROM_LEFT] : H(him + A_FLAGS) & LEFT) ? -v[X] : v[X]));
+            bring(x, (alone ? v[FROM_X] : W(him + A_X)) + ((alone ? v[FROM_LEFT] : H(him + A_FLAGS) & LEFT) ? -v[X] : v[X]));
             held_in_air(s, actor(s), (alone ? v[FROM_Y] : W(him + A_Y)) + v[Y]);
             SLEEP(21, 1);
         }

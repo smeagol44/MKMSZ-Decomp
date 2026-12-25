@@ -28,6 +28,7 @@ SPECIAL = {0x603, 0x60B, 0x504}
 TAIL, CLOSE, PUSHED = 110, 8, 12  # two bodies that meet push each other a little differently
 SCALE_X, SCALE_Y = 0.8, 0.85      # how the Trilogy measures a body's strike
 OWN_X, OWN_Y = 0.9, 0.94          # and Mythologies any strike
+STRUCK = 0x503                          # an enemy in a reaction, here
 THROWS = (0x504, 0x403)                 # what he does in both games while he holds somebody in the air
 REACH = 7                         # so much farther a blow reaches the Trilogy's enemies, who are broader
 
@@ -83,7 +84,7 @@ def donor(rows, names, body, start=None, shown=()):
         out[0]["start"] = start
         if start and rows[start]["foe"]["hp"] < rows[start - 1]["foe"]["hp"]:  # hit in the move's first tick
             out[0]["foe"] = (rows[start - 1]["foe"]["x"] - x, rows[start - 1]["foe"]["y"] - rows[0]["foe"]["y"], *out[0]["foe"][2:3], rows[start - 1]["foe"]["hp"], *out[0]["foe"][4:])
-        rest = rows[0]["foe"]["y"]
+        rest = out[0]["rest"] = rows[0]["foe"]["y"]
         if any(r["foe"]["y"] - rest < -8 and r["foe"]["hp"] == rows[0]["foe"]["hp"] and r["foe"]["act"] < 0x500 for r in rows[: start + 24]):
             out[0]["places"] = [(r["foe"]["x"] - x, r["foe"]["y"] - rest) for r in rows]  # he jumps
     return out
@@ -390,6 +391,7 @@ def tracks_of(rows, own):
     return [t for t in out if len(t) > 1]
 
 
+SCREEN = 243  # dots; the Trilogy lets two fighters be no farther apart
 EDGE = 140  # dots from him; an explosion on the enemy ends nearer or has cost health
 
 
@@ -464,17 +466,21 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
         out["strike"] = [a, b]
     out["damage"] = [health(theirs, 0.5), health(ours, 1)]
     hit = next((i for i, r in enumerate(halves) if r["foe"][2] != halves[0]["foe"][2] or r["foe"][3] < halves[0]["foe"][3]), None)
-    mine = next((i for i, r in enumerate(ours) if r["foe"][3] < ours[0]["foe"][3] or abs(r["foe"][0] - ours[0]["foe"][0]) > 3 or abs(r["foe"][1] - ours[0]["foe"][1]) > 3), None)
+    quiet = all(r["foe"][3] == halves[0]["foe"][3] for r in halves)  # only his pose tells that it hit him
+    mine = next((i for i, r in enumerate(ours) if r["foe"][3] < ours[0]["foe"][3] or quiet and r["foe"][2] == STRUCK != ours[0]["foe"][2] or abs(r["foe"][0] - ours[0]["foe"][0]) > 3 or abs(r["foe"][1] - ours[0]["foe"][1]) > 3), None)
     if theirs[0]["act"] in THROWS:
         hit = mine = 0
     if hit is not None and mine is not None:
         far = [[0], [0]]
         a0, b0 = (side[max(n - 1, 0)]["foe"] for side, n in ((halves, hit), (ours, mine)))  # from where he stood when it hit him
+        if theirs[0]["act"] in THROWS:  # he takes him to a place of his own at once
+            a0, b0 = (0, theirs[0]["rest"]), (0, 0)
         for i in range(min(len(halves) - hit, len(ours) - mine, 45)):
             a, b = halves[hit + i]["foe"], ours[mine + i]["foe"]
             if a[2] in REST and i > 4 or b[3] <= 0:
                 break
-            far[0].append(min(abs(a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0]) for k in (-2, -1, 0, 1, 2)))
+            if abs(a[0] - halves[hit + i]["x"]) < SCREEN:  # the edge of the Trilogy's screen stops whoever flies
+                far[0].append(min(abs(a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0]) for k in (-2, -1, 0, 1, 2)))
             far[1].append(min(abs(a[1] - a0[1] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][1] + b0[1]) for k in (-2, -1, 0, 1, 2)))
         far = [sorted(v)[int(len(v) * 0.85)] for v in far]  # places held for a tick or two are not always met
         if halves[0]["foe"][0] > 150:

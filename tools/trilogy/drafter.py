@@ -37,6 +37,7 @@ DRAFTS = Path(__file__).with_name("drafts.json")
 CLOSE = 0.06            # places are written with two digits
 REST = (0x303, 0x301)   # he stands
 DAZED = 0x617
+STRAYS = 4               # so many dots may a flight be off the straight way
 STAYS = ("shot sound",)
 MOST_REACTIONS, MOST_SOUNDS = 6, 27
 
@@ -234,6 +235,11 @@ def taken(rows, at, end, alone=False):
     g = (vy[down] - vy[first]) / (down - first) if down - first > 2 else g
     if g < 0.05 or down - first < 4:
         return None
+    # Where bodies push each other his speed changes on the way: then he is led until it stays the same.
+    pace = lambda n: sorted(vx[n + 1 : down] or [0])[max(down - n - 1, 1) // 2]
+    strays = lambda n: max(abs(sum(vx[n + 1 : k + 1]) - pace(n) * (k - n)) for k in range(n, down))
+    if strays(first) > STRAYS:
+        first = next((n for n in range(first, down - 3) if strays(n) <= STRAYS), first)
     if first > 3:
         away = -1 if rows[min(at + first, len(rows) - 1)]["left"] else 1
     fly = {"x": tidy(2 * away * sorted(vx[first + 1 : down])[(down - first - 1) // 2], 1), "y": tidy(2 * vy[first] - 3 * g, 1), "gravity": tidy(4 * g, 2)}
