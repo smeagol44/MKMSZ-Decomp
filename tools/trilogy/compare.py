@@ -2,7 +2,9 @@
 
     compare.py TAKES MKMSZ_IMAGE PACKAGES WORK FIGHTER [MOVE[/CASE] ...]   both, phase by phase
     compare.py TAKES MKMSZ_IMAGE PACKAGES WORK [FIGHTER ...] --table        what differs, one line for each take
-    compare.py TAKES MKMSZ_IMAGE PACKAGES WORK --json FILE                 the same for matrix.py
+    compare.py TAKES MKMSZ_IMAGE PACKAGES WORK --json FILE                 all that was measured
+    compare.py TAKES MKMSZ_IMAGE PACKAGES WORK --receipt FILE              times and results without any of
+                                                                          the games' data, for matrix.py
 
 TAKES is absolute-zero/tests/takes.c, WORK the folder of record.py. All times are steps of the simulation,
 30 in a second, which are two ticks of the Trilogy. Places are dots, from where the fighter
@@ -583,10 +585,34 @@ def takes_of(args, names, workers=None):
         return dict(pool.map(one, names)), known
 
 
+def receipt(path, out, known):
+    """One line for each take: when the move began after its command, first struck, first hurt and ended, there and here."""
+
+    def pair(a, b):
+        return "\t".join("-" if v is None else number(v) for v in (a, b))
+
+    lines = ["fighter\tmove\tcase\tbegins\there\tstrikes\there\thurts\there\tends\there\tdiffers in"]
+    for name, takes in sorted(out.items()):
+        for take, m in takes.items():
+            move, case = take.split("/")
+            if move == "basic":
+                continue
+            said = faults(m, case, known[name])
+            times = ["-\t-"] * 4
+            if m["seen"] and m["began"]:
+                first = [side[0] if side else None for side in m.get("strike", (None, None))]
+                hurt = [side[0][0] if side else None for side in m["damage"]]
+                times = [pair(*v) for v in (m["onset"], first, hurt, m["length"])]
+            lines.append("\t".join([name, move, case, *times, "; ".join(said) or "nothing"]))
+    Path(path).write_text("\n".join(lines) + "\n")
+
+
 def table(args):
     out, known = takes_of(args, [args.fighter] if args.fighter else list(record.numbers()))
     if args.json:
         Path(args.json).write_text(json.dumps(out, indent=1))
+    if args.receipt:
+        receipt(args.receipt, out, known)
     good = every = 0
     for name, takes in out.items():
         for take, m in takes.items():
@@ -611,8 +637,9 @@ def main():
     parser.add_argument("--table", action="store_true")
     parser.add_argument("--basics", action="store_true")
     parser.add_argument("--json")
+    parser.add_argument("--receipt")
     args = parser.parse_args()
-    if args.table or args.json:
+    if args.table or args.json or args.receipt:
         return table(args)
     theirs = reference(args, args.fighter)
     wanted = [t for t in theirs if not args.moves or t in args.moves or t.split("/")[0] in args.moves]
