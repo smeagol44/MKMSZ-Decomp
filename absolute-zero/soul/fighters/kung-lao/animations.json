@@ -141,5 +141,21 @@
   "hat-back": [["hat-back-1", "hat-back-2", "hat-back-3"]],
   "dive": [["flip-punch-1", "flip-punch-2", "flip-punch-3"]],
   "sink": [["jump-1", "jump-2", "jump-3"]],
-  "spin": [["spin-1", "spin-2", "spin-3", "spin-4", {"loop": 0}]]
+  "spin": [["spin-1", "spin-2", "spin-3", "spin-4", {"loop": 0}]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-3", "balance-4", "balance-5"]],
+  "cast": [["cast-1", "cast-2", "cast-3", "cast-4", "cast-5"]]
 }

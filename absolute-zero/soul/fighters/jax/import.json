@@ -205,7 +205,18 @@
     "pound-shock-3": {"frame": "0x270c", "over": "0x2748", "over_map": 0},
     "pound-shock-4": {"frame": "0x270c", "over": "0x275c", "over_map": 0},
     "pound-shock-5": {"frame": "0x270c", "over": "0x2770", "over_map": 0},
-    "air-hold-1": {"frame": "0x295c"}
+    "air-hold-1": {"frame": "0x295c"},
+    "side-1": {"frame": "0x2430"},
+    "balance-1": {"frame": "0x21e8"},
+    "balance-2": {"frame": "0x21fc"},
+    "balance-3": {"frame": "0x2210"},
+    "balance-4": {"frame": "0x2224"},
+    "balance-5": {"frame": "0x2238"},
+    "cast-1": {"frame": "0x17d0"},
+    "cast-2": {"frame": "0x17e4"},
+    "cast-3": {"frame": "0x17f8"},
+    "cast-4": {"frame": "0x180c"},
+    "cast-5": {"frame": "0x1820"}
   },
   "art": {
     "missile-1": {"frame": "0x22d8"},

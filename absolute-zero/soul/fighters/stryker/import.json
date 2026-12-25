@@ -206,7 +206,18 @@
     "gun-5": {"frame": "0x22e0", "over": "0x2b5c", "over_map": 0},
     "gun-6": {"frame": "0x22e0", "over": "0x2b74", "over_map": 0},
     "gun-7": {"frame": "0x22e0", "over": "0x2b88", "over_map": 0},
-    "gun-8": {"frame": "0x22e0", "over": "0x2b9c", "over_map": 0}
+    "gun-8": {"frame": "0x22e0", "over": "0x2b9c", "over_map": 0},
+    "side-1": {"frame": "0x2498"},
+    "balance-1": {"frame": "0x22f4"},
+    "balance-2": {"frame": "0x2308"},
+    "balance-3": {"frame": "0x231c"},
+    "balance-4": {"frame": "0x2330"},
+    "balance-5": {"frame": "0x2344"},
+    "cast-1": {"frame": "0x1828"},
+    "cast-2": {"frame": "0x183c"},
+    "cast-3": {"frame": "0x1850"},
+    "cast-4": {"frame": "0x1850", "over": "0x1864", "over_map": 0},
+    "cast-5": {"frame": "0x187c", "over": "0x1864", "over_map": 0}
   },
   "art": {
     "grenade-1": {"frame": "0x2788"},

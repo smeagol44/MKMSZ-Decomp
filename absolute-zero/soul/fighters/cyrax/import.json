@@ -174,7 +174,14 @@
     "air-hold-3": {"frame": "0x2c9c"},
     "air-hold-4": {"frame": "0x2cb0"},
     "air-hold-5": {"frame": "0x2cc4"},
-    "air-hold-6": {"frame": "0x2cd8"}
+    "air-hold-6": {"frame": "0x2cd8"},
+    "side-1": {"frame": "0x2780"},
+    "balance-1": {"frame": "0x250c"},
+    "balance-2": {"frame": "0x2524"},
+    "balance-3": {"frame": "0x2538"},
+    "balance-4": {"frame": "0x254c"},
+    "cast-1": {"frame": "0x1af4"},
+    "cast-2": {"frame": "0x1b08"}
   },
   "art": {
     "net-1": {"frame": "0x29c8"},

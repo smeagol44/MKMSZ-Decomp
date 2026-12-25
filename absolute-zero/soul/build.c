@@ -212,7 +212,7 @@ static void scripts(Body *y, bool write)
 
 /* ---- His file --------------------------------------------------------------------- */
 
-enum { FIRST_ENTRIES = 0x41, SECOND_ENTRIES = 0x2b, SECOND_TABLE = 0x104, STOCK_SCRIPTS = 0x1b0, STOCK_SCRIPTS_END = 0x14ac, MOST_ROLES = 64 };
+enum { FIRST_ENTRIES = 0x41, SECOND_ENTRIES = 0x2b, SECOND_TABLE = 0x104, STOCK_SCRIPTS = 0x1b0, STOCK_SCRIPTS_END = 0x14ac, MOST_ROLES = 128, STOCK_EFFECTS = 0x3e544 };
 static Word entry_of(const StateSlot *s)
 {
     return (s->table ? SECOND_TABLE : 0) + 4u * s->slot;
@@ -224,19 +224,46 @@ static bool stock_frame(const uint8_t *file, Word v)
     return image + 4 <= FIGHTER_FILE_SIZE && file[image] == 5;
 }
 
+/* Which of so many pictures is the k-th of `count`. */
+static int spread(unsigned k, unsigned count, int pictures)
+{
+    return count > 1 ? (int)((2 * k * (unsigned)(pictures - 1) + count - 1) / (2 * (count - 1))) : 0;
+}
+
+/* Scripts of the game that stay, since what they show in between isn't his,
+ * and where the pictures of him lie in them. An animation of this name takes
+ * these places, evenly if it has more or fewer pictures. The other one stands
+ * in for a character without it. On a rope every picture has a second part,
+ * the leg behind the rope, which an animation doesn't have. */
+enum { PLACES_MOST = 13 };
+static const struct {
+    const char *name, *other;
+    uint16_t at[PLACES_MOST]; /* 0 behind the last */
+} placed[] = {
+    {"rope-climb", "jump", {0x334, 0x340, 0x34c, 0x358, 0x364, 0x370, 0x37c, 0x388}},
+    {"rope-turn", "rope-climb", {0x39c, 0x3a8, 0x3b4}},
+    {"rope-catch", "rope-climb", {0x320, 0x324}},
+    {"rope-hit", "hit-high", {0x84c, 0x850, 0x854}},
+    {"ledge-grab", "jump", {0x290, 0x294, 0x298, 0x29c, 0x2a0, 0x2a4, 0x2a8, 0x2ac}},
+    {"ledge-hang", "ledge-grab", {0x2b4, 0x2b8, 0x2bc, 0x2c0, 0x2c4, 0x2c8}},
+    {"duck", NULL, {0x2e4, 0xf2c}},
+    {"balance", NULL, {0xf30, 0xf34, 0xf38, 0xf3c, 0xf4c}},
+    {"cast", "throw", {0xda0, 0xda4, 0xda8, 0xdac, 0xdb0, 0xdcc, 0xdd0, 0xdf8, 0xe14, 0xe18, 0xe40, 0xe44, 0xe48}},
+};
+
 /* The tables point to his own scripts. What the game's other scripts still
  * show, such as him in the hands of a boss, becomes the picture of his that
  * is nearest to it. */
 static void his_file(Body *y, const uint8_t *file)
 {
-    static const char *const roles[] = {"flipped", "knockdown", "stumble", "forward-flip", "back-flip", "lying"};
-    enum { TWO_PARTS = 16, IN_HANDS = 10 };
+    static const char *const roles[] = {"flipped", "knockdown", "stumble", "forward-flip", "back-flip", "lying", "long-fall"};
+    enum { TWO_PARTS = 16 };
     const Character *c = y->c;
     Build *b = y->b;
     struct {
         Word was, now;
     } role[MOST_ROLES];
-    unsigned known = 0, flipped = 0;
+    unsigned known = 0;
     const int stance = character_animation(c, "stance");
     const Word standing = frame_shape(y, stance, 0);
     for (Word at = 0; at < 4 * (FIRST_ENTRIES + SECOND_ENTRIES); at += 4) {
@@ -262,7 +289,7 @@ static void his_file(Body *y, const uint8_t *file)
         unsigned frames = 0;
         while (own >= 0 && stock_frame(file, word_from(file + at + 4 * frames))) ++frames;
         for (unsigned k = 0; k < frames && known < MOST_ROLES; ++k) {
-            const int of = c->animation[own].frames, place = frames > 1 ? (int)((2 * k * (unsigned)(of - 1) + frames - 1) / (2 * (frames - 1))) : 0;
+            const int place = spread(k, frames, c->animation[own].frames);
             const Word was = word_from(file + at + 4 * k);
             bool seen = false;
             for (unsigned i = 0; i < known; ++i) seen |= role[i].was == was;
@@ -270,30 +297,39 @@ static void his_file(Body *y, const uint8_t *file)
             role[known].was = was;
             role[known++].now = frame_shape(y, own, place);
         }
-        if (!r) flipped = known;
     }
-    /* Script by script, since only some show him in another's hands. */
-    for (Word from = STOCK_SCRIPTS; from < STOCK_SCRIPTS_END;) {
-        Word end = STOCK_SCRIPTS_END;
-        for (Word i = 0; i < FIRST_ENTRIES + SECOND_ENTRIES; ++i) {
-            const Word start = word_from(file + 4 * i);
-            if (start > from && start < end) end = start;
+    Word done[STOCK_SCRIPTS_END / 4] = {0};
+    for (unsigned i = 0; i < sizeof placed / sizeof *placed; ++i) {
+        int own = character_animation(c, placed[i].name);
+        for (const char *other = placed[i].other; own < 0 && other;) {
+            own = character_animation(c, other);
+            const char *next = NULL;
+            for (unsigned k = 0; k < sizeof placed / sizeof *placed; ++k)
+                if (!strcmp(placed[k].name, other)) next = placed[k].other;
+            other = next;
         }
-        bool victim = false;
-        for (Word at = from; at < end; at += 4) {
-            const Word v = word_from(file + at);
-            victim |= v == IN_HANDS;
-            for (unsigned i = 0; i < flipped; ++i) victim |= v == role[i].was;
+        unsigned count = 0;
+        while (count < PLACES_MOST && placed[i].at[count]) ++count;
+        for (unsigned k = 0; own >= 0 && k < count; ++k) {
+            const Word at = placed[i].at[k], was = word_from(file + at);
+            if (!stock_frame(file, was)) continue;
+            done[at / 4] = frame_shape(y, own, spread(k, count, c->animation[own].frames));
+            bool seen = known == MOST_ROLES;
+            for (unsigned n = 0; n < known; ++n) seen |= role[n].was == was;
+            if (seen) continue;
+            role[known].was = was;
+            role[known++].now = done[at / 4];
         }
-        for (Word at = from; at < end; at += 4) {
-            const Word v = word_from(file + at);
-            if (!stock_frame(file, v)) continue;
-            Word now = at > from && word_from(file + at - 4) == TWO_PARTS ? y->clear : standing;
-            for (unsigned i = known; victim && i-- > 0;)
-                if (role[i].was == v) now = role[i].now;
-            note(b, at, now);
-        }
-        from = end;
+    }
+    for (Word at = STOCK_SCRIPTS; at < STOCK_SCRIPTS_END; at += 4) {
+        const Word v = word_from(file + at);
+        if (!stock_frame(file, v) || v >= STOCK_EFFECTS) continue;
+        Word now = standing;
+        for (unsigned i = known; i-- > 0;)
+            if (role[i].was == v) now = role[i].now;
+        if (done[at / 4]) now = done[at / 4];
+        if (word_from(file + at - 4) == TWO_PARTS) now = y->clear;
+        note(b, at, now);
     }
 }
 

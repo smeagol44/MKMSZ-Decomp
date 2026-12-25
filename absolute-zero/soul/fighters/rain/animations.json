@@ -165,5 +165,21 @@
   "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
   "orb": [["orb-1", "orb-2", "orb-3"], ["orb-2", "orb-1"]],
   "call": [["call-1", "call-2", "call-3", "call-4", "call-5"]],
-  "kick": [["knee-12", "knee-13", "knee-14", "knee-15", "knee-5"], ["knee-15", "knee-14", "knee-13", "knee-12"]]
+  "kick": [["knee-12", "knee-13", "knee-14", "knee-15", "knee-5"], ["knee-15", "knee-14", "knee-13", "knee-12"]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-3", "balance-4", "balance-5"]],
+  "cast": [["cast-1", "cast-2", "cast-3", "cast-4", "call-1"]]
 }

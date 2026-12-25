@@ -204,5 +204,21 @@
   "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
   "fireball": [["fireball-1", "fireball-2", "fireball-3"], ["fireball-2", "fireball-1"]],
   "sink": [["knee-12", "knee-13", "knee-14", "knee-15", "knee-5"]],
-  "rush": [["knockdown-1", "knockdown-2", "knockdown-3", "knockdown-4", "knockdown-5", "knockdown-6"]]
+  "rush": [["knockdown-1", "knockdown-2", "knockdown-3", "knockdown-4", "knockdown-5", "knockdown-6"]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-3", "balance-4", "balance-5"]],
+  "cast": [["cast-1", "cast-2", "cast-3", "cast-4", "cast-5"]]
 }

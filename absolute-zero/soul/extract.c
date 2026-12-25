@@ -1,5 +1,6 @@
 #include "extract.h"
 #include "donor.h"
+#include "poses.h"
 #include <byward/wess.h>
 #include <math.h>
 #include <stdarg.h>
@@ -450,6 +451,7 @@ bool extract_character(const uint8_t *donor, unsigned index, const char *folder,
     json_free(&import);
     json_free(&arts);
     json_free(&effects);
+    if (!j->bad) j->bad = !poses_make(j->root, error);
     if (!j->bad) {
         soul_remove(last);
         if (!soul_rename(j->root, last)) fail(j, "%s can't be written.", last);

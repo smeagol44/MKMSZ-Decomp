@@ -179,7 +179,15 @@
     "stomp-3": {"frame": "0x2420"},
     "stomp-end-1": {"frame": "0x2434"},
     "stomp-end-2": {"frame": "0x2448"},
-    "stomp-end-3": {"frame": "0x245c"}
+    "stomp-end-3": {"frame": "0x245c"},
+    "side-1": {"frame": "0x2180"},
+    "balance-1": {"frame": "0x202c"},
+    "balance-2": {"frame": "0x2040"},
+    "balance-3": {"frame": "0x2054"},
+    "balance-4": {"frame": "0x2068"},
+    "cast-1": {"frame": "0x16c8"},
+    "cast-2": {"frame": "0x16dc"},
+    "cast-3": {"frame": "0x16f0"}
   },
   "art": {"fire-1": {"frame": "0x1ff0"}},
   "palettes": {"body": {"from": "0xbcf94"}, "fire": {"from": "0xbcf94"}},

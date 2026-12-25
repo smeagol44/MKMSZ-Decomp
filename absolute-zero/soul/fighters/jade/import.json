@@ -1,6 +1,11 @@
 {
   "fighter": 16,
-  "maps": [],
+  "maps": [
+    [
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+      28, 29, 30, 31
+    ]
+  ],
   "sprites": {
     "stance-1": {"frame": "0x1b00"},
     "stance-2": {"frame": "0x1b14"},
@@ -173,7 +178,18 @@
     "flipped-5": {"frame": "0x2de0"},
     "boomerang-1": {"frame": "0x325c"},
     "boomerang-2": {"frame": "0x3288"},
-    "boomerang-3": {"frame": "0x329c"}
+    "boomerang-3": {"frame": "0x329c"},
+    "side-1": {"frame": "0x2e94"},
+    "balance-1": {"frame": "0x2d04"},
+    "balance-2": {"frame": "0x2d18"},
+    "balance-3": {"frame": "0x2d2c"},
+    "balance-4": {"frame": "0x2d40"},
+    "balance-5": {"frame": "0x2d54"},
+    "cast-1": {"frame": "0x1f50", "over": "0x1f38", "over_map": 0},
+    "cast-2": {"frame": "0x1f50", "over": "0x1f68", "over_map": 0},
+    "cast-3": {"frame": "0x1f7c", "over": "0x1f68", "over_map": 0},
+    "cast-4": {"frame": "0x1f7c", "over": "0x1f90", "over_map": 0},
+    "cast-5": {"frame": "0x1fa4", "over": "0x1f90", "over_map": 0}
   },
   "art": {
     "boomerang-1": {"frame": "0x32c4"},

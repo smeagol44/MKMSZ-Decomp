@@ -2,6 +2,7 @@
 #include "character.h"
 #include "donor.h"
 #include "extract.h"
+#include "poses.h"
 #include "roster.h"
 #include "starter.h"
 #include <stdio.h>
@@ -13,6 +14,7 @@ static int usage(void)
     fputs("soul extract TRILOGY.z64 FOLDER [ID ...]  packages of the fighters that the program knows, in place of older ones\n"
           "soul import TRILOGY.z64 FOLDER           the same as the application does it: whoever is there stays as he is\n"
           "soul new FOLDER ID [NAME]                a character to begin with, without any image\n"
+          "soul poses FOLDER ...                    makes the poses that a package's poses.json asks for\n"
           "soul check PACKAGE ...                    reads folders or .soul files as the game does\n"
           "soul pack FOLDER FILE.soul                one file of a folder\n",
           stderr);
@@ -64,6 +66,18 @@ static int extract(int count, char **arg)
     return bad;
 }
 
+static int poses(int count, char **arg)
+{
+    int bad = 0;
+    for (int i = 0; i < count; ++i) {
+        char error[SOUL_REASON];
+        const bool good = poses_make(arg[i], error);
+        printf("%s: %s\n", arg[i], good ? "ready" : error);
+        bad |= !good;
+    }
+    return bad;
+}
+
 static int check(int count, char **arg)
 {
     int bad = 0;
@@ -107,6 +121,7 @@ int main(int count, char **arg)
     if (count >= 4 && !strcmp(arg[1], "extract")) return extract(count - 2, arg + 2);
     if (count == 4 && !strcmp(arg[1], "import")) return import(arg[2], arg[3]);
     if ((count == 4 || count == 5) && !strcmp(arg[1], "new")) return start(arg[2], arg[3], arg[count - 1]);
+    if (count >= 3 && !strcmp(arg[1], "poses")) return poses(count - 2, arg + 2);
     if (count >= 3 && !strcmp(arg[1], "check")) return check(count - 2, arg + 2);
     if (count == 4 && !strcmp(arg[1], "pack")) return pack(arg[2], arg[3]);
     return usage();

@@ -6,7 +6,9 @@
  *         [--dump STEP:ADDRESS=WORDS,...] guest memory before the step
  *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
  *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
+ *         [--put STEP:X:Y,...] put the player there, in the units that --state tells
  *         [--changes STEP] tell each new action of the player from there on
+ *         [--tape STEPS] the recorded way through the whole campaign, in place of --stage and --run
  *         [--poses STEP] tell each new picture of the player from there on: the name of
  *              the character's sprite, "nothing", or "game" for one that isn't his. Without
  *              a character, the state of the player's file whose script he is in
@@ -165,6 +167,21 @@ static void visit(Machine *s, const char *list, unsigned step)
     }
 }
 
+static void place(Machine *s, const char *list, unsigned step)
+{
+    unsigned at;
+    int x, y, used;
+    while (list && sscanf(list, "%u:%d:%d%n", &at, &x, &y, &used) == 3) {
+        const Word actor = word_at(s, 0x802e73dc);
+        if (at == step && actor) {
+            put32(s, actor + 0x2c, (Word)x << 8);
+            put32(s, actor + 0x30, (Word)y << 8);
+        }
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
 /* The player's file: two tables of offsets, and what they lead to. */
 static void told_state(Machine *s, Word base, Word at, char *out, size_t size)
 {
@@ -201,7 +218,7 @@ static void told_pose(Stage *stage, const Build *build, const Character *c, unsi
     if (!first && shape == last && !strcmp(was, now)) return;
     last = shape;
     snprintf(was, sizeof was, "%s", now);
-    const Word base = word_at(s, actor + A_BASE), cursor = word_at(s, word_at(s, actor + 4) + C_CURSOR);
+    const Word base = word_at(s, actor + A_BASE), cursor = word_at(s, word_at(s, 0x802C1AC0) + C_CURSOR);
     char state[80] = "";
     if (cursor >= base && cursor < base + FIGHTER_FILE_SIZE) told_state(s, base, cursor, state, sizeof state);
     printf("%u pose %s act %x pad %lx x %d y %d %s %s\n", step, now, stage_state(stage)->player.action, pad, (int)word_at(s, actor + A_X) >> 8,
@@ -233,8 +250,8 @@ static void report(const Stage *s, const Plan *plan)
 
 int main(int argc, char **argv)
 {
-    const char *seed = NULL, *options = NULL, *visits = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
-    unsigned changes = UINT32_MAX, poses = UINT32_MAX;
+    const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
+    unsigned changes = UINT32_MAX, poses = UINT32_MAX, tape = 0;
     Character *character = NULL;
     int outfit = 0, toasty_seen = 0;
     const char *package = NULL;
@@ -253,6 +270,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--dump")) dumps = argv[i + 1];
         else if (!strcmp(argv[i], "--start")) starts = argv[i + 1];
         else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
+        else if (!strcmp(argv[i], "--put")) spots = argv[i + 1];
         else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
         else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
         else if (!strcmp(argv[i], "--character")) package = argv[i + 1];
@@ -260,6 +278,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--poses")) poses = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--tape")) tape = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
         else return 2;
     }
@@ -291,7 +310,9 @@ int main(int argc, char **argv)
         if (option(options, "spoil")) puts(text);
         run_new(&o, &run);
         s = randomizer_play(r, &run, (int)number);
-    } else
+    } else if (tape)
+        s = campaign_start(rom, ROM_SIZE, 0, 0, 2, CAMPAIGN_REFERENCE);
+    else
         s = campaign_extend(rom, ROM_SIZE, number, retry, 2, NULL, false, &extension);
     if (!s || *stage_error(s)) {
         fprintf(stderr, "open: %s\n", stage_error(s));
@@ -302,15 +323,16 @@ int main(int argc, char **argv)
     printf("native functions %u of %u\n", begin.live, begin.functions);
     unsigned step = 0;
     int result = 0;
-    while (*run && !result) {
-        char *end;
-        unsigned long steps = strtoul(run, &end, 10), pad = strtoul(*end == ':' ? end + 1 : "0", &end, 16);
-        run = *end ? end + 1 : end;
+    while ((tape ? step < tape : *run) && !result) {
+        char *end = NULL;
+        unsigned long steps = tape ? 1 : strtoul(run, &end, 10), pad = tape ? campaign_pad(step) : strtoul(*end == ':' ? end + 1 : "0", &end, 16);
+        if (end) run = *end ? end + 1 : end;
         while (steps--) {
             ++step;
             poke(stage_machine(s), sets, step);
             dump(stage_machine(s), dumps, step);
             visit(stage_machine(s), visits, step);
+            place(stage_machine(s), spots, step);
             start(stage_machine(s), starts, step);
             if (!stage_step(s, (uint16_t)pad) || !visual_sample(v, s)) {
                 fprintf(stderr, "step %u: %s\n", step, stage_error(s));

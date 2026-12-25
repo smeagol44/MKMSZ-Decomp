@@ -20,7 +20,7 @@ target_include_directories(byward_core PUBLIC include)
 add_library(byward_audio STATIC audio/bank.c audio/vadpcm.c audio/sequencer.c audio/synth.c audio/numerics.c
   audio/sound.c audio/wav.c)
 target_include_directories(byward_audio PUBLIC include)
-add_library(byward_soul STATIC soul/json.c soul/deflate.c soul/folder.c soul/package.c soul/media.c soul/bind.c)
+add_library(byward_soul STATIC soul/json.c soul/deflate.c soul/folder.c soul/package.c soul/media.c soul/bind.c soul/canvas.c)
 target_include_directories(byward_soul PUBLIC include)
 if(NOT WIN32)
   target_link_libraries(byward_core PUBLIC m)
