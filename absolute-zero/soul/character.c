@@ -616,8 +616,8 @@ typedef struct {
 
 static void takes_time(void *context, SoulStep *s)
 {
-    *(bool *)context |= 1u << s->form & (1u << DO_ANIMATE | 1u << DO_NEXT | 1u << DO_FINISH | 1u << DO_WAIT | 1u << DO_CARRY | 1u << DO_SINK | 1u << DO_RISE |
-                                         1u << DO_LEAP | 1u << DO_STRIKE | 1u << DO_SHAKE);
+    *(bool *)context |= (UINT64_C(1) << s->form & (UINT64_C(1) << DO_ANIMATE | UINT64_C(1) << DO_NEXT | UINT64_C(1) << DO_FINISH | UINT64_C(1) << DO_WAIT | UINT64_C(1) << DO_CARRY | UINT64_C(1) << DO_SINK | UINT64_C(1) << DO_RISE |
+                                         UINT64_C(1) << DO_LEAP | UINT64_C(1) << DO_STRIKE | UINT64_C(1) << DO_SHAKE)) != 0;
 }
 
 static void plain(const Check *k, int animation, int frame)

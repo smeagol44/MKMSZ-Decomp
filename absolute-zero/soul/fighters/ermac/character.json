@@ -1,14 +1,28 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["fireball", "teleport-punch", "telekinetic-slam"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {"icon": "icons/ice-blast.png", "help": [["FIREBALL"], ["DOWN, BACK, LOW", "PUNCH."]]},
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["TELEPORT PUNCH"],
+        ["DOWN, BACK, HIGH", "PUNCH."],
+        ["LEAPS AWAY AND", "STRIKES FROM", "BEHIND."]
+      ]
+    },
     "air-ice-blast": {"icon": "empty", "help": "empty"},
     "ice-clone": {"icon": "empty", "help": "empty"},
-    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [
+        ["TELEKINETIC SLAM"],
+        ["BACK, DOWN, BACK,", "HIGH KICK."],
+        ["LIFTS AN ENEMY AND", "THROWS THEM DOWN."]
+      ]
+    },
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}

@@ -685,6 +685,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     for (unsigned i = 0; i < c->shots; ++i) {
         const int32_t strike = cast->shot[i][SHOT_STRIKE], checks = cast->shot[i][SHOT_CHECKS];
         strike_part(b, strike);
+        strike_part(b, cast->shot[i][SHOT_BLAST]);
         for (int32_t k = checks; k >= 0 && cast->book[k].form != SOUL_NONE; ++k)
             strike_record(b, cast->book[k].v, cast->book[strike].v, &cast->book[k].v[STRIKE_PLACE]);
     }

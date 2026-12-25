@@ -1,13 +1,34 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["disabler", "shadow", "teleport-slam"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [
+        ["DISABLING CLOUD"],
+        ["DOWN, FORWARD, LOW", "PUNCH."],
+        ["LEAVES AN ENEMY", "HELPLESS FOR A", "WHILE."]
+      ]
+    },
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["TELEPORT SLAM"],
+        ["DOWN, UP, HIGH", "PUNCH."],
+        ["FALLS ON AN ENEMY", "OUT OF NOWHERE."]
+      ]
+    },
     "air-ice-blast": {"icon": "empty", "help": "empty"},
-    "ice-clone": {"icon": "empty", "help": "empty"},
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [
+        ["SHADOW CHARGE"],
+        ["FORWARD, FORWARD,", "HIGH PUNCH."],
+        ["SENDS HIS SHADOW AT", "AN ENEMY."]
+      ]
+    },
     "ice-shatter": {"icon": "empty", "help": "empty"},
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},

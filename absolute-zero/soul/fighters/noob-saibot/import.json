@@ -185,11 +185,28 @@
     "flipped-2": {"frame": "0x2b7c"},
     "flipped-3": {"frame": "0x2b90"},
     "flipped-4": {"frame": "0x2ba4"},
-    "flipped-5": {"frame": "0x2bb8"}
+    "flipped-5": {"frame": "0x2bb8"},
+    "fireball-1": {"frame": "0x364c"},
+    "fireball-2": {"frame": "0x3660"},
+    "fireball-3": {"frame": "0x3674"}
   },
-  "art": {},
-  "palettes": {"body": {"from": "0xbe6cc"}},
+  "art": {
+    "cloud-1": {"frame": "0x3730"},
+    "cloud-2": {"frame": "0x3744"},
+    "cloud-3": {"frame": "0x3758"},
+    "cloud-4": {"frame": "0x3770"},
+    "cloud-5": {"frame": "0x3788"},
+    "cloud-6": {"frame": "0x379c"},
+    "cloud-7": {"frame": "0x37b0"},
+    "shadow-1": {"frame": "0x2638"},
+    "shadow-2": {"frame": "0x2624"},
+    "shadow-3": {"frame": "0x3318"}
+  },
+  "palettes": {"body": {"from": "0xbe6cc"}, "cloud": {"from": "0xbe974"}, "shadow": {"from": "0xbe6cc"}},
   "sounds": {
+    "fireball": 272,
+    "teleport": 270,
+    "shadow": 148,
     "voice-attack-1": 122,
     "voice-attack-2": 123,
     "voice-hit-1": 120,
@@ -199,11 +216,42 @@
     "voice-swept-1": 119
   },
   "icons": {
+    "ice-blast": {
+      "size": [72, 72],
+      "crop": [0, 0, 72],
+      "layers": [
+        {"frame": "0x3674", "palette": "0xbe6cc", "at": [-12, 5], "outline": true},
+        {"frame": "0x37b0", "palette": "0xbe974", "at": [40, 9], "outline": true}
+      ],
+      "glow": {"at": [36.0, 36.0], "radius": 36.0, "inner": "#58585e", "outer": "#0a0a0b"}
+    },
     "slide": {
       "size": [74, 74],
       "crop": [0, 0, 74],
       "layers": [{"frame": "0x1fa8", "palette": "0xbe6cc", "at": [6, 5], "outline": true}],
       "glow": {"at": [37.0, 37.0], "radius": 37.0, "inner": "#58585e", "outer": "#0a0a0b"}
+    },
+    "directional-ice": {
+      "size": [84, 84],
+      "crop": [0, 0, 84],
+      "layers": [
+        {
+          "frame": "0x2520",
+          "palette": "0xbe6cc",
+          "at": [16, 5],
+          "outline": true
+        }
+      ],
+      "glow": {"at": [42.0, 42.0], "radius": 42.0, "inner": "#58585e", "outer": "#0a0a0b"}
+    },
+    "ice-clone": {
+      "size": [89, 89],
+      "crop": [0, 0, 89],
+      "layers": [
+        {"frame": "0x2750", "palette": "0xbe6cc", "at": [22, 5], "outline": true},
+        {"frame": "0x3318", "palette": "0xbe6cc", "at": [49, 2], "outline": true}
+      ],
+      "glow": {"at": [44.5, 44.5], "radius": 44.5, "inner": "#58585e", "outer": "#0a0a0b"}
     },
     "super-slide": {
       "size": [74, 74],

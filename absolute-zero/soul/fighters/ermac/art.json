@@ -1,1 +1,16 @@
-{}
+{
+  "fireball": {
+    "palette": "fireball",
+    "flight": [
+      ["fireball-1", 2], ["fireball-2", 2], ["fireball-3", 2], ["fireball-4", 2],
+      ["fireball-5", 2], ["fireball-6", 2], ["fireball-7", 2]
+    ],
+    "loop": 4,
+    "impact_palette": "fireball-hit",
+    "impact": [
+      ["fireball-hit-1", 1], ["fireball-hit-2", 1], ["fireball-hit-3", 1],
+      ["fireball-hit-4", 1], ["fireball-hit-5", 1], ["fireball-hit-6", 1],
+      ["fireball-hit-7", 1], ["fireball-hit-8", 1], ["fireball-hit-9", 1]
+    ]
+  }
+}

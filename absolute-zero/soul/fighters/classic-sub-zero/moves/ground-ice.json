@@ -1,0 +1,14 @@
+{
+  "title": "Ground Ice",
+  "power": "directional-ice",
+  "cost": 32,
+  "commands": [{"press": "low-kick", "sequence": ["down", "back"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "ground"},
+    {"do": "animate", "animation": "ground-ice", "rate": 2},
+    {"do": "throw", "projectile": "ground-ice"},
+    {"do": "wait", "steps": 10},
+    {"do": "end"}
+  ]
+}

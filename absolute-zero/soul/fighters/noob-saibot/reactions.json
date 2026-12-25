@@ -1,1 +1,5 @@
-{}
+{
+  "cloud": {"do": "dazed", "steps": 50, "blink": {"color": "#404060", "count": 16, "steps": 3}},
+  "shadow": {"do": "knockback", "x": 6.4, "y": -8.4, "gravity": 1.28},
+  "dropped": {"do": "lifted", "height": 60, "rise": 4, "steps": 2, "y": 26, "gravity": 3}
+}

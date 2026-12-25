@@ -238,5 +238,8 @@
   "pickup": [["high-punch-1", "low-punch-1", "low-punch-1", "low-punch-2", "low-punch-2"]],
   "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", "run-8", "run-9", {"loop": 0}]],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
-  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]]
+  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
+  "fireball": [["fireball-1", "fireball-2", "fireball-3", "fireball-1", "fireball-2", "fireball-3"]],
+  "lift": [["lift-1", "lift-2", "lift-3", "lift-4", "lift-5"]],
+  "rush": [["flip-punch-1", "flip-punch-2", "flip-punch-3"]]
 }

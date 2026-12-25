@@ -1,5 +1,23 @@
 {
   "fighter": 20,
   "name": "Ermac",
-  "color": "#d02020"
+  "color": "#d02020",
+  "sounds": {"fireball": 9, "fireball-hit": 13, "teleport": 12, "lift": 15},
+  "scripts": {"fireball": "1:27/0+1", "lift": "1:12/0", "rush": "0:24/0"},
+  "art": {
+    "fireball": {
+      "flight": ["1:27/2"],
+      "steps": 2,
+      "loop": 4,
+      "palette": "0x800be554",
+      "impact": ["1:27/3"],
+      "impact_steps": 1,
+      "impact_palette": "0x800be554"
+    }
+  },
+  "effects": {},
+  "about": {
+    "teleport-punch": "Leaps away and strikes from behind.",
+    "telekinetic-slam": "Lifts an enemy and throws them down."
+  }
 }

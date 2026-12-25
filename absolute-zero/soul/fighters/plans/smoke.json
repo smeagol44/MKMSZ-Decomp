@@ -1,5 +1,21 @@
 {
   "fighter": 22,
   "name": "Human Smoke",
-  "color": "#909090"
+  "color": "#909090",
+  "sounds": {"spear": 2, "teleport": 12, "reel": 0},
+  "scripts": {"spear": "1:9/0,1", "rush": "0:24/0"},
+  "art": {
+    "spear": {
+      "flight": ["1:9/3[0:1]"],
+      "steps": 1,
+      "origin": [250, -16],
+      "tension": ["1:9/2[2:3]"],
+      "tension_steps": 2
+    }
+  },
+  "effects": {},
+  "about": {
+    "spear": "Pulls an enemy close and leaves them dazed.",
+    "teleport-punch": "Leaps away and strikes from behind."
+  }
 }

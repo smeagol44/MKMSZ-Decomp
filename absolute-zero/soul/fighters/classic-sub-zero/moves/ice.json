@@ -1,0 +1,13 @@
+{
+  "title": "Ice Blast",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "ice", "rate": 2},
+    {"do": "throw", "projectile": "ice"},
+    {"do": "wait", "steps": 12},
+    {"do": "end"}
+  ]
+}

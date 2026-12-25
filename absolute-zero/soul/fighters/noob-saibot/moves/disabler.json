@@ -1,0 +1,13 @@
+{
+  "title": "Disabling Cloud",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 21}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "fireball", "rate": 2},
+    {"do": "throw", "projectile": "cloud"},
+    {"do": "wait", "steps": 10},
+    {"do": "end"}
+  ]
+}

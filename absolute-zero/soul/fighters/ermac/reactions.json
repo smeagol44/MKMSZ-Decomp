@@ -1,1 +1,15 @@
-{}
+{
+  "fireball": {"do": "stagger", "push": 9.6},
+  "lifted": {
+    "do": "lifted",
+    "height": 70,
+    "rise": 8,
+    "steps": 8,
+    "every": 2,
+    "sway": 2,
+    "x": 0,
+    "y": 24,
+    "gravity": 3
+  },
+  "teleport-punch": {"do": "knockback", "x": 6.4, "y": -6.8, "gravity": 1.0}
+}

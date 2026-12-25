@@ -1,1 +1,11 @@
-{}
+{
+  "fireball": {
+    "art": "fireball",
+    "speed": 20.8,
+    "at": [36, 50],
+    "level": "body",
+    "strike": {"box": [112, -14, 90, 28], "damage": 20, "blocked_damage": 3, "reaction": "fireball"},
+    "sound": "fireball",
+    "impact": {"sound": "fireball-hit"}
+  }
+}

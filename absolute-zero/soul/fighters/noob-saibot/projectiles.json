@@ -1,1 +1,16 @@
-{}
+{
+  "cloud": {
+    "art": "cloud",
+    "speed": 16,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [140, 41, 80, 31], "damage": 5, "blocked_damage": 2, "reaction": "cloud"}
+  },
+  "shadow": {
+    "art": "shadow",
+    "speed": 18,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [76, 0, 54, 80], "damage": 14, "blocked_damage": 3, "reaction": "shadow"}
+  }
+}

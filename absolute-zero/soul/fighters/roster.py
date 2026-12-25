@@ -460,9 +460,10 @@ class Fighter:
     def color_of(self, name, told, found):
         """The palette of an art: what the plan says, or what its picture names."""
 
-        at = int(told, 16) if told else found if RAM <= found < 0x80400000 else self.palette_at
-        if told == "body":
-            at = self.palette_at
+        if told and told != "body":
+            at = int(told, 16)
+        else:
+            at = found if not told and RAM <= found < 0x80400000 else self.palette_at
         self.palettes[name] = hex(at & 0xFFFFFF)
 
     def drawn(self, spec, name, key="flight"):
