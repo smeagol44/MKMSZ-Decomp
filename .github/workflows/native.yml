@@ -16,11 +16,20 @@ on:
       - 'tools/aurora_character.py'
       - 'src/n64/**'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision: {type: string, required: true}
+      release_version: {type: string, required: true}
+      build_kind: {type: string, required: true}
 permissions:
   contents: read
 concurrency:
-  group: native-${{ github.ref }}
+  group: native-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+env:
+  AZ_RELEASE_VERSION: ${{ inputs.release_version }}
+  AZ_BUILD_KIND: ${{ inputs.build_kind }}
+  AZ_SOURCE_REVISION: ${{ inputs.revision }}
 jobs:
   byward:
     # The engine by itself: only its folder, no game and no matching source.
@@ -29,6 +38,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -61,6 +72,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -99,6 +112,12 @@ jobs:
       - run: cmake --install out --config Release --prefix package
       - name: Refuse anything but the listed package files
         run: python absolute-zero/package/contents.py package
+      - name: Verify installed build identity (Linux)
+        if: runner.os == 'Linux'
+        run: python absolute-zero/package/version.py --check package/absolute-zero
+      - name: Verify installed build identity (Windows)
+        if: runner.os == 'Windows'
+        run: python absolute-zero/package/version.py --check package/absolute-zero.exe
       - name: Preserve execute permission
         if: runner.os == 'Linux'
         run: |
@@ -136,6 +155,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -158,6 +179,7 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
         run: |
+          python absolute-zero/package/version.py --check Absolute-Zero-x86_64.AppImage
           ./Absolute-Zero-x86_64.AppImage --check-audio
           xvfb-run -a python absolute-zero/tests/window.py Absolute-Zero-x86_64.AppImage evidence
       - uses: actions/upload-artifact@v4
@@ -180,6 +202,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -188,13 +212,15 @@ jobs:
         run: |
           python3 -m pip install --target "$PWD/sdk-tools" cmake==3.31.6 -r byward/lift/requirements.txt
           PYTHONPATH="$PWD/sdk-tools" python3 byward/lift/lift.py "$PWD" absolute-zero/lift "$PWD/sdk-tools"
-          docker run --rm --init --shm-size=256m -v "$PWD:/work" -w /work \
+          docker run --rm --init --shm-size=256m -e AZ_RELEASE_VERSION -e AZ_BUILD_KIND -e AZ_SOURCE_REVISION -e GITHUB_EVENT_NAME -e GITHUB_REF -v "$PWD:/work" -w /work \
             registry.gitlab.steamos.cloud/steamrt/sniper/sdk@sha256:ee829e4437aa6470b1c094ce52b99f4723ac4b32ccd0c8e13e8750a9949d728c bash -ec '
             export PATH=/work/sdk-tools/cmake/data/bin:$PATH
+            git config --global --add safe.directory /work
             cmake -S absolute-zero -B out -DCMAKE_BUILD_TYPE=Release -DBYWARD_LIFT_SOURCE=/work/sdk-tools/lifted.c
             cmake --build out --parallel 4
             ctest --test-dir out -V
             cmake --install out --prefix package
+            python3 absolute-zero/package/version.py --check package/absolute-zero
             package/absolute-zero --check-audio
             tar -C package -czf absolute-zero-steamrt3-x64.tar.gz .'
       - name: Pack the same files as an AppImage
@@ -202,6 +228,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y squashfs-tools
           LD_LIBRARY_PATH="$PWD/package" python absolute-zero/package/appimage.py package out/make_icon Absolute-Zero-SteamDeck-x86_64.AppImage --source AppImage-runtime-source.tar
+          APPIMAGE_EXTRACT_AND_RUN=1 python absolute-zero/package/version.py --check Absolute-Zero-SteamDeck-x86_64.AppImage
           sha256sum Absolute-Zero-SteamDeck-x86_64.AppImage | tee -a "$GITHUB_STEP_SUMMARY"
           objdump -T package/absolute-zero package/libSDL3.so.0 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run the packaged SDK 3 binary with a modern Vulkan provider inside Steam Runtime 4

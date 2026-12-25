@@ -1,0 +1,180 @@
+name: Absolute Zero release
+# PRs exercise the entire read-only dry run for changes to the release system.
+# Only a deliberate manual dispatch on the canonical main can publish.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+      - 'absolute-zero/VERSION'
+      - 'absolute-zero/package/version.py'
+      - 'absolute-zero/package/release.py'
+      - 'tests/test_release.py'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Stable version (vMAJOR.MINOR.PATCH); empty chooses the next version'
+        required: false
+        type: string
+        default: ''
+      publish:
+        description: 'Publish an official release (only after explicit owner request)'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      revision: ${{ steps.plan.outputs.revision }}
+      kind: ${{ steps.plan.outputs.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Plan an immutable revision and stable version
+        id: plan
+        env:
+          REQUESTED: ${{ inputs.version }}
+          PUBLISH: ${{ inputs.publish }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          revision="$(git rev-parse HEAD)"
+          test "$revision" = "$GITHUB_SHA"
+          version="$(python absolute-zero/package/version.py --plan "$REQUESTED")"
+          kind=dry-run
+          if [[ "$PUBLISH" == true ]]; then
+            test "$GITHUB_EVENT_NAME" = workflow_dispatch
+            test "$GITHUB_REPOSITORY" = smeagol44/MKMSZ-Decomp
+            test "$GITHUB_REF" = refs/heads/main
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$revision"
+            kind=release
+          fi
+          printf 'version=%s\nrevision=%s\nkind=%s\n' "$version" "$revision" "$kind" >> "$GITHUB_OUTPUT"
+          printf 'Planned v%s (%s) at %s\n' "$version" "$kind" "$revision" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify release logic and tracker
+        run: |
+          python -m unittest discover -s tests -p test_release.py -v
+          python tools/progress_dashboard.py --check
+          python tools/tracker_data.py --check
+          PYTHONPATH=tools python -m unittest discover -s tests -p 'test_tracker*.py' -v
+
+  verification:
+    needs: plan
+    uses: ./.github/workflows/verify.yml
+    with:
+      revision: ${{ needs.plan.outputs.revision }}
+  native:
+    needs: plan
+    uses: ./.github/workflows/native.yml
+    with:
+      revision: ${{ needs.plan.outputs.revision }}
+      release_version: ${{ needs.plan.outputs.version }}
+      build_kind: ${{ needs.plan.outputs.kind }}
+  archipelago:
+    needs: plan
+    uses: ./.github/workflows/archipelago.yml
+    with:
+      revision: ${{ needs.plan.outputs.revision }}
+
+  assemble:
+    needs: [plan, verification, native, archipelago]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.revision }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Absolute-Zero-*
+          path: incoming
+      - uses: actions/download-artifact@v4
+        with:
+          name: mkmsz-apworld
+          path: incoming/mkmsz-apworld
+      - name: Assemble exact verified artifacts and checksums
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+          KIND: ${{ needs.plan.outputs.kind }}
+        run: |
+          python absolute-zero/package/release.py incoming distribution --version "$VERSION" --revision "$REVISION" --kind "$KIND"
+          cd distribution
+          sha256sum -c SHA256SUMS.txt
+          cat BUILD.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution-${{ needs.plan.outputs.kind }}-v${{ needs.plan.outputs.version }}
+          path: distribution/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [plan, assemble]
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'smeagol44/MKMSZ-Decomp' && github.ref == 'refs/heads/main' && inputs.publish == true && needs.plan.outputs.kind == 'release'
+    runs-on: ubuntu-24.04
+    # No other job has release-write authority. No PR ever enters this job.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution-release-v${{ needs.plan.outputs.version }}
+          path: distribution
+      - name: Verify the candidate, refuse stale main or reused tags, publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+        run: |
+          set -euo pipefail
+          cd distribution
+          # Explicitly constrain the set of uploads, including the checksum file.
+          python - "$VERSION" "$REVISION" <<'PY'
+          import json, pathlib, re, sys
+          version, revision = sys.argv[1:]
+          assert re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version)
+          assert re.fullmatch(r'[0-9a-f]{40}', revision)
+          prefix = "Absolute-Zero-v" + version
+          expected = {prefix + suffix for suffix in ("-Linux-x86_64.AppImage", "-SteamDeck-x86_64.AppImage", "-Windows-x64.zip")}
+          expected |= {"AppImage-runtime-source.tar", "mkmsz.apworld", "Archipelago-examples.zip", "INSTALL.md", "RELEASE-NOTES.md", "BUILD.json", "SHA256SUMS.txt"}
+          assert {p.name for p in pathlib.Path(".").iterdir()} == expected
+          assert all(p.is_file() and not p.is_symlink() for p in pathlib.Path(".").iterdir())
+          assert json.loads(pathlib.Path("BUILD.json").read_text()) == {"version": "v" + version, "revision": revision, "kind": "release"}
+          lines = pathlib.Path("SHA256SUMS.txt").read_text().splitlines()
+          assert len(lines) == len(expected) - 1 and all(re.fullmatch(r"[0-9a-f]{64}  [A-Za-z0-9._-]+", line) for line in lines)
+          assert {line.split("  ", 1)[1] for line in lines} == expected - {"SHA256SUMS.txt"}
+          PY
+          sha256sum -c SHA256SUMS.txt
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION"
+          tag="v$VERSION"
+          # A previous tag or release is never overwritten. Only the exact tested revision is eligible.
+          test -z "$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")"
+          # The draft is created with all assets, then made public only after upload verification.
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$REVISION" --draft --title "Absolute Zero $tag" --notes-file RELEASE-NOTES.md ./*
+          test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')" = 10
+          fetched="$(mktemp -d)"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$fetched"
+          (cd "$fetched" && sha256sum -c SHA256SUMS.txt)
+          cmp SHA256SUMS.txt "$fetched/SHA256SUMS.txt"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$REVISION"
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$REVISION"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"

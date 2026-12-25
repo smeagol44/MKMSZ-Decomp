@@ -6,12 +6,21 @@ on:
       - 'absolute-zero/randomizer/**'
       - 'byward/net/**'
       - 'byward/formats/**'
+      - 'byward/soul/json.c'
+      - 'byward/include/byward/json.h'
+      - 'absolute-zero/app/**'
+      - 'absolute-zero/CMakeLists.txt'
+      - 'byward/CMakeLists.txt'
+      - 'byward/cmake/**'
       - '.github/workflows/archipelago.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision: {type: string, required: true}
 permissions:
   contents: read
 concurrency:
-  group: archipelago-${{ github.ref }}
+  group: archipelago-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 env:
   SKIP_REQUIREMENTS_UPDATE: '1'
@@ -23,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -69,6 +80,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - run: cmake -S byward -B out -G "Visual Studio 17 2022" -A x64 -T ClangCL
       - run: cmake --build out --config Release --parallel 4 --target byward_wire_test

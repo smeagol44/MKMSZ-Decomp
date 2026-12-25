@@ -88,3 +88,16 @@ Read [the Omega handoff](docs/omega-handoff.md) at intake. At the conclusion of 
 ## Project tracker
 
 Before opening or updating every PR, read [docs/tracker.md](docs/tracker.md). If the PR affects tracker metrics or evidence, update the canonical data or receipts and run the documented tracker validation. Never hand-edit generated counters. State the tracker impact or "Tracker: no metric impact" in the PR. Preserve all existing verification and review rules.
+
+## Versioning and releases (Atlas IV)
+
+[Release management](docs/releases.md) is Mark's responsibility when the owner
+explicitly requests a release. No automatic publishing on merges, pushes,
+PRs or schedules. Do not create a tag or GitHub Release merely because a
+build or a review passed. Read the release procedure before dispatching
+the workflow, preserve the exact tested main revision and all media-free
+package checks, and keep original media, extracted assets and private
+diagnostics out of distributions. For a release-system PR use the read-only
+dry run; do not publish. Stable versions are SemVer (first intended v0.7.0);
+the workflow selects the next stable version or accepts the owner's explicit
+version. Mark reports the published release/checksums only after verification.

@@ -1,4 +1,5 @@
 #include "draw.h"
+#include "az_version.h"
 #include <cstdarg>
 #include <cstdio>
 
@@ -29,6 +30,8 @@ void draw_diagnostics(Canvas &c, const Frame &f)
 
     Lines timing;
     timing.add(mint, "%s", f.stage ? "ABSOLUTE ZERO" : duel ? "ABSOLUTE ZERO   /   III" : f.player ? "ABSOLUTE ZERO   /   II" : "NIGHT SIGNAL");
+    timing.add(muted, "%s", AZ_VERSION);
+    timing.add(muted, "Source %.12s", AZ_SOURCE_REVISION);
     timing.push_back({Tone::Gap, ""});
     timing.add(text, "%5.1f FPS   %5.2f ms mean", f.meter.fps, f.meter.mean_ms);
     if (!small) {

@@ -1,5 +1,6 @@
 // The menus, drawn from a const Front. No SDL video, GPU or ImGui here.
 #include "draw.h"
+#include "az_version.h"
 #include "style.h"
 #include <algorithm>
 #include <cmath>
@@ -167,6 +168,7 @@ void front_door(const Style &s, const Front &f, float a)
         s.c.mark(app_mark, {COLUMN, 150}, 196, b);
         s.title({COLUMN, 294}, 53, "Absolute Zero", .5f, b);
         s.c.wash({COLUMN - 220, 331}, {COLUMN + 220, 333}, fade(STEEL, b * .8f), fade(0x2c506eff, b * .8f));
+        if (f.screen == SCREEN_MAIN) s.words({COLUMN, 356}, 16, fade(DIM, b), AZ_VERSION, FACE_PLAIN, .5f);
     }
     rows(s, f, a, true, 32);
     if (!notice(s, f, a, 636)) s.note(front_note(&f), Style::NOTE, 636, a);
