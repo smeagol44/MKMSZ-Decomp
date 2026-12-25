@@ -1,4 +1,30 @@
 {
+  "air-throw": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 60, "y": -70, "pose": "fall"},
+      {"ticks": 2, "x": 60, "y": -63, "pose": "next"},
+      {"ticks": 2, "x": 44, "y": -39, "pose": "next"},
+      {"ticks": 1, "x": 50, "y": -27, "pose": "next"},
+      {"ticks": 1, "x": 41, "y": -17, "pose": "next"},
+      {"ticks": 1, "x": 30, "y": -42, "pose": "next"},
+      {"ticks": 5, "x": 30, "y": -42, "pose": "next"},
+      {"ticks": 1, "x": 2, "y": -53, "pose": "next"},
+      {"ticks": 2, "x": 2, "y": -53, "pose": "next"},
+      {"ticks": 1, "x": -30, "y": -66, "pose": "next"},
+      {"ticks": 2, "x": -30, "y": -66, "pose": "next"},
+      {"ticks": 1, "x": -57, "y": -38, "pose": "next"},
+      {"ticks": 2, "x": -57, "y": -38, "pose": "next"},
+      {"ticks": 1, "x": -74, "y": -12, "pose": "next"},
+      {"ticks": 2, "x": -74, "y": -12, "pose": "next"},
+      {"ticks": 1, "x": -86, "y": 23},
+      {"ticks": 2, "x": -86, "y": 23},
+      {"ticks": 1, "x": -88, "y": 26}
+    ],
+    "x": -4.8,
+    "y": -9.8,
+    "gravity": 1.7
+  },
   "blast": {"do": "knockback", "x": -4.8, "y": -20.1, "gravity": 1.27},
   "net": {"do": "dazed", "steps": 48, "push": 4.4, "pull": 0.4, "stop": 50}
 }

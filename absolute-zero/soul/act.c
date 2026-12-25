@@ -1593,7 +1593,7 @@ static void shot_process(Act *x)
     const int32_t *impact = shot[SHOT_IMPACT] < 0 ? NULL : book[shot[SHOT_IMPACT]].v;
     const int32_t record = book[shot[SHOT_STRIKE]].v[STRIKE_PLACE];
     const int ahead = shot[SHOT_TURNED] ? -1 : 1; /* the game places things where an actor looks */
-    const bool falls = shot[SHOT_UP] || shot[SHOT_GRAVITY] || shot[SHOT_STEER] || shot[SHOT_FLOOR];
+    const bool falls = shot[SHOT_UP] || shot[SHOT_GRAVITY] || shot[SHOT_STEER] || shot[SHOT_FLOOR] || shot[SHOT_FALLS] >= 0;
     bool blocked = false;
     switch (x->at) {
     case 0:
@@ -1679,7 +1679,10 @@ static void shot_process(Act *x)
             if (falls) {
                 const Word a = actor(s);
                 if (shot[SHOT_STEER]) v[FALLS] = H(VA(G_HELD)) & UP ? -shot[SHOT_STEER] : H(VA(G_HELD)) & DOWN ? shot[SHOT_STEER] : 0;
-                else if (!v[LIES] && !v[STRUCK]) v[FALLS] += shot[SHOT_GRAVITY]; /* it flies on straight through somebody */
+                else if (shot[SHOT_FALLS] >= 0 && !v[LIES]) {
+                    const int32_t known = (int32_t)soul_list_count(book, shot[SHOT_FALLS]);
+                    v[FALLS] = soul_list_at(book, shot[SHOT_FALLS], (unsigned)(v[AGE] < known ? v[AGE] : known) - 1);
+                } else if (!v[LIES] && !v[STRUCK]) v[FALLS] += shot[SHOT_GRAVITY]; /* it flies on straight through somebody */
                 if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] >= 0 && W(a + A_Y) >= v[FLOOR_AT] - NEARLY) {
                     PW(a + A_Y, v[FLOOR_AT]);
                     if (shot[SHOT_FLOOR] == FLOOR_BURST) goto ends;
@@ -1704,7 +1707,7 @@ static void shot_process(Act *x)
                 play(x, shot[SHOT_HUM]);
             }
             if (rope && !rope_clip(s, rope[ROPE_REACH], 0)) goto done;
-            int32_t now = v[AGE] >= shot[SHOT_FROM] ? record : 0;
+            int32_t now = v[AGE] >= shot[SHOT_FROM] && v[AGE] <= shot[SHOT_UNTIL] ? record : 0;
             for (int32_t k = shot[SHOT_CHECKS]; k >= 0 && book[k].form != SOUL_NONE; ++k)
                 if (book[k].v[CHECK_STEP] == v[AGE]) now = book[k].v[STRIKE_PLACE];
             if (now && (!rope || H(actor(s) + A_CLIP)) && !v[STRUCK] && shot_hits(x, now, &blocked)) {

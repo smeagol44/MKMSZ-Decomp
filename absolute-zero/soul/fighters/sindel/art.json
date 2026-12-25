@@ -12,10 +12,19 @@
   "air-fire": {
     "palette": "air-fire",
     "flight": [
-      ["air-fire-1", 1], ["air-fire-2", 1], ["air-fire-3", 1], ["air-fire-4", 1],
-      ["air-fire-5", 1], ["air-fire-4", 1]
+      ["air-fire-1", 2], ["air-fire-2", 2], ["air-fire-3", 2], ["air-fire-4", 2],
+      ["air-fire-5", 2], ["air-fire-4", 3], ["air-fire-3", 1], ["air-fire-6", 1],
+      ["air-fire-7", 1], ["fire-hit-1", 1], ["fire-hit-2", 1], ["fire-hit-3", 1],
+      ["fire-hit-4", 1], ["fire-hit-5", 1], ["fire-hit-6", 1], ["fire-hit-7", 1],
+      ["fire-hit-8", 1]
     ],
-    "loop": 3
+    "loop": 16,
+    "impact": [
+      ["air-fire-3", 1], ["air-fire-6", 1], ["air-fire-7", 1], ["fire-hit-1", 1],
+      ["fire-hit-2", 1], ["fire-hit-3", 1], ["fire-hit-4", 1], ["fire-hit-5", 1],
+      ["fire-hit-6", 1], ["fire-hit-7", 1], ["fire-hit-8", 1]
+    ],
+    "impact_palette": "air-fire-hit"
   },
   "wave": {
     "palette": "wave",

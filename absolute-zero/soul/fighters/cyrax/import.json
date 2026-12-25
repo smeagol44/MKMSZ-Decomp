@@ -183,7 +183,8 @@
     "cast-1": {"frame": "0x1af4"},
     "cast-2": {"frame": "0x1b08"},
     "teleport-1": {"frame": "0x2d00"},
-    "teleport-2": {"frame": "0x2d14"}
+    "teleport-2": {"frame": "0x2d14"},
+    "air-throw-1": {"frame": "0x2cec"}
   },
   "art": {
     "net-1": {"frame": "0x29c8"},
@@ -247,7 +248,9 @@
     "bomb-far-3": 146,
     "teleport-2": 151,
     "teleport-3": 152,
-    "net-2": 156
+    "net-2": 156,
+    "air-throw": 360,
+    "air-throw-2": 75
   },
   "icons": {
     "ice-blast": {

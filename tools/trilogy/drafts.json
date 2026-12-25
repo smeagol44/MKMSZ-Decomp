@@ -83,7 +83,7 @@
   },
   "sindel": {
     "flight": {"program": [{"do": "begin", "face": false}, {"do": "sound", "sound": "fly"}, {"do": "motion", "poses": [{"picture": "fly-1", "ticks": 7, "y": 0, "gravity": -0.32}, {"picture": "fly-2", "ticks": 9}, {"ticks": 18, "gravity": 0.27}]}, {"do": "show", "animation": "fly", "frame": 0}, {"do": "repeat", "count": 6, "steps": [{"do": "hover"}, {"do": "steer", "x": 10, "y": 8, "ceiling": 110, "sink": 0.27}, {"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]}, {"do": "repeat", "count": 4, "steps": [{"do": "hover"}, {"do": "steer", "x": 10, "y": 8, "ceiling": 110, "about": 300, "lift": 0.315}, {"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]}, {"do": "repeat", "count": 165, "steps": [{"do": "hover"}, {"do": "steer", "x": 10, "y": 8, "ceiling": 110, "about": 64, "lift": 0.155, "sink": 0.108}, {"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]}, {"do": "leap", "y": 0, "gravity": 1.2}, {"do": "end"}]},
-    "shots": {"wave": {"speed": 0, "speeds": null, "life": 23, "strike_from": 99, "strike": {"damage": 0, "blocked_damage": 0}}},
+    "shots": {"air-fire": {"strike_until": 14, "impact": {"sound": 246}}, "wave": {"speed": 0, "speeds": null, "life": 23, "strike_from": 99, "strike": {"damage": 0, "blocked_damage": 0}}},
     "scream": {"projectiles": ["wave"], "keep_projectiles": true, "reaction": "scream"},
     "reactions": {"scream": {"do": "dazed", "steps": 63, "sway": 3.6}}
   },

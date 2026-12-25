@@ -1062,7 +1062,7 @@ class Draft:
         new.pop("turned", None)
         if bool(flight[-1][6]) != bool(self.takes["far"][begins]["left"]):
             new["turned"] = True
-        for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity", "checks", "strike_from", "steer"):
+        for k in ("speeds", "quick_speeds", "speed", "through", "y", "gravity", "checks", "strike_from", "steer", "y_speeds"):
             if k not in ("y", "gravity") or shot.get("floor") != "bounce":
                 new.pop(k, None)
         steady = sorted(vx)[len(vx) // 2]
@@ -1081,8 +1081,13 @@ class Draft:
             g = (vy[-1] - vy[0]) / (len(vy) - 1) if len(vy) > 3 else 0
             if abs(g) < 0.04 or max(abs(vy[0] + g * i - v) for i, v in enumerate(vy)) > 1:
                 g = 0
-                if max(vy) - min(vy) > 1:
-                    self.notes.append(f"{name}: no steady fall")
+                if max(vy) - min(vy) > 1 and "homing" not in new:
+                    falls = [v if abs(v) >= 0.3 else 0 for v in vy]
+                    while len(falls) > 1 and abs(falls[-1] - falls[-2]) < 0.4:
+                        falls.pop()
+                    new["y_speeds"], vy = [tidy(v, 1) for v in falls[:60]], [0]
+                    if not falls[-1] and abs(vx[-1]) < 0.3:  # it stays there until it is over
+                        new["life"] = len(vx)
             for k, v in (("y", tidy((vy[0] if g else sorted(vy)[len(vy) // 2]) - g, 1)), ("gravity", tidy(g, 2))):
                 if v:
                     new[k] = v

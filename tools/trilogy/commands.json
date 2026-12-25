@@ -6,7 +6,7 @@
   },
   "cyrax": {
     "teleport": {"commands": [[[3, "forward"], [2, ""], [3, "down"], [2, ""], [4, "block"], [2, ""]]]},
-    "air-throw": {"commands": [[[6, "up"], [2, ""], [3, "down"], [1, ""], [3, "forward"], [1, ""], [4, "block"], [8, ""], [4, "low-punch"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60}, "cases": ["hit"]},
+    "air-throw": {"commands": [[[14, ""], [3, "down"], [2, ""], [3, "forward"], [2, ""], [4, "block"], [4, ""], [4, "low-punch"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60}, "cases": ["hit"]},
     "bomb-far": {"commands": [[[60, "low-kick"], [3, "low-kick forward"], [2, "low-kick"], [3, "low-kick forward"], [2, "low-kick"], [4, "low-kick high-kick"], [2, ""]]], "distance": {"hit": 130, "guard": 130}, "shots": ["24"]},
     "bomb-near": {"commands": [[[60, "low-kick"], [3, "low-kick back"], [2, "low-kick"], [3, "low-kick back"], [2, "low-kick"], [4, "low-kick high-kick"], [2, ""]]], "distance": {"hit": 60, "guard": 60}, "shots": ["24"]}
   },
@@ -46,10 +46,10 @@
     "shocker": {"commands": [[[180, "high-punch"], [16, "high-punch forward"], [44, "high-punch"], [2, ""]]], "distance": {"hit": 50, "guard": 50}}
   },
   "reptile": {
-    "invisibility": {"commands": [[[4, "block"], [3, "up block"], [2, "block"], [3, "down block"], [2, "block"], [4, "high-kick block"], [2, ""]]]}
+    "invisibility": {"commands": [[[8, "block"], [3, "up block"], [2, "block"], [1, ""], [4, "down"], [4, ""], [4, "high-kick"], [2, ""]]]}
   },
   "sindel": {
-    "air-fireball": {"commands": [[[3, "forward"], [2, ""], [3, "forward"], [2, ""], [4, "low-kick"], [2, ""]]], "air": 14, "distance": {"hit": 60, "guard": 60}},
+    "air-fireball": {"commands": [[[3, "back"], [1, ""], [3, "down"], [1, ""], [3, "forward"], [1, ""], [4, "low-kick"], [2, ""]]], "air": 12, "distance": {"hit": 90, "guard": 90}},
     "scream": {"shots": ["105"]}
   },
   "sonya": {

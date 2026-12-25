@@ -278,7 +278,10 @@ def script(command, held):
         out.append((max(held // 2 + 12, 4), PADS[command["release"]]))
     if hold:
         out.append((3, hold))
-    for word in command.get("sequence", []):
+    words = command.get("sequence", [])
+    if words[:1] == ["up"] and not hold:  # who doesn't guard would jump
+        out, words = [(4, PADS["block"]), (2, PADS["block"] | PADS["up"]), (1, PADS["block"]), (1, 0)], words[1:]
+    for word in words:
         out += [(2, PADS[word] | hold), (1, hold)]
     press = command.get("press") or []
     press = [press] if isinstance(press, str) else press
