@@ -1492,9 +1492,9 @@ static void impact_sound(Act *x, const int32_t *impact, bool blocked)
 
 static void shot_process(Act *x)
 {
-    enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS, FLOOR_AT, AGE, FALLS, LIES, SLOWER, STRUCK };
+    enum { SPEED, SPEEDS, COUNT, TRAILED, WRAPS, LAST_X, OWNER_LAYER, OWNER_PRIORITY, ENEMY, ENEMY_ACTOR, KEPT, VX = KEPT + 4, VY, PHASE, LEFT_HALF, FACES, HUNT, TARGET, MOVE, CLASS, FLOOR_AT, AGE, FALLS, LIES, SLOWER, STRUCK, TOUCHES };
     enum { WRAP_ARMED = 0x100, WRAP_MARGIN = 40, SCREEN_HALF = 160, OUTSIDE = 200, PULL_LONGEST = 40, AWAY_LONGEST = 90 };
-    enum { FEET = 240, SETTLES = 0xc000, TURNING = 16, UP = 0x1000, DOWN = 0x4000 }; /* how far a place lies above the feet */
+    enum { FEET = 240, SETTLES = 0xc000, NEARLY = 8, TURNING = 16, UP = 0x1000, DOWN = 0x4000 }; /* how far a place lies above the feet */
     static const uint8_t follows[] = {A_PATH_AT, A_X, A_Y, A_Z};
     Machine *s = x->s;
     int32_t *v = x->v;
@@ -1545,6 +1545,12 @@ static void shot_process(Act *x)
             if (shot[SHOT_PLACE] == PLACE_FLOOR) PW(a + A_Y, ground);
             v[FLOOR_AT] = ground + (FEET - shot[SHOT_FOOT]) * 256;
         }
+        if (shot[SHOT_AIMED]) { /* thrown as far as the enemy is away, but not farther than usual */
+            const Word enemy = hunted(s, 0), on = enemy ? (Word)W(enemy + C_ACTOR) : 0;
+            const int32_t away = on ? W(on + A_X) - W(actor(s) + A_X) : 0;
+            if (away) v[SLOWER] = (away < 0 ? -away : away) / 512 * 100 / shot[SHOT_AIMED];
+            if (v[SLOWER] > 100) v[SLOWER] = 100;
+        }
         CALL(F_OFFSET, actor(s), (Word)shot[SHOT_X], (Word)shot[SHOT_Y]);
         if (shot[SHOT_TURNED]) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT); /* it looks back, and so does its strike */
         drawn_here(s, actor(s)); /* a hit also asks if a wall stands between the enemy and here */
@@ -1562,7 +1568,7 @@ static void shot_process(Act *x)
         v[LAST_X] = 0x7fff;
         v[COUNT] = 0;
         v[FALLS] = shot[SHOT_UP];
-        v[SLOWER] = 100;
+        if (!v[SLOWER]) v[SLOWER] = 100;
         if (h) goto homing;
 
         for (;;) {
@@ -1586,17 +1592,20 @@ static void shot_process(Act *x)
                 const Word a = actor(s);
                 if (shot[SHOT_STEER]) v[FALLS] = H(VA(G_HELD)) & UP ? -shot[SHOT_STEER] : H(VA(G_HELD)) & DOWN ? shot[SHOT_STEER] : 0;
                 else if (!v[LIES] && !v[STRUCK]) v[FALLS] += shot[SHOT_GRAVITY]; /* it flies on straight through somebody */
-                if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] >= 0 && W(a + A_Y) >= v[FLOOR_AT]) {
+                if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] >= 0 && W(a + A_Y) >= v[FLOOR_AT] - NEARLY) {
                     PW(a + A_Y, v[FLOOR_AT]);
                     if (shot[SHOT_FLOOR] == FLOOR_BURST) goto ends;
-                    v[SLOWER] = v[SLOWER] * shot[SHOT_BOUNCE] / 100;
+                    play(x, shot[v[TOUCHES]++ % 2 && shot[SHOT_ROLLS_ON] >= 0 ? SHOT_ROLLS_ON : SHOT_ROLLS]);
+                    v[SLOWER] = v[SLOWER] * (shot[SHOT_ROLL] ? shot[SHOT_ROLL] : shot[SHOT_BOUNCE]) / 100;
                     v[FALLS] = -(v[FALLS] / 100 * shot[SHOT_BOUNCE]);
-                    if (shot[SHOT_FLOOR] == FLOOR_STOP || -v[FALLS] < SETTLES) {
+                    if (shot[SHOT_FLOOR] == FLOOR_STOP || -v[FALLS] < SETTLES || -v[FALLS] < shot[SHOT_GRAVITY] * 3 / 2) {
                         v[LIES] = 1;
                         v[FALLS] = v[SLOWER] = 0;
                     }
                 }
                 PW(a + A_YSPEED, v[FALLS]);
+                const int32_t room = v[FLOOR_AT] - W(a + A_Y); /* not below the floor */
+                if (shot[SHOT_FLOOR] && !v[LIES] && v[FALLS] > 0 && (v[FALLS] >> 8) * 3 > room) PW(a + A_YSPEED, room / 3 * 256);
             }
             if (shot[SHOT_LIFE] && v[AGE] > shot[SHOT_LIFE]) goto ends;
             if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, shot[SHOT_TRAIL_X], 0);
@@ -1641,6 +1650,8 @@ static void shot_process(Act *x)
                 v[WRAPS] = shot[SHOT_WRAP];
                 continue;
             }
+            /* What falls on the floor and rolls may be below the picture, where only its speed upward or downward counts. */
+            if (shot[SHOT_FLOOR]) PW(actor(s) + A_YSPEED, 0);
             if (CALL(F_OUTSIDE, actor(s), OUTSIDE)) goto done;
         }
 

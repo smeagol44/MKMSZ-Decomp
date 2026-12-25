@@ -1,5 +1,1 @@
-{
-  "bomb-far": {"do": "knockback", "x": -4.8, "y": -20.1, "gravity": 1.27},
-  "netted": {"do": "stand", "steps": 44},
-  "blast": {"do": "knockback", "x": 3.2, "y": -15.2, "gravity": 1.44}
-}
+{"blast": {"do": "knockback", "x": -4.8, "y": -20.1, "gravity": 1.27}, "netted": {"do": "stand", "steps": 44}}

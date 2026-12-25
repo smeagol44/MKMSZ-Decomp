@@ -346,7 +346,7 @@ def length_of(rows, resting):
     return max((i for i, r in enumerate(rows) if not resting(r)), default=-1) + 1
 
 
-BURSTS = (0x103, 0x10B)  # what a projectile becomes when it hits
+BURSTS = (0x103, 0x10B, 0x114)  # what a projectile becomes when it hits
 
 
 def tracks_of(rows, own):

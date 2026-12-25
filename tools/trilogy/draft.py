@@ -847,7 +847,50 @@ class Draft:
             if n >= len(far):
                 self.notes.append(f"{name}: not in the far take")
                 continue
+            if "blast" in shot and shot.get("floor") == "bounce":
+                self.bomb(name, shot, far[n]["rows"], hit[n]["rows"] if n < len(hit) else [])
+                continue
             self.projectile(name, shot, far[n]["rows"], hit[n]["rows"] if n < len(hit) else None)
+
+    BLAST = 0x114
+
+    def bomb(self, name, shot, far, hit):
+        """A shell that hurts nobody on its way, lies where it stops rolling, and bursts after its time."""
+
+        rows, begins = self.takes["far"], far[0][0]
+        case, struck = next(((c, w) for c in ("hit", "far") for w in [losses(self.takes[c])] if w), (None, None))
+        bursts = lambda rows: next((i for i, r in enumerate(rows) for s in r["shots"] if s[3] == self.BLAST), None)
+        end = bursts(rows)
+        if case is None or end is None:
+            self.notes.append(f"{name}: no blast")
+            return
+        first = 2 * (begins // 2) + 1
+        flight = [r for r in far if r[4] == far[0][4] and r[0] < end]
+        steps = [self.place(flight, t) for t in range(first - 2, first + 14, 2)]
+        vx, vy = [b[0] - a[0] for a, b in zip(steps, steps[1:])], [b[1] - a[1] for a, b in zip(steps, steps[1:])]
+        g = (vy[-1] - vy[1]) / (len(vy) - 2)
+        new = {k: v for k, v in shot.items() if k not in ("speeds", "speed", "impact", "sound", "floor_sound", "floor_sound_2")}
+        new |= {"at": [tidy(steps[0][0] - rows[begins]["x"], 1), tidy(steps[0][1] - rows[begins]["y"], 1)], "speed": tidy(vx[1], 1), "y": tidy(vy[1] - 2 * g, 1), "gravity": tidy(g, 2)}
+        new["bounce"], new["rolls"], new["life"] = 39, 48, (end - first) // 2 + 1
+        new["strike_from"] = new["life"] + 1
+        new["speed_for"] = round(abs(rows[begins]["foe"][0] - rows[begins]["x"]))
+        lies = flight[-1][2]
+        new["foot"] = tidy(125 - lies, 0)
+        source, at = self.takes[case], struck[0][0]
+        e = next(e for r in rows + source for e in r["events"] if e[0] == "its strike")
+        made, blocked = taken(source, at, len(source)), losses(self.takes["guard"])
+        burst = [(i, *s) for i, r in enumerate(source) for s in r["shots"] if s[3] == self.BLAST]
+        blast = {"box": package_box(e[1]), "damage": struck[0][1], "blocked_damage": blocked[0][1] if blocked else struck[0][1], "reaction": self.t.reaction(made, "blast", "blast")}
+        new["strike"], new["blast"] = blast, blast
+        said = [e[1] for r in source[max(bursts(source) - 2, 0) : bursts(source) + 3] for e in r["events"] if e[0] == "its sound"]
+        new["impact"] = {"y": tidy(burst[0][2] - lies, 0)}
+        if said and self.t.sound(said[0], name):
+            new["impact"]["sound"] = self.t.sound(said[0], name)
+        rolls = [e[1] for r in rows[begins : end - 4] for e in r["events"] if e[0] == "its sound"]
+        rolls = [n for n in (self.t.sound(e, name) for e in rolls[:2]) if n]
+        new |= dict(zip(("floor_sound", "floor_sound_2"), rolls))
+        self.drawn(name, shot["art"], flight, first, burst)
+        self.t.shots[name] = new
 
     def art_rows(self, name, seen, key):
         """[picture, ticks] to rows of an art, with pictures that may be new."""
@@ -1116,6 +1159,9 @@ class Draft:
         loop = loop_of(seen)
         if loop:
             begin, size = loop
+            lasts = [sum(s[1] for s in seen[begin + k * size : begin + (k + 1) * size]) for k in range(3)]
+            if lasts[1] == lasts[2] != lasts[0]:  # the first round is shorter
+                begin += size
             around = 2 * size if len(seen) >= begin + 2 * size + 1 else size  # two rounds, since a picture may last a step more in one of them
             seen = seen[: begin + around]
         else:

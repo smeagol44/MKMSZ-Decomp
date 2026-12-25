@@ -147,7 +147,8 @@ static const SoulField projectile_fields[] = {NAME("art", SHOT_ART, NAME_ART, 1)
     RATE("y", SHOT_UP, 0), RATE("gravity", SHOT_GRAVITY, 0), {.name = "floor", .kind = SOUL_CHOICE, .words = "none stop bounce burst", .place = SHOT_FLOOR},
     DOTS("foot", SHOT_FOOT, 0), COUNT("bounce", SHOT_BOUNCE, 0, 100, 50), COUNT("life", SHOT_LIFE, 1, 999, 0), PART("blast", SHOT_BLAST, strike_form, 0),
     COUNT("returns", SHOT_RETURNS, 1, 99, 0), RATE("steer", SHOT_STEER, 0), FLAG("through", SHOT_THROUGH, 0), RATE("blocked_x", SHOT_BACK_X, 0), RATE("blocked_y", SHOT_BACK_Y, 0), COUNT("strike_from", SHOT_FROM, 1, 99, 1),
-    FLAG("turned", SHOT_TURNED, 0)};
+    FLAG("turned", SHOT_TURNED, 0), NAME("floor_sound", SHOT_ROLLS, NAME_SOUND, 0), NAME("floor_sound_2", SHOT_ROLLS_ON, NAME_SOUND, 0),
+    COUNT("speed_for", SHOT_AIMED, 1, 500, 0), COUNT("rolls", SHOT_ROLL, 1, 100, 0)};
 const SoulForm projectile_form = {"projectile", projectile_fields, sizeof projectile_fields / sizeof *projectile_fields};
 
 static const SoulField bounce_fields[] = {RATE("x", BOUNCE_X, 0), RATE("y", BOUNCE_Y, 0), FALL("gravity", BOUNCE_GRAVITY, 1)};
