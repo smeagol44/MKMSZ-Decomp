@@ -15,7 +15,8 @@
   "kabal": {
     "art": {"saw": {"impact": [["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1]], "impact_palette": "saw", "away": [["saw-6", 1]]}},
     "shots": {"saw": {"at": [229, 124], "speed": -12.8, "turned": true, "strike": {"box": [18, -39, 30, 39], "damage": 18, "blocked_damage": 2, "reaction": "spun"}, "blocked_x": -25.6, "impact": {"at": "enemy", "x": 0, "turned": false, "follow": true, "away_x": -25.6, "sound": 303}, "sound": 303}},
-    "saw": {"keep_projectiles": true}
+    "saw": {"keep_projectiles": true},
+    "air-beam": {"base": "hit"}
   },
   "kano": {
     "rising-ball": {"by_hand": true}

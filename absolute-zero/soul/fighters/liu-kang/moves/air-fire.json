@@ -14,7 +14,7 @@
         {"picture": "air-fire-3", "ticks": 2},
         {"picture": "air-fire-4", "ticks": 3}
       ],
-      "strike": {"box": [58, 7, 51, 29], "damage": 22, "reaction": "air-fire"},
+      "strike": {"box": [58, 7, 51, 48], "damage": 22, "reaction": "air-fire"},
       "strike_from": 8,
       "strike_ticks": 1,
       "hit": [
@@ -40,7 +40,7 @@
     {
       "do": "motion",
       "poses": [{"ticks": 4}],
-      "strike": {"box": [121, 12, 116, 17], "damage": 22, "reaction": "air-fire"},
+      "strike": {"box": [121, 12, 116, 36], "damage": 22, "reaction": "air-fire"},
       "strike_from": 3,
       "strike_ticks": 1,
       "hit": [
@@ -66,7 +66,7 @@
     {
       "do": "motion",
       "poses": [{"ticks": 4}],
-      "strike": {"box": [153, 14, 100, 17], "damage": 22, "reaction": "air-fire"},
+      "strike": {"box": [153, 14, 100, 36], "damage": 22, "reaction": "air-fire"},
       "strike_from": 3,
       "strike_ticks": 1,
       "hit": [
@@ -100,7 +100,7 @@
         {"ticks": 13, "y": 1.69, "gravity": 0.425},
         {"picture": "air-fire-1", "down": 5, "ticks": 1, "y": 5.13}
       ],
-      "strike": {"box": [192, 14, 116, 17], "damage": 22, "reaction": "air-fire"},
+      "strike": {"box": [192, 14, 116, 36], "damage": 22, "reaction": "air-fire"},
       "strike_ticks": 1,
       "hit": [
         {"do": "effect", "effect": "air-fire-fire", "x": 120, "y": -22},
