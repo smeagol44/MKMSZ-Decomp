@@ -31,7 +31,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "combo-7", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "combo-7", "ticks": 20, "turn": true, "x": 0, "y": 0, "gravity": 0},
             {"picture": "combo-6", "ticks": 3},
             {"picture": "combo-5", "ticks": 3}
           ]

@@ -15,9 +15,19 @@
     "art": "shadow",
     "at": [-10.4, 0],
     "level": "body",
-    "strike": {"box": [76, 0, 54, 80], "damage": 14, "blocked_damage": 3, "reaction": "shadow"},
+    "strike": {"box": [76, 0, 54, 80], "damage": 0, "blocked_damage": 0, "reaction": "shadow"},
     "speed": 20.8,
-    "impact": {"x": 8, "follow": true, "sound": "shadow-2"},
-    "sound": "shadow-3"
+    "impact": {
+      "speed_steps": 9,
+      "only_hits": true,
+      "x": 0,
+      "follow": false,
+      "sound": "shadow-2",
+      "blocked_sound": "shadow-3",
+      "speed": 15.6,
+      "away_x": 20.8,
+      "away_sound": "shadow-4"
+    },
+    "sound": "shadow-6"
   }
 }

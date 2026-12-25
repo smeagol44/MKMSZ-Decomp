@@ -347,11 +347,19 @@ class Template:
         self.used, self.new, self.events, self.notes = set(), {n: self.reactions[n] for n in own.get("reactions", {})}, {}, []
         self.frames = compare.names_of(name) | compare.names_of(name, True)
         self.frames = {n: at for at, n in self.frames.items()}
-        for n in own.get("shots", {}):  # sounds may be given by their numbers
-            for told in (self.shots[n], self.shots[n].get("impact", {})):
-                for k, v in list(told.items()):
-                    if "sound" in k and isinstance(v, int):
-                        told[k] = self.sound(v, n)
+        for n, told in [*own.get("shots", {}).items(), *own.get("reactions", {}).items()]:
+            self.numbered(told, n)
+        for n in own.get("shots", {}):
+            self.numbered(self.shots[n], n)
+
+    def numbered(self, told, name):
+        """Sounds may be given by their numbers in the original."""
+
+        for k, v in told.items() if isinstance(told, dict) else enumerate(told) if isinstance(told, list) else ():
+            if isinstance(k, str) and k.endswith("sound") and isinstance(v, int):
+                told[k] = self.sound(v, name)
+            else:
+                self.numbered(v, name)
 
     def sound(self, event, move):
         """The name of a sound, which may be new."""
@@ -757,7 +765,8 @@ class Draft:
                 rest = [r | {"events": [e for e in r["events"] if i > 1 or e[0] != "sound" or e[1] not in played]} for i, r in enumerate(rows[at:])]
                 if rest:
                     seen = [] if flown else self.touched(rows, at)
-                    ends[case] = seen + [s for s in self.list(rest, state(rows[at - 1]["left"])) if not seen or s["do"] != "throw"] + [{"do": "end"}]
+                    shown = base[min(at | 1, len(base) - 1)]["left"]
+                    ends[case] = seen + [s for s in self.list(rest, state(shown)) if not seen or s["do"] != "throw"] + [{"do": "end"}]
         self.used = 0
         if self.shots:
             self.projectiles()
@@ -1298,6 +1307,8 @@ def fighter(args, name, moves):
                     t.new.setdefault(strike["reaction"], t.reactions[strike["reaction"]])
         if program:
             done[path] = d.move | {"program": program}
+    for n, v in own.get("shots", {}).items():  # what is said by hand counts
+        t.shots[n] = {k: v for k, v in joined(t.shots[n], v).items() if v is not None}
     for shot in t.shots.values():
         for k in ("strike", "blast"):
             r = shot.get(k, {}).get("reaction")

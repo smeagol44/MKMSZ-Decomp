@@ -1,4 +1,20 @@
 {
+  "shadow": {
+    "do": "led",
+    "x": -5.6,
+    "y": -18.3,
+    "gravity": 1.7,
+    "alone": true,
+    "places": [
+      {"ticks": 18, "x": 141, "y": 0},
+      {"ticks": 10, "x": 141, "y": 0},
+      {"ticks": 2, "x": 155, "y": 0, "pose": "fall", "sound": "shadow-5"},
+      {"ticks": 4, "x": 115, "y": 0},
+      {"ticks": 4, "x": 76, "y": 0},
+      {"ticks": 4, "x": 58, "y": 0},
+      {"ticks": 4, "x": -5, "y": -13, "damage": 8, "pose": "next"}
+    ]
+  },
   "cloud": {
     "blink": {"color": "#404060", "count": 16, "steps": 3},
     "do": "stagger",
@@ -29,6 +45,5 @@
     "x": 3.2,
     "y": -18.3,
     "gravity": 1.7
-  },
-  "shadow": {"do": "knockback", "x": 6.4, "y": -8.4, "gravity": 1.28}
+  }
 }

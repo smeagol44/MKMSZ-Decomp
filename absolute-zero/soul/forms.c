@@ -124,7 +124,8 @@ static const SoulForm check_form = {"checks", check_fields, 2};
 static const SoulField impact_fields[] = {NAME("sound", IMPACT_SOUND, NAME_SOUND, 0), NAME("effect", IMPACT_EFFECT, NAME_EFFECT, 0),
     {.name = "at", .kind = SOUL_CHOICE, .words = "projectile enemy", .place = IMPACT_AT}, DOTS("x", IMPACT_X, 0), FLAG("follow", IMPACT_FOLLOW, 0), DOTS("y", IMPACT_Y, 0),
     FLAG("turned", IMPACT_TURN, -1), RATE("away_x", IMPACT_AWAY_X, 0), RATE("away_y", IMPACT_AWAY_Y, 0), RATE("speed", IMPACT_SPEED, 0), NAME("blocked_sound", IMPACT_BLOCKED, NAME_SOUND, 0),
-    FLAG("away_turned", IMPACT_AWAY_TURN, 0), DOTS("away_at", IMPACT_AWAY_AT, 0), NAME("away_sound", IMPACT_AWAY_SOUND, NAME_SOUND, 0)};
+    FLAG("away_turned", IMPACT_AWAY_TURN, 0), DOTS("away_at", IMPACT_AWAY_AT, 0), NAME("away_sound", IMPACT_AWAY_SOUND, NAME_SOUND, 0),
+    COUNT("speed_steps", IMPACT_SPEED_STEPS, 1, 999, 0), FLAG("only_hits", IMPACT_HITS, 0)};
 static const SoulForm impact_form = {"impact", impact_fields, sizeof impact_fields / sizeof *impact_fields};
 static const SoulField phase_fields[] = {NEED("half_steps", PHASE_TIME, 1, 999), {.name = "climb", .place = PHASE_CLIMB, .least = -9, .most = 9, .scale = HALF}};
 static const SoulForm phase_form = {"phases", phase_fields, 2};

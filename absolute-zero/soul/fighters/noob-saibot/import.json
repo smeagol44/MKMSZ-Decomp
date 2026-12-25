@@ -248,11 +248,14 @@
     "voice-launched-1": 128,
     "voice-jump-1": 124,
     "voice-swept-1": 119,
+    "shadow-2": 125,
+    "shadow-3": 156,
+    "shadow-4": 84,
+    "shadow-5": 126,
     "cloud": 185,
     "cloud-2": 101,
     "disabler": 81,
-    "shadow-2": 125,
-    "shadow-3": 209,
+    "shadow-6": 209,
     "teleport-slam": 75
   },
   "icons": {

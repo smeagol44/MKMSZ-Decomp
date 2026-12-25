@@ -1734,7 +1734,7 @@ static void shot_process(Act *x)
             impact_sound(x, impact, blocked);
             effect(x, actor(s), impact[IMPACT_EFFECT], 0, 0, FRONT, ACT_EFFECT, 0);
         }
-        if (!art->impact_steps) goto done;
+        if (!art->impact_steps || (blocked && impact && impact[IMPACT_HITS])) goto done;
         if (v[AGE] == 1 && !rope) { /* it hit before it was seen, about halfway to its first place */
             const int32_t speed = W(actor(s) + A_XSPEED);
             CALL(F_OFFSET, actor(s), (Word)(ahead * (speed < 0 ? -speed : speed) * 3 >> 17), 0);
@@ -1766,6 +1766,7 @@ static void shot_process(Act *x)
         if (impact) PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -impact[IMPACT_SPEED] : impact[IMPACT_SPEED]);
         for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) v[KEPT + i] = W(actor(s) + follows[i]) - W((Word)v[ENEMY_ACTOR] + follows[i]);
         for (v[COUNT] = art->impact_steps; v[COUNT]; --v[COUNT]) {
+            if (impact && impact[IMPACT_SPEED_STEPS] && art->impact_steps - v[COUNT] == impact[IMPACT_SPEED_STEPS]) PW(actor(s) + A_XSPEED, 0);
             if (v[ENEMY_ACTOR] && W((Word)v[ENEMY] + C_ACTOR) != v[ENEMY_ACTOR]) v[ENEMY_ACTOR] = 0;
             for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) PW(actor(s) + follows[i], W((Word)v[ENEMY_ACTOR] + follows[i]) + v[KEPT + i]);
             advance(s);
