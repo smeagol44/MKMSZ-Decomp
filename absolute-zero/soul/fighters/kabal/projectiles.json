@@ -1,0 +1,26 @@
+{
+  "beam": {
+    "art": "beam",
+    "speed": 16,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [40, -17, 39, 36], "damage": 23, "blocked_damage": 3, "reaction": "beam"},
+    "sound": "beam"
+  },
+  "air-beam": {
+    "art": "beam",
+    "speed": 16,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [40, -17, 39, 36], "damage": 23, "blocked_damage": 3, "reaction": "beam"},
+    "sound": "beam"
+  },
+  "saw": {
+    "art": "saw",
+    "speed": 12.8,
+    "at": [0, 92],
+    "level": "body",
+    "strike": {"box": [47, -45, 127, 46], "damage": 18, "blocked_damage": 2, "reaction": "sweep"},
+    "sound": "saw"
+  }
+}

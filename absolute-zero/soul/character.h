@@ -7,9 +7,9 @@
 #include "outfit.h"
 
 enum {
-    SPRITES_MOST = 512, PICTURES_MOST = 128, TOKENS_MOST = 4096, ROWS_MOST = 512, PALETTES_MOST = 24, WAVES_MOST = 16,
-    PHASES_MOST = 8, ANY_MOST = 4, LAYERS_MOST = 4, PLAYS_MOST = 8, OPTIONS_MOST = 24, ICON_SIDE = 28, HELP_SIZE = 200,
-    BODY_COLORS = 16, ART_COLORS_MOST = 32
+    SPRITES_MOST = 512, PICTURES_MOST = 128, TOKENS_MOST = 4096, ROWS_MOST = 512, PALETTES_MOST = 24, WAVES_MOST = 28,
+    PHASES_MOST = 24, ANY_MOST = 4, LAYERS_MOST = 4, PLAYS_MOST = 8, OPTIONS_MOST = 40, ICON_SIDE = 28, HELP_SIZE = 200,
+    BODY_COLORS = 32, ART_COLORS_MOST = 32
 };
 typedef char CharacterName[SOUL_ID];
 
@@ -110,6 +110,7 @@ typedef struct Character {
     CharacterName shot_name[SHOTS_MOST], reaction_name[REACTIONS_MOST];
     int32_t shot[SHOTS_MOST][SHOT_VALUES], reaction[REACTIONS_MOST];
     unsigned sprites, pictures, palettes, tokens, rows, animations, arts, effects, sounds, waves, moves, commands, options, shots, reactions;
+    int body_colors; /* with 0 */
     uint16_t body_color[BODY_COLORS];
     int voice[VOICES_OF_PLAYER], throw_sound[THROW_STAGES], combo[2], knockback_damage, run_rate;
     unsigned keeps;       /* KEEP_* */

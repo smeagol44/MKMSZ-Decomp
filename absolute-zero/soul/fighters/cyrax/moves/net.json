@@ -1,0 +1,14 @@
+{
+  "title": "Energy Net",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "low-kick", "sequence": ["back", "back"], "window": 24}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "net-shout"},
+    {"do": "animate", "animation": "net", "rate": 2},
+    {"do": "throw", "projectile": "net"},
+    {"do": "wait", "steps": 8},
+    {"do": "end"}
+  ]
+}

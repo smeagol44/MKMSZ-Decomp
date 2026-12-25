@@ -1,0 +1,16 @@
+{
+  "missile": {
+    "art": "missile",
+    "speed": 12.8,
+    "at": [0, -38],
+    "level": "body",
+    "strike": {"box": [89, 46, 70, 13], "damage": 16, "blocked_damage": 3, "reaction": "missile"}
+  },
+  "missile-2": {
+    "art": "missile",
+    "speed": 12.8,
+    "at": [0, -38],
+    "level": "body",
+    "strike": {"box": [89, 46, 70, 13], "damage": 16, "blocked_damage": 3, "reaction": "missile"}
+  }
+}

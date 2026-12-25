@@ -1,0 +1,24 @@
+{
+  "net": {
+    "palette": "net",
+    "flight": [["net-1", 1], ["net-2", 1], ["net-3", 1], ["net-4", 1], ["net-5", 1]],
+    "loop": 4,
+    "impact_palette": "net-hit",
+    "impact": [
+      ["net-hit-1", 6], ["net-hit-2", 6], ["net-hit-3", 6], ["net-hit-4", 6], ["net-hit-3", 6],
+      ["net-hit-5", 6], ["net-hit-6", 6]
+    ]
+  },
+  "bomb": {
+    "palette": "bomb",
+    "flight": [
+      ["bomb-1", 1], ["bomb-2", 1], ["bomb-3", 1], ["bomb-4", 1], ["bomb-1", 1], ["bomb-1", 1],
+      ["bomb-1", 1], ["bomb-1", 1]
+    ],
+    "impact_palette": "bomb-hit",
+    "impact": [
+      ["bomb-hit-1", 1], ["bomb-hit-2", 1], ["bomb-hit-3", 1], ["bomb-hit-4", 1],
+      ["bomb-hit-5", 1], ["bomb-hit-6", 1], ["bomb-hit-7", 1], ["bomb-hit-8", 1]
+    ]
+  }
+}

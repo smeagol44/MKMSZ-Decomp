@@ -1,0 +1,20 @@
+{
+  "high-fire": {
+    "art": "fire",
+    "speed": 14.4,
+    "at": [36, 26],
+    "level": "body",
+    "strike": {"box": [-11, -5, 25, 25], "damage": 21, "blocked_damage": 5, "reaction": "fire"},
+    "y": -6.4,
+    "gravity": 0.48
+  },
+  "low-fire": {
+    "art": "fire",
+    "speed": 14.4,
+    "at": [36, 26],
+    "level": "body",
+    "strike": {"box": [-11, -5, 25, 25], "damage": 21, "blocked_damage": 5, "reaction": "fire"},
+    "y": -0.8,
+    "gravity": 0.48
+  }
+}

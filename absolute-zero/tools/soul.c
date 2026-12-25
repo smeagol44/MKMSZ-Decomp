@@ -2,6 +2,7 @@
 #include "character.h"
 #include "donor.h"
 #include "extract.h"
+#include "roster.h"
 #include "starter.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,7 +10,8 @@
 
 static int usage(void)
 {
-    fputs("soul extract TRILOGY.z64 FOLDER [ID ...]  packages of the fighters that the program knows\n"
+    fputs("soul extract TRILOGY.z64 FOLDER [ID ...]  packages of the fighters that the program knows, in place of older ones\n"
+          "soul import TRILOGY.z64 FOLDER           the same as the application does it: whoever is there stays as he is\n"
           "soul new FOLDER ID [NAME]                a character to begin with, without any image\n"
           "soul check PACKAGE ...                    reads folders or .soul files as the game does\n"
           "soul pack FOLDER FILE.soul                one file of a folder\n",
@@ -17,18 +19,38 @@ static int usage(void)
     return 2;
 }
 
-static int extract(int count, char **arg)
+static uint8_t *trilogy(const char *path)
 {
     size_t size = 0;
-    uint8_t *donor = soul_load(arg[0], DONOR_SIZE, &size);
-    int bad = 0;
+    uint8_t *donor = soul_load(path, DONOR_SIZE, &size);
     if (donor) donor_order(donor, size);
     const char *reason = donor ? donor_check(donor, size) : "The image can't be read.";
-    if (reason) {
-        fprintf(stderr, "%s: %s\n", arg[0], reason);
-        free(donor);
-        return 1;
-    }
+    if (!reason) return donor;
+    fprintf(stderr, "%s: %s\n", path, reason);
+    free(donor);
+    return NULL;
+}
+
+static int import(const char *image, const char *folder)
+{
+    char error[SOUL_REASON];
+    Roster roster;
+    uint8_t *donor = trilogy(image);
+    if (!donor) return 1;
+    roster_open(&roster, folder);
+    const int count = roster_import(&roster, donor, folder, error);
+    roster_close(&roster);
+    free(donor);
+    if (count < 0) fprintf(stderr, "%s\n", error);
+    else printf("%d new\n", count);
+    return count < 0;
+}
+
+static int extract(int count, char **arg)
+{
+    uint8_t *donor = trilogy(arg[0]);
+    int bad = 0;
+    if (!donor) return 1;
     for (unsigned i = 0; extract_id(i); ++i) {
         char error[SOUL_REASON];
         bool wanted = count == 2;
@@ -83,6 +105,7 @@ static int start(const char *folder, const char *id, const char *name)
 int main(int count, char **arg)
 {
     if (count >= 4 && !strcmp(arg[1], "extract")) return extract(count - 2, arg + 2);
+    if (count == 4 && !strcmp(arg[1], "import")) return import(arg[2], arg[3]);
     if ((count == 4 || count == 5) && !strcmp(arg[1], "new")) return start(arg[2], arg[3], arg[count - 1]);
     if (count >= 3 && !strcmp(arg[1], "check")) return check(count - 2, arg + 2);
     if (count == 4 && !strcmp(arg[1], "pack")) return pack(arg[2], arg[3]);

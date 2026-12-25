@@ -1,0 +1,26 @@
+{
+  "title": "Telekinetic Slam",
+  "power": "ice-shatter",
+  "cost": 48,
+  "cooldown": 128,
+  "commands": [{"press": "high-kick", "sequence": ["back", "down", "back"], "window": 24}],
+  "program": [
+    {"do": "begin"},
+    {"do": "animate", "animation": "lift", "rate": 1},
+    {"do": "sound", "sound": "lift"},
+    {"do": "quake", "y": 3, "count": 8, "steps": 2},
+    {
+      "do": "strike",
+      "strike": {"box": [206, -10, 206, 140], "damage": 9, "blocked_damage": 0, "reaction": "lifted"},
+      "steps": 8,
+      "hit": [
+        {"do": "wait", "steps": 20},
+        {"do": "quake", "y": 8, "count": 8, "steps": 1},
+        {"do": "wait", "steps": 4}
+      ],
+      "blocked": [{"do": "wait", "steps": 10}]
+    },
+    {"do": "wait", "steps": 12},
+    {"do": "end"}
+  ]
+}

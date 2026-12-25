@@ -1,0 +1,5 @@
+{
+  "arrow": {"do": "stagger", "push": 8},
+  "hatchet": {"do": "knockback", "x": 1.6, "y": -13.6, "gravity": 1.4},
+  "shoulder": {"do": "knockback", "x": 6.4, "y": -5.1, "gravity": 1.0}
+}

@@ -36,6 +36,10 @@ typedef enum {
     DO_RISE,       /* out of it */
     DO_LEAP,       /* the game's own jump, until he lands */
     DO_BEHIND,     /* to the other side of the nearest enemy */
+    DO_ABOVE,      /* over him */
+    DO_STEER,      /* the pad moves the player through the air, for one step */
+    DO_SHIELD,     /* nothing touches him for a while */
+    DO_HURT,       /* more damage for the enemy whom his reaction still holds */
     DO_AFTERIMAGE, /* a picture that stays where he was */
     DO_QUAKE,      /* the screen */
     DO_SHAKE,      /* the fighter */
@@ -46,7 +50,7 @@ typedef enum {
     DO_EFFECT,
     DO_VANISH,
     /* Not steps: what happens to an enemy who is hit. */
-    TO_KNOCKBACK, TO_STAGGER, TO_FREEZE_FRAME, TO_CARRIED, TO_SHOCKED, TO_REELED,
+    TO_KNOCKBACK, TO_STAGGER, TO_FREEZE_FRAME, TO_CARRIED, TO_SHOCKED, TO_REELED, TO_LIFTED, TO_DAZED,
     FORMS
 } Form;
 enum { STEP_FORMS = TO_KNOCKBACK };
@@ -59,7 +63,11 @@ enum { COUNT_VALUE };                       /* next, finish, wait, move, behind 
 enum { CARRY_STEPS, CARRY_EVERY };
 enum { SINK_ANIMATION, SINK_SPEED, SINK_GRAVITY };
 enum { RISE_ANIMATION, RISE_STRIKE, RISE_FROM };
-enum { LEAP_X, LEAP_Y, LEAP_GRAVITY, LEAP_RATE, LEAP_STEER, LEAP_STRIKE, LEAP_BLOCKED };
+enum { LEAP_X, LEAP_Y, LEAP_GRAVITY, LEAP_RATE, LEAP_STEER, LEAP_STRIKE, LEAP_BLOCKED, LEAP_WHEN, LEAP_BACK_X, LEAP_BACK_Y, LEAP_FORWARD };
+enum { WHEN_RISING, WHEN_FALLING, WHEN_ALWAYS };
+enum { STEER_X, STEER_Y, STEER_CEILING, STEER_CLIMB };
+enum { SHIELD_STEPS, SHIELD_BLINK };
+enum { HURT_DAMAGE };
 enum { AFTER_ART, AFTER_STEPS };
 enum { QUAKE_Y, QUAKE_COUNT, QUAKE_STEPS };
 enum { SHAKE_X, SHAKE_Y, SHAKE_COUNT, SHAKE_STEPS };
@@ -79,9 +87,12 @@ enum { OWN_REACTION = 0x100 }; /* a strike's reaction from here on is the charac
 
 enum {
     SHOT_ART, SHOT_SPEED, SHOT_X, SHOT_Y, SHOT_LEVEL, SHOT_BEHIND, SHOT_SOUND, SHOT_STRIKE, SHOT_CHECKS, SHOT_SPEEDS,
-    SHOT_QUICK, SHOT_HUM, SHOT_HUM_EVERY, SHOT_TRAIL, SHOT_TRAIL_X, SHOT_WRAP, SHOT_IMPACT, SHOT_HOMING, SHOT_ROPE, SHOT_VALUES
+    SHOT_QUICK, SHOT_HUM, SHOT_HUM_EVERY, SHOT_TRAIL, SHOT_TRAIL_X, SHOT_WRAP, SHOT_IMPACT, SHOT_HOMING, SHOT_ROPE,
+    SHOT_PLACE, SHOT_UP, SHOT_GRAVITY, SHOT_FLOOR, SHOT_FOOT, SHOT_BOUNCE, SHOT_LIFE, SHOT_BLAST, SHOT_RETURNS, SHOT_STEER, SHOT_VALUES
 };
 enum { LEVEL_LOW, LEVEL_BODY }; /* how high above its place it is drawn */
+enum { PLACE_HIM, PLACE_ENEMY, PLACE_FLOOR }; /* where it starts: the floor below the enemy */
+enum { FLOOR_NONE, FLOOR_STOP, FLOOR_BOUNCE, FLOOR_BURST };
 enum { CHECK_X, CHECK_Y, CHECK_WIDTH, CHECK_HEIGHT };
 enum { IMPACT_SOUND, IMPACT_EFFECT, IMPACT_AT, IMPACT_X, IMPACT_FOLLOW };
 enum { AT_PROJECTILE, AT_ENEMY };
@@ -99,10 +110,12 @@ enum { FREEZE_STEPS };
 enum { CARRIED_STEPS, CARRIED_MARGIN, CARRIED_GRAVITY };
 enum { SHOCKED_STEPS, SHOCKED_EVERY, SHOCKED_X, SHOCKED_Y, SHOCKED_SWAY, SHOCKED_GRAVITY, SHOCKED_BLINK };
 enum { REELED_SPEED, REELED_STOP, REELED_DAZE, REELED_SOUND, REELED_AFTER };
+enum { LIFTED_HEIGHT, LIFTED_RISE, LIFTED_STEPS, LIFTED_EVERY, LIFTED_SWAY, LIFTED_X, LIFTED_Y, LIFTED_GRAVITY, LIFTED_BLINK };
+enum { DAZED_STEPS, DAZED_SPIN, DAZED_SWAY, DAZED_BLINK };
 
 /* ---- Moves and what belongs to the character ----------------------------- */
 
-enum { MOVE_COST, MOVE_POWER, MOVE_AIR, MOVE_RANGE, MOVE_COOLDOWN, MOVE_HELD, MOVE_BESIDE, MOVE_AGAIN, MOVE_PROGRAM, MOVE_GRAB, MOVE_VALUES };
+enum { MOVE_COST, MOVE_POWER, MOVE_AIR, MOVE_RANGE, MOVE_COOLDOWN, MOVE_HELD, MOVE_BESIDE, MOVE_AGAIN, MOVE_PROGRAM, MOVE_GRAB, MOVE_AIR_ONLY, MOVE_VALUES };
 /* A throw in the air of two animations: his own, then the one that the enemy
  * is part of. */
 enum {

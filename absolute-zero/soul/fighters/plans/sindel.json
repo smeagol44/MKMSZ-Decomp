@@ -1,0 +1,19 @@
+{
+  "fighter": 6,
+  "name": "Sindel",
+  "color": "#8030b0",
+  "clothes": [25, 31],
+  "sounds": {"fire": 2, "fire-shout": 3, "scream": 1, "fly": 5},
+  "scripts": {"fire": "0:36/0", "scream": "1:0/0,1", "fly": "1:2/0+1@2"},
+  "art": {
+    "fire": {"flight": ["0:36/1"], "steps": 1, "loop": 3, "palette": "0x800ba158"},
+    "air-fire": {"flight": ["0:67/0"], "steps": 1, "loop": 3, "palette": "0x800ba158"},
+    "wave": {"flight": ["1:1/0"], "steps": 2, "palette": "0x800ba100"}
+  },
+  "effects": {},
+  "about": {
+    "air-fireball": "A fireball down from the air.",
+    "scream": "Stuns an enemy with her voice.",
+    "flight": "Hold a direction to steer her through the air."
+  }
+}

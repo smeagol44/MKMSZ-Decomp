@@ -1,0 +1,29 @@
+{
+  "fighter": 27,
+  "name": "Khameleon",
+  "color": "#a0a0a0",
+  "clothes": [],
+  "combos_of": 15,
+  "sounds": {"fan": 0, "lift": 2, "square": 4, "sai": 8, "teleport": 7, "roll": 10, "kick": 6},
+  "scripts": {
+    "fan": "0:36/0,1,2",
+    "sai": "1:20/0",
+    "air-sai": "1:20/1",
+    "tele-kick": "0:25/2",
+    "roll": "0:26/0",
+    "lift": "1:1/0,1"
+  },
+  "art": {
+    "fan": {"flight": ["0:36/3"], "steps": 1},
+    "sai": {"flight": ["1:20/3"], "steps": 1, "loop": 2, "impact": ["1:20/4"], "impact_steps": 1}
+  },
+  "effects": {},
+  "about": {
+    "air-fan": "The fan, thrown from the air.",
+    "sai": "Hold high punch for a moment, then let go.",
+    "teleport-kick": "Vanishes and kicks from behind.",
+    "roll": "Rolls into an enemy's legs.",
+    "fan-lift": "Lifts an enemy off the ground, helpless."
+  },
+  "lower": {"roll": 62}
+}

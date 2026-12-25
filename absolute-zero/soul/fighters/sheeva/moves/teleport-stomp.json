@@ -1,0 +1,28 @@
+{
+  "title": "Teleport Stomp",
+  "power": "directional-ice",
+  "enemy_within": 296,
+  "cooldown": 96,
+  "commands": [{"sequence": ["down", "up"], "window": 16}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "stomp-shout"},
+    {"do": "show", "animation": "stomp", "frame": 1},
+    {"do": "leap", "y": -20, "gravity": 5.6},
+    {"do": "above", "height": 170},
+    {"do": "show", "animation": "stomp", "frame": 2},
+    {
+      "do": "leap",
+      "y": 10,
+      "gravity": 3.6,
+      "strike": {"box": [90, 20, 150, 140], "damage": 32, "blocked_damage": 8, "reaction": "crushed"},
+      "strike_when": "always",
+      "back_y": -4
+    },
+    {"do": "show", "animation": "stomp", "frame": 3},
+    {"do": "sound", "sound": "stomp"},
+    {"do": "quake", "y": 7, "count": 4, "steps": 2},
+    {"do": "wait", "steps": 3},
+    {"do": "end"}
+  ]
+}

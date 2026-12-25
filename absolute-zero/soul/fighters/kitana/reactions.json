@@ -1,0 +1,15 @@
+{
+  "cut": {"do": "stagger", "push": 8},
+  "floating": {
+    "do": "lifted",
+    "height": 60,
+    "rise": 14,
+    "steps": 26,
+    "every": 3,
+    "sway": 3,
+    "x": 0,
+    "y": 0,
+    "gravity": 1.7
+  },
+  "square": {"do": "knockback", "x": 8, "y": -8.5, "gravity": 1.7}
+}

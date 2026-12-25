@@ -1,0 +1,35 @@
+{
+  "boomerang": {
+    "art": "boomerang",
+    "speed": 14.4,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [11, -22, 15, 42], "damage": 20, "blocked_damage": 3, "reaction": "boomerang"}
+  },
+  "boomerang-high": {
+    "art": "boomerang",
+    "speed": 14.4,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [11, -22, 15, 42], "damage": 20, "blocked_damage": 3, "reaction": "boomerang"},
+    "y": -3.2
+  },
+  "boomerang-low": {
+    "art": "boomerang",
+    "speed": 14.4,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [11, -22, 15, 42], "damage": 20, "blocked_damage": 3, "reaction": "boomerang"},
+    "y": 2.6,
+    "floor": "stop"
+  },
+  "boomerang-back": {
+    "art": "boomerang",
+    "speed": 14.4,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [11, -22, 15, 42], "damage": 20, "blocked_damage": 3, "reaction": "boomerang"},
+    "returns": 26,
+    "life": 90
+  }
+}

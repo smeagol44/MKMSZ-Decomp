@@ -1,0 +1,12 @@
+{
+  "hat": {
+    "art": "hat",
+    "speed": 12.8,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [94, 13, 54, 54], "damage": 20, "blocked_damage": 3, "reaction": "cut"},
+    "steer": 6,
+    "hum": "hat",
+    "hum_every": 9
+  }
+}

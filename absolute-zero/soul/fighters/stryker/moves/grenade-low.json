@@ -1,0 +1,14 @@
+{
+  "title": "Low Grenade",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "low-punch", "sequence": ["down", "back"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "grenade"},
+    {"do": "animate", "animation": "grenade", "rate": 1},
+    {"do": "throw", "projectile": "grenade-low"},
+    {"do": "wait", "steps": 8},
+    {"do": "end"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "arrow": {
+    "art": "arrow",
+    "speed": 16,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [96, 30, 61, 14], "damage": 16, "blocked_damage": 3, "reaction": "arrow"}
+  }
+}

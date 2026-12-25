@@ -1,0 +1,20 @@
+{
+  "orb": {
+    "art": "orb",
+    "speed": 16,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [148, 37, 43, 34], "damage": 20, "blocked_damage": 3, "reaction": "orb"},
+    "sound": "orb",
+    "impact": {"sound": "orb-hit"}
+  },
+  "bolt": {
+    "art": "bolt",
+    "from": "floor",
+    "speed": 0,
+    "at": [-45, -45],
+    "level": "body",
+    "strike": {"box": [90, 0, 100, 165], "damage": 9, "blocked_damage": 3, "reaction": "bolt"},
+    "life": 14
+  }
+}

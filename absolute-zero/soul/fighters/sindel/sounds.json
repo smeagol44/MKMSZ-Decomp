@@ -1,0 +1,14 @@
+{
+  "fire": {"wave": "sounds/fire.wav", "level": 110, "length": 1.0},
+  "fire-shout": {"wave": "sounds/fire-shout.wav", "level": 115, "length": 0.604},
+  "scream": {"wave": "sounds/scream.wav", "level": 100, "length": 1.671},
+  "fly": {"wave": "sounds/fly.wav", "level": 80, "length": 0.754},
+  "throw-reach": {"wave": "sounds/throw-reach.wav", "level": 115, "length": 1.075},
+  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 110, "length": 0.317},
+  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 110, "length": 0.242},
+  "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 110, "length": 0.342},
+  "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 110, "length": 0.458},
+  "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 110, "length": 0.829},
+  "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 110, "length": 0.292},
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.354}
+}

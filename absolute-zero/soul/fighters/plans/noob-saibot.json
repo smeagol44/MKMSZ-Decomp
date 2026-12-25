@@ -1,0 +1,18 @@
+{
+  "fighter": 23,
+  "name": "Noob Saibot",
+  "color": "#404048",
+  "clothes": [],
+  "sounds": {"fireball": 6, "teleport": 4, "shadow": 9},
+  "scripts": {"fireball": "1:28/0,1", "sink": "0:21/0", "rush": "0:30/0"},
+  "art": {
+    "cloud": {"flight": ["1:28/2"], "steps": 2, "loop": 3, "palette": "0x800be974"},
+    "shadow": {"flight": ["0:24/0"], "steps": 2, "loop": 1, "palette": "body"}
+  },
+  "effects": {},
+  "about": {
+    "disabler": "Leaves an enemy helpless for a while.",
+    "shadow": "Sends his shadow at an enemy.",
+    "teleport-slam": "Falls on an enemy out of nowhere."
+  }
+}

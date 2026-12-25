@@ -12,7 +12,9 @@ const StateSlot state_slots[] = {
     {"flip-punch", 0, 0x18}, {"flip-kick", 0, 0x19}, {"forward-flip", 0, 0x1a}, {"back-flip", 0, 0x1b}, {"hit-high", 0, 0x1c},
     {"hit-low", 0, 0x1d}, {"knockdown", 0, 0x1e}, {"sweep-fall", 0, 0x1f}, {"stumble", 0, 0x20}, {"getup", 0, 0x21}, {"sweep-getup", 0, 0x22},
     {"throw", 0, 0x23}, {"death", 0, 0x2a}, {"run", 0, 0x2b}, {"flipped", 0, 0x2e}, {"slide", 1, 0x01}, {"pickup", 1, 0x03},
-    {"long-fall", 1, 0x08}, {"lying", 1, 0x09}, {"run-start", 1, 0x27}, {NULL, 0, 0}};
+    {"long-fall", 1, 0x08}, {"lying", 1, 0x09}, {"run-start", 1, 0x27},
+    /* Places that the game leaves empty, for the combos of who has many. */
+    {"combo-2", 0, 0x32}, {"combo-3", 0, 0x33}, {"combo-4", 0, 0x34}, {NULL, 0, 0}};
 
 /* ---- Files ------------------------------------------------------------------ */
 
@@ -176,7 +178,7 @@ static int colors(Reading *r, const char *name, unsigned most, uint16_t *out)
     const Json *list = json_get(r->palettes, name);
     unsigned n = 1;
     if (!list || list->kind != JSON_LIST || !list->count || list->count >= most) {
-        complain(r, list ? list : r->palettes, "\"%.60s\" has to be a list of up to 31 colors, 15 for the body", name);
+        complain(r, list ? list : r->palettes, "\"%.60s\" has to be a list of up to 31 colors", name);
         return 0;
     }
     out[0] = 0;
@@ -270,7 +272,7 @@ static int sprite(Reading *r, const Json *j, const char *name)
     for (unsigned i = 0; i < c->sprites; ++i)
         if (!strcmp(c->sprite[i].name, name)) return (int)i;
     if (c->sprites == SPRITES_MOST) return complain(r, j, "there are too many pictures%s", "");
-    picture(r, j, &c->sprite[c->sprites++], "sprites", name, c->body_color, BODY_COLORS, SPRITE_SIDE);
+    picture(r, j, &c->sprite[c->sprites++], "sprites", name, c->body_color, c->body_colors, SPRITE_SIDE);
     return (int)c->sprites - 1;
 }
 
@@ -503,7 +505,7 @@ static int wave(Reading *r, const Json *where, const char *file)
     for (unsigned i = 0; i < c->waves; ++i)
         if (!strcmp(c->wave[i].file, file)) return (int)i;
     if (strlen(file) >= SOUL_ID) return complain(r, where, "\"%.60s\" is too long a name", file);
-    if (c->waves == WAVES_MOST) return complain(r, where, "a character can have 16 sounds of his own%s", "");
+    if (c->waves == WAVES_MOST) return complain(r, where, "a character can have 28 sounds of his own%s", "");
     CharacterWave *w = &c->wave[c->waves++];
     snprintf(w->file, sizeof w->file, "%s", file);
     uint8_t *data = soul_read(&r->package, file, &size, error);
@@ -614,8 +616,8 @@ typedef struct {
 
 static void takes_time(void *context, SoulStep *s)
 {
-    *(bool *)context |= 1u << s->form & (1u << DO_ANIMATE | 1u << DO_NEXT | 1u << DO_FINISH | 1u << DO_WAIT | 1u << DO_CARRY | 1u << DO_SINK | 1u << DO_RISE |
-                                         1u << DO_LEAP | 1u << DO_STRIKE | 1u << DO_SHAKE);
+    *(bool *)context |= (UINT64_C(1) << s->form & (UINT64_C(1) << DO_ANIMATE | UINT64_C(1) << DO_NEXT | UINT64_C(1) << DO_FINISH | UINT64_C(1) << DO_WAIT | UINT64_C(1) << DO_CARRY | UINT64_C(1) << DO_SINK | UINT64_C(1) << DO_RISE |
+                                         UINT64_C(1) << DO_LEAP | UINT64_C(1) << DO_STRIKE | UINT64_C(1) << DO_SHAKE)) != 0;
 }
 
 static void plain(const Check *k, int animation, int frame)
@@ -830,7 +832,7 @@ static int options(Reading *r, const Json *list, int deep)
 {
     Character *c = r->c;
     if (!list || list->kind != JSON_LIST || !list->count || deep > 8 || c->options + list->count > OPTIONS_MOST) {
-        complain(r, list, "a list of up to 24 hits in all has to come here%s", "");
+        complain(r, list, "a list of up to 40 hits in all has to come here%s", "");
         return -1;
     }
     const unsigned first = c->options;
@@ -839,11 +841,11 @@ static int options(Reading *r, const Json *list, int deep)
     for (const Json *j = list->first; j && !wrong(r); j = j->next, ++n) {
         ComboOption *o = &c->option[n];
         only(r, j, "press within hit rate recover strike when then wait");
-        const int button = word(buttons, json_text(j, "press", "")), when = word("- away - - down", json_text(j, "when", ""));
+        const int button = word(buttons, json_text(j, "press", "")), when = word("- away - toward down - up", json_text(j, "when", ""));
         const Json *strike = json_get(j, "strike");
         const int named = strike && strike->text ? word("hit stumble - - knockback uppercut", strike->text) : number(r, j, "strike", 0, 19, 0);
         if (button < 0 || button > 4 || button == BUTTON_BLOCK) complain(r, j, "\"press\" has to be a punch or a kick%s", "");
-        if (named < 0 || (json_get(j, "when") && when < 1)) complain(r, j, "\"strike\" is hit, stumble, knockback or uppercut, and \"when\" is away or down%s", "");
+        if (named < 0 || (json_get(j, "when") && when < 1)) complain(r, j, "\"strike\" is hit, stumble, knockback or uppercut, and \"when\" is away, toward, down or up%s", "");
         o->button = (uint8_t)button;
         o->when = (uint8_t)(when > 0 ? when : 0);
         o->strike = (uint8_t)named;
@@ -951,10 +953,10 @@ static void himself(Reading *r)
         const Json *entries = json_get(outfit, "entries");
         const int own = word("- red green blue", json_text(outfit, "own", ""));
         only(r, outfit, "entries own");
-        if (own < 1 || !entries || entries->kind != JSON_LIST || entries->count >= BODY_COLORS) complain(r, outfit, "\"outfit\" needs \"entries\", up to 15 colors, and \"own\": red, green or blue%s", "");
+        if (own < 1 || !entries || entries->kind != JSON_LIST || entries->count >= BODY_COLORS) complain(r, outfit, "\"outfit\" needs \"entries\", up to 31 colors, and \"own\": red, green or blue%s", "");
         c->clothes.own = (OwnColor)(own < 1 ? 1 : own);
         for (const Json *j = entries ? entries->first : NULL; j && !wrong(r); j = j->next) {
-            if (j->number < 1 || j->number >= BODY_COLORS) complain(r, j, "the body's colors have the numbers 1 to 15%s", "");
+            if (j->number < 1 || j->number >= BODY_COLORS) complain(r, j, "the body's colors have the numbers 1 to 31%s", "");
             c->clothes.entry[c->clothes.count++] = (uint8_t)j->number;
         }
     }
@@ -1002,7 +1004,7 @@ Character *character_open(const char *path, char error[SOUL_REASON])
     snprintf(c->name, sizeof c->name, "%s", r->package.name);
     if (strcmp(r->package.game, "mkmsz")) complain(r, NULL, "this character is for another game: %s", r->package.game);
     r->palettes = json(r, "palettes.json");
-    if (!wrong(r)) colors(r, "body", BODY_COLORS + 1, c->body_color);
+    if (!wrong(r)) c->body_colors = colors(r, "body", BODY_COLORS, c->body_color);
     r->origins = json(r, "origins.json");
     sounds(r);
     if (!wrong(r)) animations(r);

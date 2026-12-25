@@ -1,0 +1,16 @@
+{
+  "title": "Air Fan",
+  "power": "air-ice-blast",
+  "cost": 28,
+  "only_in_air": true,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "fan"},
+    {"do": "hover"},
+    {"do": "animate", "animation": "air-fan", "rate": 1},
+    {"do": "throw", "projectile": "fan"},
+    {"do": "leap", "y": 0, "gravity": 1.6},
+    {"do": "end"}
+  ]
+}

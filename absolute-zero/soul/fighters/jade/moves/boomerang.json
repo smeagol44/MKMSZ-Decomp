@@ -1,0 +1,17 @@
+{
+  "title": "Razor-Rang",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "low-punch", "sequence": ["back", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "throw"},
+    {"do": "show", "animation": "boomerang", "frame": 0},
+    {"do": "wait", "steps": 3},
+    {"do": "animate", "animation": "boomerang", "rate": 2},
+    {"do": "throw", "projectile": "boomerang"},
+    {"do": "wait", "steps": 12},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

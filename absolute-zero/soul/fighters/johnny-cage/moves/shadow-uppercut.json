@@ -1,0 +1,27 @@
+{
+  "title": "Shadow Uppercut",
+  "power": "ice-shatter",
+  "cooldown": 48,
+  "commands": [{"press": "high-punch", "sequence": ["back", "down", "back"], "window": 32}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "uppercut"},
+    {"do": "show", "animation": "shadow-uppercut", "frame": 0},
+    {"do": "wait", "steps": 1},
+    {"do": "next", "frames": 1},
+    {"do": "wait", "steps": 1},
+    {"do": "next", "frames": 1},
+    {"do": "wait", "steps": 1},
+    {"do": "next", "frames": 1},
+    {"do": "afterimage", "art": "rising-shadow", "steps": 10},
+    {
+      "do": "leap",
+      "forward": 4.8,
+      "y": -18,
+      "gravity": 3.2,
+      "strike": {"box": [90, 7, 64, 90], "damage": 29, "blocked_damage": 6, "reaction": "uppercut"},
+      "strike_when": "rising"
+    },
+    {"do": "end"}
+  ]
+}

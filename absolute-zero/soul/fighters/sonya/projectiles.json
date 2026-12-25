@@ -1,0 +1,9 @@
+{
+  "rings": {
+    "art": "rings",
+    "speed": 12.8,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [86, 29, 29, 25], "damage": 19, "blocked_damage": 3, "reaction": "rings"}
+  }
+}

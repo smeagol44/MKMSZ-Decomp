@@ -1,0 +1,15 @@
+{
+  "title": "Blade Spark",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "high-punch", "sequence": ["down", "back"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "spark", "rate": 2},
+    {"do": "finish", "rate": 2},
+    {"do": "throw", "projectile": "spark"},
+    {"do": "wait", "steps": 8},
+    {"do": "finish", "rate": 4},
+    {"do": "end"}
+  ]
+}

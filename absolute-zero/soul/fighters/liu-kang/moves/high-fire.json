@@ -1,0 +1,14 @@
+{
+  "title": "High Fireball",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 18}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "fire-shout"},
+    {"do": "animate", "animation": "high-fire", "rate": 1},
+    {"do": "throw", "projectile": "high-fire"},
+    {"do": "wait", "steps": 8},
+    {"do": "end"}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Square Wave Punch",
+  "power": "directional-ice",
+  "cooldown": 20,
+  "commands": [{"press": "high-punch", "sequence": ["forward", "back"], "window": 32}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "square"},
+    {"do": "turn"},
+    {"do": "show", "animation": "square", "frame": 0},
+    {"do": "leap", "forward": 10, "y": -9.2, "gravity": 2.2},
+    {"do": "face"},
+    {"do": "show", "animation": "square", "frame": 2},
+    {
+      "do": "leap",
+      "forward": 18,
+      "y": -8.4,
+      "gravity": 1.44,
+      "strike": {"box": [80, -10, 76, 80], "damage": 27, "blocked_damage": 8, "reaction": "square"},
+      "strike_when": "always",
+      "rate": 5
+    },
+    {"do": "end"}
+  ]
+}

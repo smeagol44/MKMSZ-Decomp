@@ -1,0 +1,19 @@
+{
+  "title": "Volcanic Eruption",
+  "power": "ice-shatter",
+  "cost": 44,
+  "cooldown": 96,
+  "commands": [{"press": "high-kick", "sequence": ["forward", "back", "back"], "window": 32}],
+  "program": [
+    {"do": "begin"},
+    {"do": "animate", "animation": "rise", "rate": 1},
+    {"do": "sound", "sound": "rise"},
+    {"do": "throw", "projectile": "rising"},
+    {"do": "finish", "rate": 1},
+    {"do": "wait", "steps": 4},
+    {"do": "throw", "projectile": "rising"},
+    {"do": "wait", "steps": 8},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

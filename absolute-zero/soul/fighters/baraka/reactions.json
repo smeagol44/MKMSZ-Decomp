@@ -1,0 +1,5 @@
+{
+  "spark": {"do": "stagger", "push": 9.2},
+  "cut": {"do": "stagger", "push": 2},
+  "cut-away": {"do": "knockback", "x": 8, "y": -8, "gravity": 1.2}
+}

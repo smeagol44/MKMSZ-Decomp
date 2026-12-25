@@ -151,12 +151,13 @@ static void scripts(Body *y, bool write)
         for (unsigned k = 0; k < i && !again; ++k) again = c->animation[k].first == first;
         if (again) continue;
         /* It ends where the next one begins. */
-        unsigned end = c->tokens, phases = 0;
+        unsigned end = c->tokens, phases = 0, last = c->tokens;
         for (unsigned k = 0; k < c->animations; ++k)
             if (c->animation[k].first > first && (unsigned)c->animation[k].first < end) end = (unsigned)c->animation[k].first;
         for (unsigned t = (unsigned)first; t < end; ++t) {
             const CharacterToken *k = &c->token[t];
             phases += k->kind == TOKEN_END;
+            if (k->kind == TOKEN_SHOW || k->kind == TOKEN_QUICK) last = t;
             if (!write) {
                 y->token[t] = at;
                 at += 4u * words[k->kind];
@@ -196,6 +197,11 @@ static void scripts(Body *y, bool write)
             if (back) put(b, 1), link(b, start);
             else link(b, frame_shape(y, stance, 0));
             put(b, 0);
+        }
+        /* Who asks for still more stays on the last picture. */
+        if (last < end) {
+            if (write) put(b, 1), link(b, y->token[last]);
+            at += 8;
         }
     }
 }
@@ -237,10 +243,11 @@ static void his_file(Body *y, const uint8_t *file)
                 found = s;
                 break;
             }
-            if (!found && word_from(file + entry_of(s)) == word_from(file + at)) found = s;
+            if (!found && word_from(file + at) && word_from(file + entry_of(s)) == word_from(file + at)) found = s;
         }
         if (!found) continue;
         const int own = character_animation(c, found->name);
+        if (own < 0 && !word_from(file + at)) continue;
         note(b, at, y->token[c->animation[own < 0 ? stance : own].first]);
     }
     for (unsigned r = 0; r < sizeof roles / sizeof *roles; ++r) {
@@ -521,7 +528,7 @@ static void commands(Build *b, const Character *c, Image *image, const uint8_t *
         for (unsigned i = 0; i < c->commands; ++i) {
             const CharacterCommand *k = &c->command[i];
             if (k->table != t) continue;
-            command(b, k->mask, c->move[k->move].v[MOVE_AIR], act_start(ACT_TEST, i), act_start(ACT_TRANSFER, (unsigned)k->move), k->window, k->right, k->left, k->count);
+            command(b, k->mask, c->move[k->move].v[MOVE_AIR] || c->move[k->move].v[MOVE_AIR_ONLY], act_start(ACT_TEST, i), act_start(ACT_TRANSFER, (unsigned)k->move), k->window, k->right, k->left, k->count);
             cast->command[i].next = HERE(b);
             if (t == TABLE_STICK) {
                 aside |= k->mask == 0xa000;
@@ -691,6 +698,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     for (unsigned i = 0; i < c->shots; ++i) {
         const int32_t strike = cast->shot[i][SHOT_STRIKE], checks = cast->shot[i][SHOT_CHECKS];
         strike_part(b, strike);
+        strike_part(b, cast->shot[i][SHOT_BLAST]);
         for (int32_t k = checks; k >= 0 && cast->book[k].form != SOUL_NONE; ++k)
             strike_record(b, cast->book[k].v, cast->book[strike].v, &cast->book[k].v[STRIKE_PLACE]);
     }

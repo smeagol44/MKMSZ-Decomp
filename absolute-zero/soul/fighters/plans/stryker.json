@@ -1,0 +1,12 @@
+{
+  "fighter": 5,
+  "name": "Stryker",
+  "color": "#3050a0",
+  "clothes": [24, 31],
+  "sounds": {"grenade": 1, "baton": 3, "rush": 2, "gun": 4, "bang": 5},
+  "scripts": {"grenade": "1:0/0", "toss": "1:1/0,1,2", "trip": "1:2/0,1", "gun": "^1:5/0,1"},
+  "art": {"grenade": {"flight": ["1:0/1"], "steps": 1, "impact": ["fx:16"], "impact_steps": 1}},
+  "effects": {},
+  "about": {"riot-gun": "Fires at everything ahead.", "baton-toss": "Runs in and throws an enemy over his shoulder."},
+  "effect_places": {"16": 0}
+}

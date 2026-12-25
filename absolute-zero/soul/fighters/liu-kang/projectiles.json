@@ -1,0 +1,26 @@
+{
+  "high-fire": {
+    "art": "fire",
+    "speed": 18,
+    "at": [-70, 0],
+    "level": "body",
+    "strike": {"box": [198, 11, 86, 21], "damage": 22, "blocked_damage": 3, "reaction": "fire"},
+    "sound": "fire"
+  },
+  "low-fire": {
+    "art": "fire",
+    "speed": 18,
+    "at": [-70, 42],
+    "level": "body",
+    "strike": {"box": [198, 11, 86, 21], "damage": 22, "blocked_damage": 3, "reaction": "fire"},
+    "sound": "fire"
+  },
+  "air-fire": {
+    "art": "fire",
+    "speed": 18,
+    "at": [-70, -28],
+    "level": "body",
+    "strike": {"box": [198, 11, 86, 21], "damage": 22, "blocked_damage": 3, "reaction": "fire"},
+    "sound": "fire"
+  }
+}

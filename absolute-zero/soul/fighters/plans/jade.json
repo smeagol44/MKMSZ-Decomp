@@ -1,0 +1,15 @@
+{
+  "fighter": 16,
+  "name": "Jade",
+  "color": "#20a040",
+  "clothes": [21, 31],
+  "sounds": {"throw": 0, "kick": 6, "glow": 12},
+  "scripts": {"boomerang": "1:2/0,1", "dash-kick": "0:18/0"},
+  "art": {"boomerang": {"flight": ["1:4/0"], "steps": 1}},
+  "effects": {},
+  "about": {
+    "boomerang-back": "It comes back and may hit twice.",
+    "dash-kick": "A sliding kick with a green shadow.",
+    "glow": "Nothing can touch her while she glows."
+  }
+}

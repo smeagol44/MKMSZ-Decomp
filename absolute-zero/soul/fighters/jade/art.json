@@ -1,0 +1,9 @@
+{
+  "boomerang": {
+    "palette": "boomerang",
+    "flight": [
+      ["boomerang-1", 1], ["boomerang-2", 1], ["boomerang-3", 1], ["boomerang-4", 1],
+      ["boomerang-5", 1], ["boomerang-6", 1], ["boomerang-7", 1]
+    ]
+  }
+}

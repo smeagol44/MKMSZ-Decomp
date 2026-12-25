@@ -159,13 +159,26 @@ static void add(Text *t, const char *format, ...)
     if (n > 0 && t->text && t->size + (size_t)n < t->room) t->size += (size_t)n;
 }
 
+enum { COLORS_MOST = 32 };
+static int palette_from(const Job *j, const Json *palettes, const char *name, uint8_t out[COLORS_MOST][4])
+{
+    const Json *row = name ? json_get(palettes, name) : NULL;
+    const uint32_t from = place(row, "from");
+    const unsigned count = row ? donor_colors(j->donor, from) : 0;
+    memset(out, 0, COLORS_MOST * 4);
+    for (unsigned i = 1; i < count && i < COLORS_MOST; ++i) wide(donor_color(j->donor, from, i), out[i]);
+    return count > COLORS_MOST ? COLORS_MOST : (int)count;
+}
+
 static void sprites(Job *j, const Json *import, Text *origins)
 {
     const Json *maps = json_get(import, "maps"), *list = json_get(import, "sprites");
-    const Json *colors = json_get(json_get(json_get(import, "palettes"), "body"), "colors");
-    uint8_t palette[16][4] = {{0}};
-    for (unsigned i = 1; i < 16; ++i) {
-        const Json *c = json_at(colors, i - 1);
+    const Json *palettes = json_get(import, "palettes"), *own = json_get(json_get(palettes, "body"), "colors");
+    uint8_t palette[COLORS_MOST][4] = {{0}};
+    const int colors = own ? (int)own->count + 1 : palette_from(j, palettes, "body", palette);
+    if (colors < 2 || colors > COLORS_MOST) fail(j, "The template has no colors.");
+    for (int i = 1; own && i < colors && !j->bad; ++i) {
+        const Json *c = json_at(own, (unsigned)i - 1);
         const int32_t rgb = c && c->text ? soul_color(c->text) : -1;
         if (rgb < 0) fail(j, "The template has no colors.");
         for (int k = 0; k < 3; ++k) palette[i][k] = (uint8_t)(rgb >> (16 - 8 * k));
@@ -174,15 +187,16 @@ static void sprites(Job *j, const Json *import, Text *origins)
     add(origins, "{\n  \"sprites\": {");
     for (const Json *row = list ? list->first : NULL; row && !j->bad; row = row->next) {
         DonorPicture p = donor_picture(j->donor, j->fighter, ART_FRAME, place(row, "frame"), 0);
-        bool good = recolor(&p, json_at(maps, (unsigned)number(row, "map", 1)));
+        /* A map is for a picture that the donor draws with another palette. */
+        bool good = p.pixels && (!json_get(row, "map") || recolor(&p, json_at(maps, (unsigned)number(row, "map", 0))));
         if (good && json_get(row, "over")) {
             DonorPicture over = donor_picture(j->donor, j->fighter, ART_FRAME, place(row, "over"), 0);
-            good = recolor(&over, json_at(maps, (unsigned)number(row, "over_map", 1)));
+            good = recolor(&over, json_at(maps, (unsigned)number(row, "over_map", 0)));
             p = picture_over(p, over);
         }
-        if (good && p.pixels) save_picture(j, "sprites", row->key, &p, 16, palette);
+        if (good && p.pixels) save_picture(j, "sprites", row->key, &p, colors, palette);
         else fail(j, "The picture %s is damaged.", row->key);
-        add(origins, "%s\n    \"%s\": [%d, %d]", row == list->first ? "" : ",", row->key, p.x + number(row, "shift", 0), p.y);
+        add(origins, "%s\n    \"%s\": [%d, %d]", row == list->first ? "" : ",", row->key, p.x + number(row, "shift", 0), p.y - number(row, "lower", 0));
         free(p.pixels);
     }
     add(origins, "\n  },\n");
@@ -208,24 +222,13 @@ static const char *palette_of(const Json *art, const Json *effects, const char *
     return NULL;
 }
 
-enum { ART_COLORS = 32 };
-static int palette_from(const Job *j, const Json *palettes, const char *name, uint8_t out[ART_COLORS][4])
-{
-    const Json *row = name ? json_get(palettes, name) : NULL;
-    const uint32_t from = place(row, "from");
-    const unsigned count = row ? donor_colors(j->donor, from) : 0;
-    memset(out, 0, ART_COLORS * 4);
-    for (unsigned i = 1; i < count && i < ART_COLORS; ++i) wide(donor_color(j->donor, from, i), out[i]);
-    return count > ART_COLORS ? ART_COLORS : (int)count;
-}
-
 static void art(Job *j, const Json *import, const Json *arts, const Json *effects, Text *origins)
 {
     const Json *list = json_get(import, "art"), *palettes = json_get(import, "palettes");
     add(origins, "  \"art\": {");
     for (const Json *row = list ? list->first : NULL; row && !j->bad; row = row->next) {
         DonorPicture p = picture_of(j, row);
-        uint8_t palette[ART_COLORS][4];
+        uint8_t palette[COLORS_MOST][4];
         const int colors = palette_from(j, palettes, palette_of(arts, effects, row->key), palette);
         const Json *origin = json_get(row, "origin");
         if (!p.pixels || !colors) fail(j, "The picture %s is damaged.", row->key);
@@ -248,7 +251,7 @@ static void save_palettes(Job *j, const Json *import, Text *out)
     add(out, "{");
     for (const Json *row = list ? list->first : NULL; row; row = row->next) {
         const Json *own = json_get(row, "colors");
-        uint8_t palette[ART_COLORS][4];
+        uint8_t palette[COLORS_MOST][4];
         const int count = own ? (int)own->count + 1 : palette_from(j, list, row->key, palette);
         add(out, "%s\n  \"%s\": [", row == list->first ? "" : ",", row->key);
         for (int i = 1; i < count; ++i) {

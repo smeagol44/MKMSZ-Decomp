@@ -1,0 +1,14 @@
+{
+  "title": "Fireball",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "low-punch", "sequence": ["forward", "forward"], "window": 20}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "fire-shout"},
+    {"do": "animate", "animation": "fire", "rate": 1},
+    {"do": "throw", "projectile": "fire"},
+    {"do": "wait", "steps": 8},
+    {"do": "end"}
+  ]
+}

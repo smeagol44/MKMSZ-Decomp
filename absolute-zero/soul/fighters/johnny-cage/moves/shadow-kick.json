@@ -1,0 +1,22 @@
+{
+  "title": "Shadow Kick",
+  "power": "directional-ice",
+  "cooldown": 32,
+  "commands": [{"press": "low-kick", "sequence": ["back", "forward"], "window": 20}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "shadow"},
+    {"do": "animate", "animation": "shadow-kick", "rate": 1},
+    {"do": "move", "speed": 14.4},
+    {
+      "do": "strike",
+      "strike": {"box": [133, 46, 97, 36], "damage": 16, "blocked_damage": 3, "reaction": "kick"},
+      "steps": 14,
+      "every_step": [{"do": "pass"}, {"do": "afterimage", "art": "green-shadow", "steps": 4}],
+      "hit": [{"do": "wait", "steps": 2}]
+    },
+    {"do": "stop"},
+    {"do": "finish", "rate": 1},
+    {"do": "end"}
+  ]
+}

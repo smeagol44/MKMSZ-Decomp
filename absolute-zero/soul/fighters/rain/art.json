@@ -1,0 +1,16 @@
+{
+  "orb": {
+    "palette": "orb",
+    "flight": [
+      ["orb-1", 2], ["orb-2", 2], ["orb-3", 2], ["orb-4", 2], ["orb-5", 2], ["orb-6", 2],
+      ["orb-7", 2]
+    ]
+  },
+  "bolt": {
+    "palette": "bolt",
+    "flight": [["bolt-1", 2], ["bolt-2", 2], ["bolt-3", 2], ["bolt-4", 2]],
+    "loop": 2,
+    "impact_palette": "bolt-hit",
+    "impact": [["bolt-1", 2], ["bolt-2", 2], ["bolt-3", 2], ["bolt-4", 2]]
+  }
+}

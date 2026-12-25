@@ -1,0 +1,9 @@
+{
+  "skull": {"palette": "skull", "flight": [["skull-1", 2], ["skull-2", 2], ["skull-3", 2]]},
+  "rising": {
+    "palette": "rising",
+    "flight": [["skull-1", 2], ["skull-2", 2], ["skull-3", 2]],
+    "impact_palette": "rising-hit",
+    "impact": [["skull-1", 3], ["skull-2", 3], ["skull-3", 3]]
+  }
+}

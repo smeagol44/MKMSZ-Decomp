@@ -1,0 +1,11 @@
+{
+  "cloud": {
+    "palette": "cloud",
+    "flight": [
+      ["cloud-1", 2], ["cloud-2", 2], ["cloud-3", 2], ["cloud-4", 2], ["cloud-5", 2],
+      ["cloud-6", 2], ["cloud-7", 2]
+    ],
+    "loop": 3
+  },
+  "shadow": {"palette": "shadow", "flight": [["shadow-1", 2], ["shadow-2", 2], ["shadow-3", 2]], "loop": 1}
+}

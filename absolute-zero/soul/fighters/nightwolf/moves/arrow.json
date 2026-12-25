@@ -1,0 +1,16 @@
+{
+  "title": "Arrow",
+  "power": "ice-blast",
+  "cost": 28,
+  "commands": [{"press": "low-punch", "sequence": ["down", "back"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "bow"},
+    {"do": "animate", "animation": "bow", "rate": 1},
+    {"do": "sound", "sound": "arrow"},
+    {"do": "throw", "projectile": "arrow"},
+    {"do": "wait", "steps": 5},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

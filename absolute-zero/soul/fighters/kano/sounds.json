@@ -1,0 +1,12 @@
+{
+  "knife": {"wave": "sounds/knife.wav", "level": 105, "length": 0.983},
+  "swipe": {"wave": "sounds/swipe.wav", "level": 120, "length": 0.742},
+  "ball": {"wave": "sounds/ball.wav", "level": 115, "length": 0.858},
+  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 118, "length": 0.225},
+  "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 115, "length": 0.204},
+  "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 110, "length": 0.404},
+  "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 115, "length": 0.925},
+  "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 115, "length": 1.008},
+  "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 85, "length": 0.192},
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.179}
+}

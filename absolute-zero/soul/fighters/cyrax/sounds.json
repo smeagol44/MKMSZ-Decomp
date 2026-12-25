@@ -1,0 +1,14 @@
+{
+  "net": {"wave": "sounds/net.wav", "level": 105, "length": 0.85},
+  "net-shout": {"wave": "sounds/net-shout.wav", "level": 115, "length": 0.429},
+  "bomb": {"wave": "sounds/bomb.wav", "level": 100, "length": 0.642},
+  "bang": {"wave": "sounds/bang.wav", "level": 80, "length": 0.25},
+  "teleport": {"wave": "sounds/teleport.wav", "level": 100, "length": 1.163},
+  "throw-throw": {"wave": "sounds/throw-throw.wav", "level": 95, "length": 0.904},
+  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 100, "length": 0.267},
+  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 105, "length": 0.304},
+  "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.45},
+  "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.671},
+  "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 100, "length": 0.917},
+  "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 100, "length": 0.896}
+}

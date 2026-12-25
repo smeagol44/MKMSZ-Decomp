@@ -1,0 +1,14 @@
+{
+  "title": "Storm Orb",
+  "power": "ice-blast",
+  "cost": 32,
+  "commands": [{"press": "high-punch", "sequence": ["down", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "orb", "rate": 2},
+    {"do": "throw", "projectile": "orb"},
+    {"do": "wait", "steps": 16},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Fan Throw",
+  "power": "ice-blast",
+  "cost": 28,
+  "cooldown": 60,
+  "commands": [{"press": ["high-punch", "low-punch"], "sequence": ["forward", "forward"], "window": 24}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "fan"},
+    {"do": "animate", "animation": "fan", "rate": 1},
+    {"do": "throw", "projectile": "fan"},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

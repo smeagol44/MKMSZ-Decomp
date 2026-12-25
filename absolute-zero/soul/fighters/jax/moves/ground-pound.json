@@ -1,0 +1,21 @@
+{
+  "title": "Ground Pound",
+  "power": "ice-shatter",
+  "cost": 40,
+  "cooldown": 96,
+  "commands": [{"press": "low-kick", "sequence": ["down", "down"], "window": 24}],
+  "program": [
+    {"do": "begin"},
+    {"do": "animate", "animation": "pound", "rate": 2},
+    {"do": "finish", "rate": 2},
+    {"do": "sound", "sound": "pound"},
+    {"do": "quake", "y": 8, "count": 8, "steps": 1},
+    {
+      "do": "strike",
+      "strike": {"box": [420, 70, 420, 60], "damage": 16, "blocked_damage": 16, "reaction": "shaken"},
+      "steps": 1
+    },
+    {"do": "animate", "animation": "pound-shock", "rate": 1},
+    {"do": "end"}
+  ]
+}

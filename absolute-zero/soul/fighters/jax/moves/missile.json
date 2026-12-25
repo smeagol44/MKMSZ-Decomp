@@ -1,0 +1,16 @@
+{
+  "title": "Missile",
+  "power": "ice-blast",
+  "cost": 28,
+  "together": 1,
+  "commands": [{"press": "high-punch", "sequence": ["back", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "missile"},
+    {"do": "animate", "animation": "missile", "rate": 1},
+    {"do": "throw", "projectile": "missile"},
+    {"do": "wait", "steps": 5},
+    {"do": "finish", "rate": 2},
+    {"do": "end"}
+  ]
+}

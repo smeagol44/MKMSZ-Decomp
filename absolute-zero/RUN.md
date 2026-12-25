@@ -173,10 +173,10 @@ pages: four boxes, the keys of this stage and the powers.
 
 ### Other fighters
 
-Sektor, Reptile, Rayden and Cyber Smoke come from your own image of **Mortal
+Scorpion, Kitana, Liu Kang, Sektor and 24 more come from your own image of **Mortal
 Kombat Trilogy for Nintendo 64, USA Rev. 2** (12 MiB, `.z64`, `.v64` or `.n64`).
 In the main menu open **Extras**, **S.O.U.L.**, **Import character** and choose
-**From ROM**, or drop the image on the window while one of these screens is open. The four become packages in the folder `characters`, and from then on the image isn't
+**From ROM**, or drop the image on the window while one of these screens is open. All 28 become packages in the folder `characters`, and from then on the image isn't
 needed for them. It is only read. While it stays where it was it also brings
 "Toasty!" and other voices for Temple's opening, both of which can be switched off.
 
@@ -194,25 +194,9 @@ yourself.
 Tap directions quickly, one after another. Forward is where he looks. The
 powers page of the inventory shows the same list.
 
-| Fighter | Move | Input |
-|---|---|---|
-| Sektor | Missile | Forward, forward, low punch |
-| | Double missile | Back, back, forward, low punch |
-| | Heat-seeking missile | Forward, down, back, high punch |
-| | Teleport uppercut | Forward, forward, low kick |
-| Reptile | Acid spit | Forward, forward, high punch |
-| | Fast, slow force ball | Forward, forward or back, back, both punches |
-| | Reverse elbow | Back, forward, low kick |
-| | Invisibility | Up, down, high kick |
-| Rayden | Lightning | Down, forward, low punch |
-| | Reverse lightning | Down, back, low punch |
-| | Torpedo | Back, back, forward |
-| | Teleport | Down, up |
-| | Shocker | Hold high punch, then let go |
-| Cyber Smoke | Spear | Back, back, low punch |
-| | Teleport uppercut | Forward, forward, low kick |
-| | Air grab | Guard while both are in the air |
-| | Invisibility | Hold guard: up, up, run |
+[Everybody's moves and commands](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul-characters.md#moves)
+are on one page. A move opens with the experience, or the Randomizer's pickup, of the power
+that it stands for. **Manage characters** shows them for each fighter too.
 
 Files are in the folder below, under `randomizer`: `run.txt`, the run before it,
 `extras.txt` with its character and settings, and the spoiler list. Characters lie beside it, in `characters`.

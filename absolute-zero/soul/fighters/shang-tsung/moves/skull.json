@@ -1,0 +1,13 @@
+{
+  "title": "Flaming Skull",
+  "power": "ice-blast",
+  "cost": 24,
+  "commands": [{"press": "high-punch", "sequence": ["back", "back"], "window": 18}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "animate", "animation": "skull", "rate": 1},
+    {"do": "throw", "projectile": "skull"},
+    {"do": "wait", "steps": 8},
+    {"do": "end"}
+  ]
+}

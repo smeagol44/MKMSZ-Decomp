@@ -1,0 +1,21 @@
+{
+  "title": "Ball Roll",
+  "power": "super-slide",
+  "cooldown": 32,
+  "commands": [{"press": "high-kick", "sequence": ["back", "back", "down"], "window": 40}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "roll"},
+    {"do": "show", "animation": "roll", "frame": 1},
+    {"do": "move", "speed": 16},
+    {
+      "do": "strike",
+      "strike": {"box": [45, 40, 71, 60], "damage": 16, "blocked_damage": 2, "reaction": "roll"},
+      "steps": 24,
+      "every_step": [{"do": "pass"}, {"do": "next", "frames": 1}],
+      "hit": [{"do": "stop"}, {"do": "leap", "forward": -4, "y": -6, "gravity": 1.8}]
+    },
+    {"do": "stop"},
+    {"do": "end"}
+  ]
+}

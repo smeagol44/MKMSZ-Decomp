@@ -95,7 +95,9 @@ add_library(randomizer STATIC randomizer/world.c randomizer/plan.c randomizer/im
   soul/extract.c soul/forms.c soul/act.c soul/character.c soul/roster.c soul/starter.c soul/build.c soul/body.c soul/icons.c soul/sounds.c)
 target_include_directories(randomizer PUBLIC randomizer soul)
 az_templates(randomizer starter_files . starter)
-az_templates(randomizer template_files fighters sektor reptile rayden cyber-smoke)
+az_templates(randomizer template_files fighters sektor reptile rayden cyber-smoke
+  scorpion classic-sub-zero ermac smoke noob-saibot rain kitana jade mileena khameleon cyrax liu-kang kung-lao
+  johnny-cage kano sonya jax nightwolf stryker sindel kabal sheeva shang-tsung baraka)
 target_link_libraries(randomizer PUBLIC rules game byward_soul)
 if(UNIX)
   target_link_libraries(randomizer PRIVATE m)

@@ -1,18 +1,19 @@
 /* A character's sounds among the game's. An event has tracks, a track plays a
  * patch, that a part, and that a recording. The game never uses sixteen such
- * chains; each takes one recording of his. */
+ * chains, and those of Sub-Zero's voice are free for whoever has his own.
+ * Each takes one recording of his. */
 #include "build.h"
 #include <math.h>
 #include <string.h>
 
 enum {
     EVENTS = 0x976d60, TRACKS = 0x979240, PATCHES = 0x947cb8, PARTS = 0x948768, WAVES = 0x94c138, SAMPLES = 0x9b0650,
-    EVENT_SIZE = 16, PART_SIZE = 20, WAVE_SIZE = 24, HEAD = 20, TICKS = 240, NOTE_KEY = 0x3c, CENTER_RATE = 22050,
-    PATCH_OF = 157, WAVE_OF = 10, /* event 159 plays patch 316 and that part 159 with recording 149 */
+    EVENT_SIZE = 16, PART_SIZE = 20, UNUSED = 16, WAVE_SIZE = 24, HEAD = 20, TICKS = 240, NOTE_KEY = 0x3c, CENTER_RATE = 22050,
+    PATCH_OF = 157, WAVE_OF = 10, /* event 159 plays patch 316 and that part 159 with recording 149; a voice's has its own number */
     SOUND_FILES = 0x1800000, /* past the files that a plan adds */
     VOICES = 0xa3ac8
 };
-static const uint16_t chains[WAVES_MOST] = {159, 164, 168, 170, 171, 172, 173, 175, 177, 332, 335, 336, 437, 453, 459, 478};
+static const uint16_t chains[UNUSED] = {159, 164, 168, 170, 171, 172, 173, 175, 177, 332, 335, 336, 437, 453, 459, 478};
 /* What the player says: the descriptor for each occasion and its event. */
 static const struct {
     uint8_t descriptor, event;
@@ -35,6 +36,11 @@ static bool taken(const Character *c, unsigned event)
     for (unsigned i = 0; i < c->sounds; ++i)
         if (c->sound[i].game == (int)event) return true;
     return false;
+}
+
+static unsigned wave_of(unsigned event)
+{
+    return event < chains[0] ? event : event - WAVE_OF;
 }
 
 static uint8_t *later(uint8_t *p, unsigned ticks)
@@ -75,19 +81,29 @@ static uint32_t track(uint8_t *out, const SoundLayer *layer, unsigned patch)
 
 void character_sounds(Build *b, const Character *c, Image *image, uint8_t descriptor[SOUNDS_MOST])
 {
-    unsigned chain[WAVES_MOST] = {0}, used = 0;
+    unsigned chain[WAVES_MOST] = {0}, used = 0, voices = 0;
+    int says[SOUNDS_MOST]; /* the first occasion of a sound of his voice, or -1 */
+    bool spoken[WAVES_MOST] = {0};
     uint8_t *data = image->data;
     Word at = SOUND_FILES;
     memset(descriptor, 0, SOUNDS_MOST);
+    for (unsigned i = 0; i < c->sounds; ++i) {
+        says[i] = -1;
+        for (int k = VOICES_OF_PLAYER - 1; k >= 0; --k)
+            if (c->voice[k] == (int)i) says[i] = k;
+        for (int k = 0; says[i] >= 0 && k < c->sound[i].layers; ++k) spoken[c->sound[i].layer[k].wave] = true;
+    }
     for (unsigned i = 0; i < c->waves; ++i) {
         const SoulSound *s = &c->wave[i].sound;
-        while (used < WAVES_MOST && taken(c, chains[used])) ++used;
-        if (used == WAVES_MOST) {
+        while (spoken[i] && voices < VOICES_OF_PLAYER && c->voice[voices] < 0) ++voices;
+        const bool voice = spoken[i] && voices < VOICES_OF_PLAYER;
+        while (!voice && used < UNUSED && taken(c, chains[used])) ++used;
+        if (!voice && used == UNUSED) {
             image_fail(image, "The character has too many sounds", i);
             return;
         }
-        const unsigned event = chain[i] = chains[used++];
-        uint8_t *wave = data + WAVES + WAVE_SIZE * (event - WAVE_OF);
+        const unsigned event = chain[i] = voice ? said[voices++].event : chains[used++];
+        uint8_t *wave = data + WAVES + WAVE_SIZE * wave_of(event);
         if ((Word)s->count > (IMAGE_SIZE - at) / 2 - 64) {
             image_fail(image, "The character's sounds are too long", i);
             return;
@@ -115,19 +131,19 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
         for (int k = 0; k < from->layers; ++k) {
             const SoundLayer *l = &from->layer[k];
             const unsigned event = chain[l->wave] & 0xffff;
-            const uint8_t part[PART_SIZE] = {0x64, (uint8_t)l->level, 0x40, 0, NOTE_KEY, 0, 0, 0x7f, 0, 0, (uint8_t)((event - WAVE_OF) >> 8), (uint8_t)(event - WAVE_OF),
+            const uint8_t part[PART_SIZE] = {0x64, (uint8_t)l->level, 0x40, 0, NOTE_KEY, 0, 0, 0x7f, 0, 0, (uint8_t)(wave_of(event) >> 8), (uint8_t)wave_of(event),
                                              0, 2, 0x7d, 0, 0, 10, 0x7f, 0x7f};
             memcpy(data + PARTS + PART_SIZE * event, part, PART_SIZE);
             at += track(data + at, l, event + PATCH_OF);
         }
-        unsigned event = 0;
+        unsigned event = says[i] >= 0 ? said[says[i]].event : 0;
         for (int k = 0; k < from->layers && !event; ++k) {
             unsigned *own = &chain[from->layer[k].wave];
-            if (*own >> 16) continue;
+            if (*own >> 16 || *own < chains[0]) continue;
             event = *own;
             *own |= 1u << 16;
         }
-        while (!event && used < WAVES_MOST) {
+        while (!event && used < UNUSED) {
             if (!taken(c, chains[used])) event = chains[used];
             ++used;
         }
@@ -153,7 +169,7 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
     for (int i = 0; i < VOICES_OF_PLAYER; ++i) {
         full[i] = c->voice[i] >= 0;
         half(data + VOICES + 2 * i, full[i] ? said[i].descriptor : 0);
-        if (full[i]) memcpy(data + EVENTS + EVENT_SIZE * said[i].event, data + EVENTS + EVENT_SIZE * b->cast.sound[c->voice[i]].event[0], EVENT_SIZE);
+        if (full[i]) memmove(data + EVENTS + EVENT_SIZE * said[i].event, data + EVENTS + EVENT_SIZE * b->cast.sound[c->voice[i]].event[0], EVENT_SIZE);
     }
     for (unsigned t = 0; t < c->tokens; ++t) {
         const int name = c->token[t].a;
@@ -168,6 +184,6 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
         }
         full[place] = true;
         descriptor[name] = said[place].descriptor;
-        memcpy(data + EVENTS + EVENT_SIZE * said[place].event, data + EVENTS + EVENT_SIZE * b->cast.sound[name].event[0], EVENT_SIZE);
+        memmove(data + EVENTS + EVENT_SIZE * said[place].event, data + EVENTS + EVENT_SIZE * b->cast.sound[name].event[0], EVENT_SIZE);
     }
 }
