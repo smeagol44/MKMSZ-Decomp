@@ -5,6 +5,7 @@
 
 /* Resident code and data: from an address to the place in the cartridge. */
 #define ROM(va) ((Word)(va) - 0x7ffff400u)
+#define TEMPLE(va) ((Word)(va) - 0x802eda3cu + 0xcb11c) /* the function of the opening */
 #define EARTH(va) ((Word)(va) - 0x802ece30u + 0xd8b90)
 #define HERE(b) ((b)->at + (b)->size)
 
@@ -884,6 +885,15 @@ void rival_build(Rival *r, const Character *c, Image *image, const uint8_t *clea
     r->pointer = HERE(b);
     put(b, b->at);
     if (b->full) image_fail(image, "The rival is too large", b->size);
+    /* In Temple's opening he stands in the player's file with its second
+     * palette. These are the pairs of instructions that load where it is. */
+    static const Word loads[] = {0x802eda64, 0x802eda9c, 0x802edac8, 0x802edc38, 0x802edc5c};
+    const Word high = (r->pointer + 0x8000) >> 16, low = r->pointer & 0xffff;
+    for (unsigned i = 0; i < sizeof loads / sizeof *loads; ++i) {
+        const Word at = TEMPLE(loads[i]), reg = loads[i] == 0x802eda9c ? 17 : 2; /* s1, v0 */
+        image_expect(image, at, 0x3c008029 | reg << 16, 0x3c000000 | reg << 16 | high);
+        image_expect(image, at + 4, 0x8c001c10 | reg << 21 | reg << 16, 0x8c000000 | reg << 21 | reg << 16 | low);
+    }
     for (unsigned i = 0; i < sizeof slots / sizeof *slots; ++i) image_expect(image, ROM(slots[i]), of_scorpion, r->pointer);
     free(y);
 }

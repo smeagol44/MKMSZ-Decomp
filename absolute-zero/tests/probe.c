@@ -6,6 +6,8 @@
  *         [--dump STEP:ADDRESS=WORDS,...] guest memory before the step
  *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
  *         [--go STEP:PLACE,...] put the player at a pickup, with --seed
+ *         [--heal STEPS] the player gets his health back every so many steps
+ *         [--weak STEP] from there on a hit is enough for each enemy
  *         [--put STEP:X:Y,...] put the player there, in the units that --state tells
  *         [--changes STEP] tell each new action of the player from there on
  *         [--tape STEPS] the recorded way through the whole campaign, in place of --stage and --run
@@ -202,6 +204,32 @@ static void told_state(Machine *s, Word base, Word at, char *out, size_t size)
     snprintf(out + used, size - used, "+%x", at - base - best);
 }
 
+static void weaken(Machine *s)
+{
+    for (Word node = word_at(s, 0x80111eac); node; node = word_at(s, node)) {
+        const unsigned slot = half_at(s, node + 0x6d8);
+        if (slot >= 2 && slot <= 5 && (int16_t)half_at(s, node + 0x654) > 1) put16(s, node + 0x654, 1);
+    }
+}
+
+/* What Temple's Scorpion shows, and in it the pictures of who stands in for him. */
+static void told_rival(Stage *stage, const Build *build, const Character *c, unsigned step)
+{
+    static char was[120];
+    Machine *s = stage_machine(stage);
+    for (Word node = word_at(s, 0x80111eac); node; node = word_at(s, node)) {
+        const unsigned slot = half_at(s, node + 0x6d8);
+        const Word actor = word_at(s, node + 0x6e0);
+        if (slot < 2 || slot > 5 || !actor || half_at(s, actor + 0x78) != 0x12) continue;
+        const int n = build_shows(s, build, actor);
+        const char *name = n >= 0 && c ? c->sprite[n].name : n == SHOWS_NOTHING ? "nothing" : n == SHOWS_AN_EFFECT ? "effect" : "game";
+        char now[120];
+        snprintf(now, sizeof now, "%s act %x", name, half_at(s, node + 0x6aa));
+        if (strcmp(was, now)) printf("%u rival %s\n", step, now);
+        snprintf(was, sizeof was, "%s", now);
+    }
+}
+
 static void told_pose(Stage *stage, const Build *build, const Character *c, unsigned step, unsigned long pad, bool first)
 {
     enum { A_X = 0x2c, A_Y = 0x30, A_BASE = 0x98, C_CURSOR = 0x6e4, FLIP = 0x10 };
@@ -253,7 +281,7 @@ static void report(const Stage *s, const Plan *plan)
 int main(int argc, char **argv)
 {
     const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
-    unsigned changes = UINT32_MAX, poses = UINT32_MAX, tape = 0;
+    unsigned changes = UINT32_MAX, poses = UINT32_MAX, tape = 0, heal = 0, weak = UINT32_MAX;
     Character *character = NULL, *rival = NULL;
     int outfit = 0, toasty_seen = 0;
     const char *package = NULL, *opponent = NULL;
@@ -281,6 +309,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--poses")) poses = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--heal")) heal = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--weak")) weak = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--tape")) tape = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
         else return 2;
@@ -340,6 +370,9 @@ int main(int argc, char **argv)
         while (steps--) {
             ++step;
             poke(stage_machine(s), sets, step);
+            if (step >= weak) weaken(stage_machine(s));
+            const Word fighter = heal && step % heal == 0 ? word_at(stage_machine(s), 0x802c1ac0) : 0;
+            if (fighter && (int16_t)half_at(stage_machine(s), fighter + 0x654) > 0) put16(stage_machine(s), fighter + 0x654, 166);
             dump(stage_machine(s), dumps, step);
             visit(stage_machine(s), visits, step);
             place(stage_machine(s), spots, step);
@@ -361,6 +394,7 @@ int main(int argc, char **argv)
                 if (r) report(s, randomizer_plan(r));
             }
             if (step >= poses) told_pose(s, r ? randomizer_build(r) : NULL, character, step, pad, step == poses);
+            if (step >= poses && r && randomizer_rival(r)) told_rival(s, randomizer_rival(r), rival, step);
             if (step >= changes) {
                 Machine *m = stage_machine(s);
                 const Word actor = word_at(m, 0x802e73dc);

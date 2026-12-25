@@ -36,6 +36,7 @@ const ChoiceInfo choice_info[CHOICE_COUNT] = {
     [CHOICE_FIGHTER] = {"fighter", "Fighter", "Who you play. More of them: main menu, Extras, S.O.U.L.", NULL, 0, 0, 0, NULL},
     [CHOICE_OUTFIT] = {"outfit", "Outfit", "Color of the clothing", "Fighter", 0, OUTFIT_HUE, 0, outfits},
     [CHOICE_HUE] = {"hue", "Color", "Around the color wheel, from red over green and blue", NULL, 0, 35, 20, NULL},
+    [CHOICE_RIVAL] = {"rival", "Scorpion in Temple", "Who stands there in his place, with his moves", "Opponents", 0, 0, 0, NULL},
     [CHOICE_TURN] = {"turn", "Turning", "Automatic: face the way you walk, and hold Turn to walk backwards", "Controls", 0, 1, 0, turns},
     [CHOICE_ATTACK] = {"attack", "Attacks", "Modern: one attack button, and a direction decides the attack", NULL, 0, 1, 0, styles},
     [CHOICE_SPECIALS] = {"specials", "Special moves", "Modern: Low punch and a direction. For Sub-Zero", NULL, 0, 1, 0, styles},
@@ -78,13 +79,23 @@ bool choices_original(const Choices *c)
 
 static int highest(const Choices *c, Choice which)
 {
-    return which == CHOICE_FIGHTER ? c->roster ? (int)c->roster->ready : 0 : choice_info[which].high;
+    return which == CHOICE_FIGHTER || which == CHOICE_RIVAL ? c->roster ? (int)c->roster->ready : 0 : choice_info[which].high;
+}
+
+static const RosterMember *member_of(const Choices *c, Choice which)
+{
+    const int v = c->value[which];
+    return v > 0 && v <= highest(c, which) ? &c->roster->member[v - 1] : NULL;
 }
 
 const RosterMember *choices_character(const Choices *c)
 {
-    const int v = c->value[CHOICE_FIGHTER];
-    return v > 0 && v <= highest(c, CHOICE_FIGHTER) ? &c->roster->member[v - 1] : NULL;
+    return member_of(c, CHOICE_FIGHTER);
+}
+
+const RosterMember *choices_rival(const Choices *c)
+{
+    return member_of(c, CHOICE_RIVAL);
 }
 
 const char *choices_absent(const Choices *c)
@@ -123,11 +134,13 @@ static void want(Choices *c, const char *id)
 
 void choices_roster(Choices *c, const Roster *roster)
 {
-    const RosterMember *before = choices_character(c);
-    char id[SOUL_ID];
+    const RosterMember *before = choices_character(c), *rival = choices_rival(c);
+    char id[SOUL_ID], other[SOUL_ID];
     snprintf(id, sizeof id, "%s", before ? before->file.id : c->absent);
+    snprintf(other, sizeof other, "%s", rival ? rival->file.id : "");
     c->roster = roster;
     want(c, id);
+    c->value[CHOICE_RIVAL] = roster_find(roster, other) + 1;
     settle(c);
 }
 
@@ -149,9 +162,10 @@ void choice_step(Choices *c, Choice which, int direction)
 void choice_text(const Choices *c, Choice which, char *text, size_t size)
 {
     const int v = c->value[which];
-    const RosterMember *member = choices_character(c);
+    const RosterMember *member = member_of(c, which);
     if (which == CHOICE_FIGHTER && *c->absent) snprintf(text, size, "%s (missing)", choices_absent(c));
     else if (which == CHOICE_FIGHTER) snprintf(text, size, "%s", member ? member->file.name : "Sub-Zero");
+    else if (which == CHOICE_RIVAL) snprintf(text, size, "%s", member ? member->file.name : "Himself");
     else if (choice_info[which].names) snprintf(text, size, "%s", choice_info[which].names[v]);
     else if (which == CHOICE_HUE) snprintf(text, size, "%d°", v * 10);
     else snprintf(text, size, "%d", v);
@@ -237,9 +251,10 @@ static bool numbers(const char *text, const char *key, long low, long high, long
 
 static void write_choices(Out *o, const Choices *c, int from, int to)
 {
-    const RosterMember *member = choices_character(c);
+    const RosterMember *member = choices_character(c), *rival = choices_rival(c);
     for (int i = from; i < to; ++i)
         if (i == CHOICE_FIGHTER) line(o, "%s=%s\n", choice_info[i].key, member ? member->file.id : *c->absent ? c->absent : sub_zero);
+        else if (i == CHOICE_RIVAL) line(o, "%s=%s\n", choice_info[i].key, rival ? rival->file.id : "");
         else line(o, "%s=%d\n", choice_info[i].key, c->value[i]);
 }
 
@@ -250,12 +265,17 @@ size_t choices_write(const Choices *c, int from, int to, char *text, size_t size
     return o.length;
 }
 
+static void read_id(char id[SOUL_ID], const char *text)
+{
+    snprintf(id, SOUL_ID, "%.*s", (int)strcspn(text, "\r\n"), text);
+}
+
 /* In files from before the packages the four fighters had numbers. */
 static void read_fighter(Choices *c, const char *text)
 {
     static const char *const old[] = {sub_zero, "sektor", "reptile", "rayden", "cyber-smoke"};
     char id[SOUL_ID];
-    snprintf(id, sizeof id, "%.*s", (int)strcspn(text, "\r\n"), text);
+    read_id(id, text);
     if (*id >= '0' && *id <= '4' && !id[1]) snprintf(id, sizeof id, "%s", old[*id - '0']);
     want(c, id);
 }
@@ -268,6 +288,11 @@ bool choices_read(Choices *c, int from, int to, const char *text)
         const char *value = seek(text, choice_info[i].key);
         if (!value) continue;
         if (i == CHOICE_FIGHTER) read_fighter(c, value);
+        else if (i == CHOICE_RIVAL) {
+            char id[SOUL_ID];
+            read_id(id, value);
+            c->value[i] = roster_find(c->roster, id) + 1;
+        }
         else if (numbers(text, choice_info[i].key, choice_info[i].low, choice_info[i].high, &v, 1)) c->value[i] = (int)v;
         else good = false;
     }

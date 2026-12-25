@@ -321,8 +321,10 @@ class Fighter:
         flat = self.sprite(landing[-1][0], "lying")
         out["lying"] = [[flat]]
         out["long-fall"] = [[rows[-1]] * 8 + [{"loop": 0}]]
-        dead = (rows + [flat] * 6)[:6]
-        out["death"] = [dead[:5] + [{"rate": 5}, dead[5], {"rate": 3}] + [flat] * 4, [flat]]
+        # The game's own fighter stays on his knees for three seconds. Whoever
+        # falls has to have reached the ground by then: he would hang there.
+        dead = (rows + [flat] * 5)[:5]
+        out["death"] = [dead + [{"rate": 5}, flat, {"rate": 3}] + [flat] * 4, [flat]]
 
     def throw(self, out):
         """The game's throw has 2, 5 and 2 pictures; his are spread over them."""

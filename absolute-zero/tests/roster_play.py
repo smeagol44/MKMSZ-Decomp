@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Private: play every installed character without a window.
 
-  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random|places [ID ...]
+  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random|places|rivals [ID ...]
       [--seed N] [--steps N] [--stages 0,1,2]
 
 Inputs come from the packages themselves, so this works for any character.
@@ -16,6 +16,8 @@ random  Plays by chance: walks, jumps, attacks and all moves, also mirrored and
 places  Picks something up, climbs a rope up and down, hangs from a ledge and
         balances on the post. He has to do the same as the game's own fighter at
         about the same time, show his own pictures for it and stand on the ground.
+rivals  Stands in for Temple's Scorpion while the next one of the list fights
+        him by chance. Both have to show their own pictures only.
 
 Exits with 1 if a move doesn't start, a string can't be finished or a run ends early.
 """
@@ -258,12 +260,41 @@ def places(player, name):
     return good, lines
 
 
+def rivals(player, name):
+    """He stands in for Temple's Scorpion, against the next one in the list."""
+
+    rng, tape = random.Random(f"{player.seed}{name}"), [(200, 0)]
+    while length(tape) < player.steps:
+        x = rng.random()
+        if x < 0.45:
+            tape.append((rng.randint(5, 60), rng.choice([0x8000, 0x8000, 0x2000])))
+        elif x < 0.55:
+            tape += [(3, rng.choice([0x1000, 0x9000, 0x3000])), (rng.randint(4, 14), 0), (2, rng.choice([0x20, 0x40])), (20, 0)]
+        elif x < 0.6:
+            tape.append((rng.randint(10, 40), 0x4000))
+        else:
+            tape += [(2, rng.choice([0x10, 0x20, 0x40, 0x80, 0x4010, 0x4010, 0x8010])), (rng.randint(3, 25), 0)]
+    other = player.ids[(player.ids.index(name) + 1) % len(player.ids)]
+    done = subprocess.run([player.probe, player.image, "--stage", "0", "--retry", "3", "--seed", player.seed, "--options", "powers",
+                           "--character", str(player.folder / other), "--rival", str(player.folder / name),
+                           "--run", ",".join(f"{s}:{p:x}" for s, p in tape), "--poses", "0", "--heal", "60"], capture_output=True, text=True, timeout=600)
+    shown = re.findall(r"^\d+ rival (\S+) act (\S+)$", done.stdout, re.M)
+    wrong = "" if not done.returncode and "unproven 0 missing 0" in done.stdout else f"exit {done.returncode}: {(done.stdout + done.stderr)[-200:].strip()}"
+    if not wrong and any(what == "game" for what, _ in shown):
+        wrong = f"shows the game's own fighter in {' '.join(sorted({act for what, act in shown if what == 'game'}))}"
+    if not wrong and len({what for what, _ in shown}) < 10:
+        wrong = "was hardly seen"
+    if not wrong and re.search(r" pose game ", done.stdout):
+        wrong = f"{other} shows the game's own fighter"
+    return not wrong, [f"{name}\tagainst {other}\t{len({what for what, _ in shown})} pictures in {len({act for _, act in shown})} actions\t{wrong or 'good'}"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("probe")
     parser.add_argument("image")
     parser.add_argument("packages", type=Path)
-    parser.add_argument("what", choices=("moves", "combos", "random", "places"))
+    parser.add_argument("what", choices=("moves", "combos", "random", "places", "rivals"))
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--seed", default="abc")
     parser.add_argument("--steps", type=int, default=1500)
@@ -271,13 +302,14 @@ def main():
     args = parser.parse_args()
     ids = args.ids or sorted(p.parent.name for p in args.packages.glob("*/character.json"))
     player, good, count = Player(args.probe, args.image, args.packages, args.seed), 0, 0
+    player.ids, player.steps = ids, args.steps
     if args.what == "places":
         player.stock = {where: told(player, "", where)[0] for where in PLACES}
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
         if args.what == "random":
             jobs = [pool.submit(chance, player, i, int(s), args.steps) for i in ids for s in args.stages.split(",")]
         else:
-            jobs = [pool.submit({"moves": moves, "combos": combos, "places": places}[args.what], player, i) for i in ids]
+            jobs = [pool.submit({"moves": moves, "combos": combos, "places": places, "rivals": rivals}[args.what], player, i) for i in ids]
         for job in jobs:
             fine, lines = job.result()
             good, count = good + fine, count + 1

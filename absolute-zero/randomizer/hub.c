@@ -245,7 +245,7 @@ static void change(Hub *h, int direction)
     if (row->item == ROW_SLOT) hub_swap(h);
     else {
         if (!choice_open(c, (Choice)row->choice)) return;
-        if (row->choice == CHOICE_FIGHTER && !*c->absent && !(c->roster && c->roster->ready)) {
+        if (((row->choice == CHOICE_FIGHTER && !*c->absent) || row->choice == CHOICE_RIVAL) && !(c->roster && c->roster->ready)) {
             hub_say(h, "Nobody else is here yet. Import characters on the main menu: Extras, S.O.U.L.", false);
             return;
         }

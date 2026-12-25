@@ -241,8 +241,11 @@ static void delete_character(Desk *d)
     if (!m || !d->characters) return;
     SDL_strlcpy(name, m->file.name, sizeof name);
     Choices *all[] = {&h->draft, &h->tale, &h->parked};
-    bool his[SDL_arraysize(all)];
-    for (size_t i = 0; i < SDL_arraysize(all); ++i) his[i] = chose(all[i], m);
+    bool his[SDL_arraysize(all)], changed[SDL_arraysize(all)];
+    for (size_t i = 0; i < SDL_arraysize(all); ++i) {
+        his[i] = chose(all[i], m);
+        changed[i] = his[i] || choices_rival(all[i]) == m;
+    }
     if (!roster_remove(m, d->characters, kept, error)) {
         hub_say(h, error, false);
         return;
@@ -253,8 +256,8 @@ static void delete_character(Desk *d)
         *all[i]->absent = 0;
     }
     look(d);
-    if (his[0]) save_extras(d);
-    if (his[1] || his[2]) save_tale(d);
+    if (changed[0]) save_extras(d);
+    if (changed[1] || changed[2]) save_tale(d);
     if (*kept) SDL_snprintf(text, sizeof text, "%s is out of the list. The package is in %s", name, place(kept));
     else SDL_snprintf(text, sizeof text, "%s is deleted.", name);
     hub_say(h, text, true);
@@ -575,8 +578,14 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
         return NULL;
     }
     x.character = character;
+    /* The one in Scorpion's place is no reason to refuse a stage. */
+    const RosterMember *other = choices_rival(&own);
+    Character *rival = other ? character_open(other->file.path, reason) : NULL;
+    if (other && !rival) SDL_Log("%s can't be loaded: %s", other->file.name, reason);
+    x.rival = rival;
     d->engine = randomizer_open(d->rom, story ? NULL : &o, &x, error, sizeof error);
     character_close(character);
+    character_close(rival);
     SDL_free(donor);
     if (!d->engine) {
         SDL_SetError("%s", error);

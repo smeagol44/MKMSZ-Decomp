@@ -295,6 +295,15 @@ static int hub_walk(void)
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=ada\n") && choices_absent(&read));
     choices_roster(&read, &roster);
     CHECK(!choices_absent(&read) && choices_character(&read) == &members[0]);
+    /* The one in Scorpion's place is kept the same way, but not missed. */
+    choice_step(&read, CHOICE_RIVAL, 1);
+    CHECK(choices_rival(&read) == &members[0] && choices_character(&read) == &members[0] && !choices_original(&read));
+    CHECK(choices_write(&read, CHOICE_RIVAL, CHOICE_RIVAL + 1, text, sizeof text) && !strcmp(text, "rival=ada\n"));
+    choices_roster(&read, &fewer);
+    CHECK(!choices_rival(&read) && choices_write(&read, CHOICE_RIVAL, CHOICE_RIVAL + 1, text, sizeof text) && !strcmp(text, "rival=\n"));
+    choices_roster(&read, &roster);
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "rival=zoe\nfighter=ada\n") && choices_rival(&read) == &members[1]);
+    CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "rival=nobody\n") && !choices_rival(&read) && !choices_absent(&read));
     strcpy(members[0].file.id, "sektor");
     CHECK(choices_read(&read, RUN_CHOICES, CHOICE_COUNT, "fighter=1\n") && choices_character(&read) == &members[0]);
     hub_nav(&h, HUB_DOWN);
