@@ -66,6 +66,7 @@ typedef struct {
     /* Needed until randomizer_open is done. */
     const uint8_t *donor; /* the image that the voices come from */
     const struct Character *character; /* in place of Sub-Zero, or NULL */
+    const struct Character *rival;     /* in place of Temple's Scorpion, or NULL */
 } Extras;
 /* `rom` is the clean image, which the caller keeps. Without options there is
  * no run, only the extras. NULL and a reason in `error` if the options don't
@@ -74,6 +75,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
 void randomizer_close(Randomizer *r);
 /* The character as it lies in the game's memory. For tests. */
 const struct Build *randomizer_build(const Randomizer *r);
+const struct Build *randomizer_rival(const Randomizer *r); /* NULL if the game has its own */
 const Plan *randomizer_plan(const Randomizer *r);
 void run_new(const RunOptions *options, Progress *run);
 /* Enter a stage by the game's number. */

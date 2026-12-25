@@ -6,8 +6,7 @@
 /* Resident code and data: from an address to the place in the cartridge. */
 #define ROM(va) ((Word)(va) - 0x7ffff400u)
 #define EARTH(va) ((Word)(va) - 0x802ece30u + 0xd8b90)
-#define HERE(b) ((Word)CAST_VA + (b)->size)
-enum { REGION = CAST_END - CAST_AT };
+#define HERE(b) ((b)->at + (b)->size)
 
 /* ---- Writing ----------------------------------------------------------------- */
 
@@ -29,7 +28,7 @@ static Word word_from(const uint8_t *p)
 static uint8_t *room(Build *b, unsigned size)
 {
     static uint8_t none[4096];
-    if (b->size + size > REGION) {
+    if (b->size + size > b->limit) {
         b->full = true;
         return size <= sizeof none ? none : NULL;
     }
@@ -80,6 +79,7 @@ typedef struct {
     unsigned lowered_count;
     Word token[TOKENS_MOST]; /* where each lies, 0: nowhere yet */
     uint8_t descriptor[SOUNDS_MOST];
+    bool silent;     /* his scripts play nothing */
     Word lying;      /* in the script of a fall */
     int fall_frames; /* in that script */
 } Body;
@@ -133,7 +133,7 @@ static void body_pictures(Body *y)
     uint8_t *data = at ? body_encode(y->c->sprite, y->c->sprites, at, &size) : NULL;
     align(y->b, 16);
     const Word base = HERE(y->b);
-    uint8_t *to = data && size < REGION ? room(y->b, (unsigned)size) : NULL;
+    uint8_t *to = data && size < y->b->limit ? room(y->b, (unsigned)size) : NULL;
     if (!to || y->b->full) y->b->full = true;
     else memcpy(to, data, size);
     for (unsigned i = 0; data && i < y->c->sprites; ++i) y->image[i] = base + at[i];
@@ -166,6 +166,10 @@ static void scripts(Body *y, bool write)
         for (unsigned t = (unsigned)first; t < end; ++t) {
             const CharacterToken *k = &c->token[t];
             phases += k->kind == TOKEN_END;
+            if (k->kind == TOKEN_SOUND && y->silent) {
+                y->token[t] = at;
+                continue;
+            }
             if (k->kind == TOKEN_SHOW || k->kind == TOKEN_QUICK) last = t;
             if (!write) {
                 y->token[t] = at;
@@ -658,19 +662,42 @@ static void grab_files(Cast *cast, const Image *image)
     }
 }
 
+/* Pictures and scripts of the body. The shapes come first, since a script's
+ * words have to follow each other. */
+static void body(Body *y)
+{
+    const Character *c = y->c;
+    Build *b = y->b;
+    body_pictures(y);
+    b->blank = HERE(b);
+    room(b, 4 + 64);
+    put(b, 0);
+    y->clear = shape(b, b->blank, 8, 8, 0, 0);
+    b->sprites = c->sprites;
+    for (unsigned i = 0; i < c->sprites; ++i) b->image[i] = y->image[i];
+    for (unsigned t = 0; t < c->tokens; ++t)
+        if (c->token[t].kind == TOKEN_SHOW || c->token[t].kind == TOKEN_QUICK) sprite_shape(y, c->token[t].a, c->token[t].b);
+    scripts(y, false);
+    scripts(y, true);
+}
+
+/* The game picks pictures of a fall by their places in its script. */
+static const struct {
+    Word at, frame;
+} picks[RIVAL_HOOKS] = {{0x8003636c, 1}, {0x8004f188, 3}, {0x80036310, 4}, {0x80036644, 7}, {0x800699dc, 7}};
+static Word pick(const Body *y, Word start, unsigned i)
+{
+    const Word last = (Word)y->fall_frames - 1;
+    return picks[i].frame == 7 ? y->lying - start : 4 * (picks[i].frame < last ? picks[i].frame : last);
+}
+
 static void falls(const Body *y, Image *image)
 {
-    /* The game picks pictures of a fall by their places in its script. */
-    static const struct {
-        Word at, frame;
-    } picks[] = {{0x8003636c, 1}, {0x8004f188, 3}, {0x80036310, 4}, {0x80036644, 7}, {0x800699dc, 7}};
     const int fall = character_animation(y->c, "knockdown");
     if (fall < 0) return;
     const Word start = y->token[y->c->animation[fall].first];
-    for (unsigned i = 0; i < sizeof picks / sizeof *picks; ++i) {
-        const Word last = (Word)y->fall_frames - 1, now = picks[i].frame == 7 ? y->lying - start : 4 * (picks[i].frame < last ? picks[i].frame : last);
-        image_expect(image, ROM(picks[i].at), 0x24420000 | 4 * picks[i].frame, 0x24420000 | now);
-    }
+    for (unsigned i = 0; i < RIVAL_HOOKS; ++i)
+        image_expect(image, ROM(picks[i].at), 0x24420000 | 4 * picks[i].frame, 0x24420000 | pick(y, start, i));
 }
 
 void character_build(Build *b, const Character *c, Image *image, const uint8_t *clean)
@@ -680,7 +707,9 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     Drawings *d = calloc(1, sizeof *d);
     Cast *cast = &b->cast;
     memset(b, 0, sizeof *b);
-    b->region = calloc(1, REGION);
+    b->at = (Word)CAST_VA;
+    b->limit = CAST_END - CAST_AT;
+    b->region = calloc(1, b->limit);
     cast->book = malloc((c->book.count + 1) * sizeof *cast->book);
     if (!y || !d || !b->region || !cast->book) {
         image_fail(image, "no memory", 0);
@@ -697,22 +726,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     character_sounds(b, c, image, y->descriptor);
     cast->sounds = c->sounds;
 
-    /* Pictures and scripts of the body. The shapes come first, since a
-     * script's words have to follow each other. */
-    body_pictures(y);
-    {
-        const Word blank = HERE(b);
-        room(b, 4 + 64);
-        put(b, 0);
-        y->clear = shape(b, blank, 8, 8, 0, 0);
-        b->blank = blank;
-        b->sprites = c->sprites;
-        for (unsigned i = 0; i < c->sprites; ++i) b->image[i] = y->image[i];
-    }
-    for (unsigned t = 0; t < c->tokens; ++t)
-        if (c->token[t].kind == TOKEN_SHOW || c->token[t].kind == TOKEN_QUICK) sprite_shape(y, c->token[t].a, c->token[t].b);
-    scripts(y, false);
-    scripts(y, true);
+    body(y);
     for (unsigned i = 0; i < c->animations; ++i) cast->animation[i] = (CastAnimation){y->token[c->animation[i].first], c->animation[i].frames};
     cast->animations = c->animations;
     uint8_t *file = image->data + FIGHTER_FILE_ROM;
@@ -797,11 +811,106 @@ void build_free(Build *b)
 
 void build_arrives(Machine *s, const Build *b, Word address)
 {
-    memcpy(span(s, CAST_VA, b->size), b->region, b->size);
+    memcpy(span(s, b->at, b->size), b->region, b->size);
     for (unsigned i = 0; address && i < b->words; ++i) {
         const BuildWord *w = &b->word[i];
         put32(s, w->at & 0x80000000u ? w->at : address + w->at, w->to - (0x80000000u | (address & 0x7fffffffu)));
     }
+}
+
+/* ---- The rival ------------------------------------------------------------ */
+
+/* The game shows whoever is frozen in one row of blues, from dark to light.
+ * His colors get those that the game's own fighter has for the same light. */
+static void freeze(uint8_t *file, const uint16_t *color)
+{
+    enum { FROZEN_PALETTE = 0x45954 };
+    uint8_t ice[2 * BODY_COLORS];
+    memcpy(ice, file + FROZEN_PALETTE, sizeof ice);
+#define LIGHT(n) (2 * ((n) & 31) + 5 * ((n) >> 5 & 31) + ((n) >> 10 & 31))
+    for (int i = 1; i < BODY_COLORS; ++i) {
+        int best = 1, least = 1 << 20;
+        for (int k = 1; k < BODY_COLORS; ++k) {
+            const uint8_t *p = file + FIGHTER_PALETTE + 2 * k;
+            const int away = LIGHT(color[i]) - LIGHT(p[0] << 8 | p[1]);
+            if (away * away < least) {
+                least = away * away;
+                best = k;
+            }
+        }
+        memcpy(file + FROZEN_PALETTE + 2 * i, ice + 2 * best, 2);
+    }
+#undef LIGHT
+}
+
+void rival_build(Rival *r, const Character *c, Image *image, const uint8_t *clean)
+{
+    /* Where the game finds the file of a fighter by his kind, and what the
+     * places of kind 0x12 name: the player's. */
+    static const Word slots[] = {0x800a036c, 0x800b1508};
+    static const Word of_scorpion = 0x802e6e48;
+    Build *b = &r->body;
+    memset(r, 0, sizeof *r);
+    b->at = (Word)RIVAL_VA;
+    b->limit = RIVAL_END - RIVAL_AT;
+    b->region = calloc(1, b->limit);
+    Body *y = calloc(1, sizeof *y);
+    if (!b->region || !y) {
+        image_fail(image, "no memory", 0);
+        free(y);
+        return;
+    }
+    uint8_t *file = room(b, FIGHTER_FILE_SIZE);
+    memcpy(file, clean + FIGHTER_FILE_ROM, FIGHTER_FILE_SIZE);
+    if (c) {
+        y->c = c;
+        y->b = b;
+        y->silent = true;
+        body(y);
+        his_file(y, clean + FIGHTER_FILE_ROM);
+        freeze(file, c->body_color);
+        for (int i = 0; i < BODY_COLORS; ++i) {
+            half_to(file + FIGHTER_PALETTE + 2 * i, c->body_color[i]);
+            half_to(file + DOUBLE_PALETTE + 2 * i, c->body_color[i]);
+        }
+        const int fall = character_animation(c, "knockdown");
+        if (fall >= 0) r->fall = y->token[c->animation[fall].first];
+        for (unsigned i = 0; r->fall && i < RIVAL_HOOKS; ++i) r->fall_at[i] = r->fall + pick(y, r->fall, i);
+    } else {
+        r->fall = b->at + word_from(file + 4 * 0x1e);
+        for (unsigned i = 0; i < RIVAL_HOOKS; ++i) r->fall_at[i] = r->fall + 4 * picks[i].frame;
+    }
+    align(b, 4);
+    r->pointer = HERE(b);
+    put(b, b->at);
+    if (b->full) image_fail(image, "The rival is too large", b->size);
+    for (unsigned i = 0; i < sizeof slots / sizeof *slots; ++i) image_expect(image, ROM(slots[i]), of_scorpion, r->pointer);
+    free(y);
+}
+
+void rival_free(Rival *r)
+{
+    build_free(&r->body);
+}
+
+void rival_arrives(Machine *s, const Rival *r)
+{
+    build_arrives(s, &r->body, r->body.at);
+}
+
+unsigned rival_hooks(ExtensionHook *hooks)
+{
+    for (unsigned i = 0; i < RIVAL_HOOKS; ++i) hooks[i] = (ExtensionHook){picks[i].at, 0};
+    return RIVAL_HOOKS;
+}
+
+/* The picture's place is added to the start of the script, whoever falls.
+ * It's the player's, so he gets the difference before. */
+bool rival_service(Machine *s, Word pc, const Rival *r)
+{
+    for (unsigned i = 0; i < RIVAL_HOOKS; ++i)
+        if (picks[i].at == pc && s->cpu.r[2] == r->fall) s->cpu.r[2] = r->fall_at[i] - (word_at(s, pc) & 0xffff);
+    return false;
 }
 
 int build_shows(Machine *s, const Build *b, Word actor)
@@ -811,7 +920,7 @@ int build_shows(Machine *s, const Build *b, Word actor)
     const Word pixels = frame ? file + word_at(s, file + word_at(s, frame)) : 0;
     if (b->blank && pixels == b->blank) return SHOWS_NOTHING;
     const Word at = frame - file;
-    if (file == word_at(s, 0x80291c10) && ((at >= STOCK_EFFECTS && at < FIGHTER_FILE_SIZE) || (at >= FIRST_EFFECT && at < STOCK_SCRIPTS_END))) return SHOWS_AN_EFFECT;
+    if ((file == word_at(s, 0x80291c10) || file == b->at) && ((at >= STOCK_EFFECTS && at < FIGHTER_FILE_SIZE) || (at >= FIRST_EFFECT && at < STOCK_SCRIPTS_END))) return SHOWS_AN_EFFECT;
     for (unsigned i = 0; i < b->sprites; ++i)
         if (pixels == b->image[i]) return (int)i;
     return SHOWS_THE_GAMES;

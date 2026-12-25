@@ -18,7 +18,8 @@ typedef struct {
 } BuildWord;
 typedef struct Build {
     Cast cast;
-    uint8_t *region; /* what lies from CAST_AT on */
+    Word at, limit;  /* his part of memory: the first address and the size */
+    uint8_t *region; /* what lies there */
     BuildWord *word;
     unsigned size, words, words_room;
     Word next_sound; /* where the image has room for the next one */
@@ -33,6 +34,29 @@ void character_build(Build *out, const Character *character, Image *image, const
 void build_free(Build *build);
 /* His file has just been loaded to `address`, or a stage begins (0). */
 void build_arrives(Machine *s, const Build *build, Word address);
+
+/* ---- The rival ------------------------------------------------------------ */
+
+/* Scorpion, whom the player meets in Temple, has no file: the game shows the
+ * player's body in other colors (kind 0x12). An imported player would meet
+ * himself. So the rival gets a body in his own part of memory: that of the
+ * game's own fighter, or if there is a `character` that one's. He is the
+ * second fighter with pictures and scripts of his own at the same time. How
+ * he fights stays the game's business. */
+enum { RIVAL_HOOKS = 5 };
+typedef struct {
+    Build body;
+    Word fall, fall_at[RIVAL_HOOKS]; /* the script of his fall, and the pictures that the game picks from it */
+    Word pointer;                    /* the word that tells the game where his file is */
+} Rival;
+/* After character_build. A reason is in image->error if it can't be. */
+void rival_build(Rival *out, const Character *character, Image *image, const uint8_t *clean);
+void rival_free(Rival *rival);
+/* A stage has loaded the player's file, or begins. */
+void rival_arrives(Machine *s, const Rival *rival);
+unsigned rival_hooks(ExtensionHook *hooks);
+/* False: go on with the game's own instruction. */
+bool rival_service(Machine *s, Word pc, const Rival *rival);
 
 /* Which of his sprites an actor shows, or one of these. For tests. */
 enum { SHOWS_NOTHING = -1, SHOWS_THE_GAMES = -2, SHOWS_AN_EFFECT = -3 };

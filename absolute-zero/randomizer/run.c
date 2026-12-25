@@ -18,8 +18,9 @@ struct Randomizer {
     bool told; /* no run */
     Extras extras;
     Build build; /* of the character, if there is one */
+    Rival rival; /* and whom he meets in Temple */
     Clothes clothes;
-    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + 1];
+    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + RIVAL_HOOKS + 1];
     const ExtensionHook *act_hook; /* the character's among them */
     unsigned act_hooks;
     uint32_t toasty[TOASTY_WIDTH * TOASTY_HEIGHT];
@@ -438,7 +439,9 @@ static void arrives(Machine *s, Word file, Word address, Word size)
 {
     const Randomizer *r = of(s);
     (void)size;
-    if (r->build.region && file == FIGHTER_FILE) build_arrives(s, &r->build, address);
+    if (file != FIGHTER_FILE) return;
+    if (r->build.region) build_arrives(s, &r->build, address);
+    if (r->rival.body.region) rival_arrives(s, &r->rival);
 }
 
 static void tale_opened(Machine *s)
@@ -459,6 +462,7 @@ static bool beside(Machine *s, Word pc)
     const Randomizer *r = of(s);
     for (unsigned i = 0; i < r->act_hooks; ++i)
         if (r->act_hook[i].pc == pc) return act_service(s, pc, &r->build.cast);
+    if (r->rival.body.region && rival_service(s, pc, &r->rival)) return true;
     return moves_service(s, pc, &r->extras.moves);
 }
 
@@ -632,12 +636,14 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                     if (!options) image_open_levels(&r->image);
                     character_build(&r->build, character, &r->image, rom);
                 }
+                /* Without an imported player the game has its own rival already. */
+                if (character || r->extras.rival) rival_build(&r->rival, r->extras.rival, &r->image, rom);
                 r->extras.toasty &= r->extras.donor && toasty_picture(r->extras.donor, r->toasty);
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
                 if (r->extras.donor && r->extras.voice >= 0) image_voice(&r->image, rom, r->extras.donor, r->extras.voice);
                 image_outfit(&r->image, &r->extras.outfit, &r->clothes);
                 r->extras.donor = NULL;
-                r->extras.character = NULL;
+                r->extras.character = r->extras.rival = NULL;
                 reason = r->image.error;
             }
         }
@@ -648,6 +654,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             r->act_hook = r->hooks + count;
             r->act_hooks = character ? act_hooks(&r->build.cast, r->hooks + count) : 0;
             count += r->act_hooks;
+            if (r->rival.body.region) count += rival_hooks(r->hooks + count);
             if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
                                        .hook_count = count, .state_size = sizeof(RunState), .open = tale_opened, .service = tale_service, .loaded = arrives,
@@ -670,11 +677,17 @@ const Build *randomizer_build(const Randomizer *r)
     return &r->build;
 }
 
+const Build *randomizer_rival(const Randomizer *r)
+{
+    return r->rival.body.region ? &r->rival.body : NULL;
+}
+
 void randomizer_close(Randomizer *r)
 {
     if (!r) return;
     free(r->image.data);
     build_free(&r->build);
+    rival_free(&r->rival);
     free(r);
 }
 

@@ -16,6 +16,7 @@
  *         [--extras turn,attack,specials,jump,run] other controls, with --seed
  *         [--outfit MODE] a value of the outfit's choice
  *         [--character PACKAGE] with --seed
+ *         [--rival PACKAGE] who stands in for Temple's Scorpion, with --seed
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
  * PAD is a hexadecimal mask as in campaign_pad. */
 #include "build.h"
@@ -253,9 +254,9 @@ int main(int argc, char **argv)
 {
     const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
     unsigned changes = UINT32_MAX, poses = UINT32_MAX, tape = 0;
-    Character *character = NULL;
+    Character *character = NULL, *rival = NULL;
     int outfit = 0, toasty_seen = 0;
-    const char *package = NULL;
+    const char *package = NULL, *opponent = NULL;
     int doing = -1, facing = -1;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0;
@@ -275,6 +276,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
         else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
         else if (!strcmp(argv[i], "--character")) package = argv[i + 1];
+        else if (!strcmp(argv[i], "--rival")) opponent = argv[i + 1];
         else if (!strcmp(argv[i], "--donor")) donor = argv[i + 1];
         else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--changes")) changes = (unsigned)atoi(argv[i + 1]);
@@ -301,9 +303,11 @@ int main(int argc, char **argv)
         char reason[SOUL_REASON];
         character = package ? character_open(package, reason) : NULL;
         if (package && !character) return fprintf(stderr, "%s\n", reason), 1;
+        rival = opponent ? character_open(opponent, reason) : NULL;
+        if (opponent && !rival) return fprintf(stderr, "%s\n", reason), 1;
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
-                          .outfit = {outfit, 60}, .character = character, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
+                          .outfit = {outfit, 60}, .character = character, .rival = rival, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
         r = randomizer_open(rom, &o, &x, error, sizeof error);
         free((void *)(uintptr_t)x.donor);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
@@ -311,6 +315,11 @@ int main(int argc, char **argv)
         if (option(options, "spoil")) puts(text);
         run_new(&o, &run);
         s = randomizer_play(r, &run, (int)number);
+        if (s && retry && !*stage_error(s)) { /* the same from a retry point, which a run doesn't have */
+            const Extension *same = stage_extension(stage_machine(s));
+            stage_close(s);
+            s = campaign_extend(rom, ROM_SIZE, number, retry, 2, NULL, false, same);
+        }
     } else if (tape)
         s = campaign_start(rom, ROM_SIZE, 0, 0, 2, CAMPAIGN_REFERENCE);
     else
@@ -371,6 +380,7 @@ int main(int argc, char **argv)
     stage_close(s);
     randomizer_close(r);
     character_close(character);
+    character_close(rival);
     free(rom);
     free(other);
     return result;
