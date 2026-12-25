@@ -2,7 +2,7 @@
   "spear": {
     "art": "spear",
     "speed": 16,
-    "at": [7, 17],
+    "at": [28, -3],
     "level": "body",
     "strike": {"box": [48, 39, 61, 16], "damage": 8, "blocked_damage": 2, "reaction": "spear"},
     "rope": {"reach": 250, "pose": "spear", "frame": 3}

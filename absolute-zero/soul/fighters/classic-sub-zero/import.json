@@ -213,9 +213,9 @@
   },
   "palettes": {
     "body": {"from": "0xbe820"},
-    "ice": {"from": "0xbb888"},
-    "ice-hit": {"from": "0xbe820"},
-    "ground-ice": {"from": "0xbe820"}
+    "ice": {"from": "0xbea88"},
+    "ice-hit": {"from": "0xbea88"},
+    "ground-ice": {"from": "0xbea88"}
   },
   "sounds": {
     "ice": 267,
@@ -235,7 +235,7 @@
       "crop": [0, 0, 72],
       "layers": [
         {"frame": "0x3674", "palette": "0xbe820", "at": [-12, 5], "outline": true},
-        {"frame": "0x16b0", "palette": "0xbb888", "at": [40, 12], "outline": true}
+        {"frame": "0x16b0", "palette": "0xbea88", "at": [40, 12], "outline": true}
       ],
       "glow": {"at": [36.0, 36.0], "radius": 36.0, "inner": "#4070c4", "outer": "#050f21"}
     },
@@ -257,7 +257,7 @@
         },
         {
           "frame": "0x3638",
-          "palette": "0xbe820",
+          "palette": "0xbea88",
           "at": [76, 28],
           "outline": true
         }

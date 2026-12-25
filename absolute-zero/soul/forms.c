@@ -50,7 +50,8 @@ static const SoulField sink[] = {ANIMATION(SINK_ANIMATION), RATE("speed", SINK_S
 static const SoulField rise[] = {ANIMATION(RISE_ANIMATION), PART("strike", RISE_STRIKE, strike_form, 0), COUNT("strike_from", RISE_FROM, 0, 99, 0)};
 static const SoulField leap[] = {RATE("x", LEAP_X, 0), RATE("y", LEAP_Y, 0), FALL("gravity", LEAP_GRAVITY, 1), COUNT("rate", LEAP_RATE, 0, 12, 13),
     FLAG("steer", LEAP_STEER, 0), PART("strike", LEAP_STRIKE, strike_form, 0), FALL("gravity_when_blocked", LEAP_BLOCKED, 0),
-    {.name = "strike_when", .kind = SOUL_CHOICE, .words = "rising falling always", .place = LEAP_WHEN}, RATE("back_x", LEAP_BACK_X, 0), RATE("back_y", LEAP_BACK_Y, 0)};
+    {.name = "strike_when", .kind = SOUL_CHOICE, .words = "rising falling always", .place = LEAP_WHEN}, RATE("back_x", LEAP_BACK_X, 0), RATE("back_y", LEAP_BACK_Y, 0),
+    RATE("forward", LEAP_FORWARD, 0)};
 static const SoulField behind[] = {{.name = "distance", .place = COUNT_VALUE, .needed = 1, .least = 1, .most = 300, .scale = DOT}};
 static const SoulField above[] = {{.name = "height", .place = COUNT_VALUE, .needed = 1, .least = 0, .most = 300, .scale = DOT}};
 static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), {.name = "ceiling", .place = STEER_CEILING, .least = 0, .most = 400, .scale = DOT, .other = 2 * 160}};

@@ -13,10 +13,9 @@
     {"do": "show", "animation": "sink", "frame": 2},
     {
       "do": "leap",
-      "x": 0,
       "y": 8,
       "gravity": 3.2,
-      "strike": {"box": [70, 0, 140, 130], "damage": 16, "blocked_damage": 3, "reaction": "dropped"},
+      "strike": {"box": [80, 0, 130, 130], "damage": 16, "blocked_damage": 3, "reaction": "dropped"},
       "strike_when": "falling",
       "back_y": -3
     },

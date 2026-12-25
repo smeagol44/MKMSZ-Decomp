@@ -5,8 +5,16 @@
   "sounds": {"ice": 11, "clone": 23, "ground": 14},
   "scripts": {"ice": "1:17/0", "ground-ice": "1:16/0"},
   "art": {
-    "ice": {"flight": ["1:17/1"], "steps": 1, "loop": 4, "impact": ["1:17/2"], "impact_steps": 1},
-    "ground-ice": {"flight": ["1:16/2", "1:16/3"], "steps": 3, "loop": 3}
+    "ice": {
+      "flight": ["1:17/1"],
+      "steps": 1,
+      "loop": 4,
+      "palette": "0x800bea88",
+      "impact": ["1:17/2"],
+      "impact_steps": 1,
+      "impact_palette": "0x800bea88"
+    },
+    "ground-ice": {"flight": ["1:16/2", "1:16/3"], "steps": 3, "loop": 3, "palette": "0x800bea88"}
   },
   "effects": {},
   "keeps": ["spine-rip", "ice-clone"],

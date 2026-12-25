@@ -200,7 +200,12 @@
     "bolt-3": {"frame": "0x3924"},
     "bolt-4": {"frame": "0x3950"}
   },
-  "palettes": {"body": {"from": "0xbe754"}, "orb": {"from": "0xbe754"}, "bolt": {"from": "0xbea88"}},
+  "palettes": {
+    "body": {"from": "0xbe754"},
+    "orb": {"from": "0xbe754"},
+    "bolt": {"from": "0xbea88"},
+    "bolt-hit": {"from": "0xbea88"}
+  },
   "sounds": {
     "orb": 148,
     "orb-hit": 187,

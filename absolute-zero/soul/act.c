@@ -531,7 +531,7 @@ static void behind(Machine *s, Word frame, int distance)
 /* Over the nearest enemy, so that a leap comes down on him. */
 static void above(Machine *s, int height)
 {
-    enum { RANGE = 592 };
+    enum { RANGE = 592, BACK = 24 };
     const Word a = actor(s), enemy = enemy_within(s, RANGE);
     if (!enemy) return;
     const int32_t ground = W((Word)CALL(F_NEAREST, 0) + C_GROUND), y = W(enemy + A_Y);
@@ -539,6 +539,7 @@ static void above(Machine *s, int height)
     PW(a + A_X, W(enemy + A_X));
     PW(a + A_Z, W(enemy + A_Z));
     PW(a + A_Y, (ground < NO_FLOOR && ground > y ? ground : y) - height * 256);
+    forward(s, a, -BACK); /* a strike reaches only what is ahead */
 }
 
 static void strike_once(Act *x, int32_t part)
@@ -857,7 +858,10 @@ static void action(Act *x)
             PW(current(s) + C_EACH_STEP, q[LEAP_STRIKE] >= 0 ? act_start(ACT_JUMP, 0) : 0);
             more(x, 0, (Word)q[LEAP_RATE]);
             more(x, 1, (Word)-1);
-            DO(7, F_JUMP, actor(s), (Word)q[LEAP_X], (Word)q[LEAP_Y], (Word)q[LEAP_GRAVITY]);
+            /* The game's jump counts `x` away from the nearest enemy; `forward` is where he looks. */
+            v[SPEED_NOW] = q[LEAP_X];
+            if (q[LEAP_FORWARD]) v[SPEED_NOW] = ((uint16_t)CALL(F_SIDE, current(s)) == 0x8000) == !!(H(actor(s) + A_FLAGS) & LEFT) ? q[LEAP_FORWARD] : -q[LEAP_FORWARD];
+            DO(7, F_JUMP, actor(s), (Word)v[SPEED_NOW], (Word)q[LEAP_Y], (Word)q[LEAP_GRAVITY]);
             PW(current(s) + C_EACH_STEP, 0);
             NEXT;
         }

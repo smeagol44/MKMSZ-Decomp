@@ -17,7 +17,7 @@
     {"do": "show", "animation": "rush", "frame": 1},
     {
       "do": "leap",
-      "x": 16.0,
+      "forward": 16.0,
       "y": -5.1,
       "gravity": 1.064,
       "strike": {"box": [76, 17, 54, 42], "damage": 15, "blocked_damage": 4, "reaction": "teleport-punch"},

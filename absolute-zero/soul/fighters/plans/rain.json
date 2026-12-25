@@ -4,7 +4,16 @@
   "color": "#8030c0",
   "sounds": {"orb": 9, "orb-hit": 13, "thunder": 12, "kick": 4},
   "scripts": {"orb": "1:29/0,1", "call": "1:12/0", "kick": "1:18/0,1"},
-  "art": {"orb": {"flight": ["1:29/2"], "steps": 2}, "bolt": {"flight": ["1:31/0", "1:31/1"], "steps": 2, "loop": 2}},
+  "art": {
+    "orb": {"flight": ["1:29/2"], "steps": 2},
+    "bolt": {
+      "flight": ["1:31/0", "1:31/1"],
+      "steps": 2,
+      "loop": 2,
+      "impact": ["1:31/0", "1:31/1"],
+      "impact_steps": 2
+    }
+  },
   "effects": {},
   "about": {
     "orb": "Whirls an enemy around.",
