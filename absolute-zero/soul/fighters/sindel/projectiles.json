@@ -25,7 +25,6 @@
     "level": "body",
     "strike": {"box": [158, -15, 42, 107], "damage": 3, "blocked_damage": 3, "reaction": "shaken"},
     "life": 18,
-    "speed": 0,
-    "impact": {"at": "enemy", "x": -65, "turned": false}
+    "speed": 0
   }
 }

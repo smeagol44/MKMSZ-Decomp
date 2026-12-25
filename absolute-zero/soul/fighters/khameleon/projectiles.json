@@ -14,7 +14,8 @@
       "follow": true,
       "away_x": -17.6,
       "away_y": -8.5,
-      "sound": "fan-2"
+      "sound": "fan-2",
+      "blocked_sound": "fan-3"
     }
   },
   "sai": {

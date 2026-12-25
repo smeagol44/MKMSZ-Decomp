@@ -16,6 +16,7 @@
       "strike_from": 16,
       "strike_ticks": 1,
       "hit": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [
@@ -27,6 +28,7 @@
         {"do": "end"}
       ],
       "blocked": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [
@@ -45,6 +47,7 @@
       "strike_from": 3,
       "strike_ticks": 1,
       "hit": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [
@@ -56,6 +59,7 @@
         {"do": "end"}
       ],
       "blocked": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [
@@ -74,6 +78,7 @@
       "strike_from": 3,
       "strike_ticks": 1,
       "hit": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [
@@ -85,6 +90,7 @@
         {"do": "end"}
       ],
       "blocked": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [
@@ -105,6 +111,7 @@
       "strike_from": 5,
       "strike_ticks": 2,
       "hit": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [
@@ -116,6 +123,7 @@
         {"do": "end"}
       ],
       "blocked": [
+        {"do": "effect", "effect": "air-fire-fire", "x": 88, "y": 13},
         {
           "do": "motion",
           "poses": [

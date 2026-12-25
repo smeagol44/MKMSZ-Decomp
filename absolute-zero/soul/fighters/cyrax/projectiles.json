@@ -88,6 +88,7 @@
       3.4,
       3.4,
       0
-    ]
+    ],
+    "impact": {"blocked_sound": "bomb-far"}
   }
 }

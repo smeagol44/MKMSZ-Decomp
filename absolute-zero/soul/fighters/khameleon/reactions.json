@@ -1,5 +1,16 @@
 {
   "fan-lift": {
+    "do": "lifted",
+    "height": 83,
+    "rise": 49,
+    "steps": 8,
+    "drift": 3.2,
+    "drift_from": 24,
+    "x": 0,
+    "y": 0,
+    "gravity": 1.7
+  },
+  "fan-lift-2": {
     "do": "led",
     "places": [
       {"ticks": 1, "x": 80, "y": -1},

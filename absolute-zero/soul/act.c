@@ -1109,7 +1109,7 @@ static void action(Act *x)
             NEXT;
         }
         if (p->form == DO_EFFECT) {
-            effect(x, actor(s), q[EFFECT_NAME], 0, q[EFFECT_Y], FRONT, ACT_EFFECT, 0);
+            effect(x, actor(s), q[EFFECT_NAME], H(actor(s) + A_FLAGS) & LEFT ? -q[EFFECT_X] : q[EFFECT_X], q[EFFECT_Y], FRONT, ACT_EFFECT, 0);
             NEXT;
         }
         if (p->form == DO_VANISH) {
@@ -1578,8 +1578,8 @@ static void shot_process(Act *x)
             }
             if (shot[SHOT_LIFE] && v[AGE] > shot[SHOT_LIFE]) goto ends;
             if (shot[SHOT_TRAIL] >= 0 && v[TRAILED]++) shot_trail(x, shot[SHOT_TRAIL_X], 0);
-            if (shot[SHOT_HUM] >= 0 && ++v[COUNT] >= shot[SHOT_HUM_EVERY]) {
-                v[COUNT] = 0;
+            if (shot[SHOT_HUM] >= 0 && v[AGE] > 1 && (v[COUNT] += 2) >= shot[SHOT_HUM_EVERY]) { /* in half steps */
+                v[COUNT] -= shot[SHOT_HUM_EVERY];
                 play(x, shot[SHOT_HUM]);
             }
             if (rope && !rope_clip(s, rope[ROPE_REACH], 0)) goto done;
@@ -1846,6 +1846,22 @@ static void held_in_air(Machine *s, Word a, int32_t y)
     PH(current(s) + C_AIRBORNE, H(current(s) + C_AIRBORNE) + 1);
 }
 
+/* What somebody says `step` steps after he was hit, once or again and again. */
+static void say(Act *x, const int32_t *sound, int32_t step) /* its name, when, and how often */
+{
+    const int32_t late = step + 1 - sound[1];
+    if (sound[0] >= 0 && (!late || late > 0 && sound[2] && late % sound[2] == 0)) play(x, sound[0]);
+}
+
+/* Away from him, while something holds him up. `rest` keeps what is less than half a dot. */
+static void drift(Machine *s, const int32_t *lifted, int32_t step, int32_t *rest)
+{
+    if (!lifted[LIFTED_DRIFT] || step < lifted[LIFTED_FROM]) return;
+    *rest += lifted[LIFTED_DRIFT] * 3;
+    CALL(F_OFFSET, actor(s), (Word) - (*rest >> 16), 0);
+    *rest &= 0xffff;
+}
+
 static void reaction(Act *x)
 {
     enum { X, Y, GRAVITY, DISTANCE, COUNT, GAP, STALLED, SOUND_IN, SPEED };
@@ -1909,6 +1925,7 @@ static void reaction(Act *x)
             /* As long as it is told, and the pose stays at its last picture. */
             pose(s, HIT_POSE);
             for (v[COUNT] = 0; v[COUNT] < r->v[STAGGER_STEPS]; ++v[COUNT]) {
+                say(x, &r->v[STAGGER_SOUND], v[COUNT]);
                 if (v[COUNT] % 3 == 0 && W(W(current(s) + C_CURSOR))) advance(s);
                 SLEEP(22, 1);
             }
@@ -1979,10 +1996,12 @@ static void reaction(Act *x)
         for (v[COUNT] = r->v[LIFTED_RISE]; v[COUNT]; --v[COUNT]) {
             v[Y] -= r->v[LIFTED_HEIGHT] * 256 / r->v[LIFTED_RISE];
             held_in_air(s, actor(s), v[Y]);
+            drift(s, r->v, v[DISTANCE]++, &v[X]);
             SLEEP(16, 1);
         }
         for (v[COUNT] = r->v[LIFTED_STEPS]; v[COUNT]; --v[COUNT]) {
             held_in_air(s, actor(s), v[Y] + (v[COUNT] / r->v[LIFTED_EVERY] & 1) * r->v[LIFTED_SWAY] * 256);
+            drift(s, r->v, v[DISTANCE]++, &v[X]);
             SLEEP(17, 1);
         }
         v[X] = r->v[LIFTED_X];
@@ -2036,6 +2055,7 @@ static void reaction(Act *x)
         halt(s);
         rope_pose(s, false);
         for (v[COUNT] = 0; v[COUNT] < r->v[DAZED_STEPS]; ++v[COUNT]) {
+            say(x, &r->v[DAZED_SOUND], v[COUNT]);
             if (r->v[DAZED_SPIN] && v[COUNT] && v[COUNT] % r->v[DAZED_SPIN] == 0) CALL(F_FLIP, actor(s));
             if (r->v[DAZED_SWAY]) CALL(F_OFFSET, actor(s), (Word)(v[COUNT] & 2 ? -r->v[DAZED_SWAY] : r->v[DAZED_SWAY]), 0);
             SLEEP(19, 1);

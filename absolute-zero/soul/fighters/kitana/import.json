@@ -236,8 +236,9 @@
     "voice-launched-1": 114,
     "voice-jump-1": 111,
     "voice-swept-1": 106,
+    "fan-2": 370,
     "air-fan": 75,
-    "fan-2": 370
+    "fan-3": 81
   },
   "icons": {
     "ice-blast": {

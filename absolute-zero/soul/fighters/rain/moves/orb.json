@@ -14,7 +14,26 @@
       ]
     },
     {"do": "throw", "projectile": "orb"},
-    {"do": "motion", "poses": [{"ticks": 86}]},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 86}],
+      "until": "projectile",
+      "hit": [
+        {"do": "motion", "poses": [{"picture": "orb-3", "ticks": 65, "x": 0, "y": 0, "gravity": 0}]},
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "orb-3", "ticks": 41, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "orb-2", "ticks": 3},
+            {"picture": "orb-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

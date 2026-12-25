@@ -12,5 +12,6 @@
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 110, "length": 0.292},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.354},
   "fan-2": {"wave": "sounds/fan-2.wav", "level": 127, "length": 1.829},
+  "fan-3": {"wave": "sounds/fan-3.wav", "level": 110, "length": 1.0},
   "roll-2": {"wave": "sounds/roll-2.wav", "level": 112, "length": 0.188}
 }

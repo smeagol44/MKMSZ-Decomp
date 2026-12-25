@@ -357,7 +357,10 @@ def tracks_of(rows, own):
         left = [s for s in r["shots"] if own(s[3]) or s[3] in BURSTS]
         for t in out:
             x, y, _ = t.get(i - 1, (None, 0, 0))
-            near = [s for s in left if x is not None and abs(s[0] - x) < 60 and abs(s[1] - y) < 60]
+            if x is None:
+                continue
+            bursts = lambda s: s[3] in BURSTS or "-hit-" in s[2] and "-hit-" not in t[i - 1][2]  # which it does at the enemy
+            near = [s for s in left if abs(s[0] - x) < (150 if bursts(s) else 60) and abs(s[1] - y) < 60]
             if near:
                 s = min(near, key=lambda s: abs(s[0] - x) + abs(s[1] - y))
                 left.remove(s)

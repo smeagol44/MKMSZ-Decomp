@@ -29,6 +29,7 @@
       "strike_from": 1,
       "strike_ticks": 80,
       "hit": [
+        {"do": "effect", "effect": "scream-fire", "x": 0, "y": 0},
         {"do": "throw", "projectile": "wave"},
         {
           "do": "motion",

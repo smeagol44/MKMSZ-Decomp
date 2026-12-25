@@ -6,7 +6,7 @@
   "commands": [{"press": "high-punch", "sequence": ["down", "back"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "effect", "effect": "teleport-punch-fire", "y": 115},
+    {"do": "effect", "effect": "teleport-punch-fire-2", "y": 115},
     {
       "do": "motion",
       "poses": [
@@ -27,6 +27,7 @@
       "strike_from": 1,
       "strike_ticks": 6,
       "blocked": [
+        {"do": "effect", "effect": "teleport-punch-fire", "x": 187, "y": 116},
         {"do": "behind", "distance": -13, "height": 12},
         {
           "do": "motion",

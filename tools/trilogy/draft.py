@@ -17,6 +17,8 @@ drafts.json says what a recording can't tell, for each fighter and move:
     put           [{"before" or "after": what a step does, "nth": 0, "steps": [...]}]
     change        [{"do": what a step does, "nth": 0, "set": {...}, "drop": [...]}]
     projectiles   the names of those that it throws, in order
+    reaction      the name of what happens to the enemy
+    waits         he holds still until his projectile has hit, and goes on as in that take
     keep_projectiles, passes, misses
 and for a fighter, under "shots", "art" and "reactions", entries that are added to the files.
 """
@@ -206,6 +208,10 @@ def taken(rows, at, end):
             return {"do": "dazed", "steps": round(dizzy / 2)}
         if len(moving) < max(3, len(foe) / 12):
             return {"do": "stand", "steps": max(1, round(len(foe) / 2))}
+        pushes = [v for v in vx if abs(v) > 0.3]
+        if sum(a * b < 0 for a, b in zip(pushes, pushes[1:])) > 6 and abs(foe[-1][0] - x0) < 6:  # held and shaken
+            places = [f[0] for f in foe]
+            return {"do": "dazed", "steps": round(len(foe) / 2), "sway": tidy((max(places) - min(places)) / 2, 1)}
         sway = sum(1 for a, b in zip(vx, vx[1:]) if a * b < 0)
         if sway > 3:
             return {"do": "dazed", "steps": max(1, round(len(foe) / 2)), "sway": 3}
@@ -457,6 +463,7 @@ class Draft:
         self.blows += 1
         if e[4] in (4, 8) and not self.holds:
             said = {4: "sweep", 8: "uppercut"}[e[4]]
+        said = self.own.get("reaction", said)
         if said is None:
             self.notes.append(f"no way of the enemy after reaction {e[4]}")
             said = self.old if self.old in self.t.reactions else "hit"
@@ -572,7 +579,7 @@ class Draft:
                             step["hit"] = hit
                         if blocked:
                             step["blocked"] = blocked
-            if self.rope and self.used and hit:
+            if (self.rope or self.waits) and self.used and hit:
                 step |= {"until": "projectile", "hit": hit, "blocked": blocked or [{"do": "end"}]}
             aim = self.aimed(rows, a, b) if reached else None
             if aim is not None:
@@ -656,6 +663,7 @@ class Draft:
         # Somebody with a rope waits for what it does: his take without anybody goes on until it meets one.
         self.rope = any("rope" in self.t.shots.get(s, {}) for s in self.shots)
         base = self.ticks(self.own.get("base", "miss" if self.rope else "far")) or self.ticks("hit")
+        self.waits = bool(self.own.get("waits"))  # he holds his hand out until it has hit
         self.takes_him = "grab" in self.move
         self.holds = not self.takes_him and any(r["act"] == 0x504 for r in base)
         if base and self.takes_him:  # he has him from the first tick on
@@ -674,7 +682,12 @@ class Draft:
                     reached, self.met = (rows, at, next_strike(rows, at)), at
                 continue
             rows, at, other = self.after(base, "far" if self.rope and case == "hit" else case)
-            if rows is None or not windows(base) and self.shots and not self.rope:
+            if rows is None or not windows(base) and self.shots and not self.rope and not self.waits:
+                continue
+            flown = any(self.shot(s[3]) for r in rows[:at] for s in r["shots"])
+            if self.waits and flown:
+                ends[case] = [s for s in self.list(rows[at + 1 :], state(rows[at]["left"])) if s["do"] != "throw"] + [{"do": "end"}]
+                self.used = 0
                 continue
             if self.rope:
                 if case == "hit":
@@ -698,7 +711,8 @@ class Draft:
                 self.used = 0
                 rest = rows[at:]
                 if rest:
-                    ends[case] = self.list(rest, state(rows[at - 1]["left"])) + [{"do": "end"}]
+                    seen = [] if flown else self.touched(rows, at)
+                    ends[case] = seen + self.list(rest, state(rows[at - 1]["left"])) + [{"do": "end"}]
         self.used = 0
         if self.shots:
             self.projectiles()
@@ -729,6 +743,25 @@ class Draft:
         if moves:
             step |= {"every": max(1, round((moves[0] - first) / 2)), "follows": round((moves[-1] - first) / 2)}
         return first, step
+
+    def touched(self, rows, at):
+        """What a blow leaves at its place where a projectile of the move would have burst: a step, or none."""
+
+        whole = rows.whole
+        first = next((i for i in range(at - 1, min(at + 4, len(whole))) if any(self.shot(s[3]) or s[3] in self.BURSTS for s in whole[i]["shots"])), None)
+        if first is None:
+            return []
+        track = [(first, *next(s for s in whole[first]["shots"] if self.shot(s[3]) or s[3] in self.BURSTS))]
+        for i in range(first + 1, len(whole)):
+            s = next((s for s in whole[i]["shots"] if s[3] == track[0][4] and abs(s[0] - track[-1][1]) < 9 and abs(s[1] - track[-1][2]) < 9), None)
+            if not s:
+                break
+            track.append((i, *s))
+        for r in whole:  # it is in the effect
+            r["shots"] = [s for s in r["shots"] if not self.shot(s[3])]
+        made = self.t.effect(self.name, [r[3] for r in track[::2]], track[0][5])
+        x, y = (track[0][1] - whole[first]["x"]) * (-1 if whole[first]["left"] else 1), track[0][2] - whole[first]["y"]
+        return [{"do": "effect", "effect": made, "x": tidy(x, 0), "y": tidy(y, 0)}] if made else []
 
     BURSTS = (0x10B, 0x10D)
 
@@ -835,7 +868,8 @@ class Draft:
         """A track cut where it met the enemy: what comes before and after, and how it goes on."""
 
         rows = self.takes[case]
-        met = next((i for i, *_ in track if rows[i]["foe"][3] < rows[max(i - 1, 0)]["foe"][3] or rows[i]["foe"][2] not in REST + (0x700, 0x701)), None)
+        free = rows[track[0][0]]["foe"][2] in REST + (0x700, 0x701)  # an earlier one may still move him
+        met = next((i for i, *_ in track if rows[i]["foe"][3] < rows[max(i - 1, 0)]["foe"][3] or free and rows[i]["foe"][2] not in REST + (0x700, 0x701)), None)
         other = next((r[0] for r in track if r[4] != track[0][4]), None)  # it has become something else
         met = min((n for n in (met, other) if n is not None), default=None)
         if met is None:
@@ -895,6 +929,9 @@ class Draft:
         if e and lost:
             at = min(lost, key=lambda k: abs(k[0] - (hit[-1][0] if hit else k[0])))[0] if order else lost[0][0]
             made = taken(source, at, next_strike(source, at) or len(source))
+            before = self.t.shots.get(self.shots[order - 1], {}) if order else {}
+            if made and made["do"] == "stand" and before.get("art") == shot["art"]:
+                made, old = None, before["strike"]  # the first one has pushed him to the edge of the screen
             chip = losses(self.takes.get("guard") or [])
             chip = chip[min(order, len(chip) - 1)][1] if chip else 0 if self.takes.get("guard") else e[3]
             new["strike"] = {"box": package_box(e[1]), "damage": max(s[2] for s in struck) or next(n for i, n in lost if i == at), "blocked_damage": chip, "reaction": old["reaction"]}
@@ -910,7 +947,7 @@ class Draft:
         # After the hit: it flies on, or it stays at its place, at the enemy or with him, and may fly off then.
         near = self.contact("hit", hit) if hit else ([], [], None)
         case, (before, after, foe) = ("hit", near) if near[1] else ("far", self.contact("far", far))
-        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y", "speed")}
+        told = {k: v for k, v in shot.get("impact", {}).items() if k not in ("at", "x", "y", "follow", "turned", "away_x", "away_y", "speed", "blocked_sound")}
         told.pop("sound", None)
         rest, away = after, None
         if after:
@@ -951,11 +988,21 @@ class Draft:
         self.drawn(name, shot["art"], flight, first, rest)
         if rest and "impact" in self.t.art[shot["art"]]:
             told.pop("effect", None)
-        heard = [self.t.sound(e[1], name) for r in self.takes[case][max((after or flight)[0][0] - 1, 0) : (after or flight)[0][0] + 2] for e in r["events"] if e[0] == "its sound"] if after else []
+        # What it says on its way, which isn't how it hits.
+        flies = {e[1] for r in self.takes["far"][begins : flight[-1][0]] for e in r["events"] if e[0] == "its sound"}
+        heard = [self.t.sound(e[1], name) for r in self.takes[case][max((after or flight)[0][0] - 1, 0) : (after or flight)[0][0] + 2] for e in r["events"] if e[0] == "its sound" and e[1] not in flies] if after else []
         if heard and heard[0]:
             told["sound"] = heard[0]
         back = self.tracks("guard")
-        back = self.contact("guard", back[order]["rows"])[1] if order < len(back) else []
+        guarded = back[order]["rows"] if order < len(back) else []
+        back = self.contact("guard", guarded)[1] if guarded else []
+        if guarded and (self.takes.get("guard") or [{}])[0]:
+            rows, lost = self.takes["guard"], [i for i, _ in losses(self.takes["guard"])]
+            i = min([k for k in lost if k >= guarded[0][0] - 2] or [(back or guarded)[0][0]])
+            dull = [e[1] for r in rows[max(i - 1, 0) : i + 3] for e in r["events"] if e[0] == "its sound" and e[1] not in flies]
+            dull = [n for n in map(lambda e: self.t.sound(e, name), dull) if n and n not in (told.get("sound"), new.get("sound"))]
+            if dull:
+                told["blocked_sound"] = dull[0]
         way = [(b[1] - a[1], b[2] - a[2]) for a, b in zip(back[2:], back[3:])]
         for k in ("blocked_x", "blocked_y"):
             new.pop(k, None)
@@ -968,6 +1015,17 @@ class Draft:
         new.pop("sound", None)
         if begun and begun[0]:
             new["sound"] = begun[0]
+        # What it says again and again on its way.
+        said = [(t, e[1]) for t, r in enumerate(self.takes["far"]) if begins + 1 < t < flight[-1][0] for e in r["events"] if e[0] == "its sound"]
+        said = [(t, e) for t, e in said if [k for _, k in said].count(e) > 2]
+        if said:
+            new.pop("hum", None)
+            new.pop("hum_every", None)
+            hum = self.t.sound(said[0][1], name)
+            if hum:
+                at = [t for t, e in said if e == said[0][1]]
+                new["hum"], new["hum_every"] = hum, round((at[-1] - at[0]) / (len(at) - 1)) / 2
+                new["hum_every"] = tidy(new["hum_every"])
         self.t.shots[name] = new
 
     def early(self, new, far, flight, first, usual):

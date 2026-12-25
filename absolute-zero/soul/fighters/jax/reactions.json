@@ -15,7 +15,6 @@
   },
   "dash-punch": {"do": "knockback", "x": 12.8, "y": -9.9, "gravity": 1.27},
   "missile": {"do": "stagger", "push": 6.4, "steps": 13},
-  "missile-2": {"do": "stand", "steps": 14},
   "gotcha": {
     "do": "led",
     "places": [

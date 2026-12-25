@@ -22,6 +22,6 @@
     "life": 14,
     "speed": 0,
     "strike_from": 5,
-    "impact": {"at": "enemy", "x": 44, "turned": false, "sound": "bolt"}
+    "impact": {"at": "enemy", "x": 44, "turned": false, "sound": "bolt", "blocked_sound": "bolt-3"}
   }
 }

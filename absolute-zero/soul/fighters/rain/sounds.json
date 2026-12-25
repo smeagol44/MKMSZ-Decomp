@@ -10,5 +10,6 @@
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283},
   "bolt": {"wave": "sounds/bolt.wav", "level": 126, "length": 1.571},
+  "bolt-3": {"wave": "sounds/bolt-3.wav", "level": 105, "length": 1.367},
   "super-kick": {"wave": "sounds/super-kick.wav", "level": 105, "length": 0.433}
 }

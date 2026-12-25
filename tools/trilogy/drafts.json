@@ -1,4 +1,7 @@
 {
+  "classic-sub-zero": {
+    "ice": {"waits": true, "reaction": "freeze"}
+  },
   "cyber-smoke": {
     "invisibility": {"by_hand": true}
   },
@@ -10,6 +13,17 @@
   },
   "kano": {
     "rising-ball": {"by_hand": true}
+  },
+  "khameleon": {
+    "fan-lift": {"reaction": "fan-lift"},
+    "reactions": {"fan-lift": {"do": "lifted", "height": 83, "rise": 49, "steps": 8, "drift": 3.2, "drift_from": 24, "x": 0, "y": 0, "gravity": 1.7}}
+  },
+  "kitana": {
+    "fan-lift": {"reaction": "fan-lift"},
+    "reactions": {"fan-lift": {"do": "lifted", "height": 83, "rise": 49, "steps": 8, "drift": 3.2, "drift_from": 24, "x": 0, "y": 0, "gravity": 1.7}}
+  },
+  "rain": {
+    "orb": {"waits": true}
   },
   "reptile": {
     "invisibility": {"by_hand": true}

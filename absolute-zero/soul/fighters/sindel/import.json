@@ -229,8 +229,7 @@
     "fire": {"from": "0xba158"},
     "air-fire": {"from": "0xba158"},
     "wave": {"from": "0xba100"},
-    "fire-hit": {"from": "0xba158"},
-    "wave-hit": {"from": "0xba100"}
+    "fire-hit": {"from": "0xba158"}
   },
   "sounds": {
     "fire": 81,
