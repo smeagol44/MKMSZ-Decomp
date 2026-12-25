@@ -630,9 +630,11 @@ class Recipe:
                 assert one.subpatch[:1] + one.subpatch[2:10] + one.subpatch[12:] == bytes.fromhex(
                     "6440003c00007f0000" + "00027d00000a7f7f")
                 row = {"wave": f"sounds/{file}.wav", "level": one.subpatch[1]}
-                notes, volume, rate = self.notes(one.track)
+                notes, volume, rate, pitch = self.notes(one.track)
                 if volume != 127:
                     row["volume"] = volume
+                if pitch:
+                    row["pitch"] = pitch
                 if len(bank.tracks(event)) > 1 or len(notes) > 1:
                     row["plays"] = [[round(a / rate, 3), round(n / rate, 3)] for a, n in notes]  # start, length
                 else:
@@ -662,11 +664,11 @@ class Recipe:
 
     @staticmethod
     def notes(track):
-        """When a track's notes start and how long they last, in its own ticks."""
+        """When a track's notes start and how long they last, in its own ticks; and their pitch in half tones."""
 
         ticks = int.from_bytes(track[10:12], "big") * int.from_bytes(track[12:14], "big") / 60
         args = {0x07: 2, 0x0C: 1, 0x0D: 1, 0x11: 2, 0x12: 1, 0x22: 0}
-        at, now, volume, on, out = 0x14, 0, 127, None, []
+        at, now, volume, on, out, pitch = 0x14, 0, 127, None, [], 0
         while True:
             delta = 0
             while True:
@@ -679,13 +681,14 @@ class Recipe:
             if op == 0x0C:
                 volume = track[at + 1]
             elif op == 0x11:
-                assert track[at + 1] == 0x3C and track[at + 2] == 0x7F
+                assert track[at + 2] == 0x7F and (not out or track[at + 1] - 0x3C == pitch)
+                pitch = track[at + 1] - 0x3C
                 on = now
             elif op == 0x12 and on is not None:
                 out.append((on, now - on))
                 on = None
             elif op == 0x22:
-                return out, volume, ticks
+                return out, volume, ticks, pitch
             at += 1 + args[op]
 
     # ---- Combos --------------------------------------------------------------

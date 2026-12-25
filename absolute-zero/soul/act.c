@@ -1082,7 +1082,7 @@ static void action(Act *x)
             enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, TO_LEFT = 0x8000 };
             const int pad = H(VA(G_HELD));
             const Word a = actor(s);
-            const int32_t height = W(current(s) + C_GROUND) - W(a + A_Y);
+            const int32_t height = ground_of(s) - W(a + A_Y);
             CALL(F_SPEED, a, (Word)(pad & RIGHT ? q[STEER_X] : pad & TO_LEFT ? -q[STEER_X] : 0));
             PW(a + A_YSPEED, (pad & UP || q[STEER_CLIMB]) && height < q[STEER_CEILING] * 256 ? -q[STEER_Y] : pad & DOWN && height > q[STEER_Y] * 2 ? q[STEER_Y] : 0);
             NEXT;

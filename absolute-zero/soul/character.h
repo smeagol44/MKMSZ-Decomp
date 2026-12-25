@@ -57,7 +57,7 @@ typedef struct {
 } CharacterEffect;
 
 typedef struct {
-    int wave, level, volume, plays;
+    int wave, level, volume, plays, pitch; /* pitch: half tones above the recording */
     double play[PLAYS_MOST][2]; /* seconds: when, and how long */
 } SoundLayer;
 typedef struct {

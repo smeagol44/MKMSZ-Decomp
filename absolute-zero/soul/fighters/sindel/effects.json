@@ -1,13 +1,1 @@
-{
-  "scream-fire": {
-    "palette": "wave",
-    "frames": [
-      "wave-1", "wave-1", "wave-1", "wave-2", "wave-2", "wave-3", "wave-3", "wave-3",
-      "wave-1", "wave-1", "wave-1", "wave-2", "wave-2", "wave-3", "wave-3", "wave-3",
-      "wave-4", "wave-4", "wave-5", "wave-5", "wave-5", "wave-6", "wave-6", "wave-7",
-      "wave-7", "wave-7", "wave-8", "wave-8", "wave-9", "wave-9", "wave-9"
-    ],
-    "steps": 1,
-    "reserve": 4
-  }
-}
+{}

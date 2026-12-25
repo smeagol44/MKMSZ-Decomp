@@ -545,10 +545,12 @@ class Fighter:
         for i, one in enumerate(tracks[:4]):
             file = name if i == 0 else f"{name}-{i + 1}"
             waves[file] = int.from_bytes(one.subpatch[10:12], "big")
-            notes, volume, rate = Recipe.notes(one.track)
+            notes, volume, rate, pitch = Recipe.notes(one.track)
             row = {"wave": f"sounds/{file}.wav", "level": one.subpatch[1]}
             if volume != 127:
                 row["volume"] = volume
+            if pitch:
+                row["pitch"] = pitch
             if len(tracks) > 1 or len(notes) > 1:
                 row["plays"] = [[round(a / rate, 3), round(n / rate, 3)] for a, n in notes]
             elif notes:

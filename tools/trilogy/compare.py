@@ -286,7 +286,7 @@ def played(args, name, wanted, theirs, nearer):
             if move in air:
                 tape = [(3, 0x1000), (wait, 0)] + tape
             before[take] = sum(n for n, _ in tape) - 4 - 3
-            tape.append((TAIL, 0))
+            tape.append((max(TAIL, len(theirs[wanted_as] or ()) // 2 + 10), 0))
             if case == record.MISS:
                 distance = OUT_OF_REACH  # Mythologies' enemies don't duck
             elif theirs[wanted_as]:

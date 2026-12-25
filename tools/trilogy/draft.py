@@ -761,7 +761,7 @@ class Draft:
                 self.grab = True  # a guard doesn't help him
                 continue
             if case == "hit" and self.own.get("meets"):
-                at = next(i for i, r in enumerate(rows) if abs(r["foe"][0] - r["x"]) <= self.own["meets"])
+                at = next(i for i, r in enumerate(rows) if abs(r["foe"][0] - r["x"]) <= self.own["meets"]) + 1
                 self.met, other = at, True
             elif case == "hit":
                 reached, self.met = (rows, at, next_strike(rows, at)), at

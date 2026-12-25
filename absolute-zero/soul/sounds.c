@@ -62,7 +62,7 @@ static uint32_t track(uint8_t *out, const SoundLayer *layer, unsigned patch)
     }
     for (int i = 0; i < layer->plays; ++i) {
         const unsigned from = (unsigned)lround(layer->play[i][0] * TICKS), to = (unsigned)lround((layer->play[i][0] + layer->play[i][1]) * TICKS);
-        const uint8_t on[] = {0x11, NOTE_KEY, 0x7f}, off[] = {0x12, NOTE_KEY};
+        const uint8_t on[] = {0x11, (uint8_t)(NOTE_KEY + layer->pitch), 0x7f}, off[] = {0x12, (uint8_t)(NOTE_KEY + layer->pitch)};
         p = later(p, from > now ? from - now : 0);
         memcpy(p, on, sizeof on);
         p = later(p + sizeof on, to > from ? to - from : 1);

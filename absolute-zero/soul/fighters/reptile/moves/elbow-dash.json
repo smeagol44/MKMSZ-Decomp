@@ -31,8 +31,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "run-3", "ticks": 1, "x": 10.4, "y": 0, "gravity": 0},
-            {"picture": "run-4", "ticks": 1},
+            {"picture": "run-4", "ticks": 1, "x": 10.4, "y": 0, "gravity": 0},
             {"picture": "run-5", "ticks": 1},
             {"picture": "run-6", "ticks": 1},
             {"picture": "run-7", "ticks": 1},
@@ -56,7 +55,7 @@
             {"picture": "combo-5", "ticks": 3}
           ],
           "strike": {"box": [68, 10, 50, 54], "damage": 13, "reaction": "elbow-dash"},
-          "strike_from": 28,
+          "strike_from": 27,
           "strike_ticks": 5,
           "passes": true
         },

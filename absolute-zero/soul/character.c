@@ -533,6 +533,7 @@ static void layer(Reading *r, const Json *j, SoundLayer *out)
     if (wrong(r)) return;
     out->level = number(r, j, "level", 1, 127, 100);
     out->volume = number(r, j, "volume", 1, 127, 127);
+    out->pitch = number(r, j, "pitch", -24, 24, 0);
     const SoulSound *s = &r->c->wave[out->wave].sound;
     if (!plays) {
         out->plays = 1;
@@ -579,11 +580,11 @@ static void sounds(Reading *r)
             only(r, j, "layers plain");
             if (layers->kind != JSON_LIST || !layers->count || layers->count > LAYERS_MOST) complain(r, layers, "\"layers\" has to be a list of up to 4%s", "");
             for (const Json *l = layers->first; l && !wrong(r); l = l->next) {
-                only(r, l, "wave level volume length plays");
+                only(r, l, "wave level volume pitch length plays");
                 layer(r, l, &s->layer[s->layers++]);
             }
         } else {
-            only(r, j, "wave level volume length plays plain");
+            only(r, j, "wave level volume pitch length plays plain");
             layer(r, j, &s->layer[s->layers++]);
         }
     }
