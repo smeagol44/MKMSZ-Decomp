@@ -126,7 +126,8 @@ class Fighter:
     def sprite(self, rel, name, over=None):
         """The name of a picture of him; the first state to show it names it."""
 
-        key = (rel, over)
+        low = self.plan.get("lower", {}).get(name, 0)
+        key = (rel, over, low) if low else (rel, over)
         if key in self.names:
             return self.names[key]
         frame = self.donor.frame(rel)
@@ -139,6 +140,8 @@ class Fighter:
             row |= {"over": hex(over[0]), "over_map": self.nearest(over[1])}
         if rel in self.shift:
             row["shift"] = self.shift[rel]
+        if low:
+            row["lower"] = low
         self.sprites[self.names[key]] = row
         return self.names[key]
 

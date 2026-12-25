@@ -522,7 +522,7 @@ static void commands(Build *b, const Character *c, Image *image, const uint8_t *
         for (unsigned i = 0; i < c->commands; ++i) {
             const CharacterCommand *k = &c->command[i];
             if (k->table != t) continue;
-            command(b, k->mask, c->move[k->move].v[MOVE_AIR], act_start(ACT_TEST, i), act_start(ACT_TRANSFER, (unsigned)k->move), k->window, k->right, k->left, k->count);
+            command(b, k->mask, c->move[k->move].v[MOVE_AIR] || c->move[k->move].v[MOVE_AIR_ONLY], act_start(ACT_TEST, i), act_start(ACT_TRANSFER, (unsigned)k->move), k->window, k->right, k->left, k->count);
             cast->command[i].next = HERE(b);
             if (t == TABLE_STICK) {
                 aside |= k->mask == 0xa000;

@@ -196,7 +196,7 @@ static void sprites(Job *j, const Json *import, Text *origins)
         }
         if (good && p.pixels) save_picture(j, "sprites", row->key, &p, colors, palette);
         else fail(j, "The picture %s is damaged.", row->key);
-        add(origins, "%s\n    \"%s\": [%d, %d]", row == list->first ? "" : ",", row->key, p.x + number(row, "shift", 0), p.y);
+        add(origins, "%s\n    \"%s\": [%d, %d]", row == list->first ? "" : ",", row->key, p.x + number(row, "shift", 0), p.y - number(row, "lower", 0));
         free(p.pixels);
     }
     add(origins, "\n  },\n");

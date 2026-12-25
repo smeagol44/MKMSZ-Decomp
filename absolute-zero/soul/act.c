@@ -432,11 +432,11 @@ static bool allowed(Act *x)
     if (m->v[MOVE_COOLDOWN] && stamp && now - stamp < (Word)m->v[MOVE_COOLDOWN]) return false;
     if (m->v[MOVE_HELD] && (!punch || now - punch < (Word)m->v[MOVE_HELD])) return false;
     const Word object = (Word)W(c + C_ACTOR);
-    const bool air = m->v[MOVE_AIR];
+    const bool above_ground = W(object + A_Y) < W(c + C_GROUND), air = m->v[MOVE_AIR] || m->v[MOVE_AIR_ONLY];
     if (!air && W(W(VA(G_PLAYER_ACTOR)) + A_YSPEED) > 0xb4782) return false;
     if (SH(c + C_HANGING) || W(object + A_PATH)) return false;
     if (H(c + C_ICE) < m->v[MOVE_COST]) return false;
-    if (!air && W(object + A_Y) < W(c + C_GROUND)) return false;
+    if (above_ground ? !air : m->v[MOVE_AIR_ONLY]) return false;
     if (H(current(s) + C_ACTION) == 0x1a) return false;
     Word flying = 1;
     if (m->v[MOVE_BESIDE]) {

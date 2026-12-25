@@ -169,11 +169,39 @@
     "flipped-2": {"frame": "0x2da4"},
     "flipped-3": {"frame": "0x2db8"},
     "flipped-4": {"frame": "0x2dcc"},
-    "flipped-5": {"frame": "0x2de0"}
+    "flipped-5": {"frame": "0x2de0"},
+    "sai-1": {"frame": "0x383c"},
+    "sai-2": {"frame": "0x3850"},
+    "sai-3": {"frame": "0x3864"},
+    "sai-4": {"frame": "0x3878"},
+    "air-sai-1": {"frame": "0x388c"},
+    "air-sai-2": {"frame": "0x38a4"},
+    "air-sai-3": {"frame": "0x30cc"},
+    "roll-1": {"frame": "0x26ac", "lower": 62},
+    "roll-2": {"frame": "0x26c0", "lower": 62},
+    "roll-3": {"frame": "0x26d4", "lower": 62},
+    "roll-4": {"frame": "0x26e8", "lower": 62},
+    "roll-5": {"frame": "0x26fc", "lower": 62},
+    "roll-6": {"frame": "0x2710", "lower": 62}
   },
-  "art": {},
-  "palettes": {"body": {"from": "0xbeefc"}},
+  "art": {
+    "sai-1": {"frame": "0x38b8"},
+    "sai-2": {"frame": "0x38d0"},
+    "sai-3": {"frame": "0x38f8"},
+    "sai-4": {"frame": "0x38e4"},
+    "sai-5": {"frame": "0x390c"},
+    "sai-hit-1": {"frame": "0x3920"},
+    "sai-hit-2": {"frame": "0x3934"},
+    "sai-hit-3": {"frame": "0x3948"},
+    "sai-hit-4": {"frame": "0x395c"},
+    "sai-hit-5": {"frame": "0x3970"},
+    "sai-hit-6": {"frame": "0x3984"}
+  },
+  "palettes": {"body": {"from": "0xbeefc"}, "sai": {"from": "0xbf0b8"}, "sai-hit": {"from": "0xbeefc"}},
   "sounds": {
+    "sai": 373,
+    "teleport": 185,
+    "roll": 176,
     "voice-attack-1": 109,
     "voice-attack-2": 110,
     "voice-hit-1": 107,
@@ -183,20 +211,31 @@
     "voice-swept-1": 106
   },
   "icons": {
+    "ice-blast": {
+      "size": [89, 89],
+      "crop": [0, 0, 89],
+      "layers": [
+        {"frame": "0x3878", "palette": "0xbeefc", "at": [22, 5], "outline": true},
+        {"frame": "0x390c", "palette": "0xbf0b8", "at": [49, 3], "outline": true}
+      ],
+      "glow": {"at": [44.5, 44.5], "radius": 44.5, "inner": "#ac4ca0", "outer": "#1c0719"}
+    },
     "slide": {
       "size": [72, 72],
       "crop": [0, 0, 72],
       "layers": [{"frame": "0x1e20", "palette": "0xbeefc", "at": [12, 5], "outline": true}],
       "glow": {"at": [36.0, 36.0], "radius": 36.0, "inner": "#ac4ca0", "outer": "#1c0719"}
     },
+    "directional-ice": {
+      "size": [80, 80],
+      "crop": [0, 0, 80],
+      "layers": [{"frame": "0x2698", "palette": "0xbeefc", "at": [5, 5], "outline": true}],
+      "glow": {"at": [40.0, 40.0], "radius": 40.0, "inner": "#ac4ca0", "outer": "#1c0719"}
+    },
     "super-slide": {
       "size": [72, 72],
       "crop": [0, 0, 72],
-      "layers": [
-        {"frame": "0x1e20", "palette": "0xbeefc", "at": [-16, 5], "shade": 0.3},
-        {"frame": "0x1e20", "palette": "0xbeefc", "at": [-2, 5], "shade": 0.55},
-        {"frame": "0x1e20", "palette": "0xbeefc", "at": [12, 5], "outline": true}
-      ],
+      "layers": [{"frame": "0x26c0", "palette": "0xbeefc", "at": [16, 9], "outline": true}],
       "glow": {"at": [36.0, 36.0], "radius": 36.0, "inner": "#ac4ca0", "outer": "#1c0719"}
     }
   }

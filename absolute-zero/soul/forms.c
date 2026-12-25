@@ -141,7 +141,7 @@ const SoulForm puffs_form = {"puffs", puffs_fields, 3};
 
 const char power_words[] = "ice-blast slide directional-ice air-ice-blast ice-clone ice-shatter super-slide freeze-on-contact polar-blast";
 static const SoulField move_fields[] = {COUNT("cost", MOVE_COST, 0, 166, 0),
-    {.name = "power", .kind = SOUL_CHOICE, .words = power_words, .place = MOVE_POWER, .needed = 1}, FLAG("in_air", MOVE_AIR, 0),
+    {.name = "power", .kind = SOUL_CHOICE, .words = power_words, .place = MOVE_POWER, .needed = 1}, FLAG("in_air", MOVE_AIR, 0), FLAG("only_in_air", MOVE_AIR_ONLY, 0),
     {.name = "enemy_within", .place = MOVE_RANGE, .least = 1, .most = 1000, .scale = DOT}, COUNT("cooldown", MOVE_COOLDOWN, 1, 6000, 0),
     COUNT("held", MOVE_HELD, 1, 600, 0), COUNT("together", MOVE_BESIDE, 0, 7, 0), FLAG("again_ends_it", MOVE_AGAIN, 0),
     STEPS("program", MOVE_PROGRAM, 0), PART("grab", MOVE_GRAB, grab_form, 0)};

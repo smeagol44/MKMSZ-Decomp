@@ -1,1 +1,17 @@
-{}
+{
+  "cut": {"do": "stagger", "push": 8},
+  "sai": {"do": "stagger", "push": 9.6},
+  "tele-kick": {"do": "stagger", "push": 10},
+  "roll": {"do": "knockback", "x": 4.8, "y": -12.0, "gravity": 1.6},
+  "floating": {
+    "do": "lifted",
+    "height": 60,
+    "rise": 14,
+    "steps": 26,
+    "every": 3,
+    "sway": 3,
+    "x": 0,
+    "y": 0,
+    "gravity": 1.7
+  }
+}

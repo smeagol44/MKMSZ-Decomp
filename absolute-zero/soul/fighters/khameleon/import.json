@@ -179,11 +179,68 @@
     "flipped-2": {"frame": "0x2da4"},
     "flipped-3": {"frame": "0x2db8"},
     "flipped-4": {"frame": "0x2dcc"},
-    "flipped-5": {"frame": "0x2de0"}
+    "flipped-5": {"frame": "0x2de0"},
+    "fan-1": {"frame": "0x2c10"},
+    "fan-2": {"frame": "0x2c24"},
+    "fan-3": {"frame": "0x2c64"},
+    "fan-4": {"frame": "0x2c78"},
+    "fan-5": {"frame": "0x2c8c"},
+    "sai-1": {"frame": "0x383c"},
+    "sai-2": {"frame": "0x3850"},
+    "sai-3": {"frame": "0x3864"},
+    "sai-4": {"frame": "0x3878"},
+    "air-sai-1": {"frame": "0x388c"},
+    "air-sai-2": {"frame": "0x38a4"},
+    "air-sai-3": {"frame": "0x30cc"},
+    "roll-1": {"frame": "0x26ac", "lower": 62},
+    "roll-2": {"frame": "0x26c0", "lower": 62},
+    "roll-3": {"frame": "0x26d4", "lower": 62},
+    "roll-4": {"frame": "0x26e8", "lower": 62},
+    "roll-5": {"frame": "0x26fc", "lower": 62},
+    "roll-6": {"frame": "0x2710", "lower": 62},
+    "lift-1": {"frame": "0x30f4"},
+    "lift-2": {"frame": "0x3108"},
+    "lift-3": {"frame": "0x311c"},
+    "lift-4": {"frame": "0x3130"},
+    "lift-5": {"frame": "0x3144"},
+    "lift-6": {"frame": "0x3158"},
+    "lift-7": {"frame": "0x316c"},
+    "lift-8": {"frame": "0x3180"},
+    "lift-9": {"frame": "0x3194"}
   },
-  "art": {},
-  "palettes": {"body": {"from": "0xbee74"}},
+  "art": {
+    "fan-1": {"frame": "0x2ca0"},
+    "fan-2": {"frame": "0x2cb4"},
+    "fan-3": {"frame": "0x2cc8"},
+    "fan-4": {"frame": "0x2cdc"},
+    "fan-5": {"frame": "0x2cf0"},
+    "fan-6": {"frame": "0x2c50"},
+    "sai-1": {"frame": "0x38b8"},
+    "sai-2": {"frame": "0x38d0"},
+    "sai-3": {"frame": "0x38f8"},
+    "sai-4": {"frame": "0x38e4"},
+    "sai-5": {"frame": "0x390c"},
+    "sai-hit-1": {"frame": "0x3920"},
+    "sai-hit-2": {"frame": "0x3934"},
+    "sai-hit-3": {"frame": "0x3948"},
+    "sai-hit-4": {"frame": "0x395c"},
+    "sai-hit-5": {"frame": "0x3970"},
+    "sai-hit-6": {"frame": "0x3984"}
+  },
+  "palettes": {
+    "body": {"from": "0xbee74"},
+    "fan": {"from": "0xbee74"},
+    "sai": {"from": "0xbf0b8"},
+    "sai-hit": {"from": "0xbee74"}
+  },
   "sounds": {
+    "fan": 369,
+    "lift": 371,
+    "square": 188,
+    "sai": 373,
+    "teleport": 185,
+    "roll": 176,
+    "kick": 372,
     "voice-attack-1": 109,
     "voice-attack-2": 110,
     "voice-hit-1": 107,
@@ -193,20 +250,37 @@
     "voice-swept-1": 106
   },
   "icons": {
+    "ice-blast": {
+      "size": [91, 91],
+      "crop": [0, 0, 91],
+      "layers": [
+        {"frame": "0x2c24", "palette": "0xbee74", "at": [23, 5], "outline": true},
+        {"frame": "0x2c50", "palette": "0xbee74", "at": [50, 15], "outline": true}
+      ],
+      "glow": {"at": [45.5, 45.5], "radius": 45.5, "inner": "#a0a0a0", "outer": "#191919"}
+    },
     "slide": {
       "size": [72, 72],
       "crop": [0, 0, 72],
       "layers": [{"frame": "0x1e20", "palette": "0xbee74", "at": [12, 5], "outline": true}],
       "glow": {"at": [36.0, 36.0], "radius": 36.0, "inner": "#a0a0a0", "outer": "#191919"}
     },
+    "directional-ice": {
+      "size": [80, 80],
+      "crop": [0, 0, 80],
+      "layers": [{"frame": "0x2698", "palette": "0xbee74", "at": [5, 5], "outline": true}],
+      "glow": {"at": [40.0, 40.0], "radius": 40.0, "inner": "#a0a0a0", "outer": "#191919"}
+    },
+    "ice-shatter": {
+      "size": [90, 90],
+      "crop": [0, 0, 90],
+      "layers": [{"frame": "0x30f4", "palette": "0xbee74", "at": [12, 5], "outline": true}],
+      "glow": {"at": [45.0, 45.0], "radius": 45.0, "inner": "#a0a0a0", "outer": "#191919"}
+    },
     "super-slide": {
       "size": [72, 72],
       "crop": [0, 0, 72],
-      "layers": [
-        {"frame": "0x1e20", "palette": "0xbee74", "at": [-16, 5], "shade": 0.3},
-        {"frame": "0x1e20", "palette": "0xbee74", "at": [-2, 5], "shade": 0.55},
-        {"frame": "0x1e20", "palette": "0xbee74", "at": [12, 5], "outline": true}
-      ],
+      "layers": [{"frame": "0x26c0", "palette": "0xbee74", "at": [16, 9], "outline": true}],
       "glow": {"at": [36.0, 36.0], "radius": 36.0, "inner": "#a0a0a0", "outer": "#191919"}
     }
   }

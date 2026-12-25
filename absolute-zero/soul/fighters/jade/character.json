@@ -1,17 +1,44 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["boomerang", "boomerang-high", "boomerang-low", "boomerang-back", "dash-kick", "glow"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {"icon": "icons/ice-blast.png", "help": [["RAZOR-RANG"], ["BACK, FORWARD, LOW", "PUNCH."]]},
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
-    "ice-clone": {"icon": "empty", "help": "empty"},
-    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["SHADOW KICK"],
+        ["DOWN, FORWARD, LOW", "KICK."],
+        ["A SLIDING KICK WITH", "A GREEN SHADOW."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [["HIGH RAZOR-RANG"], ["BACK, FORWARD, HIGH", "PUNCH."]]
+    },
+    "ice-clone": {
+      "icon": "icons/ice-clone.png",
+      "help": [["LOW RAZOR-RANG"], ["BACK, FORWARD, LOW", "KICK."]]
+    },
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [
+        ["RETURNING", "RAZOR-RANG"],
+        ["BACK, BACK,", "FORWARD, LOW PUNCH."],
+        ["IT COMES BACK AND", "MAY HIT TWICE."]
+      ]
+    },
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
-    "polar-blast": {"icon": "empty", "help": "empty"}
+    "polar-blast": {
+      "icon": "icons/polar-blast.png",
+      "help": [
+        ["SHADOW GLOW"],
+        ["BACK, FORWARD, HIGH", "KICK."],
+        ["NOTHING CAN TOUCH", "HER WHILE SHE", "GLOWS."]
+      ]
+    }
   },
   "voices": {
     "attack": ["voice-attack-1", "voice-attack-2"],

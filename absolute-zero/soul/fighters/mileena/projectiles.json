@@ -1,1 +1,9 @@
-{}
+{
+  "sai": {
+    "art": "sai",
+    "speed": 17.6,
+    "at": [0, 0],
+    "level": "body",
+    "strike": {"box": [58, -29, 58, 52], "damage": 24, "blocked_damage": 3, "reaction": "sai"}
+  }
+}

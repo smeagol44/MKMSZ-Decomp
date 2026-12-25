@@ -1,0 +1,14 @@
+{
+  "title": "Shadow Glow",
+  "power": "polar-blast",
+  "cost": 60,
+  "cooldown": 300,
+  "commands": [{"press": "high-kick", "sequence": ["back", "forward"], "window": 16}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "glow"},
+    {"do": "shield", "steps": 128, "blink": {"color": "#40ff80", "count": 32, "steps": 2}},
+    {"do": "wait", "steps": 2},
+    {"do": "end"}
+  ]
+}

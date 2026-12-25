@@ -1,0 +1,15 @@
+{
+  "title": "Sai Blast",
+  "power": "ice-blast",
+  "cost": 28,
+  "held": 40,
+  "commands": [{"release": "high-punch"}],
+  "program": [
+    {"do": "begin", "face": false},
+    {"do": "sound", "sound": "sai"},
+    {"do": "animate", "animation": "sai", "rate": 2},
+    {"do": "throw", "projectile": "sai"},
+    {"do": "wait", "steps": 6},
+    {"do": "end"}
+  ]
+}

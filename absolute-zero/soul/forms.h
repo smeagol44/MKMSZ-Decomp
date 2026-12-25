@@ -115,7 +115,7 @@ enum { DAZED_STEPS, DAZED_SPIN, DAZED_SWAY, DAZED_BLINK };
 
 /* ---- Moves and what belongs to the character ----------------------------- */
 
-enum { MOVE_COST, MOVE_POWER, MOVE_AIR, MOVE_RANGE, MOVE_COOLDOWN, MOVE_HELD, MOVE_BESIDE, MOVE_AGAIN, MOVE_PROGRAM, MOVE_GRAB, MOVE_VALUES };
+enum { MOVE_COST, MOVE_POWER, MOVE_AIR, MOVE_RANGE, MOVE_COOLDOWN, MOVE_HELD, MOVE_BESIDE, MOVE_AGAIN, MOVE_PROGRAM, MOVE_GRAB, MOVE_AIR_ONLY, MOVE_VALUES };
 /* A throw in the air of two animations: his own, then the one that the enemy
  * is part of. */
 enum {

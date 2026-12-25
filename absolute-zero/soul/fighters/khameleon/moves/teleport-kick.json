@@ -1,0 +1,26 @@
+{
+  "title": "Teleport Kick",
+  "power": "directional-ice",
+  "enemy_within": 296,
+  "cooldown": 32,
+  "commands": [{"press": "low-kick", "sequence": ["forward", "forward"], "window": 21}],
+  "program": [
+    {"do": "begin"},
+    {"do": "sound", "sound": "teleport"},
+    {"do": "pass"},
+    {"do": "wait", "steps": 1},
+    {"do": "behind", "distance": 70},
+    {"do": "face"},
+    {"do": "show", "animation": "tele-kick", "frame": 0},
+    {
+      "do": "leap",
+      "forward": 6.4,
+      "y": -8.4,
+      "gravity": 2.124,
+      "strike": {"box": [60, 12, 70, 60], "damage": 16, "blocked_damage": 3, "reaction": "tele-kick"},
+      "strike_when": "always",
+      "rate": 3
+    },
+    {"do": "end"}
+  ]
+}

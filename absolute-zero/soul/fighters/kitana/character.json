@@ -1,14 +1,38 @@
 {
   "run_rate": 3,
-  "moves": [],
+  "moves": ["fan", "air-fan", "fan-lift", "square-punch"],
   "keeps": ["spine-rip"],
   "powers": {
-    "ice-blast": {"icon": "empty", "help": "empty"},
+    "ice-blast": {
+      "icon": "icons/ice-blast.png",
+      "help": [["FAN THROW"], ["FORWARD, FORWARD,", "HIGH PUNCH AND LOW", "PUNCH."]]
+    },
     "slide": {"icon": "icons/slide.png", "help": "stock"},
-    "directional-ice": {"icon": "empty", "help": "empty"},
-    "air-ice-blast": {"icon": "empty", "help": "empty"},
+    "directional-ice": {
+      "icon": "icons/directional-ice.png",
+      "help": [
+        ["SQUARE WAVE PUNCH"],
+        ["DOWN, BACK, HIGH", "PUNCH."],
+        ["RISES IN AN ARC AND", "COMES DOWN FIST", "FIRST."]
+      ]
+    },
+    "air-ice-blast": {
+      "icon": "icons/air-ice-blast.png",
+      "help": [
+        ["AIR FAN"],
+        ["FORWARD, FORWARD,", "HIGH PUNCH."],
+        ["THE FAN, THROWN", "FROM THE AIR."]
+      ]
+    },
     "ice-clone": {"icon": "empty", "help": "empty"},
-    "ice-shatter": {"icon": "empty", "help": "empty"},
+    "ice-shatter": {
+      "icon": "icons/ice-shatter.png",
+      "help": [
+        ["FAN LIFT"],
+        ["BACK, BACK, BACK,", "HIGH PUNCH."],
+        ["LIFTS AN ENEMY OFF", "THE GROUND,", "HELPLESS."]
+      ]
+    },
     "super-slide": {"icon": "icons/super-slide.png", "help": "stock"},
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "empty", "help": "empty"}

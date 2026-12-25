@@ -150,5 +150,9 @@
   "pickup": [["uppercut-6", "high-punch-1", "high-punch-1", "low-punch-1", "low-punch-1"]],
   "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", "run-8", {"loop": 0}]],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
-  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]]
+  "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
+  "fan": [["fan-1", "fan-2"], ["fan-3", "fan-4", "fan-5"], ["fan-4", "fan-3"]],
+  "air-fan": [["air-fan-1", "air-fan-2", "air-fan-3"], ["air-fan-4"]],
+  "lift": [["lift-1", "lift-2", "lift-3"], ["lift-4", "lift-5", "lift-6", "lift-7", "lift-8", "lift-9"]],
+  "square": [["flip-punch-1", "flip-punch-2", "square-1"]]
 }
