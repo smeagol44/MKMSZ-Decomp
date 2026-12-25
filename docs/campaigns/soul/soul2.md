@@ -94,6 +94,7 @@ the player's own, and another own one in a `.soul` file with the id `scorpion`),
 
 The same in the application's window, with the menus of [PR 203](https://github.com/smeagol44/MKMSZ-Decomp/pull/203)
 and a folder from before them: a story save, a second one from the Randomizer's old story, and Reptile chosen there.
+Both saves were records made for this test, as in the test `shell`, not from play.
 
 * Slot 1 goes on in Wind with Sub-Zero and slot 2 in Fire with Reptile, before the import and after it. Both saves keep every byte.
 * The import says "24 new characters are ready", a second one that all are installed. The Randomizer still has
