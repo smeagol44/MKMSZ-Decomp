@@ -5,14 +5,28 @@
   "commands": [{"press": "high-punch", "sequence": ["down", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "swipe"},
-    {"do": "animate", "animation": "swipe", "rate": 1},
     {
-      "do": "strike",
-      "strike": {"box": [109, 20, 75, 67], "damage": 26, "blocked_damage": 3, "reaction": "swipe"},
-      "steps": 4
+      "do": "motion",
+      "poses": [
+        {"picture": "swipe-1", "ticks": 2, "sound": "swipe"},
+        {"picture": "swipe-3", "ticks": 1, "x": 6},
+        {"ticks": 1, "x": 0},
+        {"picture": "swipe-5", "ticks": 1, "x": 6},
+        {"ticks": 1, "x": 0},
+        {"picture": "swipe-7", "ticks": 1, "x": 6},
+        {"ticks": 1, "x": 0},
+        {"picture": "swipe-9", "ticks": 1, "x": 8},
+        {"ticks": 1, "x": 0},
+        {"picture": "swipe-11", "ticks": 4, "shift_x": 8},
+        {"picture": "swipe-13", "ticks": 4, "shift_x": 8},
+        {"picture": "swipe-15", "ticks": 12},
+        {"picture": "blade-swipe-1", "ticks": 4},
+        {"picture": "blade-swipe-2", "ticks": 4}
+      ],
+      "strike": {"box": [104, 18, 74, 61], "damage": 26, "reaction": "blade-swipe", "blocked_damage": 3},
+      "strike_from": 10,
+      "strike_ticks": 1
     },
-    {"do": "finish", "rate": 2},
     {"do": "end"}
   ]
 }

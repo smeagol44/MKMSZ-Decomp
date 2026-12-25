@@ -4,16 +4,53 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "kick"},
-    {"do": "animate", "animation": "kick", "rate": 1},
     {
-      "do": "strike",
-      "strike": {"box": [91, 0, 70, 54], "damage": 22, "blocked_damage": 4, "reaction": "kick"},
-      "steps": 3,
-      "hit": [{"do": "quake", "y": 5, "count": 5, "steps": 1}]
+      "do": "motion",
+      "poses": [
+        {"picture": "combo-7", "ticks": 1, "sound": "super-kick"},
+        {"picture": "combo-8", "ticks": 1},
+        {"picture": "combo-9", "ticks": 1},
+        {"picture": "combo-10", "ticks": 1},
+        {"picture": "combo-11", "ticks": 1},
+        {"picture": "combo-12", "ticks": 7},
+        {"picture": "combo-11", "ticks": 3},
+        {"picture": "combo-10", "ticks": 3},
+        {"picture": "combo-9", "ticks": 3},
+        {"picture": "combo-8", "ticks": 3},
+        {"picture": "combo-7", "ticks": 3}
+      ],
+      "strike": {"box": [93, 3, 66, 39], "damage": 24, "reaction": "super-kick", "blocked_damage": 5},
+      "strike_from": 6,
+      "strike_ticks": 6,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "combo-12", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "combo-11", "ticks": 3},
+            {"picture": "combo-10", "ticks": 3},
+            {"picture": "combo-9", "ticks": 3},
+            {"picture": "combo-8", "ticks": 3},
+            {"picture": "combo-7", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "combo-12", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "combo-11", "ticks": 3},
+            {"picture": "combo-10", "ticks": 3},
+            {"picture": "combo-9", "ticks": 3},
+            {"picture": "combo-8", "ticks": 3},
+            {"picture": "combo-7", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
     },
-    {"do": "wait", "steps": 4},
-    {"do": "finish", "rate": 2},
     {"do": "end"}
   ]
 }

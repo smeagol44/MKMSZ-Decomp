@@ -1,5 +1,47 @@
 {
-  "spark": {"do": "stagger", "push": 9.2},
-  "cut": {"do": "stagger", "push": 2},
-  "cut-away": {"do": "knockback", "x": 8, "y": -8, "gravity": 1.2}
+  "blade-fury": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 2, "x": 67, "y": 0},
+      {"ticks": 1, "x": 63, "y": 5},
+      {"ticks": 3, "x": 63, "y": 5},
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 3, "x": 67, "y": 0},
+      {"ticks": 1, "x": 63, "y": 5},
+      {"ticks": 3, "x": 63, "y": 5},
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 3, "x": 67, "y": 0},
+      {"ticks": 1, "x": 63, "y": 5},
+      {"ticks": 3, "x": 63, "y": 5},
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 3, "x": 67, "y": 0},
+      {"ticks": 1, "x": 63, "y": 5},
+      {"ticks": 3, "x": 63, "y": 5},
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 3, "x": 67, "y": 0},
+      {"ticks": 1, "x": 63, "y": 5},
+      {"ticks": 3, "x": 63, "y": 5},
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 3, "x": 67, "y": 0},
+      {"ticks": 1, "x": 63, "y": 5},
+      {"ticks": 3, "x": 63, "y": 5},
+      {"ticks": 1, "x": 67, "y": 0},
+      {"ticks": 1, "x": 67, "y": 0}
+    ],
+    "x": 9.6,
+    "y": -8.9,
+    "gravity": 1.7
+  },
+  "blade-spin": {"do": "knockback", "x": 9.6, "y": -8.1, "gravity": 1.7},
+  "blade-spin-2": {"do": "stagger", "push": 11.2, "steps": 6},
+  "blade-spin-3": {
+    "do": "led",
+    "places": [{"ticks": 1, "x": 82, "y": 0}, {"ticks": 2, "x": 82, "y": 0}, {"ticks": 1, "x": 83, "y": -4}],
+    "x": 9.6,
+    "y": -8.1,
+    "gravity": 1.7
+  },
+  "blade-swipe": {"do": "stagger", "push": 6.4, "steps": 6},
+  "spark": {"do": "stagger", "push": 6.4, "steps": 14}
 }

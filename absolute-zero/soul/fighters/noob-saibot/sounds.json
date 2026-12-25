@@ -8,5 +8,9 @@
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.358},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 120, "length": 0.854},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
-  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283}
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283},
+  "cloud": {"wave": "sounds/cloud.wav", "level": 115, "length": 0.604},
+  "disabler": {"wave": "sounds/disabler.wav", "level": 110, "length": 1.0},
+  "teleport-slam": {"wave": "sounds/teleport-slam.wav", "level": 112, "length": 0.188},
+  "teleport-slam-2": {"wave": "sounds/teleport-slam-2.wav", "level": 105, "length": 0.242}
 }

@@ -5,19 +5,113 @@
   "commands": [{"press": "high-kick", "sequence": ["forward", "forward"], "window": 18}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "kick"},
-    {"do": "sound", "sound": "kick-shout"},
-    {"do": "animate", "animation": "fly-kick", "rate": 1},
     {
-      "do": "leap",
-      "forward": 16,
-      "y": -5.2,
-      "gravity": 1.28,
-      "strike": {"box": [99, 33, 75, 48], "damage": 23, "blocked_damage": 4, "reaction": "kick"},
-      "strike_when": "always",
-      "rate": 0
+      "do": "motion",
+      "poses": [
+        {"picture": "stance-1", "ticks": 1, "x": 8, "y": -1.09, "sound": "kick"},
+        {"picture": "flip-kick-1", "ticks": 1},
+        {"picture": "flip-kick-2", "ticks": 1},
+        {"picture": "fly-kick-1", "ticks": 13}
+      ],
+      "strike": {"box": [96, 30, 74, 26], "damage": 23, "reaction": "flying-kick", "blocked_damage": 4},
+      "strike_from": 8,
+      "strike_ticks": 8,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "fly-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 9, "y": 0.53, "gravity": 0.531},
+            {"picture": "fly-kick-1", "down": 2, "ticks": 1, "y": 6.29}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
+            {"picture": "flip-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "fly-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 6, "y": 0.53, "gravity": 0.532},
+            {"ticks": 3, "x": -3},
+            {"picture": "fly-kick-1", "down": 2, "ticks": 1, "x": 0, "y": 6.29}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
+            {"picture": "flip-kick-1", "ticks": 3},
+            {"picture": "stance-1", "ticks": 10}
+          ]
+        },
+        {"do": "end"}
+      ]
     },
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 20, "x": 0, "y": 0},
+        {"ticks": 7, "y": 0.53, "gravity": 0.532},
+        {"picture": "fly-kick-1", "down": 2, "ticks": 1, "y": 5.53}
+      ],
+      "strike": {"box": [96, 30, 74, 26], "damage": 23, "reaction": "flying-kick", "blocked_damage": 4},
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "fly-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 9, "y": 0.53, "gravity": 0.531},
+            {"picture": "fly-kick-1", "down": 2, "ticks": 1, "y": 6.29}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
+            {"picture": "flip-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "fly-kick-1", "ticks": 20, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 6, "y": 0.53, "gravity": 0.532},
+            {"ticks": 3, "x": -3},
+            {"picture": "fly-kick-1", "down": 2, "ticks": 1, "x": 0, "y": 6.29}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
+            {"picture": "flip-kick-1", "ticks": 3},
+            {"picture": "stance-1", "ticks": 10}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "lands": true
+    },
+    {
+      "do": "motion",
+      "poses": [{"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0}, {"picture": "flip-kick-1", "ticks": 3}]
+    },
     {"do": "end"}
   ]
 }

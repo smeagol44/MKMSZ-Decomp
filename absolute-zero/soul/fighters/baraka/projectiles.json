@@ -4,7 +4,7 @@
     "speed": 16,
     "at": [0, -10],
     "level": "body",
-    "strike": {"box": [125, 24, 69, 9], "damage": 24, "blocked_damage": 6, "reaction": "spark"},
-    "sound": "spark"
+    "strike": {"box": [111, 28, 73, 16], "damage": 24, "blocked_damage": 6, "reaction": "spark"},
+    "impact": {"x": 16, "y": 10, "sound": "fury"}
   }
 }

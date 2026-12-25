@@ -1,1 +1,5 @@
-{"netted": {"do": "stand", "steps": 44}, "blast": {"do": "knockback", "x": 3.2, "y": -15.2, "gravity": 1.44}}
+{
+  "bomb-far": {"do": "stagger", "push": 7.2, "steps": 9},
+  "netted": {"do": "stand", "steps": 44},
+  "blast": {"do": "knockback", "x": 3.2, "y": -15.2, "gravity": 1.44}
+}

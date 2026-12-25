@@ -201,9 +201,6 @@
     "fire-3": {"frame": "0x237c"},
     "fire-4": {"frame": "0x2390"},
     "fire-5": {"frame": "0x23a4"},
-    "fire-6": {"frame": "0x23b8"},
-    "fire-7": {"frame": "0x23cc"},
-    "fire-8": {"frame": "0x23e0"},
     "air-fire-1": {"frame": "0x24d0"},
     "air-fire-2": {"frame": "0x24e8"},
     "air-fire-3": {"frame": "0x2524"},
@@ -227,7 +224,6 @@
   },
   "sounds": {
     "fire": 81,
-    "fire-shout": 101,
     "scream": 100,
     "fly": 102,
     "throw-reach": 99,

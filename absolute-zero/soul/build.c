@@ -520,10 +520,14 @@ static void step_strikes(void *context, SoulStep *s)
         strike_part(w->b, s->v[MOTION_STRIKE]);
         for (SoulStep *p = &w->b->cast.book[s->v[MOTION_POSES]]; p->form != SOUL_NONE; ++p) {
             if (p->v[POSE_PICTURE] < 0) continue;
-            const Word drawn = sprite_shape(w->body, p->v[POSE_PICTURE], 0);
+            const Word drawn = sprite_shape(w->body, p->v[POSE_PICTURE], p->v[POSE_DOWN]);
             align(w->b, 4);
-            p->v[POSE_PICTURE] = (int32_t)HERE(w->b); /* a script of one picture */
+            put(w->b, 0);
+            const Word one = HERE(w->b); /* a script of one picture, which stays */
             link(w->b, drawn);
+            put(w->b, 1);
+            link(w->b, one);
+            p->v[POSE_PICTURE] = (int32_t)one;
         }
     }
     w->move->moves |= s->form == DO_MOVE || s->form == DO_MOTION;

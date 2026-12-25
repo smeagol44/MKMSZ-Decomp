@@ -1,1 +1,14 @@
-{"rings": {"palette": "rings", "flight": [["rings-1", 1], ["rings-2", 1], ["rings-3", 1], ["rings-4", 1]]}}
+{
+  "rings": {
+    "palette": "rings",
+    "flight": [
+      ["rings-5", 1], ["rings-1", 1], ["rings-2", 2], ["rings-3", 1], ["rings-4", 2],
+      ["rings-1", 1], ["rings-2", 2], ["rings-3", 1]
+    ],
+    "impact": [
+      ["rings-hit-1", 2], ["rings-hit-2", 2], ["rings-hit-3", 2], ["rings-hit-4", 2],
+      ["rings-hit-5", 2], ["rings-hit-6", 2], ["rings-hit-7", 2]
+    ],
+    "impact_palette": "rings-hit"
+  }
+}

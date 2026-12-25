@@ -207,21 +207,34 @@
     "rings-1": {"frame": "0x2308"},
     "rings-2": {"frame": "0x231c"},
     "rings-3": {"frame": "0x2330"},
-    "rings-4": {"frame": "0x2344"}
+    "rings-4": {"frame": "0x2344"},
+    "rings-5": {"frame": "0x2150"},
+    "rings-hit-1": {"frame": "0x2358"},
+    "rings-hit-2": {"frame": "0x236c"},
+    "rings-hit-3": {"frame": "0x2380"},
+    "rings-hit-4": {"frame": "0x2394"},
+    "rings-hit-5": {"frame": "0x23a8"},
+    "rings-hit-6": {"frame": "0x23bc"},
+    "rings-hit-7": {"frame": "0x23d0"}
   },
-  "palettes": {"body": {"from": "0xbb210"}, "rings": {"from": "0xbb38c"}},
+  "palettes": {"body": {"from": "0xbb210"}, "rings": {"from": "0xbb2dc"}, "rings-hit": {"from": "0xbb2dc"}},
   "sounds": {
     "rings": 210,
     "square": 181,
     "bicycle": 287,
-    "bicycle-shout": 98,
     "voice-attack-1": 109,
     "voice-attack-2": 110,
     "voice-hit-1": 107,
     "voice-hit-2": 108,
     "voice-launched-1": 114,
     "voice-jump-1": 111,
-    "voice-swept-1": 106
+    "voice-swept-1": 106,
+    "bicycle-kick": 89,
+    "bicycle-kick-2": 75,
+    "leg-grab": 87,
+    "leg-grab-2": 141,
+    "leg-grab-3": 66,
+    "rings-2": 187
   },
   "icons": {
     "ice-blast": {

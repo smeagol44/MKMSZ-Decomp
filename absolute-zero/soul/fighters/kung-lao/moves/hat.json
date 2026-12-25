@@ -5,12 +5,27 @@
   "commands": [{"press": "low-punch", "sequence": ["back", "forward"], "window": 20}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "throw"},
-    {"do": "animate", "animation": "hat", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "hat-1", "ticks": 3, "sound": "hat"},
+        {"picture": "hat-2", "ticks": 3},
+        {"picture": "hat-3", "ticks": 3},
+        {"picture": "hat-5", "ticks": 3},
+        {"picture": "hat-7", "ticks": 3}
+      ]
+    },
     {"do": "throw", "projectile": "hat"},
-    {"do": "wait", "steps": 6},
-    {"do": "finish", "rate": 1},
-    {"do": "animate", "animation": "hat-back", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "hat-back-1", "ticks": 3},
+        {"picture": "hat-back-2", "ticks": 3},
+        {"picture": "hat-back-3", "ticks": 28},
+        {"picture": "high-punch-1", "ticks": 5},
+        {"picture": "block-1", "ticks": 5}
+      ]
+    },
     {"do": "end"}
   ]
 }

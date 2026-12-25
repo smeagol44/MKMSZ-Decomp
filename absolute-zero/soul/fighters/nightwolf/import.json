@@ -223,8 +223,22 @@
     "cast-4": {"frame": "0x1874"},
     "cast-5": {"frame": "0x1888"}
   },
-  "art": {"arrow-1": {"frame": "0x2344"}, "arrow-2": {"frame": "0x2358"}, "red-shadow-1": {"frame": "0x29f8"}},
-  "palettes": {"body": {"from": "0xbb614"}, "arrow": {"from": "0xbb614"}, "red-shadow": {"from": "0xbb978"}},
+  "art": {
+    "arrow-1": {"frame": "0x2344"},
+    "arrow-2": {"frame": "0x2358"},
+    "red-shadow-1": {"frame": "0x29f8"},
+    "arrow-hit-1": {"frame": "0x236c"},
+    "arrow-hit-2": {"frame": "0x2380"},
+    "arrow-hit-3": {"frame": "0x2394"},
+    "arrow-hit-4": {"frame": "0x23a8"},
+    "arrow-hit-5": {"frame": "0x23bc"}
+  },
+  "palettes": {
+    "body": {"from": "0xbb614"},
+    "arrow": {"from": "0xbb69c"},
+    "red-shadow": {"from": "0xbb978"},
+    "arrow-hit": {"from": "0xbb69c"}
+  },
   "sounds": {
     "bow": 188,
     "arrow": 189,
@@ -237,7 +251,8 @@
     "voice-hit-2": 121,
     "voice-launched-1": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "arrow-2": 191
   },
   "icons": {
     "ice-blast": {

@@ -2,18 +2,17 @@
   "beam": {
     "art": "beam",
     "speed": 16,
-    "at": [0, 0],
+    "at": [12, 46],
     "level": "body",
-    "strike": {"box": [40, -17, 39, 36], "damage": 23, "blocked_damage": 3, "reaction": "beam"},
-    "sound": "beam"
+    "strike": {"box": [51, -15, 46, 22], "damage": 23, "blocked_damage": 3, "reaction": "beam"},
+    "impact": {"x": -8}
   },
   "air-beam": {
     "art": "beam",
     "speed": 16,
-    "at": [0, 0],
+    "at": [4.8, 13],
     "level": "body",
-    "strike": {"box": [40, -17, 39, 36], "damage": 23, "blocked_damage": 3, "reaction": "beam"},
-    "sound": "beam"
+    "strike": {"box": [51, -15, 46, 22], "damage": 23, "blocked_damage": 1, "reaction": "air-beam"}
   },
   "saw": {
     "art": "saw",

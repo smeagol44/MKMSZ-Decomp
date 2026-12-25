@@ -235,7 +235,6 @@
     "sai-2": {"frame": "0x38d0"},
     "sai-3": {"frame": "0x38f8"},
     "sai-4": {"frame": "0x38e4"},
-    "sai-5": {"frame": "0x390c"},
     "sai-hit-1": {"frame": "0x3920"},
     "sai-hit-2": {"frame": "0x3934"},
     "sai-hit-3": {"frame": "0x3948"},
@@ -245,25 +244,26 @@
   },
   "palettes": {
     "body": {"from": "0xbee74"},
-    "fan": {"from": "0xbee74"},
+    "fan": {"from": "0xbeeb8"},
     "sai": {"from": "0xbf0b8"},
-    "sai-hit": {"from": "0xbee74"}
+    "sai-hit": {"from": "0xbf0b8"},
+    "fan-hit": {"from": "0xbeeb8"}
   },
   "sounds": {
     "fan": 369,
     "lift": 371,
-    "square": 188,
     "sai": 373,
     "teleport": 185,
     "roll": 176,
-    "kick": 372,
     "voice-attack-1": 109,
     "voice-attack-2": 110,
     "voice-hit-1": 107,
     "voice-hit-2": 108,
     "voice-launched-1": 114,
     "voice-jump-1": 111,
-    "voice-swept-1": 106
+    "voice-swept-1": 106,
+    "fan-2": 370,
+    "roll-2": 75
   },
   "icons": {
     "ice-blast": {

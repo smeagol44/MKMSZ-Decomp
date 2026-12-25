@@ -1,23 +1,16 @@
 {
   "lightning": {
     "art": "lightning",
-    "speed": 15.99998,
-    "at": [-30, -36],
-    "checks": [{"box": [101, 85, 64, 16]}, {"box": [101, 85, 64, 16]}],
-    "strike": {"box": [133, 85, 60, 16], "damage": 22, "blocked_damage": 4, "reaction": "lightning"},
-    "impact": {"at": "enemy", "x": -109, "follow": true}
+    "at": [0, 0],
+    "strike": {"box": [98, 33, 64, 15], "damage": 22, "blocked_damage": 4, "reaction": "lightning"},
+    "impact": {"x": -5, "follow": true},
+    "speeds": [0, 0, 0, 8, 16]
   },
   "reverse-lightning": {
     "art": "lightning",
-    "speed": 15.99998,
-    "at": [-30, -36],
-    "checks": [{"box": [101, 85, 64, 16]}, {"box": [101, 85, 64, 16]}],
-    "strike": {
-      "box": [133, 85, 60, 16],
-      "damage": 22,
-      "blocked_damage": 4,
-      "reaction": "lightning-toward"
-    },
+    "speed": 0,
+    "at": [0, 0],
+    "strike": {"box": [98, 33, 64, 15], "damage": 22, "blocked_damage": 4, "reaction": "reverse-lightning"},
     "impact": {"at": "enemy", "x": -109, "follow": true},
     "wrap": 5
   }

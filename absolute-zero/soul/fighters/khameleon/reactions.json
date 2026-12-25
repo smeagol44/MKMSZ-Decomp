@@ -1,8 +1,4 @@
 {
-  "cut": {"do": "stagger", "push": 8},
-  "sai": {"do": "stagger", "push": 9.6},
-  "tele-kick": {"do": "stagger", "push": 10},
-  "roll": {"do": "knockback", "x": 4.8, "y": -12.0, "gravity": 1.6},
   "floating": {
     "do": "lifted",
     "height": 60,
@@ -13,5 +9,9 @@
     "x": 0,
     "y": 0,
     "gravity": 1.7
-  }
+  },
+  "fan": {"do": "stagger", "push": 4.8, "steps": 18},
+  "roll": {"do": "knockback", "x": -5.6, "y": -12, "gravity": 1.27},
+  "sai": {"do": "stagger", "push": 6.4, "steps": 14},
+  "teleport-kick": {"do": "stagger", "push": 4.8, "steps": 14}
 }

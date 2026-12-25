@@ -1,4 +1,12 @@
 {
-  "arrow": {"palette": "arrow", "flight": [["arrow-1", 2], ["arrow-2", 2]]},
+  "arrow": {
+    "palette": "arrow",
+    "flight": [["arrow-1", 2], ["arrow-2", 2]],
+    "impact": [
+      ["arrow-2", 2], ["arrow-hit-1", 2], ["arrow-hit-2", 2], ["arrow-hit-3", 2],
+      ["arrow-hit-4", 2], ["arrow-hit-5", 2]
+    ],
+    "impact_palette": "arrow-hit"
+  },
   "red-shadow": {"palette": "red-shadow", "flight": [["red-shadow-1", 1]]}
 }

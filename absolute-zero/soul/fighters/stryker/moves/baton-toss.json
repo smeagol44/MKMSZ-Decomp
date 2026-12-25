@@ -5,26 +5,53 @@
   "commands": [{"press": "low-kick", "sequence": ["forward", "forward"], "window": 24}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "rush"},
-    {"do": "show", "animation": "toss", "frame": 0},
-    {"do": "move", "speed": 19.2},
     {
-      "do": "strike",
-      "strike": {"box": [70, 0, 60, 100], "damage": 24, "blocked_damage": 4, "reaction": "tossed"},
-      "steps": 12,
+      "do": "motion",
+      "poses": [
+        {"picture": "high-kick-1", "ticks": 1, "sound": "baton-toss"},
+        {"picture": "high-kick-2", "ticks": 1},
+        {"picture": "high-kick-3", "ticks": 1},
+        {"picture": "high-kick-4", "ticks": 1},
+        {"picture": "low-kick-1", "ticks": 1},
+        {"picture": "low-kick-2", "ticks": 7},
+        {"picture": "low-kick-1", "ticks": 3},
+        {"picture": "high-kick-4", "ticks": 3},
+        {"picture": "high-kick-3", "ticks": 3},
+        {"picture": "high-kick-2", "ticks": 3},
+        {"picture": "high-kick-1", "ticks": 3}
+      ],
+      "strike": {"box": [99, 45, 77, 15], "damage": 21, "reaction": "baton-toss", "blocked_damage": 4},
+      "strike_from": 6,
+      "strike_ticks": 6,
       "hit": [
-        {"do": "stop"},
-        {"do": "next", "frames": 1},
         {
-          "do": "repeat",
-          "count": 5,
-          "steps": [{"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-2", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "low-kick-1", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
         },
-        {"do": "finish", "rate": 2},
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-2", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "low-kick-1", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
+        },
         {"do": "end"}
       ]
     },
-    {"do": "stop"},
     {"do": "end"}
   ]
 }

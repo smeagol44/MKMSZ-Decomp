@@ -10,5 +10,6 @@
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.671},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 100, "length": 0.917},
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 100, "length": 0.896},
-  "reel": {"any": ["reel-1", "reel-2"]}
+  "reel": {"any": ["reel-1", "reel-2"]},
+  "teleport-uppercut": {"wave": "sounds/teleport-uppercut.wav", "level": 112, "length": 0.188}
 }

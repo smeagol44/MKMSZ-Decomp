@@ -6,11 +6,29 @@
   "commands": [{"press": "high-punch", "sequence": ["back", "back"], "window": 20}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "hover"},
-    {"do": "show", "animation": "beam", "frame": 2},
+    {
+      "do": "motion",
+      "poses": [{"picture": "saw-throw-1", "ticks": 2, "sound": "beam-shout"}, {"picture": "saw-throw-2", "ticks": 2}]
+    },
     {"do": "throw", "projectile": "air-beam"},
-    {"do": "wait", "steps": 3},
-    {"do": "leap", "y": 0, "gravity": 1.6},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 3, "x": -4.8},
+        {"ticks": 3, "x": 0},
+        {"picture": "saw-throw-1", "ticks": 4},
+        {"ticks": 13, "y": 1.69, "gravity": 0.425},
+        {"picture": "saw-throw-1", "down": 5, "ticks": 1, "y": 5.13}
+      ],
+      "lands": true
+    },
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-beam"},
+        {"picture": "jump-1", "ticks": 3}
+      ]
+    },
     {"do": "end"}
   ]
 }

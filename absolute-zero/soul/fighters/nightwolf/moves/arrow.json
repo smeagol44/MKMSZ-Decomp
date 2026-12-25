@@ -5,12 +5,28 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "back"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "bow"},
-    {"do": "animate", "animation": "bow", "rate": 1},
-    {"do": "sound", "sound": "arrow"},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "bow-1", "ticks": 3, "sound": "bow"},
+        {"picture": "bow-3", "ticks": 3},
+        {"picture": "bow-5", "ticks": 3},
+        {"picture": "bow-7", "ticks": 3},
+        {"picture": "bow-9", "ticks": 3},
+        {"picture": "bow-11", "ticks": 3}
+      ]
+    },
     {"do": "throw", "projectile": "arrow"},
-    {"do": "wait", "steps": 5},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "bow-13", "ticks": 24},
+        {"picture": "bow-7", "ticks": 3},
+        {"picture": "bow-5", "ticks": 3},
+        {"picture": "bow-3", "ticks": 3},
+        {"picture": "bow-1", "ticks": 4}
+      ]
+    },
     {"do": "end"}
   ]
 }

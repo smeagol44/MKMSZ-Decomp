@@ -1,7 +1,9 @@
 {
   "missile": {
     "palette": "missile",
-    "flight": [["missile-1", 1], ["missile-2", 1], ["missile-3", 1], ["missile-4", 1], ["missile-5", 1]],
-    "loop": 3
+    "flight": [
+      ["missile-1", 2], ["missile-2", 2], ["missile-3", 2], ["missile-4", 2], ["missile-5", 2],
+      ["missile-4", 1]
+    ]
   }
 }

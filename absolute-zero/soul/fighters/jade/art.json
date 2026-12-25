@@ -2,8 +2,14 @@
   "boomerang": {
     "palette": "boomerang",
     "flight": [
-      ["boomerang-1", 1], ["boomerang-2", 1], ["boomerang-3", 1], ["boomerang-4", 1],
-      ["boomerang-5", 1], ["boomerang-6", 1], ["boomerang-7", 1]
-    ]
+      ["boomerang-8", 1], ["boomerang-1", 1], ["boomerang-2", 1], ["boomerang-3", 1],
+      ["boomerang-4", 1], ["boomerang-5", 1], ["boomerang-6", 1], ["boomerang-7", 1],
+      ["boomerang-1", 1], ["boomerang-2", 1]
+    ],
+    "impact": [
+      ["boomerang-4", 1], ["boomerang-5", 1], ["boomerang-6", 1], ["boomerang-7", 1],
+      ["boomerang-1", 1], ["boomerang-2", 1], ["boomerang-3", 1]
+    ],
+    "impact_palette": "boomerang-hit"
   }
 }

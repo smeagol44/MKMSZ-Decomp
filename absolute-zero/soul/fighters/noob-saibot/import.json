@@ -199,7 +199,8 @@
     "cast-2": {"frame": "0x205c"},
     "cast-3": {"frame": "0x2070"},
     "cast-4": {"frame": "0x2084"},
-    "cast-5": {"frame": "0x2098"}
+    "cast-5": {"frame": "0x2098"},
+    "teleport-slam-1": {"frame": "0x29d0"}
   },
   "art": {
     "cloud-1": {"frame": "0x3730"},
@@ -207,13 +208,17 @@
     "cloud-3": {"frame": "0x3758"},
     "cloud-4": {"frame": "0x3770"},
     "cloud-5": {"frame": "0x3788"},
-    "cloud-6": {"frame": "0x379c"},
     "cloud-7": {"frame": "0x37b0"},
     "shadow-1": {"frame": "0x2638"},
     "shadow-2": {"frame": "0x2624"},
     "shadow-3": {"frame": "0x3318"}
   },
-  "palettes": {"body": {"from": "0xbe6cc"}, "cloud": {"from": "0xbe974"}, "shadow": {"from": "0xbe6cc"}},
+  "palettes": {
+    "body": {"from": "0xbe6cc"},
+    "cloud": {"from": "0xbe974"},
+    "shadow": {"from": "0xbe6cc"},
+    "cloud-hit": {"from": "0xbe974"}
+  },
   "sounds": {
     "fireball": 272,
     "teleport": 270,
@@ -224,7 +229,11 @@
     "voice-hit-2": 121,
     "voice-launched-1": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "cloud": 101,
+    "disabler": 81,
+    "teleport-slam": 75,
+    "teleport-slam-2": 125
   },
   "icons": {
     "ice-blast": {

@@ -1,12 +1,11 @@
 {
   "orb": {
     "art": "orb",
-    "speed": 16,
-    "at": [0, 0],
+    "at": [0, -9],
     "level": "body",
-    "strike": {"box": [148, 37, 43, 34], "damage": 20, "blocked_damage": 3, "reaction": "orb"},
-    "sound": "orb",
-    "impact": {"sound": "orb-hit"}
+    "strike": {"box": [84, 48, 43, 18], "damage": 20, "blocked_damage": 3, "reaction": "orb"},
+    "impact": {"sound": "orb-hit", "x": -27, "follow": true},
+    "speeds": [0, 0, 0, 0, 16]
   },
   "bolt": {
     "art": "bolt",
@@ -14,7 +13,8 @@
     "speed": 0,
     "at": [-45, -45],
     "level": "body",
-    "strike": {"box": [90, 0, 100, 165], "damage": 9, "blocked_damage": 3, "reaction": "bolt"},
-    "life": 14
+    "strike": {"box": [100, 123, 50, 87], "damage": 9, "blocked_damage": 3, "reaction": "bolt"},
+    "life": 14,
+    "impact": {"sound": "bolt"}
   }
 }

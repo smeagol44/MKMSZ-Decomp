@@ -2,10 +2,10 @@
   "ice": {
     "art": "ice",
     "speed": 16,
-    "at": [36, 50],
+    "at": [38, 47],
     "level": "body",
     "strike": {"box": [112, -14, 90, 28], "damage": 0, "blocked_damage": 0, "reaction": "freeze"},
-    "sound": "ice"
+    "impact": {"x": -11, "sound": "ice-2"}
   },
   "ground-ice": {
     "art": "ground-ice",

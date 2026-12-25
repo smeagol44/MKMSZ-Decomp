@@ -13,7 +13,7 @@ enum Game {
     G_PAUSED_CLOCK = 0xa7f60,
     G_LOCK = 0xbf308,       /* no other special action */
     G_BUSY = 0x2e7de8,
-    G_BLOCKED = 0x2ecd88,   /* the last contact was blocked */
+    G_NO_BLOCKS = 0xc0938, G_BLOCKED = 0x2ecd88,   /* the last contact was blocked */
     G_EXPERIENCE = 0x11200c,
     G_SOUND = 0x2c1188,     /* parameters for a sound */
     G_CONTROLLERS = 0x111eac, G_ACTORS = 0x111c98,
@@ -261,10 +261,16 @@ static Word enemy_within(Machine *s, int range)
 
 /* A strike of the current process against everyone it may hit: whether it
  * connected, and with `blocked` how. */
+enum { GRABS = 3 };
 static bool strike(Act *x, Word record, bool *blocked)
 {
     Machine *s = x->s;
+    /* The game's enemies block whatever they see coming, so a grab says that nobody can. */
+    const bool grab = H(record + 12) == GRABS;
+    const Word blocks = H(VA(G_NO_BLOCKS));
+    if (grab) PH(VA(G_NO_BLOCKS), 1);
     const bool hit = (CALL(F_STRIKE, record, 0) & 0xffff) == HIT;
+    if (grab) PH(VA(G_NO_BLOCKS), blocks);
     if (blocked) *blocked = hit && H(VA(G_BLOCKED));
     return hit;
 }
@@ -940,7 +946,11 @@ static void action(Act *x)
             NEXT;
         }
         if (p->form == DO_BEHIND) {
-            behind(s, x->frame, q[COUNT_VALUE]);
+            behind(s, x->frame, q[BEHIND_DISTANCE]);
+            if (q[BEHIND_HEIGHT]) {
+                PW(actor(s) + A_Y, W(actor(s) + A_Y) - q[BEHIND_HEIGHT] * 256);
+                hover(s);
+            }
             NEXT;
         }
         if (p->form == DO_ABOVE) {
@@ -1057,13 +1067,15 @@ static void action(Act *x)
             PW(actor(s) + A_XSPEED, 0);
             PW(actor(s) + A_YSPEED, 0);
             if (q[MOTION_LANDS] && W(actor(s) + A_Y) < W(current(s) + C_GROUND)) {
-                /* The rest of the way is the game's own fall. */
+                /* The rest of the way is the game's own fall, and he does fall. */
+                enum { USUAL_PULL = 27800 };
+                if (v[MOTION + M_GRAVITY] < USUAL_PULL / 4) v[MOTION + M_GRAVITY] = USUAL_PULL;
                 PW(current(s) + C_EACH_STEP, 0);
                 more(x, 0, 13);
                 more(x, 1, (Word)-1);
                 v[SPEED_NOW] = v[MOTION + M_X] / 3 * 4;
                 if (((uint16_t)CALL(F_SIDE, current(s)) == 0x8000) != (v[SPEED_NOW] < 0)) v[SPEED_NOW] = -v[SPEED_NOW];
-                DO(16, F_JUMP, actor(s), (Word)v[SPEED_NOW], (Word)(v[MOTION + M_Y] / 3 * 4), (Word)(v[MOTION + M_GRAVITY] / 3 * 4));
+                DO(16, F_JUMP, actor(s), (Word)v[SPEED_NOW], (Word)(v[MOTION + M_Y] / 3 * 4 - v[MOTION + M_GRAVITY] * 2), (Word)(v[MOTION + M_GRAVITY] / 3 * 4));
                 NEXT;
             }
             if (W(actor(s) + A_Y) < W(current(s) + C_GROUND)) NEXT;
@@ -1564,6 +1576,12 @@ static void shot_process(Act *x)
                 PH(a + A_FLAGS, H(a + A_FLAGS) ^ LEFT);
                 CALL(F_OFFSET, a, (Word)impact[IMPACT_X], 0);
             }
+        } else if (impact && (impact[IMPACT_FOLLOW] || impact[IMPACT_X] || impact[IMPACT_Y])) {
+            /* Where it was when it hit, seen from the one that was hit. */
+            const Word enemy = impact[IMPACT_FOLLOW] ? (Word)W(player(s) + C_ENEMY) : 0;
+            CALL(F_OFFSET, actor(s), (Word)impact[IMPACT_X], (Word)impact[IMPACT_Y]);
+            v[ENEMY] = (int32_t)enemy;
+            v[ENEMY_ACTOR] = enemy ? W(enemy + C_ACTOR) : 0;
         }
         set_cursor(s, art->impact);
         for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) v[KEPT + i] = W(actor(s) + follows[i]) - W((Word)v[ENEMY_ACTOR] + follows[i]);
@@ -1747,7 +1765,16 @@ static void reaction(Act *x)
         PW(current(s) + C_ARG, H(actor(s) + A_FLAGS) & LEFT ? r->v[STAGGER_PUSH] : -r->v[STAGGER_PUSH]);
         CALL(F_MONK, actor(s));
         CALL(F_SPEED, actor(s), (Word)W(current(s) + C_ARG));
-        DO(5, F_PLAY_PRIMARY, 6, HIT_POSE);
+        if (r->v[STAGGER_STEPS]) {
+            /* As long as it is told, and the pose stays at its last picture. */
+            pose(s, HIT_POSE);
+            for (v[COUNT] = 0; v[COUNT] < r->v[STAGGER_STEPS]; ++v[COUNT]) {
+                if (v[COUNT] % 3 == 0 && W(W(current(s) + C_CURSOR))) advance(s);
+                SLEEP(22, 1);
+            }
+            halt(s);
+        } else
+            DO(5, F_PLAY_PRIMARY, 6, HIT_POSE);
         DO(6, F_EXIT, actor(s));
         leave(x, 0);
         return;

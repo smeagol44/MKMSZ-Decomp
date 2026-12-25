@@ -6,28 +6,70 @@
   "commands": [{"press": "high-punch", "sequence": ["back", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "animate", "animation": "gun", "rate": 2},
     {
-      "do": "repeat",
-      "count": 5,
-      "steps": [
-        {"do": "sound", "sound": "gun"},
-        {"do": "next", "frames": 1},
+      "do": "motion",
+      "poses": [
+        {"picture": "gun-1", "ticks": 2},
+        {"picture": "gun-2", "ticks": 2},
+        {"picture": "gun-3", "ticks": 2},
+        {"picture": "gun-4", "ticks": 2},
+        {"picture": "gun-3", "ticks": 7},
+        {"ticks": 4, "sound": "bang"},
+        {"ticks": 4, "sound": "bang"},
+        {"ticks": 4, "sound": "bang"},
+        {"ticks": 4, "sound": "bang"},
+        {"ticks": 4, "sound": "bang"},
+        {"ticks": 4, "sound": "bang"},
+        {"ticks": 3, "sound": "bang"},
+        {"picture": "gun-4", "ticks": 2},
+        {"picture": "gun-3", "ticks": 2},
+        {"picture": "gun-2", "ticks": 2},
+        {"picture": "gun-1", "ticks": 2}
+      ],
+      "strike": {"box": [170, 46, 139, 41], "damage": 20, "reaction": "riot-gun", "blocked_damage": 4},
+      "strike_from": 11,
+      "strike_ticks": 32,
+      "hit": [
         {
-          "do": "strike",
-          "strike": {
-            "box": [420, 51, 400, 46],
-            "damage": 7,
-            "blocked_damage": 2,
-            "reaction": "shot"
-          },
-          "steps": 1
+          "do": "motion",
+          "poses": [
+            {"picture": "gun-3", "ticks": 4, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"picture": "gun-4", "ticks": 2, "sound": "bang"},
+            {"picture": "gun-3", "ticks": 2},
+            {"picture": "gun-2", "ticks": 2},
+            {"picture": "gun-1", "ticks": 2}
+          ]
         },
-        {"do": "next", "frames": 1},
-        {"do": "wait", "steps": 2}
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "gun-3", "ticks": 4, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"ticks": 4, "sound": "bang"},
+            {"picture": "gun-4", "ticks": 2, "sound": "bang"},
+            {"picture": "gun-3", "ticks": 2},
+            {"picture": "gun-2", "ticks": 2},
+            {"picture": "gun-1", "ticks": 2}
+          ]
+        },
+        {"do": "end"}
       ]
     },
-    {"do": "wait", "steps": 5},
     {"do": "end"}
   ]
 }

@@ -213,24 +213,30 @@
     "cast-4": {"frame": "0x1a98", "over": "0x1aac", "over_map": 1},
     "cast-5": {"frame": "0x1a98", "over": "0x1ac4", "over_map": 1}
   },
-  "art": {"skull-1": {"frame": "0x2784"}, "skull-2": {"frame": "0x2798"}, "skull-3": {"frame": "0x27ac"}},
+  "art": {
+    "skull-1": {"frame": "0x2784"},
+    "skull-2": {"frame": "0x2798"},
+    "skull-3": {"frame": "0x27ac"},
+    "skull-4": {"frame": "0x2680"}
+  },
   "palettes": {
     "body": {"from": "0xbc894"},
-    "skull": {"from": "0xbd100"},
+    "skull": {"from": "0xbc91c"},
     "rising": {"from": "0xbd100"},
     "rising-hit": {"from": "0xbd100"}
   },
   "sounds": {
     "skull": 208,
     "rise": 209,
-    "morph": 211,
     "voice-attack-1": 136,
     "voice-hit-1": 134,
     "voice-hit-2": 135,
     "voice-launched-1": 140,
     "voice-launched-2": 141,
     "voice-jump-1": 137,
-    "voice-swept-1": 133
+    "voice-swept-1": 133,
+    "skull-2": 210,
+    "volcanic-skulls": 66
   },
   "icons": {
     "ice-blast": {

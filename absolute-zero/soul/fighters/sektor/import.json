@@ -202,7 +202,8 @@
     "explosion-6": {"shared": "0xcc8f0", "pairs": "0x906a90"},
     "explosion-7": {"shared": "0xcc904", "pairs": "0x906a90"},
     "explosion-8": {"shared": "0xcc918", "pairs": "0x906a90"},
-    "target-1": {"part": "0x2c64"}
+    "target-1": {"part": "0x2c64"},
+    "missile-3": {"frame": "0x267c"}
   },
   "palettes": {
     "body": {"from": "0xbc12c"},
@@ -227,7 +228,8 @@
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
-    "voice-launched-2": 144
+    "voice-launched-2": 144,
+    "teleport-uppercut": 75
   },
   "icons": {
     "ice-blast": {

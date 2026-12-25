@@ -60,7 +60,8 @@ enum { SHOW_ANIMATION, SHOW_FRAME, SHOW_FOOTSTEPS };
 enum { BEGIN_FACE };
 enum { SOUND_NAME };
 enum { ANIMATE_ANIMATION, ANIMATE_RATE, ANIMATE_QUICK };
-enum { COUNT_VALUE };                       /* next, finish, wait, move, behind */
+enum { COUNT_VALUE };                       /* next, finish, wait, move */
+enum { BEHIND_DISTANCE, BEHIND_HEIGHT };
 enum { CARRY_STEPS, CARRY_EVERY };
 enum { SINK_ANIMATION, SINK_SPEED, SINK_GRAVITY };
 enum { RISE_ANIMATION, RISE_STRIKE, RISE_FROM };
@@ -81,7 +82,7 @@ enum { VANISH_EVERY, VANISH_DRAIN };
 /* The ticks of a motion are half steps. A value that a pose doesn't give is
  * SAME: the one before it goes on. */
 enum { MOTION_POSES, MOTION_STRIKE, MOTION_FROM, MOTION_TICKS, MOTION_HIT, MOTION_BLOCKED, MOTION_LANDS, MOTION_PASSES };
-enum { POSE_PICTURE, POSE_TICKS, POSE_X, POSE_Y, POSE_GRAVITY, POSE_SHIFT_X, POSE_SHIFT_Y, POSE_TURN, POSE_SOUND };
+enum { POSE_PICTURE, POSE_TICKS, POSE_X, POSE_Y, POSE_GRAVITY, POSE_SHIFT_X, POSE_SHIFT_Y, POSE_TURN, POSE_SOUND, POSE_DOWN };
 #define SAME INT32_MAX
 /* Footsteps of an animation that repeats: two sounds in turn, right before
  * two of its frames. */
@@ -100,7 +101,7 @@ enum { LEVEL_LOW, LEVEL_BODY }; /* how high above its place it is drawn */
 enum { PLACE_HIM, PLACE_ENEMY, PLACE_FLOOR }; /* where it starts: the floor below the enemy */
 enum { FLOOR_NONE, FLOOR_STOP, FLOOR_BOUNCE, FLOOR_BURST };
 enum { CHECK_X, CHECK_Y, CHECK_WIDTH, CHECK_HEIGHT };
-enum { IMPACT_SOUND, IMPACT_EFFECT, IMPACT_AT, IMPACT_X, IMPACT_FOLLOW };
+enum { IMPACT_SOUND, IMPACT_EFFECT, IMPACT_AT, IMPACT_X, IMPACT_FOLLOW, IMPACT_Y };
 enum { AT_PROJECTILE, AT_ENEMY };
 enum { HOMING_PHASES, HOMING_AIM, HOMING_WITHIN, HOMING_STEER, HOMING_SPEED, HOMING_DAMPING, HOMING_TIME, HOMING_START, HOMING_MARKER,
        HOMING_MARKER_X, HOMING_MARKER_Y, HOMING_TRAIL };
@@ -110,7 +111,7 @@ enum { ROPE_REACH, ROPE_POSE, ROPE_FRAME };
 /* ---- Reactions ----------------------------------------------------------- */
 
 enum { KNOCK_X, KNOCK_Y, KNOCK_GRAVITY };
-enum { STAGGER_PUSH, STAGGER_BLINK };
+enum { STAGGER_PUSH, STAGGER_BLINK, STAGGER_STEPS };
 enum { BLINK_COLOR, BLINK_COUNT, BLINK_STEPS }; /* the color: 0xrrggbb */
 enum { FREEZE_STEPS };
 enum { CARRIED_STEPS, CARRIED_MARGIN, CARRIED_GRAVITY };

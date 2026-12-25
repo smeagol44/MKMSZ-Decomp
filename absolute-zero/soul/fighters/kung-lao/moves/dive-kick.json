@@ -5,19 +5,81 @@
   "commands": [{"press": "high-kick", "sequence": ["down"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "dive"},
-    {"do": "show", "animation": "dive", "frame": 1},
     {
-      "do": "leap",
-      "forward": 12.8,
-      "y": 10,
-      "gravity": 0.8,
-      "strike": {"box": [64, 10, 84, 110], "damage": 15, "blocked_damage": 2, "reaction": "dive"},
-      "strike_when": "always",
-      "back_x": -6,
-      "back_y": -6.8
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-3", "ticks": 1, "x": 6.4, "y": 2.76, "sound": "voice-attack-1"},
+        {"picture": "flip-punch-1", "ticks": 2, "y": 2.98, "gravity": 0.21},
+        {"picture": "flip-kick-1", "ticks": 2},
+        {"picture": "flip-kick-2", "ticks": 10},
+        {"ticks": 1},
+        {"ticks": 1, "y": 7.68}
+      ],
+      "strike": {"box": [84, 47, 48, 9], "damage": 15, "reaction": "dive-kick", "blocked_damage": 2},
+      "strike_from": 6,
+      "strike_ticks": 12,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "flip-kick-2", "ticks": 6, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 14, "y": 0.43, "gravity": 0.425},
+            {"ticks": 1, "y": 8.96}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "dive-kick"},
+            {"picture": "jump-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "flip-kick-2", "ticks": 1, "x": -0.2, "y": -5.63, "gravity": 0},
+            {"picture": "forward-flip-6", "ticks": 3, "y": -5.31, "gravity": 0.32},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 1, "x": -3},
+            {"ticks": 1, "x": -0.2},
+            {"ticks": 1, "y": 10.76}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "forward-flip-2", "down": 7, "ticks": 1, "y": 0.65},
+            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "dive-kick"},
+            {"picture": "jump-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "lands": true
     },
-    {"do": "wait", "steps": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "dive-kick"},
+        {"picture": "jump-1", "ticks": 3}
+      ]
+    },
     {"do": "end"}
   ]
 }

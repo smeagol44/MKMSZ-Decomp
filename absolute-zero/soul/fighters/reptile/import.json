@@ -218,7 +218,6 @@
     "acid-2": {"frame": "0x3188"},
     "acid-3": {"frame": "0x319c"},
     "acid-4": {"frame": "0x31b0"},
-    "acid-5": {"frame": "0x31c4"},
     "acid-hit-1": {"frame": "0x31d8", "mirror": true, "origin": [-152, -23]},
     "acid-hit-2": {"frame": "0x31ec", "mirror": true, "origin": [-152, -18]},
     "acid-hit-3": {"frame": "0x3200", "mirror": true, "origin": [-152, -15]},
@@ -257,7 +256,10 @@
     "voice-hit-2": 121,
     "voice-launched-1": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "elbow-dash": 84,
+    "elbow-dash-2": 86,
+    "elbow-dash-3": 75
   },
   "icons": {
     "ice-blast": {

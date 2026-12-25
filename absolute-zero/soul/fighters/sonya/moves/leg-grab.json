@@ -5,14 +5,50 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "down"], "window": 24}],
   "program": [
     {"do": "begin"},
-    {"do": "animate", "animation": "leg-grab", "rate": 1},
     {
-      "do": "strike",
-      "strike": {"box": [110, -10, 90, 90], "damage": 24, "blocked_damage": 3, "reaction": "thrown"},
-      "steps": 4
+      "do": "motion",
+      "poses": [
+        {"picture": "leg-grab-1", "ticks": 1, "x": 9, "sound": "leg-grab-3"},
+        {"ticks": 1, "x": 0},
+        {"picture": "leg-grab-2", "ticks": 1, "x": 9},
+        {"ticks": 1, "x": 0},
+        {"picture": "leg-grab-3", "ticks": 1, "x": 9},
+        {"ticks": 1, "x": 0},
+        {"picture": "leg-grab-4", "ticks": 1},
+        {"picture": "leg-grab-5", "ticks": 1},
+        {"picture": "leg-grab-6", "ticks": 1},
+        {"picture": "leg-grab-7", "ticks": 22},
+        {"picture": "leg-grab-6", "ticks": 5},
+        {"picture": "leg-grab-5", "ticks": 5},
+        {"picture": "leg-grab-4", "ticks": 5},
+        {"picture": "leg-grab-3", "ticks": 5},
+        {"picture": "leg-grab-2", "ticks": 5},
+        {"picture": "leg-grab-1", "ticks": 5}
+      ],
+      "strike": {"box": [110, 31, 72, 69], "damage": 0, "reaction": "leg-grab", "unblockable": true},
+      "strike_from": 10,
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "leg-grab-7", "ticks": 1, "x": 0, "y": 0, "gravity": 0, "sound": "leg-grab"},
+            {"ticks": 29, "sound": "leg-grab-2"},
+            {"picture": "leg-grab-6", "ticks": 4},
+            {"picture": "leg-grab-5", "ticks": 4},
+            {"picture": "leg-grab-4", "ticks": 4},
+            {"picture": "leg-grab-3", "ticks": 4}
+          ],
+          "passes": true
+        },
+        {"do": "hurt", "damage": 35},
+        {
+          "do": "motion",
+          "poses": [{"picture": "leg-grab-2", "ticks": 5}, {"picture": "leg-grab-1", "ticks": 5}]
+        },
+        {"do": "end"}
+      ]
     },
-    {"do": "finish", "rate": 2},
-    {"do": "finish", "rate": 2},
     {"do": "end"}
   ]
 }

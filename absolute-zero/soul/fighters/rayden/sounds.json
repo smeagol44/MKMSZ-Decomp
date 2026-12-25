@@ -13,7 +13,6 @@
   },
   "appear": {"wave": "sounds/appear.wav", "level": 127, "length": 0.908},
   "torpedo-hit": {"wave": "sounds/torpedo-hit.wav", "level": 127, "length": 1.1},
-  "shout-1": {"wave": "sounds/shout-1.wav", "level": 127, "length": 1.387},
   "shout-2": {"wave": "sounds/shout-2.wav", "level": 127, "length": 1.117},
   "shout-3": {"wave": "sounds/shout-3.wav", "level": 127, "length": 1.954},
   "slam": {"wave": "sounds/slam.wav", "level": 127, "length": 0.546},
@@ -24,5 +23,5 @@
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 120, "length": 0.854},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283},
-  "torpedo-shout": {"any": ["shout-1", "shout-2", "shout-3"]}
+  "teleport": {"wave": "sounds/teleport.wav", "level": 127, "length": 0.662}
 }

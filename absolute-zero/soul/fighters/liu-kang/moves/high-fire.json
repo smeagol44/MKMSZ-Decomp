@@ -5,10 +5,127 @@
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 18}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "fire-shout"},
-    {"do": "animate", "animation": "high-fire", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "high-fire-1", "ticks": 4, "sound": "fire"},
+        {"picture": "high-fire-2", "ticks": 4},
+        {"picture": "high-fire-3", "ticks": 9}
+      ],
+      "strike": {"box": [58, 7, 43, 29], "damage": 22, "reaction": "high-fire", "blocked_damage": 3},
+      "strike_from": 16,
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
+    {
+      "do": "motion",
+      "poses": [{"ticks": 4}],
+      "strike": {"box": [121, 12, 108, 17], "damage": 22, "reaction": "high-fire", "blocked_damage": 3},
+      "strike_from": 3,
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
+    {
+      "do": "motion",
+      "poses": [{"ticks": 4}],
+      "strike": {"box": [153, 14, 92, 17], "damage": 22, "reaction": "high-fire", "blocked_damage": 3},
+      "strike_from": 3,
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
+    {"do": "motion", "poses": [{"ticks": 3}]},
     {"do": "throw", "projectile": "high-fire"},
-    {"do": "wait", "steps": 8},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 16}, {"picture": "high-fire-2", "ticks": 4}, {"picture": "high-fire-1", "ticks": 4}],
+      "strike": {"box": [192, 14, 108, 17], "damage": 22, "reaction": "high-fire", "blocked_damage": 3},
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-fire-3", "ticks": 16, "x": 0, "y": 0, "gravity": 0, "sound": "fire-shout"},
+            {"picture": "high-fire-2", "ticks": 4},
+            {"picture": "high-fire-1", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

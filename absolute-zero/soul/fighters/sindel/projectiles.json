@@ -1,11 +1,10 @@
 {
   "fire": {
     "art": "fire",
-    "speed": 16,
-    "at": [0, 0],
+    "speed": 12.8,
+    "at": [6, 27],
     "level": "body",
-    "strike": {"box": [142, -6, 46, 40], "damage": 20, "blocked_damage": 3, "reaction": "fire"},
-    "sound": "fire"
+    "strike": {"box": [74, 5, 43, 17], "damage": 20, "blocked_damage": 2, "reaction": "fire-2"}
   },
   "air-fire": {
     "art": "air-fire",

@@ -8,5 +8,9 @@
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 115, "length": 0.925},
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 115, "length": 1.008},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 85, "length": 0.192},
-  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.179}
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.179},
+  "cannonball": {"wave": "sounds/cannonball.wav", "level": 105, "length": 0.304},
+  "cannonball-2": {"wave": "sounds/cannonball-2.wav", "level": 112, "length": 0.188},
+  "cannonball-3": {"wave": "sounds/cannonball-3.wav", "level": 110, "length": 1.004},
+  "choke": {"wave": "sounds/choke.wav", "level": 115, "length": 2.433}
 }

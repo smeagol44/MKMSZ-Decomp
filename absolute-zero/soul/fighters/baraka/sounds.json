@@ -8,5 +8,9 @@
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 115, "length": 0.925},
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 115, "length": 1.008},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 85, "length": 0.192},
-  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.179}
+  "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.179},
+  "blade-fury": {"wave": "sounds/blade-fury.wav", "level": 105, "length": 0.304},
+  "blade-fury-2": {"wave": "sounds/blade-fury-2.wav", "level": 100, "length": 0.267},
+  "blade-spin": {"wave": "sounds/blade-spin.wav", "level": 110, "length": 1.479},
+  "blade-swipe": {"wave": "sounds/blade-swipe.wav", "level": 127, "length": 0.45}
 }

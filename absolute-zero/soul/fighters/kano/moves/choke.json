@@ -5,23 +5,88 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "forward"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "animate", "animation": "choke", "rate": 1},
     {
-      "do": "strike",
-      "strike": {"box": [80, 0, 70, 70], "damage": 8, "blocked_damage": 0, "reaction": "choked"},
-      "steps": 4,
+      "do": "motion",
+      "poses": [
+        {"picture": "choke-1", "ticks": 3},
+        {"picture": "choke-2", "ticks": 3},
+        {"picture": "choke-3", "ticks": 24},
+        {"picture": "choke-2", "ticks": 5},
+        {"picture": "choke-1", "ticks": 5}
+      ],
+      "strike": {"box": [98, 29, 63, 15], "damage": 0, "reaction": "choke", "blocked_damage": 1},
+      "strike_from": 9,
+      "strike_ticks": 6,
       "hit": [
         {
-          "do": "repeat",
-          "count": 3,
-          "steps": [{"do": "shake", "x": 2, "count": 3, "steps": 1}, {"do": "hurt", "damage": 6}]
+          "do": "motion",
+          "poses": [
+            {"picture": "choke-3", "ticks": 5, "x": 0, "y": 0, "gravity": 0, "sound": "choke"},
+            {"picture": "choke-4", "ticks": 5},
+            {"picture": "choke-5", "ticks": 5},
+            {"picture": "choke-6", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3},
+            {"picture": "choke-8", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3}
+          ]
         },
-        {"do": "wait", "steps": 4},
-        {"do": "finish", "rate": 2},
+        {"do": "hurt", "damage": 8},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "choke-6", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3},
+            {"picture": "choke-8", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3}
+          ]
+        },
+        {"do": "hurt", "damage": 8},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "choke-6", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3},
+            {"picture": "choke-8", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3}
+          ]
+        },
+        {"do": "hurt", "damage": 8},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "choke-6", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3},
+            {"picture": "choke-8", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3}
+          ]
+        },
+        {"do": "hurt", "damage": 8},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "choke-6", "ticks": 3},
+            {"picture": "choke-7", "ticks": 3},
+            {"picture": "choke-8", "ticks": 2},
+            {"ticks": 6, "shift_x": -3},
+            {"picture": "choke-3", "ticks": 2},
+            {"picture": "choke-2", "ticks": 2},
+            {"picture": "choke-1", "ticks": 2}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "choke-3", "ticks": 3, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "choke-2", "ticks": 5},
+            {"picture": "choke-1", "ticks": 5}
+          ]
+        },
         {"do": "end"}
       ]
     },
-    {"do": "finish", "rate": 2},
     {"do": "end"}
   ]
 }

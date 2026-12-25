@@ -205,10 +205,14 @@
     "cast-2": {"frame": "0x17f4"},
     "cast-3": {"frame": "0x1808"},
     "cast-4": {"frame": "0x181c"},
-    "cast-5": {"frame": "0x1830"}
+    "cast-5": {"frame": "0x1830"},
+    "teleport-1": {"frame": "0x2928"},
+    "teleport-2": {"frame": "0x293c"},
+    "teleport-3": {"frame": "0x2950"},
+    "teleport-4": {"frame": "0x2964"}
   },
   "art": {"hat-1": {"frame": "0x24dc"}, "hat-2": {"frame": "0x24f4"}, "hat-3": {"frame": "0x250c"}},
-  "palettes": {"body": {"from": "0xba99c"}, "hat": {"from": "0xbaaac"}},
+  "palettes": {"body": {"from": "0xba99c"}, "hat": {"from": "0xbaaac"}, "hat-hit": {"from": "0xbaaac"}},
   "sounds": {
     "hat": 283,
     "throw": 284,
@@ -222,7 +226,9 @@
     "voice-launched-1": 127,
     "voice-launched-2": 128,
     "voice-jump-1": 124,
-    "voice-swept-1": 119
+    "voice-swept-1": 119,
+    "dive-kick": 75,
+    "spin-2": 334
   },
   "icons": {
     "ice-blast": {

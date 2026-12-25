@@ -24,32 +24,66 @@ enum { WAIT = 200, WALK = 344, SETTLE = 6, STEPS_MOST = 400, ENEMIES = 4 };
 enum { PLAYER_ACTOR = 0x802e73dc, PLAYER = 0x802c1ac0, CONTROLLERS = 0x80111eac, ACTORS = 0x80111c98, CURRENT = 0x802ece20 };
 enum { STRIKE = 0x8002ba04, DAMAGE = 0x8002e1fc };
 enum { C_HEALTH = 0x654, C_ICE = 0x656, C_ACTION = 0x6aa, C_GROUND = 0x6b4, C_STATE = 0x6be, C_CLASS = 0x6d8, C_SLEEP = 0x6da, C_ACTOR = 0x6e0, C_CURSOR = 0x6e4 };
-enum { A_X = 0x2c, A_Y = 0x30, A_Z = 0x34, A_DRAWN = 0x38, A_CLASS = 0x72, A_FRAME = 0x74, A_FLAGS = 0x8c, A_FILE = 0x98, A_PATH = 0xdc };
-enum { LEFT = 0x10, REACTS = 4, SHOT = 0x700, EFFECT = 0x15 };
+enum { A_XSPEED = 0x14, A_X = 0x2c, A_Y = 0x30, A_Z = 0x34, A_DRAWN = 0x38, A_CLASS = 0x72, A_FRAME = 0x74, A_FLAGS = 0x8c, A_FILE = 0x98, A_PATH = 0xdc };
+enum { LEFT = 0x10, REACTS = 4, SHOT = 0x700, EFFECT = 0x15, BLOCKS = 0x700 };
 
 static const Extension *under;
 static char events[4096];
 static bool telling;
+static Word guards; /* the process of an enemy who blocks */
 
 static void tell(const char *format, int value)
 {
     const size_t used = strlen(events);
     snprintf(events + used, sizeof events - used, format, value);
 }
+/* What the package calls a sound and a picture of a move, or the game's own number. */
+static const Character *who;
+static const Build *build;
+static void tell_name(const char *what, const char *name, Word number)
+{
+    const size_t used = strlen(events);
+    if (name) snprintf(events + used, sizeof events - used, " %s %s", what, name);
+    else snprintf(events + used, sizeof events - used, " %s %x", what, number);
+}
 static void hear(void *context, const Sound *sound)
 {
     (void)context;
-    if (telling && sound->kind == SOUND_PLAY) tell(" sound %d", sound->event);
+    if (!telling || sound->kind != SOUND_PLAY) return;
+    const char *name = NULL;
+    for (unsigned i = 0; build && who && i < build->cast.sounds; ++i)
+        for (unsigned k = 0; k < build->cast.sound[i].count && !who->sound[i].any_count; ++k)
+            if (build->cast.sound[i].event[k] == sound->event) name = who->sound[i].name;
+    tell_name("sound", name, sound->event);
+}
+static const char *drawn_in(Machine *s, Word script, const RowList *rows, Word file, Word frame)
+{
+    for (int i = 0; script && i < rows->count; ++i)
+        for (int k = 0; k < who->row[rows->first + i].steps; ++k, script += 4)
+            if (word_at(s, script) == frame || file + word_at(s, script) == frame) return who->picture[who->row[rows->first + i].picture].name;
+    return NULL;
+}
+static const char *picture_of(Machine *s, Word file, Word frame)
+{
+    const char *name = NULL;
+    if (!build || !who) return NULL;
+    for (unsigned i = 0; !name && i < build->cast.arts; ++i) {
+        name = drawn_in(s, build->cast.art[i].flight, &who->art[i].flight, file, frame);
+        if (!name) name = drawn_in(s, build->cast.art[i].impact, &who->art[i].impact, file, frame);
+    }
+    for (unsigned i = 0; !name && i < build->cast.effects; ++i) name = drawn_in(s, build->cast.effect[i].script, &who->effect[i].frames, file, frame);
+    return name;
 }
 
 static bool service(Machine *s, Word pc)
 {
     if (telling && pc == STRIKE) {
+        if (guards) put16(s, guards + C_ACTION, BLOCKS);
         const Word r = s->cpu.r[4];
         const size_t used = strlen(events);
         if (r >= 0x80000000u)
             snprintf(events + used, sizeof events - used, " strike %d,%d,%d,%d %x %x %s", (int16_t)half_at(s, r), (int16_t)half_at(s, r + 2), (int16_t)half_at(s, r + 4),
-                     (int16_t)half_at(s, r + 6), half_at(s, r + 8), half_at(s, r + 10), half_at(s, word_at(s, CURRENT) + C_CLASS) == 1 ? "him" : "other");
+                     (int16_t)half_at(s, r + 6), half_at(s, r + 8), half_at(s, r + 10), half_at(s, word_at(s, CURRENT) + C_CLASS) == 1 ? "him" : half_at(s, word_at(s, CURRENT) + C_CLASS) == SHOT ? "shot" : "enemy");
     } else if (telling && pc == DAMAGE)
         tell(" hurt %d", half_at(s, s->cpu.r[5]));
     return under->service && under->service(s, pc);
@@ -154,7 +188,8 @@ int main(int argc, char **argv)
     stage_listen(stage, hear, NULL);
     Moment moment;
     keep(&moment, s);
-    const Build *build = randomizer_build(r);
+    build = randomizer_build(r);
+    who = character;
     while (fgets(line, sizeof line, stdin)) {
         char name[80], how[16], *tape = line;
         int distance, used;
@@ -178,6 +213,7 @@ int main(int argc, char **argv)
                 put32(s, word_at(s, node + C_ACTOR) + A_X, (Word)(x0 + 900 * 512));
         printf("take %s\n", name);
         bool struck = false;
+        int32_t stands = (int32_t)word_at(s, on + A_X);
         for (int step = 0; *tape && step < STEPS_MOST;) {
             unsigned steps, pad;
             if (sscanf(tape, "%u:%x%n", &steps, &pad, &used) != 2) break;
@@ -186,15 +222,23 @@ int main(int argc, char **argv)
             while (steps-- && step < STEPS_MOST) {
                 const bool here = enemy_of(s) == foe;
                 if (here && half_at(s, foe + C_STATE) & REACTS) struck = true;
+                else if (struck && here && (half_at(s, foe + C_ACTION) == 0x303 || half_at(s, foe + C_ACTION) == 0x305 || half_at(s, foe + C_ACTION) == 0x301)) {
+                    struck = false; /* he has got over it, and waits again */
+                    stands = (int32_t)word_at(s, on + A_X);
+                }
+                guards = here && !struck && !strcmp(how, "guard") ? foe : 0;
                 if (here && !struck) {
                     put16(s, foe + C_SLEEP, 100);
-                    put32(s, on + A_XSPEED, 0); /* he had begun to walk */
+                    put32(s, on + A_XSPEED, 0);
+                    /* He had begun to walk, but he can only be pushed. */
+                    if ((int32_t)word_at(s, on + A_X) < stands) put32(s, on + A_X, (Word)stands);
+                    else stands = (int32_t)word_at(s, on + A_X);
                 }
-                if (here && !struck && !strcmp(how, "guard")) put16(s, foe + C_STATE, half_at(s, foe + C_STATE) | 8);
                 *events = 0;
                 telling = true;
                 if (!stage_step(stage, (uint16_t)pad)) return fprintf(stderr, "step %d: %s\n", step, stage_error(stage)), 1;
                 telling = false;
+                if (guards && enemy_of(s) == foe && half_at(s, foe + C_ACTION) == BLOCKS && !(half_at(s, foe + C_STATE) & REACTS)) put16(s, foe + C_ACTION, 0x303);
                 const int n = build ? build_shows(s, build, me) : SHOWS_THE_GAMES;
                 printf("%d me %.2f %.2f %x %s %c %d", step++, dots((int32_t)word_at(s, me + A_X), x0), dots((int32_t)word_at(s, me + A_Y), y0), half_at(s, c + C_ACTION),
                        n >= 0 && character ? character->sprite[n].name : n == SHOWS_NOTHING ? "nothing" : n == SHOWS_AN_EFFECT ? "effect" : "game",
@@ -202,9 +246,13 @@ int main(int argc, char **argv)
                 printf(" foe %.2f %.2f %x %x %d %c ground %.2f", dots((int32_t)word_at(s, on + A_X), x0), dots((int32_t)word_at(s, on + A_Y), y0), half_at(s, foe + C_ACTION),
                        half_at(s, foe + C_STATE), (int16_t)half_at(s, foe + C_HEALTH), half_at(s, on + A_FLAGS) & LEFT ? 'L' : 'R', dots((int32_t)word_at(s, c + C_GROUND), y0));
                 for (Word a = word_at(s, ACTORS); a; a = word_at(s, a))
-                    if (half_at(s, a + A_CLASS) == SHOT || half_at(s, a + A_CLASS) == EFFECT)
-                        printf(" %s %.2f %.2f %x", half_at(s, a + A_CLASS) == SHOT ? "shot" : "effect", dots((int32_t)word_at(s, a + A_X), x0),
-                               dots((int32_t)word_at(s, a + A_Y), y0), word_at(s, a + A_FRAME) & 0xffffff);
+                    if (half_at(s, a + A_CLASS) == SHOT || half_at(s, a + A_CLASS) == EFFECT) {
+                        const char *picture = picture_of(s, word_at(s, a + A_FILE), word_at(s, a + A_FRAME));
+                        printf(" %s %.2f %.2f", half_at(s, a + A_CLASS) == SHOT ? "shot" : "effect", dots((int32_t)word_at(s, a + A_X), x0),
+                               dots((int32_t)word_at(s, a + A_Y), y0));
+                        if (picture) printf(" %s", picture);
+                        else printf(" %x", word_at(s, a + A_FRAME) & 0xffffff);
+                    }
                 puts(events);
             }
         }

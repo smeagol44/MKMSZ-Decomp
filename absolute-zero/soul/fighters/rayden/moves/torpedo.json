@@ -5,34 +5,157 @@
   "commands": [{"sequence": ["back", "back", "forward"], "window": 32}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "hover"},
-    {"do": "sound", "sound": "torpedo-shout"},
-    {"do": "animate", "animation": "torpedo", "rate": 2},
-    {"do": "move", "speed": 15.99998},
-    {"do": "finish", "rate": 2},
     {
-      "do": "strike",
-      "strike": {"box": [80, 45, 90, 24], "damage": 30, "blocked_damage": 7, "reaction": "torpedo"},
-      "steps": 13,
-      "every_step": [{"do": "hover"}],
+      "do": "motion",
+      "poses": [
+        {"picture": "torpedo-1", "ticks": 3, "sound": "shout-2"},
+        {"picture": "torpedo-2", "ticks": 3},
+        {"picture": "torpedo-3", "ticks": 3, "x": 8},
+        {"picture": "torpedo-4", "ticks": 18}
+      ],
+      "strike": {"box": [79, 40, 88, 21], "damage": 30, "reaction": "torpedo", "blocked_damage": 7},
+      "strike_from": 13,
+      "strike_ticks": 14,
       "hit": [
-        {"do": "sound", "sound": "torpedo-hit"},
-        {"do": "carry", "steps": 16, "every_step": [{"do": "hover"}, {"do": "pass"}]},
-        {"do": "quake", "y": 6, "count": 6, "steps": 2},
-        {"do": "sound", "sound": "slam"},
-        {"do": "show", "animation": "torpedo-hit", "frame": 1},
-        {"do": "leap", "x": 6.36987, "y": -13.53596, "gravity": 1.05743, "rate": 2, "steer": true},
+        {
+          "do": "motion",
+          "poses": [{"picture": "torpedo-4", "ticks": 32, "x": 8, "y": 0, "gravity": 0, "sound": "torpedo-hit"}]
+        },
+        {"do": "quake", "y": 6, "count": 6, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 1, "x": -3.2, "y": -6.48, "sound": "slam"},
+            {"picture": "forward-flip-2", "ticks": 3, "y": -6.16, "gravity": 0.32},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 1},
+            {"picture": "forward-flip-5", "down": 2, "ticks": 1, "y": 7.36}
+          ],
+          "lands": true
+        },
         {"do": "end"}
       ],
       "blocked": [
-        {"do": "show", "animation": "torpedo-hit", "frame": 1},
-        {"do": "leap", "x": 6.36987, "y": -13.53596, "gravity": 1.05743, "rate": 2, "steer": true},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "torpedo-4", "ticks": 1, "x": -3, "y": -6.48, "gravity": 0},
+            {"picture": "forward-flip-2", "ticks": 3, "x": -3.2, "y": -6.16, "gravity": 0.32},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 1},
+            {"picture": "forward-flip-5", "down": 2, "ticks": 1, "y": 7.36}
+          ],
+          "lands": true
+        },
         {"do": "end"}
       ]
     },
-    {"do": "stop"},
-    {"do": "show", "animation": "torpedo-land", "frame": 1},
-    {"do": "leap", "y": 1.69196, "gravity": 1.40996, "steer": true},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 32, "sound": "torpedo-hit"}],
+      "strike": {"box": [79, 40, 88, 21], "damage": 30, "reaction": "torpedo", "blocked_damage": 7},
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [{"picture": "torpedo-4", "ticks": 32, "x": 8, "y": 0, "gravity": 0, "sound": "torpedo-hit"}]
+        },
+        {"do": "quake", "y": 6, "count": 6, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 1, "x": -3.2, "y": -6.48, "sound": "slam"},
+            {"picture": "forward-flip-2", "ticks": 3, "y": -6.16, "gravity": 0.32},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 1},
+            {"picture": "forward-flip-5", "down": 2, "ticks": 1, "y": 7.36}
+          ],
+          "lands": true
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "torpedo-4", "ticks": 1, "x": -3, "y": -6.48, "gravity": 0},
+            {"picture": "forward-flip-2", "ticks": 3, "x": -3.2, "y": -6.16, "gravity": 0.32},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 3},
+            {"picture": "forward-flip-6", "ticks": 3},
+            {"picture": "forward-flip-2", "ticks": 3},
+            {"picture": "forward-flip-3", "ticks": 3},
+            {"picture": "forward-flip-4", "ticks": 3},
+            {"picture": "forward-flip-5", "ticks": 1},
+            {"picture": "forward-flip-5", "down": 2, "ticks": 1, "y": 7.36}
+          ],
+          "lands": true
+        },
+        {"do": "end"}
+      ]
+    },
+    {"do": "quake", "y": 6, "count": 6, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 1, "x": -3.2, "y": -6.48, "sound": "slam"},
+        {"picture": "forward-flip-2", "ticks": 3, "y": -6.16, "gravity": 0.32},
+        {"picture": "forward-flip-3", "ticks": 3},
+        {"picture": "forward-flip-4", "ticks": 3},
+        {"picture": "forward-flip-5", "ticks": 3},
+        {"picture": "forward-flip-6", "ticks": 3},
+        {"picture": "forward-flip-2", "ticks": 3},
+        {"picture": "forward-flip-3", "ticks": 3},
+        {"picture": "forward-flip-4", "ticks": 3},
+        {"picture": "forward-flip-5", "ticks": 3},
+        {"picture": "forward-flip-6", "ticks": 3},
+        {"picture": "forward-flip-2", "ticks": 3},
+        {"picture": "forward-flip-3", "ticks": 3},
+        {"picture": "forward-flip-4", "ticks": 3},
+        {"picture": "forward-flip-5", "ticks": 1},
+        {"picture": "forward-flip-5", "down": 2, "ticks": 1, "y": 7.36}
+      ],
+      "lands": true
+    },
     {"do": "end"}
   ]
 }

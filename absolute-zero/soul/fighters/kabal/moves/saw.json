@@ -5,10 +5,53 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "back"], "window": 36}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "animate", "animation": "saw-throw", "rate": 2},
-    {"do": "throw", "projectile": "saw"},
-    {"do": "wait", "steps": 10},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "high-kick-1", "ticks": 1, "sound": "saw-2"},
+        {"picture": "high-kick-2", "ticks": 1},
+        {"picture": "high-kick-3", "ticks": 1},
+        {"picture": "high-kick-4", "ticks": 1},
+        {"picture": "high-kick-5", "ticks": 1},
+        {"picture": "high-kick-6", "ticks": 7},
+        {"picture": "high-kick-5", "ticks": 3},
+        {"picture": "high-kick-4", "ticks": 3},
+        {"picture": "high-kick-3", "ticks": 3},
+        {"picture": "high-kick-2", "ticks": 3},
+        {"picture": "high-kick-1", "ticks": 3}
+      ],
+      "strike": {"box": [86, 19, 79, 38], "damage": 24, "reaction": "saw", "blocked_damage": 5},
+      "strike_from": 6,
+      "strike_ticks": 6,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-kick-6", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "high-kick-5", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "high-kick-6", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "high-kick-5", "ticks": 3},
+            {"picture": "high-kick-4", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
     {"do": "end"}
   ]
 }

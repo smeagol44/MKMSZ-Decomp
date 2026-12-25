@@ -5,15 +5,19 @@
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward", "back", "back"], "window": 48}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "missile"},
-    {"do": "animate", "animation": "missile", "rate": 1},
+    {"do": "motion", "poses": [{"picture": "missile-1", "ticks": 6}, {"ticks": 4, "sound": "missile"}]},
     {"do": "throw", "projectile": "missile"},
-    {"do": "wait", "steps": 8},
-    {"do": "sound", "sound": "missile"},
-    {"do": "animate", "animation": "missile", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "missile-2", "ticks": 4, "x": -3.2},
+        {"picture": "missile-3", "ticks": 2},
+        {"ticks": 2, "x": 0},
+        {"picture": "missile-4", "ticks": 6}
+      ]
+    },
     {"do": "throw", "projectile": "missile-2"},
-    {"do": "wait", "steps": 5},
-    {"do": "finish", "rate": 2},
+    {"do": "motion", "poses": [{"picture": "missile-5", "ticks": 32, "sound": "missile"}]},
     {"do": "end"}
   ]
 }

@@ -6,55 +6,53 @@
   "commands": [{"press": "low-kick", "sequence": ["back", "forward"], "window": 20}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "bicycle"},
-    {"do": "show", "animation": "bicycle", "frame": 0},
-    {"do": "move", "speed": 10},
     {
-      "do": "strike",
-      "strike": {"box": [80, 0, 80, 60], "damage": 6, "blocked_damage": 2, "reaction": "hit"},
-      "steps": 24,
-      "every_step": [{"do": "hover"}, {"do": "next", "frames": 1}],
+      "do": "motion",
+      "poses": [
+        {"picture": "uppercut-6", "ticks": 1, "sound": "bicycle-kick"},
+        {"picture": "high-kick-1", "ticks": 1},
+        {"picture": "high-kick-2", "ticks": 1},
+        {"picture": "high-kick-3", "ticks": 1},
+        {"picture": "low-kick-1", "ticks": 1},
+        {"picture": "low-kick-2", "ticks": 7},
+        {"picture": "low-kick-1", "ticks": 3},
+        {"picture": "high-kick-3", "ticks": 3},
+        {"picture": "high-kick-2", "ticks": 3},
+        {"picture": "high-kick-1", "ticks": 3},
+        {"picture": "uppercut-6", "ticks": 3}
+      ],
+      "strike": {"box": [92, 44, 78, 14], "damage": 21, "reaction": "bicycle-kick", "blocked_damage": 4},
+      "strike_from": 6,
+      "strike_ticks": 6,
       "hit": [
         {
-          "do": "repeat",
-          "count": 3,
-          "steps": [
-            {
-              "do": "repeat",
-              "count": 4,
-              "steps": [
-                {"do": "hover"}, {"do": "next", "frames": 1},
-                {"do": "wait", "steps": 1}
-              ]
-            },
-            {
-              "do": "strike",
-              "strike": {
-                "box": [90, 0, 100, 70],
-                "damage": 5,
-                "blocked_damage": 1,
-                "reaction": "hit"
-              },
-              "steps": 1
-            }
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-2", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "low-kick-1", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3},
+            {"picture": "uppercut-6", "ticks": 3}
           ]
         },
+        {"do": "end"}
+      ],
+      "blocked": [
         {
-          "do": "repeat",
-          "count": 3,
-          "steps": [{"do": "hover"}, {"do": "next", "frames": 1}, {"do": "wait", "steps": 1}]
+          "do": "motion",
+          "poses": [
+            {"picture": "low-kick-2", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "low-kick-1", "ticks": 3},
+            {"picture": "high-kick-3", "ticks": 3},
+            {"picture": "high-kick-2", "ticks": 3},
+            {"picture": "high-kick-1", "ticks": 3},
+            {"picture": "uppercut-6", "ticks": 3}
+          ]
         },
-        {
-          "do": "strike",
-          "strike": {"box": [110, 0, 120, 80], "damage": 6, "blocked_damage": 2, "reaction": "kick"},
-          "steps": 2
-        },
-        {"do": "stop"},
         {"do": "end"}
       ]
     },
-    {"do": "stop"},
-    {"do": "leap", "y": 0, "gravity": 2.0},
     {"do": "end"}
   ]
 }

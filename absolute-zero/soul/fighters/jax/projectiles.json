@@ -2,15 +2,16 @@
   "missile": {
     "art": "missile",
     "speed": 12.8,
-    "at": [0, -38],
+    "at": [3.2, 0],
     "level": "body",
-    "strike": {"box": [89, 46, 70, 13], "damage": 16, "blocked_damage": 3, "reaction": "missile"}
+    "strike": {"box": [78, 43, 73, 23], "damage": 16, "blocked_damage": 3, "reaction": "missile"}
   },
   "missile-2": {
     "art": "missile",
     "speed": 12.8,
-    "at": [0, -38],
+    "at": [-26, -37],
     "level": "body",
-    "strike": {"box": [89, 46, 70, 13], "damage": 16, "blocked_damage": 3, "reaction": "missile"}
+    "strike": {"box": [78, 43, 73, 23], "damage": 16, "blocked_damage": 3, "reaction": "missile"},
+    "impact": {"follow": true, "sound": "missile-2"}
   }
 }

@@ -5,35 +5,98 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "down"], "window": 40}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "bicycle"},
-    {"do": "show", "animation": "bicycle", "frame": 0},
-    {"do": "move", "speed": 6.4},
-    {"do": "wait", "steps": 1},
-    {"do": "next", "frames": 1},
-    {"do": "wait", "steps": 1},
-    {"do": "next", "frames": 1},
-    {"do": "sound", "sound": "bicycle-shout"},
     {
-      "do": "strike",
-      "strike": {"box": [80, -30, 80, 100], "damage": 4, "blocked_damage": 2, "reaction": "bicycle"},
-      "steps": 14,
-      "every_step": [{"do": "next", "frames": 1}],
+      "do": "motion",
+      "poses": [
+        {"picture": "bicycle-1", "down": 8, "ticks": 1, "x": 4, "sound": "bicycle"},
+        {"ticks": 1, "x": 0},
+        {"picture": "bicycle-2", "down": 16, "ticks": 1, "x": 4},
+        {"ticks": 1, "x": 0},
+        {"picture": "bicycle-3", "down": 24, "ticks": 1, "x": 4},
+        {"ticks": 1, "x": 0},
+        {"picture": "bicycle-3", "down": 22, "ticks": 1, "x": 3.2},
+        {"picture": "bicycle-4", "down": 19, "ticks": 1},
+        {"picture": "bicycle-4", "down": 15, "ticks": 1},
+        {"picture": "bicycle-4", "down": 11, "ticks": 1},
+        {"picture": "bicycle-4", "down": 6, "ticks": 1},
+        {"picture": "bicycle-5", "ticks": 1},
+        {"ticks": 1, "y": -5.75},
+        {"ticks": 2, "y": -6.8, "gravity": -0.64},
+        {"picture": "bicycle-6", "ticks": 3},
+        {"ticks": 1, "y": -8.82},
+        {"picture": "bicycle-7", "ticks": 4, "y": -8.29, "gravity": 0.53},
+        {"picture": "bicycle-8", "ticks": 4},
+        {"picture": "bicycle-9", "ticks": 4},
+        {"picture": "bicycle-8", "ticks": 4},
+        {"picture": "bicycle-7", "ticks": 4},
+        {"picture": "bicycle-6", "ticks": 4},
+        {"picture": "bicycle-5", "ticks": 4},
+        {"picture": "bicycle-4", "ticks": 4},
+        {"picture": "bicycle-5", "ticks": 4},
+        {"picture": "bicycle-6", "ticks": 1},
+        {"picture": "bicycle-6", "down": 4, "ticks": 1, "y": 10.77}
+      ],
+      "strike": {"box": [56, 3, 59, 48], "damage": 22, "reaction": "bicycle-kick", "blocked_damage": 3},
+      "strike_from": 7,
+      "strike_ticks": 12,
       "hit": [
-        {"do": "stop"},
+        {"do": "quake", "y": 3, "count": 30, "steps": 1},
         {
-          "do": "repeat",
-          "count": 10,
-          "steps": [
-            {"do": "next", "frames": 1}, {"do": "wait", "steps": 1},
-            {"do": "hurt", "damage": 2}
+          "do": "motion",
+          "poses": [
+            {"picture": "bicycle-7", "ticks": 1, "x": 2.4, "y": -2.55, "gravity": 0},
+            {"picture": "bicycle-8", "ticks": 4, "sound": "bicycle-kick"},
+            {"picture": "bicycle-9", "ticks": 3},
+            {"ticks": 1, "sound": "bicycle-kick"},
+            {"picture": "bicycle-8", "ticks": 4},
+            {"picture": "bicycle-7", "ticks": 2},
+            {"ticks": 2, "sound": "bicycle-kick"},
+            {"picture": "bicycle-6", "ticks": 4, "x": 0.8, "y": 0.42},
+            {"picture": "bicycle-5", "ticks": 1},
+            {"ticks": 3, "sound": "bicycle-kick"},
+            {"picture": "bicycle-4", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 4, "sound": "bicycle-kick"},
+            {"picture": "bicycle-3", "ticks": 4},
+            {"picture": "bicycle-2", "ticks": 4},
+            {"picture": "bicycle-1", "ticks": 4},
+            {"picture": "jump-1", "ticks": 12, "x": 0, "y": 2.12, "gravity": 0.425},
+            {"ticks": 1, "y": 8.96}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [{"ticks": 3, "y": 0, "gravity": 0, "sound": "bicycle-kick-2"}, {"picture": "duck-1", "ticks": 3}]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "bicycle-6", "ticks": 1, "x": 0, "y": -4.68, "gravity": 0},
+            {"picture": "bicycle-7", "ticks": 4, "y": -4.25, "gravity": 0.423},
+            {"picture": "bicycle-8", "ticks": 4},
+            {"picture": "bicycle-9", "ticks": 4},
+            {"picture": "bicycle-8", "ticks": 4},
+            {"picture": "bicycle-7", "ticks": 4},
+            {"picture": "bicycle-6", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 2},
+            {"picture": "bicycle-5", "down": 2, "ticks": 1, "y": 8.12}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-1", "ticks": 3, "y": 0, "gravity": 0, "sound": "bicycle-kick-2"},
+            {"picture": "duck-1", "ticks": 3}
           ]
         },
-        {"do": "leap", "forward": -6, "y": -7.0, "gravity": 2.4},
         {"do": "end"}
-      ]
+      ],
+      "lands": true
     },
-    {"do": "stop"},
-    {"do": "wait", "steps": 3},
     {"do": "end"}
   ]
 }

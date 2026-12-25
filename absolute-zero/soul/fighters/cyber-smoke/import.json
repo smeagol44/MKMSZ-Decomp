@@ -209,7 +209,8 @@
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
-    "voice-launched-2": 144
+    "voice-launched-2": 144,
+    "teleport-uppercut": 75
   },
   "icons": {
     "ice-blast": {

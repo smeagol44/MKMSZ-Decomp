@@ -5,10 +5,29 @@
   "commands": [{"press": "low-punch", "sequence": ["down", "back"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "grenade"},
-    {"do": "animate", "animation": "grenade", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "grenade-1", "ticks": 3},
+        {"picture": "grenade-2", "ticks": 3},
+        {"picture": "grenade-3", "ticks": 3}
+      ]
+    },
     {"do": "throw", "projectile": "grenade-low"},
-    {"do": "wait", "steps": 8},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "grenade-4", "ticks": 1, "sound": "voice-attack-1"},
+        {"ticks": 3, "sound": "grenade"},
+        {"picture": "grenade-5", "ticks": 4},
+        {"picture": "grenade-6", "ticks": 23},
+        {"picture": "grenade-5", "ticks": 3},
+        {"picture": "grenade-4", "ticks": 3},
+        {"picture": "grenade-3", "ticks": 3},
+        {"picture": "grenade-2", "ticks": 3},
+        {"picture": "grenade-1", "ticks": 3}
+      ]
+    },
     {"do": "end"}
   ]
 }

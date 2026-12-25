@@ -107,7 +107,7 @@ class Recorder(lab.Lab):
             shots = [self.told(s, x, y) for s in self.others() if s["id"] not in SCENERY]
             events = [e for e in map(self.event, self.events()) if e]
             self.rows.append(row | ({"shots": shots} if shots else {}) | ({"events": events} if events else {}))
-            idle = row["me"]["act"] in IDLE and row["foe"]["act"] in IDLE + ((0x700, 0x701) if guard else ()) and not shots
+            idle = row["me"]["act"] in IDLE and row["foe"]["act"] in IDLE + ((0x700, 0x701) if guard else ()) and not shots and row["me"]["y"] > -1.5 and row["foe"]["y"] > -6
             still = still + 1 if idle and tick > len(pads) + 8 else 0
             if still >= quiet:
                 break

@@ -2,10 +2,9 @@
   "beam": {
     "palette": "beam",
     "flight": [
-      ["beam-1", 1], ["beam-2", 1], ["beam-3", 1], ["beam-4", 1], ["beam-5", 1], ["beam-6", 1],
-      ["beam-7", 1], ["beam-8", 1]
-    ],
-    "loop": 2
+      ["beam-1", 2], ["beam-2", 2], ["beam-3", 1], ["beam-4", 2], ["beam-5", 1], ["beam-6", 2],
+      ["beam-7", 1], ["beam-8", 2], ["beam-3", 1], ["beam-4", 2], ["beam-5", 1]
+    ]
   },
   "saw": {
     "palette": "saw",

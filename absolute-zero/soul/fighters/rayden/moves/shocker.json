@@ -6,41 +6,26 @@
   "commands": [{"release": "high-punch"}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "shout-3"},
     {
-      "do": "strike",
-      "strike": {
-        "box": [55, 0, 55, 120],
-        "damage": 32,
-        "blocked_damage": 0,
-        "reaction": "shock",
-        "unblockable": true
-      },
-      "steps": 1,
-      "hit": [
-        {"do": "sound", "sound": "shock"},
-        {"do": "show", "animation": "shock"},
-        {"do": "wait", "steps": 2},
-        {
-          "do": "repeat",
-          "count": 8,
-          "steps": [
-            {"do": "next"}, {"do": "wait", "steps": 2}, {"do": "next"},
-            {"do": "wait", "steps": 1}, {"do": "next"}, {"do": "wait", "steps": 2},
-            {"do": "next"}, {"do": "wait", "steps": 1}
-          ]
-        },
-        {"do": "end"}
+      "do": "motion",
+      "poses": [
+        {"picture": "shock-1", "ticks": 3, "sound": "shout-3"},
+        {"picture": "shock-2", "ticks": 3},
+        {"picture": "shock-3", "ticks": 3},
+        {"picture": "shock-2", "ticks": 3},
+        {"picture": "shock-3", "ticks": 3},
+        {"picture": "shock-2", "ticks": 3},
+        {"picture": "shock-3", "ticks": 3},
+        {"picture": "shock-2", "ticks": 3},
+        {"picture": "shock-3", "ticks": 3},
+        {"picture": "shock-2", "ticks": 3},
+        {"picture": "shock-3", "ticks": 3},
+        {"picture": "shock-2", "ticks": 3},
+        {"picture": "shock-3", "ticks": 3},
+        {"picture": "shock-2", "ticks": 3},
+        {"picture": "shock-3", "ticks": 3}
       ]
     },
-    {"do": "show", "animation": "shock"},
-    {
-      "do": "repeat",
-      "count": 7,
-      "steps": [{"do": "wait", "steps": 2}, {"do": "next"}, {"do": "wait", "steps": 1}, {"do": "next"}]
-    },
-    {"do": "wait", "steps": 2},
-    {"do": "show", "animation": "shock"},
     {"do": "end"}
   ]
 }

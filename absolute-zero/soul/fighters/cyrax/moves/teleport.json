@@ -6,11 +6,19 @@
   "commands": [{"press": "low-punch", "sequence": ["forward", "down"], "window": 24}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "teleport"},
-    {"do": "animate", "animation": "fall-apart", "rate": 1},
-    {"do": "behind", "distance": 70},
-    {"do": "face"},
-    {"do": "animate", "animation": "get-together", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "teleport-1", "ticks": 3},
+        {"picture": "teleport-2", "ticks": 3},
+        {"ticks": 1, "sound": "teleport-2"}
+      ]
+    },
+    {"do": "behind", "distance": 67},
+    {
+      "do": "motion",
+      "poses": [{"ticks": 10}, {"ticks": 21, "sound": "teleport-3"}, {"picture": "teleport-1", "ticks": 3}]
+    },
     {"do": "end"}
   ]
 }

@@ -5,17 +5,163 @@
   "commands": [{"press": "high-kick", "sequence": ["back", "back", "down"], "window": 40}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "roll"},
-    {"do": "show", "animation": "roll", "frame": 1},
-    {"do": "move", "speed": 16},
     {
-      "do": "strike",
-      "strike": {"box": [45, 40, 71, 60], "damage": 16, "blocked_damage": 2, "reaction": "roll"},
-      "steps": 24,
-      "every_step": [{"do": "pass"}, {"do": "next", "frames": 1}],
-      "hit": [{"do": "stop"}, {"do": "leap", "forward": -4, "y": -6, "gravity": 1.8}]
+      "do": "motion",
+      "poses": [
+        {"picture": "duck-1", "ticks": 3, "sound": "roll"},
+        {"picture": "forward-flip-2", "down": 62, "ticks": 2, "x": 8},
+        {"picture": "forward-flip-3", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-4", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-5", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-6", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-2", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-3", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-4", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-5", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-6", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-2", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-3", "down": 62, "ticks": 1}
+      ],
+      "strike": {"box": [37, 11, 61, 38], "damage": 16, "reaction": "roll", "blocked_damage": 3},
+      "strike_from": 3,
+      "strike_ticks": 23,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "forward-flip-5", "down": 62, "ticks": 1, "x": 8, "y": 0, "gravity": 0},
+            {"picture": "forward-flip-6", "down": 62, "ticks": 1},
+            {"ticks": 1, "x": -3},
+            {"picture": "forward-flip-2", "down": 62, "ticks": 2, "x": 8},
+            {"picture": "forward-flip-3", "down": 62, "ticks": 2},
+            {"picture": "forward-flip-4", "down": 62, "ticks": 2},
+            {"picture": "forward-flip-5", "down": 62, "ticks": 2}
+          ],
+          "passes": true
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "forward-flip-5", "down": 53, "ticks": 1, "x": 20.3, "y": 0, "gravity": 0},
+            {"picture": "forward-flip-2", "down": 44, "ticks": 1, "x": -0.5},
+            {"picture": "forward-flip-2", "down": 36, "ticks": 1, "x": -3},
+            {"picture": "forward-flip-3", "down": 28, "ticks": 1},
+            {"picture": "forward-flip-3", "down": 20, "ticks": 1},
+            {"picture": "forward-flip-4", "down": 13, "ticks": 1, "x": -0.5},
+            {"picture": "forward-flip-4", "down": 5, "ticks": 1},
+            {"picture": "forward-flip-5", "ticks": 2, "y": -1.33, "gravity": -5.15},
+            {"picture": "forward-flip-6", "ticks": 2, "y": -6.16, "gravity": 0.32},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 1, "y": 8.69}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "roll-2"},
+            {"picture": "jump-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
     },
-    {"do": "stop"},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "forward-flip-4", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-5", "down": 62, "ticks": 2, "x": -3},
+        {"picture": "forward-flip-6", "down": 62, "ticks": 2, "x": 8},
+        {"picture": "forward-flip-2", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-3", "down": 62, "ticks": 2},
+        {"picture": "forward-flip-4", "down": 62, "ticks": 1}
+      ],
+      "strike": {"box": [37, 11, 61, 38], "damage": 16, "reaction": "roll", "blocked_damage": 3},
+      "strike_ticks": 1,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "forward-flip-5", "down": 62, "ticks": 1, "x": 8, "y": 0, "gravity": 0},
+            {"picture": "forward-flip-6", "down": 62, "ticks": 1},
+            {"ticks": 1, "x": -3},
+            {"picture": "forward-flip-2", "down": 62, "ticks": 2, "x": 8},
+            {"picture": "forward-flip-3", "down": 62, "ticks": 2},
+            {"picture": "forward-flip-4", "down": 62, "ticks": 2},
+            {"picture": "forward-flip-5", "down": 62, "ticks": 2}
+          ],
+          "passes": true
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "forward-flip-5", "down": 53, "ticks": 1, "x": 20.3, "y": 0, "gravity": 0},
+            {"picture": "forward-flip-2", "down": 44, "ticks": 1, "x": -0.5},
+            {"picture": "forward-flip-2", "down": 36, "ticks": 1, "x": -3},
+            {"picture": "forward-flip-3", "down": 28, "ticks": 1},
+            {"picture": "forward-flip-3", "down": 20, "ticks": 1},
+            {"picture": "forward-flip-4", "down": 13, "ticks": 1, "x": -0.5},
+            {"picture": "forward-flip-4", "down": 5, "ticks": 1},
+            {"picture": "forward-flip-5", "ticks": 2, "y": -1.33, "gravity": -5.15},
+            {"picture": "forward-flip-6", "ticks": 2, "y": -6.16, "gravity": 0.32},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 1, "y": 8.69}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "roll-2"},
+            {"picture": "jump-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "passes": true
+    },
     {"do": "end"}
   ]
 }

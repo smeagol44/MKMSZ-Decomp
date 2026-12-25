@@ -5,22 +5,115 @@
   "commands": [{"press": "high-punch", "sequence": ["back", "down", "back"], "window": 32}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "uppercut"},
-    {"do": "show", "animation": "shadow-uppercut", "frame": 0},
-    {"do": "wait", "steps": 1},
-    {"do": "next", "frames": 1},
-    {"do": "wait", "steps": 1},
-    {"do": "next", "frames": 1},
-    {"do": "wait", "steps": 1},
-    {"do": "next", "frames": 1},
-    {"do": "afterimage", "art": "rising-shadow", "steps": 10},
     {
-      "do": "leap",
-      "forward": 4.8,
-      "y": -18,
-      "gravity": 3.2,
-      "strike": {"box": [90, 7, 64, 90], "damage": 29, "blocked_damage": 6, "reaction": "uppercut"},
-      "strike_when": "rising"
+      "do": "motion",
+      "poses": [
+        {"picture": "shadow-uppercut-1", "ticks": 4, "sound": "fire"},
+        {"picture": "shadow-uppercut-2", "ticks": 4},
+        {"picture": "shadow-uppercut-3", "ticks": 4},
+        {"picture": "shadow-uppercut-4", "ticks": 4},
+        {"ticks": 1, "x": 8, "y": -9.62},
+        {"ticks": 1, "y": -9.13},
+        {"ticks": 1, "y": -8.77},
+        {"ticks": 4, "y": -8.34},
+        {"ticks": 1, "y": -8.5},
+        {"ticks": 1, "y": -8.76},
+        {"ticks": 1, "y": -9.14},
+        {"ticks": 1, "x": 4, "y": -7.86},
+        {"ticks": 1, "x": 2, "y": -6.59},
+        {"ticks": 1, "x": 1, "y": -5.31},
+        {"ticks": 1, "x": 0.5, "y": -4.04},
+        {"ticks": 1, "x": 0.25, "y": -2.76},
+        {"ticks": 1, "x": 0.13, "y": -1.49},
+        {"ticks": 1, "x": 0.06, "y": -0.21},
+        {"ticks": 13, "x": 0, "y": 0, "shift_y": 1.1},
+        {"ticks": 16, "y": 1.69, "gravity": 0.426},
+        {"ticks": 3},
+        {"ticks": 1, "y": 12.62}
+      ],
+      "strike": {"box": [88, 6, 47, 54], "damage": 29, "reaction": "shadow-uppercut", "blocked_damage": 6},
+      "strike_from": 17,
+      "strike_ticks": 10,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "shadow-uppercut-4", "ticks": 6, "x": 0, "y": 0, "gravity": 0},
+            {"ticks": 1, "x": 8, "y": -8.77},
+            {"ticks": 4, "y": -8.34},
+            {"ticks": 1, "y": -8.5},
+            {"ticks": 1, "y": -8.76},
+            {"ticks": 1, "y": -9.14},
+            {"ticks": 1, "x": 4, "y": -7.86},
+            {"ticks": 1, "x": 2, "y": -6.59},
+            {"ticks": 1, "x": 1, "y": -5.31},
+            {"ticks": 1, "x": 0.5, "y": -4.04},
+            {"ticks": 1, "x": 0.25, "y": -2.76},
+            {"ticks": 1, "x": 0.13, "y": -1.49},
+            {"ticks": 1, "x": 0.06, "y": -0.21},
+            {"ticks": 13, "x": 0, "y": 0, "shift_y": 1.1},
+            {"ticks": 16, "y": 1.69, "gravity": 0.426},
+            {"ticks": 3},
+            {"ticks": 1, "y": 12.62}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "shadow-uppercut"},
+            {"picture": "jump-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "shadow-uppercut-4", "ticks": 1, "x": -1, "y": -0.11, "gravity": 0},
+            {"ticks": 1, "y": -0.32},
+            {"ticks": 1, "y": -0.64},
+            {"ticks": 1, "y": -1.06},
+            {"ticks": 1, "y": -1.59},
+            {"ticks": 1, "y": -2.23},
+            {"ticks": 1, "y": -2.98},
+            {"ticks": 1, "y": -3.82},
+            {"ticks": 1, "y": -4.78},
+            {"ticks": 1, "y": -5.85},
+            {"ticks": 1, "y": -7.01},
+            {"ticks": 1, "y": -8.29},
+            {"ticks": 1, "y": -9.67},
+            {"ticks": 1, "y": -11.15},
+            {"ticks": 1, "y": -12.75},
+            {"ticks": 1, "x": -0.5, "y": -11.48},
+            {"ticks": 1, "x": -0.25, "y": -10.2},
+            {"ticks": 2, "x": -0.12, "y": -8.92, "gravity": 1.27},
+            {"ticks": 6, "x": -0.03},
+            {"ticks": 12, "y": 0, "gravity": 0},
+            {"ticks": 13, "y": 1.69, "gravity": 0.425},
+            {"ticks": 10},
+            {"picture": "shadow-uppercut-4", "down": 10, "ticks": 1, "y": 4.75}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "shadow-uppercut"},
+            {"picture": "jump-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "lands": true
+    },
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "shadow-uppercut"},
+        {"picture": "jump-1", "ticks": 3}
+      ]
     },
     {"do": "end"}
   ]

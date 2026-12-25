@@ -1,5 +1,8 @@
 {
-  "skull": {"palette": "skull", "flight": [["skull-1", 2], ["skull-2", 2], ["skull-3", 2]]},
+  "skull": {
+    "palette": "skull",
+    "flight": [["skull-4", 1], ["skull-1", 2], ["skull-2", 2], ["skull-3", 2], ["skull-1", 2]]
+  },
   "rising": {
     "palette": "rising",
     "flight": [["skull-1", 2], ["skull-2", 2], ["skull-3", 2]],

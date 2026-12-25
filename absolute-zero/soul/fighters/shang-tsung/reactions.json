@@ -1,1 +1,5 @@
-{"skull": {"do": "stagger", "push": 8}, "thrown-up": {"do": "knockback", "x": -2, "y": -12.8, "gravity": 1.6}}
+{
+  "skull": {"do": "stagger", "push": 6.4, "steps": 14},
+  "volcanic-skulls": {"do": "stagger", "push": 7.2, "steps": 9},
+  "thrown-up": {"do": "knockback", "x": -2, "y": -12.8, "gravity": 1.6}
+}

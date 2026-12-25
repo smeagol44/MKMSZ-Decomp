@@ -1,12 +1,12 @@
 {
   "spark": {
     "palette": "spark",
-    "flight": [["spark-1", 2], ["spark-2", 2], ["spark-3", 2], ["spark-4", 2]],
-    "loop": 2,
+    "flight": [["spark-3", 2], ["spark-4", 6]],
     "impact_palette": "spark-hit",
     "impact": [
-      ["spark-hit-1", 2], ["spark-hit-2", 2], ["spark-hit-3", 2], ["spark-hit-4", 2],
-      ["spark-hit-5", 2], ["spark-hit-6", 2], ["spark-hit-7", 2]
-    ]
+      ["spark-hit-1", 2], ["spark-hit-2", 1], ["spark-hit-3", 2], ["spark-hit-4", 1],
+      ["spark-hit-5", 2], ["spark-hit-6", 1], ["spark-hit-7", 2]
+    ],
+    "loop": 1
   }
 }

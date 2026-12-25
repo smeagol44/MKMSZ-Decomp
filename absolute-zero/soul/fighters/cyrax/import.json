@@ -181,7 +181,9 @@
     "balance-3": {"frame": "0x2538"},
     "balance-4": {"frame": "0x254c"},
     "cast-1": {"frame": "0x1af4"},
-    "cast-2": {"frame": "0x1b08"}
+    "cast-2": {"frame": "0x1b08"},
+    "teleport-1": {"frame": "0x2d00"},
+    "teleport-2": {"frame": "0x2d14"}
   },
   "art": {
     "net-1": {"frame": "0x29c8"},
@@ -206,7 +208,10 @@
     "bomb-hit-5": {"shared": "0xcc8dc", "pairs": "0xcca88"},
     "bomb-hit-6": {"shared": "0xcc8f0", "pairs": "0xcca88"},
     "bomb-hit-7": {"shared": "0xcc904", "pairs": "0xcca88"},
-    "bomb-hit-8": {"shared": "0xcc918", "pairs": "0xcca88"}
+    "bomb-hit-8": {"shared": "0xcc918", "pairs": "0xcca88"},
+    "net-hit-7": {"frame": "0x2aa8"},
+    "net-hit-8": {"frame": "0x2abc"},
+    "net-hit-9": {"frame": "0x2ad0"}
   },
   "palettes": {
     "body": {"from": "0xbc1f8"},
@@ -227,7 +232,9 @@
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
-    "voice-launched-2": 144
+    "voice-launched-2": 144,
+    "teleport-2": 151,
+    "teleport-3": 152
   },
   "icons": {
     "ice-blast": {

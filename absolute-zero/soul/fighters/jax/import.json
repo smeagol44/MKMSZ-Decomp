@@ -225,7 +225,7 @@
     "missile-4": {"frame": "0x2314"},
     "missile-5": {"frame": "0x2328"}
   },
-  "palettes": {"body": {"from": "0xb9ef8"}, "missile": {"from": "0xb9ef8"}},
+  "palettes": {"body": {"from": "0xb9ef8"}, "missile": {"from": "0xb9f80"}},
   "sounds": {
     "missile": 208,
     "grab": 316,
@@ -237,7 +237,13 @@
     "voice-launched-1": 140,
     "voice-launched-2": 141,
     "voice-jump-1": 137,
-    "voice-swept-1": 133
+    "voice-swept-1": 133,
+    "missile-2": 212,
+    "gotcha": 338,
+    "gotcha-2": 146,
+    "ground-pound": 62,
+    "ground-pound-2": 214,
+    "ground-pound-3": 66
   },
   "icons": {
     "ice-blast": {

@@ -6,23 +6,84 @@
   "commands": [{"sequence": ["down", "up"], "window": 16}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "stomp-shout"},
-    {"do": "show", "animation": "stomp", "frame": 1},
-    {"do": "leap", "y": -20, "gravity": 5.6},
-    {"do": "above", "height": 170},
-    {"do": "show", "animation": "stomp", "frame": 2},
     {
-      "do": "leap",
-      "y": 10,
-      "gravity": 3.6,
-      "strike": {"box": [90, 20, 150, 140], "damage": 32, "blocked_damage": 8, "reaction": "crushed"},
-      "strike_when": "always",
-      "back_y": -4
+      "do": "motion",
+      "poses": [{"picture": "jump-2", "ticks": 15, "y": -7.65, "gravity": -0.85, "sound": "stomp-shout"}]
     },
-    {"do": "show", "animation": "stomp", "frame": 3},
-    {"do": "sound", "sound": "stomp"},
-    {"do": "quake", "y": 7, "count": 4, "steps": 2},
-    {"do": "wait", "steps": 3},
+    {"do": "behind", "distance": 1, "height": 198},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 1, "y": 5.95},
+        {"picture": "stomp-1", "ticks": 2, "y": 5.95, "gravity": 0.42},
+        {"picture": "stomp-2", "ticks": 2},
+        {"picture": "stomp-3", "ticks": 10}
+      ],
+      "strike": {"box": [39, 34, 52, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
+      "strike_from": 1,
+      "strike_ticks": 14
+    },
+    {
+      "do": "motion",
+      "poses": [{"ticks": 5}, {"ticks": 1, "x": -3, "y": 15.75}],
+      "strike": {"box": [39, 34, 52, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
+      "strike_ticks": 1,
+      "lands": true
+    },
+    {"do": "quake", "y": 7, "count": 4, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "stomp-end-1", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "stomp"},
+        {"picture": "stomp-end-2", "ticks": 3},
+        {"picture": "stomp-end-3", "ticks": 4}
+      ]
+    },
+    {"do": "quake", "y": 8, "count": 8, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-2", "ticks": 5, "y": -7.86, "gravity": 0.637},
+        {"picture": "jump-3", "ticks": 6},
+        {"picture": "stomp-1", "ticks": 2},
+        {"picture": "stomp-2", "ticks": 2},
+        {"picture": "stomp-3", "ticks": 10},
+        {"picture": "stomp-3", "down": 3, "ticks": 1}
+      ],
+      "lands": true
+    },
+    {"do": "quake", "y": 7, "count": 4, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "stomp-end-1", "ticks": 3, "y": 0, "gravity": 0, "sound": "stomp"},
+        {"picture": "stomp-end-2", "ticks": 3},
+        {"picture": "stomp-end-3", "ticks": 4}
+      ]
+    },
+    {"do": "quake", "y": 8, "count": 8, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "jump-2", "ticks": 4, "x": -4.8, "y": -7.83, "gravity": 0.627},
+        {"ticks": 1},
+        {"picture": "jump-3", "ticks": 6},
+        {"picture": "stomp-1", "ticks": 2},
+        {"picture": "stomp-2", "ticks": 2, "y": 0.42},
+        {"picture": "stomp-3", "ticks": 10},
+        {"picture": "stomp-3", "down": 3, "ticks": 1, "y": 8.28}
+      ],
+      "lands": true
+    },
+    {"do": "quake", "y": 7, "count": 4, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "stomp-end-1", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "stomp"},
+        {"picture": "stomp-end-2", "ticks": 3},
+        {"picture": "stomp-end-3", "ticks": 4}
+      ]
+    },
     {"do": "end"}
   ]
 }

@@ -254,6 +254,8 @@ class Lab:
 
         w = self.word
         frame = w(at + O_FRAME)
+        if frame >> 24 == 0x80 and not (file and 0 <= frame - file < 0x80000) and w(frame + 4) == 0:
+            frame = w(frame)  # a frame of one part, as import.json names it
         return {"x": real(w(at + O_X)), "y": real(w(at + O_Y)), "xv": real(w(at + O_XV)), "yv": real(w(at + O_YV)),
                 "frame": frame - file if file and 0 <= frame - file < 0x80000 else frame, "left": bool(self.half(at + O_FLIP) & 0x10),
                 "flags": w(at + O_FLAGS), "size": w(at + O_SIZE), "z": signed(self.half(at + O_Z), 16), "colors": w(COLORS + 8 * (self.half(at + O_COLORS) & 0x7F))}

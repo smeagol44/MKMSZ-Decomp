@@ -5,12 +5,24 @@
   "commands": [{"press": "high-punch", "sequence": ["back", "back"], "window": 20}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "beam-shout"},
-    {"do": "animate", "animation": "beam", "rate": 1},
-    {"do": "finish", "rate": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "beam-1", "ticks": 3},
+        {"picture": "beam-2", "ticks": 3},
+        {"picture": "beam-3", "ticks": 3}
+      ]
+    },
     {"do": "throw", "projectile": "beam"},
-    {"do": "wait", "steps": 5},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "beam-4", "ticks": 28, "sound": "beam-shout"},
+        {"picture": "beam-3", "ticks": 5},
+        {"picture": "beam-2", "ticks": 5},
+        {"picture": "beam-1", "ticks": 5}
+      ]
+    },
     {"do": "end"}
   ]
 }

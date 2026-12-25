@@ -1,1 +1,17 @@
-{"beam": {"do": "stagger", "push": 9.2}, "spun": {"do": "dazed", "steps": 46, "spin": 3}}
+{
+  "air-beam": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 214, "y": 36},
+      {"ticks": 7, "x": 234, "y": -23, "pose": "fall"},
+      {"ticks": 1, "x": 237, "y": -27, "pose": "next"},
+      {"ticks": 3, "x": 245, "y": -28, "pose": "next"}
+    ],
+    "x": 0,
+    "y": -0.4,
+    "gravity": 1.7
+  },
+  "beam": {"do": "stagger", "push": 6.4, "steps": 14},
+  "dash": {"do": "stand", "steps": 14},
+  "saw": {"do": "stagger", "push": 7.2, "steps": 9}
+}

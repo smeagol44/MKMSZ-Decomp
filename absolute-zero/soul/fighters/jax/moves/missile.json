@@ -6,11 +6,15 @@
   "commands": [{"press": "high-punch", "sequence": ["back", "forward"], "window": 16}],
   "program": [
     {"do": "begin", "face": false},
-    {"do": "sound", "sound": "missile"},
-    {"do": "animate", "animation": "missile", "rate": 1},
+    {"do": "motion", "poses": [{"picture": "missile-1", "ticks": 6}, {"ticks": 4, "sound": "missile"}]},
     {"do": "throw", "projectile": "missile"},
-    {"do": "wait", "steps": 5},
-    {"do": "finish", "rate": 2},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "missile-2", "ticks": 4, "x": -3.2},
+        {"picture": "missile-3", "ticks": 26, "x": 0, "shift_x": -3.2}
+      ]
+    },
     {"do": "end"}
   ]
 }

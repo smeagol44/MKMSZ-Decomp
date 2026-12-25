@@ -4,13 +4,5 @@
   "cost": 32,
   "cooldown": 100,
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 16}],
-  "program": [
-    {"do": "begin"},
-    {"do": "sound", "sound": "shadow"},
-    {"do": "show", "animation": "rush", "frame": 0},
-    {"do": "wait", "steps": 1},
-    {"do": "throw", "projectile": "shadow"},
-    {"do": "wait", "steps": 12},
-    {"do": "end"}
-  ]
+  "program": [{"do": "begin"}, {"do": "motion", "poses": [{"picture": "stance-1", "ticks": 11}]}, {"do": "end"}]
 }

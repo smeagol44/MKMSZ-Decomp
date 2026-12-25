@@ -1,5 +1,5 @@
 {
-  "cut": {"do": "stagger", "push": 8},
+  "fan": {"do": "stagger", "push": 4.8, "steps": 18},
   "floating": {
     "do": "lifted",
     "height": 60,
@@ -11,5 +11,5 @@
     "y": 0,
     "gravity": 1.7
   },
-  "square": {"do": "knockback", "x": 8, "y": -8.5, "gravity": 1.7}
+  "square-punch": {"do": "knockback", "x": 8, "y": -8.9, "gravity": 1.7}
 }

@@ -1,11 +1,12 @@
 {
   "net": {
     "art": "net",
-    "speed": 11.2,
-    "at": [0, 0],
+    "speed": 9.6,
+    "at": [-19, 40],
     "level": "body",
     "strike": {"box": [45, -68, 45, 128], "damage": 0, "blocked_damage": 0, "reaction": "netted"},
-    "impact": {"at": "enemy", "follow": true, "sound": "net"}
+    "impact": {"sound": "net", "x": 14, "follow": true},
+    "y": 0.9
   },
   "bomb-near": {
     "art": "bomb",
