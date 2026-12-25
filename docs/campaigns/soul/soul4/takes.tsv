@@ -51,16 +51,16 @@ ermac	teleport-punch	hit	1	1	7	7	8.5	8	13	14	nothing
 ermac	teleport-punch	guard	1	1	7	7	8.5	8	33	34	nothing
 jade	boomerang-back	hit	1	1	7.5	7	7.5	7	26	27	nothing
 jade	boomerang-back	far	1	1	7.5	7	-	-	26	27	nothing
-jade	boomerang-back	guard	1	1	7.5	7	7.5	7	26	27	projectile at 7 not 7, off by 0.4, 0.5, 3 of 13 pictures
+jade	boomerang-back	guard	1	1	7.5	7	7.5	7	26	27	nothing
 jade	boomerang-high	hit	1	1	7.5	7	7.5	7	26	27	nothing
 jade	boomerang-high	far	1	1	7.5	7	-	-	26	27	nothing
-jade	boomerang-high	guard	1	1	7.5	7	7.5	7	26	27	projectile at 7 not 7, off by 0.4, 1.0, 3 of 13 pictures
+jade	boomerang-high	guard	1	1	7.5	7	7.5	7	26	27	nothing
 jade	boomerang-low	hit	1	1	7.5	7	7.5	7	26	27	nothing
 jade	boomerang-low	far	1	1	7.5	7	-	-	26	27	nothing
-jade	boomerang-low	guard	1	1	7.5	7	7.5	7	26	27	projectile at 7 not 7, off by 0.4, 0.1, 3 of 13 pictures
+jade	boomerang-low	guard	1	1	7.5	7	7.5	7	26	27	nothing
 jade	boomerang	hit	1	1	7.5	7	7.5	7	26	27	nothing
 jade	boomerang	far	1	1	7.5	7	-	-	26	27	nothing
-jade	boomerang	guard	1	1	7.5	7	7.5	7	26	27	projectile at 7 not 7, off by 0.4, 0.5, 3 of 13 pictures
+jade	boomerang	guard	1	1	7.5	7	7.5	7	26	27	nothing
 jade	dash-kick	hit	1	1	3	3	3	3	11	12	nothing
 jade	dash-kick	far	1	1	3	3	-	-	27	28	nothing
 jade	dash-kick	guard	1	1	3	3	3	3	19	20	nothing
@@ -228,9 +228,9 @@ rayden	lightning	guard	1	1	8.5	8	8.5	8	24	25	sounds: no 516 at 8.5, lightning-2 
 rayden	reverse-lightning	hit	1	1	8.5	7	18	24	30	31	strike 7-24 not 8.5-18.0; enemy reacts at 24 not 18; projectile at 24 not 13, off by 6.9, 0.0, 11 of 13 pictures; damage at [24] not [18.0]; sounds: no 515 at 18
 rayden	reverse-lightning	far	1	1	8.5	7	10.5	-	30	31	strike 7-23 not 8.5-10.5; box (113, 31, 62, 14) not (81, 31, 51, 14); damage [] not [22]; 1 projectiles not 2; sounds: no 515 at 10.5
 rayden	reverse-lightning	guard	1	1	8.5	7	18	24	30	31	strike 7-24 not 8.5-18.0; enemy reacts at 24 not 18; projectile at 24 not 13, off by 30.0, 0.0, 11 of 13 pictures; damage at [24] not [18.0]; sounds: no 516 at 18
-rayden	shocker	hit	1	1	-	-	-	-	23	24	nothing
-rayden	shocker	far	1	1	-	-	-	-	23	24	nothing
-rayden	shocker	guard	1	1	-	-	-	-	23	24	nothing
+rayden	shocker	hit	1	1	-	0	0.5	1	50	51	sounds: no 118 at 0
+rayden	shocker	far	1	1	-	0	-	-	23	24	a strike only here
+rayden	shocker	guard	1	1	-	0	-	-	23	24	a strike only here
 rayden	teleport	hit	1	1	-	-	-	-	6	7	nothing
 rayden	teleport	far	1	1	-	-	-	-	6	7	nothing
 rayden	teleport	guard	1	1	-	-	-	-	6	7	nothing
@@ -250,7 +250,7 @@ reptile	invisibility	hit	-	-	-	-	-	-	-	-	not recorded
 reptile	invisibility	far	-	-	-	-	-	-	-	-	not recorded
 reptile	invisibility	guard	-	-	-	-	-	-	-	-	not recorded
 reptile	slow-forceball	hit	1	1	8	8	10	8	20	21	enemy off by 31.0, 2.7; projectile at 7 not 7, off by 9.7, 0.0, 0 of 12 pictures; sounds: no 462 at 9
-reptile	slow-forceball	far	1	1	8	8	38.5	37	20	21	projectile at 7 not 7, off by 7.3, 0.0, 9 of 41 pictures
+reptile	slow-forceball	far	1	1	8	8	38.5	37	20	21	nothing
 reptile	slow-forceball	guard	1	1	8	8	9.5	8	20	21	sounds: no 462 at 9
 scorpion	air-throw	hit	1	1	-	0	19.5	19	24	24	enemy off by 19.4, 10.9
 scorpion	spear	hit	1	1	4	4	5.5	6	26	28	nothing
@@ -275,10 +275,10 @@ shang-tsung	skull	hit	1	1	10.5	10	11	11	19	20	nothing
 shang-tsung	skull	far	1	1	10.5	10	19	19	19	20	nothing
 shang-tsung	skull	guard	1	1	10.5	10	11	11	19	20	nothing
 shang-tsung	skulls-2	hit	1	1	10.5	10	11	10	29	30	projectile at 10 not 10, off by 18.4, 0.0, 0 of 29 pictures; projectile at 20 not 20, off by 18.4, 0.0, 0 of 6 pictures
-shang-tsung	skulls-2	far	1	1	10.5	10	18	18	29	30	damage [13] not [13, 13]; projectile at 20 not 20, off by 83.2, 29.0, 2 of 13 pictures; sounds: no 318 at 29.5
+shang-tsung	skulls-2	far	1	1	10.5	10	18	18	29	30	damage [13] not [13, 13]; projectile at 20 not 20, off by 83.2, 29.0, 4 of 13 pictures; sounds: no 318 at 29.5
 shang-tsung	skulls-2	guard	1	1	10.5	10	11	10	29	30	box (89, 17, 79, 18) not (69, 17, 65, 18); projectile at 10 not 10, off by 7.8, 0.0, 6 of 26 pictures; projectile at 20 not 20, off by 6.8, 0.0, 6 of 6 pictures
 shang-tsung	skulls-3	hit	1	1	10.5	10	11	10	39	40	projectile at 10 not 10, off by 51.9, 29.0, 2 of 45 pictures; projectile at 20 not 20, off by 25.5, 0.0, 1 of 6 pictures
-shang-tsung	skulls-3	far	1	1	10.5	10	17.5	18	39	40	damage [13] not [13, 13, 13]; projectile at 10 not 10, off by 12.7, 0.0, 1 of 24 pictures; projectile at 20 not 20, off by 83.7, 29.0, 2 of 13 pictures; projectile at 30 not 30, off by 83.7, 29.0, 2 of 13 pictures; sounds: no 318 at 29.5, no 318 at 39.5
+shang-tsung	skulls-3	far	1	1	10.5	10	17.5	18	39	40	damage [13] not [13, 13, 13]; projectile at 10 not 10, off by 12.7, 0.0, 1 of 24 pictures; projectile at 20 not 20, off by 83.7, 29.0, 4 of 13 pictures; projectile at 30 not 30, off by 83.7, 29.0, 4 of 13 pictures; sounds: no 318 at 29.5, no 318 at 39.5
 shang-tsung	skulls-3	guard	1	1	10.5	10	11	10	39	40	box (89, 17, 79, 18) not (69, 17, 65, 18); projectile at 10 not 10, off by 7.3, 0.0, 12 of 36 pictures; projectile at 20 not 20, off by 6.3, 0.0, 6 of 6 pictures; projectile at 30 not 30, off by 6.3, 0.0, 6 of 6 pictures
 shang-tsung	volcanic-skulls	hit	1	1	16.5	16	34.5	34	26	27	strike 16-50 not 16.5-58.0; box (16, -86, 32, 79) not (16, -86, 31, 79); enemy off by 45.1, 2.9
 shang-tsung	volcanic-skulls	far	1	1	16.5	16	16.5	16	26	27	strike 16-42 not 16.5-46.5; box (16, -86, 32, 79) not (16, -86, 31, 79); enemy off by 0, 19.8; projectile seen for 25 steps not 46; damage at [16, 25, 42] not [16.5, 30.5, 46.5]

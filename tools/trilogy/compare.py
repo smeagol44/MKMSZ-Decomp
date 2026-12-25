@@ -81,6 +81,8 @@ def donor(rows, names, body, start=None, shown=()):
                     "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"] & 0xFFFFFF, f"{s['frame'] & 0xFFFFFF:x}"), s["act"], s.get("colors"), s["left"]) for s in r.get("shots", []) if s["act"] not in BLOOD or s["act"] in shown], "events": events})
     if out:
         out[0]["start"] = start
+        if start and rows[start]["foe"]["hp"] < rows[start - 1]["foe"]["hp"]:  # hit in the move's first tick
+            out[0]["foe"] = (rows[start - 1]["foe"]["x"] - x, rows[start - 1]["foe"]["y"] - rows[0]["foe"]["y"], *out[0]["foe"][2:3], rows[start - 1]["foe"]["hp"], *out[0]["foe"][4:])
         rest = rows[0]["foe"]["y"]
         if any(r["foe"]["y"] - rest < -8 and r["foe"]["hp"] == rows[0]["foe"]["hp"] and r["foe"]["act"] < 0x500 for r in rows[: start + 24]):
             out[0]["places"] = [(r["foe"]["x"] - x, r["foe"]["y"] - rest) for r in rows]  # he jumps
@@ -120,6 +122,8 @@ def native(lines, before, ground=119, special=SPECIAL):
     rows[start]["from"] = rows[max(start - 1, 0)]["y"]
     rows[start]["start"] = start
     rows[start]["onset"] = start - before - 4  # play() looks from four steps before the last press on
+    if start and rows[start]["foe"][3] < rows[start - 1]["foe"][3]:  # hit in the move's first step
+        rows[start]["foe"] = rows[start - 1]["foe"]
     for i, r in enumerate(rows):
         r["t"] = i - start
         r["x"] -= x
@@ -419,6 +423,8 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
     if ours and ours[0]["foe"][0] > OUT_OF_REACH / 2:
         theirs = [dict(r, foe=theirs[0]["foe"]) for r in theirs]
     halves = theirs[1::2]
+    if len(theirs) > 1 and theirs[1]["foe"][3] < theirs[0]["foe"][3]:  # hit in the first tick
+        halves[0] = dict(halves[0], foe=theirs[0]["foe"])
     end, out = (end + 1) // 2, {"seen": True, "began": bool(ours)}
     if not ours:
         return out

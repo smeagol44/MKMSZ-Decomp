@@ -91,11 +91,11 @@ def entry(move, command, mirrored=False):
     tape, held = [], BUTTON[command["hold"]] if "hold" in command else 0
     if "release" in command:
         tape.append((move.get("held", 60) // 2 + 12, BUTTON[command["release"]]))
+    if held:  # first, or he would jump
+        tape.append((3, held))
     for word in command.get("sequence", []):
         pad = WAY[word]
-        tape += [(2, pad ^ 0xA000 if mirrored and pad & 0xA000 else pad), (1, 0)]
-    if held:
-        tape.append((3, held))
+        tape += [(2, (pad ^ 0xA000 if mirrored and pad & 0xA000 else pad) | held), (1, held)]
     if pressed(command):
         tape.append((3, pressed(command) | held))
     return tape

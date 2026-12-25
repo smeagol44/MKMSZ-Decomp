@@ -5,8 +5,8 @@ A package holds a character's definitions, pictures, colors, sounds, commands an
 moves in open formats. Adding or changing one needs a text editor and a paint
 program, not a compiler. [SOUL I](campaigns/soul/soul1.md) reports how it was made
 and checked, [SOUL II](campaigns/soul/soul2.md) how it learned the rest of the
-Trilogy's fighters, and [SOUL III](campaigns/soul/soul3.md) how they stand, climb and
-are kept up to date. [All of them with their moves](soul-characters.md).
+Trilogy's fighters, [SOUL III](campaigns/soul/soul3.md) how they stand, climb and
+are kept up to date, and [SOUL IV](campaigns/soul/soul4.md) how close their moves are to the original. [All of them with their moves](soul-characters.md).
 
 * [Install and play](#install-and-play)
 * [Make a character](#make-a-character)
@@ -43,14 +43,20 @@ read the image itself.
 ### Update, import again and delete
 
 An import writes `imported.json` into each package. It says which donor the package came from and
-holds a digest of all its files, so the application can tell three cases apart, also for packages of
+holds a digest of all its files together and a number for each one, so the application can tell these cases apart, also for packages of
 SOUL I and II, which had no such file:
 
 | The package | An import or an update |
 |---|---|
 | Is as an import left it, but older | Writes the new one in its place |
 | Is as an import left it, and up to date | Leaves it |
-| Was changed, or somebody else made it | Leaves it, and says so |
+| Is from SOUL III or later, older than this version, and you changed it | Brings the new files and keeps yours, see below |
+| Was changed in another case, or somebody else made it | Leaves it, and says so |
+
+**A changed character is updated file by file.** Every file that you didn't touch is replaced by the new one. A file that you changed or added stays as you left it.
+In a file with many entries, such as `projectiles.json`, your version stays and gets the entries that are new. Entries, pictures and sounds of the old version that your
+files still name stay too. So your own move goes on as you wrote it, and the other moves get the corrections. The old package moves to `characters-kept/` as it was. If the result
+can't be loaded, for instance because an edited file was broken before, nothing is changed and the character stays old.
 
 **Import again**, for one character, also works on a changed one. It asks first. What you changed isn't
 lost: the old package moves to `characters-kept/`, beside `characters/`. **Delete** does the same with a
@@ -157,6 +163,8 @@ lies around its place. The strikes, projectiles and effects of a fighter with an
 | `overdrive` | Colors and time of the pulse for Polar Blast's Cryo Overdrive |
 | `puffs` | An effect that he gives off in bursts, like smoke |
 | `run_rate` | Steps for each picture while running |
+| `stance_rate` | Steps for each picture of the stance, 1 to 20. Without it 3 |
+| `strikes` | How far his ordinary blows reach, as a `box` for each of `high-punch`, `low-punch`, `high-kick`, `low-kick`, `roundhouse`, `sweep-kick`, `uppercut`, `duck-punch`, `duck-low-kick`, `duck-high-kick`, `jump-kick`, `jump-punch`, `flip-punch` and `flip-kick`. What is missing is Sub-Zero's. Damage and reaction stay the game's. The game looks at nine points of a box, so one wider than 60 dots has gaps between them. The edge farthest ahead may lie up to 48 dots beyond the width |
 | `ground` | How many dots his place lies above the ground, 60 to 200. Usually 119. Each of the Trilogy's fighters has his own, from 112 to 132 |
 
 A move takes the place of one **power**: `ice-blast`, `directional-ice`,
@@ -197,7 +205,7 @@ a loop stays on its last picture.
 ```
 
 An art has `flight` (pairs of a picture and its steps, and a third number to lower it),
-and may have `loop`, `impact` with `impact_palette`, `held` for a hand, `tension`
+and may have `loop`, `impact` with `impact_palette`, `away` for what flies off after an impact, `held` for a hand, `tension`
 for a rope, and `directions`: eight lists for a projectile that turns.
 
 An effect has `frames` and `steps`, and may have `palette`, `drift` (a speed ahead and down), `keep`
@@ -205,7 +213,7 @@ An effect has `frames` and `steps`, and may have `palette`, `drift` (a speed ahe
 stays away when the game has fewer free objects than this).
 
 A sound is `{"wave": "sounds/a.wav"}` with `level`, `volume`, `length` or `plays`
-(pairs of start and length in seconds). `{"layers": [...]}` plays up to four together,
+(pairs of start and length in seconds) and `pitch` (−24 to 24 half tones, which also makes it shorter or longer). `{"layers": [...]}` plays up to four together,
 `{"any": ["a", "b"]}` picks one, and `{"game": 137}` is a sound of the game.
 
 ## Move programs
@@ -245,23 +253,56 @@ not two together.
 | `face`, `turn` | Turns to the nearest enemy, or around |
 | `animate`, `show`, `next`, `finish` | A whole phase; one picture; the ones after it; the rest. `start` hands an animation to the next leap. |
 | `wait` | `steps` |
+| `motion` | A whole piece of a move, tick by tick: [see below](#motion) |
 | `move`, `stop`, `pass`, `hover` | Forward at a speed; no longer; through fighters, or without falling, for one step |
 | `leap` | A jump with `y` and `gravity`, and `forward` (where he looks) or `x` (away from the nearest enemy, as the game counts it). Optionally `steer`, a `strike` with `strike_when` (`rising`, `falling` or `always`), `back_x` and `back_y` for the way back after it touched somebody, and another gravity after a block |
-| `sink`, `rise`, `behind`, `above` | Into the ground, out of it, to the enemy's other side, and over the enemy at a `height` |
+| `sink`, `rise`, `behind`, `above` | Into the ground, out of it, to the enemy's other side (`distance`, below 0 for this side, `height`, and `"turns": false` to look on), and over the enemy at a `height` |
 | `steer` | The pad moves him through the air for one step, with `x` and `y` for the speed. `climb` lets him rise, up to the `ceiling`. |
-| `shield` | Nothing touches him for so many `steps`. He may `blink`. |
+| `shield` | Nothing touches him for so many `steps`. He may `blink`. `sound` is heard after `sound_after` steps and then every `sound_every`. |
 | `strike` | Tests a box for some steps. `every_step`, `hit` and `blocked` are lists of steps. |
 | `throw`, `hold` | A projectile; something that is in his hands until then |
 | `hurt` | More `damage` for the enemy whom one of his reactions still holds |
 | `carry` | Takes along the enemy whom a `carried` reaction holds |
-| `effect`, `afterimage`, `quake`, `shake`, `sound` | What the words say |
+| `effect`, `afterimage`, `quake`, `shake`, `sound` | What the words say. An effect may be `x` and `y` away from him. An afterimage comes back `every` so many steps, and `follows` him for the first ones. |
 | `vanish` | Enemies lose him. It costs ice at every interval until it is used up. |
 | `repeat` | `count` times the `steps`, one of which has to take time |
 | `cooldown` | Starts the move's cooldown now |
 
-Lists of steps may lie inside each other up to four deep. A move with `grab` in place of
-`program` is a throw in the air, as in Cyber Smoke's
+Lists of steps may lie inside each other up to four deep. A move with `grab` is a throw in the air. With a `program` beside it, the grab only says who can be reached, and the program says what happens. Without one it is the game's own, as in Cyber Smoke's
 [air-throw.json](../absolute-zero/soul/fighters/cyber-smoke/moves/air-throw.json).
+
+### Motion
+
+`motion` holds a list of `poses`, each for some **ticks**, of which a step has two. It is what [draft.py](../tools/trilogy/draft.py) writes from
+a recording of the original, and the way to say exactly what happens when.
+
+```json
+{"do": "motion", "poses": [
+  {"picture": "kick-1", "ticks": 4, "sound": "shout"},
+  {"picture": "kick-2", "ticks": 8, "x": 12, "y": -6, "gravity": 0.5},
+  {"ticks": 6, "x": 4}],
+ "strike": {"box": [70, 0, 50, 40], "damage": 20, "reaction": "pushed"}, "strike_from": 4, "strike_ticks": 8, "lands": true}
+```
+
+| A pose may have | Meaning |
+|---|---|
+| `picture`, `hidden` | What is shown. Without either the last picture stays |
+| `x`, `y`, `gravity` | Speeds in a step, as everywhere. What isn't said goes on as before |
+| `shift_x`, `shift_y` | He is moved so far at once |
+| `turn`, `sound`, `down` | Turns him round, is heard, and draws the picture lower |
+
+| The motion may have | Meaning |
+|---|---|
+| `strike`, `strike_from`, `strike_ticks` | What it hits with, from which tick, and for how many |
+| `hit`, `blocked` | Steps in place of the rest once it has hit, or met a guard |
+| `lands` | It ends when he reaches the ground |
+| `passes` | He goes through others |
+| `aim` | He travels so far that he ends at this distance from the enemy |
+| `keeps` | The nearest that he comes to the enemy, as if the bodies pushed each other |
+| `climbs` | How strongly he flies up or down toward the enemy's height |
+| `meets` | `hit` begins at this distance from the enemy, without a strike |
+| `strikes_behind` | The strike lies behind him |
+| `until` | How it ends: `end`, or when his `projectile` or `rope` is gone |
 
 ### Projectiles, strikes and reactions
 
@@ -278,6 +319,20 @@ optionally `checks` (boxes for the first pictures, before it flies), `trail`, `h
 | `life`, `blast` | ends after so many steps, with a second strike |
 | `returns`, `steer` | turns around after so many steps; follows the pad up and down |
 
+| `through`, `blocked_x`, `blocked_y` | flies on after a hit; bounces off a guard with these speeds |
+| `turned` | shows its picture, and strikes, the other way round |
+| `strike_from`, `delay` | can hit only from this step on; appears so many steps later |
+| `speed_for` | is thrown slower at an enemy who is nearer than so many dots |
+| `rolls`, `floor_sound`, `floor_sound_2` | keeps so many percent of its speed at each touch of the ground, and what is heard at the first and the later ones |
+| `hum`, `hum_every` | is heard again after so many steps, halves included |
+
+`checks` may say at which `step` each box counts. `rope` may have `"waits": false`, so that he goes on before it is back.
+`homing` may have `hits_on_arrival`.
+
+`impact` is what is left at a hit. It lies where the projectile or the `enemy` was (`at`), `x` and `y` beside it, and may `follow` the enemy, be `turned`, or
+go on with a `speed` for `speed_steps`. `sound` is heard at a hit and `blocked_sound` at a guard; `only_hits` shows nothing at a guard. `away_x`, `away_y`, `away_at`,
+`away_turned` and `away_sound` send the art's `away` pictures off from there.
+
 `at` is where it starts, seen from his place. A picture that was drawn together with a pose has that in
 its origin already and needs `[0, 0]`.
 
@@ -289,18 +344,22 @@ one who guards takes the `blocked_damage`. The reaction is one of the game's (`h
 | `do` | The enemy |
 |---|---|
 | `knockback` | flies with `x`, `y` and `gravity` |
-| `stagger` | slides back with `push`, and may `blink` |
+| `stagger` | slides back with `push` for `steps`, and may `blink` |
 | `stand` | stands still for `steps` |
 | `carried` | hangs on the attacker |
 | `shocked` | is held in front of him, swaying |
 | `reeled` | is pulled in, then dazed |
-| `lifted` | goes up to a `height` with the speed `rise`, may hang there for `steps` with some `sway`, and falls with `x`, `y` and `gravity` |
+| `led` | is put at each of the `places` in turn, for `ticks`, seen from him who holds him: `x`, `y`, a `pose` (`same`, `hit`, `fall`, or the `next` one of a fall), and `damage` and `sound` there. Then falls with `x`, `y` and `gravity`. `alone` counts the places from where the enemy was. `faces_him` turns the enemy |
+| `lifted` | goes up to a `height` with the speed `rise`, may hang there for `steps` with some `sway`, and falls with `x`, `y` and `gravity`. `drift` moves the enemy sideways from step `drift_from` on |
 | `dazed` | stands helpless for `steps`. May `sway`, or turn around every `spin` steps. |
+
+`stagger` and `dazed` may have a `sound`, first after `sound_after` steps and then every `sound_every`.
+A projectile and a strike may say `"blocked_damage": 0`.
 
 ## Limits
 
 * One character plays. A second one can stand in for Temple's Scorpion, as a body without moves of his own: [several fighters](soul-instances.md). All other enemies are the game's.
-* 12 moves, 16 commands, 8 projectiles, 6 reactions, 28 sounds of his own (waves) and 48
+* 12 moves, 16 commands, 12 projectiles, 6 reactions, 28 sounds of his own (waves) and 48
   names for sounds, 512 poses, 128 pictures of moves and 24 palettes. Everything together has 704 KiB of the game's memory. A stage doesn't
   open with a character who needs more, and says so.
 * A picture has up to 31 colors and up to 256 dots on a side. A pose is best kept
@@ -323,16 +382,18 @@ one who guards takes the `blocked_damage`. The reaction is one of the game's (`h
 | Taking the Trilogy's fighters out of the owner's image | [extract.c](../absolute-zero/soul/extract.c), [fighters/](../absolute-zero/soul/fighters/) |
 | The example | [starter.c](../absolute-zero/soul/starter.c), [starter/](../absolute-zero/soul/starter/) |
 | Poses made out of others | [poses.c](../absolute-zero/soul/poses.c), [cutout.c](../byward/soul/cutout.c) |
-| Installed packages | [roster.c](../absolute-zero/soul/roster.c) |
+| Installed packages, and updating changed ones | [roster.c](../absolute-zero/soul/roster.c), [merge.c](../absolute-zero/soul/merge.c) |
 
 **The Trilogy's fighters.** A folder under `fighters/` holds the definitions of one and
 `import.json`, which says where in the image each picture, color and
 sound lies. The poses, combos, voices, colors and icons of 24 of them are written by
 [roster.py](../absolute-zero/soul/fighters/roster.py) from a *plan* of some lines in
 [plans/](../absolute-zero/soul/fighters/plans/): the fighter's number, which of his scripts belong to
-which move, and what his sounds are. Moves, projectiles and reactions are written by hand.
-Sektor, Reptile, Rayden and Cyber Smoke go through
+which move, and what his sounds are. Sektor, Reptile, Rayden and Cyber Smoke go through
 [recipe.py](../absolute-zero/soul/fighters/recipe.py) with a description of the MKMSZ-Randomizer.
+Special moves, projectiles, reactions and the reach of ordinary blows are measured in the running original and written by
+[draft.py](../tools/trilogy/draft.py) and [normals.py](../tools/trilogy/normals.py), after `roster.py` and `poses.py`. [compare.py](../tools/trilogy/compare.py) lays
+the result beside the original ([how](campaigns/soul/soul4.md#how-a-move-is-compared)).
 [matrix.py](../absolute-zero/soul/fighters/matrix.py) writes the [table](soul-characters.md) of everybody.
 
 **Another donor game** needs an extractor that writes the same package. Nothing after

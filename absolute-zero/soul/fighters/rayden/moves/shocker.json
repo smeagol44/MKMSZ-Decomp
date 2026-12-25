@@ -24,6 +24,50 @@
         {"picture": "shock-3", "ticks": 3},
         {"picture": "shock-2", "ticks": 3},
         {"picture": "shock-3", "ticks": 3}
+      ],
+      "strike": {"box": [55, 0, 55, 120], "damage": 32, "blocked_damage": 0, "reaction": "shock"},
+      "strike_ticks": 1,
+      "hit": [
+        {"do": "sound", "sound": "shock"},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "shock-1", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 3},
+            {"picture": "shock-2", "ticks": 3},
+            {"picture": "shock-3", "ticks": 4}
+          ]
+        },
+        {"do": "end"}
       ]
     },
     {"do": "end"}

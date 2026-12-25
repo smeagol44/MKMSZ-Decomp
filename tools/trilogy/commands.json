@@ -43,7 +43,7 @@
     "sai": {"commands": [[[150, "high-punch"], [2, ""]]]}
   },
   "rayden": {
-    "shocker": {"commands": [[[240, "high-punch"], [2, ""]]], "distance": {"hit": 50, "guard": 50}}
+    "shocker": {"commands": [[[180, "high-punch"], [16, "high-punch forward"], [44, "high-punch"], [2, ""]]], "distance": {"hit": 50, "guard": 50}}
   },
   "reptile": {
     "invisibility": {"commands": [[[4, "block"], [3, "up block"], [2, "block"], [3, "down block"], [2, "block"], [4, "high-kick block"], [2, ""]]]}

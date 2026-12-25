@@ -47,6 +47,7 @@
     "orb": {"waits": true}
   },
   "rayden": {
+    "shocker": {"by_hand": true},
     "shots": {"reverse-lightning": {"at": [0, 0], "speed": null, "speeds": [0, 0, 0, 0, 16], "strike_from": 4, "checks": [{"step": 2, "box": [98, 33, 72, 15]}, {"step": 3, "box": [98, 33, 72, 15]}], "strike": {"box": [126, 33, 69, 15]}, "impact": {"x": -141, "turned": false}}}
   },
   "reptile": {
