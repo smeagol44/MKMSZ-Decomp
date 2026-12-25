@@ -102,7 +102,7 @@ Private runs used the owner's image, read-only. Nothing from it is in Git.
 
 | Check | Result |
 |---|---|
-| CTest with GCC on Linux | 29 of 29 |
+| CTest with GCC on Linux | 30 of 30 |
 | `--campaign`, `--temple`, `--duel`, `--solo` with `--verify` | `7dc16d36` with 0 mismatches, `b1087c80`, `6d82f43a`, `f33831c0`, as before |
 | [lettering](../../../byward/tests/lettering.c), new | a font made inside the test: every pixel of a letter where its box says, border, shadow, missing letters, cut and foreign files |
 | [scene](../../../byward/tests/scene.cpp), [wess_audio](../../../byward/tests/wess_audio.c), [frontend](../../../absolute-zero/tests/frontend.c), extended | text at window lines over a coarser picture, a rendered effect, materials without an image, all typefaces, a player's own font, the sound of each step |
