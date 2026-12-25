@@ -3,7 +3,7 @@
     "art": "fire",
     "at": [6, 27],
     "level": "body",
-    "strike": {"box": [74, 5, 43, 17], "damage": 20, "blocked_damage": 2, "reaction": "fire-2"},
+    "strike": {"box": [74, 5, 51, 17], "damage": 20, "blocked_damage": 2, "reaction": "fire-2"},
     "speeds": [0, 6.4, 12.8],
     "impact": {"at": "enemy", "x": -105, "turned": false, "y": -98, "sound": "fire-shout"}
   },
@@ -19,10 +19,11 @@
   },
   "wave": {
     "art": "wave",
-    "speed": 10,
     "at": [0, 0],
     "level": "body",
     "strike": {"box": [158, -15, 42, 107], "damage": 3, "blocked_damage": 3, "reaction": "shaken"},
-    "life": 18
+    "life": 18,
+    "speed": 0,
+    "impact": {"at": "enemy", "x": -65, "turned": false}
   }
 }

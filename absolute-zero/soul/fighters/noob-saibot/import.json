@@ -232,8 +232,9 @@
     "voice-swept-1": 119,
     "cloud": 101,
     "disabler": 81,
-    "teleport-slam": 75,
-    "teleport-slam-2": 125
+    "shadow-2": 125,
+    "shadow-3": 209,
+    "teleport-slam": 75
   },
   "icons": {
     "ice-blast": {

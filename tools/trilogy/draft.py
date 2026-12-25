@@ -23,6 +23,7 @@ import record
 DRAFTS = Path(__file__).with_name("drafts.json")
 CLOSE = 0.06            # places are written with two digits
 REST = (0x303, 0x301)   # he stands
+DAZED = 0x617
 STAYS = ("shot sound",)
 MOST_REACTIONS, MOST_SOUNDS = 6, 27
 
@@ -37,17 +38,22 @@ def signs(v):
 
 
 # ---- One take as ticks --------------------------------------------------------
+class Rows(list):
+    """The rows of a move, and in `whole` those of the take, in which the enemy may still be busy."""
+
+
 def ticks(rows):
     """The rows of a move up to its end, with the way of each."""
 
     last = max((i for i, r in enumerate(rows) if r["act"] not in REST and not (r["act"] == 0 and r["pic"].startswith("stance"))), default=-1)
     if not rows:
         return []
-    out, x, y = [], rows[0]["x"] - rows[0]["step"][0], min(rows[0]["y"] - rows[0]["step"][1], 0.0)
+    out, x, y = Rows(), rows[0]["x"] - rows[0]["step"][0], min(rows[0]["y"] - rows[0]["step"][1], 0.0)
     for r in rows[: last + 1]:
         low = max(r["y"], 0.0)  # a picture that is drawn lower than he stands
         out.append(r | {"y": min(r["y"], 0.0), "down": round(low) if low >= 1.5 else 0, "dx": r["x"] - x, "dy": min(r["y"], 0.0) - y, "cut": False})
         x, y = r["x"], min(r["y"], 0.0)
+    out.whole = rows
     return out
 
 
@@ -55,6 +61,10 @@ def same(a, b):
     if abs(a["dx"]) > 40 and abs(b["dx"]) > 40:  # both to the same place beside the enemy
         return a["pic"] == b["pic"]
     return a["pic"] == b["pic"] and a["left"] == b["left"] and abs(a["dx"] - b["dx"]) < 0.3 and abs(a["dy"] - b["dy"]) < 0.3
+
+
+def near(a, b):
+    return a["pic"] == b["pic"] and a["left"] == b["left"] and abs(a["x"] - b["x"]) < 9 and abs(a["y"] - b["y"]) < 9
 
 
 # ---- Speeds ---------------------------------------------------------------------
@@ -154,6 +164,8 @@ def thinned(points, close=2.0):
 def taken(rows, at, end):
     """What happened to the enemy between two ticks, as a reaction."""
 
+    if end >= len(rows) and isinstance(rows, Rows):
+        rows, end = rows.whole, len(rows.whole)
     foe = [r["foe"] for r in rows[at:end]]
     x0, y0 = rows[at - 1]["foe"][:2]
     rest = next((i for i, f in enumerate(foe) if i > 4 and f[2] in REST), len(foe))
@@ -165,6 +177,9 @@ def taken(rows, at, end):
     up = [i for i, f in enumerate(foe) if f[1] < y0 - 4]
     if not up:
         moving = [i for i, v in enumerate(vx) if abs(v) > 0.3]
+        dizzy = sum(f[2] == DAZED for f in foe)
+        if dizzy > 20:
+            return {"do": "dazed", "steps": round(dizzy / 2)}
         if not moving:
             return {"do": "stand", "steps": max(1, round(len(foe) / 2))}
         sway = sum(1 for a, b in zip(vx, vx[1:]) if a * b < 0)
@@ -207,8 +222,7 @@ def taken(rows, at, end):
 def package_box(box):
     """A strike's box as a package says it. The Trilogy's enemies stand broader, so a blow has to reach a little farther here."""
 
-    x, y, width, height = box
-    return [round(v / s) for v, s in zip((x + compare.REACH, y, width + compare.REACH, height), (compare.OWN_X, compare.OWN_Y, compare.OWN_X, compare.OWN_Y))]
+    return [round(v / s) for v, s in zip(compare.reaching(box), (compare.OWN_X, compare.OWN_Y, compare.OWN_X, compare.OWN_Y))]
 
 
 def windows(rows):
@@ -320,18 +334,19 @@ class Template:
         for name, r in self.new.items():
             if r == made or r["do"] == made["do"] == "stagger" and abs(r["push"] - made["push"]) < 0.5 and abs(r.get("steps", 0) - made["steps"]) < 3:
                 return name
-        kept = (self.reactions.get(old) or {}).get("blink")
+        kept = {k: v for k, v in (self.reactions.get(old) or {}).items() if k == "blink" or k in ("spin", "sway") and self.reactions[old]["do"] == made["do"]}
         name = move
         while name in self.new:
             stem, _, k = name.rpartition("-")
             name = f"{stem}-{int(k) + 1}" if k.isdigit() and stem else f"{name}-2"
-        self.new[name] = made | ({"blink": kept} if kept and made["do"] in ("stagger", "led", "dazed") else {})
+        self.new[name] = kept | made if made["do"] in ("stagger", "led", "dazed") else made
         return name
 
 
 class Draft:
     def __init__(self, template, move, takes, own):
         self.t, self.name, self.takes, self.own, self.notes = template, move, takes, own, []
+        self.shot = compare.shot_kinds(compare.extra(template.name).get(move, {}))
         self.move = json.loads((template.folder / "moves" / f"{move}.json").read_text())
         old = list(steps_of(self.move.get("program", [])))
         self.shots = own.get("projectiles") or [s["projectile"] for s in old if s["do"] == "throw"]
@@ -363,7 +378,7 @@ class Draft:
             if made:
                 said = self.t.reaction(made, self.name, self.old)
         chip = losses(self.ticks("guard"))
-        chip = chip[min(self.blows, len(chip) - 1)][1] if chip else e[3]
+        chip = chip[min(self.blows, len(chip) - 1)][1] if chip else 0 if self.takes.get("guard") else e[3]
         self.blows += 1
         if e[4] in (4, 8):
             said = {4: "sweep", 8: "uppercut"}[e[4]]
@@ -380,10 +395,10 @@ class Draft:
         cuts, thrown, moved, quakes, seen = {0}, [], {}, {}, set()
         for i, r in enumerate(rows):
             for s in r["shots"]:
-                if 0x700 <= s[3] < 0x710 and s[3] not in seen:
+                if self.shot(s[3]) and s[3] not in seen:
                     thrown.append(i)
-            now = [s[3] for s in r["shots"] if 0x700 <= s[3] < 0x710]
-            before = [s[3] for s in rows[i - 1]["shots"] if 0x700 <= s[3] < 0x710] if i else []
+            now = [s[3] for s in r["shots"] if self.shot(s[3])]
+            before = [s[3] for s in rows[i - 1]["shots"] if self.shot(s[3])] if i else []
             if i and len(now) > len(before) and i not in thrown:
                 thrown.append(i)
             seen |= set(now)
@@ -416,7 +431,8 @@ class Draft:
         for a, b in zip(order, order[1:]):
             if a in moved:
                 foe = moved[a]["foe"]
-                out.append({"do": "behind", "distance": max(1, round(abs(moved[a]["x"] - foe[0])))} | ({"height": round(-moved[a]["y"])} if moved[a]["y"] < -2 else {}))
+                beyond = 1 if foe[0] > rows[max(a - 1, 0)]["x"] else -1
+                out.append({"do": "behind", "distance": round((moved[a]["x"] - foe[0]) * beyond) or 1} | ({"height": round(-moved[a]["y"])} if moved[a]["y"] < -2 else {}))
                 rows[a]["dx"], rows[a]["dy"] = (rows[a + 1]["dx"], rows[a + 1]["dy"]) if a + 1 < len(rows) else (0, 0)
                 state["left"] = rows[a]["left"]
             for _ in range(thrown.count(a)):
@@ -442,6 +458,9 @@ class Draft:
                             step["hit"] = hit
                         if blocked:
                             step["blocked"] = blocked
+            aim = self.aimed(rows, a, b) if reached else None
+            if aim is not None:
+                step["aim"] = aim
             ys = [r["y"] for r in rows[a:b]]
             if min(ys) < -1 and (ys[-1] > -1 or b == len(rows)):
                 step["lands"] = True
@@ -450,6 +469,17 @@ class Draft:
                 step["passes"] = True
             out.append(step)
         return out
+
+    def aimed(self, rows, a, b):
+        """How far from the enemy a motion ends if its way depends on where he stands."""
+
+        peer = self.ticks("hit")
+        if b > len(peer) or a and abs(rows[a - 1]["x"] - peer[a - 1]["x"]) > 6 or b > self.met + 2:
+            return None
+        far, near = (r[b - 1]["x"] - r[b - 1]["foe"][0] for r in (rows, peer))
+        if abs(rows[b - 1]["x"] - peer[b - 1]["x"]) < 15 or abs(far - near) > 10:
+            return None
+        return round(near)
 
     def after(self, base, case):
         """The take of a strike that reached him: its rows, the tick, and whether his own way changes."""
@@ -465,7 +495,10 @@ class Draft:
             if rows and not self.own.get("misses"):
                 self.notes.append(f"{case}: no reaction")
             return None, None, False
-        apart = next((i for i in range(min(len(rows), len(base))) if not same(rows[i], base[i])), None if len(rows) == len(base) else min(len(rows), len(base)))
+        both = min(len(rows), len(base))
+        apart = next((i for i in range(both) if not same(rows[i], base[i])), None if abs(len(rows) - len(base)) < 4 else both)
+        if apart is not None and all(near(a, b) for a, b in zip(rows, base)) and abs(len(rows) - len(base)) < 4:
+            apart = None  # the enemy's body only stood in his way a little
         if apart is not None and apart < hurt - 1:
             self.notes.append(f"{case}: another way from tick {apart}, before the hit at {hurt}")
         return rows, hurt, apart is not None
@@ -487,7 +520,7 @@ class Draft:
                 self.grab = True  # a guard doesn't help him
                 continue
             if case == "hit":
-                reached = (rows, at, next_strike(rows, at))
+                reached, self.met = (rows, at, next_strike(rows, at)), at
             if other:
                 self.used = 0
                 rest = rows[at:]
@@ -519,8 +552,8 @@ class Draft:
                     s = min(near, key=lambda s: abs(s[0] - t["rows"][-1][1]) + abs(s[1] - t["rows"][-1][2]))
                     left.remove(s)
                     t["rows"].append((i, *s))
-            out += [{"kind": s[3], "rows": [(i, *s)]} for s in left if 0x700 <= s[3] < 0x710]
-        return out
+            out += [{"kind": s[3], "rows": [(i, *s)]} for s in left if self.shot(s[3])]
+        return [t for t in out if len(t["rows"]) > 1] or out
 
     def projectiles(self):
         for n, name in enumerate(dict.fromkeys(self.shots)):
@@ -615,13 +648,13 @@ class Draft:
                     new[k] = v
         # The strike, from the take that hit.
         source, order = self.takes.get("hit") or [], n_of(self.shots, name)
-        e = next((e for r in source + self.takes["far"] for e in r["events"] if e[0] in ("strike", "its strike")), None)
+        e = next((e for r in (source[hit[0][0] :] if hit else []) + self.takes["far"][begins:] + source for e in r["events"] if e[0] in ("strike", "its strike")), None)
         lost, old = losses(source), shot["strike"]
         if e and lost:
             at = min(lost, key=lambda k: abs(k[0] - (hit[-1][0] if hit else k[0])))[0] if order else lost[0][0]
             made = taken(source, at, next_strike(source, at) or len(source))
             chip = losses(self.takes.get("guard") or [])
-            chip = chip[min(order, len(chip) - 1)][1] if chip else e[3]
+            chip = chip[min(order, len(chip) - 1)][1] if chip else 0 if self.takes.get("guard") else e[3]
             new["strike"] = {"box": package_box(e[1]), "damage": e[2] or next(n for i, n in lost if i == at), "blocked_damage": chip, "reaction": old["reaction"]}
             if made:
                 new["strike"]["reaction"] = self.t.reaction(made, name, old["reaction"])

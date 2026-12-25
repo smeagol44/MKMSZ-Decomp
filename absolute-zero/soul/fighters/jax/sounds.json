@@ -14,6 +14,5 @@
   "gotcha": {"wave": "sounds/gotcha.wav", "level": 110, "length": 0.379},
   "gotcha-2": {"wave": "sounds/gotcha-2.wav", "level": 110, "length": 0.35},
   "ground-pound": {"wave": "sounds/ground-pound.wav", "level": 105, "length": 0.433},
-  "ground-pound-2": {"wave": "sounds/ground-pound-2.wav", "level": 115, "length": 1.179},
-  "ground-pound-3": {"wave": "sounds/ground-pound-3.wav", "level": 100, "length": 0.267}
+  "ground-pound-2": {"wave": "sounds/ground-pound-2.wav", "level": 115, "length": 1.179}
 }

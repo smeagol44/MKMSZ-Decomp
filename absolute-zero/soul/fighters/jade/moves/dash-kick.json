@@ -30,7 +30,7 @@
         {"ticks": 1, "x": 1.12},
         {"ticks": 33, "x": 0, "shift_x": 1}
       ],
-      "strike": {"box": [94, 36, 89, 18], "damage": 19, "reaction": "dash-kick", "blocked_damage": 3},
+      "strike": {"box": [94, 36, 92, 18], "damage": 19, "reaction": "dash-kick", "blocked_damage": 3},
       "strike_from": 6,
       "strike_ticks": 8,
       "hit": [

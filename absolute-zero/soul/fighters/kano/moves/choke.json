@@ -14,7 +14,7 @@
         {"picture": "choke-2", "ticks": 5},
         {"picture": "choke-1", "ticks": 5}
       ],
-      "strike": {"box": [98, 29, 63, 15], "damage": 0, "reaction": "choke", "blocked_damage": 1},
+      "strike": {"box": [98, 29, 71, 15], "damage": 0, "reaction": "choke"},
       "strike_from": 9,
       "strike_ticks": 6,
       "hit": [

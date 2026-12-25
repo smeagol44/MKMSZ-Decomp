@@ -3,7 +3,7 @@
     "art": "fireball",
     "at": [-32, -13],
     "level": "body",
-    "strike": {"box": [104, 52, 38, 9], "damage": 20, "blocked_damage": 3, "reaction": "fireball"},
+    "strike": {"box": [104, 52, 46, 9], "damage": 20, "blocked_damage": 3, "reaction": "fireball"},
     "speed": 16,
     "impact": {"x": 68, "y": 54, "sound": "fireball-hit"}
   }

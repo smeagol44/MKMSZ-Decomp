@@ -269,7 +269,10 @@ static bool strike(Act *x, Word record, bool *blocked)
     const bool grab = H(record + 12) == GRABS;
     const Word blocks = H(VA(G_NO_BLOCKS));
     if (grab) PH(VA(G_NO_BLOCKS), 1);
+    const Word near = H(record + 10) & 0xff ? 0 : (Word)CALL(F_NEAREST, 0);
+    const uint32_t health = near ? H(near + C_HEALTH) : 0;
     const bool hit = (CALL(F_STRIKE, record, 0) & 0xffff) == HIT;
+    if (near && hit && H(VA(G_BLOCKED)) && health) PH(near + C_HEALTH, health); /* the game takes at least one */
     if (grab) PH(VA(G_NO_BLOCKS), blocks);
     if (blocked) *blocked = hit && H(VA(G_BLOCKED));
     return hit;
@@ -517,7 +520,12 @@ static void behind(Machine *s, Word frame, int distance)
     const Word nearest = (Word)W(enemy + A_Y);
     const int32_t enemy_floor = W((Word)CALL(F_NEAREST, 0) + C_GROUND);
     CALL(F_FACE, a);
-    const bool left = W(enemy + A_X) < W(a + A_X);
+    bool left = W(enemy + A_X) < W(a + A_X); /* where he goes from the enemy */
+    const bool ahead = distance < 0; /* he stays on his side */
+    if (ahead) {
+        distance = -distance;
+        left = !left;
+    }
     int32_t y = (int32_t)nearest;
     if (enemy_floor - y >= 0 && enemy_floor - y <= FLOOR_BOUND) y = enemy_floor;
     else if (W(c + C_GROUND) - y >= 0 && W(c + C_GROUND) < FAR_BELOW) y = W(c + C_GROUND);
@@ -529,7 +537,7 @@ static void behind(Machine *s, Word frame, int distance)
     int room = W(frame + (left ? F_LEFT : F_RIGHT)) - WALL;
     if (distance < room) room = distance;
     if (room < 0) room = 0;
-    forward(s, a, room);
+    forward(s, a, ahead ? -room : room);
     if (room < NEAREST) { /* in a corner: the enemy makes way */
         const int32_t was = W(enemy + A_X);
         forward(s, enemy, NEAREST - room);
@@ -714,8 +722,32 @@ static bool rope_waits(Machine *s)
 
 /* A motion counts in ticks, two for each step. If its poses end between two
  * steps, the next motion begins with the tick that is left over. */
-enum { M_POSE, M_LEFT, M_TICK, M_PICTURE, M_X, M_Y, M_GRAVITY, M_LATE, M_SUM_X, M_SUM_Y, M_WORDS };
+enum { M_POSE, M_LEFT, M_TICK, M_PICTURE, M_X, M_Y, M_GRAVITY, M_LATE, M_SUM_X, M_SUM_Y, M_AIM, M_WORDS };
 enum { MOTION_OVER, MOTION_GOES, MOTION_STRIKES };
+
+/* What to add to each tick's way so that the motion ends as far from the
+ * nearest enemy in front of him as it wants. */
+static int32_t motion_aim(Act *x, const int32_t *q)
+{
+    enum { RANGE = 320, MOST_OFF = 200 * 256 };
+    Machine *s = x->s;
+    const Word a = actor(s), enemy = q[MOTION_AIM] == SAME ? 0 : enemy_within(s, RANGE);
+    if (!enemy) return 0;
+    const bool left = H(a + A_FLAGS) & LEFT;
+    int32_t way = 0, speed = 0, ticks = 0, side = 1;
+    for (const SoulStep *p = &x->cast->book[q[MOTION_POSES]]; p->form != SOUL_NONE; ++p) {
+        if (p->v[POSE_TURN]) side = -side;
+        if (p->v[POSE_X] != SAME) speed = side * p->v[POSE_X];
+        way += side * p->v[POSE_SHIFT_X] + p->v[POSE_TICKS] * (speed / 128);
+        ticks += p->v[POSE_TICKS];
+    }
+    const int32_t between = left ? W(a + A_X) - W(enemy + A_X) : W(enemy + A_X) - W(a + A_X);
+    int32_t off = between + q[MOTION_AIM] - way;
+    if (between < 0 || !ticks) return 0;
+    if (off > MOST_OFF) off = MOST_OFF;
+    if (off < -MOST_OFF) off = -MOST_OFF;
+    return (left ? -off : off) / ticks * 128;
+}
 
 /* The next step of it. */
 static int motion_step(Act *x, int32_t *n, const int32_t *q)
@@ -743,7 +775,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
             show(s, (Word)n[M_PICTURE]);
             n[M_PICTURE] = 0;
         }
-        n[M_SUM_X] += n[M_X];
+        n[M_SUM_X] += n[M_X] + n[M_AIM];
         n[M_SUM_Y] += n[M_Y];
         n[M_Y] += n[M_GRAVITY];
         ++n[M_TICK];
@@ -1047,6 +1079,7 @@ static void action(Act *x)
         if (p->form == DO_MOTION) {
             v[MOTION + M_POSE] = q[MOTION_POSES];
             v[MOTION + M_LEFT] = v[MOTION + M_TICK] = v[COUNT] = 0; /* COUNT: whether it has struck */
+            v[MOTION + M_AIM] = motion_aim(x, q);
             for (;;) {
                 v[FALLEN] = motion_step(x, &v[MOTION], q);
                 if (v[FALLEN] == MOTION_OVER) break;

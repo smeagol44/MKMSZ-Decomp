@@ -18,7 +18,7 @@
         {"picture": "trip-2", "ticks": 4},
         {"picture": "trip-1", "ticks": 4}
       ],
-      "strike": {"box": [124, 90, 111, 3], "damage": 26, "reaction": "baton-trip", "unblockable": true},
+      "strike": {"box": [124, 90, 119, 3], "damage": 26, "reaction": "baton-trip", "unblockable": true},
       "strike_from": 16,
       "strike_ticks": 1,
       "hit": [

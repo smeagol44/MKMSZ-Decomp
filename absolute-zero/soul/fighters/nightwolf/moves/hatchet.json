@@ -19,7 +19,7 @@
         {"picture": "hatchet-5", "ticks": 2},
         {"picture": "hatchet-3", "ticks": 2}
       ],
-      "strike": {"box": [86, -2, 72, 56], "damage": 18, "reaction": "hatchet", "blocked_damage": 3},
+      "strike": {"box": [86, -2, 80, 56], "damage": 18, "reaction": "hatchet", "blocked_damage": 3},
       "strike_from": 13,
       "strike_ticks": 7
     },

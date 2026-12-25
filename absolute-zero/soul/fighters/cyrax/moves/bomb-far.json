@@ -8,50 +8,12 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "high-kick-1", "ticks": 1, "sound": "voice-attack-1"},
-        {"picture": "high-kick-2", "ticks": 1},
-        {"picture": "high-kick-3", "ticks": 1},
-        {"picture": "high-kick-4", "ticks": 1},
-        {"picture": "high-kick-5", "ticks": 1},
-        {"picture": "high-kick-6", "ticks": 7},
-        {"picture": "high-kick-5", "ticks": 3},
-        {"picture": "high-kick-4", "ticks": 3},
-        {"picture": "high-kick-3", "ticks": 3},
-        {"picture": "high-kick-2", "ticks": 3},
-        {"picture": "high-kick-1", "ticks": 3}
-      ],
-      "strike": {"box": [92, 12, 71, 47], "damage": 24, "reaction": "bomb-far", "blocked_damage": 5},
-      "strike_from": 6,
-      "strike_ticks": 6,
-      "hit": [
-        {
-          "do": "motion",
-          "poses": [
-            {"picture": "high-kick-6", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "high-kick-5", "ticks": 3},
-            {"picture": "high-kick-4", "ticks": 3},
-            {"picture": "high-kick-3", "ticks": 3},
-            {"picture": "high-kick-2", "ticks": 3},
-            {"picture": "high-kick-1", "ticks": 3}
-          ]
-        },
-        {"do": "end"}
-      ],
-      "blocked": [
-        {
-          "do": "motion",
-          "poses": [
-            {"picture": "high-kick-6", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "high-kick-5", "ticks": 3},
-            {"picture": "high-kick-4", "ticks": 3},
-            {"picture": "high-kick-3", "ticks": 3},
-            {"picture": "high-kick-2", "ticks": 3},
-            {"picture": "high-kick-1", "ticks": 3}
-          ]
-        },
-        {"do": "end"}
+        {"picture": "sweep-getup-5", "ticks": 4, "sound": "net-shout"},
+        {"picture": "sweep-getup-6", "ticks": 4}
       ]
     },
+    {"do": "throw", "projectile": "bomb-far"},
+    {"do": "motion", "poses": [{"ticks": 26}, {"picture": "sweep-getup-5", "ticks": 4}]},
     {"do": "end"}
   ]
 }

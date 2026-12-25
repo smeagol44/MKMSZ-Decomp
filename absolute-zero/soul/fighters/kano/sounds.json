@@ -12,5 +12,6 @@
   "cannonball": {"wave": "sounds/cannonball.wav", "level": 105, "length": 0.304},
   "cannonball-2": {"wave": "sounds/cannonball-2.wav", "level": 112, "length": 0.188},
   "cannonball-3": {"wave": "sounds/cannonball-3.wav", "level": 110, "length": 1.004},
-  "choke": {"wave": "sounds/choke.wav", "level": 115, "length": 2.433}
+  "choke": {"wave": "sounds/choke.wav", "level": 115, "length": 2.433},
+  "knife-2": {"wave": "sounds/knife-2.wav", "level": 100, "length": 0.392}
 }

@@ -22,7 +22,7 @@
         {"picture": "forward-flip-2", "down": 62, "ticks": 2},
         {"picture": "forward-flip-3", "down": 62, "ticks": 1}
       ],
-      "strike": {"box": [37, 11, 61, 38], "damage": 16, "reaction": "roll", "blocked_damage": 3},
+      "strike": {"box": [37, 11, 53, 38], "damage": 16, "reaction": "roll", "blocked_damage": 3},
       "strike_from": 3,
       "strike_ticks": 23,
       "hit": [
@@ -97,7 +97,7 @@
         {"picture": "forward-flip-3", "down": 62, "ticks": 2},
         {"picture": "forward-flip-4", "down": 62, "ticks": 1}
       ],
-      "strike": {"box": [37, 11, 61, 38], "damage": 16, "reaction": "roll", "blocked_damage": 3},
+      "strike": {"box": [37, 11, 53, 38], "damage": 16, "reaction": "roll", "blocked_damage": 3},
       "strike_ticks": 1,
       "hit": [
         {

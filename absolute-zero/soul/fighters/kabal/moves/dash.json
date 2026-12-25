@@ -18,23 +18,9 @@
         {"ticks": 2, "x": 0},
         {"picture": "dash-1", "ticks": 4, "shift_x": 3}
       ],
-      "strike": {"box": [37, 15, 54, 114], "damage": 0, "reaction": "dash", "blocked_damage": 1},
+      "strike": {"box": [37, 15, 47, 114], "damage": 0, "reaction": "dash"},
       "strike_from": 1,
       "strike_ticks": 19,
-      "hit": [
-        {
-          "do": "motion",
-          "poses": [
-            {"picture": "dash-2", "ticks": 2, "x": 10.4, "y": 0, "gravity": 0},
-            {"picture": "dash-3", "ticks": 8},
-            {"picture": "dash-2", "ticks": 11},
-            {"ticks": 2, "x": 0},
-            {"picture": "dash-1", "ticks": 4}
-          ],
-          "passes": true
-        },
-        {"do": "end"}
-      ],
       "blocked": [
         {
           "do": "motion",

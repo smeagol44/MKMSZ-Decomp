@@ -24,7 +24,7 @@
         {"picture": "run-5", "ticks": 1},
         {"picture": "run-6", "ticks": 1}
       ],
-      "strike": {"box": [46, 9, 38, 100], "damage": 13, "reaction": "elbow-dash", "blocked_damage": 1},
+      "strike": {"box": [46, 9, 43, 100], "damage": 13, "reaction": "elbow-hold"},
       "strike_from": 1,
       "strike_ticks": 15,
       "hit": [

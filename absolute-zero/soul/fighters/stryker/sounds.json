@@ -1,6 +1,7 @@
 {
   "grenade": {"wave": "sounds/grenade.wav", "level": 85, "length": 0.812},
   "baton": {"wave": "sounds/baton.wav", "level": 110, "length": 0.708},
+  "rush": {"wave": "sounds/rush.wav", "level": 105, "length": 0.688},
   "gun": {"wave": "sounds/gun.wav", "level": 105, "length": 0.408},
   "bang": {"wave": "sounds/bang.wav", "level": 105, "length": 0.258},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 118, "length": 0.225},
@@ -10,7 +11,9 @@
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 115, "length": 1.008},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 85, "length": 0.192},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.225},
-  "baton-toss": {"wave": "sounds/baton-toss.wav", "level": 100, "length": 0.267},
+  "baton-toss": {"wave": "sounds/baton-toss.wav", "level": 120, "length": 0.508},
+  "baton-toss-2": {"wave": "sounds/baton-toss-2.wav", "level": 100, "length": 0.267},
+  "baton-toss-3": {"wave": "sounds/baton-toss-3.wav", "level": 112, "length": 0.188},
   "baton-trip": {"wave": "sounds/baton-trip.wav", "level": 105, "length": 0.433},
   "grenade-high": {"wave": "sounds/grenade-high.wav", "level": 127, "length": 1.458}
 }

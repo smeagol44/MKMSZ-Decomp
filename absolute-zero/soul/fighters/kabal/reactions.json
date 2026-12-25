@@ -12,6 +12,5 @@
     "gravity": 1.7
   },
   "beam": {"do": "stagger", "push": 6.4, "steps": 14},
-  "dash": {"do": "stand", "steps": 14},
-  "saw": {"do": "stagger", "push": 7.2, "steps": 9}
+  "dash": {"spin": 3, "do": "dazed", "steps": 78}
 }

@@ -13,7 +13,7 @@
         {"picture": "shoulder-1", "ticks": 2},
         {"picture": "shoulder-2", "ticks": 20, "x": 9}
       ],
-      "strike": {"box": [58, 15, 59, 36], "damage": 12, "reaction": "red-shoulder", "blocked_damage": 2},
+      "strike": {"box": [58, 15, 56, 36], "damage": 12, "reaction": "red-shoulder", "blocked_damage": 2},
       "strike_from": 5,
       "strike_ticks": 19,
       "hit": [
@@ -42,7 +42,7 @@
     {
       "do": "motion",
       "poses": [{"ticks": 16, "x": 0}, {"picture": "shoulder-1", "ticks": 3}, {"picture": "combo-2", "ticks": 3}],
-      "strike": {"box": [58, 15, 59, 36], "damage": 12, "reaction": "red-shoulder", "blocked_damage": 2},
+      "strike": {"box": [58, 15, 56, 36], "damage": 12, "reaction": "red-shoulder", "blocked_damage": 2},
       "strike_ticks": 1,
       "hit": [
         {

@@ -3,7 +3,7 @@
     "art": "cloud",
     "at": [0, -9],
     "level": "body",
-    "strike": {"box": [79, 55, 53, 11], "damage": 5, "blocked_damage": 2, "reaction": "cloud"},
+    "strike": {"box": [79, 55, 61, 11], "damage": 5, "blocked_damage": 2, "reaction": "cloud"},
     "speeds": [0, 0, 0, 16],
     "blocked_x": -16,
     "blocked_y": -8.5,
@@ -11,9 +11,11 @@
   },
   "shadow": {
     "art": "shadow",
-    "speed": 18,
-    "at": [0, 0],
+    "at": [10.4, 0],
     "level": "body",
-    "strike": {"box": [76, 0, 54, 80], "damage": 14, "blocked_damage": 3, "reaction": "shadow"}
+    "strike": {"box": [76, 0, 54, 80], "damage": 14, "blocked_damage": 3, "reaction": "shadow"},
+    "speed": 20.8,
+    "impact": {"x": -3, "follow": true, "sound": "shadow-2"},
+    "sound": "shadow-3"
   }
 }

@@ -25,7 +25,7 @@
         {"picture": "leg-grab-2", "ticks": 5},
         {"picture": "leg-grab-1", "ticks": 5}
       ],
-      "strike": {"box": [110, 31, 72, 69], "damage": 0, "reaction": "leg-grab", "unblockable": true},
+      "strike": {"box": [110, 31, 80, 69], "damage": 0, "reaction": "leg-grab", "unblockable": true},
       "strike_from": 10,
       "strike_ticks": 1,
       "hit": [

@@ -223,7 +223,7 @@
         {"picture": "lift-2", "ticks": 4},
         {"picture": "lift-1", "ticks": 4}
       ],
-      "strike": {"box": [94, -40, 79, 76], "damage": 0, "reaction": "floating", "blocked_damage": 1},
+      "strike": {"box": [94, -40, 87, 76], "damage": 0, "reaction": "fan-lift"},
       "strike_from": 13,
       "strike_ticks": 192,
       "hit": [

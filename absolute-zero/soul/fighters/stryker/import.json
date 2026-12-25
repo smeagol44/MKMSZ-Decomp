@@ -239,6 +239,7 @@
   "sounds": {
     "grenade": 285,
     "baton": 287,
+    "rush": 286,
     "gun": 288,
     "bang": 88,
     "voice-attack-1": 136,
@@ -248,7 +249,9 @@
     "voice-launched-1": 141,
     "voice-jump-1": 137,
     "voice-swept-1": 138,
-    "baton-toss": 66,
+    "baton-toss": 139,
+    "baton-toss-2": 66,
+    "baton-toss-3": 75,
     "baton-trip": 62,
     "grenade-high": 148
   },

@@ -1,9 +1,10 @@
 {
   "knife": {
     "art": "knife",
-    "speed": 12.8,
-    "at": [0, 12],
+    "at": [70.4, 27],
     "level": "body",
-    "strike": {"box": [9, -28, 19, 38], "damage": 19, "blocked_damage": 3, "reaction": "knife"}
+    "strike": {"box": [92, 2, 76, 30], "damage": 19, "blocked_damage": 3, "reaction": "knife"},
+    "speed": 12.8,
+    "impact": {"at": "enemy", "x": -13, "turned": false, "y": 27, "sound": "knife-2"}
   }
 }

@@ -38,7 +38,7 @@
         {"picture": "spin-2", "ticks": 3},
         {"picture": "spin-3", "ticks": 1}
       ],
-      "strike": {"box": [57, -6, 96, 74], "damage": 22, "reaction": "spin", "blocked_damage": 3},
+      "strike": {"box": [57, -6, 88, 74], "damage": 22, "reaction": "spin", "blocked_damage": 3},
       "strike_from": 7,
       "strike_ticks": 9,
       "hit": [

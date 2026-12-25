@@ -3,7 +3,7 @@
     "art": "arrow",
     "at": [0, 0],
     "level": "body",
-    "strike": {"box": [111, 33, 76, 16], "damage": 16, "blocked_damage": 3, "reaction": "arrow"},
+    "strike": {"box": [111, 33, 83, 16], "damage": 16, "blocked_damage": 3, "reaction": "arrow"},
     "speed": 16,
     "impact": {"sound": "arrow"},
     "sound": "arrow"

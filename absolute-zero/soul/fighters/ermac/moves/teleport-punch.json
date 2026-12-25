@@ -23,7 +23,7 @@
         {"ticks": 5, "x": 0, "y": 0.86, "gravity": 0.423, "shift_y": -0.9},
         {"ticks": 1, "y": 5.98}
       ],
-      "strike": {"box": [76, 15, 56, 38], "damage": 15, "reaction": "teleport-punch", "blocked_damage": 4},
+      "strike": {"box": [76, 15, 63, 38], "damage": 15, "reaction": "teleport-punch", "blocked_damage": 4},
       "strike_from": 1,
       "strike_ticks": 1,
       "hit": [
@@ -39,7 +39,7 @@
         {"do": "end"}
       ],
       "blocked": [
-        {"do": "behind", "distance": 13, "height": 12},
+        {"do": "behind", "distance": -13, "height": 12},
         {
           "do": "motion",
           "poses": [
@@ -79,6 +79,7 @@
         },
         {"do": "end"}
       ],
+      "aim": 62,
       "lands": true
     },
     {"do": "motion", "poses": [{"picture": "flip-punch-3", "down": 3, "ticks": 1, "y": 0.21}]},

@@ -44,7 +44,7 @@
         {"picture": "teleport-strike-4", "ticks": 18},
         {"picture": "teleport-strike-4", "down": 5, "ticks": 1, "y": 9.25}
       ],
-      "strike": {"box": [72, -9, 72, 79], "damage": 16, "reaction": "teleport-uppercut-2", "blocked_damage": 2},
+      "strike": {"box": [72, -9, 70, 79], "damage": 16, "reaction": "teleport-uppercut-2", "blocked_damage": 2},
       "strike_from": 9,
       "strike_ticks": 1,
       "blocked": [
@@ -62,7 +62,7 @@
             {"ticks": 5},
             {"picture": "teleport-strike-4", "down": 4, "ticks": 1, "y": 10.96}
           ],
-          "strike": {"box": [72, -9, 72, 79], "damage": 2, "reaction": "teleport-uppercut", "blocked_damage": 2},
+          "strike": {"box": [72, -9, 70, 79], "damage": 2, "reaction": "teleport-uppercut", "blocked_damage": 2},
           "strike_from": 3,
           "strike_ticks": 1,
           "lands": true

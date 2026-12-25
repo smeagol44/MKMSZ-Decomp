@@ -31,7 +31,7 @@
         {"ticks": 3},
         {"ticks": 1, "y": 12.62}
       ],
-      "strike": {"box": [88, 6, 47, 54], "damage": 29, "reaction": "shadow-uppercut", "blocked_damage": 6},
+      "strike": {"box": [88, 6, 54, 54], "damage": 29, "reaction": "shadow-uppercut", "blocked_damage": 6},
       "strike_from": 17,
       "strike_ticks": 10,
       "hit": [

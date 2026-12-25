@@ -84,7 +84,7 @@
         {"picture": "fury-3", "ticks": 1, "sound": "blade-fury"},
         {"picture": "fury-1", "ticks": 6}
       ],
-      "strike": {"box": [79, 11, 61, 67], "damage": 40, "reaction": "blade-fury", "blocked_damage": 10},
+      "strike": {"box": [79, 11, 69, 67], "damage": 40, "reaction": "blade-fury", "blocked_damage": 10},
       "strike_from": 5,
       "strike_ticks": 128,
       "hit": [

@@ -20,7 +20,7 @@
         {"ticks": 1, "x": 6.41},
         {"ticks": 1, "x": 6.21}
       ],
-      "strike": {"box": [90, 33, 68, 20], "damage": 22, "reaction": "dash-punch", "blocked_damage": 3},
+      "strike": {"box": [90, 33, 76, 20], "damage": 22, "reaction": "dash-punch", "blocked_damage": 3},
       "strike_from": 7,
       "strike_ticks": 16,
       "hit": [
@@ -59,7 +59,7 @@
         {"picture": "high-punch-1", "ticks": 5},
         {"picture": "uppercut-6", "ticks": 5}
       ],
-      "strike": {"box": [90, 33, 68, 20], "damage": 22, "reaction": "dash-punch", "blocked_damage": 3},
+      "strike": {"box": [90, 33, 76, 20], "damage": 22, "reaction": "dash-punch", "blocked_damage": 3},
       "strike_ticks": 1,
       "hit": [
         {

@@ -3,7 +3,7 @@
     "art": "fan",
     "at": [0, 20],
     "level": "body",
-    "strike": {"box": [28, 13, 46, 14], "damage": 22, "blocked_damage": 3, "reaction": "fan"},
+    "strike": {"box": [28, 13, 38, 14], "damage": 22, "blocked_damage": 3, "reaction": "fan"},
     "speed": 12.8,
     "blocked_x": -12.8,
     "blocked_y": -8.5,
@@ -13,7 +13,7 @@
     "art": "sai",
     "at": [46, 18],
     "level": "body",
-    "strike": {"box": [48, -7, 71, 22], "damage": 16, "blocked_damage": 2, "reaction": "sai"},
+    "strike": {"box": [48, -7, 63, 22], "damage": 16, "blocked_damage": 2, "reaction": "sai"},
     "speed": 17.6
   }
 }

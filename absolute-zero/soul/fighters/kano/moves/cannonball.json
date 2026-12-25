@@ -37,7 +37,7 @@
         {"picture": "forward-flip-5", "ticks": 2},
         {"picture": "forward-flip-6", "down": 4, "ticks": 1, "y": 6.37}
       ],
-      "strike": {"box": [59, 13, 72, 28], "damage": 24, "reaction": "cannonball", "blocked_damage": 5},
+      "strike": {"box": [59, 13, 64, 28], "damage": 24, "reaction": "cannonball", "blocked_damage": 5},
       "strike_from": 1,
       "strike_ticks": 10,
       "hit": [

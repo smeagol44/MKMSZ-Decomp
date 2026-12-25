@@ -15,7 +15,7 @@
         {"picture": "combo-7", "ticks": 14},
         {"picture": "high-punch-1", "ticks": 4}
       ],
-      "strike": {"box": [100, 18, 70, 21], "damage": 22, "reaction": "blade-swipe", "blocked_damage": 8},
+      "strike": {"box": [100, 18, 78, 21], "damage": 22, "reaction": "blade-swipe", "blocked_damage": 8},
       "strike_from": 9,
       "strike_ticks": 4,
       "hit": [

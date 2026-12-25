@@ -1,5 +1,5 @@
 {
   "dive-kick": {"do": "knockback", "x": 4.8, "y": -14, "gravity": 1.7},
   "hat": {"do": "stagger", "push": 4.8, "steps": 18},
-  "spin": {"do": "knockback", "x": 3.2, "y": -20.7, "gravity": 1.28}
+  "spin": {"do": "knockback", "x": 3.2, "y": -20.7, "gravity": 1.27}
 }

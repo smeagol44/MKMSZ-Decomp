@@ -19,14 +19,15 @@
         {"picture": "stomp-2", "ticks": 2},
         {"picture": "stomp-3", "ticks": 10}
       ],
-      "strike": {"box": [39, 34, 52, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
+      "strike": {"box": [39, 34, 44, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
       "strike_from": 1,
-      "strike_ticks": 14
+      "strike_ticks": 14,
+      "aim": 0
     },
     {
       "do": "motion",
       "poses": [{"ticks": 5}, {"ticks": 1, "x": -3, "y": 15.75}],
-      "strike": {"box": [39, 34, 52, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
+      "strike": {"box": [39, 34, 44, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
       "strike_ticks": 1,
       "lands": true
     },

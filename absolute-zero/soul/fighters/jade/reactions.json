@@ -1,4 +1,4 @@
 {
   "boomerang-back": {"do": "stagger", "push": 6.4, "steps": 14},
-  "dash-kick": {"do": "knockback", "x": 9.6, "y": -6.5, "gravity": 1.27}
+  "dash-kick": {"do": "knockback", "x": 9.6, "y": -6.5, "gravity": 1.28}
 }

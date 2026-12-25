@@ -15,7 +15,7 @@
         {"ticks": 1},
         {"ticks": 1, "y": 7.68}
       ],
-      "strike": {"box": [84, 47, 48, 9], "damage": 15, "reaction": "dive-kick", "blocked_damage": 2},
+      "strike": {"box": [84, 47, 56, 9], "damage": 15, "reaction": "dive-kick", "blocked_damage": 2},
       "strike_from": 6,
       "strike_ticks": 12,
       "hit": [

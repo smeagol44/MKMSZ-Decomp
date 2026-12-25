@@ -36,7 +36,7 @@
         {"picture": "bicycle-6", "ticks": 1},
         {"picture": "bicycle-6", "down": 4, "ticks": 1, "y": 10.77}
       ],
-      "strike": {"box": [56, 3, 59, 48], "damage": 22, "reaction": "bicycle-kick", "blocked_damage": 3},
+      "strike": {"box": [56, 3, 53, 48], "damage": 22, "reaction": "bicycle-kick", "blocked_damage": 3},
       "strike_from": 7,
       "strike_ticks": 12,
       "hit": [

@@ -1,5 +1,38 @@
 {
-  "bomb-far": {"do": "stagger", "push": 7.2, "steps": 9},
+  "bomb-far": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 112, "y": -10},
+      {"ticks": 7, "x": 95, "y": -70, "pose": "fall"},
+      {"ticks": 7, "x": 78, "y": -115, "pose": "next"},
+      {"ticks": 7, "x": 62, "y": -144, "pose": "next"},
+      {"ticks": 6, "x": 47, "y": -156, "pose": "next"},
+      {"ticks": 7, "x": 30, "y": -156, "pose": "next"},
+      {"ticks": 7, "x": 14, "y": -141, "pose": "next"},
+      {"ticks": 6, "x": -1, "y": -115, "pose": "next"},
+      {"ticks": 7, "x": -18, "y": -70, "pose": "next"}
+    ],
+    "x": -6,
+    "y": 14.3,
+    "gravity": 1.27
+  },
+  "bomb-near": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 120, "y": -10},
+      {"ticks": 7, "x": 103, "y": -70, "pose": "fall"},
+      {"ticks": 7, "x": 86, "y": -115, "pose": "next"},
+      {"ticks": 7, "x": 69, "y": -144, "pose": "next"},
+      {"ticks": 7, "x": 52, "y": -157, "pose": "next"},
+      {"ticks": 7, "x": 36, "y": -155, "pose": "next"},
+      {"ticks": 6, "x": 21, "y": -141, "pose": "next"},
+      {"ticks": 7, "x": 4, "y": -109, "pose": "next"},
+      {"ticks": 7, "x": -12, "y": -62, "pose": "next"}
+    ],
+    "x": -6,
+    "y": 15,
+    "gravity": 1.27
+  },
   "netted": {"do": "stand", "steps": 44},
   "blast": {"do": "knockback", "x": 3.2, "y": -15.2, "gravity": 1.44}
 }

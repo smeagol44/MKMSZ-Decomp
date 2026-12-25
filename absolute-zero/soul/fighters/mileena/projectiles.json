@@ -3,7 +3,7 @@
     "art": "sai",
     "at": [46, 18],
     "level": "body",
-    "strike": {"box": [48, -7, 71, 22], "damage": 16, "blocked_damage": 2, "reaction": "sai"},
+    "strike": {"box": [48, -7, 63, 22], "damage": 16, "blocked_damage": 2, "reaction": "sai"},
     "speed": 17.6
   }
 }

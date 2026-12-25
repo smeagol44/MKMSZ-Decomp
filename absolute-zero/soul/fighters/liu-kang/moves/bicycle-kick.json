@@ -9,32 +9,73 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "uppercut-6", "ticks": 1, "sound": "bicycle-kick"},
-        {"picture": "high-kick-1", "ticks": 1, "sound": "voice-attack-1"},
-        {"picture": "high-kick-2", "ticks": 1},
-        {"picture": "high-kick-3", "ticks": 1},
-        {"picture": "low-kick-1", "ticks": 1},
-        {"picture": "low-kick-2", "ticks": 7},
-        {"picture": "low-kick-1", "ticks": 3},
-        {"picture": "high-kick-3", "ticks": 3},
-        {"picture": "high-kick-2", "ticks": 3},
-        {"picture": "high-kick-1", "ticks": 3},
-        {"picture": "uppercut-6", "ticks": 3}
+        {"picture": "stance-5", "ticks": 1, "x": 7.2, "y": -2.82, "sound": "bicycle"},
+        {"picture": "bicycle-1", "ticks": 4, "y": -2.65, "gravity": 0.16},
+        {"picture": "bicycle-2", "ticks": 4},
+        {"picture": "bicycle-3", "ticks": 4},
+        {"picture": "bicycle-4", "ticks": 4},
+        {"picture": "bicycle-5", "ticks": 4},
+        {"picture": "bicycle-1", "ticks": 2}
       ],
-      "strike": {"box": [92, 44, 78, 14], "damage": 21, "reaction": "bicycle-kick", "blocked_damage": 4},
-      "strike_from": 6,
-      "strike_ticks": 6,
+      "strike": {"box": [67, 15, 64, 38], "damage": 20, "reaction": "bicycle-kick", "blocked_damage": 2},
+      "strike_from": 7,
+      "strike_ticks": 16,
       "hit": [
+        {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 1, "x": -3, "y": 0, "gravity": 0}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-1", "ticks": 1}, {"ticks": 2, "x": 4}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [{"picture": "bicycle-3", "ticks": 1}, {"ticks": 2, "sound": "bicycle-kick"}]
+        },
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-1", "ticks": 3, "sound": "bicycle-kick"}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [{"picture": "bicycle-3", "ticks": 2}, {"ticks": 1, "sound": "bicycle-kick"}]
+        },
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [{"picture": "bicycle-1", "ticks": 1}, {"ticks": 2, "sound": "bicycle-kick"}]
+        },
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3, "sound": "bicycle-kick"}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
         {
           "do": "motion",
           "poses": [
-            {"picture": "low-kick-2", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "low-kick-1", "ticks": 3},
-            {"picture": "high-kick-3", "ticks": 3},
-            {"picture": "high-kick-2", "ticks": 3},
-            {"picture": "high-kick-1", "ticks": 3},
-            {"picture": "uppercut-6", "ticks": 3}
-          ]
+            {"picture": "bicycle-1", "ticks": 2},
+            {"ticks": 1, "sound": "bicycle-kick"},
+            {"ticks": 1, "x": 0, "y": 0.22},
+            {"picture": "bicycle-2", "ticks": 1, "y": 0.42},
+            {"ticks": 2, "x": -3, "y": 0.64, "gravity": 0.21},
+            {"ticks": 1, "x": 0},
+            {"picture": "bicycle-3", "ticks": 4},
+            {"picture": "bicycle-4", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 1, "y": 5.87}
+          ],
+          "lands": true
         },
         {"do": "end"}
       ],
@@ -42,16 +83,172 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "low-kick-2", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "low-kick-1", "ticks": 3},
-            {"picture": "high-kick-3", "ticks": 3},
-            {"picture": "high-kick-2", "ticks": 3},
-            {"picture": "high-kick-1", "ticks": 3},
-            {"picture": "uppercut-6", "ticks": 3}
+            {"picture": "bicycle-2", "ticks": 1, "x": -0.8, "y": -4.04, "gravity": 0},
+            {"picture": "bicycle-1", "ticks": 4, "y": -3.83, "gravity": 0.213},
+            {"picture": "bicycle-2", "ticks": 4},
+            {"picture": "bicycle-3", "ticks": 4},
+            {"picture": "bicycle-4", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 4},
+            {"picture": "bicycle-1", "ticks": 4},
+            {"picture": "bicycle-2", "ticks": 4},
+            {"picture": "bicycle-3", "ticks": 4},
+            {"picture": "bicycle-4", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 4},
+            {"picture": "bicycle-1", "ticks": 1},
+            {"picture": "bicycle-1", "down": 2, "ticks": 1, "y": 5.98}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "air-fire"},
+            {"picture": "jump-1", "ticks": 3}
           ]
         },
         {"do": "end"}
       ]
+    },
+    {
+      "do": "motion",
+      "poses": [{"ticks": 1, "x": -3, "y": 0}],
+      "strike": {"box": [67, 15, 64, 38], "damage": 20, "reaction": "bicycle-kick", "blocked_damage": 2},
+      "strike_ticks": 1,
+      "hit": [
+        {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 1, "x": -3, "y": 0, "gravity": 0}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-1", "ticks": 1}, {"ticks": 2, "x": 4}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [{"picture": "bicycle-3", "ticks": 1}, {"ticks": 2, "sound": "bicycle-kick"}]
+        },
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-1", "ticks": 3, "sound": "bicycle-kick"}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [{"picture": "bicycle-3", "ticks": 2}, {"ticks": 1, "sound": "bicycle-kick"}]
+        },
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [{"picture": "bicycle-1", "ticks": 1}, {"ticks": 2, "sound": "bicycle-kick"}]
+        },
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3, "sound": "bicycle-kick"}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+        {"do": "quake", "y": 3, "count": 3, "steps": 1},
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "bicycle-1", "ticks": 2},
+            {"ticks": 1, "sound": "bicycle-kick"},
+            {"ticks": 1, "x": 0, "y": 0.22},
+            {"picture": "bicycle-2", "ticks": 1, "y": 0.42},
+            {"ticks": 2, "x": -3, "y": 0.64, "gravity": 0.21},
+            {"ticks": 1, "x": 0},
+            {"picture": "bicycle-3", "ticks": 4},
+            {"picture": "bicycle-4", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 1, "y": 5.87}
+          ],
+          "lands": true
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "bicycle-2", "ticks": 1, "x": -0.8, "y": -4.04, "gravity": 0},
+            {"picture": "bicycle-1", "ticks": 4, "y": -3.83, "gravity": 0.213},
+            {"picture": "bicycle-2", "ticks": 4},
+            {"picture": "bicycle-3", "ticks": 4},
+            {"picture": "bicycle-4", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 4},
+            {"picture": "bicycle-1", "ticks": 4},
+            {"picture": "bicycle-2", "ticks": 4},
+            {"picture": "bicycle-3", "ticks": 4},
+            {"picture": "bicycle-4", "ticks": 4},
+            {"picture": "bicycle-5", "ticks": 4},
+            {"picture": "bicycle-1", "ticks": 1},
+            {"picture": "bicycle-1", "down": 2, "ticks": 1, "y": 5.98}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [
+            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "air-fire"},
+            {"picture": "jump-1", "ticks": 3}
+          ]
+        },
+        {"do": "end"}
+      ]
+    },
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"ticks": 1, "y": 0}, {"ticks": 2, "x": 4, "y": 0, "gravity": 0}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 1}, {"ticks": 2, "sound": "bicycle-kick"}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-1", "ticks": 3, "sound": "bicycle-kick"}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 2}, {"ticks": 1, "sound": "bicycle-kick"}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-1", "ticks": 1}, {"ticks": 2, "sound": "bicycle-kick"}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-2", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-4", "ticks": 3, "sound": "bicycle-kick"}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {"do": "motion", "poses": [{"picture": "bicycle-5", "ticks": 3}]},
+    {"do": "quake", "y": 3, "count": 3, "steps": 1},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "bicycle-1", "ticks": 2},
+        {"ticks": 1, "sound": "bicycle-kick"},
+        {"ticks": 1, "x": 0, "y": 0.21},
+        {"picture": "bicycle-2", "ticks": 1, "y": 0.43},
+        {"ticks": 1, "x": -3, "y": 0.63},
+        {"ticks": 2, "x": 0, "y": 0.85, "gravity": 0.22},
+        {"picture": "bicycle-3", "ticks": 4},
+        {"picture": "bicycle-4", "ticks": 4},
+        {"picture": "bicycle-5", "ticks": 1},
+        {"ticks": 1, "y": 5.13}
+      ],
+      "lands": true
     },
     {"do": "end"}
   ]

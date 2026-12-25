@@ -1,4 +1,4 @@
 {
-  "teleport-punch": {"do": "stagger", "push": -4.8, "steps": 3},
+  "teleport-punch": {"do": "stagger", "push": -4.8, "steps": 14},
   "spear": {"do": "reeled", "speed": 12.8, "stop": 52, "daze": 32, "sound": "reel", "sound_after": 2}
 }

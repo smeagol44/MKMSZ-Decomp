@@ -42,6 +42,5 @@
     "y": -8.1,
     "gravity": 1.7
   },
-  "blade-swipe": {"do": "stagger", "push": 6.4, "steps": 6},
-  "spark": {"do": "stagger", "push": 6.4, "steps": 14}
+  "blade-swipe": {"do": "stagger", "push": 6.4, "steps": 14}
 }

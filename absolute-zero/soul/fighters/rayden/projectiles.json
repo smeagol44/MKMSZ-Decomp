@@ -2,14 +2,14 @@
   "lightning": {
     "art": "lightning",
     "at": [0, 0],
-    "strike": {"box": [98, 33, 64, 15], "damage": 22, "blocked_damage": 4, "reaction": "lightning"},
+    "strike": {"box": [98, 33, 72, 15], "damage": 22, "blocked_damage": 4, "reaction": "lightning"},
     "speeds": [0, 0, 0, 0, 16],
     "impact": {"at": "enemy", "x": -117, "turned": false, "follow": true}
   },
   "reverse-lightning": {
     "art": "lightning",
     "at": [0, 0],
-    "strike": {"box": [98, 33, 64, 15], "damage": 22, "blocked_damage": 4, "reaction": "reverse-lightning"},
+    "strike": {"box": [98, 33, 72, 15], "damage": 22, "blocked_damage": 4, "reaction": "reverse-lightning"},
     "wrap": 5,
     "speed": 0,
     "impact": {"x": 361, "follow": true}

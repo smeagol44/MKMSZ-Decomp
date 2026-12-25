@@ -81,7 +81,7 @@ enum { EFFECT_NAME, EFFECT_Y };
 enum { VANISH_EVERY, VANISH_DRAIN };
 /* The ticks of a motion are half steps. A value that a pose doesn't give is
  * SAME: the one before it goes on. */
-enum { MOTION_POSES, MOTION_STRIKE, MOTION_FROM, MOTION_TICKS, MOTION_HIT, MOTION_BLOCKED, MOTION_LANDS, MOTION_PASSES };
+enum { MOTION_POSES, MOTION_STRIKE, MOTION_FROM, MOTION_TICKS, MOTION_HIT, MOTION_BLOCKED, MOTION_LANDS, MOTION_PASSES, MOTION_AIM };
 enum { POSE_PICTURE, POSE_TICKS, POSE_X, POSE_Y, POSE_GRAVITY, POSE_SHIFT_X, POSE_SHIFT_Y, POSE_TURN, POSE_SOUND, POSE_DOWN };
 #define SAME INT32_MAX
 /* Footsteps of an animation that repeats: two sounds in turn, right before

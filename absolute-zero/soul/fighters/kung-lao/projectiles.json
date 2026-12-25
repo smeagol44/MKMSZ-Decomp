@@ -3,7 +3,7 @@
     "art": "hat",
     "at": [6.4, -1.7],
     "level": "body",
-    "strike": {"box": [82, 33, 46, 37], "damage": 20, "blocked_damage": 2, "reaction": "hat"},
+    "strike": {"box": [82, 33, 53, 37], "damage": 20, "blocked_damage": 2, "reaction": "hat"},
     "steer": 6,
     "hum": "hat",
     "hum_every": 9,

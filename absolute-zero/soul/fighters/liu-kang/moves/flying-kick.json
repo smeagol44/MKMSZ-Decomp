@@ -13,7 +13,7 @@
         {"picture": "flip-kick-2", "ticks": 1},
         {"picture": "fly-kick-1", "ticks": 13}
       ],
-      "strike": {"box": [96, 30, 74, 26], "damage": 23, "reaction": "flying-kick", "blocked_damage": 4},
+      "strike": {"box": [96, 30, 82, 26], "damage": 23, "reaction": "flying-kick", "blocked_damage": 4},
       "strike_from": 8,
       "strike_ticks": 8,
       "hit": [
@@ -64,7 +64,7 @@
         {"ticks": 7, "y": 0.53, "gravity": 0.532},
         {"picture": "fly-kick-1", "down": 2, "ticks": 1, "y": 5.53}
       ],
-      "strike": {"box": [96, 30, 74, 26], "damage": 23, "reaction": "flying-kick", "blocked_damage": 4},
+      "strike": {"box": [96, 30, 82, 26], "damage": 23, "reaction": "flying-kick", "blocked_damage": 4},
       "strike_ticks": 1,
       "hit": [
         {

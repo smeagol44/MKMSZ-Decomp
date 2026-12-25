@@ -1,5 +1,6 @@
 {
   "bicycle-kick": {
+    "blink": {"color": "#ff8060", "count": 6, "steps": 4},
     "do": "led",
     "places": [
       {"ticks": 1, "x": 54, "y": 28},
@@ -9,8 +10,7 @@
     ],
     "x": 6.4,
     "y": -9.7,
-    "gravity": 2.12,
-    "blink": {"color": "#ff8060", "count": 6, "steps": 4}
+    "gravity": 2.12
   },
   "leg-grab": {
     "do": "led",
@@ -40,5 +40,20 @@
     "gravity": 1.7
   },
   "rings": {"do": "stagger", "push": 6.4, "steps": 14},
-  "square-punch": {"do": "knockback", "x": 8, "y": -8.1, "gravity": 1.7}
+  "square-punch": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 76, "y": 78},
+      {"ticks": 4, "x": 92, "y": 67, "pose": "fall"},
+      {"ticks": 5, "x": 112, "y": 62, "pose": "next"},
+      {"ticks": 15, "x": 172, "y": 37},
+      {"ticks": 1, "x": 176, "y": 39},
+      {"ticks": 3, "x": 188, "y": 62},
+      {"ticks": 1, "x": 188, "y": 58},
+      {"ticks": 9, "x": 188, "y": 58}
+    ],
+    "x": 0,
+    "y": -17.4,
+    "gravity": 1.7
+  }
 }

@@ -4,7 +4,7 @@
     "at": [4.8, 38],
     "level": "body",
     "behind": true,
-    "strike": {"box": [22, -14, 39, 28], "damage": 20, "blocked_damage": 2, "reaction": "missile-2"},
+    "strike": {"box": [22, -14, 31, 28], "damage": 20, "blocked_damage": 2, "reaction": "missile-2"},
     "trail": "smoke",
     "trail_x": -19,
     "speeds": [6.8, 7.4, 8.4, 9.5, 10.7, 12.1, 13.7, 15.4, 17.4, 19.7, 22, 22.4],

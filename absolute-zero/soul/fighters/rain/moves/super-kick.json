@@ -7,31 +7,27 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "combo-7", "ticks": 1, "sound": "super-kick"},
-        {"picture": "combo-8", "ticks": 1, "sound": "voice-attack-2"},
-        {"picture": "combo-9", "ticks": 1},
-        {"picture": "combo-10", "ticks": 1},
-        {"picture": "combo-11", "ticks": 1},
-        {"picture": "combo-12", "ticks": 7},
-        {"picture": "combo-11", "ticks": 3},
-        {"picture": "combo-10", "ticks": 3},
-        {"picture": "combo-9", "ticks": 3},
-        {"picture": "combo-8", "ticks": 3},
-        {"picture": "combo-7", "ticks": 3}
+        {"picture": "knee-12", "ticks": 1, "sound": "super-kick"},
+        {"ticks": 1, "sound": "voice-attack-1"},
+        {"picture": "knee-13", "ticks": 2},
+        {"picture": "knee-14", "ticks": 2},
+        {"picture": "knee-15", "ticks": 2},
+        {"picture": "knee-5", "ticks": 3},
+        {"picture": "roundhouse-1", "ticks": 3},
+        {"picture": "roundhouse-2", "ticks": 3},
+        {"picture": "roundhouse-3", "ticks": 3}
       ],
-      "strike": {"box": [93, 3, 66, 39], "damage": 24, "reaction": "super-kick", "blocked_damage": 5},
-      "strike_from": 6,
-      "strike_ticks": 6,
+      "strike": {"box": [89, 0, 78, 49], "damage": 14, "reaction": "super-kick", "blocked_damage": 4},
+      "strike_from": 8,
+      "strike_ticks": 3,
       "hit": [
         {
           "do": "motion",
           "poses": [
-            {"picture": "combo-12", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "combo-11", "ticks": 3},
-            {"picture": "combo-10", "ticks": 3},
-            {"picture": "combo-9", "ticks": 3},
-            {"picture": "combo-8", "ticks": 3},
-            {"picture": "combo-7", "ticks": 3}
+            {"picture": "knee-5", "ticks": 5, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "roundhouse-1", "ticks": 3},
+            {"picture": "roundhouse-2", "ticks": 3},
+            {"picture": "roundhouse-3", "ticks": 3}
           ]
         },
         {"do": "end"}
@@ -40,12 +36,10 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "combo-12", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "combo-11", "ticks": 3},
-            {"picture": "combo-10", "ticks": 3},
-            {"picture": "combo-9", "ticks": 3},
-            {"picture": "combo-8", "ticks": 3},
-            {"picture": "combo-7", "ticks": 3}
+            {"picture": "knee-5", "ticks": 5, "x": 0, "y": 0, "gravity": 0},
+            {"picture": "roundhouse-1", "ticks": 3},
+            {"picture": "roundhouse-2", "ticks": 3},
+            {"picture": "roundhouse-3", "ticks": 3}
           ]
         },
         {"do": "end"}

@@ -60,7 +60,7 @@ static const SoulField leap[] = {RATE("x", LEAP_X, 0), RATE("y", LEAP_Y, 0), FAL
     FLAG("steer", LEAP_STEER, 0), PART("strike", LEAP_STRIKE, strike_form, 0), FALL("gravity_when_blocked", LEAP_BLOCKED, 0),
     {.name = "strike_when", .kind = SOUL_CHOICE, .words = "rising falling always", .place = LEAP_WHEN}, RATE("back_x", LEAP_BACK_X, 0), RATE("back_y", LEAP_BACK_Y, 0),
     RATE("forward", LEAP_FORWARD, 0)};
-static const SoulField behind[] = {{.name = "distance", .place = BEHIND_DISTANCE, .needed = 1, .least = 1, .most = 300, .scale = DOT},
+static const SoulField behind[] = {{.name = "distance", .place = BEHIND_DISTANCE, .needed = 1, .least = -300, .most = 300, .scale = DOT},
     {.name = "height", .place = BEHIND_HEIGHT, .least = 0, .most = 300, .scale = DOT}};
 static const SoulField above[] = {{.name = "height", .place = COUNT_VALUE, .needed = 1, .least = 0, .most = 300, .scale = DOT}};
 static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), {.name = "ceiling", .place = STEER_CEILING, .least = 0, .most = 400, .scale = DOT, .other = 2 * 160},
@@ -78,7 +78,8 @@ static const SoulField hold[] = {NAME("art", HOLD_ART, NAME_ART, 1), ANIMATION(H
 static const SoulField effect[] = {NAME("effect", EFFECT_NAME, NAME_EFFECT, 1), DOTS("y", EFFECT_Y, 0)};
 static const SoulField vanish[] = {NEED("every", VANISH_EVERY, 1, 999), NEED("cost", VANISH_DRAIN, 0, 166)};
 static const SoulField motion[] = {PARTS("poses", MOTION_POSES, pose_form, 1), PART("strike", MOTION_STRIKE, strike_form, 0), COUNT("strike_from", MOTION_FROM, 0, 999, 0),
-    COUNT("strike_ticks", MOTION_TICKS, 1, 999, 999), STEPS("hit", MOTION_HIT, 0), STEPS("blocked", MOTION_BLOCKED, 0), FLAG("lands", MOTION_LANDS, 0), FLAG("passes", MOTION_PASSES, 0)};
+    COUNT("strike_ticks", MOTION_TICKS, 1, 999, 999), STEPS("hit", MOTION_HIT, 0), STEPS("blocked", MOTION_BLOCKED, 0), FLAG("lands", MOTION_LANDS, 0), FLAG("passes", MOTION_PASSES, 0),
+    {.name = "aim", .place = MOTION_AIM, .least = -300, .most = 300, .scale = DOT, .other = SAME}};
 
 static const SoulField knockback[] = {RATE("x", KNOCK_X, 0), RATE("y", KNOCK_Y, 0), FALL("gravity", KNOCK_GRAVITY, 1)};
 static const SoulField stagger[] = {RATE("push", STAGGER_PUSH, 1), PART("blink", STAGGER_BLINK, blink_form, 0), COUNT("steps", STAGGER_STEPS, 1, 99, 0)};

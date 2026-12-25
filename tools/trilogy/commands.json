@@ -1,103 +1,53 @@
 {
   "baraka": {
-    "blade-spin": {
-      "commands": [[[3, "forward"], [2, ""], [3, "down"], [2, ""], [3, "forward"], [2, ""], [4, "block"], [2, ""]]]
-    },
+    "blade-spin": {"commands": [[[3, "forward"], [2, ""], [3, "down"], [2, ""], [3, "forward"], [2, ""], [4, "block"], [2, ""]]]},
     "blade-swipe": {"commands": [[[3, "back"], [4, "back high-punch"], [2, ""]]]},
     "blade-fury": {"distance": {"hit": 50, "guard": 50}}
   },
   "cyrax": {
     "teleport": {"commands": [[[3, "forward"], [2, ""], [3, "down"], [2, ""], [4, "block"], [2, ""]]]},
-    "air-throw": {
-      "commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]],
-      "foe": [[8, "up"], [40, ""]],
-      "distance": {"hit": 60, "far": 60, "guard": 60},
-      "cases": ["hit"]
-    },
-    "bomb-far": {"distance": {"hit": 60, "guard": 60}}
+    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
+    "bomb-far": {"commands": [[[60, "low-kick"], [3, "low-kick forward"], [2, "low-kick"], [3, "low-kick forward"], [2, "low-kick"], [4, "low-kick high-kick"], [2, ""]]], "distance": {"hit": 130, "guard": 130}, "shots": ["24"]},
+    "bomb-near": {"commands": [[[60, "low-kick"], [3, "low-kick back"], [2, "low-kick"], [3, "low-kick back"], [2, "low-kick"], [4, "low-kick high-kick"], [2, ""]]], "distance": {"hit": 60, "guard": 60}, "shots": ["24"]}
   },
   "cyber-smoke": {
-    "air-throw": {
-      "commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]],
-      "foe": [[8, "up"], [40, ""]],
-      "distance": {"hit": 60, "far": 60, "guard": 60},
-      "cases": ["hit"]
-    }
+    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]}
   },
   "scorpion": {
-    "air-throw": {
-      "commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]],
-      "foe": [[8, "up"], [40, ""]],
-      "distance": {"hit": 60, "far": 60, "guard": 60},
-      "cases": ["hit"]
-    },
+    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
     "teleport-punch": {"distance": {"hit": 130, "guard": 130}}
   },
   "smoke": {
-    "air-throw": {
-      "commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]],
-      "foe": [[8, "up"], [40, ""]],
-      "distance": {"hit": 60, "far": 60, "guard": 60},
-      "cases": ["hit"]
-    },
+    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
     "teleport-punch": {"distance": {"hit": 130, "guard": 130}}
   },
   "kano": {
-    "air-throw": {
-      "commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]],
-      "foe": [[8, "up"], [40, ""]],
-      "distance": {"hit": 60, "far": 60, "guard": 60},
-      "cases": ["hit"]
-    }
+    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]}
   },
   "jax": {
-    "air-throw": {
-      "commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]],
-      "foe": [[8, "up"], [40, ""]],
-      "distance": {"hit": 60, "far": 60, "guard": 60},
-      "cases": ["hit"]
-    },
+    "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
     "ground-pound": {"commands": [[[200, "low-kick"], [2, ""]]]}
   },
   "kitana": {
-    "air-fan": {
-      "commands": [[[3, "forward"], [2, ""], [3, "forward"], [2, ""], [4, "high-punch low-punch"], [2, ""]]],
-      "air": 14,
-      "foe_when_hit": [[16, ""], [60, "up"]],
-      "distance": {"hit": 130}
-    },
+    "air-fan": {"commands": [[[3, "forward"], [2, ""], [3, "forward"], [2, ""], [4, "high-punch low-punch"], [2, ""]]], "air": 14, "foe_when_hit": [[16, ""], [60, "up"]], "distance": {"hit": 130}},
     "fan-lift": {"distance": {"hit": 60, "guard": 60}},
     "square-punch": {"foe_when_hit": [[16, ""], [60, "up"]], "distance": {"hit": 130}}
   },
   "kung-lao": {
-    "spin": {
-      "commands": [[[3, "forward"], [2, ""], [3, "down"], [2, ""], [3, "forward"], [2, ""], [4, "run"], [2, ""]]],
-      "distance": {"hit": 50, "guard": 50}
-    }
+    "spin": {"commands": [[[3, "forward"], [2, ""], [3, "down"], [2, ""], [3, "forward"], [2, ""], [4, "run"], [2, ""]]], "distance": {"hit": 50, "guard": 50}}
   },
-  "mileena": {"sai": {"commands": [[[150, "high-punch"], [2, ""]]]}},
-  "rayden": {"shocker": {"commands": [[[240, "high-punch"], [2, ""]]], "distance": {"hit": 50, "guard": 50}}},
+  "mileena": {
+    "sai": {"commands": [[[150, "high-punch"], [2, ""]]]}
+  },
+  "rayden": {
+    "shocker": {"commands": [[[240, "high-punch"], [2, ""]]], "distance": {"hit": 50, "guard": 50}}
+  },
   "reptile": {
-    "invisibility": {
-      "commands": [
-        [
-          [4, "block"],
-          [3, "up block"],
-          [2, "block"],
-          [3, "down block"],
-          [2, "block"],
-          [4, "high-kick block"],
-          [2, ""]
-        ]
-      ]
-    }
+    "invisibility": {"commands": [[[4, "block"], [3, "up block"], [2, "block"], [3, "down block"], [2, "block"], [4, "high-kick block"], [2, ""]]]}
   },
   "sindel": {
-    "air-fireball": {
-      "commands": [[[3, "forward"], [2, ""], [3, "forward"], [2, ""], [4, "low-kick"], [2, ""]]],
-      "air": 14,
-      "distance": {"hit": 60, "guard": 60}
-    }
+    "air-fireball": {"commands": [[[3, "forward"], [2, ""], [3, "forward"], [2, ""], [4, "low-kick"], [2, ""]]], "air": 14, "distance": {"hit": 60, "guard": 60}},
+    "scream": {"shots": ["105"]}
   },
   "sonya": {
     "leg-grab": {"commands": [[[6, "down"], [5, "down low-punch block"], [2, ""]]]},
@@ -110,12 +60,33 @@
     "sai": {"skip": "She has them from others: see like", "like": "mileena/sai"},
     "teleport-kick": {"skip": "She has them from others: see like", "like": "mileena/teleport-kick"}
   },
-  "ermac": {"teleport-punch": {"distance": {"hit": 130, "guard": 130}}},
+  "ermac": {
+    "teleport-punch": {"distance": {"hit": 130, "guard": 130}}
+  },
   "kabal": {
-    "saw": {"distance": {"hit": 50, "guard": 50}},
+    "saw": {"commands": [[[3, "back"], [2, ""], [3, "back"], [2, ""], [3, "back"], [2, ""], [4, "run"], [2, ""]]], "shots": ["207"]},
     "air-beam": {"foe_when_hit": [[16, ""], [60, "up"]], "distance": {"hit": 170}}
   },
-  "nightwolf": {"hatchet": {"distance": {"hit": 60, "guard": 60}}},
-  "shang-tsung": {"volcanic-skulls": {"distance": {"hit": 60, "guard": 60}}},
-  "liu-kang": {"air-fire": {"foe_when_hit": [[16, ""], [60, "up"]], "distance": {"hit": 130}}}
+  "nightwolf": {
+    "hatchet": {"distance": {"hit": 60, "guard": 60}}
+  },
+  "shang-tsung": {
+    "volcanic-skulls": {"commands": [[[3, "forward"], [2, ""], [3, "back"], [2, ""], [3, "back"], [2, ""], [4, "low-kick"], [2, ""]]], "shots": ["203"]}
+  },
+  "liu-kang": {
+    "air-fire": {"foe_when_hit": [[16, ""], [60, "up"]], "distance": {"hit": 130}},
+    "bicycle-kick": {"commands": [[[200, "low-kick"], [2, ""]]]}
+  },
+  "johnny-cage": {
+    "red-shadow-kick": {"commands": [[[3, "back"], [2, ""], [3, "back"], [2, ""], [3, "forward"], [2, ""], [4, "low-kick"], [2, ""]]]}
+  },
+  "rain": {
+    "super-kick": {"commands": [[[20, "back high-kick"], [2, ""]]], "distance": {"hit": 65, "guard": 65}}
+  },
+  "stryker": {
+    "baton-toss": {"commands": [[[3, "forward"], [2, ""], [3, "forward"], [2, ""], [4, "high-kick"], [2, ""]]]}
+  },
+  "noob-saibot": {
+    "shadow": {"shots": ["128"]}
+  }
 }

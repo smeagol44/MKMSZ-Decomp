@@ -16,13 +16,8 @@
   "bomb": {
     "palette": "bomb",
     "flight": [
-      ["bomb-1", 1], ["bomb-2", 1], ["bomb-3", 1], ["bomb-4", 1], ["bomb-1", 1], ["bomb-1", 1],
-      ["bomb-1", 1], ["bomb-1", 1]
-    ],
-    "impact_palette": "bomb-hit",
-    "impact": [
-      ["bomb-hit-1", 1], ["bomb-hit-2", 1], ["bomb-hit-3", 1], ["bomb-hit-4", 1],
-      ["bomb-hit-5", 1], ["bomb-hit-6", 1], ["bomb-hit-7", 1], ["bomb-hit-8", 1]
+      ["bomb-1", 2], ["bomb-2", 1], ["bomb-3", 2], ["bomb-4", 1], ["bomb-1", 8], ["bomb-2", 1],
+      ["bomb-3", 2], ["bomb-4", 1]
     ]
   }
 }

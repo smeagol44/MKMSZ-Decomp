@@ -212,18 +212,19 @@
     "choke-8": {"frame": "0x2a48"}
   },
   "art": {
-    "knife-1": {"frame": "0x23e8"},
     "knife-2": {"frame": "0x23fc"},
-    "knife-3": {"frame": "0x2410"},
     "knife-4": {"frame": "0x2424"},
-    "knife-5": {"frame": "0x2438"},
     "knife-6": {"frame": "0x244c"},
-    "knife-7": {"frame": "0x2460"},
     "knife-8": {"frame": "0x2474"},
-    "knife-9": {"frame": "0x2488"},
-    "knife-10": {"frame": "0x249c"}
+    "knife-10": {"frame": "0x249c"},
+    "knife-hit-1": {"frame": "0x24b0"},
+    "knife-hit-2": {"frame": "0x24c4"},
+    "knife-hit-3": {"frame": "0x24d8"},
+    "knife-hit-4": {"frame": "0x24ec"},
+    "knife-hit-5": {"frame": "0x2500"},
+    "knife-hit-6": {"frame": "0x2514"}
   },
-  "palettes": {"body": {"from": "0xbb490"}, "knife": {"from": "0xbb490"}},
+  "palettes": {"body": {"from": "0xbb490"}, "knife": {"from": "0xbb4d4"}, "knife-hit": {"from": "0xbb4d4"}},
   "sounds": {
     "knife": 273,
     "swipe": 192,
@@ -238,7 +239,8 @@
     "cannonball": 67,
     "cannonball-2": 75,
     "cannonball-3": 350,
-    "choke": 115
+    "choke": 115,
+    "knife-2": 274
   },
   "icons": {
     "ice-blast": {

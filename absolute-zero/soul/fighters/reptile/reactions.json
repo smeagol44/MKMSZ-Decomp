@@ -1,6 +1,6 @@
 {
   "acid": {"do": "stagger", "push": 4.8, "steps": 14},
-  "elbow-dash": {"do": "knockback", "x": -12.8, "y": -9.9, "gravity": 1.28},
+  "elbow-hold": {"do": "stand", "steps": 10},
   "fast-forceball": {"do": "knockback", "x": -5.6, "y": -13.3, "gravity": 1.27},
   "forceball": {"do": "knockback", "x": -5.57362, "y": -13.53596, "gravity": 1.05743}
 }

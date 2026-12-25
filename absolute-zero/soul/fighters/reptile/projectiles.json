@@ -2,7 +2,7 @@
   "fast-forceball": {
     "art": "forceball",
     "at": [5.6, 0],
-    "strike": {"box": [96, 39, 50, 55], "damage": 18, "blocked_damage": 2, "reaction": "fast-forceball"},
+    "strike": {"box": [96, 39, 58, 55], "damage": 18, "blocked_damage": 2, "reaction": "fast-forceball"},
     "hum": "forceball-hum",
     "hum_every": 3,
     "speed": 11.2,
@@ -11,7 +11,7 @@
   "slow-forceball": {
     "art": "forceball",
     "at": [2.4, 0],
-    "strike": {"box": [96, 39, 50, 55], "damage": 18, "blocked_damage": 2, "reaction": "forceball"},
+    "strike": {"box": [96, 39, 58, 55], "damage": 18, "blocked_damage": 2, "reaction": "forceball"},
     "hum": "forceball-hum",
     "hum_every": 3,
     "speed": 4.8,
@@ -20,7 +20,7 @@
   "acid": {
     "art": "acid",
     "at": [0, 0],
-    "strike": {"box": [91, 24, 53, 11], "damage": 15, "blocked_damage": 4, "reaction": "acid"},
+    "strike": {"box": [91, 24, 61, 11], "damage": 15, "blocked_damage": 4, "reaction": "acid"},
     "speeds": [0, 0, 12.8],
     "impact": {"at": "enemy", "x": -155, "turned": false, "y": -6}
   }

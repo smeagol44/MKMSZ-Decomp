@@ -12,37 +12,23 @@
         {"picture": "fire-1", "ticks": 3},
         {"picture": "fire-2", "ticks": 3},
         {"picture": "fire-3", "ticks": 3},
-        {"picture": "fire-4", "ticks": 4},
+        {"picture": "fire-4", "ticks": 4}
+      ]
+    },
+    {"do": "throw", "projectile": "wave"},
+    {
+      "do": "motion",
+      "poses": [
         {"picture": "scream-1", "ticks": 3, "sound": "scream"},
         {"picture": "scream-2", "ticks": 6},
         {"picture": "scream-3", "ticks": 3},
         {"picture": "fire-4", "ticks": 3},
-        {"picture": "scream-1", "ticks": 3},
-        {"picture": "scream-2", "ticks": 6},
-        {"picture": "scream-3", "ticks": 3},
-        {"picture": "fire-4", "ticks": 3},
-        {"picture": "scream-1", "ticks": 3},
-        {"picture": "scream-2", "ticks": 6},
-        {"picture": "scream-3", "ticks": 3},
-        {"picture": "fire-4", "ticks": 3},
-        {"picture": "scream-1", "ticks": 3},
-        {"picture": "scream-2", "ticks": 6},
-        {"picture": "scream-3", "ticks": 3},
-        {"picture": "fire-4", "ticks": 3},
-        {"picture": "scream-1", "ticks": 3},
-        {"picture": "scream-2", "ticks": 6},
-        {"picture": "scream-3", "ticks": 3},
-        {"picture": "fire-4", "ticks": 3},
-        {"picture": "scream-1", "ticks": 3},
-        {"picture": "scream-2", "ticks": 1},
-        {"picture": "fire-3", "ticks": 3},
-        {"picture": "fire-2", "ticks": 3},
-        {"picture": "fire-1", "ticks": 3}
+        {"picture": "scream-1", "ticks": 1}
       ],
-      "strike": {"box": [144, 7, 102, 60], "damage": 0, "reaction": "scream", "blocked_damage": 1},
-      "strike_from": 13,
+      "strike": {"box": [144, 7, 110, 60], "damage": 0, "reaction": "scream"},
       "strike_ticks": 80,
       "hit": [
+        {"do": "throw", "projectile": "wave"},
         {
           "do": "motion",
           "poses": [
@@ -50,7 +36,14 @@
             {"picture": "scream-2", "ticks": 6},
             {"picture": "scream-3", "ticks": 3},
             {"picture": "fire-4", "ticks": 3},
-            {"picture": "scream-1", "ticks": 3},
+            {"picture": "scream-1", "ticks": 1}
+          ]
+        },
+        {"do": "throw", "projectile": "wave"},
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 2},
             {"picture": "scream-2", "ticks": 6},
             {"picture": "scream-3", "ticks": 3},
             {"picture": "fire-4", "ticks": 3},
@@ -63,15 +56,29 @@
         {"do": "end"}
       ],
       "blocked": [
+        {"do": "throw", "projectile": "wave"},
         {
           "do": "motion",
           "poses": [
             {"picture": "fire-4", "ticks": 3, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "scream-1", "ticks": 3},
+            {"picture": "scream-1", "ticks": 2}
+          ]
+        },
+        {"do": "throw", "projectile": "wave"},
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 1},
             {"picture": "scream-2", "ticks": 6},
             {"picture": "scream-3", "ticks": 3},
             {"picture": "fire-4", "ticks": 3},
-            {"picture": "scream-1", "ticks": 3},
+            {"picture": "scream-1", "ticks": 3}
+          ]
+        },
+        {"do": "throw", "projectile": "wave"},
+        {
+          "do": "motion",
+          "poses": [
             {"picture": "scream-2", "ticks": 6},
             {"picture": "scream-3", "ticks": 1},
             {"picture": "fire-3", "ticks": 3},
@@ -80,6 +87,53 @@
           ]
         },
         {"do": "end"}
+      ]
+    },
+    {"do": "throw", "projectile": "wave"},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 2},
+        {"picture": "scream-2", "ticks": 6},
+        {"picture": "scream-3", "ticks": 3},
+        {"picture": "fire-4", "ticks": 3},
+        {"picture": "scream-1", "ticks": 2}
+      ]
+    },
+    {"do": "throw", "projectile": "wave"},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 1},
+        {"picture": "scream-2", "ticks": 6},
+        {"picture": "scream-3", "ticks": 3},
+        {"picture": "fire-4", "ticks": 3},
+        {"picture": "scream-1", "ticks": 3}
+      ]
+    },
+    {"do": "throw", "projectile": "wave"},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "scream-2", "ticks": 6},
+        {"picture": "scream-3", "ticks": 3},
+        {"picture": "fire-4", "ticks": 3},
+        {"picture": "scream-1", "ticks": 3},
+        {"picture": "scream-2", "ticks": 1}
+      ]
+    },
+    {"do": "throw", "projectile": "wave"},
+    {
+      "do": "motion",
+      "poses": [
+        {"ticks": 5},
+        {"picture": "scream-3", "ticks": 3},
+        {"picture": "fire-4", "ticks": 3},
+        {"picture": "scream-1", "ticks": 3},
+        {"picture": "scream-2", "ticks": 1},
+        {"picture": "fire-3", "ticks": 3},
+        {"picture": "fire-2", "ticks": 3},
+        {"picture": "fire-1", "ticks": 3}
       ]
     },
     {"do": "end"}

@@ -24,7 +24,7 @@ enum { WAIT = 200, WALK = 344, SETTLE = 6, STEPS_MOST = 400, ENEMIES = 4 };
 enum { PLAYER_ACTOR = 0x802e73dc, PLAYER = 0x802c1ac0, CONTROLLERS = 0x80111eac, ACTORS = 0x80111c98, CURRENT = 0x802ece20 };
 enum { STRIKE = 0x8002ba04, DAMAGE = 0x8002e1fc };
 enum { C_HEALTH = 0x654, C_ICE = 0x656, C_ACTION = 0x6aa, C_GROUND = 0x6b4, C_STATE = 0x6be, C_CLASS = 0x6d8, C_SLEEP = 0x6da, C_ACTOR = 0x6e0, C_CURSOR = 0x6e4 };
-enum { A_XSPEED = 0x14, A_X = 0x2c, A_Y = 0x30, A_Z = 0x34, A_DRAWN = 0x38, A_CLASS = 0x72, A_FRAME = 0x74, A_FLAGS = 0x8c, A_FILE = 0x98, A_PATH = 0xdc };
+enum { A_GRAVITY = 0x10, A_XSPEED = 0x14, A_YSPEED = 0x18, A_X = 0x2c, A_Y = 0x30, A_Z = 0x34, A_DRAWN = 0x38, A_CLASS = 0x72, A_FRAME = 0x74, A_FLAGS = 0x8c, A_FILE = 0x98, A_PATH = 0xdc };
 enum { LEFT = 0x10, REACTS = 4, SHOT = 0x700, EFFECT = 0x15, BLOCKS = 0x700 };
 
 static const Extension *under;
@@ -222,14 +222,16 @@ int main(int argc, char **argv)
             while (steps-- && step < STEPS_MOST) {
                 const bool here = enemy_of(s) == foe;
                 if (here && half_at(s, foe + C_STATE) & REACTS) struck = true;
-                else if (struck && here && (half_at(s, foe + C_ACTION) == 0x303 || half_at(s, foe + C_ACTION) == 0x305 || half_at(s, foe + C_ACTION) == 0x301)) {
-                    struck = false; /* he has got over it, and waits again */
+                else if (struck && here && half_at(s, foe + C_ACTION) && half_at(s, foe + C_ACTION) < 0x500) {
+                    struck = false; /* he has got over it, and waits again, whatever he was about to do */
                     stands = (int32_t)word_at(s, on + A_X);
                 }
                 guards = here && !struck && !strcmp(how, "guard") ? foe : 0;
                 if (here && !struck) {
                     put16(s, foe + C_SLEEP, 100);
                     put32(s, on + A_XSPEED, 0);
+                    put32(s, on + A_YSPEED, 0);
+                    put32(s, on + A_GRAVITY, 0);
                     /* He had begun to walk, but he can only be pushed. */
                     if ((int32_t)word_at(s, on + A_X) < stands) put32(s, on + A_X, (Word)stands);
                     else stands = (int32_t)word_at(s, on + A_X);

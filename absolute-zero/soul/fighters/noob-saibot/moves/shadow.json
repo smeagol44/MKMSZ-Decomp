@@ -4,5 +4,11 @@
   "cost": 32,
   "cooldown": 100,
   "commands": [{"press": "high-punch", "sequence": ["forward", "forward"], "window": 16}],
-  "program": [{"do": "begin"}, {"do": "motion", "poses": [{"picture": "stance-1", "ticks": 11}]}, {"do": "end"}]
+  "program": [
+    {"do": "begin"},
+    {"do": "motion", "poses": [{"picture": "stance-1", "ticks": 3}]},
+    {"do": "throw", "projectile": "shadow"},
+    {"do": "motion", "poses": [{"ticks": 8}]},
+    {"do": "end"}
+  ]
 }

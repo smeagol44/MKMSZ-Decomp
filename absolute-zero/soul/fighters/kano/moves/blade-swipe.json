@@ -23,7 +23,7 @@
         {"picture": "blade-swipe-1", "ticks": 4},
         {"picture": "blade-swipe-2", "ticks": 4}
       ],
-      "strike": {"box": [104, 18, 74, 61], "damage": 26, "reaction": "blade-swipe", "blocked_damage": 3},
+      "strike": {"box": [104, 18, 82, 61], "damage": 26, "reaction": "blade-swipe", "blocked_damage": 3},
       "strike_from": 10,
       "strike_ticks": 1
     },

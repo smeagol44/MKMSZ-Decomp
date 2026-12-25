@@ -12,7 +12,7 @@
         {"picture": "shoulder-1", "ticks": 2},
         {"picture": "shoulder-2", "ticks": 20, "x": 7.2}
       ],
-      "strike": {"box": [58, 15, 59, 36], "damage": 24, "reaction": "red-shoulder", "blocked_damage": 4},
+      "strike": {"box": [58, 15, 56, 36], "damage": 24, "reaction": "red-shoulder", "blocked_damage": 4},
       "strike_from": 5,
       "strike_ticks": 19,
       "hit": [

@@ -1,5 +1,5 @@
 {
-  "blade-swipe": {"do": "stagger", "push": 6.4, "steps": 16},
+  "blade-swipe": {"do": "stagger", "push": 6.4, "steps": 20},
   "cannonball": {"do": "knockback", "x": 6.4, "y": -6.6, "gravity": 0.85},
   "choke": {
     "do": "led",
@@ -40,7 +40,7 @@
     "y": -6.4,
     "gravity": 1.7
   },
+  "knife": {"do": "stagger", "push": 6.4, "steps": 14},
   "rising-ball": {"do": "stand", "steps": 24},
-  "rising-ball-2": {"do": "knockback", "x": -6.4, "y": -6.6, "gravity": 0.85},
-  "knife": {"do": "stagger", "push": 8}
+  "rising-ball-2": {"do": "knockback", "x": -6.4, "y": -6.6, "gravity": 0.85}
 }

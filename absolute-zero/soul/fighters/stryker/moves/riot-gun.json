@@ -26,7 +26,7 @@
         {"picture": "gun-2", "ticks": 2},
         {"picture": "gun-1", "ticks": 2}
       ],
-      "strike": {"box": [170, 46, 139, 41], "damage": 20, "reaction": "riot-gun", "blocked_damage": 4},
+      "strike": {"box": [170, 46, 147, 41], "damage": 20, "reaction": "riot-gun", "blocked_damage": 4},
       "strike_from": 11,
       "strike_ticks": 32,
       "hit": [

@@ -9,48 +9,19 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "high-kick-1", "ticks": 1, "sound": "volcanic-skulls"},
-        {"picture": "high-kick-2", "ticks": 1, "sound": "voice-attack-1"},
-        {"picture": "high-kick-3", "ticks": 1},
-        {"picture": "high-kick-4", "ticks": 1},
-        {"picture": "high-kick-5", "ticks": 1},
-        {"picture": "high-kick-6", "ticks": 7},
-        {"picture": "high-kick-5", "ticks": 3},
-        {"picture": "high-kick-4", "ticks": 3},
-        {"picture": "high-kick-3", "ticks": 3},
-        {"picture": "high-kick-2", "ticks": 3},
-        {"picture": "high-kick-1", "ticks": 3}
-      ],
-      "strike": {"box": [83, -4, 72, 45], "damage": 24, "reaction": "volcanic-skulls", "blocked_damage": 5},
-      "strike_from": 6,
-      "strike_ticks": 6,
-      "hit": [
-        {
-          "do": "motion",
-          "poses": [
-            {"picture": "high-kick-6", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "high-kick-5", "ticks": 3},
-            {"picture": "high-kick-4", "ticks": 3},
-            {"picture": "high-kick-3", "ticks": 3},
-            {"picture": "high-kick-2", "ticks": 3},
-            {"picture": "high-kick-1", "ticks": 3}
-          ]
-        },
-        {"do": "end"}
-      ],
-      "blocked": [
-        {
-          "do": "motion",
-          "poses": [
-            {"picture": "high-kick-6", "ticks": 12, "x": 0, "y": 0, "gravity": 0},
-            {"picture": "high-kick-5", "ticks": 3},
-            {"picture": "high-kick-4", "ticks": 3},
-            {"picture": "high-kick-3", "ticks": 3},
-            {"picture": "high-kick-2", "ticks": 3},
-            {"picture": "high-kick-1", "ticks": 3}
-          ]
-        },
-        {"do": "end"}
+        {"picture": "rise-1", "ticks": 3},
+        {"picture": "rise-2", "ticks": 3},
+        {"picture": "rise-3", "ticks": 3},
+        {"picture": "rise-4", "ticks": 3},
+        {"picture": "rise-5", "ticks": 3, "sound": "rise"},
+        {"picture": "rise-6", "ticks": 3},
+        {"picture": "rise-7", "ticks": 21},
+        {"picture": "rise-6", "ticks": 2},
+        {"picture": "rise-5", "ticks": 2},
+        {"picture": "rise-4", "ticks": 2},
+        {"picture": "rise-3", "ticks": 2},
+        {"picture": "rise-2", "ticks": 2},
+        {"picture": "rise-1", "ticks": 2}
       ]
     },
     {"do": "end"}

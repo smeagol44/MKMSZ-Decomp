@@ -1,5 +1,5 @@
 {
-  "lightning": {"do": "stagger", "push": 4.8, "steps": 13, "blink": {"color": "#20ffff", "count": 8, "steps": 4}},
-  "reverse-lightning": {"do": "stagger", "push": -4.8, "steps": 11, "blink": {"color": "#20ffff", "count": 8, "steps": 4}},
+  "lightning": {"blink": {"color": "#20ffff", "count": 8, "steps": 4}, "do": "stagger", "push": 4.8, "steps": 13},
+  "reverse-lightning": {"blink": {"color": "#20ffff", "count": 8, "steps": 4}, "do": "stagger", "push": -4.8, "steps": 11},
   "torpedo": {"do": "stagger", "push": 16, "steps": 3}
 }
