@@ -4,6 +4,7 @@
 #include "replay.h"
 #include "shell.h"
 #include "training.h"
+#include "typefaces.h"
 #include <byward/artwork.h>
 #include <SDL3/SDL_main.h>
 #include <inttypes.h>
@@ -171,6 +172,8 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         SDL_GetWindowSize(window, &across, &down);
         f.look = p;
         f.shape = picture_shape(p, (float)SDL_max(across, 1), (float)SDL_max(down, 1));
+        f.density = SDL_GetWindowPixelDensity(window);
+        f.letters = o->letters;
         if (level && !paused) {
             if (!play_advance(level, &run, now, p->blend, &f)) {
                 ok = false;
@@ -352,7 +355,11 @@ int main(int argc, char **argv)
         SDL_SetWindowMinimumSize(window, 640, 360);
         window_icon(window);
     }
-    Renderer *r = window ? renderer_open(window, o.gpu, &renderer_config) : NULL;
+    Typefaces type;
+    ok = typefaces_open(&type, o.app ? profile.folder : NULL) && ok;
+    const RendererConfig config = typefaces_config(&type);
+    o.letters = lettering_source(type.letters);
+    Renderer *r = window ? renderer_open(window, o.gpu, &config) : NULL;
     /* Without a terminal this is the only place to say it. */
     if (o.app && !r)
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero",
@@ -374,6 +381,7 @@ int main(int argc, char **argv)
     if (log && fclose(log)) { perror(o.log); ok = false; }
     profile_close(&profile);
     renderer_close(r);
+    typefaces_close(&type);
     if (window) SDL_DestroyWindow(window);
     SDL_Quit();
     return ok ? 0 : 1;

@@ -1,5 +1,6 @@
 #ifndef AZ_QUEUE_H
 #define AZ_QUEUE_H
+#include "letters.h"
 #include "stage.h"
 #include <byward/scene.h>
 
@@ -24,7 +25,11 @@ typedef struct {
     float half_width;
     bool scenery; /* draw it again (scenery.h) instead of taking what the game drew */
     bool edges;   /* bars go to the edges of a wider picture */
+    TextLook text;
+    float scale;  /* pixels of the window to one of the console's lines */
+    LetterSource letters; /* what draws them for a text other than the original */
 } QueueLook;
+bool queue_looks_equal(const QueueLook *a, const QueueLook *b);
 void queue_look(Queue *q, QueueLook look);
 void queue_sample(Queue *q, Stage *s);
 const QueueView *queue_present(Queue *q, double alpha);

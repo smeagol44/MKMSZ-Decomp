@@ -1,7 +1,5 @@
 #include "draw.h"
 
-const RendererConfig renderer_config = {font_regular, font_medium, {0.02f, 0.05f, 0.12f, 1}, false};
-
 void load_scenery(Canvas &c, const TempleView &temple)
 {
     c.load(SCENERY, 0, temple.atlas, ATLAS_SIDE, ATLAS_SIDE, ATLAS_SIDE, ATLAS_SIDE);

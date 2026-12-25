@@ -5,7 +5,7 @@
 /* Whatever the player can set. Each unsigned holds the value itself, as in
  * the file: percent, frames per second, or the number of a choice below. */
 typedef struct {
-    unsigned fullscreen, aspect, hud, resolution, scaling, filter, samples, cap, sync, blend;
+    unsigned fullscreen, aspect, hud, resolution, scaling, filter, samples, text, cap, sync, blend;
     unsigned volume, music, effects, mono, background_sound;
     unsigned stick, rumble;
     unsigned difficulty, background_pause;
@@ -18,6 +18,7 @@ enum { HUD_CENTER, HUD_EDGES };
 /* In the order of SceneFilter and SceneScaling of byward/scene.h. */
 enum { FILTER_ORIGINAL, FILTER_SHARP, FILTER_SMOOTH, FILTER_PIXELS };
 enum { SCALING_PIXELS, SCALING_SMOOTH, SCALING_SHARP };
+/* The words of the game are in the order of TextLook of letters.h. */
 enum { PICTURE_ORIGINAL, PICTURE_ENHANCED, PICTURE_CUSTOM };
 
 /* One description per setting. The menus, before and during a game, and the
@@ -32,6 +33,7 @@ typedef enum {
     SETTING_SCALING,
     SETTING_FILTER,
     SETTING_SAMPLES,
+    SETTING_TEXT,
     SETTING_FRAME_RATE,
     SETTING_SYNC,
     SETTING_SMOOTH_MOTION,

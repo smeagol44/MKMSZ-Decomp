@@ -132,6 +132,8 @@ SDL_GPUTexture *ScenePass::draw(SDL_GPUDevice *d, SDL_GPUCommandBuffer *cmd, SDL
     if (!target(d, shown, w, h, SDL_GPU_SAMPLECOUNT_1) || !target(d, out, across, lines, SDL_GPU_SAMPLECOUNT_1) ||
         (samples && !target(d, many, across, lines, sampling)) || !quads(d, sampling))
         return nullptr;
+    auto plainly = quads(d, SDL_GPU_SAMPLECOUNT_1);
+    if (!plainly) return nullptr;
 
     if (count) {
         auto bytes = static_cast<Uint8 *>(SDL_MapGPUTransferBuffer(d, upload, true));
@@ -175,8 +177,12 @@ SDL_GPUTexture *ScenePass::draw(SDL_GPUDevice *d, SDL_GPUCommandBuffer *cmd, SDL
     if (!pass) return nullptr;
     const View view{{look.focal / look.half_width, look.focal / look.half_height}, {}};
     Look settings{Uint32(look.filter), Uint32(look.scaling), {float(across), float(lines)}};
-    if (count) {
-        SDL_BindGPUGraphicsPipeline(pass, drawing[samples]);
+    // Fine quads come after the picture has got its size.
+    std::size_t coarse = count;
+    if (scaled) coarse = std::size_t(std::find_if(quad, quad + count, [](const SceneQuad &q) { return q.fine != 0; }) - quad);
+    auto draw = [&](SDL_GPUGraphicsPipeline *with, std::size_t first, std::size_t end) {
+        if (first == end) return;
+        SDL_BindGPUGraphicsPipeline(pass, with);
         SDL_GPUBufferBinding vertices{corners, 0}, indices{order, 0};
         SDL_BindGPUVertexBuffers(pass, 0, &vertices, 1);
         SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPU_INDEXELEMENTSIZE_32BIT);
@@ -184,8 +190,9 @@ SDL_GPUTexture *ScenePass::draw(SDL_GPUDevice *d, SDL_GPUCommandBuffer *cmd, SDL
         SDL_BindGPUFragmentSamplers(pass, 0, &texels, 1);
         SDL_PushGPUVertexUniformData(cmd, 0, &view, sizeof view);
         SDL_PushGPUFragmentUniformData(cmd, 0, &settings, sizeof settings);
-        SDL_DrawGPUIndexedPrimitives(pass, Uint32(count * 6), 1, 0, 0, 0);
-    }
+        SDL_DrawGPUIndexedPrimitives(pass, Uint32((end - first) * 6), 1, Uint32(first * 6), 0, 0);
+    };
+    draw(drawing[samples], 0, coarse);
     SDL_EndGPURenderPass(pass);
     if (!scaled) return shown.texture;
 
@@ -201,6 +208,7 @@ SDL_GPUTexture *ScenePass::draw(SDL_GPUDevice *d, SDL_GPUCommandBuffer *cmd, SDL
     SDL_BindGPUFragmentSamplers(pass, 0, &source, 1);
     SDL_PushGPUFragmentUniformData(cmd, 0, &settings, sizeof settings);
     SDL_DrawGPUPrimitives(pass, 3, 1, 0, 0);
+    draw(plainly, coarse, count);
     SDL_EndGPURenderPass(pass);
     return shown.texture;
 }
