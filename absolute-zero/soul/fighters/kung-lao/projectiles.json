@@ -20,7 +20,8 @@
       "follow": true,
       "away_x": -17.6,
       "away_y": -8.5,
-      "sound": "throw"
+      "sound": "throw",
+      "y": -2
     }
   }
 }

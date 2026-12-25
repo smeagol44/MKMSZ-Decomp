@@ -1779,6 +1779,7 @@ static void shot_process(Act *x)
         }
         PW(actor(s) + A_XSPEED, 0);
         if (falls) PW(actor(s) + A_YSPEED, 0);
+        const int32_t beside = !impact ? 0 : blocked && impact[IMPACT_BLOCKED_X] != SAME ? impact[IMPACT_BLOCKED_X] : impact[IMPACT_X];
         if (impact && impact[IMPACT_AT] == AT_ENEMY) {
             /* On the one that was hit, turned to the player. */
             static const uint8_t place[] = {A_PATH, A_PATH_AT, A_X, A_Z};
@@ -1790,12 +1791,12 @@ static void shot_process(Act *x)
                     v[ENEMY_ACTOR] = (int32_t)on;
                 }
                 if (impact[IMPACT_TURN]) PH(a + A_FLAGS, H(a + A_FLAGS) ^ LEFT);
-                CALL(F_OFFSET, a, (Word)(ahead * impact[IMPACT_X]), (Word)impact[IMPACT_Y]);
+                CALL(F_OFFSET, a, (Word)(ahead * beside), (Word)impact[IMPACT_Y]);
             }
-        } else if (impact && (impact[IMPACT_FOLLOW] || impact[IMPACT_X] || impact[IMPACT_Y])) {
+        } else if (impact && (impact[IMPACT_FOLLOW] || beside || impact[IMPACT_Y])) {
             /* Where it was when it hit, seen from the one that was hit. */
             const Word enemy = impact[IMPACT_FOLLOW] ? (Word)W(player(s) + C_ENEMY) : 0;
-            CALL(F_OFFSET, actor(s), (Word)(ahead * impact[IMPACT_X]), (Word)impact[IMPACT_Y]);
+            CALL(F_OFFSET, actor(s), (Word)(ahead * beside), (Word)impact[IMPACT_Y]);
             if (impact[IMPACT_TURN] == 1) PH(actor(s) + A_FLAGS, H(actor(s) + A_FLAGS) ^ LEFT);
             v[ENEMY] = (int32_t)enemy;
             v[ENEMY_ACTOR] = enemy ? W(enemy + C_ACTOR) : 0;
@@ -1803,7 +1804,9 @@ static void shot_process(Act *x)
         set_cursor(s, art->impact);
         if (impact) PW(actor(s) + A_XSPEED, W(current(s) + C_FACING) == LEFT ? -impact[IMPACT_SPEED] : impact[IMPACT_SPEED]);
         for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) v[KEPT + i] = W(actor(s) + follows[i]) - W((Word)v[ENEMY_ACTOR] + follows[i]);
-        for (v[COUNT] = art->impact_steps; v[COUNT]; --v[COUNT]) {
+        v[COUNT] = art->impact_steps;
+        for (int32_t n = blocked && impact ? impact[IMPACT_BLOCKED_FROM] : 0; n && v[COUNT] > 1; --n, --v[COUNT]) advance(s);
+        for (; v[COUNT]; --v[COUNT]) {
             if (impact && impact[IMPACT_SPEED_STEPS] && art->impact_steps - v[COUNT] == impact[IMPACT_SPEED_STEPS]) PW(actor(s) + A_XSPEED, 0);
             if (v[ENEMY_ACTOR] && W((Word)v[ENEMY] + C_ACTOR) != v[ENEMY_ACTOR]) v[ENEMY_ACTOR] = 0;
             for (int i = 0; v[ENEMY_ACTOR] && i < 4; ++i) PW(actor(s) + follows[i], W((Word)v[ENEMY_ACTOR] + follows[i]) + v[KEPT + i]);
@@ -2010,6 +2013,9 @@ static void reaction(Act *x)
         return;
 
     stagger:
+        if (r->v[STAGGER_AT]) /* the blow brings the enemy near first */
+            bring(x, W(player_actor(s) + A_X) + (W(actor(s) + A_X) < W(player_actor(s) + A_X) ? -r->v[STAGGER_AT] : r->v[STAGGER_AT]) * 256);
+        if (r->v[STAGGER_GRAVITY] && H(current(s) + C_AIRBORNE)) goto pushed;
         /* As its reaction_delayed_stumble, without the delay. */
         start_blink(x, r->v[STAGGER_BLINK]);
         {
@@ -2038,6 +2044,25 @@ static void reaction(Act *x)
         DO(6, F_EXIT, actor(s));
         leave(x, 0);
         return;
+
+    pushed:
+        /* Somebody in the air is pushed on his level, and falls then. */
+        whole_file(s);
+        halt(s);
+        pose(s, HIT_POSE);
+        start_blink(x, r->v[STAGGER_BLINK]);
+        v[Y] = W(actor(s) + A_Y);
+        v[SPEED] = H(actor(s) + A_FLAGS) & LEFT ? r->v[STAGGER_PUSH] : -r->v[STAGGER_PUSH];
+        for (v[COUNT] = 0; v[COUNT] < r->v[STAGGER_STEPS]; ++v[COUNT]) {
+            say(x, &r->v[STAGGER_SOUND], v[COUNT]);
+            if (v[COUNT] % 3 == 0 && W(W(current(s) + C_CURSOR))) advance(s);
+            bring(x, W(actor(s) + A_X) + v[SPEED] / 256 * 3);
+            held_in_air(s, actor(s), v[Y]);
+            SLEEP(23, 1);
+        }
+        v[X] = v[Y] = 0;
+        v[GRAVITY] = r->v[STAGGER_GRAVITY];
+        goto fall;
 
     stand:
         DO(7, F_QUAKE_ONE, 0);
@@ -2180,6 +2205,15 @@ static void reaction(Act *x)
             say(x, &r->v[DAZED_SOUND], v[COUNT]);
             if (r->v[DAZED_SPIN] && v[COUNT] && v[COUNT] % r->v[DAZED_SPIN] == 0) CALL(F_FLIP, actor(s));
             if (r->v[DAZED_SWAY]) CALL(F_OFFSET, actor(s), (Word)(v[COUNT] & 2 ? -r->v[DAZED_SWAY] : r->v[DAZED_SWAY]), 0);
+            if (r->v[DAZED_PULL]) {
+                /* Pushed away first, then drawn to him faster and faster, but not farther than to his arms. */
+                const int32_t off = W(actor(s) + A_X) - W(player_actor(s) + A_X);
+                const int side = off < 0 ? -1 : 1;
+                v[X] = v[COUNT] ? v[X] - r->v[DAZED_PULL] : r->v[DAZED_PUSH];
+                int32_t next = off * side + v[X] / 256 * 3;
+                if (v[X] < 0 && next < r->v[DAZED_STOP] * 256) next = off * side < r->v[DAZED_STOP] * 256 ? off * side : r->v[DAZED_STOP] * 256;
+                bring(x, W(player_actor(s) + A_X) + side * next);
+            }
             SLEEP(19, 1);
         }
         DO(20, F_EXIT, actor(s));

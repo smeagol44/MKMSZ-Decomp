@@ -1,1 +1,4 @@
-{"blast": {"do": "knockback", "x": -4.8, "y": -20.1, "gravity": 1.27}, "netted": {"do": "stand", "steps": 44}}
+{
+  "blast": {"do": "knockback", "x": -4.8, "y": -20.1, "gravity": 1.27},
+  "net": {"do": "dazed", "steps": 48, "push": 4.4, "pull": 0.4, "stop": 50}
+}

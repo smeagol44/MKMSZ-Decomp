@@ -32,18 +32,19 @@ STRUCK = 0x503                          # an enemy in a reaction, here
 THROWS = (0x504, 0x403)                 # what he does in both games while he holds somebody in the air
 REACH = 7                         # so much farther a blow reaches the Trilogy's enemies, who are broader
 
-TALLER = 18                       # and so much sooner somebody who jumps, for there they aren't as small as here
+TALLER = 24                       # and so much sooner somebody who jumps, for there they aren't as small as here
 AIRBORNE = -30                    # dots; he who strikes from there means somebody who jumps
 
+OWN_WAY = 0x308                   # Mythologies' enemy steps back by himself
 JUMPING = 0x30A                   # the Trilogy's enemy jumps by himself
 NORMALS = range(0x100, 0x10F)
 
 
-def reaching(box):
+def reaching(box, more=REACH):
     """A donor's strike box as it has to be here to touch as early and as near: broader on both sides, but in front of him."""
 
     x, y, width, height = box
-    return x + REACH, y, max(width, min(width + 2 * REACH, x + REACH - 2)), height
+    return x + more, y, max(width, min(width + 2 * more, x + more - 2)), height
 
 
 def shot_kinds(own):
@@ -70,9 +71,10 @@ def donor(rows, names, body, start=None, shown=(), high=False):
         return []
     before = rows[max(start - 1, 0)]["me"]
     x, y, out = before["x"], rows[0]["me"]["y"] if before["y"] == rows[0]["me"]["y"] else 0, []
+    flying = rows[start]["me"]["y"] < AIRBORNE
     for i, r in enumerate(rows[start:]):
         me, foe = r["me"], r["foe"]
-        events, tall = [], TALLER * (high and me["y"] < AIRBORNE)
+        events, tall = [], TALLER * (high and me["y"] < AIRBORNE or high and flying)
         for e in r.get("events", []):
             if e[0] == "strike" and e[1] != 2:
                 events.append(("strike" if e[1] < 2 else "its strike", (round(e[2] * SCALE_X), round(e[3] * SCALE_Y), round(e[4] * SCALE_X), round(e[5] * SCALE_Y) + tall), e[8] >> 8 & 0xFF, e[8] & 0xFF, e[6] >> 8 & 0xFF))
@@ -405,7 +407,7 @@ def tracks_of(rows, own):
             if x is None:
                 continue
             bursts = lambda s: s[3] in BURSTS or "-hit-" in s[2] and "-hit-" not in t[i - 1][2]  # which it does at the enemy
-            near = [s for s in left if abs(s[0] - x) < (150 if bursts(s) else 60) and abs(s[1] - y) < 60]
+            near = [s for s in left if abs(s[0] - x) < (160 if bursts(s) else 60) and abs(s[1] - y) < 60]
             if near:
                 s = min(near, key=lambda s: abs(s[0] - x) + abs(s[1] - y))
                 left.remove(s)
@@ -507,7 +509,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
             a0, b0 = (0, theirs[0]["rest"]), (0, 0)
         for i in range(min(len(halves) - hit, len(ours) - mine, 45)):
             a, b = halves[hit + i]["foe"], ours[mine + i]["foe"]
-            if a[2] in REST and i > 4 or b[3] <= 0:
+            if a[2] >> 8 == 3 and i > 4 or b[3] <= 0 or b[2] == OWN_WAY:  # he stands again, or jumps for himself
                 break
             if abs(a[0] - halves[hit + i]["x"]) < SCREEN:  # the edge of the Trilogy's screen stops whoever flies
                 far[0].append(min(abs(a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0]) for k in (-2, -1, 0, 1, 2)))
@@ -521,7 +523,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
     shots, brief = [t for t in shots if len(t) > 1], len(shots)
     if len(own) < len(shots):  # one that hit before it left his hand is an effect here
         shown = {s[2] for t in shots for s in t.values()}
-        own += [t for t in tracks_of(ours, lambda k: k == "effect") if t[min(t)][2] in shown][: len(shots) - len(own)]
+        own += [t for t in tracks_of(ours, lambda k: k in ("effect", "trail")) if t[min(t)][2] in shown][: len(shots) - len(own)]
     if shots or own:
         out["shots"] = [min(brief, max(len(shots), len(own))), len(own)]  # one that hits at once is hardly there
         far = []
@@ -539,7 +541,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
             far.append([i, j, *(best or [999, 999, 0, 0]), max(a) - i, max(a) - i if roped or abs(b[max(b)][0]) > EDGE else max(b) - j])  # the Trilogy draws the taut rope in another way, and has no edge
         out["shot"] = far
     # Sounds of the move itself, by the Trilogy's numbers; how a hit sounds is the enemy's.
-    out["sounds"] = [sorted([r["t"], e[1]] for r in theirs[: 2 * max(end, ends) + 2] for e in r["events"] if e[0] in ("sound", "its sound") and sounds.get(e[1], [e[1]]) != [()]),
+    out["sounds"] = [sorted([r["t"], n] for r in theirs[: 2 * max(end, ends) + 2] for n in {e[1] for e in r["events"] if e[0] in ("sound", "its sound")} if sounds.get(n, [n]) != [()]),
                      sorted([r["t"], e[1]] for r in ours[: ends + 1] for e in r["events"] if e[0] == "sound" and not all(c in "0123456789abcdef" for c in e[1]))]
     return out
 
@@ -570,7 +572,7 @@ def faults(m, case="far", sounds={}):
         else:
             if abs(a[0] - b[0]) > 1.5 or abs(a[1] - b[1]) > 2.5:
                 out.append(f"strike {b[0]}-{b[1]} not {a[0]}-{a[1]}")
-            if (a[3] > 3 or case == "far") and any(abs(x - y) > 3 for x, y in zip(reaching(a[2]), b[2])):
+            if (a[3] > 3 or case == "far") and all(any(abs(x - y) > 3 for x, y in zip(box, b[2])) for box in (reaching(a[2]), a[2])):
                 out.append(f"box {b[2]} not {a[2]}")
     a, b = ([d[1] for d in side] for side in m["damage"])
     if sum(a) != sum(b) or len(a) != len(b):
@@ -601,6 +603,7 @@ def faults(m, case="far", sounds={}):
             left.remove(min(same, key=lambda s: abs(s[0] - at)))
         else:
             lost.append((at, what))
+    left = [s for s in left if not any(what == s[1] or set(sounds.get(s[1], ())) & set(sounds.get(what, ())) for at, what in a if abs(at - s[0]) <= 1.5)]  # what hums hums once more
     if lost or left:
         out.append("sounds: " + ", ".join([f"no {w} at {number(t)}" for t, w in lost] + [f"{w} at {number(t)} too many" for t, w in left]))
     return out

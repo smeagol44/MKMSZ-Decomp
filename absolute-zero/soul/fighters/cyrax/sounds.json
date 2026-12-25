@@ -14,5 +14,6 @@
   "bomb-far-2": {"wave": "sounds/bomb-far-2.wav", "level": 110, "length": 0.333},
   "bomb-far-3": {"wave": "sounds/bomb-far-3.wav", "level": 110, "length": 0.35},
   "teleport-2": {"wave": "sounds/teleport-2.wav", "level": 127, "length": 0.796},
-  "teleport-3": {"wave": "sounds/teleport-3.wav", "level": 127, "length": 0.412}
+  "teleport-3": {"wave": "sounds/teleport-3.wav", "level": 127, "length": 0.412},
+  "net-2": {"wave": "sounds/net-2.wav", "level": 100, "length": 0.588}
 }

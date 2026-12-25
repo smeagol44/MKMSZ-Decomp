@@ -10,7 +10,7 @@
       {"step": 4, "box": [98, 33, 72, 15]},
       {"step": 5, "box": [107, 33, 72, 15]}
     ],
-    "impact": {"at": "enemy", "x": -117, "turned": false, "follow": true, "sound": "lightning-2"}
+    "impact": {"blocked_from": 0, "at": "enemy", "x": -117, "turned": false, "follow": true, "sound": "lightning-2"}
   },
   "reverse-lightning": {
     "art": "lightning",

@@ -5,17 +5,17 @@
     "strike": {"box": [96, 39, 58, 55], "damage": 18, "blocked_damage": 2, "reaction": "fast-forceball"},
     "speed": 11.2,
     "strike_from": 2,
-    "impact": {"sound": "forceball-hit"},
+    "impact": {"blocked_from": 2, "sound": "forceball-hit"},
     "hum": "forceball-hum",
     "hum_every": 1.5
   },
   "slow-forceball": {
     "art": "forceball",
     "at": [-2.4, 0],
-    "strike": {"box": [96, 39, 58, 55], "damage": 18, "blocked_damage": 2, "reaction": "slow-forceball"},
+    "strike": {"box": [88, 39, 42, 55], "damage": 18, "blocked_damage": 2, "reaction": "slow-forceball"},
     "speed": 4.8,
     "strike_from": 2,
-    "impact": {"sound": "forceball-hit"},
+    "impact": {"blocked_x": -7, "blocked_from": 2, "sound": "forceball-hit"},
     "hum": "forceball-hum",
     "hum_every": 1.5
   },
@@ -26,6 +26,6 @@
     "speeds": [0, 0, 12.8],
     "strike_from": 4,
     "checks": [{"step": 2, "box": [91, 24, 61, 11]}, {"step": 3, "box": [148, 24, 61, 11]}],
-    "impact": {"at": "enemy", "x": -155, "turned": false, "y": -6}
+    "impact": {"blocked_from": 2, "at": "enemy", "x": -155, "turned": false, "y": -6}
   }
 }

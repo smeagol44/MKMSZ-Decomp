@@ -17,7 +17,7 @@
     "speed": 12.8,
     "strike_from": 2,
     "checks": [{"step": 1, "box": [99, 18, 88, 19]}],
-    "impact": {"x": 116, "y": 29, "sound": "skull-2"}
+    "impact": {"blocked_from": 10, "blocked_x": 149, "x": 116, "y": 29, "sound": "skull-2"}
   },
   "skull-3": {
     "art": "skull",
@@ -27,7 +27,7 @@
     "speed": 12.8,
     "strike_from": 2,
     "checks": [{"step": 1, "box": [99, 18, 88, 19]}],
-    "impact": {"x": 116, "y": 29, "sound": "skull-2"}
+    "impact": {"blocked_from": 10, "blocked_x": 133, "x": 116, "y": 29, "sound": "skull-2"}
   },
   "rising": {
     "art": "rising",

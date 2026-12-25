@@ -89,7 +89,8 @@ static const SoulField motion[] = {PARTS("poses", MOTION_POSES, pose_form, 1), P
 
 static const SoulField knockback[] = {RATE("x", KNOCK_X, 0), RATE("y", KNOCK_Y, 0), FALL("gravity", KNOCK_GRAVITY, 1)};
 static const SoulField stagger[] = {RATE("push", STAGGER_PUSH, 1), PART("blink", STAGGER_BLINK, blink_form, 0), COUNT("steps", STAGGER_STEPS, 1, 99, 0),
-    NAME("sound", STAGGER_SOUND, NAME_SOUND, 0), COUNT("sound_after", STAGGER_AFTER, 1, 99, 1), COUNT("sound_every", STAGGER_EVERY, 1, 99, 0)};
+    NAME("sound", STAGGER_SOUND, NAME_SOUND, 0), COUNT("sound_after", STAGGER_AFTER, 1, 99, 1), COUNT("sound_every", STAGGER_EVERY, 1, 99, 0),
+    FALL("gravity", STAGGER_GRAVITY, 0), {.name = "at", .place = STAGGER_AT, .least = 1, .most = 500, .scale = DOT}};
 static const SoulField freeze[] = {NEED("steps", FREEZE_STEPS, 1, 999)};
 static const SoulField carried[] = {NEED("steps", CARRIED_STEPS, 1, 99), DOTS("wall", CARRIED_MARGIN, 0), FALL("gravity", CARRIED_GRAVITY, 1)};
 static const SoulField shocked[] = {NEED("steps", SHOCKED_STEPS, 1, 999), NEED("every", SHOCKED_EVERY, 1, 99), PLACE("at", SHOCKED_X, 1),
@@ -100,7 +101,7 @@ static const SoulField lifted[] = {{.name = "height", .place = LIFTED_HEIGHT, .n
     RATE("drift", LIFTED_DRIFT, 0), COUNT("drift_from", LIFTED_FROM, 0, 999, 0)};
 static const SoulField dazed[] = {NEED("steps", DAZED_STEPS, 1, 999), COUNT("spin", DAZED_SPIN, 1, 99, 0), DOTS("sway", DAZED_SWAY, 0),
     PART("blink", DAZED_BLINK, blink_form, 0), NAME("sound", DAZED_SOUND, NAME_SOUND, 0), COUNT("sound_after", DAZED_AFTER, 1, 99, 1),
-    COUNT("sound_every", DAZED_EVERY, 1, 99, 0)};
+    COUNT("sound_every", DAZED_EVERY, 1, 99, 0), RATE("push", DAZED_PUSH, 0), RATE("pull", DAZED_PULL, 0), DOTS("stop", DAZED_STOP, 0)};
 static const SoulField reeled[] = {RATE("speed", REELED_SPEED, 1), {.name = "stop", .place = REELED_STOP, .needed = 1, .least = 1, .most = 500, .scale = DOT},
     NEED("daze", REELED_DAZE, 1, 999), NAME("sound", REELED_SOUND, NAME_SOUND, 0), COUNT("sound_after", REELED_AFTER, 1, 99, 1)};
 static const SoulField led[] = {PARTS("places", LED_PLACES, lead_form, 1), RATE("x", LED_X, 0), RATE("y", LED_Y, 0), FALL("gravity", LED_GRAVITY, 1),
@@ -125,7 +126,8 @@ static const SoulField impact_fields[] = {NAME("sound", IMPACT_SOUND, NAME_SOUND
     {.name = "at", .kind = SOUL_CHOICE, .words = "projectile enemy", .place = IMPACT_AT}, DOTS("x", IMPACT_X, 0), FLAG("follow", IMPACT_FOLLOW, 0), DOTS("y", IMPACT_Y, 0),
     FLAG("turned", IMPACT_TURN, -1), RATE("away_x", IMPACT_AWAY_X, 0), RATE("away_y", IMPACT_AWAY_Y, 0), RATE("speed", IMPACT_SPEED, 0), NAME("blocked_sound", IMPACT_BLOCKED, NAME_SOUND, 0),
     FLAG("away_turned", IMPACT_AWAY_TURN, 0), DOTS("away_at", IMPACT_AWAY_AT, 0), NAME("away_sound", IMPACT_AWAY_SOUND, NAME_SOUND, 0),
-    COUNT("speed_steps", IMPACT_SPEED_STEPS, 1, 999, 0), FLAG("only_hits", IMPACT_HITS, 0)};
+    COUNT("speed_steps", IMPACT_SPEED_STEPS, 1, 999, 0), FLAG("only_hits", IMPACT_HITS, 0),
+    COUNT("blocked_from", IMPACT_BLOCKED_FROM, 0, 999, 0), {.name = "blocked_x", .place = IMPACT_BLOCKED_X, .least = -1000, .most = 1000, .scale = DOT, .other = SAME}};
 static const SoulForm impact_form = {"impact", impact_fields, sizeof impact_fields / sizeof *impact_fields};
 static const SoulField phase_fields[] = {NEED("half_steps", PHASE_TIME, 1, 999), {.name = "climb", .place = PHASE_CLIMB, .least = -9, .most = 9, .scale = HALF}};
 static const SoulForm phase_form = {"phases", phase_fields, 2};

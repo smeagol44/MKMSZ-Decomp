@@ -3,10 +3,18 @@
     "art": "net",
     "at": [-19, 40],
     "level": "body",
-    "strike": {"box": [45, -68, 45, 128], "damage": 0, "blocked_damage": 0, "reaction": "netted"},
+    "strike": {"box": [42, -22, 40, 51], "damage": 0, "reaction": "net", "blocked_damage": 0},
     "speed": 9.6,
     "y": 0.9,
-    "impact": {"at": "enemy", "x": -27, "turned": false, "y": 11, "follow": true}
+    "impact": {
+      "blocked_from": 48,
+      "at": "enemy",
+      "x": -27,
+      "turned": false,
+      "y": 11,
+      "follow": true,
+      "blocked_sound": "net-2"
+    }
   },
   "bomb-near": {
     "art": "bomb",

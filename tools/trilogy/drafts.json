@@ -1,6 +1,6 @@
 {
   "classic-sub-zero": {
-    "ice": {"waits": true, "reaction": "freeze"}
+    "ice": {"waits": true, "reaction": "freeze", "reach": {"strike": 0}, "change": [{"do": "motion", "nth": -1, "outer": true, "drop": ["until", "hit", "blocked"]}]}
   },
   "cyber-smoke": {
     "invisibility": {"by_hand": true}
@@ -13,7 +13,7 @@
     "shots": {}
   },
   "kabal": {
-    "art": {"saw": {"impact": [["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1]], "impact_palette": "saw", "away": [["saw-6", 1]]}},
+    "art": {"saw": {"impact": [["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1]], "impact_palette": "saw", "away": [["saw-4", 1]]}},
     "shots": {"saw": {"at": [229, 124], "speed": -12.8, "turned": true, "strike": {"box": [18, -39, 30, 39], "damage": 18, "blocked_damage": 2, "reaction": "spun"}, "blocked_x": -25.6, "impact": {"at": "enemy", "x": 0, "turned": false, "follow": true, "away_x": -25.6, "sound": 303}, "sound": 303}},
     "saw": {"keep_projectiles": true},
     "air-beam": {"base": "hit"}
@@ -28,10 +28,17 @@
   },
   "kitana": {
     "fan-lift": {"reaction": "fan-lift"},
+    "air-fan": {"projectiles": ["air-fan"]},
+    "shots": {"air-fan": {"art": "fan", "at": [0, 20], "level": "body", "strike": {"reaction": "air-fan"}}},
     "reactions": {"fan-lift": {"do": "lifted", "height": 83, "rise": 49, "steps": 8, "drift": 3.2, "drift_from": 24, "x": 0, "y": 0, "gravity": 1.7}}
   },
+  "kung-lao": {
+    "shots": {"hat": {"impact": {"y": -2}}}
+  },
   "liu-kang": {
-    "flying-kick": {"climbs": 30}
+    "flying-kick": {"climbs": 30},
+    "low-fire": {"reach": {"strike": 18}},
+    "air-fire": {"reach": {"strike": 18}}
   },
   "mileena": {
     "roll": {"change": [{"do": "motion", "nth": 0, "set": {"strike_ticks": 30}, "last": {"ticks": 8}}]}
@@ -53,6 +60,7 @@
   },
   "reptile": {
     "invisibility": {"by_hand": true},
+    "slow-forceball": {"reach": {"projectile": 0}},
     "elbow-dash": {"meets": 46}
   },
   "scorpion": {
