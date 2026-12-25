@@ -181,6 +181,12 @@ static int talk(void)
     client_won(&c);
     client_playing(&c);
     CHECK(says(&c, "\"status\":30") && !client_next(&c));
+    CHECK(client_has_won(&c));
+    c.status = 0; /* the server remembers it for a computer that doesn't */
+    HEAR(&c, "[{\"cmd\":\"Retrieved\",\"keys\":{\"_read_client_status_0_1\":1e99}},{\"cmd\":\"Retrieved\",\"keys\":{\"_read_client_status_0_1\":20}}]");
+    CHECK(!client_has_won(&c));
+    HEAR(&c, "[{\"cmd\":\"Retrieved\",\"keys\":{\"_read_client_status_0_2\":30}},{\"cmd\":\"Retrieved\",\"keys\":{\"_read_client_status_0_1\":30}}]");
+    CHECK(client_has_won(&c));
 
     /* Cut anywhere, a message changes nothing and breaks nothing. */
     char *in = login(AP_FORMAT, 3, 0);

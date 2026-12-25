@@ -95,7 +95,7 @@ typedef struct {
     uint8_t told[(PLACES_WITH_CLEARS + 7) / 8];    /* and what is on its way there */
     ApItem scout[PLACES_WITH_CLEARS];              /* what lies where */
     bool connected, scouted;
-    int status; /* the last one reported */
+    int status; /* the last one reported, or the goal if the server has it */
 
     ApItem *items; /* all that came, in the server's order */
     unsigned item_count, item_room;
@@ -125,6 +125,7 @@ char *client_next(Client *c);
 void client_check(Client *c, const uint8_t *collected);
 void client_playing(Client *c);
 void client_won(Client *c);
+bool client_has_won(const Client *c);
 /* `now` in seconds since 1970. */
 void client_died(Client *c, const char *cause, double now);
 void client_death_link(Client *c, bool on);

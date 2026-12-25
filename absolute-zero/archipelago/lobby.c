@@ -361,6 +361,8 @@ void lobby_poll(Lobby *l, Stage *stage, uint64_t now)
         receive(l, stage, now);
         fall_together(l, stage, now);
         client_check(c, l->seat.run.collected);
+        /* Reached on another computer, or before this session's file was lost. */
+        if (client_has_won(c)) l->seat.run.share.won = true;
         if (seat_won(&l->seat)) client_won(c);
     } else if (before == LINK_ON && stage) tell(l, now, false, "Offline. You can go on, and it is sent later");
     report_falls(l);

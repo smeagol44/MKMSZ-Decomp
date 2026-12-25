@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { MOST_PLAYERS = 4096, MOST_ITEMS = 1 << 20, MOST_HINTS = 4096, HANDLES_EVERYTHING = 7 };
+enum { MOST_PLAYERS = 4096, MOST_ITEMS = 1 << 20, MOST_HINTS = 4096, HANDLES_EVERYTHING = 7, STATUS_GOAL = 30 };
 
 typedef struct {
     int64_t id;
@@ -484,7 +484,8 @@ static void hear_login(Client *c, const Json *j)
     Message m = {0};
     put(&m, "[{\"cmd\":\"LocationScouts\",\"create_as_hint\":0,\"locations\":[");
     for (int i = 0; i < PLACES_WITH_CLEARS; ++i) put(&m, i ? ",%d" : "%d", i + AP_FIRST_ID);
-    put(&m, "]},{\"cmd\":\"Get\",\"keys\":[\"_read_hints_%d_%d\"]},{\"cmd\":\"SetNotify\",\"keys\":[\"_read_hints_%d_%d\"]}]", c->team, c->slot, c->team, c->slot);
+    put(&m, "]},{\"cmd\":\"Get\",\"keys\":[\"_read_hints_%d_%d\",\"_read_client_status_%d_%d\"]},{\"cmd\":\"SetNotify\",\"keys\":[\"_read_hints_%d_%d\"]}]",
+        c->team, c->slot, c->team, c->slot, c->team, c->slot);
     send(c, &m);
 }
 
@@ -553,10 +554,10 @@ static void read_hints(Client *c, const Json *list)
     c->hint_count = count;
 }
 
-static bool is_hints(const Client *c, const char *key)
+static bool is_mine(const Client *c, const char *key, const char *what)
 {
     char mine[64];
-    snprintf(mine, sizeof mine, "_read_hints_%d_%d", c->team, c->slot);
+    snprintf(mine, sizeof mine, "_read_%s_%d_%d", what, c->team, c->slot);
     return !strcmp(key, mine);
 }
 
@@ -642,8 +643,9 @@ static void hear_command(Client *c, const Json *j, const char *text, size_t size
     else if (!strcmp(cmd, "Retrieved")) {
         const Json *keys = json_get(j, "keys");
         for (const Json *k = keys && keys->kind == JSON_OBJECT ? keys->first : NULL; k; k = k->next)
-            if (is_hints(c, k->key)) read_hints(c, k);
-    } else if (!strcmp(cmd, "SetReply") && is_hints(c, json_text(j, "key", ""))) read_hints(c, json_get(j, "value"));
+            if (is_mine(c, k->key, "hints")) read_hints(c, k);
+            else if (is_mine(c, k->key, "client_status") && k->kind == JSON_NUMBER && k->number == STATUS_GOAL) c->status = STATUS_GOAL;
+    } else if (!strcmp(cmd, "SetReply") && is_mine(c, json_text(j, "key", ""), "hints")) read_hints(c, json_get(j, "value"));
 }
 
 /* A text with a zero in it is allowed to a server and not to json_read.
@@ -742,7 +744,6 @@ void client_check(Client *c, const uint8_t *collected)
 
 static void report(Client *c, int status)
 {
-    enum { STATUS_GOAL = 30 };
     if (!c->connected || c->status == status || c->status == STATUS_GOAL) return;
     Message m = {0};
     put(&m, "[{\"cmd\":\"StatusUpdate\",\"status\":%d}]", status);
@@ -751,7 +752,8 @@ static void report(Client *c, int status)
 }
 
 void client_playing(Client *c) { report(c, 20); }
-void client_won(Client *c) { report(c, 30); }
+void client_won(Client *c) { report(c, STATUS_GOAL); }
+bool client_has_won(const Client *c) { return c->status == STATUS_GOAL; }
 
 void client_died(Client *c, const char *cause, double now)
 {
