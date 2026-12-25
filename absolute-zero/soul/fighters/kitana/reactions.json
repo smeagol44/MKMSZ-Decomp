@@ -1,5 +1,15 @@
 {
-  "fan": {"do": "stagger", "push": 4.8, "steps": 18},
+  "fan": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 130, "y": -37, "pose": "fall"},
+      {"ticks": 3, "x": 137, "y": -58, "pose": "next"},
+      {"ticks": 32, "x": 214, "y": -58, "pose": "next"}
+    ],
+    "x": 0,
+    "y": -1.3,
+    "gravity": 1.7
+  },
   "fan-lift": {
     "do": "led",
     "places": [
@@ -72,17 +82,18 @@
     "y": -0.4,
     "gravity": 1.7
   },
+  "fan-2": {"do": "stagger", "push": 4.8, "steps": 18},
   "square-punch": {
     "do": "led",
     "places": [
-      {"ticks": 1, "x": 74, "y": 77},
-      {"ticks": 4, "x": 90, "y": 65, "pose": "fall"},
-      {"ticks": 5, "x": 110, "y": 58, "pose": "next"},
-      {"ticks": 15, "x": 170, "y": 26},
-      {"ticks": 1, "x": 174, "y": 28},
-      {"ticks": 5, "x": 194, "y": 66},
-      {"ticks": 1, "x": 194, "y": 58},
-      {"ticks": 9, "x": 194, "y": 58}
+      {"ticks": 1, "x": 74, "y": 19, "pose": "fall"},
+      {"ticks": 4, "x": 90, "y": 7, "pose": "next"},
+      {"ticks": 5, "x": 110, "y": 0, "pose": "next"},
+      {"ticks": 15, "x": 170, "y": -32, "pose": "next"},
+      {"ticks": 1, "x": 174, "y": -30, "pose": "next"},
+      {"ticks": 5, "x": 194, "y": 8},
+      {"ticks": 1, "x": 194, "y": 0},
+      {"ticks": 9, "x": 194, "y": 0}
     ],
     "x": 0,
     "y": -17.4,

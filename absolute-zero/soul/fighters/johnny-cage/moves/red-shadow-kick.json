@@ -58,7 +58,7 @@
         {"picture": "high-kick-1", "ticks": 3}
       ],
       "strike": {"box": [126, 41, 93, 15], "damage": 24, "reaction": "red-shadow-kick", "blocked_damage": 7},
-      "strike_ticks": 1,
+      "strike_ticks": 3,
       "hit": [
         {
           "do": "motion",

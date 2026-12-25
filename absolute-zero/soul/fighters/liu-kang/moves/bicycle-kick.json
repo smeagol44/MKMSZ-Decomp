@@ -101,10 +101,7 @@
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "air-fire"},
-            {"picture": "jump-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-fire"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ]
@@ -113,7 +110,7 @@
       "do": "motion",
       "poses": [{"ticks": 1, "x": -3, "y": 0}],
       "strike": {"box": [67, 15, 64, 38], "damage": 20, "reaction": "bicycle-kick", "blocked_damage": 2},
-      "strike_ticks": 1,
+      "strike_ticks": 3,
       "hit": [
         {"do": "motion", "poses": [{"picture": "bicycle-3", "ticks": 1, "x": -3, "y": 0, "gravity": 0}]},
         {"do": "quake", "y": 3, "count": 3, "steps": 1},
@@ -195,10 +192,7 @@
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "air-fire"},
-            {"picture": "jump-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-fire"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ]

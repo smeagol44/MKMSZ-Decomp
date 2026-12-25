@@ -16,12 +16,12 @@
   },
   "scorpion": {
     "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
-    "teleport-punch": {"distance": {"hit": 130, "guard": 130}},
+    "teleport-punch": {"cases": ["hit", "guard"], "distance": {"hit": 130, "guard": 130}},
     "spear": {"cases": ["hit", "far", "guard", "miss"], "distance": {"far": 160}}
   },
   "smoke": {
     "air-throw": {"commands": [[[8, "up"], [6, ""], [4, "block"], [2, ""]]], "foe": [[8, "up"], [40, ""]], "distance": {"hit": 60, "far": 60, "guard": 60}, "cases": ["hit"]},
-    "teleport-punch": {"distance": {"hit": 130, "guard": 130}},
+    "teleport-punch": {"cases": ["hit", "guard"], "distance": {"hit": 130, "guard": 130}},
     "spear": {"cases": ["hit", "far", "guard", "miss"], "distance": {"far": 160}}
   },
   "kano": {
@@ -64,7 +64,7 @@
     "teleport-kick": {"skip": "She has them from others: see like", "like": "mileena/teleport-kick"}
   },
   "ermac": {
-    "teleport-punch": {"distance": {"hit": 130, "guard": 130}}
+    "teleport-punch": {"cases": ["hit", "guard"], "distance": {"hit": 130, "guard": 130}}
   },
   "kabal": {
     "saw": {"commands": [[[3, "back"], [2, ""], [3, "back"], [2, ""], [3, "back"], [2, ""], [4, "run"], [2, ""]]], "shots": ["207"]},

@@ -44,17 +44,14 @@
         {"picture": "teleport-strike-4", "ticks": 18},
         {"picture": "teleport-strike-4", "down": 5, "ticks": 1, "y": 9.25}
       ],
-      "strike": {"box": [72, -9, 70, 79], "damage": 16, "reaction": "teleport-uppercut-2", "blocked_damage": 2},
+      "strike": {"box": [72, -9, 70, 79], "damage": 16, "reaction": "teleport-uppercut", "blocked_damage": 2},
       "strike_from": 9,
-      "strike_ticks": 1,
+      "strike_ticks": 3,
       "blocked": [
         {
           "do": "motion",
           "poses": [
-            {"picture": "teleport-strike-2", "down": 62, "ticks": 1, "x": -3, "y": 0, "gravity": 0},
-            {"picture": "teleport-strike-2", "down": 51, "ticks": 1},
-            {"picture": "teleport-strike-2", "down": 41, "ticks": 1},
-            {"picture": "teleport-strike-2", "down": 30, "ticks": 1},
+            {"picture": "teleport-strike-2", "down": 30, "ticks": 1, "x": -3, "y": 0, "gravity": 0},
             {"picture": "teleport-strike-2", "down": 19, "ticks": 1},
             {"picture": "teleport-strike-3", "down": 7, "ticks": 1, "x": 0},
             {"picture": "teleport-strike-3", "ticks": 7, "y": -11.79, "gravity": 0.686, "shift_y": 7.3},
@@ -62,17 +59,11 @@
             {"ticks": 5},
             {"picture": "teleport-strike-4", "down": 4, "ticks": 1, "y": 10.96}
           ],
-          "strike": {"box": [72, -9, 70, 79], "damage": 2, "reaction": "teleport-uppercut", "blocked_damage": 2},
-          "strike_from": 3,
-          "strike_ticks": 1,
           "lands": true
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-throw"},
-            {"picture": "jump-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-throw"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ],
@@ -80,10 +71,7 @@
     },
     {
       "do": "motion",
-      "poses": [
-        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-throw"},
-        {"picture": "jump-1", "ticks": 3}
-      ]
+      "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-throw"}, {"picture": "jump-1", "ticks": 3}]
     },
     {"do": "end"}
   ]

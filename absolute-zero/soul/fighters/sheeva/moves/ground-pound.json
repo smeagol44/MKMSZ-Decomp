@@ -28,7 +28,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "stomp-end-1", "ticks": 3, "y": 0, "gravity": 0, "sound": "stomp"},
+        {"picture": "stomp-end-1", "ticks": 3, "sound": "stomp"},
         {"picture": "stomp-end-2", "ticks": 19},
         {"picture": "stomp-end-3", "ticks": 4}
       ]

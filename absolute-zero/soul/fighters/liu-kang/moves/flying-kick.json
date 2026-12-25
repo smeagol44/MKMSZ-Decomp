@@ -28,10 +28,7 @@
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
-            {"picture": "flip-kick-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "flip-kick-2", "ticks": 3}, {"picture": "flip-kick-1", "ticks": 3}]
         },
         {"do": "end"}
       ],
@@ -49,7 +46,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
+            {"picture": "flip-kick-2", "ticks": 3},
             {"picture": "flip-kick-1", "ticks": 3},
             {"picture": "stance-1", "ticks": 10}
           ]
@@ -65,7 +62,7 @@
         {"picture": "fly-kick-1", "down": 2, "ticks": 1, "y": 5.53}
       ],
       "strike": {"box": [96, 30, 82, 26], "damage": 23, "reaction": "flying-kick", "blocked_damage": 4},
-      "strike_ticks": 1,
+      "strike_ticks": 3,
       "hit": [
         {
           "do": "motion",
@@ -78,10 +75,7 @@
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
-            {"picture": "flip-kick-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "flip-kick-2", "ticks": 3}, {"picture": "flip-kick-1", "ticks": 3}]
         },
         {"do": "end"}
       ],
@@ -99,7 +93,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0},
+            {"picture": "flip-kick-2", "ticks": 3},
             {"picture": "flip-kick-1", "ticks": 3},
             {"picture": "stance-1", "ticks": 10}
           ]
@@ -110,7 +104,7 @@
     },
     {
       "do": "motion",
-      "poses": [{"picture": "flip-kick-2", "ticks": 3, "y": 0, "gravity": 0}, {"picture": "flip-kick-1", "ticks": 3}]
+      "poses": [{"picture": "flip-kick-2", "ticks": 3}, {"picture": "flip-kick-1", "ticks": 3}]
     },
     {"do": "end"}
   ]

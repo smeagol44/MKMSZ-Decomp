@@ -46,10 +46,7 @@
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "roll-2"},
-            {"picture": "jump-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "roll-2"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ],
@@ -71,8 +68,7 @@
           "lands": true
         },
         {"do": "end"}
-      ],
-      "aim": -38
+      ]
     },
     {
       "do": "motion",
@@ -82,7 +78,7 @@
         {"picture": "flip-kick-2", "down": 2, "ticks": 1, "y": 8.72}
       ],
       "strike": {"box": [54, 30, 52, 32], "damage": 24, "reaction": "teleport-kick", "blocked_damage": 3},
-      "strike_ticks": 1,
+      "strike_ticks": 3,
       "hit": [
         {
           "do": "motion",
@@ -95,10 +91,7 @@
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "roll-2"},
-            {"picture": "jump-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "roll-2"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ],
@@ -125,10 +118,7 @@
     },
     {
       "do": "motion",
-      "poses": [
-        {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "roll-2"},
-        {"picture": "jump-1", "ticks": 3}
-      ]
+      "poses": [{"picture": "jump-2", "ticks": 3, "sound": "roll-2"}, {"picture": "jump-1", "ticks": 3}]
     },
     {"do": "end"}
   ]

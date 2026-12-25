@@ -72,7 +72,7 @@ enum {
 };
 enum { LEFT = 0x10, LIT = 0x1000, ROPE_CLIP = 0x40, SPECIAL = 0x603, HELD_ACTION = 0x504, FALL_ACTION = 0x30a, ROPE_ACTION = 0x11a, HIT = 0x8000, MISS = 0x4000 };
 enum { SHOT_CLASS = 0x700, EFFECT_CLASS = 0x100, PICTURE_CLASS = 0x15, PULSE_CLASS = 0x6d, FRONT = 0xffff };
-enum { PLAYER_KIND = 4, ICE_FULL = 0xa6, STEALTH = 0x1000, NO_FLOOR = 0x7fbc00 };
+enum { PLAYER_KIND = 4, ICE_FULL = 0xa6, STEALTH = 0x1000, FAR_BELOW = 0x7d0000 /* there the game says that there is no floor */, NO_FLOOR = 0x7fbc00 };
 
 /* Words that several of his processes share. */
 enum {
@@ -510,16 +510,30 @@ static int32_t floor_near(Machine *s, Word a, bool *found)
     *found = best <= 0x4000;
     return floor;
 }
+/* Where he will land. The game knows the ground only while somebody touches it. */
+static int32_t ground_of(Machine *s)
+{
+    const int32_t ground = W(current(s) + C_GROUND);
+    if (ground < FAR_BELOW) return ground;
+    bool found;
+    const int32_t floor = floor_near(s, actor(s), &found);
+    return found ? floor : ground;
+}
+static bool on_ground(Machine *s)
+{
+    return W(actor(s) + A_Y) >= ground_of(s) - 256; /* half a dot is lost in the speeds */
+}
 static void forward(Machine *s, Word a, int distance)
 {
     CALL(F_OFFSET, a, (Word)distance, 0);
 }
-static void behind(Machine *s, Word frame, int distance)
+static void behind(Machine *s, Word frame, int distance, bool turns)
 {
-    enum { RANGE = 592, WALL = 4, NEAREST = 16, FLOOR_BOUND = 0x20000, FAR_BELOW = 0x7d0000 }; /* there the game says that there is no floor */
+    enum { RANGE = 592, WALL = 4, NEAREST = 16, FLOOR_BOUND = 0x20000 };
     const Word a = actor(s), c = current(s), enemy = enemy_within(s, RANGE);
     if (!enemy) return;
     const Word nearest = (Word)W(enemy + A_Y);
+    const int looked = H(a + A_FLAGS) & LEFT;
     const int32_t enemy_floor = W((Word)CALL(F_NEAREST, 0) + C_GROUND);
     CALL(F_FACE, a);
     bool left = W(enemy + A_X) < W(a + A_X); /* where he goes from the enemy */
@@ -540,7 +554,7 @@ static void behind(Machine *s, Word frame, int distance)
     if (distance < room) room = distance;
     if (room < 0) room = 0;
     forward(s, a, ahead ? -room : room);
-    if (room < NEAREST) { /* in a corner: the enemy makes way */
+    if (room < NEAREST && room < distance) { /* in a corner: the enemy makes way */
         const int32_t was = W(enemy + A_X);
         forward(s, enemy, NEAREST - room);
         if ((was < W(enemy + A_X)) != left) forward(s, enemy, -2 * (NEAREST - room));
@@ -557,6 +571,7 @@ static void behind(Machine *s, Word frame, int distance)
     }
     if (found) PW(a + A_Y, floor);
     CALL(F_FACE, a);
+    if (!turns && (H(a + A_FLAGS) & LEFT) != looked) CALL(F_FLIP, a);
 }
 
 /* Over the nearest enemy, so that a leap comes down on him. */
@@ -759,6 +774,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
     const Word a = actor(s), c = current(s);
     const int32_t before = n[M_TICK];
     const int ticks = 2 + n[M_LATE];
+    enum { FAR_UP = 80 };
     int k = 0;
     for (; k < ticks; ++k) {
         const int32_t *p = book[n[M_POSE]].v;
@@ -769,6 +785,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
             if (p[POSE_Y] != SAME) n[M_Y] = p[POSE_Y];
             if (p[POSE_GRAVITY] != SAME) n[M_GRAVITY] = p[POSE_GRAVITY];
             if (p[POSE_SHIFT_X] || p[POSE_SHIFT_Y]) CALL(F_OFFSET, a, (Word)p[POSE_SHIFT_X], (Word)p[POSE_SHIFT_Y]);
+            if (p[POSE_SHIFT_Y] < -FAR_UP) PW(a + A_DRAWN + 4, W(a + A_Y)); /* he appears there, whatever lies between */
             play(x, p[POSE_SOUND]);
             n[M_LEFT] = p[POSE_TICKS];
             if (p[POSE_PICTURE] != SOUL_NONE) n[M_PICTURE] = p[POSE_PICTURE];
@@ -789,7 +806,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
     }
     n[M_LATE] = ticks - k;
     int32_t down = n[M_SUM_Y];
-    const int32_t below = W(c + C_GROUND) - W(a + A_Y);
+    const int32_t below = (q[MOTION_LANDS] && down > 0 ? ground_of(s) : W(c + C_GROUND)) - W(a + A_Y);
     if (q[MOTION_PASSES]) PH(a + A_FLAGS, H(a + A_FLAGS) & ~LIT);
     PW(a + A_XSPEED, n[M_SUM_X] / 3 * 2);
     if (down || below > 0) {
@@ -980,7 +997,7 @@ static void action(Act *x)
             NEXT;
         }
         if (p->form == DO_BEHIND) {
-            behind(s, x->frame, q[BEHIND_DISTANCE]);
+            behind(s, x->frame, q[BEHIND_DISTANCE], q[BEHIND_TURNS]);
             if (q[BEHIND_HEIGHT]) {
                 PW(actor(s) + A_Y, W(actor(s) + A_Y) - q[BEHIND_HEIGHT] * 256);
                 hover(s);
@@ -1108,11 +1125,11 @@ static void action(Act *x)
                     }
                 }
                 SLEEP(15, 1);
-                if (q[MOTION_LANDS] && v[MOTION + M_Y] > 0 && W(actor(s) + A_Y) >= W(current(s) + C_GROUND)) goto landed;
+                if (q[MOTION_LANDS] && v[MOTION + M_Y] > 0 && on_ground(s)) goto landed;
             }
             PW(actor(s) + A_XSPEED, 0);
             PW(actor(s) + A_YSPEED, 0);
-            if (q[MOTION_LANDS] && W(actor(s) + A_Y) < W(current(s) + C_GROUND)) {
+            if (q[MOTION_LANDS] && !on_ground(s)) {
                 /* The rest of the way is the game's own fall, and he does fall. */
                 enum { USUAL_PULL = 27800 };
                 if (v[MOTION + M_GRAVITY] < USUAL_PULL / 4) v[MOTION + M_GRAVITY] = USUAL_PULL;
@@ -1122,10 +1139,13 @@ static void action(Act *x)
                 v[SPEED_NOW] = v[MOTION + M_X] / 3 * 4;
                 if (((uint16_t)CALL(F_SIDE, current(s)) == 0x8000) != (v[SPEED_NOW] < 0)) v[SPEED_NOW] = -v[SPEED_NOW];
                 DO(16, F_JUMP, actor(s), (Word)v[SPEED_NOW], (Word)(v[MOTION + M_Y] / 3 * 4 - v[MOTION + M_GRAVITY] * 2), (Word)(v[MOTION + M_GRAVITY] / 3 * 4));
+                v[MOTION + M_X] = v[MOTION + M_Y] = v[MOTION + M_GRAVITY] = 0;
                 NEXT;
             }
-            if (W(actor(s) + A_Y) < W(current(s) + C_GROUND)) NEXT;
+            if (!on_ground(s)) NEXT;
         landed:
+            PW(current(s) + C_GROUND, ground_of(s)); /* the game would notice it a step later */
+            PW(actor(s) + A_Y, W(current(s) + C_GROUND));
             halt(s);
             PW(actor(s) + A_YSPEED, 0);
             v[MOTION + M_X] = v[MOTION + M_Y] = v[MOTION + M_GRAVITY] = 0;

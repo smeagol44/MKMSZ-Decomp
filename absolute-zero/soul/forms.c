@@ -62,7 +62,7 @@ static const SoulField leap[] = {RATE("x", LEAP_X, 0), RATE("y", LEAP_Y, 0), FAL
     {.name = "strike_when", .kind = SOUL_CHOICE, .words = "rising falling always", .place = LEAP_WHEN}, RATE("back_x", LEAP_BACK_X, 0), RATE("back_y", LEAP_BACK_Y, 0),
     RATE("forward", LEAP_FORWARD, 0)};
 static const SoulField behind[] = {{.name = "distance", .place = BEHIND_DISTANCE, .needed = 1, .least = -300, .most = 300, .scale = DOT},
-    {.name = "height", .place = BEHIND_HEIGHT, .least = 0, .most = 300, .scale = DOT}};
+    {.name = "height", .place = BEHIND_HEIGHT, .least = 0, .most = 300, .scale = DOT}, FLAG("turns", BEHIND_TURNS, 1)};
 static const SoulField above[] = {{.name = "height", .place = COUNT_VALUE, .needed = 1, .least = 0, .most = 300, .scale = DOT}};
 static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), {.name = "ceiling", .place = STEER_CEILING, .least = 0, .most = 400, .scale = DOT, .other = 2 * 160},
     FLAG("climb", STEER_CLIMB, 0)};

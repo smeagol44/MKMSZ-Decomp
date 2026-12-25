@@ -17,7 +17,7 @@
       "strike_ticks": 1,
       "lands": true
     },
-    {"do": "motion", "poses": [{"picture": "air-hold-1", "ticks": 3, "y": 0, "gravity": 0}]},
+    {"do": "motion", "poses": [{"picture": "air-hold-1", "ticks": 3}]},
     {"do": "quake", "y": 5, "count": 5, "steps": 1},
     {"do": "motion", "poses": [{"ticks": 1, "sound": "air-throw"}, {"ticks": 2, "sound": "voice-launched-2"}]},
     {"do": "hurt", "damage": 26},

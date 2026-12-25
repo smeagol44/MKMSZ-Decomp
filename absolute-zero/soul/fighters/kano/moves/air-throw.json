@@ -27,10 +27,7 @@
     },
     {
       "do": "motion",
-      "poses": [
-        {"picture": "jump-2", "ticks": 3, "y": 0, "gravity": 0, "sound": "air-throw"},
-        {"picture": "jump-1", "ticks": 3}
-      ]
+      "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-throw"}, {"picture": "jump-1", "ticks": 3}]
     },
     {"do": "end"}
   ]

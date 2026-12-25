@@ -30,7 +30,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "getup-1", "ticks": 3, "y": 0, "gravity": 0},
+        {"picture": "getup-1", "ticks": 3},
         {"picture": "getup-2", "ticks": 3},
         {"picture": "getup-3", "ticks": 3},
         {"picture": "getup-4", "ticks": 1}

@@ -183,12 +183,13 @@ def thinned(points, close=2.0):
 
 
 def taken(rows, at, end):
-    """What happened to the enemy between two ticks, as a reaction."""
+    """What happened to the enemy between two ticks, as a reaction. Its speeds count away from him, and those of `led` ahead of him."""
 
     if end >= len(rows) and isinstance(rows, Rows):
         rows, end = rows.whole, len(rows.whole)
     foe = [r["foe"] for r in rows[at:end]]
     x0, y0 = rows[at - 1]["foe"][:2]
+    away = -1 if x0 < rows[at - 1]["x"] - 1 else 1
     if y0 < -30:  # somebody who was jumping
         y0 = min(foe[-1][1], 0)
     rest = next((i for i, f in enumerate(foe) if i > 4 and f[2] in REST), len(foe))
@@ -210,7 +211,7 @@ def taken(rows, at, end):
             return {"do": "dazed", "steps": max(1, round(len(foe) / 2)), "sway": 3}
         near = sorted(vx[i] for i in moving)[len(moving) // 2]
         whole = sum(vx)
-        return {"do": "stagger", "push": tidy(2 * near, 1), "steps": max(1, min(99, round(abs(whole / near) / 2)))}
+        return {"do": "stagger", "push": tidy(2 * near * away, 1), "steps": max(1, min(99, round(abs(whole / near) / 2)))}
     # The last throw: from the ground back, as long as the pull is the same.
     down = up[-1]  # what follows the last contact with the ground
     if down < 4:
@@ -224,11 +225,13 @@ def taken(rows, at, end):
     g = (vy[down] - vy[first]) / (down - first) if down - first > 2 else g
     if g < 0.05 or down - first < 4:
         return None
-    fly = {"x": tidy(2 * sorted(vx[first + 1 : down])[(down - first - 1) // 2], 1), "y": tidy(2 * vy[first] - 3 * g, 1), "gravity": tidy(4 * g, 2)}
+    if first > 3:
+        away = -1 if rows[min(at + first, len(rows) - 1)]["left"] else 1
+    fly = {"x": tidy(2 * away * sorted(vx[first + 1 : down])[(down - first - 1) // 2], 1), "y": tidy(2 * vy[first] - 3 * g, 1), "gravity": tidy(4 * g, 2)}
     if first <= 3:
         return {"do": "knockback"} | fly
     places, was = [], 0
-    points = thinned([(i + 1, foe[i][0] - rows[at + i]["x"], foe[i][1] - y0 - min(rows[at + i]["y"], 0)) for i in range(first)])
+    points = thinned([(i + 1, (foe[i][0] - rows[at + i]["x"]) * (-1 if rows[at + i]["left"] else 1), foe[i][1] - y0 - min(rows[at + i]["y"], 0)) for i in range(first)])
     for t, x, y in points:
         if t > was:
             places.append({"ticks": t - was, "x": tidy(x, 0), "y": tidy(y, 0)})
@@ -445,14 +448,14 @@ class Draft:
 
         damage, said = e[2], None
         if rows is not None:
-            damage = 0 if self.takes_him else max(damage, next((n for i, n in losses(rows) if at - 1 <= i <= at + 3), 0))
+            damage = 0 if self.takes_him or self.holds else max(damage, next((n for i, n in losses(rows) if at - 1 <= i <= at + 3), 0))
             made = taken(rows, at, end or len(rows))
             if made:
                 said = self.t.reaction(made, self.name, self.old)
         chip = losses(self.ticks("guard"))
         chip = chip[min(self.blows, len(chip) - 1)][1] if chip else 0 if self.takes.get("guard") else e[3]
         self.blows += 1
-        if e[4] in (4, 8):
+        if e[4] in (4, 8) and not self.holds:
             said = {4: "sweep", 8: "uppercut"}[e[4]]
         if said is None:
             self.notes.append(f"no way of the enemy after reaction {e[4]}")
@@ -491,18 +494,33 @@ class Draft:
                 cuts.add(i + 1)
         found = windows(rows)
         lost = [(i, n) for i, n in losses(rows)]
+        for k in range(len(found) - 1, -1, -1):  # what is left of a blow that has hit
+            w, met = found[k], [i for i, _ in lost]
+            if any(w[0] < i <= w[1] + 2 for i in met):
+                continue
+            if k and not hit and found[k - 1][2] == w[2] and any(w[0] - 4 <= i <= w[0] for i in met):
+                found[k - 1][1] = w[1]
+                del found[k]
+            elif not k and w[0] <= 4 and hit is None and reached is None:
+                del found[k]
         for k, w in enumerate(found):
             cuts.add(max((o[1] for o in found[:k]), default=0))
             hits = [i for i, _ in lost if w[0] <= i <= w[1] + 2]
             if hits and k + 1 < len(found):
                 w[1] = min(w[1], max(hits[0], w[0] + 1))
+            elif hits and w[1] <= hits[0] + 1:
+                w[1] = hits[0] + 3  # our steps are longer, and may touch him a little later
+        if reached is not None and found and not self.holds and not self.takes_him and lost and not any(w[0] <= lost[0][0] <= w[1] + 4 for w in found) and lost[0][0] > found[-1][1]:
+            found[-1][:2] = [lost[0][0] - 1, lost[0][0] + 1]  # he falls on him, who is hurt when he arrives
         for w in found:  # he may turn with the blow, which has to land where he looked
             for r in rows[w[0] + 1 : w[0] + 3]:
                 r["left"] = rows[w[0]]["left"]
         shocks = lost[:1] if reached is not None and not found and not self.shots else []  # the ground shakes, and hurts who stands on it
         cuts |= {i for i, _ in shocks}
-        hurts = [(i, n) for i, n in lost if not any(w[0] <= i <= w[1] + 4 for w in found)] if (reached is None or self.takes_him) and not hit else []
+        hurts = [(i, n) for i, n in lost if not any(w[0] <= i <= w[1] + 4 for w in found)] if (reached is None or self.takes_him or self.holds) and not hit else []
         cuts |= {i for i, _ in hurts}
+        whole = getattr(rows, "whole", [])
+        late = [n for i, n in losses(whole) if len(rows) - 1 <= i <= len(rows) + 2 and i not in dict(lost)] if self.holds and not hit else []
         for i in cuts:
             if i < len(rows):
                 rows[i]["cut"] = True
@@ -511,7 +529,12 @@ class Draft:
             if a in moved:
                 foe = moved[a]["foe"]
                 beyond = 1 if foe[0] > moved[a]["x"] - moved[a]["dx"] else -1
-                out.append({"do": "behind", "distance": round((moved[a]["x"] - foe[0]) * beyond) or 1} | ({"height": round(-moved[a]["y"])} if moved[a]["y"] < -2 else {}))
+                looked, off = rows[a - 1]["left"] if a else 0, round((moved[a]["x"] - foe[0]) * beyond)
+                stays = looked == moved[a]["left"]
+                if stays and 0 <= off < 6:
+                    off = -6  # Mythologies' blows reach only somebody ahead
+                out.append({"do": "behind", "distance": off or 1} | ({"height": round(-moved[a]["y"])} if moved[a]["y"] < -2 else {})
+                           | ({"turns": False} if stays and off > 0 else {}))
                 rows[a]["dx"], rows[a]["dy"] = (rows[a + 1]["dx"], rows[a + 1]["dy"]) if a + 1 < len(rows) else (0, 0)
                 state["left"] = rows[a]["left"]
             if a in fires:
@@ -553,16 +576,19 @@ class Draft:
             ys = [r["y"] for r in rows[a:b]]
             if min(ys) < -1 and (ys[-1] > -1 or b == len(rows)):
                 step["lands"] = True
+                state |= {"x": 0, "y": 0, "g": 0}
             foe = [r["foe"][0] - r["x"] for r in rows[a:b]]
             if foe and foe[0] * foe[-1] < 0 and max(abs(r["dx"]) for r in rows[a:b]) < 40 or self.own.get("passes"):
                 step["passes"] = True
             out.append(step)
-        return out
+        return out + [{"do": "hurt", "damage": n} for n in late]
 
     def aimed(self, rows, a, b):
         """How far from the enemy a motion ends if its way depends on where he stands."""
 
         peer = self.ticks("hit")
+        if any(abs(r["x"] - q["x"]) > 40 for q, r in zip(rows, rows[1 : a + 1])):
+            return None  # he has appeared beside the enemy
         if b > len(peer) or a and abs(rows[a - 1]["x"] - peer[a - 1]["x"]) > 6 or b > self.met + 2:
             return None
         far, near = (r[b - 1]["x"] - r[b - 1]["foe"][0] for r in (rows, peer))
@@ -578,7 +604,7 @@ class Draft:
         lost = losses(rows)
         if lost and (hurt is None or lost[0][0] < hurt):
             hurt = lost[0][0]
-        if case == "hit" and "foe_when_hit" in self.own and lost:
+        if lost and (case == "guard" or "foe_when_hit" in self.own):  # he may let go of his guard and turn before
             hurt = lost[0][0]
         if case == "guard" and not lost and rows:  # nothing but his own way tells when it was blocked
             both = min(len(rows), len(base))
@@ -627,6 +653,7 @@ class Draft:
         self.rope = any("rope" in self.t.shots.get(s, {}) for s in self.shots)
         base = self.ticks(self.own.get("base", "miss" if self.rope else "far")) or self.ticks("hit")
         self.takes_him = "grab" in self.move
+        self.holds = not self.takes_him and any(r["act"] == 0x504 for r in base)
         if base and self.takes_him:  # he has him from the first tick on
             base[0]["events"].insert(0, ("strike", (90, -60, 90, 220), 0, 0, 0))
             self.own = self.own | {"base": "hit"}

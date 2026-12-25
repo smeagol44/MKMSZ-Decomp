@@ -42,14 +42,14 @@
   "square-punch": {
     "do": "led",
     "places": [
-      {"ticks": 1, "x": 76, "y": 78},
-      {"ticks": 4, "x": 92, "y": 67, "pose": "fall"},
-      {"ticks": 5, "x": 112, "y": 62, "pose": "next"},
-      {"ticks": 15, "x": 172, "y": 37},
-      {"ticks": 1, "x": 176, "y": 39},
-      {"ticks": 3, "x": 188, "y": 62},
-      {"ticks": 1, "x": 188, "y": 58},
-      {"ticks": 9, "x": 188, "y": 58}
+      {"ticks": 1, "x": 76, "y": 20, "pose": "fall"},
+      {"ticks": 5, "x": 96, "y": 7, "pose": "next"},
+      {"ticks": 4, "x": 112, "y": 5, "pose": "next"},
+      {"ticks": 15, "x": 172, "y": -21, "pose": "next"},
+      {"ticks": 1, "x": 176, "y": -19, "pose": "next"},
+      {"ticks": 3, "x": 188, "y": 4},
+      {"ticks": 1, "x": 188, "y": 0},
+      {"ticks": 9, "x": 188, "y": 0}
     ],
     "x": 0,
     "y": -17.4,

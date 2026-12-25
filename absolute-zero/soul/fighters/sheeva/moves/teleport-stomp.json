@@ -10,32 +10,27 @@
       "do": "motion",
       "poses": [{"picture": "jump-2", "ticks": 15, "y": -7.65, "gravity": -0.85, "sound": "stomp-shout"}]
     },
-    {"do": "behind", "distance": 1, "height": 198},
+    {"do": "behind", "distance": -6, "height": 198},
     {
       "do": "motion",
       "poses": [
         {"ticks": 1, "y": 5.95},
         {"picture": "stomp-1", "ticks": 2, "y": 5.95, "gravity": 0.42},
         {"picture": "stomp-2", "ticks": 2},
-        {"picture": "stomp-3", "ticks": 10}
+        {"picture": "stomp-3", "ticks": 14},
+        {"ticks": 1},
+        {"ticks": 1, "x": -3, "y": 15.75}
       ],
       "strike": {"box": [39, 34, 44, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
       "strike_from": 1,
-      "strike_ticks": 14,
-      "aim": 0
-    },
-    {
-      "do": "motion",
-      "poses": [{"ticks": 5}, {"ticks": 1, "x": -3, "y": 15.75}],
-      "strike": {"box": [39, 34, 44, 68], "damage": 32, "reaction": "teleport-stomp", "unblockable": true},
-      "strike_ticks": 1,
+      "strike_ticks": 17,
       "lands": true
     },
     {"do": "quake", "y": 7, "count": 4, "steps": 1},
     {
       "do": "motion",
       "poses": [
-        {"picture": "stomp-end-1", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "stomp"},
+        {"picture": "stomp-end-1", "ticks": 3, "sound": "stomp"},
         {"picture": "stomp-end-2", "ticks": 3},
         {"picture": "stomp-end-3", "ticks": 4}
       ]
@@ -57,7 +52,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "stomp-end-1", "ticks": 3, "y": 0, "gravity": 0, "sound": "stomp"},
+        {"picture": "stomp-end-1", "ticks": 3, "sound": "stomp"},
         {"picture": "stomp-end-2", "ticks": 3},
         {"picture": "stomp-end-3", "ticks": 4}
       ]
@@ -80,7 +75,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "stomp-end-1", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "stomp"},
+        {"picture": "stomp-end-1", "ticks": 3, "sound": "stomp"},
         {"picture": "stomp-end-2", "ticks": 3},
         {"picture": "stomp-end-3", "ticks": 4}
       ]

@@ -33,5 +33,5 @@
     "y": -13.9,
     "gravity": 1.27
   },
-  "teleport-punch": {"do": "stagger", "push": -4.8, "steps": 14}
+  "teleport-punch": {"do": "stagger", "push": 4.8, "steps": 14}
 }

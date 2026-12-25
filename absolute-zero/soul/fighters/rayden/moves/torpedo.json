@@ -76,7 +76,7 @@
       "do": "motion",
       "poses": [{"ticks": 32, "sound": "torpedo-hit"}],
       "strike": {"box": [79, 40, 80, 21], "damage": 30, "reaction": "torpedo", "blocked_damage": 7},
-      "strike_ticks": 1,
+      "strike_ticks": 3,
       "hit": [
         {
           "do": "motion",

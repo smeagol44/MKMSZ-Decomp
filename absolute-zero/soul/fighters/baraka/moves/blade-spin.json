@@ -44,7 +44,7 @@
             {"picture": "spin-3", "ticks": 4}
           ],
           "strike": {"box": [100, 18, 78, 21], "damage": 1, "reaction": "blade-spin", "blocked_damage": 2},
-          "strike_ticks": 1
+          "strike_ticks": 6
         },
         {"do": "end"}
       ],
@@ -64,7 +64,7 @@
             {"picture": "spin-3", "ticks": 4}
           ],
           "strike": {"box": [100, 18, 78, 21], "damage": 3, "reaction": "blade-spin-2", "blocked_damage": 3},
-          "strike_ticks": 1
+          "strike_ticks": 4
         },
         {"do": "end"}
       ]

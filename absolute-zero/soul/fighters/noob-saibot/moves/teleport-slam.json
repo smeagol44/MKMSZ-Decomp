@@ -18,7 +18,7 @@
       ]
     },
     {"do": "behind", "distance": 67},
-    {"do": "motion", "poses": [{"picture": "cast-5", "down": 27, "ticks": 1, "y": 0}], "aim": 67},
+    {"do": "motion", "poses": [{"picture": "cast-5", "down": 27, "ticks": 1, "y": 0}]},
     {
       "do": "motion",
       "poses": [
@@ -32,7 +32,7 @@
         {"picture": "throw-3", "ticks": 18, "y": -7.86, "gravity": 1.062, "shift_x": -7, "shift_y": 1.1},
         {"picture": "throw-3", "down": 6, "ticks": 1, "y": 7.85}
       ],
-      "strike": {"box": [98, 27, 71, 15], "damage": 0, "reaction": "sweep", "blocked_damage": 3},
+      "strike": {"box": [98, 27, 71, 15], "damage": 0, "reaction": "teleport-slam", "blocked_damage": 3},
       "strike_from": 3,
       "strike_ticks": 1,
       "blocked": [
@@ -68,10 +68,7 @@
         },
         {
           "do": "motion",
-          "poses": [
-            {"picture": "jump-2", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "teleport-slam"},
-            {"picture": "jump-1", "ticks": 3}
-          ]
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "teleport-slam"}, {"picture": "jump-1", "ticks": 3}]
         },
         {"do": "end"}
       ],
@@ -80,16 +77,17 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "throw-3", "down": 19, "ticks": 1, "y": 0},
-        {"picture": "throw-3", "down": 32, "ticks": 1, "y": 0},
-        {"picture": "throw-3", "down": 47, "ticks": 1, "y": 0},
-        {"picture": "throw-3", "down": 62, "ticks": 1, "y": 0},
-        {"picture": "throw-3", "down": 79, "ticks": 1, "y": 0},
-        {"picture": "throw-3", "ticks": 9, "y": 17.64, "shift_y": -214.3},
+        {"picture": "throw-3", "down": 19, "ticks": 1},
+        {"picture": "throw-3", "down": 32, "ticks": 1},
+        {"picture": "throw-3", "down": 47, "ticks": 1},
+        {"picture": "throw-3", "down": 62, "ticks": 1},
+        {"picture": "throw-3", "down": 79, "ticks": 1},
+        {"picture": "throw-3", "ticks": 9, "y": 17.64, "gravity": 1.063, "shift_y": -214.3},
         {"picture": "throw-3", "down": 10, "ticks": 1, "y": 20.35}
       ],
       "lands": true
     },
+    {"do": "hurt", "damage": 15},
     {"do": "end"}
   ]
 }
