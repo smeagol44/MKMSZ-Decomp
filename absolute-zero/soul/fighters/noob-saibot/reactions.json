@@ -1,5 +1,12 @@
 {
-  "cloud": {"blink": {"color": "#404060", "count": 16, "steps": 3}, "do": "stagger", "push": 6.4, "steps": 14},
+  "cloud": {
+    "blink": {"color": "#404060", "count": 16, "steps": 3},
+    "do": "stagger",
+    "push": 6.4,
+    "steps": 14,
+    "sound": "cloud",
+    "sound_after": 4
+  },
   "teleport-slam": {
     "do": "led",
     "places": [

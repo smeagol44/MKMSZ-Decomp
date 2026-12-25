@@ -91,7 +91,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "fury-3", "ticks": 2, "x": 0, "y": 0, "gravity": 0, "sound": "blade-fury"},
+            {"picture": "fury-3", "ticks": 2, "x": 0, "y": 0, "gravity": 0},
             {"picture": "fury-4", "ticks": 2},
             {"picture": "fury-5", "ticks": 2},
             {"picture": "fury-6", "ticks": 2, "sound": "blade-fury"},
@@ -128,7 +128,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "fury-3", "ticks": 2, "x": 0, "y": 0, "gravity": 0, "sound": "blade-fury"},
+            {"picture": "fury-3", "ticks": 2, "x": 0, "y": 0, "gravity": 0},
             {"picture": "fury-4", "ticks": 2},
             {"picture": "fury-5", "ticks": 2},
             {"picture": "fury-6", "ticks": 2, "sound": "blade-fury-2"},

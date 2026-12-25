@@ -33,7 +33,7 @@
         {
           "do": "motion",
           "poses": [
-            {"picture": "scream-1", "ticks": 3, "x": 0, "y": 0, "gravity": 0, "sound": "scream"},
+            {"picture": "scream-1", "ticks": 3, "x": 0, "y": 0, "gravity": 0},
             {"picture": "scream-2", "ticks": 6},
             {"picture": "scream-3", "ticks": 3},
             {"picture": "fire-4", "ticks": 3},

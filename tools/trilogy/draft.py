@@ -722,7 +722,8 @@ class Draft:
                 reached, self.met = (rows, at, next_strike(rows, at)), at
             if other:
                 self.used = 0
-                rest = rows[at:]
+                played = {e[1] for r in base[max(at - 2, 0) : at + 2] for e in r["events"] if e[0] == "sound"}
+                rest = [r | {"events": [e for e in r["events"] if i > 1 or e[0] != "sound" or e[1] not in played]} for i, r in enumerate(rows[at:])]
                 if rest:
                     seen = [] if flown else self.touched(rows, at)
                     ends[case] = seen + [s for s in self.list(rest, state(rows[at - 1]["left"])) if not seen or s["do"] != "throw"] + [{"do": "end"}]
@@ -952,6 +953,8 @@ class Draft:
             chip = losses(self.takes.get("guard") or [])
             chip = chip[min(order, len(chip) - 1)][1] if chip else 0 if self.takes.get("guard") else e[3]
             new["strike"] = {"box": package_box(e[1]), "damage": max(s[2] for s in struck) or next(n for i, n in lost if i == at), "blocked_damage": chip, "reaction": old["reaction"]}
+            if made and made["do"] in ("stagger", "dazed"):
+                self.shaken(made, source, at, name)
             if made:
                 new["strike"]["reaction"] = self.t.reaction(made, name, old["reaction"])
             elif old["reaction"] in self.t.reactions:
@@ -1056,6 +1059,18 @@ class Draft:
                 new["hum"], new["hum_every"] = hum, round((at[-1] - at[0]) / (len(at) - 1)) / 2
                 new["hum_every"] = tidy(new["hum_every"])
         self.t.shots[name] = new
+
+    def shaken(self, made, rows, at, name):
+        """What is heard again and again, or a little later, while the enemy suffers from it."""
+
+        said = [(t, e[1]) for t, r in enumerate(rows) if at < t < at + 2 * made["steps"] - 1 for e in r["events"] if e[0] == "its sound"]
+        said = [(t, e) for t, e in said if t > at + 3 or [k for _, k in said].count(e) > 2]
+        if not said or not self.t.sound(said[0][1], name):
+            return
+        at_all = [t for t, e in said if e == said[0][1]]
+        made["sound"], made["sound_after"] = self.t.sound(said[0][1], name), max(1, round((at_all[0] - at) / 2))
+        if len(at_all) > 2:
+            made["sound_every"] = round((at_all[-1] - at_all[0]) / (len(at_all) - 1) / 2)
 
     def early(self, new, far, flight, first, usual):
         """The boxes of its first ticks, where they aren't yet those of its flight."""

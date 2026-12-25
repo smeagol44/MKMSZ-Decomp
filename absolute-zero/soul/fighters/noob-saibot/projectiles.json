@@ -9,7 +9,7 @@
     "checks": [{"step": 2, "box": [79, 55, 61, 11]}, {"step": 4, "box": [141, 55, 61, 11]}],
     "blocked_x": -16,
     "blocked_y": -8.5,
-    "impact": {"sound": "cloud"}
+    "impact": {"sound": "cloud-2"}
   },
   "shadow": {
     "art": "shadow",
