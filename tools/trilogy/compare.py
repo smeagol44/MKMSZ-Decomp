@@ -516,6 +516,9 @@ def faults(m, case="far", sounds={}):
     if not m["began"]:
         return ["did not begin"]
     out = []
+    theirs, ours = m.get("onset") or (None, None)  # what everybody does has none
+    if (theirs is None) != (ours is None) or theirs is not None and abs(theirs - ours) > 1:
+        out.append(f"begins {number(ours) if ours is not None else '?'} steps after the command, not {number(theirs) if theirs is not None else '?'}")
     if abs(m["length"][0] - m["length"][1]) > (2 if m["length"][0] else 3):
         out.append("length {} not {}".format(m["length"][1], m["length"][0]))
     guard, most = case == "guard", CLOSE if case == "far" else PUSHED

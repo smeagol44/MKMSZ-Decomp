@@ -38,16 +38,16 @@ A step is a thirtieth of a second, two ticks of the Trilogy.
 
 | Measured | Tolerance |
 |---|---|
-| Button to the first picture of the move | 1 step |
-| Length of the move | 2 steps |
+| From the end of the command to the beginning of the move | 1 step |
+| Length of the move | 2 steps, 3 for a move that leaves him in his stance |
 | His way, at every step | 8 dots, or 12 in reach of an enemy |
-| His picture, at every step | 8 % may differ, by a step |
-| Where he looks | 8 % of the steps |
+| His picture, at every step, within a step | 8 % may differ, or one |
+| Where he looks | 8 % of the steps may differ, or one |
 | Beginning of a strike / its end | 1.5 / 2.5 steps |
-| Hitbox, corrected for the enemies' width in each game | 3 dots |
+| Hitbox, corrected for the enemies' width in each game | 3 dots. In reach of an enemy only if it was there for more than 3 ticks |
 | Damage / when it counts | equal / 2.5 steps |
-| When the enemy reacts, and his way | 2 steps, 12 dots |
-| Number of projectiles, their start, way and pictures | equal, 1 step, 8 dots, 10 % |
+| When the enemy reacts / his way, unless he guards | 2 steps / 12 dots in 85 % of the steps, within two steps |
+| Number of projectiles / their start, way and pictures / how long they are seen | equal / 1 step, 8 dots, 10 % or one / 3 steps and 15 % |
 | Each sound of the move, by recording | 2 steps |
 
 The beginning, the strike, the reaction and the end of each take stand side by side in [takes.tsv](soul4/takes.tsv), which has numbers only and nothing of the games. The recordings themselves and the states of the emulator stay on the

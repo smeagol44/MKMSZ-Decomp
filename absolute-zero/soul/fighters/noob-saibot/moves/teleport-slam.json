@@ -3,7 +3,7 @@
   "power": "directional-ice",
   "enemy_within": 296,
   "cooldown": 96,
-  "commands": [{"press": "high-punch", "sequence": ["down", "up"], "window": 16}],
+  "commands": [{"sequence": ["down", "up"], "window": 16}],
   "program": [
     {"do": "begin"},
     {"do": "afterimage", "art": "teleport-slam-shadow", "steps": 12, "every": 2, "follows": 6},

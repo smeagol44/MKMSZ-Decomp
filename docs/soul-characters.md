@@ -275,7 +275,7 @@ F, B, U and D are forward, back, up and down, one after the other. HP, LP, HK an
 |---|---|---|---|---|
 | Disabling Cloud | D, F + LP | Ice Blast | hits, 5 | 2 of 3 takes the same. Open: the cloud leaves no second one behind on a guard |
 | Shadow Charge | F, F + HP | Ice Clone | hits, 8 | 0 of 3 takes the same. Meant: the damage counts when he is thrown and not when he lands. A guard is hit by the shadow instead of being passed |
-| Teleport Slam | D, U + HP | Directional Ice | hits, 15 | 2 of 3 takes the same. Open: one sound too many on a guard |
+| Teleport Slam | D, U | Directional Ice | hits, 15 | 2 of 3 takes the same. Open: one sound too many on a guard |
 
 <a id="rain"></a>
 

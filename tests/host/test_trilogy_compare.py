@@ -52,6 +52,9 @@ class Compare(unittest.TestCase):
     def faults(self, ours, case="hit"):
         return compare.faults(compare.measure(take(0.5), ours, sounds=SOUNDS), case, SOUNDS)
 
+    def told(self, theirs, ours):
+        return compare.faults(compare.measure(theirs, ours, sounds=SOUNDS), "hit", SOUNDS)
+
     def test_the_same_move_is_close(self):
         self.assertEqual(self.faults(take(1, sound="throw")), [])
 
@@ -75,6 +78,17 @@ class Compare(unittest.TestCase):
             with self.subTest(speed):
                 said = compare.faults(compare.measure(theirs, take(1, sound="throw", speed=speed, foe=145.0), sounds=SOUNDS), "far", SOUNDS)
                 self.assertEqual(not said, close, said)
+
+    def test_a_move_that_begins_late_after_its_command_is_rejected(self):
+        for theirs, ours, close in ((1, 1, True), (1.5, 1, True), (0, 1, True), (1, 3, False), (-1.5, 1, False), (1, None, False), (None, 1, False), (None, None, True)):
+            with self.subTest(theirs=theirs, ours=ours):
+                a, b = take(0.5), take(1, sound="throw")
+                a[0]["onset"], b[0]["onset"] = theirs, ours
+                self.assertTrue(works(b))
+                said = self.told(a, b)
+                self.assertEqual(not said, close, said)
+                if not close:
+                    self.assertIn("after the command", said[0])
 
     def test_nothing_is_not_close(self):
         self.assertEqual(compare.faults(compare.measure(take(0.5), []), "hit"), ["did not begin"])
