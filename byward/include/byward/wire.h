@@ -27,6 +27,7 @@ typedef struct {
     const char *authority;  /* a PEM file to trust in place of the system's certificates, or NULL */
     unsigned patience;      /* milliseconds for each step of connecting, 0: 6000 */
     unsigned heartbeat;     /* milliseconds of silence until it asks for a sign of life, 0: 20000 */
+    bool distant;           /* not nearby, although the address looks like it, such as a tunnel's */
 } WireOptions;
 
 typedef enum { WIRE_CONNECTING, WIRE_OPEN, WIRE_CLOSED } WireState;

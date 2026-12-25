@@ -490,18 +490,22 @@ int main(int argc, char **argv)
     CHECK(ends(ask("wss://localhost:%u", plain.port, &quick), "secure connection"));
     CHECK(ends(ask("ws://localhost:%u", secure.port, &quick), "right kind"));
 
-    /* 127.1 is this computer too, but doesn't look like it, so it stands for a
-     * server far away. Without a scheme that means TLS or nothing. What was to
-     * be sent stays here, and only the reason tells whether to ask the player. */
+    /* A server far away. Without a scheme that means TLS or nothing. What was
+     * to be sent stays here, and only the reason tells whether to ask the player. */
+    WireOptions distant = quick, trusted = patient;
+    distant.distant = trusted.distant = true;
+    trusted.authority = mine;
+    talk(&secure, "localhost:%u", &trusted, true);
     const int asked = SDL_GetAtomicInt(&plain.asked);
-    w = ask("127.1:%u", plain.port, &quick);
+    w = ask("localhost:%u", plain.port, &distant);
     CHECK(says(w, "secret") && ends_as(w, "secure connection", true));
-    CHECK(ends_as(ask("127.1:%u", plain.port, &trusting), "secure connection", true));
     CHECK(SDL_GetAtomicInt(&plain.asked) == asked);
-    CHECK(ends(ask("127.1:%u", secure.port, &trusting), "can't be trusted")); /* it has another name */
-    CHECK(ends(ask("127.1:%u", strange.port, &trusting), "can't be trusted"));
-    CHECK(ends(ask("127.1:%u", 1, &quick), "Nobody answers"));
-    talk(&plain, "ws://127.1:%u", &patient, false);
+    CHECK(ends(ask("localhost:%u", strange.port, &trusted), "can't be trusted")); /* another name */
+    trusted.authority = other;
+    CHECK(ends(ask("localhost:%u", secure.port, &trusted), "can't be trusted"));
+    CHECK(ends(ask("localhost:%u", 1, &distant), "Nobody answers"));
+    distant.heartbeat = 5000;
+    talk(&plain, "ws://localhost:%u", &distant, false);
 
     /* Leave in every state. */
     for (int i = 0; i < 40; ++i) {

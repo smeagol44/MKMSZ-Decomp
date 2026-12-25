@@ -39,7 +39,7 @@ struct Wire {
     char *authority;
     Stream *stream;
     Bytes unsent, received, whole; /* frames to go, bytes that came, a message in pieces */
-    bool packed, in_pieces, deflates;
+    bool packed, in_pieces, deflates, distant;
     char why[WIRE_ERROR];
 };
 
@@ -332,7 +332,7 @@ static bool begin(Wire *w)
 {
     /* Far away it is TLS or nothing: whoever sits on the way could make it
      * fail, and would then read everything. */
-    const bool any = w->address.scheme == WIRE_ANY, near = any && wire_near(w->address.host);
+    const bool any = w->address.scheme == WIRE_ANY, near = any && !w->distant && wire_near(w->address.host);
     char first[WIRE_ERROR] = "";
     for (int i = 0; i < (near ? 2 : 1); ++i) {
         const bool secure = near ? i == 1 : w->address.scheme != WIRE_PLAIN;
@@ -451,6 +451,7 @@ Wire *wire_open(const WireAddress *address, const WireOptions *options)
     w->largest = o.largest ? o.largest : LARGEST;
     w->patience = o.patience ? o.patience : 6000;
     w->heartbeat = o.heartbeat ? o.heartbeat : 20000;
+    w->distant = o.distant;
     if (o.authority) w->authority = malloc(strlen(o.authority) + 1);
     if (w->authority) strcpy(w->authority, o.authority);
     w->holders = 2;

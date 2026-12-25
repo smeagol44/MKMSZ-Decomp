@@ -32,7 +32,7 @@ screens from `HUB_NET` on, `desk.c` (`desk_poll`, `serve_net`) puts it together.
 - The game reads pictures in rows of whole words (width rounded up to 4).
 - The menus are refreshed before a request of the same picture is served. A screen that waits for something has to know that nobody has started yet.
 - The places of the clears are in another order than `world_stages`. `clear_place` and `world_stage` translate.
-- 127.1 is the own computer but doesn't look like it to `wire_near`. The tests take it for a server far away.
+- 127.1 is the own computer but doesn't look like it to `wire_near`. `multiworld.py` takes it for a server far away. Windows doesn't know such an address, so the engine's own test uses `WireOptions.distant`.
 - A test player for a multiworld has to send its places again after a server's restart, or the multiworld stands still and the client looks guilty.
 - `Generate.py` and `MultiServer.py` ask questions on the console when something is missing. `SKIP_REQUIREMENTS_UPDATE=1` and a closed standard input prevent that.
 
