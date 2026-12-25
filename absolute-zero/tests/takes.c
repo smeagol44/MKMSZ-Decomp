@@ -186,7 +186,10 @@ int main(int argc, char **argv)
             while (steps-- && step < STEPS_MOST) {
                 const bool here = enemy_of(s) == foe;
                 if (here && half_at(s, foe + C_STATE) & REACTS) struck = true;
-                if (here && !struck) put16(s, foe + C_SLEEP, 100);
+                if (here && !struck) {
+                    put16(s, foe + C_SLEEP, 100);
+                    put32(s, on + A_XSPEED, 0); /* he had begun to walk */
+                }
                 if (here && !struck && !strcmp(how, "guard")) put16(s, foe + C_STATE, half_at(s, foe + C_STATE) | 8);
                 *events = 0;
                 telling = true;

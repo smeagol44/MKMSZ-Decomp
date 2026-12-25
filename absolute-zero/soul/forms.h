@@ -8,7 +8,7 @@
 #include "powers.h"
 
 /* The names that a definition may use, each found by its own list. */
-typedef enum { NAME_ANIMATION, NAME_SOUND, NAME_ART, NAME_EFFECT, NAME_REACTION, NAME_PROJECTILE, NAME_MOVE } NameSort;
+typedef enum { NAME_ANIMATION, NAME_SOUND, NAME_ART, NAME_EFFECT, NAME_REACTION, NAME_PROJECTILE, NAME_MOVE, NAME_PICTURE } NameSort;
 
 enum { ART_DIRECTIONS = 8 };
 
@@ -49,8 +49,9 @@ typedef enum {
     DO_HOLD,       /* something in his hands during a throw */
     DO_EFFECT,
     DO_VANISH,
+    DO_MOTION,     /* pictures and speeds by the sixtieth of a second */
     /* Not steps: what happens to an enemy who is hit. */
-    TO_KNOCKBACK, TO_STAGGER, TO_FREEZE_FRAME, TO_CARRIED, TO_SHOCKED, TO_REELED, TO_LIFTED, TO_DAZED,
+    TO_KNOCKBACK, TO_STAGGER, TO_FREEZE_FRAME, TO_CARRIED, TO_SHOCKED, TO_REELED, TO_LIFTED, TO_DAZED, TO_LED,
     FORMS
 } Form;
 enum { STEP_FORMS = TO_KNOCKBACK };
@@ -77,6 +78,11 @@ enum { THROW_PROJECTILE };
 enum { HOLD_ART, HOLD_ANIMATION, HOLD_FROM, HOLD_X, HOLD_Y };
 enum { EFFECT_NAME, EFFECT_Y };
 enum { VANISH_EVERY, VANISH_DRAIN };
+/* The ticks of a motion are half steps. A value that a pose doesn't give is
+ * SAME: the one before it goes on. */
+enum { MOTION_POSES, MOTION_STRIKE, MOTION_FROM, MOTION_TICKS, MOTION_HIT, MOTION_BLOCKED, MOTION_LANDS, MOTION_PASSES };
+enum { POSE_PICTURE, POSE_TICKS, POSE_X, POSE_Y, POSE_GRAVITY, POSE_SHIFT_X, POSE_SHIFT_Y, POSE_TURN, POSE_SOUND };
+#define SAME INT32_MAX
 /* Footsteps of an animation that repeats: two sounds in turn, right before
  * two of its frames. */
 enum { FOOT_CYCLE, FOOT_FIRST, FOOT_SECOND, FOOT_LEFT, FOOT_RIGHT };
@@ -112,6 +118,9 @@ enum { SHOCKED_STEPS, SHOCKED_EVERY, SHOCKED_X, SHOCKED_Y, SHOCKED_SWAY, SHOCKED
 enum { REELED_SPEED, REELED_STOP, REELED_DAZE, REELED_SOUND, REELED_AFTER };
 enum { LIFTED_HEIGHT, LIFTED_RISE, LIFTED_STEPS, LIFTED_EVERY, LIFTED_SWAY, LIFTED_X, LIFTED_Y, LIFTED_GRAVITY, LIFTED_BLINK };
 enum { DAZED_STEPS, DAZED_SPIN, DAZED_SWAY, DAZED_BLINK };
+enum { LED_PLACES, LED_X, LED_Y, LED_GRAVITY, LED_BLINK, LED_TURN };
+enum { LEAD_TICKS, LEAD_X, LEAD_Y, LEAD_POSE };
+enum { LEAD_SAME, LEAD_HIT, LEAD_FALL, LEAD_NEXT };
 
 /* ---- Moves and what belongs to the character ----------------------------- */
 

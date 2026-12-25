@@ -36,6 +36,14 @@ static const SoulForm foot_form = {"footsteps", foot_fields, 4};
 static const SoulField blink_fields[] = {COLOR("color", BLINK_COLOR), NEED("count", BLINK_COUNT, 1, 99), NEED("steps", BLINK_STEPS, 1, 99)};
 static const SoulForm blink_form = {"blink", blink_fields, 3};
 
+static const SoulField pose_fields[] = {NAME("picture", POSE_PICTURE, NAME_PICTURE, 0), NEED("ticks", POSE_TICKS, 1, 999), {.name = "x", .place = POSE_X, .least = -60, .most = 60, .scale = HALF, .other = SAME},
+    {.name = "y", .place = POSE_Y, .least = -60, .most = 60, .scale = HALF, .other = SAME}, {.name = "gravity", .place = POSE_GRAVITY, .least = -20, .most = 20, .scale = HALF, .other = SAME},
+    DOTS("shift_x", POSE_SHIFT_X, 0), DOTS("shift_y", POSE_SHIFT_Y, 0), FLAG("turn", POSE_TURN, 0), NAME("sound", POSE_SOUND, NAME_SOUND, 0)};
+static const SoulForm pose_form = {"poses", pose_fields, sizeof pose_fields / sizeof *pose_fields};
+static const SoulField lead_fields[] = {NEED("ticks", LEAD_TICKS, 1, 999), DOTS("x", LEAD_X, 0), DOTS("y", LEAD_Y, 0),
+    {.name = "pose", .kind = SOUL_CHOICE, .words = "same hit fall next", .place = LEAD_POSE}};
+static const SoulForm lead_form = {"places", lead_fields, 4};
+
 static const SoulField begin[] = {FLAG("face", BEGIN_FACE, 1)};
 static const SoulField sound[] = {NAME("sound", SOUND_NAME, NAME_SOUND, 1)};
 static const SoulField animate[] = {ANIMATION(ANIMATE_ANIMATION), COUNT("rate", ANIMATE_RATE, 1, 99, 1), COUNT("quick_rate", ANIMATE_QUICK, 1, 99, 0)};
@@ -68,6 +76,8 @@ static const SoulField throw[] = {NAME("projectile", THROW_PROJECTILE, NAME_PROJ
 static const SoulField hold[] = {NAME("art", HOLD_ART, NAME_ART, 1), ANIMATION(HOLD_ANIMATION), COUNT("from", HOLD_FROM, 0, 99, 0), PLACE("at", HOLD_X, 0)};
 static const SoulField effect[] = {NAME("effect", EFFECT_NAME, NAME_EFFECT, 1), DOTS("y", EFFECT_Y, 0)};
 static const SoulField vanish[] = {NEED("every", VANISH_EVERY, 1, 999), NEED("cost", VANISH_DRAIN, 0, 166)};
+static const SoulField motion[] = {PARTS("poses", MOTION_POSES, pose_form, 1), PART("strike", MOTION_STRIKE, strike_form, 0), COUNT("strike_from", MOTION_FROM, 0, 999, 0),
+    COUNT("strike_ticks", MOTION_TICKS, 1, 999, 999), STEPS("hit", MOTION_HIT, 0), STEPS("blocked", MOTION_BLOCKED, 0), FLAG("lands", MOTION_LANDS, 0), FLAG("passes", MOTION_PASSES, 0)};
 
 static const SoulField knockback[] = {RATE("x", KNOCK_X, 0), RATE("y", KNOCK_Y, 0), FALL("gravity", KNOCK_GRAVITY, 1)};
 static const SoulField stagger[] = {RATE("push", STAGGER_PUSH, 1), PART("blink", STAGGER_BLINK, blink_form, 0)};
@@ -82,6 +92,8 @@ static const SoulField dazed[] = {NEED("steps", DAZED_STEPS, 1, 999), COUNT("spi
     PART("blink", DAZED_BLINK, blink_form, 0)};
 static const SoulField reeled[] = {RATE("speed", REELED_SPEED, 1), {.name = "stop", .place = REELED_STOP, .needed = 1, .least = 1, .most = 500, .scale = DOT},
     NEED("daze", REELED_DAZE, 1, 999), NAME("sound", REELED_SOUND, NAME_SOUND, 0), COUNT("sound_after", REELED_AFTER, 1, 99, 1)};
+static const SoulField led[] = {PARTS("places", LED_PLACES, lead_form, 1), RATE("x", LED_X, 0), RATE("y", LED_Y, 0), FALL("gravity", LED_GRAVITY, 1),
+    PART("blink", LED_BLINK, blink_form, 0), FLAG("faces_him", LED_TURN, 0)};
 
 const SoulForm move_forms[FORMS] = {FORM(DO_BEGIN, "begin", begin), BARE(DO_END, "end"), BARE(DO_FACE, "face"), BARE(DO_TURN, "turn"),
     BARE(DO_COOLDOWN, "cooldown"), FORM(DO_SOUND, "sound", sound), FORM(DO_ANIMATE, "animate", animate), FORM(DO_START, "start", start),
@@ -91,9 +103,10 @@ const SoulForm move_forms[FORMS] = {FORM(DO_BEGIN, "begin", begin), BARE(DO_END,
     FORM(DO_STEER, "steer", steer), FORM(DO_SHIELD, "shield", shield), FORM(DO_HURT, "hurt", hurt),
     FORM(DO_AFTERIMAGE, "afterimage", afterimage), FORM(DO_QUAKE, "quake", quake), FORM(DO_SHAKE, "shake", shake),
     FORM(DO_REPEAT, "repeat", repeat), FORM(DO_STRIKE, "strike", strike), FORM(DO_THROW, "throw", throw), FORM(DO_HOLD, "hold", hold),
-    FORM(DO_EFFECT, "effect", effect), FORM(DO_VANISH, "vanish", vanish), FORM(TO_KNOCKBACK, "knockback", knockback),
+    FORM(DO_EFFECT, "effect", effect), FORM(DO_VANISH, "vanish", vanish), FORM(DO_MOTION, "motion", motion), FORM(TO_KNOCKBACK, "knockback", knockback),
     FORM(TO_STAGGER, "stagger", stagger), FORM(TO_FREEZE_FRAME, "stand", freeze), FORM(TO_CARRIED, "carried", carried),
-    FORM(TO_SHOCKED, "shocked", shocked), FORM(TO_REELED, "reeled", reeled), FORM(TO_LIFTED, "lifted", lifted), FORM(TO_DAZED, "dazed", dazed)};
+    FORM(TO_SHOCKED, "shocked", shocked), FORM(TO_REELED, "reeled", reeled), FORM(TO_LIFTED, "lifted", lifted), FORM(TO_DAZED, "dazed", dazed),
+    FORM(TO_LED, "led", led)};
 
 static const SoulField check_fields[] = {BOX(CHECK_X)};
 static const SoulForm check_form = {"checks", check_fields, 1};

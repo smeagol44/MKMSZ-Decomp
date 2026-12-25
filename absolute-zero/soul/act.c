@@ -704,11 +704,70 @@ static bool rope_waits(Machine *s)
     return false;
 }
 
+/* ---- Motions ------------------------------------------------------------- */
+
+/* A motion counts in ticks, two for each step. If its poses end between two
+ * steps, the next motion begins with the tick that is left over. */
+enum { M_POSE, M_LEFT, M_TICK, M_PICTURE, M_X, M_Y, M_GRAVITY, M_LATE, M_SUM_X, M_SUM_Y, M_WORDS };
+enum { MOTION_OVER, MOTION_GOES, MOTION_STRIKES };
+
+/* The next step of it. */
+static int motion_step(Act *x, int32_t *n, const int32_t *q)
+{
+    Machine *s = x->s;
+    const SoulStep *book = x->cast->book;
+    const Word a = actor(s), c = current(s);
+    const int32_t before = n[M_TICK];
+    const int ticks = 2 + n[M_LATE];
+    int k = 0;
+    for (; k < ticks; ++k) {
+        const int32_t *p = book[n[M_POSE]].v;
+        if (!n[M_LEFT]) {
+            if (book[n[M_POSE]].form == SOUL_NONE) break;
+            if (p[POSE_TURN]) CALL(F_FLIP, a);
+            if (p[POSE_X] != SAME) n[M_X] = H(a + A_FLAGS) & LEFT ? -p[POSE_X] : p[POSE_X];
+            if (p[POSE_Y] != SAME) n[M_Y] = p[POSE_Y];
+            if (p[POSE_GRAVITY] != SAME) n[M_GRAVITY] = p[POSE_GRAVITY];
+            if (p[POSE_SHIFT_X] || p[POSE_SHIFT_Y]) CALL(F_OFFSET, a, (Word)p[POSE_SHIFT_X], (Word)p[POSE_SHIFT_Y]);
+            play(x, p[POSE_SOUND]);
+            n[M_LEFT] = p[POSE_TICKS];
+            if (p[POSE_PICTURE] != SOUL_NONE) n[M_PICTURE] = p[POSE_PICTURE];
+        }
+        if (k == ticks - 2 && n[M_PICTURE]) {
+            show(s, (Word)n[M_PICTURE]);
+            n[M_PICTURE] = 0;
+        }
+        n[M_SUM_X] += n[M_X];
+        n[M_SUM_Y] += n[M_Y];
+        n[M_Y] += n[M_GRAVITY];
+        ++n[M_TICK];
+        if (!--n[M_LEFT]) ++n[M_POSE];
+    }
+    if (k <= n[M_LATE]) {
+        if (k) n[M_LATE] = 0;
+        return MOTION_OVER;
+    }
+    n[M_LATE] = ticks - k;
+    int32_t down = n[M_SUM_Y];
+    const int32_t below = W(c + C_GROUND) - W(a + A_Y);
+    if (q[MOTION_PASSES]) PH(a + A_FLAGS, H(a + A_FLAGS) & ~LIT);
+    PW(a + A_XSPEED, n[M_SUM_X] / 3 * 2);
+    if (down || below > 0) {
+        if (q[MOTION_LANDS] && down > 0 && down / 128 >= below) down = below > 0 ? below * 128 : 0;
+        PW(a + A_GRAVITY, 0);
+        PW(a + A_YSPEED, down / 3 * 2);
+        PH(c + C_AIRBORNE, H(c + C_AIRBORNE) + 1);
+    }
+    n[M_SUM_X] = n[M_SUM_Y] = 0;
+    return q[MOTION_STRIKE] >= 0 && before < q[MOTION_FROM] + q[MOTION_TICKS] && n[M_TICK] > q[MOTION_FROM] ? MOTION_STRIKES : MOTION_GOES;
+}
+
 static void action(Act *x)
 {
     /* The loops that are open: which step, how often still, and which of its
      * lists. */
-    enum { STEP, COUNT, SPEED_NOW, FOOT, FOOT_AT, FOOT_SIDE, FALLEN, POSED, DEPTH, OPEN, EACH = 3, MOST = 4 };
+    enum { STEP, COUNT, SPEED_NOW, FOOT, FOOT_AT, FOOT_SIDE, FALLEN, POSED, DEPTH, OPEN, EACH = 3, MOST = 4, MOTION = OPEN + EACH * MOST };
+    _Static_assert((int)MOTION + (int)M_WORDS <= (int)STATE, "a motion has to fit");
     Machine *s = x->s;
     int32_t *v = x->v;
     const Cast *cast = x->cast;
@@ -973,6 +1032,46 @@ static void action(Act *x)
         }
         if (p->form == DO_VANISH) {
             vanish(x, v[STEP]);
+            NEXT;
+        }
+        if (p->form == DO_MOTION) {
+            v[MOTION + M_POSE] = q[MOTION_POSES];
+            v[MOTION + M_LEFT] = v[MOTION + M_TICK] = v[COUNT] = 0; /* COUNT: whether it has struck */
+            for (;;) {
+                v[FALLEN] = motion_step(x, &v[MOTION], q);
+                if (v[FALLEN] == MOTION_OVER) break;
+                bool blocked;
+                if (v[FALLEN] == MOTION_STRIKES && !v[COUNT] && strike(x, record_of(x, q[MOTION_STRIKE]), &blocked)) {
+                    v[COUNT] = 1;
+                    const int32_t after = q[blocked ? MOTION_BLOCKED : MOTION_HIT];
+                    if (after >= 0) {
+                        halt(s);
+                        PW(actor(s) + A_YSPEED, 0);
+                        v[MOTION + M_LATE] = 0;
+                        ENTER(after, 0, 0);
+                    }
+                }
+                SLEEP(15, 1);
+                if (q[MOTION_LANDS] && v[MOTION + M_Y] > 0 && W(actor(s) + A_Y) >= W(current(s) + C_GROUND)) goto landed;
+            }
+            PW(actor(s) + A_XSPEED, 0);
+            PW(actor(s) + A_YSPEED, 0);
+            if (q[MOTION_LANDS] && W(actor(s) + A_Y) < W(current(s) + C_GROUND)) {
+                /* The rest of the way is the game's own fall. */
+                PW(current(s) + C_EACH_STEP, 0);
+                more(x, 0, 13);
+                more(x, 1, (Word)-1);
+                v[SPEED_NOW] = v[MOTION + M_X] / 3 * 4;
+                if (((uint16_t)CALL(F_SIDE, current(s)) == 0x8000) != (v[SPEED_NOW] < 0)) v[SPEED_NOW] = -v[SPEED_NOW];
+                DO(16, F_JUMP, actor(s), (Word)v[SPEED_NOW], (Word)(v[MOTION + M_Y] / 3 * 4), (Word)(v[MOTION + M_GRAVITY] / 3 * 4));
+                NEXT;
+            }
+            if (W(actor(s) + A_Y) < W(current(s) + C_GROUND)) NEXT;
+        landed:
+            halt(s);
+            PW(actor(s) + A_YSPEED, 0);
+            v[MOTION + M_X] = v[MOTION + M_Y] = v[MOTION + M_GRAVITY] = 0;
+            PH(current(s) + C_AIRBORNE, 0);
             NEXT;
         }
         goto end;
@@ -1606,6 +1705,7 @@ static void reaction(Act *x)
         if (r->form == TO_REELED) goto reeled;
         if (r->form == TO_LIFTED) goto lifted;
         if (r->form == TO_DAZED) goto dazed;
+        if (r->form == TO_LED) goto led;
         v[X] = r->v[KNOCK_X];
         v[Y] = r->v[KNOCK_Y];
         v[GRAVITY] = r->v[KNOCK_GRAVITY];
@@ -1721,6 +1821,45 @@ static void reaction(Act *x)
         v[X] = r->v[LIFTED_X];
         v[Y] = r->v[LIFTED_Y];
         v[GRAVITY] = r->v[LIFTED_GRAVITY];
+        goto fall;
+
+    led:
+        /* Along with him, from place to place, as long as his move goes on. */
+        whole_file(s);
+        halt(s);
+        pose(s, HIT_POSE);
+        advance(s);
+        start_blink(x, r->v[LED_BLINK]);
+        if (r->v[LED_TURN] && !((H(player_actor(s) + A_FLAGS) ^ H(actor(s) + A_FLAGS)) & LEFT)) CALL(F_FLIP, actor(s));
+        v[X] = W(actor(s) + A_X) - W(player_actor(s) + A_X);
+        if (H(player_actor(s) + A_FLAGS) & LEFT) v[X] = -v[X];
+        v[Y] = W(actor(s) + A_Y) - W(player_actor(s) + A_Y);
+        v[GAP] = -1;
+        for (v[COUNT] = 0;; v[COUNT] += 2) {
+            const int32_t *at = NULL;
+            int from = 0, i = r->v[LED_PLACES];
+            for (; x->cast->book[i].form != SOUL_NONE; from += at[LEAD_TICKS], ++i) {
+                at = x->cast->book[i].v;
+                if (v[COUNT] < from + at[LEAD_TICKS]) break;
+            }
+            if (x->cast->book[i].form == SOUL_NONE || H(player(s) + C_ACTION) != SPECIAL) break;
+            if (v[GAP] != i) {
+                v[GAP] = i;
+                if (at[LEAD_POSE] == LEAD_HIT || at[LEAD_POSE] == LEAD_FALL) pose(s, at[LEAD_POSE] == LEAD_HIT ? HIT_POSE : FALL_POSE);
+                if (at[LEAD_POSE] != LEAD_SAME) advance(s);
+            }
+            /* The rest of the way to this place, a part of it in each step. */
+            const int32_t rest = from + at[LEAD_TICKS] - v[COUNT];
+            v[X] += (at[LEAD_X] * 256 - v[X]) / (rest > 2 ? rest : 2) * 2;
+            v[Y] += (at[LEAD_Y] * 256 - v[Y]) / (rest > 2 ? rest : 2) * 2;
+            const Word him = player_actor(s);
+            PW(actor(s) + A_X, W(him + A_X) + (H(him + A_FLAGS) & LEFT ? -v[X] : v[X]));
+            held_in_air(s, actor(s), W(him + A_Y) + v[Y]);
+            SLEEP(21, 1);
+        }
+        v[X] = r->v[LED_X];
+        v[Y] = r->v[LED_Y];
+        v[GRAVITY] = r->v[LED_GRAVITY];
         goto fall;
 
     dazed:

@@ -115,7 +115,7 @@ class Recorder(lab.Lab):
 
     @staticmethod
     def told(o, x, y):
-        out = {"x": round(o["x"] - x, 2), "y": round(o["y"] - y, 2), "frame": o["frame"], "left": int(o["left"])}
+        out = {"x": round(o["x"] - x, 2), "y": round(o["y"] - y, 2), "frame": o["frame"], "left": int(o["left"]), "colors": o["colors"]}
         return out | {"act": o.get("action", o.get("id", 0))} | ({"hp": o["health"]} if "health" in o else {})
 
     def event(self, e):
@@ -157,7 +157,7 @@ def takes(name):
                 script = words(command) if isinstance(command, list) else tape(command, move.get("held", 0))
                 yield f"{path.stem}/{case}{i or ''}", {"script": script, "distance": own.get("distance", {}).get(case, distance), "guard": guard,
                                                 "air": own.get("air", 20 if move.get("only_in_air") else 0),
-                                                "foe": words(own["foe"]) if "foe" in own else ()}
+                                                "foe": words(own.get("foe_when_hit" if case == "hit" else "foe", own.get("foe", [])))}
 
 
 def fighter(job):

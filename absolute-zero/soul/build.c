@@ -508,6 +508,7 @@ static void strike_part(Build *b, int32_t part)
 typedef struct {
     Build *b;
     CastMove *move;
+    Body *body;
 } Walk;
 static void step_strikes(void *context, SoulStep *s)
 {
@@ -515,8 +516,18 @@ static void step_strikes(void *context, SoulStep *s)
     if (s->form == DO_RISE) strike_part(w->b, s->v[RISE_STRIKE]);
     if (s->form == DO_LEAP) strike_part(w->b, s->v[LEAP_STRIKE]);
     if (s->form == DO_STRIKE) strike_part(w->b, s->v[TRY_STRIKE]);
-    w->move->moves |= s->form == DO_MOVE;
-    w->move->passes |= s->form == DO_PASS;
+    if (s->form == DO_MOTION) {
+        strike_part(w->b, s->v[MOTION_STRIKE]);
+        for (SoulStep *p = &w->b->cast.book[s->v[MOTION_POSES]]; p->form != SOUL_NONE; ++p) {
+            if (p->v[POSE_PICTURE] < 0) continue;
+            const Word drawn = sprite_shape(w->body, p->v[POSE_PICTURE], 0);
+            align(w->b, 4);
+            p->v[POSE_PICTURE] = (int32_t)HERE(w->b); /* a script of one picture */
+            link(w->b, drawn);
+        }
+    }
+    w->move->moves |= s->form == DO_MOVE || s->form == DO_MOTION;
+    w->move->passes |= s->form == DO_PASS || (s->form == DO_MOTION && s->v[MOTION_PASSES]);
 }
 
 static void combos(Build *b, const Character *c, Image *image)
@@ -775,7 +786,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
         if (m->v[MOVE_GRAB] >= 0) cast->grab = (int)i;
         else {
             Character view = {.book = {.step = cast->book}};
-            character_steps(&view, m->v[MOVE_PROGRAM], step_strikes, &(Walk){b, m});
+            character_steps(&view, m->v[MOVE_PROGRAM], step_strikes, &(Walk){b, m, y});
         }
     }
     cast->shots = c->shots;

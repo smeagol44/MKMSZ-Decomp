@@ -44,6 +44,8 @@ O_XV, O_YV, O_X, O_Y, O_Z, O_PULL, O_FLAGS, O_SIZE, O_SIDE, O_FRAME, O_WHO, O_FL
 P_ENEMY, P_ENEMY_PROCESS, P_ACTION, P_STATE, P_GROUND, P_ID, P_OBJECT, P_CURSOR = (
     0x3BC, 0x3C0, 0x3F6, 0x3FA, 0x3F8, 0x40C, 0x418, 0x41C)
 
+O_COLORS, COLORS = 0x40, 0x8015D9F8  # which palette, and for each where it came from
+
 HOOKS = {
     "strike": 0x8003E620,   # record, no reaction; scaled by the donor to 80 % and 85 %
     "box": 0x8003E2A0,      # object, index, x, y, w, h
@@ -254,7 +256,7 @@ class Lab:
         frame = w(at + O_FRAME)
         return {"x": real(w(at + O_X)), "y": real(w(at + O_Y)), "xv": real(w(at + O_XV)), "yv": real(w(at + O_YV)),
                 "frame": frame - file if file and 0 <= frame - file < 0x80000 else frame, "left": bool(self.half(at + O_FLIP) & 0x10),
-                "flags": w(at + O_FLAGS), "size": w(at + O_SIZE), "z": signed(self.half(at + O_Z), 16)}
+                "flags": w(at + O_FLAGS), "size": w(at + O_SIZE), "z": signed(self.half(at + O_Z), 16), "colors": w(COLORS + 8 * (self.half(at + O_COLORS) & 0x7F))}
 
     def fighter(self, n):
         at = self.word(PLAYER[n])

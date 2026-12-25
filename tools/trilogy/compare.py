@@ -51,7 +51,7 @@ def donor(rows, names, start=None):
             elif e[0] == "box" and e[1] in (1, 0):
                 events.append(("strike", tuple(e[2:6]), e[7] >> 8 & 0xFF, e[7] & 0xFF, e[6] >> 8 & 0xFF))
             elif e[0] in ("sound", "shake", "jump"):
-                events.append((e[0], *e[2:]))
+                events.append(("his " * (e[1] == 2) + e[0], *e[2:]))
         out.append({"t": i / 2, "x": me["x"] - x, "y": me["y"] - y, "pic": names.get(me["frame"], f"{me['frame']:x}"), "left": me["left"], "act": me["act"], "foe": (foe["x"] - x, foe["y"] - y, foe["act"], foe["hp"], foe["left"]),
                     "shots": [(s["x"] - x, s["y"] - y, names.get(s["frame"], f"{s['frame'] & 0xFFFFFF:x}"), s["act"]) for s in r.get("shots", []) if s["act"] not in BLOOD], "events": events})
     return out

@@ -151,9 +151,11 @@ static int find_name(const CharacterName *list, unsigned count, const char *name
     return -1;
 }
 
+static int sprite(Reading *r, const Json *j, const char *name);
 static int find(void *context, int sort, const char *name)
 {
-    const Character *c = context;
+    Reading *r = context;
+    const Character *c = r->c;
     int n;
     switch ((NameSort)sort) {
     case NAME_ANIMATION: return character_animation(c, name);
@@ -162,6 +164,7 @@ static int find(void *context, int sort, const char *name)
     case NAME_EFFECT: return find_effect(c, name);
     case NAME_PROJECTILE: return find_name(c->shot_name, c->shots, name);
     case NAME_MOVE: return find_move(c, name);
+    case NAME_PICTURE: n = sprite(r, NULL, name); return wrong(r) ? SOUL_NONE : n;
     case NAME_REACTION: return (n = find_name(c->reaction_name, c->reactions, name)) >= 0 ? OWN_REACTION + n : stock_reaction(name);
     }
     return SOUL_NONE;
@@ -608,6 +611,8 @@ void character_steps(Character *c, int first, StepVisit visit, void *context)
         if (s->form == DO_REPEAT) character_steps(c, s->v[REPEAT_STEPS], visit, context);
         if (s->form == DO_STRIKE)
             for (int k = TRY_EVERY; k <= TRY_BLOCKED; ++k) character_steps(c, s->v[k], visit, context);
+        if (s->form == DO_MOTION)
+            for (int k = MOTION_HIT; k <= MOTION_BLOCKED; ++k) character_steps(c, s->v[k], visit, context);
     }
 }
 
@@ -619,7 +624,7 @@ typedef struct {
 static void takes_time(void *context, SoulStep *s)
 {
     *(bool *)context |= (UINT64_C(1) << s->form & (UINT64_C(1) << DO_ANIMATE | UINT64_C(1) << DO_NEXT | UINT64_C(1) << DO_FINISH | UINT64_C(1) << DO_WAIT | UINT64_C(1) << DO_CARRY | UINT64_C(1) << DO_SINK | UINT64_C(1) << DO_RISE |
-                                         UINT64_C(1) << DO_LEAP | UINT64_C(1) << DO_STRIKE | UINT64_C(1) << DO_SHAKE)) != 0;
+                                         UINT64_C(1) << DO_LEAP | UINT64_C(1) << DO_STRIKE | UINT64_C(1) << DO_SHAKE | UINT64_C(1) << DO_MOTION)) != 0;
 }
 
 static void plain(const Check *k, int animation, int frame)
@@ -652,8 +657,8 @@ static int depth(const Character *c, int first)
     int most = 0;
     for (int i = first; first >= 0 && c->book.step[i].form != SOUL_NONE; ++i) {
         const SoulStep *s = &c->book.step[i];
-        const int from = s->form == DO_CARRY ? CARRY_EVERY : s->form == DO_REPEAT ? REPEAT_STEPS : s->form == DO_STRIKE ? TRY_EVERY : 0;
-        for (int k = from; from && k <= (s->form == DO_STRIKE ? TRY_BLOCKED : from); ++k) {
+        const int from = s->form == DO_CARRY ? CARRY_EVERY : s->form == DO_REPEAT ? REPEAT_STEPS : s->form == DO_STRIKE ? TRY_EVERY : s->form == DO_MOTION ? MOTION_HIT : 0;
+        for (int k = from; from && k <= (s->form == DO_STRIKE ? TRY_BLOCKED : s->form == DO_MOTION ? MOTION_BLOCKED : from); ++k) {
             const int n = s->v[k] < 0 ? 0 : 1 + depth(c, s->v[k]);
             if (n > most) most = n;
         }
@@ -1000,6 +1005,7 @@ static void settle_step(void *context, SoulStep *s)
     int32_t *v = s->v;
     const int raise = c->ground - GROUND;
     if (s->form == DO_STRIKE) settle_strike(c, v[TRY_STRIKE], raise);
+    else if (s->form == DO_MOTION) settle_strike(c, v[MOTION_STRIKE], raise);
     else if (s->form == DO_RISE) settle_strike(c, v[RISE_STRIKE], raise);
     else if (s->form == DO_LEAP) settle_strike(c, v[LEAP_STRIKE], raise);
     else if (s->form == DO_HOLD) lower(&v[HOLD_Y], 2 * raise);
@@ -1044,7 +1050,7 @@ Character *character_open(const char *path, char error[SOUL_REASON])
         return NULL;
     }
     r->c = c;
-    c->book = (SoulBook){.steps = move_forms, .steps_count = STEP_FORMS, .find = find, .context = c, .file = SOUL_MANIFEST};
+    c->book = (SoulBook){.steps = move_forms, .steps_count = STEP_FORMS, .find = find, .context = r, .file = SOUL_MANIFEST};
     c->combo[0] = c->combo[1] = -1;
     for (int i = 0; i < POWERS; ++i) c->needs[i] = -1;
     for (int i = 0; i < VOICES_OF_PLAYER; ++i) c->voice[i] = -1;
