@@ -79,7 +79,7 @@ def words(script):
 
 
 class Recorder(lab.Lab):
-    def scene(self, one, script, distance=NEAR, guard=False, two=OPPONENT, most=420, air=0, quiet=16):
+    def scene(self, one, script, distance=NEAR, guard=False, two=OPPONENT, most=420, air=0, foe=(), quiet=16):
         """One take, into self.rows. `air` is the tick of a jump at which the command starts."""
 
         yield from self.load(one, two)
@@ -92,6 +92,7 @@ class Recorder(lab.Lab):
         for _ in range(16):
             yield
         pads = [p for n, p in script for _ in range(n)]
+        other = [p for n, p in foe for _ in range(n)]
         if air:
             pads = [lab.WAY["up"]] * 6 + [0] * (air - 6) + pads
         self.events()
@@ -99,6 +100,8 @@ class Recorder(lab.Lab):
         x, y = self.fighter(0)["x"], self.fighter(0)["y"]
         for tick in range(most):
             self.pad[0] = pads[tick] if tick < len(pads) else 0
+            if other:
+                self.pad[1] = other[tick] if tick < len(other) else 0
             yield
             row = {"me": self.told(self.fighter(0), x, y), "foe": self.told(self.fighter(1), x, y)}
             shots = [self.told(s, x, y) for s in self.others() if s["id"] not in SCENERY]
@@ -148,10 +151,13 @@ def takes(name):
         if own.get("skip"):
             continue
         for case, (distance, guard) in CASES.items():
+            if case not in own.get("cases", CASES):
+                continue
             for i, command in enumerate(own.get("commands", move["commands"][:1])):
                 script = words(command) if isinstance(command, list) else tape(command, move.get("held", 0))
                 yield f"{path.stem}/{case}{i or ''}", {"script": script, "distance": own.get("distance", {}).get(case, distance), "guard": guard,
-                                                "air": own.get("air", 20 if move.get("only_in_air") else 0)}
+                                                "air": own.get("air", 20 if move.get("only_in_air") else 0),
+                                                "foe": words(own["foe"]) if "foe" in own else ()}
 
 
 def fighter(job):
