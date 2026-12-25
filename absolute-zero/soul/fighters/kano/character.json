@@ -1,4 +1,5 @@
 {
+  "ground": 120,
   "run_rate": 3,
   "moves": ["knife", "blade-swipe", "choke", "cannonball", "rising-ball", "air-throw"],
   "keeps": ["spine-rip"],

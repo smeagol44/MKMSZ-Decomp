@@ -141,5 +141,21 @@
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
   "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
   "boomerang": [["boomerang-1", "boomerang-2", "boomerang-3"], ["boomerang-2", "boomerang-1"]],
-  "dash-kick": [["high-kick-1", "high-kick-2", "high-kick-3", "high-kick-4", "low-kick-1", "low-kick-2"]]
+  "dash-kick": [["high-kick-1", "high-kick-2", "high-kick-3", "high-kick-4", "low-kick-1", "low-kick-2"]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-3", "balance-4", "balance-5"]],
+  "cast": [["cast-1", "cast-2", "cast-3", "cast-4", "cast-5"]]
 }

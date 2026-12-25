@@ -1,4 +1,5 @@
 {
+  "ground": 118,
   "run_rate": 3,
   "moves": ["boomerang", "boomerang-high", "boomerang-low", "boomerang-back", "dash-kick", "glow"],
   "keeps": ["spine-rip"],

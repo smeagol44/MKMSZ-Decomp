@@ -1,4 +1,5 @@
 {
+  "ground": 121,
   "run_rate": 3,
   "moves": ["rings", "square-punch", "leg-grab", "bicycle-kick"],
   "keeps": ["spine-rip"],

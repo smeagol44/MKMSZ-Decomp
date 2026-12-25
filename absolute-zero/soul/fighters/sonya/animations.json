@@ -136,5 +136,21 @@
       "bicycle-4", "bicycle-5", "bicycle-6", "bicycle-7", "bicycle-8", "bicycle-9", "bicycle-8",
       "bicycle-7", "bicycle-6", "bicycle-5", {"loop": 0}
     ]
-  ]
+  ],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-3", "balance-4", "balance-5"]],
+  "cast": [["cast-1", "cast-2", "cast-3", "cast-4", "cast-5"]]
 }

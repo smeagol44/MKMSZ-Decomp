@@ -182,7 +182,18 @@
     "roll-3": {"frame": "0x26d4", "lower": 62},
     "roll-4": {"frame": "0x26e8", "lower": 62},
     "roll-5": {"frame": "0x26fc", "lower": 62},
-    "roll-6": {"frame": "0x2710", "lower": 62}
+    "roll-6": {"frame": "0x2710", "lower": 62},
+    "side-1": {"frame": "0x2e94"},
+    "balance-1": {"frame": "0x2d04"},
+    "balance-2": {"frame": "0x2d18"},
+    "balance-3": {"frame": "0x2d2c"},
+    "balance-4": {"frame": "0x2d40"},
+    "balance-5": {"frame": "0x2d54"},
+    "cast-1": {"frame": "0x20a8"},
+    "cast-2": {"frame": "0x20bc"},
+    "cast-3": {"frame": "0x20d0"},
+    "cast-4": {"frame": "0x20e4"},
+    "cast-5": {"frame": "0x20f8"}
   },
   "art": {
     "sai-1": {"frame": "0x38b8"},

@@ -16,6 +16,8 @@ typedef char CharacterName[SOUL_ID];
 typedef struct {
     CharacterName name;
     int width, height, x, y; /* x, y: from the left and upper edge to his place */
+    bool told;               /* his package says where that is */
+    bool leans;              /* a picture of a move that is shown on his own place */
     uint8_t *pixels;         /* numbers of colors, 0 for none */
 } CharacterPicture;
 typedef struct {
@@ -113,6 +115,7 @@ typedef struct Character {
     int body_colors; /* with 0 */
     uint16_t body_color[BODY_COLORS];
     int voice[VOICES_OF_PLAYER], throw_sound[THROW_STAGES], combo[2], knockback_damage, run_rate;
+    int ground;           /* how far his place lies above the ground in the package */
     unsigned keeps;       /* KEEP_* */
     int needs[POWERS];    /* the power whose place in the order counts instead, or -1 */
     int icon_look[POWERS];

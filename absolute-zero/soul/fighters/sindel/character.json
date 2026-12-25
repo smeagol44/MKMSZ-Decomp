@@ -1,4 +1,5 @@
 {
+  "ground": 119,
   "run_rate": 3,
   "moves": ["fireball", "air-fireball", "scream", "flight"],
   "keeps": ["spine-rip"],

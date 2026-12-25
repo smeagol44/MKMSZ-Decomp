@@ -148,6 +148,14 @@ float paragraph(Canvas &c, float x, float y, float size, float width, Color tint
     return y + size + 6;
 }
 
+const char *origin(const RosterMember &m)
+{
+    if (*m.file.error) return "This package is damaged.";
+    if (m.origin.fighter < 0) return "A package that somebody made.";
+    if (m.origin.changed) return m.origin.older ? "From an older version, and changed since." : "Changed by you since the import.";
+    return m.origin.older ? "Imported by an older version." : "From your Trilogy image.";
+}
+
 // Beside the list: the one in the selected row.
 void member(Canvas &c, const Hub &h, float a)
 {
@@ -172,8 +180,8 @@ void member(Canvas &c, const Hub &h, float a)
         paragraph(c, left + 28, y + 12, 17, right - left - 56, fade(MUTED, a), m->file.path);
         return;
     }
-    char text[80];
-    std::snprintf(text, sizeof text, "%u pictures, %u sounds", m->pictures, m->sounds);
+    char text[160];
+    std::snprintf(text, sizeof text, "%s  %u pictures, %u sounds.", origin(*m), m->pictures, m->sounds);
     c.text({left + 28, top + 58}, 17, fade(MUTED, a), text);
     if (m->width) {
         c.load(PORTRAIT, m->key, m->portrait, PORTRAIT_SIDE, PORTRAIT_SIDE, m->width, m->height);
@@ -190,8 +198,15 @@ void member(Canvas &c, const Hub &h, float a)
     }
 }
 
-const char *title(const Hub &h)
+std::string title(const Hub &h)
 {
+    const RosterMember *who = hub_target(&h);
+    if (who && (h.screen == HUB_MEMBER || h.screen == HUB_SURE)) {
+        std::string name = who->file.name;
+        for (char &c : name)
+            if (c >= 'a' && c <= 'z') c = char(c - 32);
+        return h.screen == HUB_MEMBER ? name : h.sure == HUB_DELETE ? "DELETE " + name + "?" : "IMPORT " + name + " AGAIN?";
+    }
     switch (h.screen) {
     case HUB_HOME: return "RANDOMIZER";
     case HUB_TALE: return "STORY";
@@ -208,6 +223,13 @@ const char *title(const Hub &h)
 
 const char *subtitle(const Hub &h)
 {
+    const RosterMember *who = hub_target(&h);
+    if (who && h.screen == HUB_MEMBER) return origin(*who);
+    if (who && h.screen == HUB_SURE) {
+        if (h.sure != HUB_DELETE) return "The new copy has none of your changes. The changed package moves to the folder characters-kept.";
+        return roster_guarded(who) ? "The package moves to the folder characters-kept, so nothing of it is lost."
+                                   : "The package is deleted. An import from ROM brings the fighter back.";
+    }
     switch (h.screen) {
     case HUB_HOME: return "Eight open stages. Keys, powers and items lie somewhere else each time.";
     case HUB_TALE: return "The original campaign, from Temple to Fortress.";
@@ -231,7 +253,7 @@ void draw_hub(Canvas &c, const Hub &h, const Front &f, float screen)
         status(c, h, a);
         note = 548;
     } else {
-        c.text({MIDDLE, tall ? 52.f : 160.f}, 28, fade(TEXT, a), title(h), .5f, 8, true);
+        c.text({MIDDLE, tall ? 52.f : 160.f}, 28, fade(TEXT, a), title(h).c_str(), .5f, 8, true);
         if (!tall) c.text({MIDDLE, 206}, 20, fade(MUTED, a), subtitle(h), .5f);
     }
     const int first = tall ? h.top : 0, last = tall ? std::min(h.top + int(HUB_VISIBLE), h.count) : h.count;

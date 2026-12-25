@@ -188,7 +188,18 @@
     "spear-5": {"frame": "0x3394"},
     "spear-6": {"frame": "0x33a8"},
     "spear-7": {"frame": "0x33bc"},
-    "air-reach-1": {"frame": "0x29d0"}
+    "air-reach-1": {"frame": "0x29d0"},
+    "side-1": {"frame": "0x2c80"},
+    "balance-1": {"frame": "0x2af0"},
+    "balance-2": {"frame": "0x2b04"},
+    "balance-3": {"frame": "0x2b18"},
+    "balance-4": {"frame": "0x2b2c"},
+    "balance-5": {"frame": "0x2b40"},
+    "cast-1": {"frame": "0x2048"},
+    "cast-2": {"frame": "0x205c"},
+    "cast-3": {"frame": "0x2070"},
+    "cast-4": {"frame": "0x2084"},
+    "cast-5": {"frame": "0x2098"}
   },
   "art": {
     "spear-1": {"frame": "0x33d0", "origin": [250, -16]},

@@ -1,0 +1,141 @@
+character	place	result	dots apart	shown
+baraka	pickup	good	0	high-punch-1 high-punch-2 low-punch-1 high-punch-2 high-punch-1
+baraka	rope	good	6	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2
+baraka	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+baraka	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+baraka	stands	good, -4 (the game's own fighter: -3)	0	stance-1:-4 high-punch-1:-2 high-punch-2:-2 low-punch-1:-2
+classic-sub-zero	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+classic-sub-zero	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+classic-sub-zero	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+classic-sub-zero	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+classic-sub-zero	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-2
+cyber-smoke	pickup	good	0	high-punch-1 low-punch-1 high-punch-8 low-punch-1 high-punch-1
+cyber-smoke	rope	good	6	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+cyber-smoke	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+cyber-smoke	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-1 balance-3 balance-4
+cyber-smoke	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 high-punch-8:-3
+cyrax	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+cyrax	rope	good	6	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+cyrax	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+cyrax	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-1 balance-3 balance-4
+cyrax	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-3
+ermac	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+ermac	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+ermac	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+ermac	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+ermac	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-2
+jade	pickup	good	0	uppercut-6 high-punch-1 low-punch-1 high-punch-1 uppercut-6
+jade	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+jade	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+jade	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+jade	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 uppercut-6:-2 high-punch-1:-2 low-punch-1:-1
+jax	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+jax	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+jax	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+jax	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+jax	stands	good, -2 (the game's own fighter: -3)	0	stance-1:-2 low-punch-1:-1 low-punch-2:-1 low-punch-3:-1
+johnny-cage	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+johnny-cage	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+johnny-cage	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+johnny-cage	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4 balance-5
+johnny-cage	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 low-punch-1:-3 low-punch-2:-3 low-punch-3:-3
+kabal	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+kabal	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+kabal	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+kabal	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+kabal	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 low-punch-1:-3 low-punch-2:-3 low-punch-3:-3
+kano	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+kano	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+kano	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+kano	post	good	0	forward-flip-1 duck-3 balance-1 turn-2 balance-2 balance-3
+kano	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-2 low-punch-1:-2 low-punch-2:-2
+khameleon	pickup	good	0	uppercut-6 high-punch-1 low-punch-1 high-punch-1 uppercut-6
+khameleon	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+khameleon	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+khameleon	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+khameleon	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 uppercut-6:-2 high-punch-1:-2 low-punch-1:-1
+kitana	pickup	good	0	uppercut-6 high-punch-1 low-punch-1 high-punch-1 uppercut-6
+kitana	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+kitana	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+kitana	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+kitana	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 uppercut-6:-2 high-punch-1:-2 low-punch-1:-1
+kung-lao	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+kung-lao	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+kung-lao	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+kung-lao	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4 balance-5
+kung-lao	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 low-punch-1:-2 low-punch-2:-2 low-punch-3:-1
+liu-kang	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+liu-kang	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+liu-kang	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+liu-kang	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+liu-kang	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 low-punch-1:-4 low-punch-2:-3 low-punch-3:-4
+mileena	pickup	good	0	uppercut-6 high-punch-1 low-punch-1 high-punch-1 uppercut-6
+mileena	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+mileena	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+mileena	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+mileena	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 uppercut-6:-2 high-punch-1:-2 low-punch-1:-1
+nightwolf	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+nightwolf	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+nightwolf	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+nightwolf	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+nightwolf	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 low-punch-1:-2 low-punch-2:-2 low-punch-3:-2
+noob-saibot	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+noob-saibot	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+noob-saibot	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+noob-saibot	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+noob-saibot	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-2
+rain	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+rain	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+rain	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+rain	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+rain	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-2
+rayden	pickup	good	0	uppercut-7 low-punch-1 high-punch-6 low-punch-1 uppercut-7
+rayden	rope	good	6	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2
+rayden	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+rayden	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+rayden	stands	good, -2 (the game's own fighter: -3)	0	stance-1:-2 uppercut-7:0 low-punch-1:0 high-punch-6:1
+reptile	pickup	good	0	high-punch-1 low-punch-1 high-punch-8 low-punch-1 high-punch-1
+reptile	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+reptile	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+reptile	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+reptile	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 high-punch-8:-2
+scorpion	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+scorpion	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+scorpion	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+scorpion	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+scorpion	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-2
+sektor	pickup	good	0	high-punch-1 low-punch-1 high-punch-8 low-punch-1 high-punch-1
+sektor	rope	good	6	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+sektor	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+sektor	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-1 balance-3 balance-4
+sektor	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 high-punch-8:-3
+shang-tsung	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+shang-tsung	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+shang-tsung	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+shang-tsung	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+shang-tsung	stands	good, -2 (the game's own fighter: -3)	0	stance-1:-2 high-punch-1:-3 low-punch-1:-2 low-punch-2:-1
+sheeva	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+sheeva	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+sheeva	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+sheeva	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3
+sheeva	stands	good, -2 (the game's own fighter: -3)	0	stance-1:-2 low-punch-1:-2 low-punch-2:-2 low-punch-3:-2
+sindel	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+sindel	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+sindel	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+sindel	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+sindel	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-3
+smoke	pickup	good	0	high-punch-1 low-punch-1 low-punch-2 low-punch-1 high-punch-1
+smoke	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+smoke	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+smoke	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+smoke	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 high-punch-1:-3 low-punch-1:-3 low-punch-2:-2
+sonya	pickup	good	0	low-punch-1 low-punch-2 low-punch-3 low-punch-2 low-punch-1
+sonya	rope	good	3	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-1 jump-2
+sonya	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+sonya	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+sonya	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 low-punch-1:-4 low-punch-2:-4 low-punch-3:-4
+stryker	pickup	good	0	low-punch-1 low-punch-2 low-punch-1
+stryker	rope	good	0	rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-2 rope-climb-3 rope-climb-4 rope-climb-5 rope-climb-6 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 rope-climb-3 rope-climb-2 rope-climb-1 rope-climb-6 rope-climb-5 rope-climb-4 jump-2 jump-3
+stryker	ledge	good	0	ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3 ledge-hang-1 ledge-hang-2 ledge-hang-1 ledge-hang-3
+stryker	post	good	0	forward-flip-1 duck-3 balance-1 balance-2 balance-3 balance-4
+stryker	stands	good, -3 (the game's own fighter: -3)	0	stance-1:-3 low-punch-1:-3 low-punch-2:-3 low-punch-3:-3

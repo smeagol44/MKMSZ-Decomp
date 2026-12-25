@@ -5,7 +5,8 @@ A package holds a character's definitions, pictures, colors, sounds, commands an
 moves in open formats. Adding or changing one needs a text editor and a paint
 program, not a compiler. [SOUL I](campaigns/soul/soul1.md) reports how it was made
 and checked, [SOUL II](campaigns/soul/soul2.md) how it learned the rest of the
-Trilogy's fighters. [All of them with their moves](soul-characters.md).
+Trilogy's fighters, and [SOUL III](campaigns/soul/soul3.md) how they stand, climb and
+are kept up to date. [All of them with their moves](soul-characters.md).
 
 * [Install and play](#install-and-play)
 * [Make a character](#make-a-character)
@@ -23,7 +24,8 @@ Open **Extras** in the main menu, then **S.O.U.L.**
 |---|---|
 | Import character, From ROM | Takes your own Mortal Kombat Trilogy image (N64, USA, Rev. 2; `.z64`, `.v64` or `.n64`). |
 | Import character, From package | Takes a `.soul` file. Dropping either on the window does the same while one of these screens is open. |
-| Manage characters | Everybody who is installed, with portrait, moves and commands. A damaged package shows its first mistake with file and line. |
+| Manage characters | Everybody who is installed, with portrait, moves and commands. A damaged package shows its first mistake with file and line. Choosing one leads to **Import again** and **Delete**. |
+| Update characters | Only there if an older version imported some of them. Imports those again. |
 | Add an example | In that list. Writes *Ember*, a complete character to play and to change. It needs no other game. |
 | Open their folder | In that list. Shows where packages lie: `characters/` in the application's data folder. |
 
@@ -31,11 +33,29 @@ Everybody who is installed can play in both modes. Who plays is chosen under **P
 in **Story** and in **Randomizer**, under **Character**. If the chosen one is missing or
 damaged, the menu says so and doesn't start with somebody else.
 
+**Settings**, Scorpion in Temple, puts anybody else in the place of the opponent whom the
+player meets there, with the game's own way to fight ([how](soul-instances.md)).
+
 The image is read once. Its 28 fighters become 28 folders in a few seconds, and
-later launches need only those. An import never touches a
-character that is already installed: delete his folder to import him again, for example
-to get the finer colors and sounds that Sektor, Reptile, Rayden and Cyber Smoke have now. Only
-"Toasty!" and the voices of Temple's opening still read the image itself.
+later launches need only those. Only "Toasty!" and the voices of Temple's opening still
+read the image itself.
+
+### Update, import again and delete
+
+An import writes `imported.json` into each package. It says which donor the package came from and
+holds a digest of all its files, so the application can tell three cases apart, also for packages of
+SOUL I and II, which had no such file:
+
+| The package | An import or an update |
+|---|---|
+| Is as an import left it, but older | Writes the new one in its place |
+| Is as an import left it, and up to date | Leaves it |
+| Was changed, or somebody else made it | Leaves it, and says so |
+
+**Import again**, for one character, also works on a changed one. It asks first. What you changed isn't
+lost: the old package moves to `characters-kept/`, beside `characters/`. **Delete** does the same with a
+changed or self-made package and removes an untouched one, which the image can bring back. If a story or a run
+plays that character, the question says so, and it goes on with Sub-Zero. Saves stay as they are.
 
 Packages made from an image contain pictures and sounds of that game. They are for
 your own use. Don't pass them on.
@@ -81,6 +101,8 @@ If both exist for one character, the folder counts.
 | `character.json` | Moves, powers, voices, combos, outfits |
 | `animations.json` | What the player's states show |
 | `moves/NAME.json` | A move: its command, cost and program |
+| `poses.json` | Optional: which [poses to make](soul-poses.md) out of his others |
+| `imported.json` | Written by an import. Not needed, and best left alone |
 | `projectiles.json`, `reactions.json` | What moves throw, and what happens to whom they hit |
 | `art.json`, `effects.json` | How the pictures of moves are put together |
 | `palettes.json` | The colors: `body`, and one list for each palette of a move |
@@ -94,7 +116,8 @@ If both exist for one character, the folder counts.
 
 `soul` is the version of the format. A program that knows only older versions
 refuses the package and says so. `game` names the vocabulary that the definitions
-use. `revision` is the author's own count.
+use. `revision` is the author's own count. For the Trilogy's fighters it rises when an import writes something else than before,
+which is how an older package is told.
 
 **Names** use `a` to `z`, `0` to `9`, `-` and `_`, up to 39 letters. **Pictures** are
 PNG: with a palette (its colors are matched to the package's lists), or with 32 bits
@@ -114,9 +137,10 @@ isn't known is a mistake, so that a typing error can't pass in silence.
 | `rate` of an animation | Steps for each picture |
 | `box` | `[far, top, width, height]`: the edge farthest ahead of him and the upper edge, then the size |
 
-The character's place is a point 120 dots above his feet. Without an entry in
+The character's place is a point above his feet: so many dots above the ground as `ground` in
+`character.json` says, 119 without it. An origin counts from the upper left corner of the picture. Without an entry in
 `origins.json` a sprite stands on the ground in the middle, and a picture of a move
-lies around its place.
+lies around its place. The strikes, projectiles and effects of a fighter with another `ground` move with it.
 
 ### character.json
 
@@ -133,6 +157,7 @@ lies around its place.
 | `overdrive` | Colors and time of the pulse for Polar Blast's Cryo Overdrive |
 | `puffs` | An effect that he gives off in bursts, like smoke |
 | `run_rate` | Steps for each picture while running |
+| `ground` | How many dots his place lies above the ground, 60 to 200. Usually 119. Each of the Trilogy's fighters has his own, from 112 to 132 |
 
 A move takes the place of one **power**: `ice-blast`, `directional-ice`,
 `air-ice-blast`, `ice-clone`, `ice-shatter`, `super-slide`, `freeze-on-contact` or
@@ -145,7 +170,13 @@ to everybody from the start.
 Each name has up to eight phases, and each phase is a list. The game asks for the
 player's states by name: `stance`, `walk-forward`, `jump`, `high-punch`, `throw` and
 so on. A state that is missing falls back to `stance`. `combo-2`, `combo-3` and `combo-4` are
-room for more pictures of combos. All other names are for moves. An animation that ends without
+room for more pictures of combos. `impaled` is for Earth's spikes and is the end of `knockdown` without it.
+
+Eight more take their places in scripts that the game keeps for itself, on ropes, ledges and posts
+and for calling powers: `rope-climb`, `rope-turn`, `rope-catch`, `rope-hit`, `ledge-grab`, `ledge-hang`, `balance`
+and `cast`. Any number of pictures is spread over [the places there](soul-poses.md#where-they-go-in-the-game).
+
+ All other names are for moves. An animation that ends without
 a loop stays on its last picture.
 
 | Item | Meaning |
@@ -268,7 +299,7 @@ one who guards takes the `blocked_damage`. The reaction is one of the game's (`h
 
 ## Limits
 
-* One character is loaded at a time, as the player. Enemies and bosses are the game's.
+* One character plays. A second one can stand in for Temple's Scorpion, as a body without moves of his own: [several fighters](soul-instances.md). All other enemies are the game's.
 * 12 moves, 16 commands, 8 projectiles, 6 reactions, 28 sounds of his own (waves) and 48
   names for sounds, 512 poses, 128 pictures of moves and 24 palettes. Everything together has 704 KiB of the game's memory. A stage doesn't
   open with a character who needs more, and says so.
@@ -291,6 +322,7 @@ one who guards takes the `blocked_damage`. The reaction is one of the game's (`h
 | Running moves, projectiles and reactions | [act.c](../absolute-zero/soul/act.c) |
 | Taking the Trilogy's fighters out of the owner's image | [extract.c](../absolute-zero/soul/extract.c), [fighters/](../absolute-zero/soul/fighters/) |
 | The example | [starter.c](../absolute-zero/soul/starter.c), [starter/](../absolute-zero/soul/starter/) |
+| Poses made out of others | [poses.c](../absolute-zero/soul/poses.c), [cutout.c](../byward/soul/cutout.c) |
 | Installed packages | [roster.c](../absolute-zero/soul/roster.c) |
 
 **The Trilogy's fighters.** A folder under `fighters/` holds the definitions of one and

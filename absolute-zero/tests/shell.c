@@ -91,7 +91,7 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
     const Front *front = f->front;
     static unsigned frames, waited;
     if (done < acts) waited = 0;
-    if (++frames > 6000) {
+    if (++frames > 6000) { /* since the last step */
         fprintf(stderr, "Stuck on screen %d\n", front->screen);
         exit(1);
     }
@@ -114,6 +114,7 @@ Present present(Renderer *r, Picture draw, const void *frame, const char *captur
     }
     if (SDL_GetTicks() - still < 30) return PRESENT_OK;
     const Act *a = &script[done++];
+    frames = 0;
     if (front->screen != a->on) {
         fprintf(stderr, "Step %u expected screen %d, found %d\n", done, a->on, front->screen);
         fault = true;
@@ -280,6 +281,28 @@ static int randomizer(SDL_Window *window)
     CHECK(!strcmp(choices_character(&h->tale)->file.id, "zoe"));
     shell_randomizer(&shell);
     CHECK(strstr(h->notice, "is damaged") && !h->good);
+
+    /* Deleting asks first, with the safe answer in front. The package is
+     * somebody's own, so it is kept, and the story goes on with Sub-Zero. */
+    desk_enter(&shell.desk, HUB_SOUL);
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(DOWN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN), PRESS(RETURN), PRESS(RETURN)));
+    CHECK(!fault && h->screen == HUB_MEMBER && !strcmp(hub_target(h)->file.id, "zoe") && h->draft.roster->count == 2);
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(RETURN)));
+    CHECK(!fault && h->screen == HUB_SURE && strstr(hub_loss(h), "story"));
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(DOWN), PRESS(RETURN)));
+    CHECK(!fault && hub_manages(h) && h->draft.roster->count == 1 && h->good && strstr(h->notice, "characters-kept/zoe.soul"));
+    CHECK(!SDL_GetPathInfo("characters/zoe.soul", NULL) && SDL_GetPathInfo("characters-kept/zoe.soul", NULL));
+    CHECK(!h->tale.value[CHOICE_FIGHTER] && !*h->tale.absent && !strcmp(h->draft.absent, "example"));
+    story = SDL_LoadFile("story.txt", NULL);
+    CHECK(story && !strstr(story, "zoe"));
+    SDL_free(story);
+    /* A damaged one can go as well. */
+    shell.quit = false;
+    CHECK(!FOLLOW(PRESS(UP), PRESS(DOWN), PRESS(RETURN), PRESS(RETURN), PRESS(DOWN), PRESS(RETURN)));
+    CHECK(!fault && !h->draft.roster->count && SDL_GetPathInfo("characters-kept/example", NULL) && !*h->draft.absent);
     shell_close(&shell);
     return 0;
 }

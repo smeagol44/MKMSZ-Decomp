@@ -131,5 +131,21 @@
   "fury": [["fury-1"], ["fury-2", "fury-3", "fury-4", "fury-5", "fury-6", "fury-5", "fury-4", "fury-3"]],
   "swipe": [["combo-4", "combo-5", "combo-6", "combo-7"]],
   "spin": [["spin-1", "spin-2", "spin-3", "spin-4", "spin-5", "spin-4", "spin-3", "spin-2", {"loop": 0}]],
-  "fury-loop": [["fury-4", "fury-5", "fury-6", "fury-5", "fury-4", "fury-3"]]
+  "fury-loop": [["fury-4", "fury-5", "fury-6", "fury-5", "fury-4", "fury-3"]],
+  "rope-climb": [
+    [
+      "rope-climb-1", "rope-climb-2", "rope-climb-3", "rope-climb-3", "rope-climb-4", "rope-climb-5",
+      "rope-climb-6", "rope-climb-6"
+    ]
+  ],
+  "rope-turn": [["rope-climb-2", "rope-climb-1", "rope-climb-1"]],
+  "ledge-grab": [
+    [
+      "ledge-hang-1", "ledge-hang-1", "ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1",
+      "ledge-hang-3", "ledge-hang-3"
+    ]
+  ],
+  "ledge-hang": [["ledge-hang-1", "ledge-hang-2", "ledge-hang-2", "ledge-hang-1", "ledge-hang-3", "ledge-hang-3"]],
+  "balance": [["balance-1", "balance-2", "balance-3", "balance-4", "balance-5"]],
+  "cast": [["cast-1", "cast-1", "cast-1", "cast-2", "cast-2"]]
 }

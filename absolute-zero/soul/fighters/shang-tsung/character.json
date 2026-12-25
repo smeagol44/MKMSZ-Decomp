@@ -1,4 +1,5 @@
 {
+  "ground": 112,
   "run_rate": 3,
   "moves": ["skull", "skulls-2", "skulls-3", "volcanic-skulls"],
   "keeps": ["spine-rip"],

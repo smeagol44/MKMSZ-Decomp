@@ -16,6 +16,7 @@ typedef struct Desk {
     uint8_t *rom;        /* the clean image, once it is needed */
     Randomizer *engine;  /* of the game that was opened last */
     char *donor;         /* path of the other image */
+    HubRequest waiting;  /* for that image: HUB_AGAIN, HUB_UPDATE or HUB_NOTHING */
     StageMap map;
     RunPicture picture;
     bool story;          /* the open game has no run */

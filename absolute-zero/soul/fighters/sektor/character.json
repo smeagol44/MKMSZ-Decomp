@@ -1,4 +1,5 @@
 {
+  "ground": 124,
   "run_rate": 3,
   "moves": ["straight-missile", "teleport-uppercut", "homing-missile", "double-missile"],
   "keeps": ["spine-rip", "polar-blast"],

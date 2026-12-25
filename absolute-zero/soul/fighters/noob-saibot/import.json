@@ -188,7 +188,18 @@
     "flipped-5": {"frame": "0x2bb8"},
     "fireball-1": {"frame": "0x364c"},
     "fireball-2": {"frame": "0x3660"},
-    "fireball-3": {"frame": "0x3674"}
+    "fireball-3": {"frame": "0x3674"},
+    "side-1": {"frame": "0x2c80"},
+    "balance-1": {"frame": "0x2af0"},
+    "balance-2": {"frame": "0x2b04"},
+    "balance-3": {"frame": "0x2b18"},
+    "balance-4": {"frame": "0x2b2c"},
+    "balance-5": {"frame": "0x2b40"},
+    "cast-1": {"frame": "0x2048"},
+    "cast-2": {"frame": "0x205c"},
+    "cast-3": {"frame": "0x2070"},
+    "cast-4": {"frame": "0x2084"},
+    "cast-5": {"frame": "0x2098"}
   },
   "art": {
     "cloud-1": {"frame": "0x3730"},

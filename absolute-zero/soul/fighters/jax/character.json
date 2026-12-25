@@ -1,4 +1,5 @@
 {
+  "ground": 132,
   "run_rate": 3,
   "moves": ["missile", "double-missile", "gotcha", "dash-punch", "ground-pound", "air-throw"],
   "keeps": ["spine-rip"],

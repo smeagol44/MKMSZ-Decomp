@@ -20,7 +20,8 @@ bool soul_folder(const char *path); /* make it, and the folders above */
  * False if it can't be read. `visit` may be NULL. */
 typedef void (*SoulVisit)(void *context, const char *name, bool folder);
 bool soul_list(const char *path, bool deep, SoulVisit visit, void *context);
-/* A folder with everything in it. Refuses one without a manifest. */
+/* A package: a folder with everything in it, or one file with the ending
+ * .soul. Refuses a folder without a manifest. */
 bool soul_remove(const char *path);
 bool soul_rename(const char *from, const char *to);
 
@@ -45,6 +46,10 @@ void soul_close(SoulPackage *package);
 uint8_t *soul_read(const SoulPackage *package, const char *name, size_t *size, char error[SOUL_REASON]);
 unsigned soul_count(const SoulPackage *package);
 const char *soul_name(const SoulPackage *package, unsigned index); /* sorted */
+/* A number for all names and contents except the file `but` (or NULL), the
+ * same for a folder and for one file. 0 if something can't be read. It finds
+ * changes that somebody made. It doesn't prove who made a package. */
+uint64_t soul_digest(const SoulPackage *package, const char *but);
 /* The same package as one file. */
 bool soul_pack(const SoulPackage *package, const char *path, char error[SOUL_REASON]);
 

@@ -1,4 +1,5 @@
 {
+  "ground": 122,
   "run_rate": 3,
   "moves": ["spark", "blade-fury", "blade-spin", "blade-swipe"],
   "keeps": ["spine-rip"],
