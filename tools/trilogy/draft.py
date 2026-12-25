@@ -185,8 +185,9 @@ def thinned(points, close=2.0):
     return [points[0], points[-1]] if far <= close else thinned(points[: at + 1], close)[:-1] + thinned(points[at:], close)
 
 
-def taken(rows, at, end):
-    """What happened to the enemy between two ticks, as a reaction. Its speeds count away from him, and those of `led` ahead of him."""
+def taken(rows, at, end, alone=False):
+    """What happened to the enemy between two ticks, as a reaction. Its speeds count away from him, and those of `led` ahead of him.
+    The places of `led` count from him, or from where the enemy was if he is thrown about `alone`."""
 
     if end >= len(rows) and isinstance(rows, Rows):
         rows, end = rows.whole, len(rows.whole)
@@ -237,8 +238,15 @@ def taken(rows, at, end):
     fly = {"x": tidy(2 * away * sorted(vx[first + 1 : down])[(down - first - 1) // 2], 1), "y": tidy(2 * vy[first] - 3 * g, 1), "gravity": tidy(4 * g, 2)}
     if first <= 3:
         return {"do": "knockback"} | fly
+    alone = alone or rows[at - 1]["foe"][1] > -30 and next((i for i, r in enumerate(rows[at:]) if r["act"] in REST), len(rows)) < first - 4
+    if alone:
+        away = -1 if x0 < rows[at - 1]["x"] - 1 else 1
+        fly["x"] = tidy(2 * away * sorted(vx[first + 1 : down])[(down - first - 1) // 2], 1)
     places, was = [], 0
-    points = thinned([(i + 1, (foe[i][0] - rows[at + i]["x"]) * (-1 if rows[at + i]["left"] else 1), foe[i][1] - y0 - min(rows[at + i]["y"], 0)) for i in range(first)])
+    if alone:
+        points = thinned([(i + 1, (foe[i][0] - x0) * away, min(foe[i][1] - y0, 0)) for i in range(first)])
+    else:
+        points = thinned([(i + 1, (foe[i][0] - rows[at + i]["x"]) * (-1 if rows[at + i]["left"] else 1), foe[i][1] - y0 - min(rows[at + i]["y"], 0)) for i in range(first)])
     for t, x, y in points:
         if t > was:
             places.append({"ticks": t - was, "x": tidy(x, 0), "y": tidy(y, 0)})
@@ -248,6 +256,15 @@ def taken(rows, at, end):
     for i in range(1, len(places)):  # the same animation goes on
         if places[i]["pose"] == "fall" and places[i - 1]["pose"] in ("fall", "next"):
             places[i]["pose"] = "next"
+    if alone:  # what he loses on the way
+        for i, n in losses(rows):
+            if at + 3 < i <= at + first + 3:
+                t, k = 0, 0
+                while k + 1 < len(places) and t + places[k]["ticks"] + at <= i:
+                    t += places[k]["ticks"]
+                    k += 1
+                places[k]["damage"] = n
+        fly["alone"] = True
     return {"do": "led", "places": [{k: v for k, v in p.items() if v not in ("same",)} for p in places]} | fly
 
 
@@ -588,6 +605,8 @@ class Draft:
                         made = self.strike(e, rows, at, next_strike(rows, at)) if at else None
                     if made:
                         step |= {"strike": made} | ({"strike_from": f - a} if f > a else {}) | {"strike_ticks": t - f}
+                        if rows[f]["left"] != rows[0]["left"] and all(abs(r["x"]) < 20 for r in rows[: f + 1]):  # he spins
+                            step["strikes_behind"] = True
                         if hit:
                             step["hit"] = hit
                         if blocked:

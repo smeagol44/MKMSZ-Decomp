@@ -301,6 +301,17 @@ static Word record_of(const Act *x, int32_t part)
     return (Word)x->cast->book[part].v[STRIKE_PLACE];
 }
 
+/* A strike of a motion. While he spins he may look away from the one he hits. */
+static bool motion_strikes(Act *x, const int32_t *q, bool *blocked)
+{
+    Machine *s = x->s;
+    const Word a = actor(s), behind = q[MOTION_BEHIND] ? LEFT : 0;
+    PH(a + A_FLAGS, H(a + A_FLAGS) ^ behind);
+    const bool hit = strike(x, record_of(x, q[MOTION_STRIKE]), blocked);
+    PH(a + A_FLAGS, H(a + A_FLAGS) ^ behind);
+    return hit;
+}
+
 static Word create(Act *x, int class, ActKind kind, int index)
 {
     Machine *s = x->s;
@@ -705,6 +716,12 @@ static void quake_process(Act *x)
     }
 }
 
+static void say(Act *x, const int32_t *sound, int32_t step) /* its name, when, and how often */
+{
+    const int32_t late = step + 1 - sound[1];
+    if (sound[0] >= 0 && (!late || (late > 0 && sound[2] && late % sound[2] == 0))) play(x, sound[0]);
+}
+
 /* The game lets nobody touch an actor with this mark. */
 enum { UNTOUCHED = 0x100 };
 static void shield_process(Act *x)
@@ -726,6 +743,7 @@ static void shield_process(Act *x)
                 PH(a + A_FLAGS, on ? H(a + A_FLAGS) & ~LIT : H(a + A_FLAGS) | v[WAS_LIT]);
                 tint(s, a, on ? (uint32_t)blink[BLINK_COLOR] : 0x808080);
             }
+            say(x, &step[SHIELD_SOUND], v[COUNT]);
             SLEEP(1, 1);
         }
         if (a && W(NOTE(N_SHIELD)) == v[WHICH]) {
@@ -1154,7 +1172,7 @@ static void action(Act *x)
                     }
                 }
                 bool blocked;
-                if (v[FALLEN] == MOTION_STRIKES && !v[COUNT] && strike(x, record_of(x, q[MOTION_STRIKE]), &blocked)) {
+                if (v[FALLEN] == MOTION_STRIKES && !v[COUNT] && motion_strikes(x, q, &blocked)) {
                     v[COUNT] = 1;
                     const int32_t after = q[blocked ? MOTION_BLOCKED : MOTION_HIT];
                     if (after >= 0) {
@@ -1885,11 +1903,6 @@ static void held_in_air(Machine *s, Word a, int32_t y)
 }
 
 /* What somebody says `step` steps after he was hit, once or again and again. */
-static void say(Act *x, const int32_t *sound, int32_t step) /* its name, when, and how often */
-{
-    const int32_t late = step + 1 - sound[1];
-    if (sound[0] >= 0 && (!late || late > 0 && sound[2] && late % sound[2] == 0)) play(x, sound[0]);
-}
 
 /* Away from him, while something holds him up. `rest` keeps what is less than half a dot. */
 static void drift(Machine *s, const int32_t *lifted, int32_t step, int32_t *rest)
@@ -1902,7 +1915,7 @@ static void drift(Machine *s, const int32_t *lifted, int32_t step, int32_t *rest
 
 static void reaction(Act *x)
 {
-    enum { X, Y, GRAVITY, DISTANCE, COUNT, GAP, STALLED, SOUND_IN, SPEED };
+    enum { X, Y, GRAVITY, DISTANCE, COUNT, GAP, STALLED, SOUND_IN, SPEED, FROM_X, FROM_Y, FROM_LEFT };
     enum { FALL_POSE = 0x1e, HIT_POSE = 0x20, NEAR_WALL = 16, STALLS = 3, PULL_LONGEST = 40 };
     Machine *s = x->s;
     int32_t *v = x->v;
@@ -2058,6 +2071,12 @@ static void reaction(Act *x)
         v[X] = W(actor(s) + A_X) - W(player_actor(s) + A_X);
         if (H(player_actor(s) + A_FLAGS) & LEFT) v[X] = -v[X];
         v[Y] = W(actor(s) + A_Y) - W(player_actor(s) + A_Y);
+        if (r->v[LED_ALONE]) { /* from where he was, whatever the other one does now */
+            v[FROM_LEFT] = v[X] < 0 ? !(H(player_actor(s) + A_FLAGS) & LEFT) : (H(player_actor(s) + A_FLAGS) & LEFT) != 0;
+            v[FROM_X] = W(actor(s) + A_X);
+            v[FROM_Y] = W(actor(s) + A_Y);
+            v[X] = v[Y] = 0;
+        }
         v[GAP] = -1;
         for (v[COUNT] = 0;; v[COUNT] += 2) {
             const int32_t *at = NULL;
@@ -2066,8 +2085,16 @@ static void reaction(Act *x)
                 at = x->cast->book[i].v;
                 if (v[COUNT] < from + at[LEAD_TICKS]) break;
             }
-            if (x->cast->book[i].form == SOUL_NONE || H(player(s) + C_ACTION) != SPECIAL) break;
+            if (x->cast->book[i].form == SOUL_NONE || (!r->v[LED_ALONE] && H(player(s) + C_ACTION) != SPECIAL)) break;
             if (v[GAP] != i) {
+                /* Two places may share a step. */
+                for (int k = v[GAP] < 0 ? r->v[LED_PLACES] : v[GAP] + 1; k <= i; ++k) {
+                    const int32_t *there = x->cast->book[k].v;
+                    play(x, there[LEAD_SOUND]);
+                    if (!there[LEAD_DAMAGE]) continue;
+                    PH(x->frame + F_LEFT, there[LEAD_DAMAGE]);
+                    CALL(F_DAMAGE, current(s), x->frame + F_LEFT);
+                }
                 v[GAP] = i;
                 if (at[LEAD_POSE] == LEAD_HIT || at[LEAD_POSE] == LEAD_FALL) pose(s, at[LEAD_POSE] == LEAD_HIT ? HIT_POSE : FALL_POSE);
                 if (at[LEAD_POSE] != LEAD_SAME) advance(s);
@@ -2077,9 +2104,14 @@ static void reaction(Act *x)
             v[X] += (at[LEAD_X] * 256 - v[X]) / (rest > 2 ? rest : 2) * 2;
             v[Y] += (at[LEAD_Y] * 256 - v[Y]) / (rest > 2 ? rest : 2) * 2;
             const Word him = player_actor(s);
-            PW(actor(s) + A_X, W(him + A_X) + (H(him + A_FLAGS) & LEFT ? -v[X] : v[X]));
-            held_in_air(s, actor(s), W(him + A_Y) + v[Y]);
+            const bool alone = r->v[LED_ALONE];
+            PW(actor(s) + A_X, (alone ? v[FROM_X] : W(him + A_X)) + ((alone ? v[FROM_LEFT] : H(him + A_FLAGS) & LEFT) ? -v[X] : v[X]));
+            held_in_air(s, actor(s), (alone ? v[FROM_Y] : W(him + A_Y)) + v[Y]);
             SLEEP(21, 1);
+        }
+        if (r->v[LED_ALONE]) {
+            v[X] = W(actor(s) + A_X) - W(player_actor(s) + A_X);
+            if (v[FROM_LEFT]) v[X] = -v[X];
         }
         v[X] = v[X] < 0 ? -r->v[LED_X] : r->v[LED_X]; /* the game counts away from the player, who may have thrown him behind */
         v[Y] = r->v[LED_Y];

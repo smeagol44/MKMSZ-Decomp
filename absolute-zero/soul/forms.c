@@ -42,8 +42,9 @@ static const SoulField pose_fields[] = {NAME("picture", POSE_PICTURE, NAME_PICTU
     FLAG("hidden", POSE_HIDDEN, 0)};
 static const SoulForm pose_form = {"poses", pose_fields, sizeof pose_fields / sizeof *pose_fields};
 static const SoulField lead_fields[] = {NEED("ticks", LEAD_TICKS, 1, 999), DOTS("x", LEAD_X, 0), DOTS("y", LEAD_Y, 0),
-    {.name = "pose", .kind = SOUL_CHOICE, .words = "same hit fall next", .place = LEAD_POSE}};
-static const SoulForm lead_form = {"places", lead_fields, 4};
+    {.name = "pose", .kind = SOUL_CHOICE, .words = "same hit fall next", .place = LEAD_POSE},
+    COUNT("damage", LEAD_DAMAGE, 0, 250, 0), NAME("sound", LEAD_SOUND, NAME_SOUND, 0)};
+static const SoulForm lead_form = {"places", lead_fields, 6};
 
 static const SoulField begin[] = {FLAG("face", BEGIN_FACE, 1)};
 static const SoulField sound[] = {NAME("sound", SOUND_NAME, NAME_SOUND, 1)};
@@ -66,7 +67,8 @@ static const SoulField behind[] = {{.name = "distance", .place = BEHIND_DISTANCE
 static const SoulField above[] = {{.name = "height", .place = COUNT_VALUE, .needed = 1, .least = 0, .most = 300, .scale = DOT}};
 static const SoulField steer[] = {RATE("x", STEER_X, 0), RATE("y", STEER_Y, 0), {.name = "ceiling", .place = STEER_CEILING, .least = 0, .most = 400, .scale = DOT, .other = 2 * 160},
     FLAG("climb", STEER_CLIMB, 0)};
-static const SoulField shield[] = {NEED("steps", SHIELD_STEPS, 1, 999), PART("blink", SHIELD_BLINK, blink_form, 0)};
+static const SoulField shield[] = {NEED("steps", SHIELD_STEPS, 1, 999), PART("blink", SHIELD_BLINK, blink_form, 0), NAME("sound", SHIELD_SOUND, NAME_SOUND, 0),
+    COUNT("sound_after", SHIELD_AFTER, 1, 999, 1), COUNT("sound_every", SHIELD_EVERY, 1, 999, 0)};
 static const SoulField hurt[] = {NEED("damage", HURT_DAMAGE, 1, 250)};
 static const SoulField afterimage[] = {NAME("art", AFTER_ART, NAME_ART, 1), NEED("steps", AFTER_STEPS, 1, 99),
     COUNT("every", AFTER_EVERY, 1, 99, 0), COUNT("follows", AFTER_FOLLOWS, 0, 99, 0)};
@@ -82,7 +84,7 @@ static const SoulField vanish[] = {NEED("every", VANISH_EVERY, 1, 999), NEED("co
 static const SoulField motion[] = {PARTS("poses", MOTION_POSES, pose_form, 1), PART("strike", MOTION_STRIKE, strike_form, 0), COUNT("strike_from", MOTION_FROM, 0, 999, 0),
     COUNT("strike_ticks", MOTION_TICKS, 1, 999, 999), STEPS("hit", MOTION_HIT, 0), STEPS("blocked", MOTION_BLOCKED, 0), FLAG("lands", MOTION_LANDS, 0), FLAG("passes", MOTION_PASSES, 0),
     {.name = "aim", .place = MOTION_AIM, .least = -300, .most = 300, .scale = DOT, .other = SAME},
-    COUNT("keeps", MOTION_NEAR, 0, 200, 0), COUNT("climbs", MOTION_CLIMBS, 0, 200, 0),
+    COUNT("keeps", MOTION_NEAR, 0, 200, 0), COUNT("climbs", MOTION_CLIMBS, 0, 200, 0), FLAG("strikes_behind", MOTION_BEHIND, 0),
     {.name = "until", .kind = SOUL_CHOICE, .words = "end projectile rope", .place = MOTION_UNTIL}};
 
 static const SoulField knockback[] = {RATE("x", KNOCK_X, 0), RATE("y", KNOCK_Y, 0), FALL("gravity", KNOCK_GRAVITY, 1)};
@@ -102,7 +104,7 @@ static const SoulField dazed[] = {NEED("steps", DAZED_STEPS, 1, 999), COUNT("spi
 static const SoulField reeled[] = {RATE("speed", REELED_SPEED, 1), {.name = "stop", .place = REELED_STOP, .needed = 1, .least = 1, .most = 500, .scale = DOT},
     NEED("daze", REELED_DAZE, 1, 999), NAME("sound", REELED_SOUND, NAME_SOUND, 0), COUNT("sound_after", REELED_AFTER, 1, 99, 1)};
 static const SoulField led[] = {PARTS("places", LED_PLACES, lead_form, 1), RATE("x", LED_X, 0), RATE("y", LED_Y, 0), FALL("gravity", LED_GRAVITY, 1),
-    PART("blink", LED_BLINK, blink_form, 0), FLAG("faces_him", LED_TURN, 0)};
+    PART("blink", LED_BLINK, blink_form, 0), FLAG("faces_him", LED_TURN, 0), FLAG("alone", LED_ALONE, 0)};
 
 const SoulForm move_forms[FORMS] = {FORM(DO_BEGIN, "begin", begin), BARE(DO_END, "end"), BARE(DO_FACE, "face"), BARE(DO_TURN, "turn"),
     BARE(DO_COOLDOWN, "cooldown"), FORM(DO_SOUND, "sound", sound), FORM(DO_ANIMATE, "animate", animate), FORM(DO_START, "start", start),
@@ -149,6 +151,7 @@ static const SoulField projectile_fields[] = {NAME("art", SHOT_ART, NAME_ART, 1)
     COUNT("returns", SHOT_RETURNS, 1, 99, 0), RATE("steer", SHOT_STEER, 0), FLAG("through", SHOT_THROUGH, 0), RATE("blocked_x", SHOT_BACK_X, 0), RATE("blocked_y", SHOT_BACK_Y, 0), COUNT("strike_from", SHOT_FROM, 1, 99, 1),
     FLAG("turned", SHOT_TURNED, 0), NAME("floor_sound", SHOT_ROLLS, NAME_SOUND, 0), NAME("floor_sound_2", SHOT_ROLLS_ON, NAME_SOUND, 0),
     COUNT("speed_for", SHOT_AIMED, 1, 500, 0), COUNT("rolls", SHOT_ROLL, 1, 100, 0), COUNT("delay", SHOT_DELAY, 0, 200, 0)};
+_Static_assert((int)SHOT_VALUES <= (int)SOUL_VALUES, "a projectile has more values than a step holds");
 const SoulForm projectile_form = {"projectile", projectile_fields, sizeof projectile_fields / sizeof *projectile_fields};
 
 static const SoulField bounce_fields[] = {RATE("x", BOUNCE_X, 0), RATE("y", BOUNCE_Y, 0), FALL("gravity", BOUNCE_GRAVITY, 1)};

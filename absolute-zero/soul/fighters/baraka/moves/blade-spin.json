@@ -28,6 +28,7 @@
       "strike": {"box": [100, 18, 78, 21], "damage": 16, "reaction": "blade-spin-3", "blocked_damage": 3},
       "strike_from": 11,
       "strike_ticks": 2,
+      "strikes_behind": true,
       "hit": [
         {
           "do": "motion",

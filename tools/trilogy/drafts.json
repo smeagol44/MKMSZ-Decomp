@@ -9,7 +9,8 @@
     "teleport-punch": {"base": "hit"}
   },
   "jade": {
-    "glow": {"by_hand": true}
+    "glow": {"by_hand": true},
+    "shots": {}
   },
   "kabal": {
     "art": {"saw": {"impact": [["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1], ["saw-4", 1], ["saw-5", 1], ["saw-6", 1], ["saw-1", 1], ["saw-2", 1], ["saw-3", 1]], "impact_palette": "saw", "away": [["saw-6", 1]]}},
