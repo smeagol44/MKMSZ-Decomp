@@ -10,7 +10,8 @@
  *         [--changes STEP] tell each new action of the player from there on
  *         [--tape STEPS] the recorded way through the whole campaign, in place of --stage and --run
  *         [--poses STEP] tell each new picture of the player from there on: the name of
- *              the character's sprite, "nothing", or "game" for one that isn't his. Without
+ *              the character's sprite, "nothing", "effect", such as blood, or "game" for the
+ *              game's own fighter. Without
  *              a character, the state of the player's file whose script he is in
  *         [--extras turn,attack,specials,jump,run] other controls, with --seed
  *         [--outfit MODE] a value of the outfit's choice
@@ -211,7 +212,7 @@ static void told_pose(Stage *stage, const Build *build, const Character *c, unsi
     char now[120];
     if (c) {
         const int n = build_shows(s, build, actor);
-        snprintf(now, sizeof now, "%s", n >= 0 ? c->sprite[n].name : n == SHOWS_NOTHING ? "nothing" : "game");
+        snprintf(now, sizeof now, "%s", n >= 0 ? c->sprite[n].name : n == SHOWS_NOTHING ? "nothing" : n == SHOWS_AN_EFFECT ? "effect" : "game");
     } else
         snprintf(now, sizeof now, "%x", word_at(s, actor + 0x74) - word_at(s, actor + A_BASE));
     const Word shape = word_at(s, actor + 0x74);

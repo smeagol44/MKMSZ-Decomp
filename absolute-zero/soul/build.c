@@ -5,6 +5,7 @@
 
 /* Resident code and data: from an address to the place in the cartridge. */
 #define ROM(va) ((Word)(va) - 0x7ffff400u)
+#define EARTH(va) ((Word)(va) - 0x802ece30u + 0xd8b90)
 #define HERE(b) ((Word)CAST_VA + (b)->size)
 enum { REGION = CAST_END - CAST_AT };
 
@@ -113,12 +114,16 @@ static Word sprite_shape(Body *y, int sprite, int down)
     return at;
 }
 
-/* The picture that a frame of the animation shows. */
+/* The token and the picture that a frame of the animation shows. */
+static int frame_token(const Character *c, int animation, int frame)
+{
+    for (int t = c->animation[animation].first;; ++t)
+        if ((c->token[t].kind == TOKEN_SHOW || c->token[t].kind == TOKEN_QUICK) && !frame--) return t;
+}
 static Word frame_shape(Body *y, int animation, int frame)
 {
-    const CharacterToken *t = &y->c->token[y->c->animation[animation].first];
-    for (;; ++t)
-        if ((t->kind == TOKEN_SHOW || t->kind == TOKEN_QUICK) && !frame--) return sprite_shape(y, t->a, t->b);
+    const CharacterToken *t = &y->c->token[frame_token(y->c, animation, frame)];
+    return sprite_shape(y, t->a, t->b);
 }
 
 static void body_pictures(Body *y)
@@ -277,7 +282,9 @@ static void his_file(Body *y, const uint8_t *file)
             if (!found && word_from(file + at) && word_from(file + entry_of(s)) == word_from(file + at)) found = s;
         }
         if (!found) continue;
-        const int own = character_animation(c, found->name);
+        const int own = character_animation(c, found->name), falls = character_animation(c, "knockdown");
+        if (own < 0 && falls >= 0 && !strcmp(found->name, "impaled")) /* the end of a fall */
+            note(b, at, y->token[frame_token(c, falls, c->animation[falls].frames - 1)]);
         if (own < 0 && !word_from(file + at)) continue;
         note(b, at, y->token[c->animation[own < 0 ? stance : own].first]);
     }
@@ -765,6 +772,13 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     memcpy(cast->overdrive.color, c->overdrive.color, sizeof cast->overdrive.color);
     image_expect(image, PATCHED_RATE, 0x24040002, 0x24040000 | (Word)c->run_rate);
     image_expect(image, FILE_BASE, 0, 0x80291c10);
+    /* Who falls onto the spikes in Earth is shown by a picture of the game's
+     * own fighter from another file. If its colors can't be had, the game
+     * shows a state of the player instead. So they never can, and the state
+     * is "impaled", from its start. */
+    image_expect(image, EARTH(0x802f4828), 0x0c00714a, 0x00001021);
+    image_expect(image, EARTH(0x802f4870), 0x24050008, 0x2405000d);
+    image_expect(image, EARTH(0x802f4880), 0x2442001c, 0x24420000);
     help(b, c, image, clean);
     if (b->full) image_fail(image, "The character is too large", b->size);
     if (!*image->error && !character_icons(image, c, clean)) image_fail(image, "The icons don't fit", 0);
@@ -795,6 +809,7 @@ int build_shows(Machine *s, const Build *b, Word actor)
     const Word file = word_at(s, actor + A_FILE), frame = word_at(s, actor + A_FRAME);
     const Word pixels = frame ? file + word_at(s, file + word_at(s, frame)) : 0;
     if (b->blank && pixels == b->blank) return SHOWS_NOTHING;
+    if (file == word_at(s, 0x80291c10) && frame >= file + STOCK_EFFECTS && frame < file + FIGHTER_FILE_SIZE) return SHOWS_AN_EFFECT;
     for (unsigned i = 0; i < b->sprites; ++i)
         if (pixels == b->image[i]) return (int)i;
     return SHOWS_THE_GAMES;

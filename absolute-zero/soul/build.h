@@ -35,7 +35,7 @@ void build_free(Build *build);
 void build_arrives(Machine *s, const Build *build, Word address);
 
 /* Which of his sprites an actor shows, or one of these. For tests. */
-enum { SHOWS_NOTHING = -1, SHOWS_THE_GAMES = -2 };
+enum { SHOWS_NOTHING = -1, SHOWS_THE_GAMES = -2, SHOWS_AN_EFFECT = -3 };
 int build_shows(Machine *s, const Build *build, Word actor);
 
 /* ---- Parts of it --------------------------------------------------------- */

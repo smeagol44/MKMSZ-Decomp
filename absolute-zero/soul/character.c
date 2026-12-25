@@ -13,8 +13,9 @@ const StateSlot state_slots[] = {
     {"hit-low", 0, 0x1d}, {"knockdown", 0, 0x1e}, {"sweep-fall", 0, 0x1f}, {"stumble", 0, 0x20}, {"getup", 0, 0x21}, {"sweep-getup", 0, 0x22},
     {"throw", 0, 0x23}, {"death", 0, 0x2a}, {"run", 0, 0x2b}, {"flipped", 0, 0x2e}, {"slide", 1, 0x01}, {"pickup", 1, 0x03},
     {"long-fall", 1, 0x08}, {"lying", 1, 0x09}, {"run-start", 1, 0x27},
-    /* Places that the game leaves empty, for the combos of who has many. */
-    {"combo-2", 0, 0x32}, {"combo-3", 0, 0x33}, {"combo-4", 0, 0x34}, {NULL, 0, 0}};
+    /* Places that the game leaves empty: for one that a stage of the game has
+     * for its own fighter, and for the combos of who has many. */
+    {"impaled", 1, 0x0d}, {"combo-2", 0, 0x32}, {"combo-3", 0, 0x33}, {"combo-4", 0, 0x34}, {NULL, 0, 0}};
 
 /* ---- Files ------------------------------------------------------------------ */
 
