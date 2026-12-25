@@ -138,7 +138,7 @@ void messages(const Style &s, const RunPicture &p)
 {
     for (unsigned i = 0; i < p.message_count; ++i) {
         const float a = std::min({1.f, p.age[i] / .1f, (MESSAGE_TIME - p.age[i]) / .3f});
-        const std::string text = s.name(p.message[i]);
+        const std::string text = s.clip(s.name(p.message[i]), 21, 900);
         const float y = 652 - 44 * float(i), w = s.measure(text, 21) / 2 + 26;
         s.plate({640 - w, y - 19}, {640 + w, y + 19}, steps(a), .84f);
         s.words({640, y}, 21, fade(i ? WHITE : YELLOW, steps(a)), text, FACE_PLAIN, .5f);
@@ -162,6 +162,7 @@ void draw_run(Canvas &c, const RunPicture &p, const Shape &shape, const Settings
         // Clear ink only measures. The right column ends with its last line.
         float end = below + 60;
         for (unsigned i = 0; i < p.key_count; ++i) end = words(s, RIGHT, end, 0, p.keys[i]);
+        if (p.link) end += 30;
         s.plate({LEFT - MARGIN, top - MARGIN}, {LEFT + WIDTH + MARGIN, 644}, 1, depth);
         s.plate({RIGHT - MARGIN, top - MARGIN}, {RIGHT + WIDTH + MARGIN, end - 6}, 1, depth);
     }
@@ -175,5 +176,10 @@ void draw_run(Canvas &c, const RunPicture &p, const Shape &shape, const Settings
     s.words({RIGHT, y + 32}, SIZE, WHITE, s.name(text));
     y += 60;
     for (unsigned i = 0; i < p.key_count; ++i) y = words(s, RIGHT, y, LIME, p.keys[i]);
+    if (p.link) {
+        const bool there = p.link == LINK_THERE;
+        s.c.disc({RIGHT + 5, y + 6}, 4.5f, there ? LIME : AMBER);
+        s.words({RIGHT + 18, y + 6}, SIZE, there ? WHITE : AMBER, s.name(there ? "Online" : "Offline"));
+    }
     messages(s, p);
 }

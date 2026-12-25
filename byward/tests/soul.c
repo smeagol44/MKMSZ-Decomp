@@ -50,6 +50,29 @@ static void test_json(void)
     f = parse("[1,\n2,\n?]");
     CHECK(strstr(f.error, "line 3"));
     json_free(&f);
+
+    /* A name that appears twice is found in a large object too. */
+    enum { MANY = 20000 };
+    char *large = malloc(MANY * 16 + 32);
+    for (int twice = 0; twice < 2; ++twice) {
+        size_t n = 0;
+        large[n++] = '{';
+        for (int i = 0; i < MANY; ++i) n += (size_t)snprintf(large + n, 16, "\"%d\":%d,", i, i);
+        n += (size_t)snprintf(large + n, 32, "\"%s\":0}", twice ? "777" : "last");
+        f = json_read(large, n);
+        CHECK(twice ? strstr(f.error, "twice") != NULL : f.root && f.root->count == MANY + 1 && json_get(f.root, "19999")->number == 19999);
+        json_free(&f);
+    }
+    free(large);
+
+    char quoted[64];
+    static const char odd[] = "a\"\\\n\x7f\xc3\xa9\xf0\x9f\x98\x80";
+    CHECK(json_quote(quoted, sizeof quoted, odd) == strlen(quoted));
+    f = json_read(quoted, strlen(quoted));
+    CHECK(f.root && !strcmp(f.root->text, odd));
+    json_free(&f);
+    CHECK(json_quote(quoted, sizeof quoted, "\xff\xc3(\xed\xa0\x80") == 8 && !strcmp(quoted, "\"?" "?(" "???\""));
+    CHECK(json_quote(quoted, 3, "abc") == 5 && !*quoted && json_quote(NULL, 0, "abc") == 5);
 }
 
 static void test_deflate(void)

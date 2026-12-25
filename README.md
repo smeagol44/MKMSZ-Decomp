@@ -38,7 +38,9 @@ screen, main and pause menus and packages. [Aurora V](docs/campaigns/aurora/auro
 saves, and [Aurora VI](docs/campaigns/aurora/aurora6.md) adds true widescreen,
 a sharper picture beside the original one, the story and the ending, and
 settings for video, sound and controls. [Aurora VII](docs/campaigns/aurora/aurora7.md)
-draws the game's words in full resolution. The verified input route clears
+draws the game's words in full resolution. Beside the story there are a
+[Randomizer](docs/campaigns/entropy/entropy1.md) and [Archipelago multiworlds](docs/archipelago.md) with
+players of other games. The verified input route clears
 Temple, Wind, Earth, Water and Fire and reaches Prison. Supply your own clean
 USA Rev. 0 image. No game media is included.
 

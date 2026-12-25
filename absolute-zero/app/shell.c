@@ -252,7 +252,7 @@ static bool typed(Shell *s, const SDL_KeyboardEvent *key)
     if (key->scancode == SDL_SCANCODE_BACKSPACE) hub_type(h, 8);
     else if (key->key == SDLK_V && key->mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI) && !key->repeat) {
         char *text = SDL_GetClipboardText();
-        for (const char *c = text; c && *c; ++c) hub_type(h, *c);
+        if (text) hub_paste(h, text);
         SDL_free(text);
     } else return key->scancode == SDL_SCANCODE_SPACE || !(key->key & SDLK_SCANCODE_MASK || key->key < ' ');
     return true;
@@ -404,6 +404,7 @@ static Request step(Shell *s)
 
 Request shell_step(Shell *s, Play *game)
 {
+    desk_poll(&s->desk);
     Request r = step(s);
     if (r == REQUEST_SETTING) apply_setting(s, game);
     const Cue cue = front_cue(&s->front);
@@ -418,9 +419,9 @@ Request shell_step(Shell *s, Play *game)
     return r;
 }
 
-/* ---- Story, Randomizer and characters ---- */
+/* ---- Story, Randomizer, Archipelago and characters ---- */
 
-/* The system's keyboard, on a screen or not, while a seed is typed. */
+/* The system's keyboard, on a screen or not, while something is typed. */
 static void follow_typing(Shell *s)
 {
     const bool now = s->front.screen == SCREEN_HUB && s->desk.hub.typing;
@@ -440,7 +441,9 @@ static bool serve(Shell *s, Play **game)
         setting_copy(&s->profile.prefs, s->live, SETTING_DIFFICULTY);
         save(s);
     }
-    if (wanted == HUB_CLOSE) front_outside(&s->front);
+    if (wanted == HUB_CLOSE) {
+        if (desk_outside(&s->desk)) front_outside(&s->front);
+    }
     else if (wanted == HUB_STORY) front_story(&s->front);
     else if (wanted == HUB_IMAGE || wanted == HUB_PACKAGE) open_dialog(s, wanted == HUB_PACKAGE);
     else if (desk_serve(&s->desk, wanted, s->rom, s->muted, game)) {
@@ -449,7 +452,7 @@ static bool serve(Shell *s, Play **game)
         set_levels(s, *game);
         s->hosted = true;
         s->front.leave_label = "Stage map";
-        s->front.leave_text = "Your run is kept. The stage itself starts again.";
+        s->front.leave_text = h->linked ? "Your session is kept. The stage itself starts again." : "Your run is kept. The stage itself starts again.";
         front_game(&s->front);
         return true;
     }
@@ -735,6 +738,102 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
     PRESS(HUB_RIGHT, 1);
     PRESS(HUB_ACCEPT, 1);
     SHOT("randomizer-settings", 1);
+
+    /* Archipelago, with a session as a server would have made it. */
+    Lobby *lobby = SDL_calloc(1, sizeof *lobby);
+    ok = ok && lobby;
+    if (ok) {
+        static const char *const names[] = {"", "Ana", "Ben", "Cleo"}, *const games[] = {"", AP_GAME, "APQuest", "ChecksFinder"};
+        static const char *const lines[] = {"Ana (Team #1) playing " AP_GAME " has joined.", "Ben found their Sword (Overworld - Chest)",
+                                            "Cleo sent Fire Access to Ana (Tile 12)", "Ben: anybody close to the lantern?",
+                                            "[Hint]: Ben's Lantern is at Temple: Lower Hall in Ana's World."};
+        static ApPlayer players[4];
+        static ApHint hints[] = {{2, 1, HINT_PRIORITY, 900, 5, AP_OPENS, ""}, {1, 3, HINT_UNSPECIFIED, STAGE_ITEM + 5 + AP_FIRST_ID, 901, AP_OPENS, ""},
+                                 {1, 2, HINT_FOUND, FIRST_KEY + AP_FIRST_ID, 902, AP_OPENS, ""}};
+        Client *c = &lobby->link.client;
+        for (int i = 1; i < 4; ++i) {
+            players[i].slot = i;
+            SDL_strlcpy(players[i].name, names[i], AP_NAME);
+            SDL_strlcpy(players[i].alias, names[i], AP_NAME);
+            SDL_strlcpy(players[i].game, games[i], AP_NAME);
+        }
+        for (size_t i = 0; i < SDL_arraysize(lines); ++i) {
+            SDL_strlcpy(c->line[i].text, lines[i], AP_TEXT);
+            c->line[i].kind = (ApLineKind[]){LINE_ROOM, LINE_ITEM, LINE_ITEM, LINE_CHAT, LINE_HINT}[i];
+        }
+        c->line_count = SDL_arraysize(lines);
+        c->players = players;
+        c->player_count = SDL_arraysize(players);
+        c->hints = hints;
+        c->hint_count = SDL_arraysize(hints);
+        c->slot = 1;
+        c->hint_cost = 10;
+        c->place_count = PLACES_WITH_CLEARS;
+        c->hint_points = 14;
+        c->connected = true;
+        ApRules *r = &c->rules;
+        *r = (ApRules){.seed = "0123456789ABCDEF", .order = {0, 1, 2, 3, 4, 5, 6, 7, 8}, .required = 5, .difficulty = 2, .lives = 5, .continues = 3, .amnesty = 1, .locked = true, .death_link = true};
+        for (int i = 0; i < PLACES_WITH_CLEARS; ++i) c->scout[i] = (ApItem){900, i + AP_FIRST_ID, 2, AP_USEFUL};
+        SDL_strlcpy(c->login.name, "Ana", AP_NAME);
+        lobby->count = 2;
+        lobby->entry[0] = (SeatEntry){"one", "Ana", "archipelago.gg:38281", 31, 2, false, false};
+        lobby->entry[1] = (SeatEntry){"two", "Ana", "localhost:38281", PLACES_WITH_CLEARS, 1, true, false};
+        hub_enter(&hub, HUB_NET);
+        SHOT("archipelago-new", 1);
+        hub.lobby = lobby;
+        hub_enter(&hub, HUB_NET);
+        SHOT("archipelago", 1);
+        PRESS(HUB_DOWN, 1);
+        PRESS(HUB_ACCEPT, 1);
+        PRESS(HUB_ACCEPT, 1);
+        hub_paste(&hub, "archipelago.gg:38281");
+        PRESS(HUB_ACCEPT, 1);
+        SHOT("archipelago-join", 1);
+        PRESS(HUB_DOWN, 2);
+        PRESS(HUB_ACCEPT, 1);
+        SDL_strlcpy(hub.state, "Joining the multiworld, encrypted", sizeof hub.state);
+        SHOT("archipelago-wait", 1);
+        lobby->link.state = LINK_FAILED;
+        lobby->link.bare = true;
+        hub_take(&hub);
+        hub_refresh(&hub);
+        SHOT("archipelago-plain", 1);
+        lobby->link.state = LINK_OFF;
+        lobby->link.bare = false;
+        hub_enter(&hub, HUB_NET);
+        PRESS(HUB_DOWN, 2);
+        PRESS(HUB_ACCEPT, 1);
+        SHOT("archipelago-sessions", 1);
+        PRESS(HUB_ACCEPT, 1);
+        SHOT("archipelago-session", 1);
+        seat_new(&lobby->seat, c, "archipelago.gg:38281");
+        lobby->seat.run.share.stages = 0x0b;
+        run_empty(&lobby->seat.run, (uint8_t[sizeof lobby->seat.run.collected]){[0] = 0x25, [3] = 0x11});
+        seat_options(&lobby->seat, &rules);
+        ok = plan_make(&rules.plan, &lobby->plan);
+        lobby->seated = true;
+        lobby->link.state = LINK_ON;
+        SDL_strlcpy(hub.state, "Online, encrypted", sizeof hub.state);
+        hub.run = lobby->seat.run;
+        hub.plan = lobby->plan;
+        seat_choices(&lobby->seat, &hub.rules);
+        hub_sit(&hub);
+        SHOT("archipelago-map", 1);
+        PRESS(HUB_DOWN, 2);
+        PRESS(HUB_ACCEPT, 1);
+        SHOT("archipelago-room", 1);
+        PRESS(HUB_ACCEPT, 1);
+        SHOT("archipelago-ask", 1);
+        PRESS(HUB_DOWN, 1);
+        SHOT("archipelago-hints", 1);
+        PRESS(HUB_BACK, 1);
+        PRESS(HUB_DOWN, 1);
+        PRESS(HUB_ACCEPT, 2);
+        hub_paste(&hub, "Hello, everybody");
+        SHOT("archipelago-messages", 1);
+        hub.lobby = NULL;
+    }
+    SDL_free(lobby);
 #undef PRESS
     roster_close(&roster);
     front_close(&front);

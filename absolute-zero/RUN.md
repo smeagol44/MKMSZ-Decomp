@@ -28,9 +28,9 @@ follows:
 
 | Main menu | What is in it |
 |---|---|
-| **Play** | **Story**, the original game, and the **Randomizer**. Each has *Start* or *New run*, *Continue* when there is something to continue, *Character*, and *Settings* of its own |
+| **Play** | **Story**, the original game, the **Randomizer**, and [**Archipelago**](#archipelago), the Randomizer together with others. Each has *Start* or *New run*, *Continue* when there is something to continue, *Character*, and *Settings* of its own |
 | **Options** | What holds for the whole program: *Video*, *Audio*, *Controls*, *Gameplay* and *Change ROM* |
-| **Extras** | **S.O.U.L.**, where characters are imported and managed for both modes |
+| **Extras** | **S.O.U.L.**, where characters are imported and managed for all modes |
 | **Quit** | |
 
 Every screen ends with **Back**.
@@ -212,11 +212,11 @@ and his old folder moves to `characters-kept`. Those from SOUL I or II that you 
 example** writes a character to change, without any other game. **Import character**,
 **From package** takes a `.soul` file from somebody else. [How to make one](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/soul.md#make-a-character).
 
-Everybody who is installed can play in both modes. Choose under **Character** in
-**Story** and in **Randomizer**. If the chosen one is missing or damaged, the menu
+Everybody who is installed can play in every mode. Choose under **Character** in
+**Story**, **Randomizer** and **Archipelago**. If the chosen one is missing or damaged, the menu
 says so and keeps the choice until you import him or pick another.
 
-**Scorpion in Temple**, in the settings of both modes, puts somebody else in his place, in the opening and in the fight. He has his own looks and fights the way Scorpion does.
+**Scorpion in Temple**, in the settings of every mode, puts somebody else in his place, in the opening and in the fight. He has his own looks and fights the way Scorpion does.
 
 Packages made from the image hold pictures and sounds of that game. Keep them to
 yourself.
@@ -230,6 +230,26 @@ that it stands for. **Manage characters** shows them for each fighter too.
 
 Files are in the folder below, under `randomizer`: `run.txt`, the run before it,
 `extras.txt` with its character and settings, and the spoiler list. Characters lie beside it, in `characters`.
+
+## Archipelago
+
+**Play**, **Archipelago** joins a multiworld: several players, each with a game of
+their own, whose items lie in each other's games. [Archipelago](https://archipelago.gg)
+is a free project that connects more than a hundred games this way.
+
+1. Somebody generates a multiworld with `mkmsz.apworld` and hosts it.
+   [The guide](https://github.com/smeagol44/MKMSZ-Decomp/blob/main/docs/archipelago.md) says how.
+2. Choose **New connection** and enter the server, your slot name and the password, if there is one.
+3. Play as in the Randomizer. Messages say what you found for others and what
+   they found for you. **Multiworld**, on the stage map, has hints, messages and DeathLink.
+
+Nothing else has to be installed. Every multiworld is a session with its own
+save, apart from story and Randomizer. **Continue** also works while the server is away:
+what you find is sent later. Sessions are in the folder `archipelago`, beside the other
+saves. The room's password is in there, readable.
+
+The program connects to the server that you enter, and to nothing else. It says whether
+the connection is encrypted, and asks before it goes without to a server outside your own network.
 
 ## Command line
 

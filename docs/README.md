@@ -41,6 +41,7 @@ translates their commands.
 | Prism | [PS1 foundations](campaigns/prism/prism1.md) · [Time and motion](campaigns/prism/prism2.md) · [Runtime procedure](campaigns/prism/prism2-runtime.md) · [Shared engine and platform seams](campaigns/prism/prism3.md) |
 | Echo | [I, native audio research and handoff](campaigns/echo/echo1.md) · [Sagat’s report](campaigns/echo/echo1-original.md) · [Timing tests](../experiments/echo1/README.md) |
 | Prometheus | [I, lifted recovered C in the native runtime](campaigns/prometheus/prometheus1.md) · [II, breaking free](campaigns/prometheus/prometheus2.md) · [III, independence](campaigns/prometheus/prometheus3.md) · [Lifter](../byward/lift/README.md) |
+| Nexus | [I, Archipelago multiworlds](campaigns/nexus/nexus1.md) · [How to play them](archipelago.md) · [Test with several players](campaigns/nexus/nexus1-playtest.md) |
 | Entropy | [I, the Randomizer and imported fighters](campaigns/entropy/entropy1.md) |
 | SOUL | [I, characters as data](campaigns/soul/soul1.md) · [II, the Trilogy's roster](campaigns/soul/soul2.md) · [III, groundwork](campaigns/soul/soul3.md) · [IV, fidelity](campaigns/soul/soul4.md) · [Playing them: what to look at](campaigns/soul/soul4-playtest.md) · [Who can do what](soul-characters.md) · [The format, and making a character](soul.md) · [Ropes, ledges and other made poses](soul-poses.md) · [Several fighters at once](soul-instances.md) |
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |

@@ -17,6 +17,11 @@ typedef struct {
     int required;        /* powers for the end: REQUIRED_STOCK, 0 to 9, or REQUIRED_BY_SEED */
     bool shuffle_powers; /* the order in which powers come */
     bool enemies;
+    /* A multiworld's server has placed everything, so no seed is drawn from
+     * for that: what lies where, the order of the powers, and whether each of
+     * them is an item of its own. */
+    bool network, single;
+    uint8_t at[PLACES_WITH_CLEARS], order[POWERS];
 } PlanOptions;
 
 typedef struct {
@@ -39,6 +44,7 @@ typedef struct {
     uint8_t enemy[ENEMY_RECORDS];        /* type */
     WaterEnemies water;
     bool fast_prison;
+    bool powers, network, single;        /* as in the options */
 } Plan;
 
 extern const char *const power_names[POWERS];

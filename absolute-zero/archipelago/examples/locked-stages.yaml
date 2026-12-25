@@ -1,0 +1,19 @@
+# Two stages are open. The others open as their access items arrive, and every power is an item of its own.
+name: Kuai
+description: Locked stages and single powers
+game: Mortal Kombat Mythologies - Sub-Zero
+requires:
+  version: 0.6.7
+
+Mortal Kombat Mythologies - Sub-Zero:
+  goal: fortress
+  required_powers: 7
+  stage_access: items
+  starting_stages: 2
+  powers: individual
+  shuffled_enemies: true
+  trap_chance: 15
+  trap_weights:
+    Reversed Controls Trap: 1
+    Vitality Drain Trap: 1
+    Ice Loss Trap: 2

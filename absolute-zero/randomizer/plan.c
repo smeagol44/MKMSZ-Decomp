@@ -221,9 +221,42 @@ static int tiers_for(int xp)
     return tier;
 }
 
+static bool place_all_enemies(const PlanOptions *o, Plan *plan)
+{
+    for (unsigned i = 0; i < ENEMY_RECORDS; ++i) plan->enemy[i] = enemy_records[i].stock;
+    for (unsigned i = 0; o->enemies && i < WORLD_STAGES; ++i)
+        if (!place_enemies(o->seed, &world_stages[i], plan)) return false;
+    return true;
+}
+
+/* All from the options. Only the enemies come from the seed. */
+static bool plan_network(const PlanOptions *o, Plan *plan)
+{
+    unsigned seen = 0;
+    plan->powers = o->powers;
+    plan->network = true;
+    plan->single = o->single;
+    plan->count = PLACES_WITH_CLEARS;
+    if (o->required < 0 || o->required > POWERS) return false;
+    plan->required_powers = o->required;
+    plan->required_xp = o->required ? power_xp[o->required - 1] : 0;
+    for (unsigned i = 0; i < plan->count; ++i) {
+        if (!reward_known(o->at[i])) return false;
+        plan->at[i] = (Reward)o->at[i];
+    }
+    for (unsigned i = 0; i < POWERS; ++i) {
+        if (o->order[i] >= POWERS || seen >> o->order[i] & 1) return false;
+        seen |= 1u << o->order[i];
+        plan->order[i] = o->order[i];
+    }
+    return place_all_enemies(o, plan);
+}
+
 bool plan_make(const PlanOptions *o, Plan *plan)
 {
     memset(plan, 0, sizeof *plan);
+    if (o->network) return plan_network(o, plan);
+    plan->powers = o->powers;
     plan->count = o->clears ? PLACES_WITH_CLEARS : PLACES;
     if (o->required == REQUIRED_STOCK) {
         plan->required_powers = -1;
@@ -263,10 +296,7 @@ bool plan_make(const PlanOptions *o, Plan *plan)
 
     for (unsigned i = 0; i < POWERS; ++i) plan->order[i] = (uint8_t)i;
     if (o->shuffle_powers && !order_powers(o->seed, plan->order)) return false;
-    for (unsigned i = 0; i < ENEMY_RECORDS; ++i) plan->enemy[i] = enemy_records[i].stock;
-    for (unsigned i = 0; o->enemies && i < WORLD_STAGES; ++i)
-        if (!place_enemies(o->seed, &world_stages[i], plan)) return false;
-    return true;
+    return place_all_enemies(o, plan);
 }
 
 void seed_from_text(const char *text, char seed[SEED_LENGTH + 1])

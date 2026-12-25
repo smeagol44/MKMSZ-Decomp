@@ -3,6 +3,7 @@
 #   byward_audio    WESS bank reader, sequencer and synthesizer
 #   byward_soul     character packages: JSON, PNG, WAV and ZIP files
 #   byward_desktop  window, renderer, artwork, input devices, files, mixer (SDL3)
+#   byward_net      websocket with TLS on a thread of its own (SDL3, Mbed TLS)
 # See README.md for what belongs here and what does not.
 cmake_minimum_required(VERSION 3.24)
 project(Byward LANGUAGES C)
@@ -42,6 +43,13 @@ if(BYWARD_DESKTOP)
   target_include_directories(byward_desktop PRIVATE "${BYWARD_NANOSVG_SOURCE}/src")
   target_link_libraries(byward_desktop PUBLIC byward_core byward_audio SDL3::SDL3 PRIVATE byward_imgui)
   byward_warnings(byward_desktop)
+  add_library(byward_net STATIC net/wire.c net/stream.c)
+  target_include_directories(byward_net PUBLIC include)
+  target_link_libraries(byward_net PUBLIC SDL3::SDL3 PRIVATE byward_soul byward_mbedtls)
+  if(WIN32)
+    target_link_libraries(byward_net PRIVATE ws2_32 crypt32)
+  endif()
+  byward_warnings(byward_net)
 endif()
 
 if(BUILD_TESTING)

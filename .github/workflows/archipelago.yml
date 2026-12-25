@@ -1,0 +1,76 @@
+name: Archipelago
+on:
+  pull_request:
+    paths:
+      - 'absolute-zero/archipelago/**'
+      - 'absolute-zero/randomizer/**'
+      - 'byward/net/**'
+      - 'byward/formats/**'
+      - '.github/workflows/archipelago.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: archipelago-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SKIP_REQUIREMENTS_UPDATE: '1'
+jobs:
+  multiworlds:
+    # The real generator and the real server of Archipelago 0.6.8. No game data: what a run finds follows from the rules.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ArchipelagoMW/Archipelago
+          ref: 54803be064fc7e80c4628777ed0b46a9390f255f # 0.6.8
+          path: ap
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install what Archipelago and the build need
+        run: |
+          python -m pip install -r byward/lift/requirements.txt
+          python -m venv "$RUNNER_TEMP/ap"
+          "$RUNNER_TEMP/ap/bin/python" -m pip install -r ap/requirements.txt pytest setuptools
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libdbus-1-dev libegl-dev libgl-dev
+      - name: Compare the world with the application's tables
+        run: python absolute-zero/archipelago/tests/check_catalog.py
+      - name: Test the world and fill 100 random multiworlds
+        run: '"$RUNNER_TEMP/ap/bin/python" absolute-zero/archipelago/tests/check_world.py ap --seeds 100'
+      - name: Build the client
+        run: |
+          cmake -S absolute-zero -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DBYWARD_LIFT=ON
+          cmake --build out --parallel 4 --target archipelago_bot byward_wire_test
+      - name: Play whole multiworlds on a local server
+        run: '"$RUNNER_TEMP/ap/bin/python" absolute-zero/archipelago/tests/multiworld.py ap out/archipelago_bot --seeds 3'
+      - name: Accept a public certificate
+        run: '"$(find out -name byward_wire_test -type f)" --public github.com'
+      - name: Pack the world
+        run: |
+          python absolute-zero/archipelago/pack.py release/mkmsz.apworld
+          cp absolute-zero/archipelago/examples/*.yaml release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mkmsz-apworld
+          path: release
+          if-no-files-found: error
+
+  windows-certificates:
+    # The client asks Windows itself for the certificates that it trusts.
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cmake -S byward -B out -G "Visual Studio 17 2022" -A x64 -T ClangCL
+      - run: cmake --build out --config Release --parallel 4 --target byward_wire_test
+      - shell: bash
+        run: '"$(find out -name byward_wire_test.exe -path "*Release*")" --public github.com'

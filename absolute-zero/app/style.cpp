@@ -241,11 +241,11 @@ void Style::row(Point a, Point b, const Line &r, float alpha, float settled, boo
             for (float x : {a.x + coin * .8f, b.x - coin * .8f}) medal({x, y}, coin, alpha);
         return;
     }
-    letters({a.x + 52, y}, size, ink, name(r.label), FACE_ITALIC, 0, .6f);
+    letters({a.x + 52, y}, size, ink, r.exact ? r.label : name(r.label), FACE_ITALIC, 0, .6f);
     if (r.chosen) medal({a.x + 24, y}, coin, alpha);
     if (r.value.empty()) return;
     const float center = a.x + (b.x - a.x) * .75f, half = (b.x - a.x) * .25f - 18;
-    const std::string value = clip(name(r.value), size * .82f, 2 * half - 30, FACE_PLAIN);
+    const std::string value = clip(r.exact ? r.value : name(r.value), size * .82f, 2 * half - 30, FACE_PLAIN);
     letters({center, y}, size * .82f, {ink.top, ink.bottom, 0, 0, ink.drop, {1.5f, 2}}, value, FACE_PLAIN, .5f, .8f);
     if (r.chosen && r.steps && r.open) arrows(center - half, center + half, y, fade(hot ? WHITE : YELLOW, alpha));
 }

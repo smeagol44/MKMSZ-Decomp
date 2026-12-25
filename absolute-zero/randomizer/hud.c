@@ -17,7 +17,9 @@ static void marks(RunPicture *p, const Stage *stage, const Plan *plan, const uin
         int x, y;
         if (places[i].stage != map->stage || !run_lies(stage, i)) continue;
         map_place(rom, i, &x, &y);
-        put(p, (plan ? plan->at[i] : places[i].stock) >= FIRST_KEY ? MARK_KEY : MARK_ITEM, map, x, y);
+        const int reward = plan ? plan->at[i] : places[i].stock;
+        const bool opens = reward >= FIRST_KEY && reward != FOREIGN && (reward < TRAP_ITEM || reward == FOREIGN_KEY);
+        put(p, opens ? MARK_KEY : MARK_ITEM, map, x, y);
     }
     for (int i = 0; i < s->enemy_count; ++i)
         if (s->enemies[i].health > 0) put(p, MARK_ENEMY, map, s->enemies[i].x, s->enemies[i].y);
@@ -27,8 +29,11 @@ static void marks(RunPicture *p, const Stage *stage, const Plan *plan, const uin
 
 void reward_text(const Plan *plan, Reward reward, unsigned number, char *text, size_t size)
 {
-    if (reward == POWER && number >= 1 && number <= POWERS)
-        snprintf(text, size, "Power %u of %d: %s", number, POWERS, power_names[plan->order[number - 1]]);
+    const bool single = reward >= (int)POWER_ITEM && reward < (int)POWER_ITEM + POWERS;
+    if ((reward == POWER || single) && number >= 1 && number <= POWERS)
+        snprintf(text, size, "Power %u of %d: %s", number, POWERS, single ? reward_name(reward) : power_names[plan->order[number - 1]]);
+    else if (reward >= REWARDS)
+        snprintf(text, size, "%s", reward_name(reward));
     else if (reward >= FIRST_KEY)
         snprintf(text, size, "%s, for %s", reward_info[reward].name, world_stage(reward_info[reward].stage)->name);
     else
@@ -63,7 +68,7 @@ void hud_take(RunPicture *p, const Stage *stage, const Plan *plan, const uint8_t
     p->sparks = t->run.sparks;
     snprintf(p->stage, sizeof p->stage, "%s", w->name);
     for (unsigned i = 0; i < plan->count; ++i) {
-        p->finds_powers |= plan->at[i] == POWER;
+        p->finds_powers |= plan->at[i] == POWER || (plan->network && plan->powers);
         if (places[i].stage != s->stage) continue;
         ++p->places;
         p->found += run_has(&t->run, i);
@@ -74,7 +79,9 @@ void hud_take(RunPicture *p, const Stage *stage, const Plan *plan, const uint8_t
         snprintf(p->keys[p->key_count++], sizeof p->keys[0], "%s", reward_info[k].name);
         p->filled[KEY_PAGE] = true;
     }
-    if (!c->value[CHOICE_NEWS]) return;
+    /* In a multiworld the news come from everywhere, by the clock. The desk
+     * puts them in. */
+    if (!c->value[CHOICE_NEWS] || plan->network) return;
     for (unsigned i = 0; i < MESSAGES && i < t->news_count; ++i) {
         const News *n = &t->news[(t->news_count - 1 - i) % NEWS];
         const float age = (float)(t->run.steps - n->step) / 30.f;

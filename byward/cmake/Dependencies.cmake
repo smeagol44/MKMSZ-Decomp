@@ -36,3 +36,18 @@ FetchContent_Declare(nanosvg
   SOURCE_SUBDIR none)
 FetchContent_MakeAvailable(nanosvg)
 set(BYWARD_NANOSVG_SOURCE "${nanosvg_SOURCE_DIR}" CACHE INTERNAL "")
+
+# TLS for byward_net, used under the Apache License 2.0. The release has its
+# generated files in it, so its own build isn't needed.
+FetchContent_Declare(mbedtls
+  URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
+  URL_HASH SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b
+  SOURCE_SUBDIR none)
+FetchContent_MakeAvailable(mbedtls)
+set(BYWARD_MBEDTLS_SOURCE "${mbedtls_SOURCE_DIR}" CACHE INTERNAL "")
+file(GLOB mbedtls_files "${mbedtls_SOURCE_DIR}/library/*.c")
+add_library(byward_mbedtls STATIC ${mbedtls_files})
+target_include_directories(byward_mbedtls SYSTEM PUBLIC "${mbedtls_SOURCE_DIR}/include" PRIVATE "${mbedtls_SOURCE_DIR}/library")
+if(WIN32)
+  target_link_libraries(byward_mbedtls PUBLIC ws2_32 bcrypt)
+endif()

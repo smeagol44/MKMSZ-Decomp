@@ -14,6 +14,10 @@ priorities further down stay open and keep their rules.
 | 4 | **Portable Randomizer and characters** | [Entropy I](campaigns/entropy/entropy1.md) has the Randomizer in the application, and [SOUL I](campaigns/soul/soul1.md) loads its fighters from [packages](soul.md) without compiled moves. [SOUL II](campaigns/soul/soul2.md) has [28 characters](soul-characters.md) of the Trilogy, and [SOUL III](campaigns/soul/soul3.md) a second fighter beside the player. [SOUL IV](campaigns/soul/soul4.md) compares their moves with the running original. [Play](campaigns/soul/soul4-playtest.md) whole runs with them, then [moves for the second one](soul-instances.md#roadmap) and an editor | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
 
+[Nexus I](campaigns/nexus/nexus1.md) connects runs of the Randomizer with other
+people's games through [Archipelago](archipelago.md). Its next step is a
+[test with several players](campaigns/nexus/nexus1-playtest.md) on real devices.
+
 ### After the five-stage reference clear
 
 The owner reports a full 100% playthrough of Aurora V by Sagat, so all

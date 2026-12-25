@@ -13,7 +13,7 @@
  * settings on disk and the hand-over to the game and back. */
 typedef struct {
     Front front;
-    Desk desk;            /* story, Randomizer and characters */
+    Desk desk;            /* story, Randomizer, Archipelago and characters */
     Profile profile;      /* as saved */
     Settings *live;       /* with this launch's command-line choices */
     SDL_Window *window;

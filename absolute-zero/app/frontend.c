@@ -63,6 +63,7 @@ void front_refresh(Front *f)
     case SCREEN_PLAY:
         add(f, ITEM_STORY, "Story");
         add(f, ITEM_RANDOMIZER, "Randomizer");
+        add(f, ITEM_ARCHIPELAGO, "Archipelago");
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_EXTRAS:
@@ -142,6 +143,7 @@ const char *front_note(const Front *f)
     switch (f->rows[f->selected].item) {
     case ITEM_STORY: return "The original campaign, with any character you have";
     case ITEM_RANDOMIZER: return "Eight open stages. Keys, powers and items lie somewhere else each time";
+    case ITEM_ARCHIPELAGO: return "The Randomizer with others over the net, each in a game of their own";
     case ITEM_SOUL: return "Scriptable Object & Unit Loader: import characters and manage them";
     case ITEM_SETTING: return setting_note(f->prefs, f->rows[f->selected].setting);
     default: return "";
@@ -375,7 +377,7 @@ void front_outside(Front *f)
 {
     f->behind = SCREEN_MAIN;
     say(f, NULL, false);
-    f->last[SCREEN_PLAY] = f->door == HUB_HOME; /* the row that leads back in */
+    f->last[SCREEN_PLAY] = f->door == HUB_HOME ? 1 : f->door == HUB_NET ? 2 : 0; /* the row that leads back in */
     enter(f, f->door == HUB_SOUL ? SCREEN_EXTRAS : SCREEN_PLAY);
 }
 
@@ -474,6 +476,7 @@ static void activate(Front *f)
         break;
     case ITEM_STORY: go_in(f, HUB_TALE); break;
     case ITEM_RANDOMIZER: go_in(f, HUB_HOME); break;
+    case ITEM_ARCHIPELAGO: go_in(f, HUB_NET); break;
     case ITEM_SOUL: go_in(f, HUB_SOUL); break;
     case ITEM_EXTRAS:
         say(f, NULL, false);

@@ -18,6 +18,15 @@ typedef enum {
     CRYSTAL_JATAAKA, CRYSTAL_KIA, CRYSTAL_SAREENA,
     REWARDS, FIRST_KEY = WIND_CIRCLE, STAGE_KEYS = REWARDS - FIRST_KEY
 } Reward;
+/* What only a multiworld has among its rewards (archipelago/): one certain
+ * power, the way into a stage, a trap, each in the order of its own table, and
+ * what belongs to another player. The second kind of those opens something. */
+enum { POWER_ITEM = 40, STAGE_ITEM = 50, TRAP_ITEM = 70, TRAPS = 3, FOREIGN = 100, FOREIGN_KEY };
+typedef enum { TRAP_REVERSED, TRAP_VITALITY, TRAP_ICE } Trap;
+/* Whether the number is a reward at all. */
+bool reward_known(int code);
+/* "Potion", "Slide", "The way into Wind". */
+const char *reward_name(Reward reward);
 #define KEY(reward) (1u << ((reward) - FIRST_KEY))
 enum { ALL_KEYS = (1 << STAGE_KEYS) - 1 };
 
