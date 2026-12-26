@@ -86,8 +86,10 @@ trees, saves, traces, personal settings, game files or extracted data.
 
 2. Before review, run the [applicable checks](../../AGENTS.md), including
    affected package, replay, comparison and device procedures. For console
-   work retain the [intake and three-image checks](../targets.md). Keep
-   `make test`, tracker validation and specialist acceptance checks intact.
+   work retain the [intake and three-image checks](../targets.md). Use
+   the default four workers for `make n64-check` or `JOBS=1` for serial
+   reproduction. Keep `make test`, tracker validation and specialist
+   acceptance checks intact.
    `make setup` verifies retained compiler archives and extracts the tools
    again. The three [CI shards](ci.md) together run the suite. Running all
    three locally in addition to `make test` repeats the same tests.

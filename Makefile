@@ -20,7 +20,7 @@ setup:
 	bash tools/bootstrap.sh
 
 asm mixed matrix:
-	$(PYTHON) tools/build.py $@ "$(ROM)" $(GHIDRA_ARG)
+	$(PYTHON) tools/build.py $@ "$(ROM)" $(GHIDRA_ARG) --jobs "$(JOBS)"
 
 test:
 	PYTHONPATH=tools $(PYTHON) -m unittest discover -s tests -v
@@ -137,7 +137,7 @@ sdk-library:
 	$(PYTHON) tools/sdk_library.py "$(ROM)" --ultra "$(ULTRA)"
 
 verify-sdk:
-	$(PYTHON) tools/build.py external "$(ROM)" --ultra "$(ULTRA)" $(GHIDRA_ARG)
+	$(PYTHON) tools/build.py external "$(ROM)" --ultra "$(ULTRA)" $(GHIDRA_ARG) --jobs "$(JOBS)"
 	cmp "$(ROM)" build/external.z64
 	sha256sum build/external.z64
 

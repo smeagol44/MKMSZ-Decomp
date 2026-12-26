@@ -196,10 +196,65 @@ and digest implementation changed, so no report reuse saving is credited.
   `782954d` with the focused target changes. Solo `f33831c0`, duel
   `6d82f43a`, Temple `b1087c80` and campaign `7dc16d36` passed. Campaign
   ran 37,376 ticks with zero mismatches or unproven calls. No private
-  artifacts were shared. No N64 image rebuild or PS1 disc comparison was
-  part of these build-only changes. Matching remains 2,374 functions and
-  784,972 / 811,908 bytes. No gameplay, diagnostic, SOUL or individual
+  artifacts were shared. No PS1 disc comparison was run. Matching remains
+  2,374 functions and 784,972 / 811,908 bytes. No gameplay, diagnostic, SOUL or individual
   test implementation changes.
+
+## Integration with Sentinel and the private build
+
+At `5e0add0` all 35 development targets ran exactly one test apiece.
+Unfiltered desktop CTest passed 35/35 in 53.60 s. In a disposable combined
+checkout with [Sentinel I](https://github.com/smeagol44/MKMSZ-Decomp/pull/212)
+at `37074a0`, CTest kept all 35 and discovered `byward_diagnostics` via
+ordinary registration. All 36 passed in 53.59 s. No Sentinel edits are
+in this PR. Both trees produced the same five isolated digests. Editing
+a console table invalidated all five. A modified report summary and a
+mismatched job each failed validation. A local audited native-readiness
+run took 96.21 s. Checking its stamped result took 0.09 s, excluding
+fingerprinting, setup and transfer.
+
+The [native workflow](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51908474466)
+at that checkpoint spanned 459 s. AppImage took 213 s and
+[multiworlds](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51908474482)
+271 s. This illustrates the variability of both jobs. The installed
+Linux checks and all four private headless digests agreed with the
+previous checkpoint. A damaged copy of the pinned libyaml download
+was replaced and verified on a fresh configure. Adding an old-dated rule
+to the synthetic lift fixture and then removing it each retriggered
+generation. An unchanged third run only ran the test.
+
+### Period compiler
+
+Private builds exposed a serial path through the same C compiler and ELF
+linker used in the parallel digest test. The Makefile now passes its
+existing `JOBS` setting (four by default) to the ordered worker pool in
+`native.compile_all`. Only independent units and then independent functions
+run concurrently. Their results, addresses and vector checks remain in
+manifest order. The assembly, mixed and external recipes still run in
+sequence. The SDK pass still compiles and links all the C again before
+the report comparison. `JOBS=1` reproduces the serial path. Direct CLI
+calls remain serial unless given a positive `--jobs`.
+
+Tested in two clean private worktrees at `5e0add0`, with only the proposed
+Makefile and build tool changes in the parallel checkout. After `make setup`
+and [the pinned SDK checkout](../../targets.md), run
+`time make n64-check ROM="$ROM" ULTRA="$ULTRA"` in each tree. For a
+repeat on Atlas VI set `JOBS=1` for the control and `JOBS=4` for the trial.
+Use separate storage for each run and retain the control report.
+
+- From completion of `asm.z64` to completion of `mixed.z64`, the serial
+  path took 403.91 s and the parallel path took 149.33 s (63% less).
+  These are file timestamp intervals on the same host. Runs overlapped
+  each other and part of the toolchain unit suite, so expect variation.
+- Full four-worker `n64-check` took 259.27 s, including census, dashboard,
+  label vectors, three byte-identical USA Rev. 0 images and identical
+  mixed and external SDK function reports. Both reports also matched
+  the serial mixed report byte for byte. Running `verify_growth.py`
+  against that separate report gave zero changed matching bytes.
+- All 14 build-target and toolchain pipeline cases passed, including
+  relocation and the digest comparison for every match. An explicit
+  zero worker count failed before reading any media. No compiler output
+  or console data is cached between these two private worktrees.
 
 ## Next measurements
 
