@@ -1,4 +1,5 @@
 #include <byward/context.h>
+#include <byward/lift.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -35,8 +36,9 @@ static bool service(Machine *s, Word pc)
 static int pressure(Machine *s)
 {
     if (!context_available()) return 0;
-    Region *records = region_new(&s->regions, 64 * WORKERS);
-    CHECK(records);
+    Region *records = region_stacks(&s->regions, 64 * WORKERS);
+    CHECK(records && !region_resize(records, 32));
+    CHECK(lift_aside(s, records->base + 32) == records->base + WORKERS * 64 + 32);
     s->hooks[ENTRY / 4] = 1;
     s->budget = 10000;
     for (Word i = 0; i < WORKERS; ++i) {
@@ -87,7 +89,11 @@ int main(void)
     CHECK(regions_copy(m, &saved) && word_at(s, first) == 0x12345678);
     regions_clear(&saved);
     CHECK(regions_copy(m, &saved) && !m->first);
+    CHECK(!region_stacks(m, 3) && !region_stacks(m, 0x80000000u));
     CHECK(!pressure(s));
+    CHECK(regions_copy(&saved, m));
+    if (m->first) CHECK(saved.first->aside == m->first->aside);
+    regions_clear(&saved);
     machine_close(s);
     free(s);
     return 0;

@@ -37,10 +37,18 @@ Region *region_new(Regions *set, uint32_t size)
     return size <= end - base ? insert(link, base, size) : NULL;
 }
 
+Region *region_stacks(Regions *set, uint32_t size)
+{
+    if (size > UINT32_MAX / 2 || (size & 15)) return NULL;
+    Region *r = region_new(set, 2 * size);
+    if (r) r->aside = size;
+    return r;
+}
+
 bool region_resize(Region *r, uint32_t size)
 {
     const uint32_t end = r->next ? r->next->base : END_ADDRESS;
-    if (!size || size > end - r->base) return false;
+    if (r->aside || !size || size > end - r->base) return false;
     if (size == r->size) return true;
     uint8_t *p = realloc(r->bytes, size);
     if (!p) return false;
@@ -80,7 +88,7 @@ bool regions_copy(Regions *to, const Regions *from)
 {
     if (to == from) return true;
     Region *a = to->first, *b = from->first;
-    while (a && b && a->base == b->base && a->size == b->size) {
+    while (a && b && a->base == b->base && a->size == b->size && a->aside == b->aside) {
         a = a->next;
         b = b->next;
     }
@@ -93,6 +101,7 @@ bool regions_copy(Regions *to, const Regions *from)
                 regions_clear(&fresh);
                 return false;
             }
+            a->aside = b->aside;
             link = &a->next;
         }
         regions_clear(to);

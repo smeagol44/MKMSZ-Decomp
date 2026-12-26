@@ -295,6 +295,7 @@ static bool motion_strikes(Act *x, const int32_t *q, bool *blocked)
 static Word create(Act *x, int class, ActKind kind, int index)
 {
     Machine *s = x->s;
+    act_request(s, CONTROLLER_POOL);
     return (Word)CALL(F_CREATE, (Word)class, act_start(kind, (unsigned)index));
 }
 
@@ -376,6 +377,7 @@ static void effect_process(Act *x, bool marker)
         if (v[SLOT] < 0) goto gone;
         {
             const int palette = CALL(F_PALETTE, e->palette, 0x100, 0);
+            if (palette >= 0) act_request(s, ACTOR_POOL);
             const Word made = palette < 0 ? 0 : (Word)CALL(F_CONSTRUCT, e->script, 0, file, 1);
             if (!made) goto release;
             v[ACTOR] = (int32_t)made;
@@ -1318,6 +1320,7 @@ enum { FILE_TABLE = 0x104, SHOT_LEVEL_LOW = 0x46 };
 /* The game makes an actor for the current process from one of the pictures. */
 #define BUILD(n, art_, script, level) \
     do { \
+        act_request(s, ACTOR_POOL); \
         const CastArt *made = (art_); \
         more(x, 0, (Word)made->height); \
         more(x, 1, x->frame + F_TEXTURE_AT); \

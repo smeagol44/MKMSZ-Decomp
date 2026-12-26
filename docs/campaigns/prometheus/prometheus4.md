@@ -36,3 +36,9 @@ both the interpreter and lift faulted in Temple. Older stock and Jax clips,
 117 move starts and 28 rival pairings now pass. The media-free test packs
 32 bodies and replaces one. Next address native allocation pressure without
 changing stock semantics, finish measurements and collect CI packages.
+
+Checkpoint 3 adds bounded overflow storage for imported-player requests
+and versions that policy in clips. Private capacity runs on both execution
+paths reached 160 actors and 130 suspended test jobs. Older clips load
+under the original rules. Rebuild the execution receipts, verify installed
+and randomized routes, finish the report and collect all three CI packages.

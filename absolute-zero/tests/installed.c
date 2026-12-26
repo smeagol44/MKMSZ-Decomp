@@ -42,6 +42,7 @@ static int play(Play *game, const char *what, Stage *network)
     CHECK(moved && session.clock.tick == 840);
     const Clip *clip = play_clip(game);
     CHECK(clip && clip->info.ticks == 840 && (!network || clip->count == 5));
+    CHECK(clip->info.simulation == (*clip->info.hero.id ? 2u : 1u));
     char path[40];
     SDL_snprintf(path, sizeof path, "check%d.azclip", clip->info.start.mode);
     CHECK(clip_store(clip, path));
@@ -79,6 +80,7 @@ int main(int argc, char **argv)
             SDL_snprintf(path, sizeof path, "check%d.azclip", i);
             Clip *clip = clip_load(path);
             CHECK(clip && clip->info.ticks == 840);
+            if (*clip->info.hero.id) CHECK(clip->info.simulation == 2 && !clip->rules.extras.original_pools);
             if (i == PLAY_RANDOMIZER) CHECK(!watch_open(shell.rom, NULL, d->roster, clip, true));
             Play *game = watch_open(shell.rom, d->donor, d->roster, clip, true);
             CHECK(game);

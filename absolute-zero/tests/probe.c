@@ -1,6 +1,7 @@
 /* Private driver: play a scripted stage with an extension and take pictures
  * without a window. Never run with media in CI.
  *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
+ *         [--memory 1] peak active lists, region bytes, host stacks and local rewind check
  *         [--digests 1] the pre-input digest for each tick [--difficulty 0-4]
  *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...] [--debris STEP,...]
  *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
@@ -40,6 +41,7 @@
 #include "voice.h"
 #include "visual.h"
 #include <byward/lift.h>
+#include <byward/context.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -244,6 +246,43 @@ static unsigned long long digest(const Machine *s)
     return h;
 }
 
+/* Count actual list members between ticks. Detached records and peaks
+ * inside one tick are outside this measurement. */
+static Word peak(Machine *s, Word head, Word old)
+{
+    Word n = 0;
+    for (Word p = word_at(s, head); p; p = word_at(s, p)) {
+        if (++n > 256) {
+            fprintf(stderr, "bad list %08x\n", head);
+            exit(1);
+        }
+    }
+    return n > old ? n : old;
+}
+
+static void memory_report(Machine *s, Randomizer *r, Word actors, Word controllers)
+{
+    size_t bytes = 0, compared = s->lift.expected ? RAM_SIZE * sizeof(uint16_t) : 0;
+    unsigned count = 0;
+    for (Region *block = s->regions.first; block; block = block->next) {
+        ++count;
+        bytes += block->size;
+        if (block->expected) compared += block->size * sizeof(uint16_t);
+    }
+    const Build *hero = r ? randomizer_build(r) : NULL, *rival = r ? randomizer_rival(r) : NULL;
+    printf("core %u hooks %zu host state %zu regions %u bytes %zu comparison %zu hero %u rival %u\n",
+           (unsigned)RAM_SIZE, sizeof s->hooks, s->state_size, count, bytes, compared,
+           hero ? hero->size : 0, rival ? rival->size : 0);
+    printf("peak linked actors %u controllers %u host stacks %u\n", actors, controllers, context_stats(s).stacks);
+    if (hero && hero->region) {
+        /* Local, same-build comparison only. No machine or host pointers. */
+        const uint8_t *p = (const uint8_t *)act_notes(s);
+        Word h = 2166136261u;
+        for (size_t i = 0; i < sizeof(ActNotes); ++i) h = (h ^ p[i]) * 16777619u;
+        printf("combat notes %08x\n", h);
+    }
+}
+
 static void weaken(Machine *s)
 {
     for (Word node = word_at(s, 0x80111eac); node; node = word_at(s, node)) {
@@ -331,9 +370,11 @@ int main(int argc, char **argv)
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *debris = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0, difficulty = 2;
     uint32_t trace = 2166136261u;
-    bool digests = false;
+    bool digests = false, memory = false;
+    Word actors = 0, controllers = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--image")) image = argv[i + 1];
+        else if (!strcmp(argv[i], "--memory")) memory = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--digests")) digests = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--difficulty")) difficulty = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--stage")) number = (unsigned)atoi(argv[i + 1]);
@@ -445,6 +486,10 @@ int main(int argc, char **argv)
                 break;
             }
             const StageState *t = stage_state(s);
+            if (memory) {
+                actors = peak(stage_machine(s), 0x80111c98, actors);
+                controllers = peak(stage_machine(s), 0x80111eac, controllers);
+            }
             if (digests) trace = stage_digest(trace, t);
             int away = -1;
             if (r && randomizer_toasty(s, &away) && away == 0 && !toasty_seen++) printf("%u toasty\n", step);
@@ -479,7 +524,8 @@ int main(int argc, char **argv)
         }
     }
     const LiftStats stats = lift_stats(stage_machine(s));
-    if (rewind_by) printf("memory %016llx after going back every %u steps\n", digest(stage_machine(s)), rewind_by);
+    if (memory) memory_report(stage_machine(s), r, actors, controllers);
+    if (rewind_by || memory) printf("memory %016llx after going back every %u steps\n", digest(stage_machine(s)), rewind_by);
     printf("steps %u calls %llu unproven %llu missing %u\n", step, stats.calls, stats.leftovers, visual_present(v, 1)->misses);
     visual_close(v);
     stage_close(s);

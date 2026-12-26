@@ -24,7 +24,7 @@ struct Randomizer {
     Build build; /* of the character, if there is one */
     Rival rival; /* and whom he meets in Temple */
     Clothes clothes;
-    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + RIVAL_HOOKS + 1];
+    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + RIVAL_HOOKS + POOL_KINDS + 1];
     const ExtensionHook *act_hook; /* the character's among them */
     unsigned act_hooks;
     uint32_t toasty[TOASTY_WIDTH * TOASTY_HEIGHT];
@@ -240,12 +240,20 @@ static const Randomizer *of(const Machine *s)
 typedef struct {
     RunState run;
     ActNotes notes;
+    ExtraPools pools;
 } ExtensionState;
 
 ActNotes *act_notes(Machine *s)
 {
     ExtensionState *local = stage_extra(s);
     return &local->notes;
+}
+
+void act_request(Machine *s, PoolKind kind)
+{
+    ExtensionState *local = stage_extra(s);
+    const Randomizer *r = of(s);
+    if (r->build.region && !r->extras.original_pools) pool_request(s, &local->pools, kind);
 }
 
 static RunState *state(Machine *s)
@@ -604,6 +612,11 @@ static bool struck(Machine *s, Word pc)
 static bool beside(Machine *s, Word pc)
 {
     const Randomizer *r = of(s);
+    if (pc == VA(ACTOR_RESET) || pc == VA(CONTROLLER_RESET)) {
+        ExtensionState *local = stage_extra(s);
+        local->pools.pool[pc == VA(ACTOR_RESET) ? ACTOR_POOL : CONTROLLER_POOL].linked = false;
+        return false; /* let the original replace both active and free lists */
+    }
     for (unsigned i = 0; i < r->act_hooks; ++i)
         if (r->act_hook[i].pc == pc) return act_service(s, pc, &r->build.cast);
     if (r->rival.body.region && rival_service(s, pc, &r->rival)) return true;
@@ -925,6 +938,10 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             r->act_hook = r->hooks + count;
             r->act_hooks = character ? act_hooks(&r->build.cast, r->hooks + count) : 0;
             count += r->act_hooks;
+            if (character && !r->extras.original_pools) {
+                r->hooks[count++] = (ExtensionHook){VA(ACTOR_RESET), 0};
+                r->hooks[count++] = (ExtensionHook){VA(CONTROLLER_RESET), 0};
+            }
             if (r->rival.body.region) count += rival_hooks(r->hooks + count);
             if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
