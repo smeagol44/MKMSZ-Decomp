@@ -58,7 +58,9 @@ jobs:
       - name: Build the client
         run: |
           cmake -S absolute-zero -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DBYWARD_LIFT=ON
-          cmake --build out --parallel 4 --target archipelago_bot byward_wire_test
+          cmake --build out --parallel 4 --target archipelago_bot byward_wire_test player_files
+      - name: Generate and inspect slots exported by the native YAML editor
+        run: '"$RUNNER_TEMP/ap/bin/python" absolute-zero/archipelago/tests/player_files.py ap out/player_files'
       - name: Play whole multiworlds on a local server
         run: '"$RUNNER_TEMP/ap/bin/python" absolute-zero/archipelago/tests/multiworld.py ap out/archipelago_bot --seeds 3'
       - name: Accept a public certificate

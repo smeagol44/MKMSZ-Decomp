@@ -229,10 +229,36 @@ if(NOT AZ_APP)
 endif()
 
 # ---- The application
+# Native YAML reader. Only the parser and its support units, with the
+# release pinned independently of the game and Archipelago.
+include(FetchContent)
+FetchContent_Declare(az_yaml
+  URL https://codeload.github.com/yaml/libyaml/tar.gz/refs/tags/0.2.5
+  URL_HASH SHA256=fa240dbf262be053f3898006d502d514936c818e422afdcf33921c63bed9bf2e
+  SOURCE_SUBDIR no-upstream-targets)
+FetchContent_MakeAvailable(az_yaml)
+add_library(player_yaml STATIC ${az_yaml_SOURCE_DIR}/src/api.c ${az_yaml_SOURCE_DIR}/src/reader.c
+  ${az_yaml_SOURCE_DIR}/src/parser.c ${az_yaml_SOURCE_DIR}/src/scanner.c)
+target_include_directories(player_yaml PUBLIC ${az_yaml_SOURCE_DIR}/include)
+target_compile_definitions(player_yaml PUBLIC YAML_DECLARE_STATIC PRIVATE YAML_VERSION_MAJOR=0 YAML_VERSION_MINOR=2
+  YAML_VERSION_PATCH=5 YAML_VERSION_STRING="0.2.5" _CRT_SECURE_NO_WARNINGS)
+if(NOT WIN32)
+  target_compile_definitions(player_yaml PRIVATE _POSIX_C_SOURCE=200809L)
+endif()
+install(FILES "${az_yaml_SOURCE_DIR}/License" DESTINATION licenses RENAME LibYAML.txt)
+
+add_custom_command(OUTPUT names.inc
+  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/archipelago/names.py" names.inc
+  DEPENDS archipelago/names.py archipelago/world/mkmsz/data.py VERBATIM)
+add_library(player_config STATIC archipelago/player_yaml.cpp archipelago/reader.cpp names.inc)
+target_include_directories(player_config PUBLIC archipelago PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_link_libraries(player_config PRIVATE player_yaml)
+byward_warnings(player_config)
+
 add_library(app_support STATIC app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
   app/frontend.c app/resources.c app/save_file.c app/typefaces.c app/decor.c app/chime.c)
 target_include_directories(app_support PUBLIC app game)
-target_link_libraries(app_support PUBLIC byward_desktop randomizer)
+target_link_libraries(app_support PUBLIC byward_desktop randomizer player_config)
 # Shapes of the letters. Where they come from: assets/fonts/make.py.
 byward_embed(app_support face_roman=assets/fonts/Roman.ttf face_italic=assets/fonts/Italic.ttf
   face_block=assets/fonts/Block.ttf face_plain=assets/fonts/Plain.ttf
@@ -259,6 +285,7 @@ if(BUILD_TESTING)
   az_program(launch_test SOURCES tests/launch.c LIBRARIES app_support game)
   az_script(launch launch.py launch_test)
   az_script(icons icons.py make_icon)
+  az_program(player_files SOURCES tests/player_files.cpp LIBRARIES player_config TEST player_files)
   az_program(frontend_test SOURCES tests/frontend.c app/rom.c LIBRARIES app_support game)
   az_script(frontend frontend.py frontend_test)
   az_program(shell_test SOURCES tests/shell.c app/shell.c randomizer/desk.c LIBRARIES app_support archipelago game)
