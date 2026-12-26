@@ -5,6 +5,7 @@ No network access, tag creation, or publication happens here.
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -88,7 +89,7 @@ def image(path, expected_name):
     # installation before packing. No untrusted extraction is done here.
 
 
-def notes(version, revision, kind):
+def notes(version, revision, kind, summary=""):
     prior = tags("--merged", revision)
     tag = "v" + dotted(prior[-1]) if prior else None
     span = f"{tag}..{revision}" if tag else revision
@@ -97,15 +98,31 @@ def notes(version, revision, kind):
     if kind != "release":
         heading += "**DRY RUN — not an official release.**\n\n"
     body = f"Source revision: `{revision}`.\n\n"
-    body += ("First formal release of Absolute Zero: Story, Randomizer, imported fighters and Archipelago multiworlds.\n\n"
-             if not tag else f"Changes since {tag}.\n\n")
+    if tag:
+        body += f"Changes since {tag}.\n\n"
+    elif summary:
+        body += "First formal release of Absolute Zero.\n\n"
+    else:
+        body += "First formal release of Absolute Zero: Story, Randomizer, imported fighters and Archipelago multiworlds.\n\n"
     body += "## Install\n\nUse the Linux or Steam Deck AppImage, or extract the Windows ZIP and launch absolute-zero.exe beside SDL3.dll. Supply your own clean N64 USA Rev. 0 ROM; no game media is distributed. See INSTALL.md. For Archipelago, the host installs the matching mkmsz.apworld and uses the example YAMLs.\n\n"
     body += "## Verification\n\nThe release workflow builds and tests the pinned revision without original game media, including Linux, Windows, Steam Runtime, Archipelago and repository checks. Physical hardware and full manual multiplayer testing are separate.\n\n"
-    body += "## Recent changes\n\n" + "\n".join("- " + line for line in changes if line) + "\n"
+    if summary:
+        body += "## What's new\n\n" + summary.strip() + "\n\n"
+        # Squash commits contain the PR number at the end of the subject.
+        # Never copy a subject or title into the custom-summary path.
+        numbers = dict.fromkeys(match.group(1) for line in changes
+                                if (match := re.search(r"\(#([1-9][0-9]*)\)$", line)))
+        if numbers:
+            body += "## Related pull requests\n\n" + ", ".join(
+                f"[#{number}](https://github.com/smeagol44/MKMSZ-Decomp/pull/{number})" for number in numbers) + "\n"
+    else:
+        body += "## Recent changes\n\n" + "\n".join("- " + line for line in changes if line) + "\n"
     return heading + body
 
 
-def assemble(incoming, output, version, revision, kind):
+def assemble(incoming, output, version, revision, kind, summary=""):
+    if summary and not summary.strip():
+        raise ValueError("Custom release summary must not be whitespace only")
     version = dotted(numeric(version))
     if kind not in {"release", "dry-run"} or not SHA.fullmatch(revision) or git("rev-parse", "HEAD") != revision:
         raise ValueError("Release assembly must use the planned exact revision")
@@ -137,7 +154,7 @@ def assemble(incoming, output, version, revision, kind):
         for name in sorted(examples):
             archive.write(ap / name, name)
     shutil.copyfile(ROOT / "absolute-zero/RUN.md", output / "INSTALL.md")
-    (output / "RELEASE-NOTES.md").write_text(notes(version, revision, kind), encoding="utf-8")
+    (output / "RELEASE-NOTES.md").write_text(notes(version, revision, kind, summary), encoding="utf-8")
     (output / "BUILD.json").write_text(json.dumps({"version": "v" + version, "kind": kind, "revision": revision}, indent=2) + "\n")
     (output / "SHA256SUMS.txt").write_text("".join(f"{digest(p)}  {p.name}\n" for p in sorted(output.iterdir())))
     return output
@@ -150,9 +167,10 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--kind", choices=("release", "dry-run"), required=True)
+    parser.add_argument("--summary", default="", help="Custom public notes; replaces commit subjects with PR links")
     args = parser.parse_args()
     try:
-        assemble(args.incoming, args.output, args.version, args.revision, args.kind)
+        assemble(args.incoming, args.output, args.version, args.revision, args.kind, args.summary)
     except (ValueError, OSError) as exc:
         parser.exit(1, f"Release: {exc}\n")
 
