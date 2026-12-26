@@ -8,7 +8,8 @@
 #include "image.h"
 
 /* His file in the cartridge and the parts of it. */
-enum { FIGHTER_FILE = 0x87, FIGHTER_FILE_ROM = 0x748920, FIGHTER_FILE_SIZE = 0x459e0, FIGHTER_PALETTE = 0x4584c, DOUBLE_PALETTE = 0x458d0 };
+enum { FIGHTER_FILE = 0x87, FIGHTER_FILE_ROM = 0x748920, FIGHTER_FILE_SIZE = 0x459e0, FIGHTER_PALETTE = 0x4584c, DOUBLE_PALETTE = 0x458d0,
+       FROZEN_PALETTE = 0x45954, PALETTE_BYTES = 256 * 2 };
 
 /* The game counts from the start of his file, whose place in memory a stage
  * decides. These words are written when it's known. */
@@ -18,8 +19,9 @@ typedef struct {
 } BuildWord;
 typedef struct Build {
     Cast cast;
-    Word at, limit;  /* his part of memory: the first address and the size */
-    uint8_t *region; /* what lies there */
+    Regions *owner; /* the loadout, shared by every template in this layout */
+    Region *region; /* immutable after construction, copied for each stage */
+    Word at;        /* stable address, even while the host buffer grows */
     BuildWord *word;
     unsigned size, words, words_room;
     Word next_sound; /* where the image has room for the next one */
@@ -30,7 +32,7 @@ typedef struct Build {
 
 /* Everything that a character changes, into an image that a plan may already
  * have changed. A reason is in image->error if it can't be. */
-void character_build(Build *out, const Character *character, Image *image, const uint8_t *clean);
+void character_build(Build *out, Regions *layout, const Character *character, Image *image, const uint8_t *clean);
 void build_free(Build *build);
 /* His file has just been loaded to `address`, or a stage begins (0). */
 void build_arrives(Machine *s, const Build *build, Word address);
@@ -49,8 +51,10 @@ typedef struct {
     Word fall, fall_at[RIVAL_HOOKS]; /* the script of his fall, and the pictures that the game picks from it */
     Word pointer;                    /* the word that tells the game where his file is */
 } Rival;
-/* After character_build. A reason is in image->error if it can't be. */
-void rival_build(Rival *out, const Character *character, Image *image, const uint8_t *clean);
+/* Prepare as many independent bodies as needed. Binding the one that
+ * replaces the original opponent is a separate game policy. */
+bool rival_build(Rival *out, Regions *layout, const Character *character, const uint8_t *clean);
+void rival_bind(const Rival *rival, Image *image);
 void rival_free(Rival *rival);
 /* A stage has loaded the player's file, or begins. */
 void rival_arrives(Machine *s, const Rival *rival);

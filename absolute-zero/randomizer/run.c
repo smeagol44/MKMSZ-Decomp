@@ -20,6 +20,7 @@ struct Randomizer {
     Extension extension;
     bool told; /* no run */
     Extras extras;
+    Regions layout;
     Build build; /* of the character, if there is one */
     Rival rival; /* and whom he meets in Temple */
     Clothes clothes;
@@ -232,6 +233,19 @@ enum { RESIDENT = -0xc00 }; /* from places in the image to the game's memory */
 static const Randomizer *of(const Machine *s)
 {
     return stage_extension(s)->context;
+}
+
+/* The progress record retains its original shape. SOUL state is local
+ * to one stage, never part of a profile, clip or network message. */
+typedef struct {
+    RunState run;
+    ActNotes notes;
+} ExtensionState;
+
+ActNotes *act_notes(Machine *s)
+{
+    ExtensionState *local = stage_extra(s);
+    return &local->notes;
 }
 
 static RunState *state(Machine *s)
@@ -564,13 +578,19 @@ static void arrives(Machine *s, Word file, Word address, Word size)
     const Randomizer *r = of(s);
     (void)size;
     if (file != FIGHTER_FILE) return;
-    if (r->build.region) build_arrives(s, &r->build, address);
+    if (r->build.region) {
+        memset(act_notes(s), 0, sizeof(ActNotes));
+        build_arrives(s, &r->build, address);
+    }
     if (r->rival.body.region) rival_arrives(s, &r->rival);
 }
 
 static void tale_opened(Machine *s)
 {
-    arrives(s, FIGHTER_FILE, 0, 0);
+    const Randomizer *r = of(s);
+    if (!regions_copy(&s->regions, &r->layout)) machine_fail(s, "fighter regions", 0);
+    if (r->build.region) act_code(span(s, ACT_DISPATCH, ACT_SIZE));
+    if (r->rival.body.region) rival_arrives(s, &r->rival);
 }
 
 static bool struck(Machine *s, Word pc)
@@ -881,10 +901,13 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
                 if (character) {
                     if (!options) image_open_levels(&r->image);
-                    character_build(&r->build, character, &r->image, rom);
+                    character_build(&r->build, &r->layout, character, &r->image, rom);
                 }
                 /* Without an imported player the game has its own rival already. */
-                if (character || r->extras.rival) rival_build(&r->rival, r->extras.rival, &r->image, rom);
+                if (!*r->image.error && (character || r->extras.rival)) {
+                    if (rival_build(&r->rival, &r->layout, r->extras.rival, rom)) rival_bind(&r->rival, &r->image);
+                    else image_fail(&r->image, "Cannot allocate rival data", 0);
+                }
                 for (unsigned i = 0; r->rival.body.region && r->extras.everywhere && i < ENEMY_RECORDS; ++i) image_put(&r->image, enemy_records[i].record, 0x12);
                 r->extras.toasty &= r->extras.donor && toasty_picture(r->extras.donor, r->toasty);
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
@@ -905,11 +928,11 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             if (r->rival.body.region) count += rival_hooks(r->hooks + count);
             if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .state_size = sizeof(RunState), .open = tale_opened, .service = tale_service, .loaded = arrives,
+                                       .hook_count = count, .state_size = sizeof(ExtensionState), .open = tale_opened, .service = tale_service, .loaded = arrives,
                                        .stepped = dress};
             if (!options) return r;
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .state_size = sizeof(RunState),
+                                       .hook_count = count, .state_size = sizeof(ExtensionState),
                                        .open = opened, .started = started, .service = service, .loaded = arrives,
                                        .pad = pad, .stepped = stepped};
             return r;

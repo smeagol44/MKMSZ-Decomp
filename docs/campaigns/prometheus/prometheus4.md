@@ -27,3 +27,12 @@ lift tests passed locally, including 160 suspended stacks. The next consumer
 is the SOUL builder. Keep executable stubs in the core, map owned templates
 once per stage and use journaled reset on reload. Private verification and
 packages are pending.
+
+Checkpoint 2 moves both builds to independently sized templates and
+per-machine copies. Only the common dispatch code stays at its original
+PCs. SOUL notes and texture leases are native stage state. Explicitly
+back 256-color transfers including the frozen palette. Without that tail,
+both the interpreter and lift faulted in Temple. Older stock and Jax clips,
+117 move starts and 28 rival pairings now pass. The media-free test packs
+32 bodies and replaces one. Next address native allocation pressure without
+changing stock semantics, finish measurements and collect CI packages.

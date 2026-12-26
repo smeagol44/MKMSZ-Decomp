@@ -5,20 +5,35 @@
  * one of them runs a few fixed instructions that ask act_next for the next
  * call into the game; everything between two such calls happens here. The
  * place in a program and all that it remembers lie in the process's own
- * stack and in the notes at the start of the character's part of memory, so
+ * stack and in native notes owned by the stage, so
  * nothing is lost when the game ends a process, and the same state always
  * goes on in the same way. */
 #include "forms.h"
 #include "extension.h"
 
-/* The character's part of the game's memory: past the console's own, where
- * the game never looks by itself (guest.h). */
-enum { CAST_AT = 0x610000, CAST_END = 0x6c0000, CAST_VA = (int)0x80610000 };
-/* And that of the rival, who has a body only (build.h). */
-enum { RIVAL_AT = 0x400000, RIVAL_END = 0x4f0000, RIVAL_VA = (int)0x80400000 };
 enum { MOVES_MOST = 12, COMMANDS_MOST = 16, SHOTS_MOST = 12, REACTIONS_MOST = 6, ARTS_MOST = 16, EFFECTS_MOST = 16, ANIMATIONS_MOST = 160, SOUNDS_MOST = 48 };
 
-/* Places are offsets in the fighter's file, or addresses in the part above. */
+/* Private to the move runtime. Values shared by processes are plain
+ * host fields, included in the stage's comparisons and rewind state.
+ * References into the game still use its address and slot identities. */
+enum { KEPT_TEXTURES = 8 };
+typedef struct {
+    int slot;
+    Word address, size;
+    bool busy;
+} KeptTexture;
+typedef struct {
+    int32_t alive[MOVES_MOST], stamp[MOVES_MOST]; /* projectile live, cooldown start */
+    int32_t punch, held, struck, leap, carry, stricken, shield;
+    int32_t after[6], vanished, ice_left;
+    int32_t rope_owner, rope_enemy, rope_pending, rope_drawn, rope_tension;
+    int32_t outcome, beat, target, pulse_left, pulse_beat, pulse_at;
+    int32_t puff_wait, puff_burst, floor, sway, sway_about;
+    KeptTexture pool[KEPT_TEXTURES];
+} ActNotes;
+ActNotes *act_notes(Machine *s);
+
+/* Places are offsets in the fighter's file, or addresses in allocated data. */
 typedef struct {
     Word at;
     int frames; /* of its first phase */
@@ -84,9 +99,9 @@ typedef enum {
     ACT_QUAKE, ACT_JUMP, ACT_PULSE, ACT_PULSE_TEST, ACT_RUN, ACT_STICK, ACT_PUNCH, ACT_LETGO, ACT_BLOCK, ACT_GRAB, ACT_GRABBED, ACT_RELEASED, ACT_SHIELD, ACT_SAY, ACT_FLIGHT, ACTS
 } ActKind;
 enum { ACT_EACH = 16 }; /* the starts of one kind */
-/* What lies first in the character's memory: the notes, the instructions that
- * all share, and the starts of 8 bytes each. */
-enum { ACT_CODE = 0x200, ACT_STARTS = ACT_CODE + 0x60, ACT_SIZE = ACT_STARTS + 8 * ACTS * ACT_EACH };
+/* Shared entry points are executable, at their original PCs. No
+ * per-character data or state lives with the dispatch instructions. */
+enum { ACT_DISPATCH = 0x610200, ACT_STARTS = 0x60, ACT_SIZE = ACT_STARTS + 8 * ACTS * ACT_EACH };
 Word act_start(ActKind kind, unsigned index);
 void act_code(uint8_t out[ACT_SIZE]);
 

@@ -226,12 +226,16 @@ static int rival(void)
         Image image = image_open(clean);
         Rival r;
         CHECK(image.data);
-        rival_build(&r, own ? c : NULL, &image, clean);
+        Regions layout = {0};
+        CHECK(rival_build(&r, &layout, own ? c : NULL, clean));
+        rival_bind(&r, &image);
         snprintf(error, sizeof error, "%s", image.error);
-        CHECK(!*error && !r.body.full && r.body.at == (Word)RIVAL_VA && r.body.size < r.body.limit);
-        const uint8_t *his = r.body.region;
+        CHECK(!*error && !r.body.full && r.body.at - 0x80000000u >= RAM_SIZE && r.body.size == r.body.region->size);
+        const uint8_t *his = r.body.region->bytes;
+        CHECK(r.pointer >= r.body.at + FROZEN_PALETTE + PALETTE_BYTES);
+        for (unsigned i = FIGHTER_FILE_SIZE; i < FROZEN_PALETTE + PALETTE_BYTES; ++i) CHECK(!his[i]);
         /* The game finds his file by his kind, in the opening too, and never the player's. */
-        CHECK(big(image.data + KIND) == r.pointer && big(image.data + PACKAGE) == r.pointer && big(his + r.pointer - r.body.at) == r.body.at);
+        CHECK(big(image.data + KIND) == r.pointer && big(image.data + PACKAGE) == r.pointer && big(his + (r.pointer - r.body.at)) == r.body.at);
         for (int i = 0; i < 5; ++i) {
             const Word high = big(image.data + OPENING + loads[i][0]), low = big(image.data + OPENING + loads[i][0] + 4);
             CHECK((high << 16) + (Word)(int16_t)low == r.pointer && high >> 16 == loads[i][1] >> 16 && low >> 16 == loads[i][2] >> 16);
@@ -240,7 +244,7 @@ static int rival(void)
         CHECK(own ? r.fall > r.body.at + FIGHTER_FILE_SIZE && r.fall < r.pointer : r.fall == r.body.at + 0x1000);
         if (!own) CHECK(r.fall_at[0] == r.fall + 4 && r.fall_at[4] == r.fall + 28 && !r.body.words);
         /* Played backwards, a script stops, also if it begins before its own first picture. */
-        if (own) CHECK(!big(his + r.fall - r.body.at - 4) && !big(his + r.fall - r.body.at - 8));
+        if (own) CHECK(!big(his + (r.fall - r.body.at) - 4) && !big(his + (r.fall - r.body.at) - 8));
         for (int i = 0; i < RIVAL_HOOKS; ++i) CHECK(r.fall_at[i] >= r.fall && r.fall_at[i] < r.pointer);
         /* All that is filled in later lies in him and leads into him. */
         for (unsigned i = 0; i < r.body.words; ++i) {
@@ -253,8 +257,45 @@ static int rival(void)
             for (int i = 1; i < BODY_COLORS; ++i) CHECK(his[FROZEN + 2 * i] == 0x55 || his[FROZEN + 2 * i] == 0x11);
         } else CHECK(!memcmp(his, file, FIGHTER_FILE_SIZE));
         rival_free(&r);
+        CHECK(!layout.first);
         free(image.data);
     }
+    /* More than the entire old RAM budget, with repeated instances of
+     * the same package. No game image is bound to any of these bodies. */
+    enum { BODIES = 32 };
+    Regions templates = {0};
+    Rival *body = calloc(BODIES, sizeof *body);
+    Machine *m = calloc(1, sizeof *m);
+    CHECK(body && m && machine_open(m, NULL, NULL, 0));
+    if (setjmp(m->trap)) return fprintf(stderr, "%s\n", m->error), 1;
+    size_t bytes = 0;
+    for (unsigned i = 0; i < BODIES; ++i) {
+        CHECK(rival_build(&body[i], &templates, c, clean));
+        bytes += body[i].body.size;
+    }
+    CHECK(bytes > RAM_SIZE && regions_copy(&m->regions, &templates));
+    for (unsigned i = 0; i < BODIES; ++i) {
+        rival_arrives(m, &body[i]);
+        CHECK(word_at(m, body[i].pointer) == body[i].body.at);
+        CHECK(body[i].fall > body[i].body.at && body[i].fall < body[i].pointer);
+        put32(m, body[i].pointer, i + 1);
+    }
+    for (unsigned i = 0; i < BODIES; ++i) {
+        CHECK(word_at(m, body[i].pointer) == i + 1);
+        CHECK(big(body[i].body.region->bytes + (body[i].pointer - body[i].body.at)) == body[i].body.at);
+    }
+    Word hole = body[3].body.at;
+    rival_free(&body[3]);
+    CHECK(!region_find(&templates, hole) && region_find(&m->regions, hole));
+    CHECK(rival_build(&body[3], &templates, NULL, clean) && body[3].body.at == hole);
+    CHECK(regions_copy(&m->regions, &templates));
+    CHECK(word_at(m, body[3].pointer) == hole && body[3].fall == hole + 0x1000);
+    for (unsigned i = 0; i < BODIES; ++i) rival_free(&body[i]);
+    CHECK(!templates.first);
+    printf("%u independent bodies, %zu live bytes and one replacement\n", BODIES, bytes);
+    machine_close(m);
+    free(m);
+    free(body);
     character_close(c);
     free(clean);
     return 0;

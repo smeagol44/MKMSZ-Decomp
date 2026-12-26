@@ -26,23 +26,48 @@ static Word word_from(const uint8_t *p)
     return (Word)p[0] << 24 | (Word)p[1] << 16 | (Word)p[2] << 8 | p[3];
 }
 
+/* A build owns a single data allocation. Remember offsets or guest
+ * addresses across writes, since growth can move its host buffer. */
+static bool begin_build(Build *b, Regions *owner, Word initial)
+{
+    b->owner = owner;
+    b->region = region_new(owner, initial);
+    if (!b->region) return false;
+    b->at = b->region->base;
+    return true;
+}
+
+static bool finish_build(Build *b)
+{
+    return !b->full && region_resize(b->region, b->size);
+}
+
 static uint8_t *room(Build *b, unsigned size)
 {
-    static uint8_t none[4096];
-    if (b->size + size > b->limit) {
+    if (b->full || size > UINT32_MAX - b->size) {
         b->full = true;
-        return size <= sizeof none ? none : NULL;
+        return NULL;
     }
-    b->size += size;
-    return b->region + b->size - size;
+    Word need = b->size + size, capacity = b->region->size;
+    if (need > capacity) {
+        Word more = capacity + capacity / 2;
+        if (!(more > need && region_resize(b->region, more)) && !region_resize(b->region, need)) {
+            b->full = true;
+            return NULL;
+        }
+    }
+    uint8_t *p = b->region->bytes + b->size;
+    b->size = need;
+    return p;
 }
 static void put(Build *b, Word n)
 {
-    word_to(room(b, 4), n);
+    uint8_t *p = room(b, 4);
+    if (p) word_to(p, n);
 }
 static void align(Build *b, unsigned to)
 {
-    while (b->size % to && !b->full) ++b->size;
+    if (b->size % to) room(b, to - b->size % to);
 }
 /* A word that says where `to` lies, seen from his file. */
 static void note(Build *b, Word at, Word to)
@@ -134,7 +159,7 @@ static void body_pictures(Body *y)
     uint8_t *data = at ? body_encode(y->c->sprite, y->c->sprites, at, &size) : NULL;
     align(y->b, 16);
     const Word base = HERE(y->b);
-    uint8_t *to = data && size < y->b->limit ? room(y->b, (unsigned)size) : NULL;
+    uint8_t *to = data && size <= UINT32_MAX ? room(y->b, (unsigned)size) : NULL;
     if (!to || y->b->full) y->b->full = true;
     else memcpy(to, data, size);
     for (unsigned i = 0; data && i < y->c->sprites; ++i) y->image[i] = base + at[i];
@@ -395,14 +420,15 @@ static Word drawing(Build *b, const Character *c, Drawings *d, int picture, int 
     return at;
 }
 
-/* A count and the colors. The game wants the place of the colors and copies
- * 64 of them, however many there are. */
+/* Logical count 64. palette_upload can still read 256 colors, as can
+ * effect_process. Give each transfer its own zero-filled tail. */
 static Word palette(Build *b, const CharacterPalette *first, const CharacterPalette *second)
 {
     enum { SECOND = ART_COLORS_MOST, COPIED = 64 };
     put(b, COPIED);
     const Word at = HERE(b);
-    uint8_t *to = room(b, 2 * COPIED);
+    uint8_t *to = room(b, PALETTE_BYTES);
+    if (!to) return 0;
     for (int i = 0; i < COPIED; ++i) half_to(to + 2 * i, i < first->count ? first->color[i] : second && i >= SECOND && i < SECOND + second->count ? second->color[i - SECOND] : 0);
     return at;
 }
@@ -595,6 +621,7 @@ enum { COMMAND_SIZE = 0x2c };
 static void command(Build *b, uint16_t mask, bool air, Word condition, Word action, int window, const uint8_t *right, const uint8_t *left, int count)
 {
     uint8_t *p = room(b, COMMAND_SIZE);
+    if (!p) return;
     memset(p, 0, COMMAND_SIZE);
     half_to(p, mask);
     half_to(p + 2, mask);
@@ -644,7 +671,11 @@ static void commands(Build *b, const Character *c, Image *image, const uint8_t *
             }
         }
         for (unsigned i = 0; i < sizeof kept / sizeof *kept; ++i)
-            if (kept[i].table == t && c->keeps >> kept[i].keep & 1) memcpy(room(b, COMMAND_SIZE), clean + ROM(kept[i].record), COMMAND_SIZE);
+            if (kept[i].table == t && c->keeps >> kept[i].keep & 1) {
+                uint8_t *p = room(b, COMMAND_SIZE);
+                if (!p) return;
+                memcpy(p, clean + ROM(kept[i].record), COMMAND_SIZE);
+            }
         if (HERE(b) == start && t >= TABLES) continue;
         put(b, 0); /* no buttons: the end */
         at[t] = start;
@@ -691,6 +722,7 @@ static void help(Build *b, const Character *c, Image *image, const uint8_t *clea
             const size_t size = strcspn(text, "/|");
             line[count++] = HERE(b);
             uint8_t *to = room(b, (unsigned)(size + 4) & ~3u);
+            if (!to) return;
             memcpy(to, text, size);
             text += size;
             if (*text == '|') line[count++] = 1; /* a gap between parts */
@@ -721,7 +753,6 @@ static void grab_files(Cast *cast, const Image *image)
  * His colors get those that the game's own fighter has for the same light. */
 static void freeze(uint8_t *file, const uint16_t *color)
 {
-    enum { FROZEN_PALETTE = 0x45954 };
     uint8_t ice[2 * BODY_COLORS];
     memcpy(ice, file + FROZEN_PALETTE, sizeof ice);
 #define LIGHT(n) (2 * ((n) & 31) + 5 * ((n) >> 5 & 31) + ((n) >> 10 & 31))
@@ -778,18 +809,15 @@ static void falls(const Body *y, Image *image)
         image_expect(image, ROM(picks[i].at), 0x24420000 | 4 * picks[i].frame, 0x24420000 | pick(y, start, i));
 }
 
-void character_build(Build *b, const Character *c, Image *image, const uint8_t *clean)
+void character_build(Build *b, Regions *layout, const Character *c, Image *image, const uint8_t *clean)
 {
     enum { PATCHED_RATE = 0x2f7a0, FILE_BASE = 0xa0f34, TRANSFER_LIMIT = 0x4b654 };
     Body *y = calloc(1, sizeof *y);
     Drawings *d = calloc(1, sizeof *d);
     Cast *cast = &b->cast;
     memset(b, 0, sizeof *b);
-    b->at = (Word)CAST_VA;
-    b->limit = CAST_END - CAST_AT;
-    b->region = calloc(1, b->limit);
     cast->book = malloc((c->book.count + 1) * sizeof *cast->book);
-    if (!y || !d || !b->region || !cast->book) {
+    if (!y || !d || !cast->book || !begin_build(b, layout, 4096)) {
         image_fail(image, "no memory", 0);
         free(y);
         free(d);
@@ -797,8 +825,6 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     }
     y->c = c;
     y->b = b;
-    act_code(b->region);
-    b->size = ACT_SIZE;
     memcpy(cast->book, c->book.step, c->book.count * sizeof *cast->book);
     cast->grab = -1;
     character_sounds(b, c, image);
@@ -872,7 +898,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     image_expect(image, EARTH(0x802f4870), 0x24050008, 0x2405000d);
     image_expect(image, EARTH(0x802f4880), 0x2442001c, 0x24420000);
     help(b, c, image, clean);
-    if (b->full) image_fail(image, "The character is too large", b->size);
+    if (!finish_build(b)) image_fail(image, "Cannot allocate character data", b->size);
     if (!*image->error && !character_icons(image, c, clean)) image_fail(image, "The icons don't fit", 0);
     free(y);
     free(d);
@@ -880,7 +906,7 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
 
 void build_free(Build *b)
 {
-    free(b->region);
+    if (b->region) region_remove(b->owner, b->region);
     free(b->word);
     free(b->cast.book);
     memset(b, 0, sizeof *b);
@@ -888,7 +914,7 @@ void build_free(Build *b)
 
 void build_arrives(Machine *s, const Build *b, Word address)
 {
-    memcpy(span(s, b->at, b->size), b->region, b->size);
+    memcpy(span_out(s, b->at, b->size), b->region->bytes, b->size);
     for (unsigned i = 0; address && i < b->words; ++i) {
         const BuildWord *w = &b->word[i];
         put32(s, w->at & 0x80000000u ? w->at : address + w->at, w->to - (0x80000000u | (address & 0x7fffffffu)));
@@ -897,31 +923,34 @@ void build_arrives(Machine *s, const Build *b, Word address)
 
 /* ---- The rival ------------------------------------------------------------ */
 
-void rival_build(Rival *r, const Character *c, Image *image, const uint8_t *clean)
+bool rival_build(Rival *r, Regions *layout, const Character *c, const uint8_t *clean)
 {
-    /* Where the game finds the file of a fighter by his kind, and what the
-     * places of kind 0x12 name: the player's. */
-    static const Word slots[] = {0x800a036c, 0x800b1508};
-    static const Word of_scorpion = 0x802e6e48;
     Build *b = &r->body;
     memset(r, 0, sizeof *r);
-    b->at = (Word)RIVAL_VA;
-    b->limit = RIVAL_END - RIVAL_AT;
-    b->region = calloc(1, b->limit);
     Body *y = calloc(1, sizeof *y);
-    if (!b->region || !y) {
-        image_fail(image, "no memory", 0);
+    if (!y || !begin_build(b, layout, FIGHTER_FILE_SIZE)) {
         free(y);
-        return;
+        return false;
     }
-    uint8_t *file = room(b, FIGHTER_FILE_SIZE);
+    b->size = FIGHTER_FILE_SIZE;
+    uint8_t *file = b->region->bytes;
     memcpy(file, clean + FIGHTER_FILE_ROM, FIGHTER_FILE_SIZE);
+    /* Temple reads 256 colors starting at DOUBLE_PALETTE. The frozen
+     * effect starts even later. The end of the file is not the end of
+     * the transfer. Keep both reads inside this allocation. */
+    if (!room(b, FROZEN_PALETTE + PALETTE_BYTES - FIGHTER_FILE_SIZE)) {
+        free(y);
+        rival_free(r);
+        return false;
+    }
+    file = b->region->bytes;
     if (c) {
         y->c = c;
         y->b = b;
         y->silent = true;
         body(y);
         his_file(y, clean + FIGHTER_FILE_ROM);
+        file = b->region->bytes; /* body and his_file can both grow the region */
         freeze(file, c->body_color);
         for (int i = 0; i < BODY_COLORS; ++i) {
             half_to(file + FIGHTER_PALETTE + 2 * i, c->body_color[i]);
@@ -937,7 +966,18 @@ void rival_build(Rival *r, const Character *c, Image *image, const uint8_t *clea
     align(b, 4);
     r->pointer = HERE(b);
     put(b, b->at);
-    if (b->full) image_fail(image, "The rival is too large", b->size);
+    free(y);
+    if (finish_build(b)) return true;
+    rival_free(r);
+    return false;
+}
+
+void rival_bind(const Rival *r, Image *image)
+{
+    /* Where the game finds the file of a fighter by his kind, and what the
+     * places of kind 0x12 name: the player's. */
+    static const Word slots[] = {0x800a036c, 0x800b1508};
+    static const Word of_scorpion = 0x802e6e48;
     /* In Temple's opening he stands in the player's file with its second
      * palette. These are the pairs of instructions that load where it is. */
     static const Word loads[] = {0x802eda64, 0x802eda9c, 0x802edac8, 0x802edc38, 0x802edc5c};
@@ -948,7 +988,6 @@ void rival_build(Rival *r, const Character *c, Image *image, const uint8_t *clea
         image_expect(image, at + 4, 0x8c001c10 | reg << 21 | reg << 16, 0x8c000000 | reg << 21 | reg << 16 | low);
     }
     for (unsigned i = 0; i < sizeof slots / sizeof *slots; ++i) image_expect(image, ROM(slots[i]), of_scorpion, r->pointer);
-    free(y);
 }
 
 void rival_free(Rival *r)
