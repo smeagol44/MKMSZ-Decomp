@@ -3,7 +3,7 @@
     "art": "fan",
     "at": [0, 20],
     "level": "body",
-    "strike": {"box": [28, 13, 38, 14], "damage": 22, "blocked_damage": 3, "reaction": "fan-2"},
+    "strike": {"box": [28, 13, 38, 14], "damage": 22, "blocked_damage": 3, "reaction": "fan"},
     "speed": 12.8,
     "blocked_x": -12.8,
     "blocked_y": -8.5,
@@ -18,5 +18,13 @@
       "sound": "fan-3",
       "blocked_sound": "fan-2"
     }
+  },
+  "air-fan": {
+    "art": "fan",
+    "at": [0, 20],
+    "level": "body",
+    "strike": {"box": [28, 13, 38, 39], "damage": 22, "reaction": "air-fan"},
+    "speed": 12.8,
+    "impact": {"away_sound": "fan-2", "x": -4, "follow": true, "away_x": -17.6, "away_y": -8.5, "sound": "fan-3"}
   }
 }

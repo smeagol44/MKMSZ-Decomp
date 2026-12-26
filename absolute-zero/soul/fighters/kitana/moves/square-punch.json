@@ -18,7 +18,7 @@
         {"ticks": 5, "x": 0},
         {"picture": "jump-2", "down": 3, "ticks": 1, "y": 8.1}
       ],
-      "strike": {"box": [74, 12, 72, 40], "damage": 27, "reaction": "square-punch"},
+      "strike": {"box": [74, 12, 72, 66], "damage": 27, "reaction": "square-punch"},
       "strike_from": 9,
       "strike_ticks": 26,
       "hit": [

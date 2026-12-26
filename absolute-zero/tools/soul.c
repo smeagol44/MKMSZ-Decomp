@@ -72,7 +72,7 @@ static int extract(int count, char **arg)
 }
 
 /* For earlier_files.inc: files of packages as an import wrote them, but the
- * fighter's own pictures, which stay the same. */
+ * fighter's own pictures. The list has those of them that changed later. */
 static int numbers(int count, char **arg)
 {
     for (int i = 0; i < count; ++i) {

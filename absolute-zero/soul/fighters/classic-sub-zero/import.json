@@ -234,7 +234,10 @@
     "voice-launched-2": 128,
     "voice-jump-1": 124,
     "voice-swept-1": 119,
-    "ice-2": 270
+    "ice-2": 270,
+    "voice-run": 118,
+    "step-1": 84,
+    "step-2": 75
   },
   "icons": {
     "ice-blast": {

@@ -476,7 +476,7 @@ class Recipe:
                         row.append({"do": "flip"})
                     elif kind == 3:
                         if args[0]:
-                            row.append({"move": args[0] / 2 if args[0] % 2 else args[0] // 2})
+                            row.append({"move": args[0]})  # the Trilogy counts here in what Mythologies counts by halves
                     elif kind == 5:
                         row.append({"quick": sprite(args[0], name)})
                     elif kind == 6 and args[0] == 1 and args[1] >= TABLE:

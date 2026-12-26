@@ -1,7 +1,6 @@
 {
   "air-fire": {"do": "knockback", "x": 5.6, "y": -9.8, "gravity": 1.7},
-  "bicycle-kick": {"do": "stagger", "push": 8, "steps": 28},
+  "bicycle-kick": {"do": "stagger", "push": 8, "steps": 32, "at": 31},
   "flying-kick": {"do": "knockback", "x": 9.6, "y": -4.9, "gravity": 0.85},
-  "high-fire": {"do": "stagger", "push": 6.4, "steps": 14},
-  "fire": {"do": "stagger", "push": 9.2}
+  "high-fire": {"do": "stagger", "push": 6.4, "steps": 14}
 }

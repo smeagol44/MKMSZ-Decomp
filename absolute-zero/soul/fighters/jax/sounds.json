@@ -15,5 +15,48 @@
   "gotcha": {"wave": "sounds/gotcha.wav", "level": 110, "length": 0.379},
   "gotcha-2": {"wave": "sounds/gotcha-2.wav", "level": 110, "length": 0.35},
   "ground-pound": {"wave": "sounds/ground-pound.wav", "level": 105, "length": 0.433},
-  "ground-pound-2": {"wave": "sounds/ground-pound-2.wav", "level": 115, "length": 1.179}
+  "ground-pound-2": {"wave": "sounds/ground-pound-2.wav", "level": 115, "length": 1.179},
+  "air-throw+voice-launched-2": {
+    "layers": [
+      {"wave": "sounds/air-throw.wav", "level": 95, "plays": [[0, 0.467]]},
+      {
+        "wave": "sounds/voice-launched-2.wav",
+        "level": 115,
+        "plays": [[0, 1.008]]
+      }
+    ]
+  },
+  "voice-launched-2+gotcha+gotcha-2": {
+    "layers": [
+      {
+        "wave": "sounds/voice-launched-2.wav",
+        "level": 115,
+        "plays": [[0, 1.008]]
+      },
+      {"wave": "sounds/gotcha.wav", "level": 110, "plays": [[0, 0.379]]},
+      {
+        "wave": "sounds/gotcha-2.wav",
+        "level": 110,
+        "plays": [[0, 0.35]]
+      }
+    ]
+  },
+  "ground-pound+voice-attack-1": {
+    "layers": [
+      {
+        "wave": "sounds/ground-pound.wav",
+        "level": 105,
+        "plays": [[0, 0.433]]
+      },
+      {
+        "wave": "sounds/voice-attack-1.wav",
+        "level": 118,
+        "plays": [[0, 0.225]]
+      }
+    ]
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 0.988},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step-2": {"wave": "sounds/step-2.wav", "level": 112, "length": 0.188},
+  "step": {"any": ["step-1", "step-2"]}
 }

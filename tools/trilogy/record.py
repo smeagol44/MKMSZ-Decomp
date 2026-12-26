@@ -18,6 +18,7 @@ FIGHTERS = Path(__file__).resolve().parents[2] / "absolute-zero/soul/fighters"
 EXTRA = Path(__file__).with_name("commands.json")
 OPPONENT = 5  # Stryker
 PLACE = 420
+GAPS = (8, 6, 7, 9, 5, 10, 4, 12, 14, 2, 17)  # ticks between two presses of a combo that are tried
 IDLE = (0, 0x303, 0x301)
 SCENERY = (8,)  # what the stage moves
 
@@ -78,6 +79,19 @@ def pressed(script, air=0):
 
     last = max(i for i, (_, p) in enumerate(script) if p)
     return air + sum(n for n, _ in script[:last]) + (script[last][0] if script[last][0] > 20 else 0)
+
+
+def strings(name):
+    """What a fighter's combos have him press, with the way held: one list for each end of the trees in his package."""
+
+    def ends(options, so_far):
+        for o in options:
+            way = {"away": " back", "toward": " forward"}.get(o.get("when"), " " + o["when"] if "when" in o else "")
+            now = [*so_far, o["press"] + way]
+            yield from ends(o["then"], now) if o.get("then") else [now]
+
+    trees = json.loads((FIGHTERS / name / "character.json").read_text()).get("combos", {})
+    return [s for press, options in trees.items() if isinstance(options, list) for s in ends(options, [press])]
 
 
 def words(script):
@@ -153,6 +167,8 @@ def takes(name):
     for basic, script in BASICS.items():
         near = basic not in ("walk-forward", "run", "flip-forward")
         yield f"basic/{basic}", {"script": words(script), "distance": 60 if near else FAR, "most": 160}
+    for i, string in enumerate(strings(name)):
+        yield f"combo/{i + 1}", {"script": words([(3, s) for s in string]), "distance": 48}
     for path in sorted((FIGHTERS / name / "moves").glob("*.json")):
         move = json.loads(path.read_text())
         own = extra.get(path.stem, {})
@@ -166,6 +182,31 @@ def takes(name):
                 yield f"{path.stem}/{case}{i or ''}", {"script": script, "distance": own.get("distance", {}).get(case, distance), "guard": guard,
                                                 "air": own.get("air", 20 if move.get("only_in_air") else 0),
                                                 "foe": words([[200, "down"]] if case == MISS else own.get(foe, []))}
+
+
+def hits(rows):
+    left = [r["foe"].get("hp", 0) for r in rows]
+    return sum(b < a for a, b in zip(left, left[1:]))
+
+
+def combo(r, number, how):
+    """The scene in a rhythm at which every blow of the string hits, or as many as do: each press as soon after the one before as it counts."""
+
+    gaps, best = [], None
+    for n in range(1, len(how["script"]) + 1):
+        tried = None
+        for gap in GAPS:
+            now = [*gaps[: n - 2], gap, GAPS[0]] if n > 1 else [GAPS[0]]
+            script = [part for one, after in zip(how["script"], now) for part in (one, (after, 0))]
+            yield from r.scene(number, script, how["distance"])
+            if tried is None or hits(r.rows) > tried[0]:
+                tried = hits(r.rows), now, r.rows
+            if tried[0] >= n or n == 1:
+                break
+        gaps = tried[1]
+        best = tried if best is None or tried[0] >= best[0] else best
+    starts = [sum(how["script"][k][0] + gap for k, gap in enumerate(best[1][:i])) for i in range(len(best[1]))]
+    r.combo = {"distance": how["distance"], "rows": best[2], "presses": starts}
 
 
 def fighter(job):
@@ -183,6 +224,10 @@ def fighter(job):
         for take, how in takes(name):
             if only and take.split("/")[0] not in only and take not in only:
                 continue
+            if take.startswith("combo/"):
+                yield from combo(r, number, how)
+                out[take] = r.combo
+                continue
             yield from r.scene(number, **how)
             out[take] = {"distance": how["distance"], "rows": r.rows}
 
@@ -192,7 +237,7 @@ def fighter(job):
     if only and path.exists():
         out = json.loads(path.read_text()) | out
     path.write_text(json.dumps(out, separators=(",", ":")))
-    return name, [t for t in out if not t.startswith("basic/") and not any(e[0] in ("special", "propel", "quick") for row in out[t]["rows"] for e in row.get("events", []))]
+    return name, [t for t in out if not t.startswith(("basic/", "combo/")) and not any(e[0] in ("special", "propel", "quick") for row in out[t]["rows"] for e in row.get("events", []))]
 
 
 def main():

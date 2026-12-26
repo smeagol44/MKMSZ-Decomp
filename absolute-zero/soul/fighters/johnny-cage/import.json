@@ -221,7 +221,9 @@
     "voice-launched-2": 128,
     "voice-jump-1": 124,
     "voice-swept-1": 119,
-    "shadow-uppercut": 75
+    "shadow-uppercut": 75,
+    "voice-run": 118,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

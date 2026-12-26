@@ -1,7 +1,6 @@
 {
   "fireball": {"wave": "sounds/fireball.wav", "level": 127, "length": 1.458},
   "fireball-hit": {"wave": "sounds/fireball-hit.wav", "level": 127, "length": 0.675},
-  "teleport": {"wave": "sounds/teleport.wav", "level": 105, "length": 0.65},
   "lift": {"wave": "sounds/lift.wav", "level": 110, "length": 1.288},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 118, "length": 0.225},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 115, "length": 0.204},
@@ -10,5 +9,14 @@
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 115, "length": 1.008},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 85, "length": 0.192},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 105, "length": 0.179},
-  "teleport-punch": {"wave": "sounds/teleport-punch.wav", "level": 112, "length": 0.188}
+  "teleport-punch": {"wave": "sounds/teleport-punch.wav", "level": 112, "length": 0.188},
+  "fireball+teleport-punch-2": {
+    "layers": [
+      {"wave": "sounds/fireball.wav", "level": 127, "plays": [[0, 1.458]]},
+      {"wave": "sounds/teleport.wav", "level": 105, "plays": [[0, 0.65]]}
+    ]
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 0.988},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "teleport-punch"]}
 }

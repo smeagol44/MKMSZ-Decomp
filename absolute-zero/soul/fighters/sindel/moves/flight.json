@@ -7,23 +7,41 @@
   "program": [
     {"do": "begin", "face": false},
     {"do": "sound", "sound": "fly"},
+    {
+      "do": "motion",
+      "poses": [
+        {"picture": "fly-1", "ticks": 7, "y": 0, "gravity": -0.32},
+        {"picture": "fly-2", "ticks": 9},
+        {"ticks": 18, "gravity": 0.27}
+      ]
+    },
     {"do": "show", "animation": "fly", "frame": 0},
     {
       "do": "repeat",
-      "count": 13,
+      "count": 6,
       "steps": [
         {"do": "hover"},
-        {"do": "steer", "x": 0, "y": 6.6, "ceiling": 223, "climb": true},
+        {"do": "steer", "x": 10, "y": 8, "ceiling": 110, "sink": 0.27},
         {"do": "next", "frames": 1},
         {"do": "wait", "steps": 1}
       ]
     },
     {
       "do": "repeat",
-      "count": 186,
+      "count": 4,
       "steps": [
         {"do": "hover"},
-        {"do": "steer", "x": 10, "y": 8, "ceiling": 255},
+        {"do": "steer", "x": 10, "y": 8, "ceiling": 110, "about": 300, "lift": 0.315},
+        {"do": "next", "frames": 1},
+        {"do": "wait", "steps": 1}
+      ]
+    },
+    {
+      "do": "repeat",
+      "count": 165,
+      "steps": [
+        {"do": "hover"},
+        {"do": "steer", "x": 10, "y": 8, "ceiling": 110, "about": 64, "lift": 0.155, "sink": 0.108},
         {"do": "next", "frames": 1},
         {"do": "wait", "steps": 1}
       ]

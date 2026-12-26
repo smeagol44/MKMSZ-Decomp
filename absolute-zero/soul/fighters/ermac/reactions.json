@@ -27,10 +27,17 @@
       {"ticks": 1, "x": 0, "y": -54, "pose": "next"},
       {"ticks": 1, "x": 0, "y": -10, "pose": "next"},
       {"ticks": 1, "x": 0, "y": 0},
-      {"ticks": 8, "x": 0, "y": 0, "damage": 9}
+      {"ticks": 8, "x": 0, "y": 0, "damage": 9},
+      {"ticks": 5, "x": -14, "y": -28, "pose": "fall"},
+      {"ticks": 4, "x": -25, "y": -46, "pose": "next"},
+      {"ticks": 5, "x": -39, "y": -61, "pose": "next"},
+      {"ticks": 4, "x": -50, "y": -67, "pose": "next"},
+      {"ticks": 5, "x": -64, "y": -68, "pose": "next"},
+      {"ticks": 6, "x": -81, "y": -58, "pose": "next"},
+      {"ticks": 5, "x": -66, "y": -41, "pose": "next"}
     ],
-    "x": -5.6,
-    "y": -13.9,
+    "x": -2.8,
+    "y": 7.8,
     "gravity": 1.27,
     "alone": true
   },

@@ -14,7 +14,7 @@
       "hit": [
         {
           "do": "motion",
-          "poses": [{"picture": "spear-2", "ticks": 32, "x": 0, "y": 0, "gravity": 0}, {"ticks": 1, "sound": "reel-1"}]
+          "poses": [{"picture": "spear-2", "ticks": 30, "x": 0, "y": 0, "gravity": 0}, {"ticks": 1, "sound": "reel-1"}]
         },
         {"do": "motion", "poses": [{"picture": "spear-1", "ticks": 90}], "until": "rope"},
         {"do": "end"}

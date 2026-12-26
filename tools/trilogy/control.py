@@ -58,7 +58,14 @@ def spoil(folder, move, how):
         for poses in [o["poses"] for o in every(program, "poses")]:
             for pose in poses:
                 if pose.get("x"):
-                    pose["x"], changed = -pose["x"], changed or abs(pose["x"]) > 4
+                    pose["x"] = -pose["x"]
+        # What he does after a hit or at a guard isn't seen with somebody far away.
+        for s in program:
+            way = speed = 0
+            for pose in s.get("poses", ()):
+                speed = pose.get("x", speed)
+                way += speed * pose.get("ticks", 1)
+            changed = changed or abs(way) > compare.CLOSE
         first = next((s for s in program if s["do"] == "motion"), None)
         if used and first:  # he turns round and throws it that way
             first["poses"][0]["turn"], changed = not first["poses"][0].get("turn", False), True

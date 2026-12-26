@@ -11,5 +11,8 @@
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.354},
   "fan-2": {"wave": "sounds/fan-2.wav", "level": 110, "length": 1.0},
   "fan-3": {"wave": "sounds/fan-3.wav", "level": 127, "length": 1.829},
-  "air-fan": {"wave": "sounds/air-fan.wav", "level": 112, "length": 0.188}
+  "air-fan": {"wave": "sounds/air-fan.wav", "level": 112, "length": 0.188},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 120, "length": 1.433},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "air-fan"]}
 }

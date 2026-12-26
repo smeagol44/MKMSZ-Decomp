@@ -11,7 +11,7 @@
     "art": "beam",
     "at": [4.8, 13],
     "level": "body",
-    "strike": {"box": [51, -15, 49, 39], "damage": 23, "reaction": "air-beam"},
+    "strike": {"box": [51, -15, 49, 48], "damage": 23, "reaction": "air-beam"},
     "speed": 16
   },
   "saw": {

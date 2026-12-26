@@ -22,7 +22,7 @@
           "do": "motion",
           "poses": [
             {"picture": "toss-1", "ticks": 5, "x": 8.46, "y": -0.62, "gravity": 0.12, "sound": "gun"},
-            {"picture": "toss-2", "ticks": 1, "x": 0, "y": 14.22, "sound": "baton-toss"}
+            {"picture": "toss-2", "ticks": 1, "x": 0, "y": 14.22, "sound": "baton-toss+baton-toss-4"}
           ],
           "lands": true
         },
@@ -93,8 +93,7 @@
         {"picture": "toss-1", "down": 2, "ticks": 2},
         {"picture": "toss-1", "down": 3, "ticks": 1},
         {"picture": "toss-1", "down": 2, "ticks": 2},
-        {"picture": "toss-2", "ticks": 1, "x": 0, "sound": "baton-toss"},
-        {"ticks": 2, "sound": "baton-toss-2"},
+        {"picture": "toss-2", "ticks": 3, "x": 0, "sound": "baton-toss+baton-toss-4"},
         {"picture": "toss-3", "ticks": 3},
         {"picture": "toss-4", "ticks": 3, "x": 3},
         {"picture": "toss-5", "ticks": 2, "x": -3},

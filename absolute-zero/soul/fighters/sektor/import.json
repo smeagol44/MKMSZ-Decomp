@@ -166,10 +166,8 @@
     "open-chest-2": {"frame": "0x29b4"},
     "teleport-sink-1": {"frame": "0x2f08"},
     "side-1": {"frame": "0x2780"},
-    "balance-1": {"frame": "0x250c"},
     "balance-2": {"frame": "0x2524"},
     "balance-3": {"frame": "0x2538"},
-    "balance-4": {"frame": "0x254c"},
     "cast-1": {"frame": "0x2ecc"},
     "cast-2": {"frame": "0x2ee0"},
     "cast-3": {"frame": "0x2ef4"}
@@ -223,13 +221,13 @@
     "arm-out": 160,
     "arm-throw": 161,
     "arm-in": 162,
-    "voice-attack-1": 66,
-    "voice-attack-2": 67,
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
     "voice-launched-2": 144,
-    "teleport-uppercut": 75
+    "teleport-uppercut": 75,
+    "voice-run": 157,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

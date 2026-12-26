@@ -264,7 +264,9 @@
     "voice-swept-1": 106,
     "fan-2": 81,
     "fan-3": 370,
-    "roll-2": 75
+    "roll-2": 75,
+    "voice-run": 105,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

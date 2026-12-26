@@ -3,16 +3,18 @@
     "art": "ice",
     "at": [30, 47],
     "level": "body",
-    "strike": {"box": [112, -14, 90, 28], "damage": 0, "blocked_damage": 0, "reaction": "freeze"},
+    "strike": {"box": [123, -10, 71, 5], "damage": 0, "reaction": "freeze", "blocked_damage": 0},
     "speed": 16,
+    "strike_from": 2,
     "impact": {"x": -3, "sound": "ice-2"}
   },
   "ground-ice": {
     "art": "ground-ice",
     "at": [0, 0],
     "level": "body",
-    "strike": {"box": [137, 80, 91, 40], "damage": 0, "blocked_damage": 0, "reaction": "freeze"},
+    "strike": {"box": [144, 106, 84, 15], "damage": 0, "reaction": "freeze", "blocked_damage": 0},
     "life": 60,
-    "speed": 0
+    "speed": 0,
+    "strike_from": 4
   }
 }

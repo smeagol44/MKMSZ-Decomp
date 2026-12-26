@@ -11,8 +11,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "sweep-getup-1", "ticks": 1, "sound": "teleport"},
-        {"ticks": 1, "sound": "appear"},
+        {"picture": "sweep-getup-1", "ticks": 2, "sound": "teleport+appear"},
         {"picture": "getup-2", "ticks": 2},
         {"picture": "getup-3", "ticks": 2},
         {"picture": "getup-4", "ticks": 2},

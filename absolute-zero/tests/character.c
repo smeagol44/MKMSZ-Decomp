@@ -84,6 +84,8 @@ static int refusals(void)
         {"animations.json", "{\"loop\": 0}", "{\"loop\": 9}", "jump"},
         {"animations.json", "\"stance-2\"", "\"../../secret\"", "secret"},            /* no way out of the package */
         {"character.json", "\"rush\"]", "\"rush\", \"nothing\"]", "nothing"},
+        {"character.json", "\"run_rate\"", "\"walk\": {\"forward\": 11}, \"run_rate\"", "from 1 to 10"},
+        {"character.json", "\"run_rate\"", "\"walk\": {\"up\": 3}, \"run_rate\"", "up"},
         {"sounds.json", "sounds/spark.wav", "sounds/none.wav", "none"},
         {"palettes.json", "\"#f7d6b5\"", "\"red\"", "palettes.json"},
         {"soul.json", "\"mkmsz\"", "\"other\"", "another game"},
@@ -106,10 +108,13 @@ static int vocabulary(void)
         "{\"do\": \"shield\", \"steps\": 60, \"blink\": {\"color\": \"#40ff80\", \"count\": 12, \"steps\": 2}}",
         "{\"do\": \"hurt\", \"damage\": 6}",
         "{\"do\": \"leap\", \"forward\": 9, \"y\": -8, \"gravity\": 1.2, \"strike_when\": \"falling\", \"back_x\": -4, \"back_y\": -6, \"strike\": {\"box\": [60, 10, 60, 60], \"damage\": 9, \"blocked_damage\": 2, \"reaction\": \"knockdown\"}}",
+        "{\"do\": \"steer\", \"x\": 10, \"y\": 8, \"ceiling\": 110, \"about\": 64, \"lift\": 0.155, \"sink\": 0.108}, {\"do\": \"wait\", \"steps\": 1}",
+        "{\"do\": \"motion\", \"poses\": [{\"picture\": \"stance-1\", \"ticks\": 9, \"x\": 12, \"y\": -4}, {\"ticks\": 30, \"y\": 4}], \"aim\": 0, \"aim_ticks\": 18, \"lands\": true}",
     };
     static const char *const flights[] = {
         "\"y\": -6, \"gravity\": 1.2, \"floor\": \"bounce\", \"bounce\": 40, \"life\": 30, \"blast\": {\"box\": [60, -20, 120, 100], \"damage\": 18, \"blocked_damage\": 4, \"reaction\": \"launch\"}, \"art\"",
         "\"from\": \"floor\", \"life\": 20, \"art\"", "\"returns\": 24, \"steer\": 6, \"art\"",
+        "\"wrap\": 2, \"wrap_at\": 56, \"strike_from\": 2, \"strike_until\": 9, \"blocked_at\": [4, -6], \"blocked_x\": -8, \"y_speeds\": [-2, 0, 2.5], \"hum\": \"spark\", \"hum_at\": 5, \"art\"",
     };
     for (unsigned i = 0; i < sizeof steps / sizeof *steps; ++i) {
         const char *said = spoiled("moves/spark.json", "{\"do\": \"wait\", \"steps\": 10}", steps[i]);
@@ -119,6 +124,12 @@ static int vocabulary(void)
         const char *said = spoiled("projectiles.json", "\"art\"", flights[i]);
         if (*said) return fprintf(stderr, "%s: \"%s\"\n", flights[i], said), 1;
     }
+    static const char *const slides[] = {"\"gravity\": 0.8, \"at\": 40, \"steps\": 6, \"push\"", "\"blink\": {\"color\": \"#40ff80\", \"count\": 2, \"steps\": 2}, \"push\""};
+    for (unsigned i = 0; i < sizeof slides / sizeof *slides; ++i) CHECK(!*spoiled("reactions.json", "\"push\"", slides[i]));
+    CHECK(!*spoiled("reactions.json", "\"stagger\", \"push\": 6", "\"dazed\", \"steps\": 40, \"push\": 9, \"pull\": 1.5, \"stop\": 30"));
+    CHECK(!*spoiled("projectiles.json", "\"effect\": \"burst\"", "\"effect\": \"burst\", \"blocked_from\": 2, \"blocked_x\": -12"));
+    /* His own way of walking, and nobody has to say it. */
+    CHECK(!*spoiled("character.json", "\"run_rate\"", "\"walk\": {\"forward\": 5.2, \"back_rate\": 4}, \"run_rate\""));
     CHECK(!*spoiled("moves/spark.json", "\"cost\": ", "\"only_in_air\": true, \"cost\": "));
     return 0;
 }

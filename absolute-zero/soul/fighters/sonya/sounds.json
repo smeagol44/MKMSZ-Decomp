@@ -2,7 +2,6 @@
   "rings": {"wave": "sounds/rings.wav", "level": 110, "length": 0.954},
   "square": {"wave": "sounds/square.wav", "level": 110, "length": 0.75},
   "bicycle": {"wave": "sounds/bicycle.wav", "level": 110, "length": 0.708},
-  "bicycle-shout": {"wave": "sounds/bicycle-shout.wav", "level": 120, "length": 1.271},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 110, "length": 0.317},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 110, "length": 0.242},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 110, "length": 0.342},
@@ -15,5 +14,20 @@
   "leg-grab": {"wave": "sounds/leg-grab.wav", "level": 100, "length": 0.379},
   "leg-grab-2": {"wave": "sounds/leg-grab-2.wav", "level": 115, "length": 1.008},
   "leg-grab-3": {"wave": "sounds/leg-grab-3.wav", "level": 100, "length": 0.267},
-  "rings-2": {"wave": "sounds/rings-2.wav", "level": 127, "length": 0.675}
+  "rings-2": {"wave": "sounds/rings-2.wav", "level": 127, "length": 0.675},
+  "leg-grab+leg-grab-2": {
+    "layers": [
+      {"wave": "sounds/leg-grab.wav", "level": 100, "plays": [[0, 0.379]]},
+      {"wave": "sounds/leg-grab-2.wav", "level": 115, "plays": [[0, 1.008]]}
+    ]
+  },
+  "bicycle+bicycle-kick-3": {
+    "layers": [
+      {"wave": "sounds/bicycle.wav", "level": 110, "plays": [[0, 0.708]]},
+      {"wave": "sounds/bicycle-shout.wav", "level": 120, "plays": [[0, 1.271]]}
+    ]
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 120, "length": 1.433},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "bicycle-kick-2"]}
 }

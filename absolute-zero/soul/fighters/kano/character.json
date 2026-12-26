@@ -1,6 +1,6 @@
 {
   "ground": 120,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["knife", "blade-swipe", "choke", "cannonball", "rising-ball", "air-throw"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -73,7 +73,7 @@
               {
                 "press": "low-kick",
                 "within": 9,
-                "hit": ["high-kick", 1],
+                "hit": ["high-kick", 3],
                 "rate": 2,
                 "recover": ["knee", 2],
                 "strike": "stumble",
@@ -81,9 +81,9 @@
                   {
                     "press": "high-kick",
                     "within": 9,
-                    "hit": ["roundhouse", 1],
+                    "hit": ["roundhouse", 3],
                     "rate": 2,
-                    "recover": ["knee", 2],
+                    "recover": ["roundhouse", 4],
                     "strike": "knockback",
                     "when": "away",
                     "wait": 16
@@ -96,7 +96,7 @@
             "press": "low-punch",
             "within": 9,
             "hit": ["combo", 3],
-            "rate": 3,
+            "rate": 2,
             "recover": ["combo", 2],
             "strike": 6,
             "when": "down",
@@ -106,7 +106,7 @@
                 "within": 9,
                 "hit": ["uppercut", 1],
                 "rate": 2,
-                "recover": ["combo", 4],
+                "recover": ["uppercut", 2],
                 "strike": "uppercut",
                 "when": "down",
                 "wait": 16
@@ -118,7 +118,7 @@
             "within": 9,
             "hit": ["uppercut", 1],
             "rate": 2,
-            "recover": ["combo", 2],
+            "recover": ["uppercut", 2],
             "strike": "uppercut",
             "wait": 16
           }
@@ -137,7 +137,7 @@
           {
             "press": "low-kick",
             "within": 9,
-            "hit": ["high-kick", 1],
+            "hit": ["high-kick", 3],
             "rate": 2,
             "recover": ["knee", 2],
             "strike": "stumble",
@@ -145,9 +145,9 @@
               {
                 "press": "high-kick",
                 "within": 9,
-                "hit": ["roundhouse", 1],
+                "hit": ["roundhouse", 3],
                 "rate": 2,
-                "recover": ["knee", 2],
+                "recover": ["roundhouse", 4],
                 "strike": "knockback",
                 "when": "away",
                 "wait": 16
@@ -160,7 +160,7 @@
         "press": "low-punch",
         "within": 9,
         "hit": ["combo", 3],
-        "rate": 3,
+        "rate": 2,
         "recover": ["combo", 2],
         "strike": 6,
         "when": "down",
@@ -170,7 +170,7 @@
             "within": 9,
             "hit": ["uppercut", 1],
             "rate": 2,
-            "recover": ["combo", 4],
+            "recover": ["uppercut", 2],
             "strike": "uppercut",
             "when": "down",
             "wait": 16
@@ -182,7 +182,7 @@
         "within": 9,
         "hit": ["uppercut", 1],
         "rate": 2,
-        "recover": ["combo", 2],
+        "recover": ["uppercut", 2],
         "strike": "uppercut",
         "wait": 16
       }
@@ -206,5 +206,6 @@
     "jump-punch": [77, 28, 60, 33],
     "flip-punch": [77, 28, 60, 33],
     "flip-kick": [86, 41, 60, 33]
-  }
+  },
+  "walk": {"forward": 5.6, "back": 3.6}
 }

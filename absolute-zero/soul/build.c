@@ -79,7 +79,7 @@ typedef struct {
     } lowered[MOST_LOWERED];
     unsigned lowered_count;
     Word token[TOKENS_MOST]; /* where each lies, 0: nowhere yet */
-    uint8_t descriptor[SOUNDS_MOST];
+    Word say; /* the place of what plays a script's sound among the game's callbacks */
     bool silent;     /* his scripts play nothing */
     Word lying;      /* in the script of a fall */
     int fall_frames; /* in that script */
@@ -187,7 +187,7 @@ static void scripts(Body *y, bool write)
             case TOKEN_FLIP: put(b, 2); break;
             case TOKEN_MOVE: put(b, 3), put(b, (Word)(Signed)k->a); break;
             case TOKEN_RATE: put(b, 6), put(b, 1), put(b, (Word)k->a); break;
-            case TOKEN_SOUND: put(b, 6), put(b, 2), put(b, y->descriptor[k->a]); break;
+            case TOKEN_SOUND: put(b, 6), put(b, y->say), put(b, (Word)k->a); break;
             }
         }
         /* The game goes on from the end of a fall to the picture after it. */
@@ -570,6 +570,14 @@ static void normals(const Character *c, Image *image)
     }
     enum { STANCE_RATES = 0xa044c + 4, FOUR_KINDS = 0x06060606 };
     image_expect(image, STANCE_RATES, FOUR_KINDS, (FOUR_KINDS & 0xffffff) | (Word)c->stance_rate << 25);
+    /* How he walks forward and back: steps for each picture, and the speed. */
+    static const struct {
+        uint32_t at, old;
+    } walks[2] = {{0xa047c, 0x00032ecc}, {0xa04f4, 0x00042066}};
+    for (int i = 0; i < 2; ++i) {
+        const Word rate = c->walk_rate[i] ? (Word)c->walk_rate[i] : walks[i].old >> 16, speed = c->walk_speed[i] ? (Word)c->walk_speed[i] : walks[i].old & 0xffff;
+        image_expect(image, walks[i].at, walks[i].old, rate << 16 | speed);
+    }
 }
 
 /* ---- Commands ----------------------------------------------------------------------------------- */
@@ -784,7 +792,11 @@ void character_build(Build *b, const Character *c, Image *image, const uint8_t *
     b->size = ACT_SIZE;
     memcpy(cast->book, c->book.step, c->book.count * sizeof *cast->book);
     cast->grab = -1;
-    character_sounds(b, c, image, y->descriptor);
+    character_sounds(b, c, image);
+    enum { CALLBACKS = (int)0x8009f95c }; /* the game reads a script's callback there, and the words go on to ours */
+    align(b, 4);
+    y->say = (HERE(b) - (Word)CALLBACKS) / 4;
+    put(b, act_start(ACT_SAY, 0));
     cast->sounds = c->sounds;
 
     body(y);

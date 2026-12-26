@@ -240,7 +240,9 @@
     "cannonball": 67,
     "cannonball-2": 350,
     "choke": 115,
-    "knife-2": 274
+    "knife-2": 274,
+    "voice-run": 132,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

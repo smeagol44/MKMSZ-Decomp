@@ -13,5 +13,14 @@
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283},
   "dive-kick": {"wave": "sounds/dive-kick.wav", "level": 112, "length": 0.188},
-  "spin-2": {"wave": "sounds/spin-2.wav", "level": 110, "length": 1.479}
+  "spin-2": {"wave": "sounds/spin-2.wav", "level": 110, "length": 1.479},
+  "voice-attack-1+dive": {
+    "layers": [
+      {"wave": "sounds/voice-attack-1.wav", "level": 115, "plays": [[0, 0.254]]},
+      {"wave": "sounds/dive.wav", "level": 90, "plays": [[0, 0.446]]}
+    ]
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 1.096},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "dive-kick"]}
 }

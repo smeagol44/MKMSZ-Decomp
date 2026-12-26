@@ -184,7 +184,7 @@ class Fighter:
                 elif kind == "flip":
                     row.append({"do": "flip"})
                 elif v:
-                    row.append({"move": v / 2 if v % 2 else v // 2})
+                    row.append({"move": v})  # the Trilogy counts here in what Mythologies counts by halves
             if row:
                 out.append(row)
         return out
@@ -747,7 +747,7 @@ class Fighter:
             if not (folder / name).exists():
                 save(name, value)
 
-        save("soul.json", {"soul": 1, "id": self.name, "name": self.plan["name"], "game": "mkmsz", "revision": 3})
+        save("soul.json", {"soul": 1, "id": self.name, "name": self.plan["name"], "game": "mkmsz", "revision": 4})
         save("animations.json", animations)
         save("art.json", arts)
         save("effects.json", effects)

@@ -1,0 +1,340 @@
+fighter	move	case	begins	here	strikes	here	hurts	here	ends	here	differs in
+baraka	blade-fury	hit	1	1	2.5	2	2.5	2	30	30	nothing
+baraka	blade-fury	far	1	1	2.5	2	-	-	69	70	nothing
+baraka	blade-fury	guard	1	1	2.5	2	2.5	2	30	30	nothing
+baraka	blade-spin	hit	1	1	5.5	5	5.5	5	20	20	damage [17] not [16, 1]
+baraka	blade-spin	far	1	1	5.5	5	-	-	20	21	nothing
+baraka	blade-spin	guard	1	1	5.5	5	5.5	5	20	20	damage [6] not [2, 3]
+baraka	blade-swipe	hit	1	1	4.5	4	4.5	4	12	12	nothing
+baraka	blade-swipe	far	1	1	4.5	4	-	-	14	15	nothing
+baraka	blade-swipe	guard	1	1	4.5	4	4.5	4	12	12	nothing
+baraka	spark	hit	1	1	7	7	7	7	23	24	nothing
+baraka	spark	far	1	1	7	7	15	15	23	24	nothing
+baraka	spark	guard	1	1	7	7	7	7	23	24	nothing
+classic-sub-zero	ground-ice	hit	1	1	15.5	15	-	-	28	29	nothing
+classic-sub-zero	ground-ice	far	1	1	15.5	15	-	-	28	29	strike 15-71 not 15.5-55.0
+classic-sub-zero	ground-ice	guard	1	1	15.5	15	-	-	28	29	nothing
+classic-sub-zero	ice	hit	1	1	6	6	-	-	21	22	nothing
+classic-sub-zero	ice	far	1	1	6	6	-	-	26	27	nothing
+classic-sub-zero	ice	guard	1	1	6	6	-	-	18	22	length 22 not 18; 2 of 18 pictures; strike 6-9 not 6.0-6.0; projectile at 9 not 6, off by 0.0, 0.0, 0 of 18 pictures; sounds: no 450 at 6, clone at 9 too many
+cyber-smoke	air-throw	hit	1	1	-	0	14.5	15	31	32	nothing
+cyber-smoke	invisibility	hit	1	1	-	-	-	-	9	10	nothing
+cyber-smoke	invisibility	far	1	1	-	-	-	-	9	10	nothing
+cyber-smoke	invisibility	guard	1	1	-	-	-	-	9	10	nothing
+cyber-smoke	spear	hit	1	1	2	2	5	6	25	26	nothing
+cyber-smoke	spear	far	1	1	2	2	9.5	10	35	36	nothing
+cyber-smoke	spear	guard	1	1	2	2	5	6	28	30	nothing
+cyber-smoke	spear	miss	1	1	2	2	-	-	28	29	nothing
+cyber-smoke	teleport-uppercut	hit	1	1	11	11	11	11	29	30	nothing
+cyber-smoke	teleport-uppercut	far	1	1	11	11	11	11	29	30	nothing
+cyber-smoke	teleport-uppercut	guard	1	1	11	11	11	11	33	34	nothing
+cyrax	air-throw	hit	-3	1	-	0	14.5	15	27	29	begins 1 steps after the command, not -3; path off by 7.7, 15.6 at 3; enemy off by 14.1, 13.0
+cyrax	bomb-far	hit	1	1	62.5	62	62.5	62	19	20	nothing
+cyrax	bomb-far	far	1	1	-	-	-	-	19	20	nothing
+cyrax	bomb-far	guard	1	1	62.5	62	62.5	62	19	20	nothing
+cyrax	bomb-near	hit	1	1	62.5	62	62.5	62	19	20	nothing
+cyrax	bomb-near	far	1	1	62.5	62	-	-	19	20	box (52, -61, 80, 74) not (38, -61, 66, 74); projectile at 4 not 4, off by 1.7, 8.1, 12 of 76 pictures
+cyrax	bomb-near	guard	1	1	62.5	62	62.5	62	19	20	nothing
+cyrax	net	hit	1	1	4.5	4	-	-	21	22	nothing
+cyrax	net	far	1	1	4.5	4	-	-	21	22	nothing
+cyrax	net	guard	1	1	4.5	4	-	-	21	22	nothing
+cyrax	teleport	hit	1	1	-	-	-	-	21	22	nothing
+cyrax	teleport	far	1	1	-	-	-	-	21	22	nothing
+cyrax	teleport	guard	1	1	-	-	-	-	21	22	nothing
+ermac	fireball	hit	1	1	6.5	6	7.5	7	24	25	nothing
+ermac	fireball	far	1	1	6.5	6	16	16	24	25	nothing
+ermac	fireball	guard	1	1	6.5	6	7.5	7	24	25	nothing
+ermac	telekinetic-slam	hit	1	1	5.5	5	23	24	15	15	nothing
+ermac	telekinetic-slam	far	1	1	5.5	5	-	-	42	43	nothing
+ermac	telekinetic-slam	guard	1	1	5.5	5	-	-	35	35	nothing
+ermac	teleport-punch	hit	1	1	7	7	8.5	8	13	14	nothing
+ermac	teleport-punch	guard	1	1	7	7	8.5	8	33	34	nothing
+jade	boomerang-back	hit	1	1	7.5	7	7.5	7	26	27	nothing
+jade	boomerang-back	far	1	1	7.5	7	-	-	26	27	nothing
+jade	boomerang-back	guard	1	1	7.5	7	7.5	7	26	27	nothing
+jade	boomerang-high	hit	1	1	7.5	7	7.5	7	26	27	nothing
+jade	boomerang-high	far	1	1	7.5	7	-	-	26	27	nothing
+jade	boomerang-high	guard	1	1	7.5	7	7.5	7	26	27	nothing
+jade	boomerang-low	hit	1	1	7.5	7	7.5	7	26	27	nothing
+jade	boomerang-low	far	1	1	7.5	7	-	-	26	27	nothing
+jade	boomerang-low	guard	1	1	7.5	7	7.5	7	26	27	nothing
+jade	boomerang	hit	1	1	7.5	7	7.5	7	26	27	nothing
+jade	boomerang	far	1	1	7.5	7	-	-	26	27	nothing
+jade	boomerang	guard	1	1	7.5	7	7.5	7	26	27	nothing
+jade	dash-kick	hit	1	1	3	3	3	3	11	12	nothing
+jade	dash-kick	far	1	1	3	3	-	-	27	28	nothing
+jade	dash-kick	guard	1	1	3	3	3	3	19	20	nothing
+jade	glow	hit	1	1	-	-	-	-	0	3	nothing
+jade	glow	far	1	1	-	-	-	-	0	3	nothing
+jade	glow	guard	1	1	-	-	-	-	0	3	nothing
+jax	air-throw	hit	1	1	-	0	13	13	25	26	nothing
+jax	dash-punch	hit	1	1	3.5	3	3.5	3	16	16	nothing
+jax	dash-punch	far	1	1	3.5	3	11.5	12	24	25	nothing
+jax	dash-punch	guard	1	1	3.5	3	3.5	3	16	16	nothing
+jax	double-missile	hit	1	1	5	5	7	7	28	29	path off by 59.0, 0 at 22; box (99, 46, 88, 27) not (92, 46, 74, 14)
+jax	double-missile	far	1	1	5	5	16	16	28	29	box (99, 46, 88, 27) not (92, 46, 74, 14); damage [16] not [16, 16]; 3 projectiles not 4; sounds: no 197 at 27
+jax	double-missile	guard	1	1	5	5	7	7	28	29	path off by 102.4, 0 at 27; box (99, 46, 88, 27) not (92, 46, 74, 14); projectile at 16 not 17, off by 14.4, 0.0, 0 of 8 pictures
+jax	gotcha	hit	1	1	3	3	22.5	23	52	53	nothing
+jax	gotcha	far	1	1	3	3	-	-	19	20	nothing
+jax	gotcha	guard	1	1	3	3	-	-	16	17	nothing
+jax	ground-pound	hit	1	1	-	12	11.5	12	25	26	nothing
+jax	ground-pound	far	1	1	-	12	11.5	12	25	26	nothing
+jax	ground-pound	guard	1	1	-	12	11.5	12	25	26	nothing
+jax	missile	hit	1	1	5	5	7	7	20	21	nothing
+jax	missile	far	1	1	5	5	16.5	16	20	21	nothing
+jax	missile	guard	1	1	5	5	7	7	20	21	nothing
+johnny-cage	high-fire	hit	1	1	6	6	9	9	28	29	nothing
+johnny-cage	high-fire	far	1	1	6	6	-	-	28	29	nothing
+johnny-cage	high-fire	guard	1	1	6	6	9	9	28	29	nothing
+johnny-cage	low-fire	hit	1	1	6	6	9	9	28	29	nothing
+johnny-cage	low-fire	far	1	1	6	6	-	-	28	29	nothing
+johnny-cage	low-fire	guard	1	1	6	6	9	9	28	29	nothing
+johnny-cage	red-shadow-kick	hit	1	1	5.5	5	5.5	5	23	24	nothing
+johnny-cage	red-shadow-kick	far	1	1	5.5	5	9.5	9	27	28	nothing
+johnny-cage	red-shadow-kick	guard	1	1	5.5	5	5.5	5	23	24	nothing
+johnny-cage	shadow-kick	hit	1	1	3.5	3	3.5	3	21	22	nothing
+johnny-cage	shadow-kick	far	1	1	3.5	3	-	-	24	25	nothing
+johnny-cage	shadow-kick	guard	1	1	3.5	3	3.5	3	21	22	nothing
+johnny-cage	shadow-uppercut	hit	1	1	8.5	8	9	9	39	40	nothing
+johnny-cage	shadow-uppercut	far	1	1	8.5	8	-	-	36	37	nothing
+johnny-cage	shadow-uppercut	guard	1	1	8.5	8	9	9	43	44	nothing
+kabal	air-beam	hit	1	1	2.5	2	9.5	9	17	18	nothing
+kabal	air-beam	far	1	1	2.5	2	-	-	17	18	path off by 27.2, 3.7 at 6
+kabal	air-beam	guard	1	1	2.5	2	-	-	17	18	strike 2-11 not 2.5-15.5
+kabal	beam	hit	1	1	5	5	7	7	26	27	nothing
+kabal	beam	far	1	1	5	5	-	-	26	27	nothing
+kabal	beam	guard	1	1	5	5	7	7	26	27	nothing
+kabal	dash	hit	1	1	0.5	0	-	-	16	17	nothing
+kabal	dash	far	1	1	0.5	0	-	-	16	17	nothing
+kabal	dash	guard	1	1	0.5	0	-	-	24	26	nothing
+kabal	saw	hit	1	1	16.5	16	24.5	24	36	37	nothing
+kabal	saw	far	1	1	16.5	16	17	16	36	37	projectile at 16 not 16, off by 4.2, 0.0, 2 of 7 pictures
+kabal	saw	guard	1	1	16.5	16	25	24	36	37	nothing
+kano	air-throw	hit	1	1	-	0	10.5	11	22	23	nothing
+kano	blade-swipe	hit	1	1	5	5	5	5	19	20	nothing
+kano	blade-swipe	far	1	1	5	5	-	-	19	20	nothing
+kano	blade-swipe	guard	1	1	5	5	5	5	19	20	nothing
+kano	cannonball	hit	1	1	0.5	0	2	2	29	30	nothing
+kano	cannonball	far	1	1	0.5	0	-	-	26	27	nothing
+kano	cannonball	guard	1	1	0.5	0	2	2	27	28	nothing
+kano	choke	hit	1	1	4.5	4	18	18	46	47	nothing
+kano	choke	far	1	1	4.5	4	-	-	20	21	nothing
+kano	choke	guard	1	1	4.5	4	-	-	17	18	nothing
+kano	knife	hit	1	1	10.5	10	11	10	25	26	nothing
+kano	knife	far	1	1	10.5	10	-	-	25	26	nothing
+kano	knife	guard	1	1	10.5	10	10.5	10	25	26	nothing
+kano	rising-ball	hit	1	1	0.5	0	13	7	39	35	length 35 not 39; path off by 337.2, 76.6 at 33; 10 of 38 pictures; strike 0-7 not 0.5-13.0; box (51, 13, 65, 28) not (46, 12, 58, 26); enemy off by 192.0, 1.6; enemy reacts at 7 not 13; damage at [7] not [13.0]; sounds: no 417 at 13, no 146 at 36, cannonball at 7 too many, air-throw at 31 too many
+kano	rising-ball	far	1	1	0.5	0	13	7	39	35	length 35 not 39; path off by 388.9, 76.6 at 33; 10 of 38 pictures; strike 0-7 not 0.5-13.0; box (51, 13, 65, 28) not (46, 12, 58, 26); enemy off by 192.0, 1.6; enemy reacts at 7 not 13; damage at [7] not [13.0]; sounds: no 417 at 13, no 146 at 36, cannonball at 7 too many, air-throw at 31 too many
+kano	rising-ball	guard	1	1	0.5	0	16.5	7	41	35	length 35 not 41; path off by 86.6, 96.2 at 7; 19 of 41 pictures; strike 0-7 not 0.5-16.5; box (51, 13, 65, 28) not (46, 12, 58, 26); damage at [7] not [16.5]; sounds: no 433 at 16.5, no 146 at 37.5, cannonball-2 at 7 too many, air-throw at 31 too many
+khameleon	fan	hit	1	1	3.5	3	6.5	6	27	28	nothing
+khameleon	fan	far	1	1	3.5	3	-	-	27	28	nothing
+khameleon	fan	guard	1	1	3.5	3	6.5	6	27	28	nothing
+khameleon	fan-lift	hit	1	1	6.5	6	-	-	21	21	nothing
+khameleon	fan-lift	far	1	1	6.5	6	-	-	116	117	nothing
+khameleon	fan-lift	guard	1	1	6.5	6	-	-	53	53	nothing
+khameleon	roll	hit	1	1	1.5	1	4.5	5	10	12	nothing
+khameleon	roll	far	1	1	1.5	1	13	14	19	21	path off by 18.9, 0 at 18
+khameleon	roll	guard	1	1	1.5	1	4.5	5	33	34	nothing
+khameleon	sai	hit	1	1	8.5	8	8.5	8	27	28	nothing
+khameleon	sai	far	1	1	8.5	8	-	-	27	28	nothing
+khameleon	sai	guard	1	1	8.5	8	8.5	8	27	28	nothing
+khameleon	teleport-kick	hit	1	1	8.5	8	12	12	27	27	nothing
+khameleon	teleport-kick	far	1	1	8.5	8	12	12	27	27	nothing
+khameleon	teleport-kick	guard	1	1	8.5	8	12	12	38	38	nothing
+kitana	air-fan	hit	1	1	3.5	3	10.5	10	16	17	projectile at 3 not 3, off by 8.1, 2.5, 2 of 41 pictures
+kitana	air-fan	far	1	1	3.5	3	-	-	16	17	nothing
+kitana	air-fan	guard	1	1	3.5	3	-	-	16	17	strike 3-14 not 3.5-19.5
+kitana	fan-lift	hit	1	1	6.5	6	-	-	21	21	nothing
+kitana	fan-lift	far	1	1	6.5	6	-	-	116	117	nothing
+kitana	fan-lift	guard	1	1	6.5	6	-	-	53	53	nothing
+kitana	fan	hit	1	1	3.5	3	6.5	6	27	28	nothing
+kitana	fan	far	1	1	3.5	3	-	-	27	28	nothing
+kitana	fan	guard	1	1	3.5	3	6.5	6	27	28	nothing
+kitana	square-punch	hit	1	1	4.5	4	7.5	7	24	24	nothing
+kitana	square-punch	far	1	1	4.5	4	-	-	28	29	nothing
+kitana	square-punch	guard	1	1	4.5	4	-	-	28	29	path off by 15.1, 0.2 at 21; looks the other way in 10 of 28
+kung-lao	dive-kick	hit	1	1	3	3	3.5	4	17	18	nothing
+kung-lao	dive-kick	far	1	1	3	3	-	-	12	13	path off by 6.4, 8.1 at 8
+kung-lao	dive-kick	guard	1	1	3	3	4	4	29	31	nothing
+kung-lao	hat	hit	1	1	8	8	8.5	8	30	31	nothing
+kung-lao	hat	far	1	1	8	8	19	19	30	31	projectile at 7 not 7, off by 55.1, 27.3, 2 of 47 pictures
+kung-lao	hat	guard	1	1	8	8	8.5	8	30	31	nothing
+kung-lao	spin	hit	1	1	3.5	3	3.5	3	20	20	nothing
+kung-lao	spin	far	1	1	3.5	3	-	-	24	25	nothing
+kung-lao	spin	guard	1	1	3.5	3	3.5	3	28	28	nothing
+kung-lao	teleport	hit	1	1	-	-	-	-	26	27	nothing
+kung-lao	teleport	far	1	1	-	-	-	-	26	27	nothing
+kung-lao	teleport	guard	1	1	-	-	-	-	26	27	nothing
+liu-kang	air-fire	hit	1	1	4	4	6	6	19	20	nothing
+liu-kang	air-fire	far	1	1	4	4	-	-	23	24	nothing
+liu-kang	air-fire	guard	1	1	4	4	-	-	23	24	strike 4-19 not 4.0-23.5
+liu-kang	bicycle-kick	hit	1	1	3.5	3	5.5	5	37	38	nothing
+liu-kang	bicycle-kick	far	1	1	3.5	3	11.5	11	44	44	nothing
+liu-kang	bicycle-kick	guard	1	1	3.5	3	3.5	3	28	29	nothing
+liu-kang	flying-kick	hit	1	1	4	4	4	4	22	23	nothing
+liu-kang	flying-kick	far	1	1	4	4	8	8	25	26	nothing
+liu-kang	flying-kick	guard	1	1	4	4	4	4	27	27	nothing
+liu-kang	high-fire	hit	1	1	8	8	10	10	22	23	nothing
+liu-kang	high-fire	far	1	1	8	8	17	17	26	27	nothing
+liu-kang	high-fire	guard	1	1	8	8	10	10	22	23	nothing
+liu-kang	low-fire	hit	1	1	-	6	6	6	22	23	nothing
+liu-kang	low-fire	far	1	1	6	6	13	13	28	29	box (192, 13, 142, 16) not (166, 14, 65, 17)
+liu-kang	low-fire	guard	1	1	-	6	6	6	22	23	nothing
+mileena	roll	hit	1	1	1.5	1	4.5	5	10	12	nothing
+mileena	roll	far	1	1	1.5	1	13	14	19	21	path off by 18.9, 0 at 18
+mileena	roll	guard	1	1	1.5	1	4.5	5	33	34	nothing
+mileena	sai	hit	1	1	8.5	8	8.5	8	27	28	nothing
+mileena	sai	far	1	1	8.5	8	-	-	27	28	nothing
+mileena	sai	guard	1	1	8.5	8	8.5	8	27	28	nothing
+mileena	teleport-kick	hit	1	1	8.5	8	12	12	27	27	nothing
+mileena	teleport-kick	far	1	1	8.5	8	12	12	27	27	nothing
+mileena	teleport-kick	guard	1	1	8.5	8	12	12	38	38	nothing
+nightwolf	arrow	hit	1	1	9.5	9	9.5	9	28	29	nothing
+nightwolf	arrow	far	1	1	9.5	9	17	17	28	29	nothing
+nightwolf	arrow	guard	1	1	9.5	9	9.5	9	28	29	nothing
+nightwolf	hatchet	hit	1	1	6.5	6	6.5	6	20	21	nothing
+nightwolf	hatchet	far	1	1	6.5	6	-	-	20	21	nothing
+nightwolf	hatchet	guard	1	1	6.5	6	6.5	6	20	21	nothing
+nightwolf	red-shoulder	hit	1	1	2.5	2	4	4	15	16	nothing
+nightwolf	red-shoulder	far	1	1	2.5	2	12	12	23	24	nothing
+nightwolf	red-shoulder	guard	1	1	2.5	2	4	4	15	16	nothing
+nightwolf	reflector	hit	1	1	-	-	-	-	34	35	nothing
+nightwolf	reflector	far	1	1	-	-	-	-	34	35	nothing
+nightwolf	reflector	guard	1	1	-	-	-	-	34	35	nothing
+nightwolf	shoulder	hit	1	1	2.5	2	3.5	3	15	15	nothing
+nightwolf	shoulder	far	1	1	2.5	2	-	-	12	13	nothing
+nightwolf	shoulder	guard	1	1	2.5	2	3.5	3	15	15	nothing
+noob-saibot	disabler	hit	1	1	7.5	7	9	9	28	29	nothing
+noob-saibot	disabler	far	1	1	7.5	7	14	14	28	29	nothing
+noob-saibot	disabler	guard	1	1	7.5	7	9	9	28	29	projectile at 9 not 9, off by 8.0, 20.5, 6 of 10 pictures
+noob-saibot	shadow	hit	1	1	-	1	50	24	6	6	projectile at 1 not 1, off by 14.5, 0.0, 1 of 45 pictures; damage at [24] not [50.0]
+noob-saibot	shadow	far	1	1	-	1	-	-	6	6	a strike only here; sounds: no 146 at 3.5, no 145 at 5.5
+noob-saibot	shadow	guard	1	1	-	1	-	-	6	6	a strike only here; 0 projectiles not 1
+noob-saibot	teleport-slam	hit	1	1	9.5	9	29	29	29	30	nothing
+noob-saibot	teleport-slam	far	1	1	9.5	9	29	29	29	30	nothing
+noob-saibot	teleport-slam	guard	1	1	9.5	9	9.5	9	34	35	sounds: shadow-2 at 9 too many
+rain	lightning	hit	1	1	9.5	9	9.5	9	15	16	nothing
+rain	lightning	far	1	1	9.5	9	9.5	9	15	16	nothing
+rain	lightning	guard	1	1	9.5	9	9.5	9	31	33	nothing
+rain	orb	hit	1	1	6	6	7.5	7	41	42	nothing
+rain	orb	far	1	1	6	6	14	14	47	49	projectile at 4 not 4, off by 30.2, 0.0, 1 of 23 pictures
+rain	orb	guard	1	1	6	6	7.5	7	32	33	nothing
+rain	super-kick	hit	1	1	4	4	4	4	11	12	nothing
+rain	super-kick	far	1	1	4	4	-	-	10	11	nothing
+rain	super-kick	guard	1	1	4	4	4	4	11	12	nothing
+rayden	lightning	hit	1	1	8.5	8	8.5	8	24	25	nothing
+rayden	lightning	far	1	1	8.5	8	17	17	24	25	nothing
+rayden	lightning	guard	1	1	8.5	8	8.5	8	24	25	nothing
+rayden	reverse-lightning	hit	1	1	8.5	7	18	17	30	31	projectile at 16 not 13, off by 33.0, 0.0, 7 of 14 pictures
+rayden	reverse-lightning	far	1	1	8.5	7	10.5	-	30	31	strike 7-43 not 8.5-10.5; box (113, 31, 62, 14) not (81, 31, 51, 14); damage [] not [22]; projectile seen for 9 steps not 3; projectile at 16 not 10, off by 272.4, 0.0, 11 of 13 pictures; sounds: no 515 at 10.5
+rayden	reverse-lightning	guard	1	1	8.5	7	18	17	30	31	projectile at 16 not 13, off by 33.0, 0.0, 7 of 14 pictures
+rayden	shocker	hit	1	1	-	0	0.5	1	50	51	sounds: no 118 at 0
+rayden	shocker	far	1	1	-	0	-	-	23	24	a strike only here
+rayden	shocker	guard	1	1	-	0	-	-	23	24	a strike only here
+rayden	teleport	hit	1	1	-	-	-	-	6	7	nothing
+rayden	teleport	far	1	1	-	-	-	-	6	7	nothing
+rayden	teleport	guard	1	1	-	-	-	-	6	7	nothing
+rayden	torpedo	hit	1	1	6.5	6	6.5	6	44	44	nothing
+rayden	torpedo	far	1	1	6.5	6	13.5	13	51	51	nothing
+rayden	torpedo	guard	1	1	6.5	6	6.5	6	28	28	nothing
+reptile	acid-spit	hit	1	1	7	7	7	7	26	27	nothing
+reptile	acid-spit	far	1	1	7	7	12	12	26	27	nothing
+reptile	acid-spit	guard	1	1	7	7	7	7	26	27	nothing
+reptile	elbow-dash	hit	1	1	0.5	0	16.5	17	30	31	nothing
+reptile	elbow-dash	far	1	1	0.5	0	-	-	8	9	nothing
+reptile	elbow-dash	guard	1	1	0.5	0	-	-	14	15	nothing
+reptile	fast-forceball	hit	1	1	8	8	8	8	20	21	nothing
+reptile	fast-forceball	far	1	1	8	8	18.5	18	20	21	nothing
+reptile	fast-forceball	guard	1	1	8	8	8	8	20	21	nothing
+reptile	invisibility	hit	1	1	-	-	-	-	8	9	nothing
+reptile	invisibility	far	1	1	-	-	-	-	8	9	nothing
+reptile	invisibility	guard	1	1	-	-	-	-	8	9	nothing
+reptile	slow-forceball	hit	1	1	8	8	10	10	20	21	nothing
+reptile	slow-forceball	far	1	1	8	8	38.5	39	20	21	nothing
+reptile	slow-forceball	guard	1	1	8	8	9.5	10	20	21	nothing
+scorpion	air-throw	hit	1	1	-	0	19.5	19	24	24	enemy off by 14.4, 2.2
+scorpion	spear	hit	1	1	4	4	5.5	6	26	28	nothing
+scorpion	spear	far	1	1	4	4	10	10	36	38	nothing
+scorpion	spear	guard	1	1	4	4	5.5	6	32	34	nothing
+scorpion	spear	miss	1	1	4	4	-	-	32	33	nothing
+scorpion	teleport-punch	hit	1	1	7	7	8.5	8	13	13	nothing
+scorpion	teleport-punch	guard	1	1	7	7	8.5	8	33	34	nothing
+sektor	double-missile	hit	1	1	4.5	4	10.5	11	37	38	projectile seen for 29 steps not 21; projectile seen for 17 steps not 25
+sektor	double-missile	far	1	1	4.5	4	-	-	37	38	nothing
+sektor	double-missile	guard	1	1	4.5	4	10.5	11	37	38	nothing
+sektor	homing-missile	hit	1	1	44.5	45	44.5	45	24	25	projectile at 4 not 4, off by 4.5, 19.5, 17 of 41 pictures
+sektor	homing-missile	far	1	1	32.5	33	32.5	33	24	25	box (14, -14, 32, 29) not (13, -13, 28, 26); projectile at 4 not 4, off by 2.1, 12.8, 11 of 29 pictures
+sektor	homing-missile	guard	1	1	44.5	45	44.5	45	24	25	projectile at 4 not 4, off by 4.5, 19.5, 17 of 41 pictures
+sektor	straight-missile	hit	1	1	4.5	4	9.5	9	24	25	nothing
+sektor	straight-missile	far	1	1	4.5	4	-	-	24	25	nothing
+sektor	straight-missile	guard	1	1	4.5	4	9	9	24	25	nothing
+sektor	teleport-uppercut	hit	1	1	11	11	11	11	29	30	nothing
+sektor	teleport-uppercut	far	1	1	11	11	11	11	29	30	nothing
+sektor	teleport-uppercut	guard	1	1	11	11	11	11	33	34	nothing
+shang-tsung	skull	hit	1	1	10.5	10	11	11	19	20	nothing
+shang-tsung	skull	far	1	1	10.5	10	19	19	19	20	nothing
+shang-tsung	skull	guard	1	1	10.5	10	11	11	19	20	nothing
+shang-tsung	skulls-2	hit	1	1	10.5	10	11	10	29	30	projectile at 10 not 10, off by 12.8, 0.0, 1 of 17 pictures
+shang-tsung	skulls-2	far	1	1	10.5	10	18	18	29	30	damage [13] not [13, 13]; projectile at 20 not 20, off by 70.4, 29.0, 4 of 13 pictures; sounds: no 318 at 29.5
+shang-tsung	skulls-2	guard	1	1	10.5	10	11	10	29	30	box (89, 17, 79, 18) not (69, 17, 65, 18); projectile seen for 25 steps not 16; projectile seen for 5 steps not 16
+shang-tsung	skulls-3	hit	1	1	10.5	10	11	10	39	40	projectile seen for 5 steps not 18; projectile seen for 6 steps not 24
+shang-tsung	skulls-3	far	1	1	10.5	10	17.5	18	39	40	damage [13] not [13, 13, 13]; projectile at 10 not 10, off by 12.7, 0.0, 1 of 23 pictures; projectile at 20 not 20, off by 70.9, 29.0, 4 of 13 pictures; projectile seen for 3 steps not 24; sounds: no 318 at 29.5, no 318 at 39.5
+shang-tsung	skulls-3	guard	1	1	10.5	10	11	10	39	40	box (89, 17, 79, 18) not (69, 17, 65, 18); projectile seen for 35 steps not 16; projectile seen for 5 steps not 16; projectile seen for 5 steps not 16
+shang-tsung	volcanic-skulls	hit	1	1	16.5	16	34.5	34	26	27	strike 16-50 not 16.5-58.0; enemy off by 55.0, 2.9
+shang-tsung	volcanic-skulls	far	1	1	16.5	16	16.5	16	26	27	strike 16-42 not 16.5-46.5; enemy off by 0, 19.8; projectile seen for 44 steps not 65; damage at [16, 25, 42] not [16.5, 30.5, 46.5]
+shang-tsung	volcanic-skulls	guard	1	1	16.5	16	34.5	34	26	27	strike 16-50 not 16.5-40.5; projectile seen for 44 steps not 33
+sheeva	fireball	hit	1	1	5.5	5	7.5	7	26	27	nothing
+sheeva	fireball	far	1	1	5.5	5	-	-	26	27	nothing
+sheeva	fireball	guard	1	1	5.5	5	7.5	7	26	27	nothing
+sheeva	ground-pound	hit	1	1	-	13	13	13	26	27	nothing
+sheeva	ground-pound	far	1	1	-	13	13	13	26	27	nothing
+sheeva	ground-pound	guard	1	1	-	13	13	13	26	27	nothing
+sheeva	teleport-stomp	hit	1	1	8	8	15	15	59	60	nothing
+sheeva	teleport-stomp	far	1	1	8	8	15	15	59	60	nothing
+sheeva	teleport-stomp	guard	1	1	8	8	15	15	59	60	nothing
+sindel	air-fireball	hit	1	1	4	4	8	8	27	28	nothing
+sindel	air-fireball	far	1	1	4	4	-	-	27	28	nothing
+sindel	air-fireball	guard	1	1	4	4	8	8	27	28	nothing
+sindel	fireball	hit	1	1	7.5	7	7.5	7	30	31	nothing
+sindel	fireball	far	1	1	7.5	7	15.5	16	30	31	nothing
+sindel	fireball	guard	1	1	7.5	7	7.5	7	30	31	nothing
+sindel	flight	hit	1	1	-	-	-	-	202	205	length 205 not 202; path off by 0, 34.3 at 181
+sindel	flight	far	1	1	-	-	-	-	202	205	length 205 not 202; path off by 0, 34.3 at 181
+sindel	flight	guard	1	1	-	-	-	-	202	205	length 205 not 202; path off by 0, 34.3 at 181
+sindel	scream	hit	1	1	6.5	6	-	-	27	27	projectile seen for 22 steps not 30; projectile at 6 not 14, off by 0.0, 0.0, 7 of 15 pictures
+sindel	scream	far	1	1	6.5	6	-	-	51	52	strike 6-13 not 6.5-46.0; projectile at 6 not 6, off by 0.0, 0.0, 16 of 55 pictures; projectile at 14 not 14, off by 0.0, 0.0, 16 of 39 pictures
+sindel	scream	guard	1	1	6.5	6	-	-	31	32	2 projectiles not 3; projectile seen for 22 steps not 37; projectile at 6 not 15, off by 0.0, 0.0, 14 of 22 pictures
+smoke	air-throw	hit	1	1	-	0	19.5	19	24	24	enemy off by 14.4, 2.2
+smoke	spear	hit	1	1	4	4	5.5	6	26	28	nothing
+smoke	spear	far	1	1	4	4	10	10	36	38	nothing
+smoke	spear	guard	1	1	4	4	5.5	6	32	34	nothing
+smoke	spear	miss	1	1	4	4	-	-	32	33	nothing
+smoke	teleport-punch	hit	1	1	7	7	8.5	8	13	13	nothing
+smoke	teleport-punch	guard	1	1	7	7	8.5	8	33	34	nothing
+sonya	bicycle-kick	hit	1	1	3.5	3	8	8	40	41	enemy off by 9.8, 27.2
+sonya	bicycle-kick	far	1	1	3.5	3	-	-	29	30	nothing
+sonya	bicycle-kick	guard	1	1	3.5	3	8	8	25	26	nothing
+sonya	leg-grab	hit	1	1	5	5	28	28	33	34	nothing
+sonya	leg-grab	far	1	1	5	5	-	-	31	32	nothing
+sonya	leg-grab	guard	1	1	5	5	28	28	33	34	nothing
+sonya	rings	hit	1	1	7.5	7	8	8	25	26	nothing
+sonya	rings	far	1	1	7.5	7	18	18	25	26	nothing
+sonya	rings	guard	1	1	7.5	7	8	8	25	26	nothing
+sonya	square-punch	hit	1	1	4.5	4	7.5	8	24	25	nothing
+sonya	square-punch	far	1	1	4.5	4	-	-	28	29	nothing
+sonya	square-punch	guard	1	1	4.5	4	-	-	28	29	path off by 15.0, 0.1 at 21; looks the other way in 10 of 28
+stryker	baton-toss	hit	1	1	0.5	0	32.5	33	36	37	enemy off by 12.1, 3.4
+stryker	baton-toss	far	1	1	0.5	0	43	42	46	46	nothing
+stryker	baton-toss	guard	1	1	0.5	0	-	-	28	29	nothing
+stryker	baton-trip	hit	1	1	8	8	8	8	13	14	nothing
+stryker	baton-trip	far	1	1	8	8	-	-	32	33	nothing
+stryker	baton-trip	guard	1	1	8	8	8	8	13	14	nothing
+stryker	grenade-high	hit	1	1	5	5	7.5	7	28	29	nothing
+stryker	grenade-high	far	1	1	5	5	-	-	28	29	nothing
+stryker	grenade-high	guard	1	1	5	5	7	7	28	29	nothing
+stryker	grenade-low	hit	1	1	5	5	7.5	7	28	29	nothing
+stryker	grenade-low	far	1	1	5	5	-	-	28	29	nothing
+stryker	grenade-low	guard	1	1	5	5	7	7	28	29	nothing
+stryker	riot-gun	hit	1	1	5.5	5	5.5	5	26	26	nothing
+stryker	riot-gun	far	1	1	5.5	5	-	-	25	26	nothing
+stryker	riot-gun	guard	1	1	5.5	5	5.5	5	26	26	nothing

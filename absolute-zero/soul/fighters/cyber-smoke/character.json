@@ -1,6 +1,6 @@
 {
   "ground": 124,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["spear", "teleport-uppercut", "invisibility", "air-throw"],
   "keeps": ["polar-blast"],
   "powers": {
@@ -42,18 +42,14 @@
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "stock", "help": "stock"}
   },
-  "voices": {
-    "attack": ["voice-attack-1", "voice-attack-2"],
-    "hit": ["voice-hit-1", "voice-hit-2"],
-    "launched": ["voice-launched-1", "voice-launched-2"]
-  },
+  "voices": {"hit": ["voice-hit-1", "voice-hit-2"], "launched": ["voice-launched-1", "voice-launched-2"]},
   "combos": {
     "high-punch": [
       {
         "press": "high-punch",
         "within": 9,
         "hit": ["combo", 3],
-        "rate": 3,
+        "rate": 2,
         "recover": ["combo", 2],
         "strike": "hit",
         "then": [
@@ -77,8 +73,8 @@
                     "press": "low-punch",
                     "within": 9,
                     "hit": ["combo", 4],
-                    "rate": 3,
-                    "recover": ["knee", 2],
+                    "rate": 2,
+                    "recover": ["combo", 5],
                     "strike": "knockback",
                     "wait": 14
                   }
@@ -91,7 +87,7 @@
             "within": 9,
             "hit": ["high-kick", 1],
             "rate": 1,
-            "recover": ["combo", 2],
+            "recover": ["high-kick", 2],
             "strike": "knockback",
             "wait": 14
           },
@@ -99,8 +95,8 @@
             "press": "low-punch",
             "within": 9,
             "hit": ["combo", 4],
-            "rate": 3,
-            "recover": ["knee", 2],
+            "rate": 2,
+            "recover": ["combo", 5],
             "strike": "knockback",
             "wait": 14
           }
@@ -120,8 +116,8 @@
             "press": "low-punch",
             "within": 9,
             "hit": ["combo", 4],
-            "rate": 3,
-            "recover": ["knee", 2],
+            "rate": 2,
+            "recover": ["combo", 5],
             "strike": "knockback",
             "wait": 14
           }
@@ -158,5 +154,6 @@
     "jump-punch": [74, 15, 60, 45],
     "flip-punch": [74, 15, 60, 45],
     "flip-kick": [79, 40, 60, 32]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }

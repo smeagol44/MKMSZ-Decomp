@@ -235,7 +235,9 @@
     "leg-grab": 87,
     "leg-grab-2": 141,
     "leg-grab-3": 66,
-    "rings-2": 187
+    "rings-2": 187,
+    "voice-run": 105,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

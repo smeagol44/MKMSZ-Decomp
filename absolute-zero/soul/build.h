@@ -67,6 +67,8 @@ int build_shows(Machine *s, const Build *build, Word actor);
 /* All pictures of the body, each at at[i] in the result. free() it. */
 uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t *at, size_t *size);
 bool character_icons(Image *image, const Character *character, const uint8_t *clean);
-/* The sounds, his voice, and the descriptor that a script's sound has. */
-void character_sounds(Build *out, const Character *character, Image *image, uint8_t descriptor[SOUNDS_MOST]);
+/* The sounds and his voice. */
+void character_sounds(Build *out, const Character *character, Image *image);
+/* The event that says what a character has for one of the occasions of his voice. */
+unsigned character_voice(int occasion);
 #endif

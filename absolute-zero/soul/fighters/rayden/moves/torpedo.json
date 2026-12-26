@@ -8,7 +8,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "torpedo-1", "ticks": 3, "sound": "shout-2"},
+        {"picture": "torpedo-1", "ticks": 3, "sound": "torpedo-shout"},
         {"picture": "torpedo-2", "ticks": 3},
         {"picture": "torpedo-3", "ticks": 3, "x": 8},
         {"picture": "torpedo-4", "ticks": 18}

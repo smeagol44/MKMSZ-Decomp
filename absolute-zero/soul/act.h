@@ -79,7 +79,7 @@ typedef struct Cast {
 /* The starts of its processes and functions. */
 typedef enum {
     ACT_MOVE, ACT_TEST, ACT_TRANSFER, ACT_SHOT, ACT_REACTION, ACT_EFFECT, ACT_MARKER, ACT_HELD, ACT_BLINK, ACT_VANISH, ACT_AFTERIMAGE,
-    ACT_QUAKE, ACT_JUMP, ACT_PULSE, ACT_PULSE_TEST, ACT_RUN, ACT_STICK, ACT_PUNCH, ACT_LETGO, ACT_BLOCK, ACT_GRAB, ACT_GRABBED, ACT_RELEASED, ACT_SHIELD, ACTS
+    ACT_QUAKE, ACT_JUMP, ACT_PULSE, ACT_PULSE_TEST, ACT_RUN, ACT_STICK, ACT_PUNCH, ACT_LETGO, ACT_BLOCK, ACT_GRAB, ACT_GRABBED, ACT_RELEASED, ACT_SHIELD, ACT_SAY, ACT_FLIGHT, ACTS
 } ActKind;
 enum { ACT_EACH = 16 }; /* the starts of one kind */
 /* What lies first in the character's memory: the notes, the instructions that

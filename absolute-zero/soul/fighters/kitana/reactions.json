@@ -10,17 +10,7 @@
     "y": 0,
     "gravity": 1.7
   },
-  "fan": {
-    "do": "led",
-    "places": [
-      {"ticks": 1, "x": 130, "y": -37, "pose": "fall"},
-      {"ticks": 3, "x": 137, "y": -58, "pose": "next"},
-      {"ticks": 32, "x": 214, "y": -58, "pose": "next"}
-    ],
-    "x": 0,
-    "y": -1.3,
-    "gravity": 1.7
-  },
+  "air-fan": {"do": "stagger", "push": 4.8, "steps": 18, "gravity": 1.68},
   "fan-lift-2": {
     "do": "led",
     "places": [
@@ -93,7 +83,7 @@
     "gravity": 1.7,
     "alone": true
   },
-  "fan-2": {"do": "stagger", "push": 4.8, "steps": 18},
+  "fan": {"do": "stagger", "push": 4.8, "steps": 18},
   "square-punch": {
     "do": "led",
     "places": [

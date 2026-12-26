@@ -47,8 +47,8 @@ bool merge_known(const SoulPackage *old)
     return known;
 }
 
-/* As an import left it. Pictures and sounds of the table's version didn't
- * change since, so one of them that differs from the new one is his. */
+/* As an import left it. The table has those pictures of its version that
+ * changed since, so any other that differs from the new one is his. */
 static bool untouched(const SoulPackage *old, const Json *files, const char *name, const uint8_t *data, size_t size)
 {
     if (files) {

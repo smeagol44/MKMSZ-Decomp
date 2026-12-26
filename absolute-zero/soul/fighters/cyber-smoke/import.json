@@ -169,10 +169,8 @@
     "spear-1": {"frame": "0x29a0"},
     "spear-2": {"frame": "0x29b4"},
     "side-1": {"frame": "0x2780"},
-    "balance-1": {"frame": "0x250c"},
     "balance-2": {"frame": "0x2524"},
-    "balance-3": {"frame": "0x2538"},
-    "balance-4": {"frame": "0x254c"}
+    "balance-3": {"frame": "0x2538"}
   },
   "art": {
     "spear-1": {"frame": "0x2f1c", "origin": [250, -16]},
@@ -203,13 +201,13 @@
     "invisibility": 148,
     "spear": 162,
     "reel-1": 160,
-    "voice-attack-1": 66,
-    "voice-attack-2": 67,
     "voice-hit-1": 158,
     "voice-hit-2": 154,
     "voice-launched-1": 155,
     "voice-launched-2": 144,
-    "air-throw": 75
+    "air-throw": 75,
+    "voice-run": 157,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

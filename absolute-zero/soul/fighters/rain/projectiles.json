@@ -11,7 +11,7 @@
       {"step": 4, "box": [104, 48, 54, 18]},
       {"step": 6, "box": [141, 48, 61, 18]}
     ],
-    "impact": {"at": "enemy", "x": -146, "turned": false, "speed": 3.2, "sound": "orb-hit"}
+    "impact": {"at": "enemy", "x": -146, "turned": false, "speed": 3.2, "sound": "orb-hit", "blocked_from": 1}
   },
   "bolt": {
     "art": "bolt",
@@ -23,6 +23,6 @@
     "turned": true,
     "speed": 0,
     "strike_from": 5,
-    "impact": {"at": "enemy", "x": 44, "turned": false, "sound": "bolt", "blocked_sound": "bolt-3"}
+    "impact": {"at": "enemy", "x": 44, "turned": false, "sound": "bolt", "blocked_sound": "bolt-3", "blocked_from": 2}
   }
 }

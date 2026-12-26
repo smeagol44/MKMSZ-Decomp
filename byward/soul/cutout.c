@@ -80,6 +80,29 @@ Cutout cutout_trim(Easel *easel, const Cutout *c, Extent *kept)
     return cutout_cut(easel, c, e);
 }
 
+Cutout cutout_lift(Easel *easel, Cutout *c, int x, int y)
+{
+    Cutout piece = cutout_new(easel, c->width, c->height);
+    if (!piece.dots || !cutout_at(c, x, y)) return piece;
+    cutout_set(&piece, x, y, cutout_at(c, x, y));
+    cutout_set(c, x, y, 0);
+    for (bool more = true; more;) { /* down and up again, until nothing joins */
+        more = false;
+        for (int way = 0; way < 2; ++way)
+            for (int i = 0; i < c->width * c->height; ++i) {
+                const int at = way ? c->width * c->height - 1 - i : i, u = at % c->width, v = at / c->width;
+                if (!c->dots[at]) continue;
+                bool joins = false;
+                for (int k = 0; k < 9 && !joins; ++k) joins = cutout_at(&piece, u + k % 3 - 1, v + k / 3 - 1) != 0;
+                if (!joins) continue;
+                piece.dots[at] = c->dots[at];
+                c->dots[at] = 0;
+                more = true;
+            }
+    }
+    return piece;
+}
+
 void cutout_paste(Cutout *to, const Cutout *from, int x, int y)
 {
     for (int v = 0; v < from->height; ++v)

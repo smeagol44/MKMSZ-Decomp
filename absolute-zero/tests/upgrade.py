@@ -4,7 +4,7 @@
   upgrade.py OLD/soul NEW/soul PROBE MKMSZ.z64 MKT.z64
 
 OLD/soul is the tool of an earlier version, such as SOUL I's with four fighters
-(main at 89e1377), SOUL II's (f86fa00) or SOUL III's (c89414d). With it this makes a player's folder: its fighters, one of them
+(main at 89e1377), SOUL II's (f86fa00), SOUL III's (c89414d) or SOUL IV's (2901b2c). With it this makes a player's folder: its fighters, one of them
 edited, a character of the player's own, and another own one that has the name
 of a fighter of the new version, as a .soul file. Then the new version imports twice.
 

@@ -14,7 +14,7 @@
         {"picture": "air-fan-3", "ticks": 2}
       ]
     },
-    {"do": "throw", "projectile": "fan"},
+    {"do": "throw", "projectile": "air-fan"},
     {
       "do": "motion",
       "poses": [

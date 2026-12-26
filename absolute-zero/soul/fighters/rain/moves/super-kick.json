@@ -7,8 +7,7 @@
     {
       "do": "motion",
       "poses": [
-        {"picture": "knee-12", "ticks": 1, "sound": "super-kick"},
-        {"ticks": 1, "sound": "voice-attack-1"},
+        {"picture": "knee-12", "ticks": 2, "sound": "super-kick+voice-attack-1"},
         {"picture": "knee-13", "ticks": 2},
         {"picture": "knee-14", "ticks": 2},
         {"picture": "knee-15", "ticks": 2},

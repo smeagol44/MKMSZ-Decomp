@@ -2,5 +2,22 @@
   "acid": {"do": "stagger", "push": 4.8, "steps": 14},
   "elbow-dash": {"do": "knockback", "x": 12.8, "y": -9.9, "gravity": 1.28},
   "elbow-hold": {"do": "stand", "steps": 10},
-  "fast-forceball": {"do": "knockback", "x": -5.6, "y": -13.3, "gravity": 1.27}
+  "fast-forceball": {"do": "knockback", "x": -5.6, "y": -13.3, "gravity": 1.27},
+  "slow-forceball": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": -3, "y": -6},
+      {"ticks": 4, "x": -14, "y": -29, "pose": "fall"},
+      {"ticks": 4, "x": -25, "y": -47, "pose": "next"},
+      {"ticks": 5, "x": -39, "y": -62, "pose": "next"},
+      {"ticks": 4, "x": -50, "y": -68, "pose": "next"},
+      {"ticks": 6, "x": -67, "y": -68, "pose": "next"},
+      {"ticks": 6, "x": -84, "y": -56, "pose": "next"},
+      {"ticks": 5, "x": -69, "y": -37, "pose": "next"}
+    ],
+    "x": -2.8,
+    "y": 8.4,
+    "gravity": 1.27,
+    "alone": true
+  }
 }

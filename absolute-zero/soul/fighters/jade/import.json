@@ -213,7 +213,10 @@
     "voice-jump-1": 111,
     "voice-swept-1": 106,
     "boomerang-back": 81,
-    "boomerang-back-2": 188
+    "boomerang-back-2": 188,
+    "voice-run": 105,
+    "step-1": 84,
+    "step-2": 75
   },
   "icons": {
     "ice-blast": {

@@ -8,11 +8,18 @@
   "arm-out": {"wave": "sounds/arm-out.wav", "level": 90, "length": 0.383},
   "arm-throw": {"wave": "sounds/arm-throw.wav", "level": 100, "length": 0.642},
   "arm-in": {"wave": "sounds/arm-in.wav", "level": 80, "length": 0.25},
-  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 100, "length": 0.267},
-  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 105, "length": 0.304},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.45},
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.671},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 100, "length": 0.917},
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 100, "length": 0.896},
-  "teleport-uppercut": {"wave": "sounds/teleport-uppercut.wav", "level": 112, "length": 0.188}
+  "teleport-uppercut": {"wave": "sounds/teleport-uppercut.wav", "level": 112, "length": 0.188},
+  "target+panel": {
+    "layers": [
+      {"wave": "sounds/target.wav", "level": 105, "plays": [[0, 0.212]]},
+      {"wave": "sounds/panel.wav", "level": 115, "plays": [[0, 0.429]]}
+    ]
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 100, "length": 0.904},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "teleport-uppercut"]}
 }

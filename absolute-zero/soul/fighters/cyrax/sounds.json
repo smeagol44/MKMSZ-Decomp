@@ -4,8 +4,6 @@
   "bomb": {"wave": "sounds/bomb.wav", "level": 100, "length": 0.642},
   "teleport": {"wave": "sounds/teleport.wav", "level": 100, "length": 1.163},
   "throw-throw": {"wave": "sounds/throw-throw.wav", "level": 95, "length": 0.904},
-  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 100, "length": 0.267},
-  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 105, "length": 0.304},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.45},
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.671},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 100, "length": 0.917},
@@ -14,5 +12,11 @@
   "bomb-far-2": {"wave": "sounds/bomb-far-2.wav", "level": 110, "length": 0.333},
   "bomb-far-3": {"wave": "sounds/bomb-far-3.wav", "level": 110, "length": 0.35},
   "teleport-2": {"wave": "sounds/teleport-2.wav", "level": 127, "length": 0.796},
-  "teleport-3": {"wave": "sounds/teleport-3.wav", "level": 127, "length": 0.412}
+  "teleport-3": {"wave": "sounds/teleport-3.wav", "level": 127, "length": 0.412},
+  "net-2": {"wave": "sounds/net-2.wav", "level": 100, "length": 0.588},
+  "air-throw": {"wave": "sounds/air-throw.wav", "level": 127, "length": 0.825},
+  "air-throw-2": {"wave": "sounds/air-throw-2.wav", "level": 112, "length": 0.188},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 100, "length": 0.904},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "air-throw-2"]}
 }

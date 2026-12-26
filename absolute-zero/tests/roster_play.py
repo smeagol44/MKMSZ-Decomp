@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Private: play every installed character without a window.
 
-  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random|places|rivals [ID ...]
+  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random|places|rivals|around [ID ...]
       [--seed N] [--steps N] [--stages 0,1,2]
 
 Inputs come from the packages themselves, so this works for any character.
@@ -21,7 +21,13 @@ places  Picks something up, climbs a rope up and down, hangs from a ledge and
 rivals  Stands in for Temple's Scorpion while the next one of the list fights
         him by chance. Both have to show their own pictures only.
 
-Exits with 1 if a move doesn't start, a string can't be finished or a run ends early.
+around  Does each move with two enemies near, at a wall and at a ledge, also twice and
+        four times. Afterwards the game's bodies have to push each other apart again
+        (a move or a flight lets them pass), nobody may be lost, killed by his own
+        landing or put behind the wall, and two who stand in each other have to part.
+        Lists how often the move began in the eight scenes.
+
+Exits with 1 if a move doesn't start (moves), a string can't be finished or a run ends early.
 """
 import argparse
 import concurrent.futures
@@ -41,8 +47,9 @@ HELD_WAY = {"away": 0x8000, "toward": 0x2000, "up": 0x1000, "down": 0x4000}
 WAIT = 200  # the first inputs after a stage opens start no moves
 STARTED = {"603", "60b"}
 HELD = {"504"}  # an air throw of the older kind; a newer one is a move with a program
-# Steps of walking, waiting and walking again that end close to the first enemy while he can be hit.
-CLOSE = ((342, 12, 5), (346, 48, 7))
+STOCK_WALK = 0x2ECC / (65536 / 24)  # dots of the game's own fighter in a step
+STANDS = -4604  # where the first enemy waits
+NEAR = (64, 72, 56, 78, 48)  # half dots between two whose blows make a string
 SPACES = (7, 5, 9, 11, 13, 16)
 
 
@@ -54,13 +61,13 @@ class Player:
     def __init__(self, probe, image, folder, seed):
         self.probe, self.image, self.folder, self.seed = probe, image, folder, seed
 
-    def run(self, name, tape, states, stage=0):
+    def run(self, name, tape, states, stage=0, more=()):
         """The lines of the states, and why the run isn't good, if it isn't."""
 
         with tempfile.TemporaryDirectory() as out:
             done = subprocess.run(
                 [self.probe, self.image, "--stage", str(stage), "--seed", self.seed, "--options", "powers", "--character", str(self.folder / name),
-                 "--run", ",".join(f"{steps}:{pad:x}" for steps, pad in tape), "--state", ",".join(map(str, states)), "--poses", str(WAIT), "--out", out],
+                 "--run", ",".join(f"{steps}:{pad:x}" for steps, pad in tape), "--state", ",".join(map(str, states)), "--poses", str(WAIT), "--out", out, *more],
                 capture_output=True, text=True, timeout=600)
         text = done.stdout + done.stderr
         lines = [line for line in done.stdout.splitlines() if " act " in line and " pose " not in line]
@@ -93,12 +100,22 @@ def entry(move, command, mirrored=False):
         tape.append((move.get("held", 60) // 2 + 12, BUTTON[command["release"]]))
     if held:  # first, or he would jump
         tape.append((3, held))
-    for word in command.get("sequence", []):
+    words = command.get("sequence", [])
+    if words[:1] == ["up"] and not held:  # who doesn't guard would jump
+        tape, words = tape + [(4, 8), (2, 8 | WAY["up"]), (1, 8), (1, 0)], words[1:]
+    for word in words:
         pad = WAY[word]
         tape += [(2, (pad ^ 0xA000 if mirrored and pad & 0xA000 else pad) | held), (1, held)]
     if pressed(command):
         tape.append((3, pressed(command) | held))
     return tape
+
+
+def walked(player, name, steps):
+    """How long he walks as far as the game's own fighter in so many steps, and how long he waits before it to be there with him."""
+
+    walk = round(steps * STOCK_WALK / read(player.folder / name / "character.json").get("walk", {}).get("forward", STOCK_WALK))
+    return max(steps - walk, 0), walk
 
 
 def length(tape):
@@ -109,16 +126,18 @@ def moves(player, name):
     good, lines = True, []
     for move in read(player.folder / name / "character.json")["moves"]:
         made = read(player.folder / name / "moves" / f"{move}.json")
-        ways = [(walk, []) for walk in (344, 336, 320, 300, 326, 350, 354, 358)] + [(340, [(30, 0)])]
+        ways = [(walk, []) for walk in (344, 336, 320, 300, 326, 350, 354, 358, 346, 340, 348, 330)] + [(340, [(30, 0)])]
         if made.get("only_in_air"):
             ways = [(walk, [(3, 0x1000), (wait, 0)]) for wait in (18, 14, 3) for walk in (300, 330, 344, 350)]
         if "grab" in made:
-            ways = [(360, [(4, 0), (2, 0x1000), (wait, 0)]) for wait in (4, 6, 8)]
+            ways = [(walk, [(still, 0), (2, 0x1000), (wait, 0)]) for walk in (360, 370, 349, 368, 372, 366, 364, 356)
+                    for still in (4, 1, 2) for wait in (4, 6, 8)]
         started, most, wrong = False, 0, ""
         for walk, before in ways:
             if started and most:
                 break
-            tape = [(WAIT, 0), (walk, 0x2000), (0 if "grab" in made else 10, 0)] + before + entry(made, made["commands"][0])
+            rest, walk = walked(player, name, walk)
+            tape = [(WAIT + rest, 0), (walk, 0x2000), (0 if "grab" in made else 10, 0)] + before + entry(made, made["commands"][0])
             tape = [t for t in tape if t[0]]
             at = length(tape)
             states, fault = player.run(name, tape + [(100, 0)], range(at - 2, at + 98, 2))
@@ -141,11 +160,13 @@ def combos(player, name):
     trees, lines, good = read(player.folder / name / "character.json").get("combos", {}), [], True
 
     def play(place, string):
-        tape = [(WAIT, 0), (place[0], 0x2000), (place[1], 0), (place[2], 0x2000), (1, 0)]
-        first = length(tape) - 4
+        rest, walk = walked(player, name, 260)
+        tape = [(WAIT + rest, 0), (walk, WAY["forward"]), (4, 0)]  # until the first enemy is there, who hasn't seen him
+        first = length(tape) - 1
+        put = ("--put", f"{first}:{STANDS - place}:0")
         for press, when, space in string:
             tape += [(2, BUTTON[press] | HELD_WAY.get(when, 0)), (space - 2, 0)]
-        return losses(player.run(name, tape + [(50, 0)], range(first, length(tape) + 45))[0])
+        return losses(player.run(name, tape + [(50, 0)], range(first, length(tape) + 45), more=put)[0])
 
     def follow(place, options, string, said):
         nonlocal good
@@ -169,7 +190,9 @@ def combos(player, name):
 
     for press, options in trees.items():
         if isinstance(options, list):
-            place = next((p for p in CLOSE if play(p, [(press, "", 10)]) and max(play(p, [(press, "", 10)])) > 5), CLOSE[0])
+            # Where the first two blows are one string, whose second takes less, and nobody guards.
+            second = (options[0]["press"], options[0].get("when", ""), 10)
+            place = next((p for space in SPACES for p in NEAR if len(hits := play(p, [(press, "", space), second])) > 1 and 5 < hits[0] > hits[1]), NEAR[0])
             follow(place, options, [(press, "", 10)], press)
     return good, lines
 
@@ -208,8 +231,9 @@ PLACES = {
     "pickup": (0, ["--put", "320:-3780:0"], "321:0,40:2,40:0", 322, {"30c": "pickup"}),
     "rope": (0, ["--put", "320:-3451:1923"], "350:0,60:1000,20:0,60:4000,1:0", 356, {"30a": "rope-climb"}),
     "ledge": (1, ["--put", "320:1700:29,345:1809:29"], "350:0,2:2000,24:3004,60:0,10:1000", 372, {"30f": "ledge-hang"}),
-    "post": (0, ["--put", "320:940:0"], "350:0,1:0,30:2000,20:3000,20:0", 390, {"30d": "balance"}),
+    "post": (0, ["--put", "320:940:0"], "350:0,{rest}:0,{walk}:2000,20:3000,20:0", 390, {"30d": "balance"}),
 }
+WALKED = 30  # steps of the game's own fighter on his way to the post
 LATE, OFF = 10, 6  # so many steps and dots may he differ from the game's own fighter: a long arm reaches sooner
 
 
@@ -218,6 +242,8 @@ def told(player, name, where):
 
     stage, setup, tape, since, _ = PLACES[where]
     who = ["--character", str(player.folder / name)] if name else []
+    rest, walk = walked(player, name, WALKED) if name else (0, WALKED)
+    tape = tape.format(rest=1 + rest, walk=walk)
     done = subprocess.run([player.probe, player.image, "--stage", str(stage), "--seed", player.seed, "--options", "powers", *who, *setup,
                            "--run", tape, "--poses", str(since)], capture_output=True, text=True, timeout=600)
     rows = [re.match(r"(\d+) pose (\S+) act (\S+) pad \S+ x (-?\d+) y (-?\d+)", line) for line in done.stdout.splitlines()]
@@ -240,6 +266,9 @@ def places(player, name):
     for where, (*_, wanted) in PLACES.items():
         rows, wrong = told(player, name, where)
         mine, stock = acts(rows), acts(player.stock[where])
+        for some in (mine, stock):  # whom an enemy hits in the end depends on a few dots
+            while some and some[-1][1].startswith("5"):
+                some.pop()
         if not wrong and any(shown == "game" for _, shown, *_ in rows):
             wrong = "shows the game's own fighter"
         if not wrong and [a[1] for a in mine] != [a[1] for a in stock]:
@@ -301,12 +330,99 @@ def rivals(player, name):
     return not wrong, [f"{name}\tagainst {other}\t{len({what for what, _ in shown})} pictures in {len({act for _, act in shown})} actions\t{wrong or 'good'}"]
 
 
+PUSH_PAUSE = "802e83e0"  # half a word: for so many steps the game leaves bodies alone that are close
+WALL, LEDGE = (9, -1090), (1, 730)  # stage and where he stands, in half dots
+WALL_AT, REACH = -1251, 40  # a body may look into the wall as far as the game's own
+PIT = 500  # deeper than this he has gone over the ledge, which is a death of the game's own; it takes enemies away sooner
+SHARES = 20  # so many steps may two stand in each other: the game parts them slowly
+THROWN = 64  # for so many steps bodies pass each other after a throw of the game's own
+FREE = re.compile(r"[123]")  # actions of somebody who isn't in a move, a hit or a fall
+
+
+def around_scene(player, name, move, scene):
+    """How often the move began, and what is wrong."""
+
+    kind, times, near, side = scene
+    made = read(player.folder / name / "moves" / f"{move}.json")
+    airborne = made.get("only_in_air") or "grab" in made
+    before = [(3, 0x1000), (5, 0)] if airborne else []
+    mirrored = kind == "wall"
+    keys = before + entry(made, made["commands"][0], mirrored)
+    # He has to have walked, or his first command counts for nothing.
+    tape = [(350, 0), (8, 0x8000 if mirrored else 0x2000), (8, 0), (8, 0x2000 if mirrored else 0x8000), (30, 0)]
+    since, foes = length(tape), []
+    if kind == "crowd":
+        stage, puts = 9, ["320:1560:0"]
+    else:
+        stage, at = WALL if mirrored else LEDGE
+        puts = [f"320:{at if mirrored else 100}:0"]
+        tape += [(4, 0x8000 if mirrored else 0x2000), (16, 0)]
+    for i in range(times):
+        start = length(tape) + 1
+        if kind == "crowd":
+            for when in (start + 1,) if airborne else (start + 1, start + 8 + length(keys)):  # on his level, so not while he jumps
+                foes += [f"{when}:0:{near}", f"{when}:1:{side}"]
+            tape += [(12, 0), *keys, (130 if i + 1 == times else 25, 0)]
+        else:
+            puts.append(f"{start}:{at}:0")
+            foes.append(f"{start}:0:{near}")
+            tape += [(8, 0), *keys, (110, 0)]
+    steps = range(since, length(tape) - 1)
+    more = ["--put", ",".join(puts), "--foe", ",".join(foes), "--heal", "5", "--dump", ",".join(f"{s}:{PUSH_PAUSE}=1" for s in steps)]
+    done = subprocess.run([player.probe, player.image, "--stage", str(stage), "--seed", player.seed, "--options", "powers", "--character", str(player.folder / name),
+                           "--run", ",".join(f"{s}:{pad:x}" for s, pad in tape), "--state", ",".join(map(str, steps)), *more], capture_output=True, text=True, timeout=600)
+    if done.returncode or "unproven 0 missing 0" not in done.stdout:
+        return 0, f"exit {done.returncode}: {(done.stdout + done.stderr)[-200:].strip()}"
+    pauses = [int(line.strip()[:4], 16) for line in done.stdout.splitlines() if re.match(r"\s+[0-9a-f]{8}$", line)]
+    rows = []
+    for line in done.stdout.splitlines():
+        if m := re.match(r"(\d+) stage \d+ act (\S+) x (-?\d+) y (-?\d+) hp (-?\d+)", line):
+            rows.append((int(m[1]), m[2], int(m[3]), int(m[4]), int(m[5]),
+                         [(int(x), int(hp), act, int(y)) for x, hp, act, y in re.findall(r"\[\d+ (-?\d+) hp (-?\d+) act (\w+) y (-?\d+)\]", line)]))
+    if len(pauses) != len(rows) or not any(enemies for *_, enemies in rows):
+        return 0, "no enemy was there"
+    began = sum(b[1] in STARTED | HELD and a[1] not in STARTED | HELD for a, b in zip(rows, rows[1:]))
+    quiet = shared = thrown = 0
+    for pause, last, (step, act, x, y, hp, enemies) in zip(pauses, [rows[0], *rows], rows):
+        free = FREE.match(act) or act == "0"
+        quiet = quiet + 1 if free and all(FREE.match(e[2]) or e[2] == "0" for e in enemies) else 0
+        thrown = THROWN if act in HELD else thrown - 1
+        if quiet > 3 and pause and thrown < 0:
+            return began, f"step {step}: bodies still pass each other"
+        if y > PIT:
+            break
+        if not hp:
+            return began, f"step {step}: he dies"
+        if mirrored and min([x, *(e[0] for e in enemies)]) < WALL_AT - REACH:
+            return began, f"step {step}: somebody is behind the wall"
+        gone = [e for e in last[5] if e[1] > 0 and abs(e[0] - x) < 600 and e[3] < PIT / 2]
+        if len(enemies) < len(last[5]) and len(gone) == len(last[5]):
+            return began, f"step {step}: an enemy is lost"
+        inside = [e for e in enemies if abs(e[0] - x) < 66 and abs(e[3] - y) < 20 and e[1] > 0 and FREE.match(e[2])]
+        shared = shared + 1 if inside and free and not pause else 0
+        if shared > SHARES:
+            return began, f"step {step}: two stand in each other"
+    return began, ""
+
+
+def around(player, name):
+    scenes = [("crowd", times, near, side) for near, side in ((100, 170), (90, -60), (260, 150)) for times in (1, 2)]
+    scenes += [("wall", 4, -110, 0), ("ledge", 4, 120, 0)]
+    good, lines = True, []
+    for move in read(player.folder / name / "character.json")["moves"]:
+        results = [around_scene(player, name, move, scene) for scene in scenes]
+        wrong = [f"{scene[0]} {scene[1:]}: {fault}" for scene, (_, fault) in zip(scenes, results) if fault]
+        good &= not wrong
+        lines.append(f"{name}\t{move}\tbegan {' '.join(str(began) for began, _ in results)}\t{'; '.join(wrong) or 'good'}")
+    return good, lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("probe")
     parser.add_argument("image")
     parser.add_argument("packages", type=Path)
-    parser.add_argument("what", choices=("moves", "combos", "random", "places", "rivals"))
+    parser.add_argument("what", choices=("moves", "combos", "random", "places", "rivals", "around"))
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--seed", default="abc")
     parser.add_argument("--steps", type=int, default=1500)
@@ -321,7 +437,7 @@ def main():
         if args.what == "random":
             jobs = [pool.submit(chance, player, i, int(s), args.steps) for i in ids for s in args.stages.split(",")]
         else:
-            jobs = [pool.submit({"moves": moves, "combos": combos, "places": places, "rivals": rivals}[args.what], player, i) for i in ids]
+            jobs = [pool.submit({"moves": moves, "combos": combos, "places": places, "rivals": rivals, "around": around}[args.what], player, i) for i in ids]
         for job in jobs:
             fine, lines = job.result()
             good, count = good + fine, count + 1

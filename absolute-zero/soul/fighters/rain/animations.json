@@ -17,13 +17,19 @@
   "duck-turn": [["duck-turn-1", "duck-turn-2", {"do": "flip"}, "duck-turn-1", "duck-3"]],
   "duck-block": [["duck-block-1", "duck-block-2", "duck-block-3"]],
   "duck-hit": [["duck-hit-1", "duck-hit-2", "duck-hit-1", "duck-block-1"]],
-  "duck-punch": [["duck-block-1", "duck-punch-1", "duck-punch-2"], ["duck-punch-1", "duck-block-1", "duck-3"]],
+  "duck-punch": [
+    ["duck-block-1", "duck-punch-1", "duck-punch-1", "duck-punch-2"],
+    ["duck-punch-1", "duck-block-1", "duck-3"]
+  ],
   "duck-high-kick": [
-    ["duck-high-kick-1", "duck-high-kick-2", "duck-high-kick-3", "duck-high-kick-4"],
+    [
+      "duck-high-kick-1", "duck-high-kick-2", "duck-high-kick-2", "duck-high-kick-3",
+      "duck-high-kick-4", "duck-high-kick-4"
+    ],
     ["duck-high-kick-3", "duck-high-kick-2", "duck-high-kick-1", "duck-3"]
   ],
   "duck-low-kick": [
-    ["duck-high-kick-1", "duck-low-kick-1", "duck-low-kick-2"],
+    ["duck-high-kick-1", "duck-low-kick-1", "duck-low-kick-1", "duck-low-kick-2"],
     ["duck-low-kick-1", "duck-low-kick-1", "duck-3"]
   ],
   "uppercut": [["uppercut-1", "uppercut-2", "uppercut-3", "uppercut-4", {"quick": "uppercut-5"}], ["uppercut-4"]],
@@ -47,51 +53,50 @@
     ["low-punch-4", "high-punch-5", {"go": ["high-punch", 0, 2]}]
   ],
   "combo": [
-    [{"move": 3}, "combo-1", {"move": 3}, "combo-2", {"move": 3}, "combo-3"],
+    [{"move": 6}, "combo-1", {"move": 6}, "combo-2", {"move": 6}, "combo-3"],
     ["combo-4", "combo-5", "combo-6"],
     [
-      {"move": 3}, "uppercut-1", {"move": 3}, "uppercut-2", {"move": 3}, "uppercut-3", "uppercut-4",
+      {"move": 6}, "uppercut-1", {"move": 6}, "uppercut-2", {"move": 6}, "uppercut-3", "uppercut-4",
       {"quick": "uppercut-5"}
     ],
     ["combo-4", "combo-5", "combo-6"],
+    [{"move": 6}, {"move": 6}, "combo-8", {"move": 6}, "combo-10", "combo-12"],
     [
-      {"move": 3}, "combo-7", {"move": 3}, "combo-8", {"move": 3}, "combo-9", "combo-10", "combo-11",
-      "combo-12"
-    ],
-    [
-      {"move": 3}, "combo-7", {"move": 3}, "combo-8", {"move": 3}, "combo-13", "combo-14", "combo-15",
+      {"move": 6}, "combo-7", {"move": 6}, "combo-8", {"move": 6}, "combo-13", "combo-14", "combo-15",
       "combo-16"
     ],
     ["combo-4", "combo-5", "combo-6"],
     ["combo-6", "combo-5", "combo-4", {"quick": "combo-17"}],
     ["combo-4", "combo-5", "combo-6"],
-    [{"move": 3}, "combo-1", {"move": 3}, "combo-2", "combo-3"],
+    [{"move": 6}, "combo-1", {"move": 6}, "combo-2", "combo-3"],
     ["combo-18", "combo-19", "combo-20", "combo-21", "combo-22"],
-    ["combo-21", "combo-20", "combo-19", "combo-18"]
+    ["combo-21", "combo-20", "combo-19", "combo-18"],
+    [
+      {"move": 6}, "combo-7", {"move": 6}, "combo-8", {"move": 6}, "combo-9", "combo-10", "combo-11",
+      "combo-12"
+    ],
+    [
+      {"move": 6}, "combo-7", {"move": 6}, "combo-8", {"move": 6}, "combo-13", "combo-14", "combo-15",
+      "combo-16"
+    ]
   ],
   "combo-2": [
     ["combo-6", "combo-5", "combo-4", {"quick": "combo-17"}],
     ["combo-4", "combo-5", "combo-6"],
-    [{"move": 3}, "combo-1", {"move": 3}, "combo-2", "combo-3"],
+    [{"move": 6}, "combo-1", {"move": 6}, "combo-2", "combo-3"],
     ["combo-18", "combo-19", "combo-20", "combo-21", "combo-22"],
     ["combo-21", "combo-20", "combo-19", "combo-18"]
   ],
-  "high-kick": [
-    ["combo-8", "combo-10", "combo-12", "combo-12"],
-    ["combo-11", "combo-10", "combo-9", "combo-8", "combo-7"]
-  ],
-  "low-kick": [
-    ["combo-8", "combo-14", "combo-16", "combo-16"],
-    ["combo-15", "combo-14", "combo-13", "combo-8", "combo-7"]
-  ],
+  "high-kick": [["combo-8", "combo-10", "combo-12"], ["combo-11", "combo-10", "combo-9", "combo-8", "combo-7"]],
+  "low-kick": [["combo-8", "combo-14", "combo-16"], ["combo-15", "combo-14", "combo-13", "combo-8", "combo-7"]],
   "knee": [
     ["knee-1", "knee-2", "knee-3"],
     ["knee-2", "knee-1"],
-    [{"move": 2}, "knee-4", {"move": 2}, "knee-5", "knee-6"],
-    [{"move": 2}, "knee-7", {"move": 2}, "knee-8", {"move": 2}, "knee-9", {"move": 2}, "knee-10", "knee-11"],
-    [{"move": 2}, "knee-10", {"move": 2}, "knee-9", {"move": 2}, "knee-8", {"move": 2}, "knee-7", "knee-6"],
+    [{"move": 4}, "knee-4", {"move": 4}, "knee-5", "knee-6"],
+    [{"move": 4}, "knee-7", {"move": 4}, "knee-8", {"move": 4}, "knee-9", {"move": 4}, "knee-10", "knee-11"],
+    [{"move": 4}, "knee-10", {"move": 4}, "knee-9", {"move": 4}, "knee-8", {"move": 4}, "knee-7", "knee-6"],
     ["knee-5", "knee-4", "knee-3", "knee-2", "knee-1"],
-    ["knee-12", {"move": 4}, "knee-13", {"move": 4}, "knee-14", {"move": 4}, "knee-15", {"move": 3}, "knee-5"],
+    ["knee-12", {"move": 8}, "knee-13", {"move": 8}, "knee-14", {"move": 8}, "knee-15", {"move": 6}, "knee-5"],
     ["knee-15", "knee-14", "knee-13", "knee-12"]
   ],
   "sweep-kick": [
@@ -160,7 +165,14 @@
   "throw": [["throw-1", "throw-2"], ["throw-3", "throw-4", "throw-5", "throw-6", "throw-7"], ["throw-7", "stance-1"]],
   "slide": [["duck-1", "duck-turn-1", "duck-low-kick-2"]],
   "pickup": [["high-punch-1", "low-punch-1", "low-punch-1", "low-punch-2", "low-punch-2"]],
-  "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", "run-8", "run-9", {"loop": 0}]],
+  "run": [
+    [
+      {"rate": 1}, {"sound": "voice-run"}, "run-1", "run-1", "run-2", "run-3", "run-3", {"sound": "step"},
+      "run-4", "run-5", "run-5", "run-6", "run-7", "run-7", {"sound": "step"}, "run-8", "run-9", "run-9",
+      "run-1", "run-2", "run-2", "run-3", {"sound": "step"}, "run-4", "run-4", "run-5", "run-6", "run-6",
+      "run-7", {"sound": "step"}, "run-8", "run-8", "run-9", {"loop": 2}
+    ]
+  ],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
   "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4", "flipped-5"]],
   "orb": [["orb-1", "orb-2", "orb-3"], ["orb-2", "orb-1"]],

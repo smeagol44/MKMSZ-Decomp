@@ -1,8 +1,6 @@
 {
   "fire": {"wave": "sounds/fire.wav", "level": 110, "length": 0.721},
   "fire-shout": {"wave": "sounds/fire-shout.wav", "level": 100, "length": 0.7},
-  "kick": {"wave": "sounds/kick.wav", "level": 110, "length": 0.75},
-  "kick-shout": {"wave": "sounds/kick-shout.wav", "level": 115, "length": 1.592},
   "bicycle": {"wave": "sounds/bicycle.wav", "level": 115, "length": 1.3},
   "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 115, "length": 0.229},
   "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 115, "length": 0.312},
@@ -13,5 +11,15 @@
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 110, "length": 0.175},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 110, "length": 0.246},
   "air-fire": {"wave": "sounds/air-fire.wav", "level": 112, "length": 0.188},
-  "bicycle-kick": {"wave": "sounds/bicycle-kick.wav", "level": 125, "length": 0.529}
+  "bicycle-kick": {"wave": "sounds/bicycle-kick.wav", "level": 125, "length": 0.529},
+  "flying-kick": {"wave": "sounds/kick.wav", "level": 110, "length": 0.75},
+  "flying-kick+flying-kick-2": {
+    "layers": [
+      {"wave": "sounds/kick.wav", "level": 110, "plays": [[0, 0.75]]},
+      {"wave": "sounds/kick-shout.wav", "level": 115, "plays": [[0, 1.592]]}
+    ]
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 115, "length": 1.196},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "air-fire"]}
 }

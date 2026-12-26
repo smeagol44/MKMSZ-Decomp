@@ -17,13 +17,22 @@
   "duck-turn": [["duck-turn-1", "duck-turn-2", {"do": "flip"}, "duck-turn-1", "duck-3"]],
   "duck-block": [["duck-block-1", "duck-block-2", "duck-block-3"]],
   "duck-hit": [["duck-hit-1", "duck-hit-2", "duck-hit-1", "duck-block-1"]],
-  "duck-punch": [["duck-block-1", "duck-punch-1", "duck-punch-2"], ["duck-punch-1", "duck-block-1", "duck-3"]],
+  "duck-punch": [
+    ["duck-block-1", "duck-punch-1", "duck-punch-1", "duck-punch-2"],
+    ["duck-punch-1", "duck-block-1", "duck-3"]
+  ],
   "duck-high-kick": [
-    ["duck-high-kick-1", "duck-high-kick-2", "duck-high-kick-3", "duck-high-kick-4"],
+    [
+      "duck-high-kick-1", "duck-high-kick-2", "duck-high-kick-2", "duck-high-kick-3",
+      "duck-high-kick-4", "duck-high-kick-4"
+    ],
     ["duck-high-kick-3", "duck-high-kick-2", "duck-high-kick-1", "duck-3"]
   ],
   "duck-low-kick": [
-    ["duck-high-kick-1", "duck-high-kick-2", "duck-low-kick-1", "duck-low-kick-2"],
+    [
+      "duck-high-kick-1", "duck-high-kick-2", "duck-high-kick-2", "duck-low-kick-1",
+      "duck-low-kick-2", "duck-low-kick-2"
+    ],
     ["duck-low-kick-1", "duck-high-kick-2", "duck-high-kick-1", "duck-3"]
   ],
   "uppercut": [["uppercut-1", "uppercut-2", "uppercut-3", "uppercut-4", {"quick": "uppercut-5"}], ["uppercut-4"]],
@@ -49,19 +58,19 @@
   "combo": [
     ["combo-1", "combo-2", "combo-3", {"quick": "combo-4"}],
     ["combo-2", "combo-1"],
-    ["combo-5", {"move": 8}, "combo-6", {"move": 8}, "combo-7", "combo-8"],
+    ["combo-5", {"move": 16}, "combo-6", {"move": 16}, "combo-7", "combo-8"],
     [
-      "combo-9", {"move": 2.5}, "combo-10", {"move": 2.5}, "combo-11", {"move": 2.5}, "combo-12",
-      {"move": 2.5}, "combo-13", {"move": 2.5}, "combo-14", {"move": 2.5}, "combo-15"
+      "combo-9", {"move": 5}, "combo-10", {"move": 5}, "combo-11", {"move": 5}, "combo-12", {"move": 5},
+      "combo-13", {"move": 5}, "combo-14", {"move": 5}, "combo-15"
     ],
     ["combo-16"]
   ],
   "high-kick": [
-    ["high-kick-2", "high-kick-4", "high-kick-6", "high-kick-6"],
+    ["high-kick-2", "high-kick-4", "high-kick-6"],
     ["high-kick-5", "high-kick-4", "high-kick-3", "high-kick-2", "high-kick-1"]
   ],
   "low-kick": [
-    ["high-kick-2", "low-kick-1", "low-kick-3", "low-kick-3"],
+    ["high-kick-2", "low-kick-1", "low-kick-3"],
     ["low-kick-2", "low-kick-1", "high-kick-3", "high-kick-2", "high-kick-1"]
   ],
   "knee": [
@@ -75,7 +84,9 @@
     ["sweep-kick-6", "sweep-kick-7", "sweep-kick-8"]
   ],
   "roundhouse": [
-    ["knee-8", "knee-9", "knee-9", "knee-10", "knee-11", "knee-11", "knee-12", "knee-12", "knee-12"],
+    ["knee-8", "knee-9", "knee-9", "knee-10", "knee-11", "knee-11", "knee-12", "knee-12"],
+    ["knee-13", "knee-14", "knee-15"],
+    ["knee-8", "knee-9", "knee-10", "knee-11", "knee-12"],
     ["knee-13", "knee-14", "knee-15"]
   ],
   "jump": [["jump-1", "jump-2", "jump-3"], ["jump-2", "jump-1"]],
@@ -126,15 +137,20 @@
   "throw": [["throw-1", "throw-2"], ["throw-3", "throw-4", "throw-5", "throw-6", "throw-7"], ["throw-7", "stance-1"]],
   "slide": [["duck-1", "duck-turn-1", "duck-low-kick-2"]],
   "pickup": [["high-punch-1", "low-punch-1", "low-punch-1", "low-punch-2", "low-punch-2"]],
-  "run": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-7", {"loop": 0}]],
+  "run": [
+    [
+      {"rate": 3}, {"sound": "voice-run"}, "run-1", "run-2", {"sound": "step"}, "run-3", "run-4",
+      {"sound": "step"}, "run-5", "run-6", "run-7", {"loop": 2}
+    ]
+  ],
   "run-start": [["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "run-1", {"loop": 1}]],
   "flipped": [["flipped-1", "flipped-2", "flipped-3", "flipped-4"]],
   "fire": [["fire-1", "fire-2", "fire-3", "fire-4"]],
   "scream": [["fire-1", "fire-2", "fire-3", "fire-4"], ["scream-1", "scream-2", "scream-2", "scream-3", "fire-4"]],
   "fly": [
     [
-      "fly-1", "fly-2", "fly-2", "fly-2", "fly-2", "fly-2", "fly-3", "fly-1", "fly-4", "fly-5", "fly-6",
-      {"loop": 2}
+      "fly-2", "fly-2", "fly-2", "fly-3", "fly-3", "fly-3", "fly-1", "fly-1", "fly-1", "fly-4", "fly-4",
+      "fly-4", "fly-5", "fly-5", "fly-5", "fly-6", "fly-6", "fly-6", {"loop": 9}
     ]
   ],
   "rope-climb": [

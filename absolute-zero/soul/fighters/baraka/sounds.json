@@ -12,5 +12,23 @@
   "blade-fury": {"wave": "sounds/blade-fury.wav", "level": 95, "length": 0.304},
   "blade-fury-2": {"wave": "sounds/blade-fury-2.wav", "level": 100, "length": 0.267},
   "blade-spin": {"wave": "sounds/blade-spin.wav", "level": 110, "length": 1.479},
-  "blade-swipe": {"wave": "sounds/blade-swipe.wav", "level": 127, "length": 0.45}
+  "blade-swipe": {"wave": "sounds/blade-swipe.wav", "level": 127, "length": 0.45},
+  "voice-attack-1+blade-fury-2": {
+    "layers": [
+      {
+        "wave": "sounds/voice-attack-1.wav",
+        "level": 118,
+        "plays": [[0, 0.225]]
+      },
+      {
+        "wave": "sounds/blade-fury-2.wav",
+        "level": 100,
+        "plays": [[0, 0.267]]
+      }
+    ]
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 0.988},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step-2": {"wave": "sounds/step-2.wav", "level": 112, "length": 0.188},
+  "step": {"any": ["step-1", "step-2"]}
 }

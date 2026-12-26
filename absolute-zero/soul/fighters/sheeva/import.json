@@ -202,7 +202,10 @@
     "voice-hit-2": 292,
     "voice-launched-1": 306,
     "voice-jump-1": 300,
-    "voice-swept-1": 291
+    "voice-swept-1": 291,
+    "voice-run": 290,
+    "step-1": 84,
+    "step-2": 75
   },
   "icons": {
     "ice-blast": {

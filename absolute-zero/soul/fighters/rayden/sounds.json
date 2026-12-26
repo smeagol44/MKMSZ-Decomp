@@ -40,5 +40,28 @@
       }
     ]
   },
-  "teleport": {"wave": "sounds/teleport.wav", "level": 127, "length": 0.662}
+  "teleport": {"wave": "sounds/teleport.wav", "level": 127, "length": 0.662},
+  "reverse-lightning": {
+    "layers": [
+      {
+        "wave": "sounds/lightning-2.wav",
+        "level": 127,
+        "pitch": 3,
+        "plays": [[0.0, 0.75]]
+      },
+      {"wave": "sounds/shock-2.wav", "level": 127, "plays": [[0.214, 0.625]]}
+    ]
+  },
+  "teleport+appear": {
+    "layers": [
+      {"wave": "sounds/teleport.wav", "level": 127, "plays": [[0, 0.662]]},
+      {"wave": "sounds/appear.wav", "level": 127, "plays": [[0, 0.908]]}
+    ]
+  },
+  "torpedo": {"wave": "sounds/torpedo.wav", "level": 127, "length": 1.387},
+  "torpedo-shout": {"any": ["shout-2", "torpedo"]},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 1.096},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step-2": {"wave": "sounds/step-2.wav", "level": 112, "length": 0.188},
+  "step": {"any": ["step-1", "step-2"]}
 }

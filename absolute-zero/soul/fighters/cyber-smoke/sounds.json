@@ -3,11 +3,12 @@
   "invisibility": {"wave": "sounds/invisibility.wav", "level": 127, "length": 1.458},
   "spear": {"wave": "sounds/spear.wav", "level": 80, "length": 0.25, "plain": true},
   "reel-1": {"wave": "sounds/reel-1.wav", "level": 90, "length": 0.383, "plain": true},
-  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 100, "length": 0.267},
-  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 105, "length": 0.304},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.45},
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.671},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 100, "length": 0.917},
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 100, "length": 0.896},
-  "air-throw": {"wave": "sounds/air-throw.wav", "level": 112, "length": 0.188}
+  "air-throw": {"wave": "sounds/air-throw.wav", "level": 112, "length": 0.188},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 100, "length": 0.904},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "air-throw"]}
 }

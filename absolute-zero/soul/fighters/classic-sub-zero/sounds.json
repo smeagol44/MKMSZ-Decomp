@@ -9,5 +9,9 @@
   "voice-launched-2": {"wave": "sounds/voice-launched-2.wav", "level": 120, "length": 0.854},
   "voice-jump-1": {"wave": "sounds/voice-jump-1.wav", "level": 95, "length": 0.171},
   "voice-swept-1": {"wave": "sounds/voice-swept-1.wav", "level": 100, "length": 0.283},
-  "ice-2": {"wave": "sounds/ice-2.wav", "level": 120, "length": 0.7}
+  "ice-2": {"wave": "sounds/ice-2.wav", "level": 120, "length": 0.7},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 1.096},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step-2": {"wave": "sounds/step-2.wav", "level": 112, "length": 0.188},
+  "step": {"any": ["step-1", "step-2"]}
 }

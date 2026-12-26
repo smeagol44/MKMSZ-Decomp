@@ -1,6 +1,6 @@
 {
   "ground": 116,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["fireball", "teleport-punch", "telekinetic-slam"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -99,7 +99,7 @@
           {
             "press": "low-kick",
             "within": 9,
-            "hit": ["high-kick", 1],
+            "hit": ["high-kick", 3],
             "rate": 2,
             "recover": ["knee", 2],
             "strike": "stumble",
@@ -107,9 +107,9 @@
               {
                 "press": "high-kick",
                 "within": 9,
-                "hit": ["roundhouse", 1],
+                "hit": ["roundhouse", 5],
                 "rate": 2,
-                "recover": ["knee", 2],
+                "recover": ["roundhouse", 6],
                 "strike": "knockback",
                 "when": "away",
                 "wait": 16
@@ -123,7 +123,7 @@
         "within": 9,
         "hit": ["uppercut", 1],
         "rate": 2,
-        "recover": ["combo-4", 2],
+        "recover": ["uppercut", 2],
         "strike": "uppercut",
         "wait": 16
       }
@@ -147,5 +147,6 @@
     "jump-punch": [77, 21, 60, 41],
     "flip-punch": [77, 21, 60, 41],
     "flip-kick": [67, 32, 57, 34]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }

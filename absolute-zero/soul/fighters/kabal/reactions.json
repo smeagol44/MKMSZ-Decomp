@@ -1,5 +1,15 @@
 {
-  "air-beam": {"do": "knockback", "x": 0, "y": -9.8, "gravity": 1.7},
+  "air-beam": {
+    "do": "led",
+    "places": [
+      {"ticks": 1, "x": 214, "y": -4, "pose": "fall"},
+      {"ticks": 7, "x": 234, "y": -63, "pose": "next"},
+      {"ticks": 2, "x": 240, "y": -68, "pose": "next"}
+    ],
+    "x": 0,
+    "y": -2.1,
+    "gravity": 1.7
+  },
   "beam": {"do": "stagger", "push": 6.4, "steps": 14},
   "dash": {"spin": 3, "do": "dazed", "steps": 78},
   "spun": {"do": "dazed", "steps": 46, "spin": 3}

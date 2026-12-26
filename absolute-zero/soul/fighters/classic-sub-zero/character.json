@@ -1,6 +1,6 @@
 {
   "ground": 116,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["ice", "ground-ice"],
   "keeps": ["spine-rip", "ice-clone"],
   "powers": {
@@ -57,7 +57,7 @@
                 "within": 9,
                 "hit": ["combo-2", 4],
                 "rate": 2,
-                "recover": ["combo-2", 2],
+                "recover": ["combo-2", 5],
                 "strike": "uppercut",
                 "when": "down",
                 "wait": 8
@@ -67,7 +67,7 @@
           {
             "press": "low-kick",
             "within": 9,
-            "hit": ["roundhouse", 1],
+            "hit": ["roundhouse", 5],
             "rate": 2,
             "recover": ["combo-2", 2],
             "strike": "stumble",
@@ -76,7 +76,7 @@
                 "press": "high-kick",
                 "within": 9,
                 "hit": ["combo-3", 1],
-                "rate": 1,
+                "rate": 2,
                 "recover": ["roundhouse", 2],
                 "strike": "stumble",
                 "when": "away",
@@ -85,8 +85,8 @@
                     "press": "low-kick",
                     "within": 9,
                     "hit": ["combo-3", 1],
-                    "rate": 1,
-                    "recover": ["roundhouse", 2],
+                    "rate": 2,
+                    "recover": ["combo-3", 2],
                     "strike": "knockback",
                     "when": "toward",
                     "wait": 14
@@ -103,7 +103,7 @@
         "press": "high-kick",
         "within": 9,
         "hit": ["combo-3", 1],
-        "rate": 1,
+        "rate": 2,
         "recover": ["roundhouse", 2],
         "strike": "stumble",
         "when": "away",
@@ -112,8 +112,8 @@
             "press": "low-kick",
             "within": 9,
             "hit": ["combo-3", 1],
-            "rate": 1,
-            "recover": ["roundhouse", 2],
+            "rate": 2,
+            "recover": ["combo-3", 2],
             "strike": "knockback",
             "when": "toward",
             "wait": 14
@@ -140,5 +140,6 @@
     "jump-punch": [77, 21, 60, 41],
     "flip-punch": [77, 21, 60, 41],
     "flip-kick": [67, 32, 57, 34]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }
