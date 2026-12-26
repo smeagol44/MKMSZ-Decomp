@@ -1,0 +1,53 @@
+name: Native build inputs
+description: Recheck upstream archive hashes and cache compiler work on media-free runners
+inputs:
+  profile:
+    description: Build environment and compiler
+    required: true
+  revision:
+    description: A release workflow always supplies a revision and compiles afresh
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    # Keep downloads separate from extracted sources, configuration, tests and packages.
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ runner.temp }}/archives
+        key: archives-v1-${{ runner.os }}-${{ inputs.profile }}-${{ hashFiles('byward/cmake/*.cmake', 'absolute-zero/CMakeLists.txt') }}
+    - shell: bash
+      id: host
+      run: |
+        echo "BYWARD_DOWNLOAD_DIR=$RUNNER_TEMP/archives" >> "$GITHUB_ENV"
+        echo "image=${ImageVersion:-unknown}-${SDK3##*@sha256:}" >> "$GITHUB_OUTPUT"
+    # The Windows job keeps the VS generator and ClangCL. Only Ninja and
+    # Unix Makefiles use CMake compiler launchers.
+    - if: runner.os == 'Linux'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ runner.temp }}/objects
+        key: objects-v1-${{ steps.host.outputs.image }}-${{ runner.arch }}-${{ inputs.profile }}-${{ github.sha }}
+        restore-keys: |
+          objects-v1-${{ steps.host.outputs.image }}-${{ runner.arch }}-${{ inputs.profile }}-
+        # Manual and release jobs may seed the default branch, never restore objects.
+        lookup-only: ${{ github.event_name != 'pull_request' || inputs.revision != '' }}
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        cd "$RUNNER_TEMP"
+        mkdir -p objects accelerator
+        curl --retry 3 -fsSL https://github.com/ccache/ccache/releases/download/v4.11.3/ccache-4.11.3-linux-x86_64.tar.xz -o ccache.tar.xz
+        echo '7766991b91b3a5a177ab33fa043fe09e72c68586d5a86d20a563a05b74f119c0  ccache.tar.xz' | sha256sum -c -
+        tar -xJf ccache.tar.xz -C accelerator --strip-components=1 ccache-4.11.3-linux-x86_64/ccache
+        # Use preprocessed contents even when a new header shadows an old one.
+        # No sloppiness, timestamp shortcuts or shared precompiled headers.
+        {
+          echo "CCACHE_DIR=$RUNNER_TEMP/objects"
+          echo "CCACHE_COMPILERCHECK=content"
+          echo "CCACHE_NODIRECT=1"
+          echo "CCACHE_MAXSIZE=128M"
+          echo "CMAKE_C_COMPILER_LAUNCHER=$RUNNER_TEMP/accelerator/ccache"
+          echo "CMAKE_CXX_COMPILER_LAUNCHER=$RUNNER_TEMP/accelerator/ccache"
+        } >> "$GITHUB_ENV"
+        CCACHE_DIR="$RUNNER_TEMP/objects" accelerator/ccache --zero-stats

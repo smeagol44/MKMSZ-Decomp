@@ -1,6 +1,17 @@
 # Functions for the engine's own build and for the games on top of it.
 set(BYWARD_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." CACHE INTERNAL "The engine's folder")
 
+# Cache only upstream archives. FetchContent still validates URL_HASH
+# before extraction into each new build tree.
+function(byward_archive name)
+  set(download "")
+  if(DEFINED ENV{BYWARD_DOWNLOAD_DIR} AND NOT "$ENV{BYWARD_DOWNLOAD_DIR}" STREQUAL "")
+    file(TO_CMAKE_PATH "$ENV{BYWARD_DOWNLOAD_DIR}" root)
+    set(download DOWNLOAD_DIR "${root}/${name}")
+  endif()
+  FetchContent_Declare(${name} ${ARGN} ${download})
+endfunction()
+
 function(byward_warnings target)
   if(MSVC)
     target_compile_options(${target} PRIVATE /W4 /fp:precise)
@@ -120,6 +131,15 @@ function(byward_generate out)
       list(APPEND rules "${arg_TREE}/config/${name}")
     endif()
   endforeach()
+  # File removals and newly discovered inputs with old mtimes must also
+  # invalidate the rule. Ninja can retain consumers when the bytes agree.
+  file(CONFIGURE OUTPUT "${out}/lift-inputs.txt" CONTENT "${inputs};${rules}" @ONLY)
+  set(destination "${out}")
+  set(sync "")
+  if(CMAKE_GENERATOR MATCHES "Ninja")
+    set(destination "${out}/generated")
+    set(sync COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${destination}/lifted.c" "${out}/lifted.c")
+  endif()
   set(files "${out}/lifted.c")
   set(options --cpp "${BYWARD_LIFT_CPP}" --cache "${out}/parsed")
   if(arg_REPORT)
@@ -127,8 +147,9 @@ function(byward_generate out)
     list(APPEND options --report "${out}/lift-report.tsv")
   endif()
   add_custom_command(OUTPUT ${files}
-    COMMAND "${BYWARD_LIFT_PYTHON}" "${BYWARD_ROOT}/lift/lift.py" "${arg_TREE}" "${arg_RULES}" "${out}" ${options}
-    DEPENDS "${BYWARD_ROOT}/lift/lift.py" ${inputs} ${rules}
+    COMMAND "${BYWARD_LIFT_PYTHON}" "${BYWARD_ROOT}/lift/lift.py" "${arg_TREE}" "${arg_RULES}" "${destination}" ${options}
+    ${sync}
+    DEPENDS "${out}/lift-inputs.txt" "${BYWARD_ROOT}/lift/lift.py" ${inputs} ${rules}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
 endfunction()
 
@@ -148,7 +169,8 @@ function(byward_lift target)
     byward_generate("${CMAKE_CURRENT_BINARY_DIR}" TREE "${arg_TREE}" RULES "${arg_RULES}" REPORT)
   else()
     message(STATUS "Nothing is lifted: the interpreter runs every function")
-    file(WRITE "${lifted}" "#include <byward/lift.h>\nconst LiftModule lift_module = {0};\n")
+    set(lifted "${CMAKE_CURRENT_BINARY_DIR}/lift-disabled.c")
+    file(CONFIGURE OUTPUT "${lifted}" CONTENT "#include <byward/lift.h>\nconst LiftModule lift_module = {0};\n")
   endif()
   add_library(${target} STATIC "${lifted}")
   target_link_libraries(${target} PUBLIC byward_core)

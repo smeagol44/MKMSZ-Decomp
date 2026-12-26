@@ -2,6 +2,7 @@ name: Native checks
 on:
   pull_request:
     paths:
+      - '.github/actions/native-cache/**'
       - 'byward/**'
       - 'absolute-zero/**'
       - 'tests/host/components/**'
@@ -10,6 +11,9 @@ on:
       - 'config/overlay_*.ld'
       - 'config/lift_holds.tsv'
       - 'config/files.tsv'
+      - 'config/ido_bss.tsv'
+      - 'docs/campaigns/sigma/sigma5/temple-tape.tsv'
+      - 'docs/campaigns/sigma/sigma6/*-tape.tsv'
       - '.github/workflows/native.yml'
       - 'experiments/delta[67]/**'
       - 'tools/delta[67]*'
@@ -41,9 +45,15 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: ./.github/actions/native-cache
+        with:
+          profile: engine-24
+          revision: ${{ inputs.revision }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: byward/lift/requirements.txt
       - name: Check who may depend on whom
         run: python tools/boundaries.py
       - name: Check that the compiled shaders belong to their source
@@ -57,7 +67,10 @@ jobs:
           cd "$RUNNER_TEMP"
           cmake -S byward -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DBYWARD_LIFT=ON
           cmake --build out --parallel 4
-          ctest --test-dir out --output-on-failure
+          ctest --test-dir out --parallel 4 --no-tests=error --output-on-failure
+      - name: Compiler cache statistics
+        if: always() && runner.os == 'Linux' && env.CCACHE_DIR != ''
+        run: '"$CMAKE_C_COMPILER_LAUNCHER" --show-stats --verbose'
 
   contracts:
     strategy:
@@ -75,9 +88,15 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: ./.github/actions/native-cache
+        with:
+          profile: contracts-24-${{ matrix.cc }}
+          revision: ${{ inputs.revision }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: byward/lift/requirements.txt
       - name: Install the lifter's parser
         run: python -m pip install -r byward/lift/requirements.txt
       - name: Compare x64 host traces with Delta and audio oracles
@@ -102,7 +121,7 @@ jobs:
         if: runner.os == 'Windows'
         run: cmake -S absolute-zero -B out -G "Visual Studio 17 2022" -A x64 -T ClangCL -DBYWARD_LIFT=ON
       - run: cmake --build out --config Release --parallel 4
-      - run: ctest --test-dir out -C Release -V
+      - run: ctest --test-dir out --parallel 4 --no-tests=error -C Release -V
       - name: Read and update characters under the address sanitizer
         if: matrix.cc == 'gcc'
         run: |
@@ -147,6 +166,9 @@ jobs:
           name: diagnostic-${{ matrix.cc }}
           path: evidence/
           if-no-files-found: ignore
+      - name: Compiler cache statistics
+        if: always() && runner.os == 'Linux' && env.CCACHE_DIR != ''
+        run: '"$CMAKE_C_COMPILER_LAUNCHER" --show-stats --verbose'
 
   linux-appimage:
     # The older release keeps the glibc requirement low.
@@ -158,9 +180,15 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: ./.github/actions/native-cache
+        with:
+          profile: appimage-22
+          revision: ${{ inputs.revision }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: byward/lift/requirements.txt
       - name: Build
         run: |
           python -m pip install -r byward/lift/requirements.txt
@@ -168,7 +196,7 @@ jobs:
           sudo apt-get install -y ninja-build squashfs-tools libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libdbus-1-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
           cmake -S absolute-zero -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DBYWARD_LIFT=ON
           cmake --build out --parallel 4
-          ctest --test-dir out --output-on-failure
+          ctest --test-dir out --parallel 4 --no-tests=error --output-on-failure
           cmake --install out --prefix package
       - name: Pack
         run: |
@@ -195,8 +223,14 @@ jobs:
           name: diagnostic-linux-appimage
           path: evidence/
           if-no-files-found: ignore
+      - name: Compiler cache statistics
+        if: always() && runner.os == 'Linux' && env.CCACHE_DIR != ''
+        run: '"$CMAKE_C_COMPILER_LAUNCHER" --show-stats --verbose'
 
   steam-runtime:
+    env:
+      SDK3: registry.gitlab.steamos.cloud/steamrt/sniper/sdk@sha256:ee829e4437aa6470b1c094ce52b99f4723ac4b32ccd0c8e13e8750a9949d728c
+      SDK4: registry.gitlab.steamos.cloud/steamrt/steamrt4/sdk@sha256:e40be07386a331aac273d901786891f53e335b0b999e3168b8b79d9032ec76a8
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -205,24 +239,43 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: ./.github/actions/native-cache
+        with:
+          profile: sniper-3
+          revision: ${{ inputs.revision }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: byward/lift/requirements.txt
       - name: Build and execute inside Steam Linux Runtime 3 SDK
         run: |
+          # Pull the build SDK during the host lift, then the graphics SDK
+          # during compilation. Wait for each pull before using its digest.
+          docker pull "$SDK3" &
+          build_sdk=$!
           python3 -m pip install --target "$PWD/sdk-tools" cmake==3.31.6 -r byward/lift/requirements.txt
           PYTHONPATH="$PWD/sdk-tools" python3 byward/lift/lift.py "$PWD" absolute-zero/lift "$PWD/sdk-tools"
-          docker run --rm --init --shm-size=256m -e AZ_RELEASE_VERSION -e AZ_BUILD_KIND -e AZ_SOURCE_REVISION -e GITHUB_EVENT_NAME -e GITHUB_REF -v "$PWD:/work" -w /work \
-            registry.gitlab.steamos.cloud/steamrt/sniper/sdk@sha256:ee829e4437aa6470b1c094ce52b99f4723ac4b32ccd0c8e13e8750a9949d728c bash -ec '
+          wait "$build_sdk"
+          docker pull "$SDK4" &
+          graphics_sdk=$!
+          docker run --rm --init --shm-size=256m \
+            -v "$BYWARD_DOWNLOAD_DIR:/archives" -e BYWARD_DOWNLOAD_DIR=/archives \
+            -v "$CCACHE_DIR:/objects" -e CCACHE_DIR=/objects -e CCACHE_NODIRECT -e CCACHE_COMPILERCHECK -e CCACHE_MAXSIZE \
+            -v "$RUNNER_TEMP/accelerator:/accelerator:ro" -e CMAKE_C_COMPILER_LAUNCHER=/accelerator/ccache -e CMAKE_CXX_COMPILER_LAUNCHER=/accelerator/ccache \
+            -e AZ_RELEASE_VERSION -e AZ_BUILD_KIND -e AZ_SOURCE_REVISION -e GITHUB_EVENT_NAME -e GITHUB_REF -v "$PWD:/work" -w /work \
+            "$SDK3" bash -ec '
             export PATH=/work/sdk-tools/cmake/data/bin:$PATH
             git config --global --add safe.directory /work
             cmake -S absolute-zero -B out -DCMAKE_BUILD_TYPE=Release -DBYWARD_LIFT_SOURCE=/work/sdk-tools/lifted.c
             cmake --build out --parallel 4
-            ctest --test-dir out -V
+            ctest --test-dir out --parallel 4 --no-tests=error -V
             cmake --install out --prefix package
             python3 absolute-zero/package/version.py --check package/absolute-zero
             package/absolute-zero --check-audio
             tar -C package -czf absolute-zero-steamrt3-x64.tar.gz .'
+          wait "$graphics_sdk"
+          sudo chown -R "$(id -u):$(id -g)" "$CCACHE_DIR" "$BYWARD_DOWNLOAD_DIR"
       - name: Pack the same files as an AppImage
         run: |
           sudo apt-get update
@@ -237,7 +290,7 @@ jobs:
           # Keep the package built for that older ABI. Exercise precisely
           # its contents in a fresh Steam container with newer Mesa.
           docker run --rm --init --shm-size=256m -v "$PWD:/work" -w /work \
-            registry.gitlab.steamos.cloud/steamrt/steamrt4/sdk@sha256:e40be07386a331aac273d901786891f53e335b0b999e3168b8b79d9032ec76a8 bash -ec '
+            "$SDK4" bash -ec '
             export DEBIAN_FRONTEND=noninteractive
             apt-get update
             apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 xvfb
@@ -270,3 +323,6 @@ jobs:
           name: diagnostic-steamrt3
           path: evidence/
           if-no-files-found: ignore
+      - name: Compiler cache statistics
+        if: always() && runner.os == 'Linux' && env.CCACHE_DIR != ''
+        run: '"$CMAKE_C_COMPILER_LAUNCHER" --show-stats --verbose'
