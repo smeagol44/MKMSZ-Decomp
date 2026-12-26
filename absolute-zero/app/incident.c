@@ -5,9 +5,12 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 
-enum { TICKS = 20 * STAGE_HZ, ROW = 30 };
+enum { TICKS = 20 * STAGE_HZ, ROW = 30, RUNS = 896, PREFIX = 20 };
 struct History {
-    char start[192], rows[TICKS][ROW], ordered[TICKS * ROW];
+    char start[192], rows[TICKS][ROW], ordered[RUNS * PREFIX + TICKS * ROW];
+    uint16_t buttons[TICKS], last;
+    unsigned runs, duration;
+    bool truncated;
     unsigned count, next;
     int stage;
 };
@@ -35,7 +38,8 @@ History *history_open(PlayStart start)
 void history_reset(History *h)
 {
     if (!h) return;
-    h->count = h->next = 0;
+    h->count = h->next = h->runs = h->duration = 0;
+    h->truncated = false;
     h->stage = -1;
     diagnostics_snapshot(h->start, NULL, 0);
     diagnostics_event("load %.*s", (int)strlen(h->start) - 1, h->start);
@@ -64,8 +68,8 @@ static unsigned half(const uint8_t *p)
 static const char *weapon(unsigned kind)
 {
     switch (kind) {
-    case 2: case 5: return "armed";
-    case 1: case 26: return "base";
+    case 2: case 5: case 15: case 21: case 22: case 23: case 24: return "armed";
+    case 1: case 14: case 20: case 26: return "base";
     default: return "by-kind";
     }
 }
@@ -106,13 +110,15 @@ static void describe(Stage *stage, char *text, size_t size)
                 size_t used = strlen(text);
                 SDL_snprintf(text + used, size - used,
                              "%s slot=%x process=%08x actor=%08x kind=%u equipment=%s x=%d y=%d hp=%d "
-                             "action=%x airborne=%x state=%x flags=%x file=%08x launch30=%08x "
-                             "frame=%08x cursor=%08x\n",
+                             "action=%x airborne=%x control=%x flags=%x file=%08x launch30=%08x "
+                             "frame=%08x cursor=%08x entry=%08x owner=%08x wait=%d hits=%u combo=%u\n",
                              node == player ? "player" : slot == 0x207 ? "debris" : "enemy",
                              slot, node, actor, kind, weapon(kind), (int32_t)big32(a + 0x2c) >> 8,
                              (int32_t)big32(a + 0x30) >> 8, (int16_t)half(c + 0x654), half(c + 0x6aa),
                              half(c + 0x6b2), half(c + 0x6be), half(a + 0x8c), bank,
-                             motion ? big32(motion + 120) : 0, big32(a + 0x74), big32(c + 0x6e4));
+                             motion ? big32(motion + 120) : 0, big32(a + 0x74), big32(c + 0x6e4),
+                             big32(c + 8), big32(a + 4), (int16_t)half(c + 0x6da),
+                             half(c + 0x6ca), half(c + 0x6cc));
                 ++shown;
             }
         }
@@ -125,14 +131,36 @@ static void describe(Stage *stage, char *text, size_t size)
 static void snapshot(History *h, Stage *stage, const char *phase)
 {
     char facts[4096];
-    SDL_snprintf(facts, sizeof facts, "%sphase=%s hz=%d rows=%u\n", h->start, phase, STAGE_HZ, h->count);
+    SDL_snprintf(facts, sizeof facts, "%sphase=%s hz=%d rows=%u runs=%u truncated=%d\n",
+                 h->start, phase, STAGE_HZ, h->count, h->runs, h->truncated);
     const size_t used = strlen(facts);
     if (stage) describe(stage, facts + used, sizeof facts - used);
     const unsigned oldest = h->count == TICKS ? h->next : 0;
     const unsigned first = SDL_min(TICKS - oldest, h->count);
-    memcpy(h->ordered, (const char *)h->rows + oldest * ROW, first * ROW);
-    memcpy(h->ordered + first * ROW, h->rows, (h->count - first) * ROW);
-    diagnostics_snapshot(facts, h->ordered, h->count * ROW);
+    char *rows = h->ordered + h->runs * PREFIX;
+    memcpy(rows, (const char *)h->rows + oldest * ROW, first * ROW);
+    memcpy(rows + first * ROW, h->rows, (h->count - first) * ROW);
+    diagnostics_snapshot(facts, h->ordered, h->runs * PREFIX + h->count * ROW);
+}
+
+/* Preserve earlier input in bounded runs alongside the exact tick window.
+ * If that prefix no longer fits, never present the suffix as a full run. */
+static void extend(History *h, uint16_t pad)
+{
+    if (h->truncated) return;
+    if (!h->runs || pad != h->last) {
+        if (h->runs == RUNS) {
+            h->truncated = true;
+            h->runs = 0;
+            return;
+        }
+        ++h->runs;
+        h->last = pad;
+        h->duration = 0;
+    }
+    char run[PREFIX + 1];
+    SDL_snprintf(run, sizeof run, "run %010u %04x\n", ++h->duration, (unsigned)pad);
+    memcpy(h->ordered + (h->runs - 1) * PREFIX, run, PREFIX);
 }
 
 void history_input(History *h, Stage *stage, uint16_t pad, uint32_t digest)
@@ -145,6 +173,8 @@ void history_input(History *h, Stage *stage, uint16_t pad, uint32_t digest)
     }
     char row[ROW + 1];
     SDL_snprintf(row, sizeof row, "tick %010u %04x %08x\n", v->step + 1, (unsigned)pad, digest);
+    if (h->count == TICKS) extend(h, h->buttons[h->next]);
+    h->buttons[h->next] = pad;
     memcpy(h->rows[h->next], row, ROW);
     h->next = (h->next + 1) % TICKS;
     if (h->count < TICKS) ++h->count;

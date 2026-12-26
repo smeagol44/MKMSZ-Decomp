@@ -56,13 +56,14 @@ int main(int argc, char **argv)
     Play *game = play_from(argv[1], NULL, &source, true);
     CHECK(game);
     bool corrupt = !strcmp(argv[3], "error"), stopped = false;
+    bool overflow = !strcmp(argv[3], "overflow");
     Session run;
     session_open(&run);
     unsigned held = 0;
     Frame frame = {0};
-    for (unsigned i = 0; i < 840; ++i) {
-        const unsigned now = input(i);
-        for (unsigned bit = 1; bit <= HIGH_PUNCH * 2; bit *= 2) {
+    for (unsigned i = 0; i < (overflow ? 1560u : 840u); ++i) {
+        const unsigned now = overflow ? (i & 1 ? BLOCK_BUTTON : 0) : input(i);
+        for (unsigned bit = 1; bit <= LOW_PUNCH; bit *= 2) {
             if ((now ^ held) & bit)
                 CHECK(clock_input(&run.clock, (Input){clock_ns(&run.clock, i), PAD, bit, (now & bit) != 0}));
         }

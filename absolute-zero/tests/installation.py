@@ -94,6 +94,11 @@ with tempfile.TemporaryDirectory() as tmp:
     print("Both original locations are now absent.", flush=True)
     output = run(probe, "play")
     assert output.count("840 live ticks") == 4
+    report = (folder / "diagnostics" / "diagnostics.txt").read_text()
+    for mode in ("mode=stock", "mode=story", "fighter=cyrax", "mode=randomizer", "mode=archipelago"):
+        assert mode in report, mode
+    for private in ("Atlas V", "localhost", "0123456789ABCDEF", str(root), ".z64", ".azr"):
+        assert private not in report, private
     print(output.strip(), flush=True)
     assert all(fingerprint(p) == digest for p, digest in before.items())
     # Check all fighters except the one intentionally edited.
