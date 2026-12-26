@@ -7,7 +7,8 @@
 enum {
     CURRENT = 0x2ece20, HERO = 0x2c1ac0, PLAYER_ACTOR = 0x2e73dc,
     CLASS = 0x6d8, ACTOR = 0x6e0, ACTION = 0x6aa, HP = 0x654, ENERGY = 0x656,
-    KIND = 0x78, X = 0x2c, VX = 0x14, ACTOR_FLAGS = 0x8c,
+    KIND = 0x78, X = 0x2c, Y = 0x30, PREVIOUS_Y = 0x3c,
+    VX = 0x14, VY = 0x18, ACTOR_FLAGS = 0x8c,
     CLONE = 0x2830c, FREE = 0x111dc8, INSTALL = 0x32cd4, DECIDE = 0x3b54,
     SPAWN = 0x71b20, ENTER = 0x39ac, CREATE = 0x2fcdc, PALETTE = 0x34658,
     FINISH = 0x32d28, DAMAGE = 0x2e1fc, EXIT = 0x28564, REMOVE = 0x28408
@@ -40,7 +41,7 @@ unsigned fighter_hooks(ExtensionHook *out, const Match *match)
 {
     static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE, 0x2ba04, 0x4d4c0};
     static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0, 0x2fe54};
-    _Static_assert(8 + READS + (sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
+    _Static_assert(9 + READS + (sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
     unsigned n = 0;
     for (unsigned i = 0; i < sizeof shared / sizeof *shared; i++) out[n++] = (ExtensionHook){VA(shared[i]), 0};
     for (unsigned i = 0; match->training && i < sizeof room / sizeof *room; i++) out[n++] = (ExtensionHook){VA(room[i]), 0};
@@ -50,6 +51,7 @@ unsigned fighter_hooks(ExtensionHook *out, const Match *match)
                 out[n++] = (ExtensionHook){VA(target_read[i].load + 4), 0};
         out[n++] = (ExtensionHook){VA(0x1c2b4), 0};
         out[n++] = (ExtensionHook){VA(0x4b71c), 0};
+        out[n++] = (ExtensionHook){VA(0x24ba8), 0};
         if (match->start.hero == 9 || match->start.enemy == 9)
             out[n++] = (ExtensionHook){VA(0x3d5ec), 0};
         if (match->start.hero == 0x1b || match->start.enemy == 0x1b) {
@@ -232,6 +234,15 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
             r[4] == 80 && r[5] == 80)
             r[4] = r[5] = 128;
         room_texture(s, (uint16_t)r[4], (uint16_t)r[5]);
+        break;
+    case VA(0x24ba8): /* actor_update_stage_contacts */
+        /* A hit can reverse velocity after integration crossed Temple's
+         * flat floor but before contact. Rising actors skip the floor
+         * test. Start the launch at the crossing, keeping its velocity. */
+        if (r[4] && (r[4] == a->actor || r[4] == b->actor) &&
+            (int32_t)word_at(s, r[4] + Y) > 0 && (int32_t)word_at(s, r[4] + PREVIOUS_Y) <= 0 &&
+            (int32_t)word_at(s, r[4] + VY) < 0)
+            put32(s, r[4] + Y, 0);
         break;
     case VA(0x4b71c):
         /* A landing may cross y=0 just before a spear or lift connects.

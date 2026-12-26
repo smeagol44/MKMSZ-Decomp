@@ -153,8 +153,21 @@ def floor():
     assert states[240][1] == "-7987" and states[330][:3] == ["303", "-7980", "0"], states
 
 
+def interrupted_landing():
+    # A hit on tick 4829 reverses vertical motion after the feet crossed
+    # the floor. The next landing used to be on the lower level at y=1923.
+    rng = random.Random(1038)
+    keys = (0, 0, 8, 0x2010, 0x80, 0x4010, 0x4040, 0x3000, 0x1000, 0x10, 0x20, 1, 0x2004, 0x40, 0x8020, *KEYS)
+    seq = [(rng.randint(2, 8), rng.choice(keys)) for _ in range(1250)] + [(360, 0)]
+    states, _ = run(28, 28, seq, [4828, 4829, 4830, 4877, 4913, 5200, 6000], 4)
+    assert states[4828][:3] == ["201", "-6000", "33"] and states[4829][0] == "503", states
+    assert int(states[4830][2]) < 0, states
+    assert all(max(int(s[2]), int(s[8])) < 100 for s in states.values()), states
+
+
 def trials(full):
     yield floor,
+    yield interrupted_landing,
     for k in ROSTER:
         if full:
             yield from normals(k)
