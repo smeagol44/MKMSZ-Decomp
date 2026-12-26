@@ -23,6 +23,8 @@ enum Game {
     G_EYE_REQUEST = 0x2eccc6, G_EYE_EFFECT = 0xa5fa0,
     G_STATE = 0x2ece2c, G_STAGE_STATE = 0x2ece18,
     G_FLOORS = 0x290998, G_FLOOR = 0xc2568, G_FLOOR_ON = 0x1ae580,
+    FORTRESS_BANK = 0x9e,
+    G_FORTRESS_WEAPON_FILE = 0x2e83e4, /* file 0x23 */
     G_TRANSFERS = 0xa1050, G_HELD = 0xbf2ee, G_APART = 0x2e83e0, /* so many steps no body holds up another */ G_MONK_FILE = 0x1ae46c, G_STAGE = 0x9a910,
 
     F_CREATE = 0x2830c,     /* controller_clone_alloc */
@@ -50,7 +52,7 @@ enum Game {
     F_EYE = 0x72584,
     F_REACT = 0x53028,      /* reaction_preamble */
     F_QUAKE_ONE = 0x556a4, F_FALLING = 0x532f8, F_FALL_DOWN = 0x533c8, F_LAND = 0x541d4, F_IMPACT = 0x546e8,
-    F_BLOOD = 0x5ed88, F_HIGH_LAUNCH = 0x55364, F_MONK = 0x572c4, F_FULL_FILE = 0x57478,
+    F_BLOOD = 0x5ed88, F_HIGH_LAUNCH = 0x55364, F_MONK = 0x572c4, F_GRUNT_DROP = 0x57478,
     F_AUDIO_LOCK = 0x8d4, F_AUDIO_FREE = 0x8dc, F_EVENT = 0x80a88, F_CHANCE = 0x16008,
     F_PAN = 0x64fa4, F_PLAY = 0x64c18, F_PLAY_KIND = 0x64b00, F_PLAY_RANDOM_KIND = 0x64b98,
     F_DROP_ALL = 0x34578, F_HOLD_ENEMY = 0x5bb84,
@@ -1961,7 +1963,7 @@ static void start_blink(Act *x, int32_t part)
 static void whole_file(Machine *s)
 {
     CALL(F_MONK, actor(s));
-    CALL(F_FULL_FILE, actor(s));
+    CALL(F_GRUNT_DROP, actor(s));
 }
 static void pose(Machine *s, Word root)
 {
@@ -2791,6 +2793,26 @@ static void act_next(Machine *s, const Cast *cast)
 
 /* ---- Hooks ------------------------------------------------------------------------ */
 
+/* File 0x23 aliases several poses to +0x474. For the armed guard's
+ * launch this would select a descriptor at +0x20002, past the 0x1c7c0
+ * bytes in the file. Wait for the first frame read to preserve replays
+ * through the preceding tick, when the guard is still armed. */
+static void fortress_launch_frame(Machine *s, Word a)
+{
+    enum { LAUNCH = 30, ALIAS = 0x474 };
+    const Word file = (Word)W(VA(G_FORTRESS_WEAPON_FILE));
+    const Word c = current(s);
+    if (!file || !c || (Word)W(c + C_CURSOR) != file + ALIAS) return;
+    if (a != actor(s) || H(a + A_KIND) != 15 || (Word)W(a + A_FILE) != file) return;
+    if (H(c + C_ACTION) != 0x503 || !H(c + C_AIRBORNE)) return;
+    if (W(file + 4 * LAUNCH) != ALIAS || W(file + ALIAS) != 0x20002) return;
+
+    /* grunt_drop_weapon switches to file 0x22 and selects idle. Restore
+     * the launch cursor in that file, then let animation_advance run. */
+    CALL(F_GRUNT_DROP, a);
+    pose(s, LAUNCH);
+}
+
 unsigned act_hooks(const Cast *cast, ExtensionHook *hooks)
 {
     const struct {
@@ -2798,12 +2820,13 @@ unsigned act_hooks(const Cast *cast, ExtensionHook *hooks)
         bool wanted;
     } all[ACT_HOOKS] = {{ACT_DISPATCH + ACT_NEXT, true}, {HIT_SEAM, cast->overdrive.colors != 0}, {SCHEDULED, cast->puffing},
                         {ROPE_DRAW, true}, {THROW_REACHES, cast->throw_sound[0] >= 0}, {THROW_THROWS, cast->throw_sound[1] >= 0},
-                        {THROW_RELEASES, cast->throw_sound[2] >= 0}, {F_HIGH_LAUNCH, true}};
+                        {THROW_RELEASES, cast->throw_sound[2] >= 0}, {F_HIGH_LAUNCH, true}, {F_ADVANCE, true}};
     unsigned n = 0;
     bool ropes = false;
     for (unsigned i = 0; i < cast->shots; ++i) ropes |= cast->shot[i][SHOT_ROPE] >= 0;
     for (unsigned i = 0; i < ACT_HOOKS; ++i)
-        if (all[i].wanted && (all[i].pc != ROPE_DRAW || ropes)) hooks[n++] = (ExtensionHook){VA(all[i].pc), 0};
+        if (all[i].wanted && (all[i].pc != ROPE_DRAW || ropes))
+            hooks[n++] = (ExtensionHook){VA(all[i].pc), all[i].pc == F_ADVANCE ? FORTRESS_BANK : 0};
     return n;
 }
 
@@ -2824,6 +2847,8 @@ bool act_service(Machine *s, Word pc, const Cast *cast)
         const int kind = H(a + A_KIND);
         if ((kind == 2 || kind == 5) && W((Word)W(a + A_FILE) + 4 * 30) == -1)
             CALL(F_MONK, a);
+    } else if (at == F_ADVANCE) {
+        fortress_launch_frame(s, s->cpu.r[4]);
     } else if (at == HIT_SEAM) {
         /* The strike's reaction has just been read, and its damage waits in
          * the caller's frame. */

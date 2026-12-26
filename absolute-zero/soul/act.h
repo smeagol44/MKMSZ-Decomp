@@ -112,7 +112,7 @@ Word act_start(ActKind kind, unsigned index);
 void act_code(uint8_t out[ACT_SIZE], bool independent);
 
 /* The places in the game that need the character beside his own processes. */
-enum { ACT_HOOKS = 8 };
+enum { ACT_HOOKS = 9 };
 unsigned act_hooks(const Cast *cast, ExtensionHook *hooks);
 /* False: go on with the game's own instruction. */
 bool act_service(Machine *s, Word pc, const Cast *cast);

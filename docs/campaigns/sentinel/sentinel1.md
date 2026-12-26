@@ -89,6 +89,75 @@ offset into **temporary guest RAM only**. It still fails at `9021B910`.
 | Jade high launch × both modes × Temple and Water | Four stops | Four completed |
 | Weapon state | Temple 2 and Water 5 still armed at the fault | 2 → 1 and 5 → 26, exactly one debris lifetime each. Guard 21 retained its bank |
 
+## Fortress high launch follow-up
+
+[Review #224](https://github.com/smeagol44/MKMSZ-Decomp/pull/224) covers a
+different failure on the fourth hit. The [diagnostic writer](../../../absolute-zero/app/incident.c)
+prints `kind` in decimal. The armed Fortress guard is **15** (`0x0F`).
+Kind `0x15` is decimal 21 and has a working launch. The Windows report
+at `5dd482b3b78a` and merged base `ad5bdf8` have the same gameplay code.
+
+### A present slot can still be unusable
+
+The [high launch](../../../src/n64/resident/combat/heavy_reactions.c) leaves
+the guard armed. The [motion loop](../../../src/n64/resident/actors/reaction_motion.c)
+selects primary animation 30 before it needs the first frame. In file
+`0x23`, slots 30, 31, 33, 34 and 35 share offset `0x474`. Its first word
+would select a descriptor at `+0x20002`, beyond the file's `0x1C7C0` bytes.
+Checking for an absent slot or an in-range stream start misses this case.
+
+In the local reproduction the word at `0x8026B4B0 + 0x20002` was zero.
+[Descriptor binding](../../../src/n64/resident/render/descriptor.c) therefore
+treated the file base as a frame and the word just before it (`80245EC0`)
+as an alternate texture ID. The first dimension store landed at
+`0x802E83F0 + 16 × 0x80245EC0 + 8 = 0x82746FF8` in 32-bit address
+arithmetic. The interpreter stopped at `8001BF04`, the
+lifted path at enclosing PC `80055364`, both with RA `80030E44`.
+The victim controller was live. The stray words depend on the load layout.
+
+The SOUL hook waits until the first `animation_advance` on that stream.
+It requires the Fortress bank, current victim, armed kind, loaded file,
+airborne action `503`, cursor, slot and first word. The recovered
+[`grunt_drop_weapon`](../../../src/n64/resident/combat/recovery.c) changes
+kind 15 to 14, switches to file `0x22`, updates traits and spawns the
+detached weapon. It selects idle, so the hook reselects launch 30
+(`+0x618` in this file) and lets the original frame advance run. The
+landing and get-up now also use the complete file. Disarming at reaction
+entry changed the last valid replay tick. Waiting preserves it. The
+earlier monk fix, kick paths that already disarm, renderer and error
+handling are unchanged. No fighter ID or replay revision exception is needed.
+
+### Reproduce and check
+
+This independently generated Randomizer fixture uses only controls after
+entry. Its seed is a test input. Player seeds are absent from diagnostics.
+
+```sh
+"$b/probe" "$ROM" --stage 9 --difficulty 4 --lives 10 \
+  --seed hotfix-1034 --options enemies,powers --character "$cast/jax" \
+  --state 314,315,425 --debris 314,315,425 \
+  --run 180:0,106:2000,4:0,2:10,3:0,2:10,3:0,2:80,3:0,2:80,3:0,2:8010,113:0
+```
+
+- Before the correction, the independent pad cases stopped on ticks
+  315 and 325 for Jax strings one and three and 317 for Jade. The private
+  input history separately reproduced the reported stop on tick 314 with
+  all 314 pre-step checks matching. With the fix those checks still match.
+  The guard kept 49 HP, dropped one weapon on 314 and recovered. Its debris
+  retired on 364. Strict lifted and interpreter traces agreed through 464.
+- [disarm.py](../../../absolute-zero/tests/disarm.py) now covers 30 scenes
+  in both thread modes, including the unarmed Story guard, the ordinary
+  kick, airborne heights and a changed first word which must still fault.
+  A separate comparison of all four strings across seven Water rosters
+  matched the baseline in 28 runs. Kinds 21, 22 and 23 stayed armed on
+  high launches and dropped to kind 20 on the disarming kick.
+- The Session test now feeds and checks the kick buttons too. In a private
+  cold-start comparison, the fixed viewer played pre-fix clips ending on
+  tick 313 and new 540-tick recordings through recovery at 60, 144 and
+  240 Hz under simulations 1 and 2. No captures or inputs from the report
+  are part of the repository. The media-backed reproduction ran on Linux.
+  Windows CI exercises the application with asset-free fixtures.
+
 ## How to investigate a report
 
 1. Open **Options → Export diagnostics** after restarting, or run the

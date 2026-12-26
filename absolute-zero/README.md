@@ -283,9 +283,10 @@ python3 absolute-zero/tests/reproduce.py "$REPORT" "$b/probe" "$ROM" --roster "$
 The third line deliberately aborts a **child** on Linux with core dumps
 disabled. Use an available SDL video driver with Vulkan. The last line
 reads an existing controlled failure. Add `--incident crash` for an
-unexpected termination. Use a matching private seed and rules for
-Randomizer. See [Sentinel I](../docs/campaigns/sentinel/sentinel1.md) for
-the limits and the shorter checkpoint 2 input sequence. The probe reports
+unexpected termination. For Randomizer supply the matching private
+`--seed`, `--options` and starting `--lives` (1–10, default 5).
+See [Sentinel I](../docs/campaigns/sentinel/sentinel1.md) for the limits
+and the Temple and Fortress input sequences. The probe reports
 which pre-step digest first disagrees and returns a failure if a guest
 error recurs.
 
