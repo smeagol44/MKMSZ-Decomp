@@ -747,7 +747,7 @@ class Fighter:
             if not (folder / name).exists():
                 save(name, value)
 
-        save("soul.json", {"soul": 1, "id": self.name, "name": self.plan["name"], "game": "mkmsz", "revision": 3})
+        save("soul.json", {"soul": 1, "id": self.name, "name": self.plan["name"], "game": "mkmsz", "revision": 4})
         save("animations.json", animations)
         save("art.json", arts)
         save("effects.json", effects)
