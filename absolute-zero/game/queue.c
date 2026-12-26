@@ -45,7 +45,7 @@ struct Queue {
     float lean, leaned;             /* of the camera to its right, now and one step ago */
     float speed, goal;
     bool edges; /* bars move out, except over the inventory */
-    unsigned held;
+    unsigned held, mark[2];
     bool leans[QUEUE_LIMIT];        /* whether a quad is in the world and not on the screen or in the sky */
     QueueLook look;
     Scenery scenery;
@@ -409,6 +409,9 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
         x1 = fmaxf(x, x1);
         y1 = fmaxf(y, y1);
     }
+    if (q->look.local && !stage_of(s)->host.state.inventory && screen && y1 <= -80 && x1 - x0 <= 130 &&
+        (kind == 1 || (kind == 2 && ((selector >= 0x12 && selector <= 0x16) || (selector >= 0x35c && selector <= 0x365)))))
+        return;
     if (screen && q->look.half_width > 160) {
         const float move = widen(q, shape, kind, selector, x0, x1, y1);
         x0 += move, x1 += move;
@@ -470,6 +473,10 @@ static void emit(Queue *q, Machine *s, Word node, unsigned bucket, unsigned brig
             memcpy(shape->at[j], shape->at[1], sizeof(shape->at[j]));
             memcpy(q->moved[n][j], q->moved[n][1], sizeof(q->moved[n][j]));
         }
+    if (q->look.local && !tiles && !kind && slot < SLOTS && b->anchors[slot].actor) {
+        if (b->anchors[slot].actor == word_at(s, 0x2e73dc)) q->mark[0] = n + 1;
+        if (b->anchors[slot].actor == word_at(s, 0x2e83dc)) q->mark[1] = n + 1;
+    }
     ++b->count;
 }
 
@@ -548,6 +555,7 @@ void queue_sample(Queue *q, Stage *stage)
     q->left = q->height = 1;
     q->top = 0;
     q->out.textures = q->out.missing = q->out.interpolated = 0;
+    q->mark[0] = q->mark[1] = 0;
     anchors(s, b);
     q->out.cut = !a->visible || !b->visible || a->stage != b->stage || a->objects != b->objects ||
                  fabsf(b->view.move[0] - a->view.move[0]) > 128 || fabsf(b->view.move[1] - a->view.move[1]) > 128;
@@ -579,7 +587,7 @@ void queue_sample(Queue *q, Stage *stage)
 
 bool queue_looks_equal(const QueueLook *a, const QueueLook *b)
 {
-    return a->half_width == b->half_width && a->scenery == b->scenery && a->edges == b->edges && a->text == b->text &&
+    return a->half_width == b->half_width && a->scenery == b->scenery && a->local == b->local && a->edges == b->edges && a->text == b->text &&
            a->scale == b->scale && a->letters.draw == b->letters.draw && a->letters.context == b->letters.context;
 }
 
@@ -605,5 +613,18 @@ const QueueView *queue_present(Queue *q, double alpha)
             c->y = at[1] + k * back[1];
             c->z = at[2] + k * back[2];
         }
+    for (unsigned side = 0; side < 2; side++) {
+        q->out.mark[side].shown = q->mark[side] != 0;
+        if (!q->mark[side]) continue;
+        const SceneQuad *face = &q->out.quads[q->mark[side] - 1];
+        float x = 0, y = 120;
+        for (unsigned k = 0; k < 4; k++) {
+            const SceneCorner *c = face->corner + k;
+            x += c->x * q->out.focal / c->z;
+            y = fminf(y, c->y * q->out.focal / c->z);
+        }
+        q->out.mark[side].x = x / 4;
+        q->out.mark[side].y = y;
+    }
     return &q->out;
 }

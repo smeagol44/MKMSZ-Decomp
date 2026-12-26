@@ -14,6 +14,7 @@ typedef struct {
     /* At distance `focal` the picture shows this much to both sides of the
      * middle, 160 on the console, and 120 up and down. */
     float focal, half_width;
+    struct { float x, y; bool shown; } mark[2];
     SceneQuad quads[QUEUE_LIMIT];
 } QueueView;
 typedef struct Queue Queue;
@@ -24,6 +25,7 @@ void queue_close(Queue *q);
 typedef struct {
     float half_width;
     bool scenery; /* draw it again (scenery.h) instead of taking what the game drew */
+    bool local; /* replace stock meters and identify the two controlled actors */
     bool edges;   /* bars go to the edges of a wider picture */
     TextLook text;
     float scale;  /* pixels of the window to one of the console's lines */

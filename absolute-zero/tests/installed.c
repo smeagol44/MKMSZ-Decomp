@@ -223,7 +223,11 @@ static int train(Shell *s)
                         for (unsigned k = 0; k <= native_count + r->ready && strcmp(f->rows[j].value, r->member[jax].file.name); ++k)
                             button(s, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
                         CHECK(!strcmp(f->rows[j].value, r->member[jax].file.name));
-                    } else button(s, j == 3 ? SDL_GAMEPAD_BUTTON_DPAD_LEFT : SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+                    } else if (j == 3) {
+                        button(s, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+                        CHECK(f->practice.lesson.behavior == PLAYER_TWO);
+                        button(s, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+                    } else button(s, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
                 }
                 button(s, SDL_GAMEPAD_BUTTON_START);
             } else if (i == 485) {
@@ -251,7 +255,7 @@ static int train(Shell *s)
         if (i == 632) CHECK(play_rate(game) == 30 && pair->lesson.enemy == MONK && !pair->drops && frame.stage->state->slots[3] < 0);
     }
     const Clip *c = play_clip(game);
-    CHECK(c && c->info.simulation == 4 && c->count == 5 && c->info.ticks == 730);
+    CHECK(c && c->info.simulation == TRAINING_NOW && c->count == 5 && c->info.ticks == 730);
     CHECK(clip_store(c, "training.azclip"));
     play_close(game);
     shell_return(s, NULL);
@@ -263,7 +267,7 @@ static int train(Shell *s)
 static int review_training(Shell *s)
 {
     Clip *clip = clip_load("training.azclip");
-    CHECK(clip && clip->count == 5 && clip->info.simulation == 4);
+    CHECK(clip && clip->count == 5 && clip->info.simulation == TRAINING_NOW);
     Frame frame = {0};
     Play *p = watch_open(s->rom, NULL, s->desk.roster, clip, false);
     CHECK(p);
@@ -281,6 +285,83 @@ static int review_training(Shell *s)
     play_close(p);
     clip_free(clip);
     puts("Training: 450 checks after cold load, changed opponent and altered prefix rejected");
+    return 0;
+}
+
+/* Both inputs are timestamped independently. Simultaneous HP is a tap
+ * shorter than one tick, following mirrored back-forward commands. */
+static int local_training(Shell *s)
+{
+    const Roster *r = s->desk.roster;
+    int jax = roster_find(r, "jax");
+    CHECK(jax >= 0);
+    Play *game = play_training(s->rom, r, true);
+    CHECK(game);
+    Session run;
+    session_open(&run);
+    Frame frame = {0};
+    Front *f = &s->front;
+    f->practice = (PracticeMenu){.active = true, .lesson = lesson_defaults(), .enemy = 1};
+    shell_pause(s, game, true);
+    settle(f);
+    f->selected = 3;
+    front_nav(f, NAV_LEFT);
+    CHECK(f->practice.lesson.behavior == PLAYER_TWO);
+    if (!local_id(s->local) && !local_id(s->local + 1)) {
+        front_nav(f, NAV_BACK);
+        CHECK(shell_step(s, game) == REQUEST_NONE && *f->notice);
+        for (int i = 0; i < f->count; i++) if (f->rows[i].item == ITEM_DEVICE && f->rows[i].number == 1)
+            f->selected = i;
+        front_nav(f, NAV_RIGHT);
+        CHECK(shell_step(s, game) == REQUEST_NONE && s->local[1].keyboard);
+    }
+    f->practice.hero = f->practice.enemy = native_count + (unsigned)jax;
+    f->practice.lesson.enemy = SCORPION;
+    f->practice.lesson.energy = f->practice.lesson.second_energy = ORDINARY;
+    f->practice.lesson.player_health = f->practice.lesson.enemy_health = ORDINARY;
+    front_nav(f, NAV_BACK);
+    CHECK(shell_step(s, game) == REQUEST_RESUME);
+    shell_pause(s, game, false);
+    for (unsigned i = 0; i < 540; ++i) {
+        const uint64_t ns = clock_ns(&run.clock, i);
+        for (int side = 0; side < 2; side++) {
+            Clock *clock = side ? &run.second : &run.clock;
+            const unsigned back = side ? RIGHTWARD : LEFTWARD, forward = side ? LEFTWARD : RIGHTWARD;
+            if (!side && (i == 10 || i == 18)) CHECK(clock_input(clock, (Input){ns, KEYS, back, i == 10}));
+            if (i == 23 || i == 25) CHECK(clock_input(clock, (Input){ns, KEYS, back, i == 23}));
+            if (i == 26 || i == 28) CHECK(clock_input(clock, (Input){ns, KEYS, forward, i == 26}));
+            if (i == 29) {
+                CHECK(clock_input(clock, (Input){ns + 100, KEYS, HIGH_PUNCH, true}));
+                CHECK(clock_input(clock, (Input){ns + 200, KEYS, HIGH_PUNCH, false}));
+            }
+        }
+        if (i == 90 || i == 91) CHECK(clock_input(&run.second, (Input){ns, PAD, QUICK_RESET_BUTTON, i == 90}));
+        if (i == 112 || i == 113) CHECK(clock_input(&run.second, (Input){ns, PAD, UPWARD, i == 112}));
+        if (i == 531 || i == 532) CHECK(clock_input(&run.second, (Input){ns, PAD, SAVE_REPLAY_BUTTON, i == 531}));
+        CHECK(play_advance(game, &run, clock_ns(&run.clock, i + 1), true, &frame));
+        CHECK(frame.local && !frame.stage->misses && play_requested_clip(game) == (i == 531));
+        if (i == 42) {
+            CHECK(frame.players[0].energy < 166 && frame.players[0].energy == frame.players[1].energy);
+            CHECK(frame.players[0].hp == 150 && frame.players[1].hp == 150);
+        }
+        if (i == 90) CHECK(frame.stage->state->step == 43 && frame.players[0].hp == 166);
+        if (i == 120) CHECK(frame.stage->state->enemies[0].y < 0 && !frame.stage->state->player.y);
+        if (i == 200) CHECK(frame.stage->queue->mark[0].shown && frame.stage->queue->mark[1].shown);
+    }
+    const Clip *clip = play_clip(game);
+    CHECK(clip && clip->info.local && clip->pad[29] == 0x100010 && clip->count == 2 && clip_store(clip, "local.azclip"));
+    play_close(game);
+    Clip *saved = clip_load("local.azclip");
+    CHECK(saved && saved->info.local && saved->info.hero.digest == saved->info.rival.digest);
+    Play *watch = watch_open(s->rom, NULL, r, saved, true);
+    CHECK(watch && watch_reach(watch, 540, .25, &frame));
+    play_close(watch);
+    saved->pad[112] ^= 0x10000000;
+    watch = watch_open(s->rom, NULL, r, saved, true);
+    CHECK(watch && !watch_reach(watch, 540, 1, &frame) && strstr(SDL_GetError(), "out of sync"));
+    play_close(watch);
+    clip_free(saved);
+    puts("P2 join, Jax trade, two meters, P2 reset, jump and replay with altered second input rejected");
     return 0;
 }
 
@@ -312,6 +393,7 @@ int main(int argc, char **argv)
         CHECK(!train(&shell));
         CHECK(!repetitions(&shell));
     }
+    if (!strcmp(argv[1], "local")) CHECK(!local_training(&shell));
     if (!strcmp(argv[1], "combat")) CHECK(!combat_clip(&shell));
     if (!strcmp(argv[1], "watch-training")) CHECK(!review_training(&shell));
     if (watch) {

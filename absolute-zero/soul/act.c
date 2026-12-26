@@ -2717,7 +2717,7 @@ static void act_next(Machine *s, const Cast *cast)
     else if (kind == ACT_MOVE) action(x);
     else if (kind == ACT_TEST) {
         const CastCommand *c = &cast->command[x->who];
-        if (((Word)H(VA(G_HELD)) & c->held) != c->held || elsewhere(x, c->move)) { /* the lines after it */
+        if (((Word)H(VA(G_HELD) - (act_rival(s) ? 2 : 0)) & c->held) != c->held || elsewhere(x, c->move)) { /* the lines after it */
             s->cpu.r[4] = c->next;
             leave(x, VA(F_PARSE));
         } else {
@@ -2726,10 +2726,13 @@ static void act_next(Machine *s, const Cast *cast)
             leave(x, 0);
         }
     } else if (kind == ACT_TRANSFER) {
-        /* The table has room for few, so each takes the same place in turn. */
-        PW(VA(G_TRANSFERS) + 4 * FIRST_TRANSFER, act_start(ACT_MOVE, (unsigned)x->who));
-        s->cpu.r[4] = FIRST_TRANSFER;
-        leave(x, VA(F_TRANSFER));
+        if (act_rival(s)) leave(x, act_start(ACT_MOVE, (unsigned)x->who));
+        else {
+            /* The table has room for few, so each takes the same place in turn. */
+            PW(VA(G_TRANSFERS) + 4 * FIRST_TRANSFER, act_start(ACT_MOVE, (unsigned)x->who));
+            s->cpu.r[4] = FIRST_TRANSFER;
+            leave(x, VA(F_TRANSFER));
+        }
     } else if (kind == ACT_SHOT) shot_process(x);
     else if (kind == ACT_REACTION) reaction(x);
     else if (kind == ACT_EFFECT || kind == ACT_MARKER) effect_process(x, kind == ACT_MARKER);

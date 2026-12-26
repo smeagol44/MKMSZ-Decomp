@@ -416,7 +416,7 @@ int main(int argc, char **argv)
             if (sscanf(argv[i + 1], "%u:%u:%u", &a, &b, &c) != 3 || a >= METERS || b >= METERS || c >= METERS) return 2;
             lesson.player_health = (uint8_t)a;
             lesson.enemy_health = (uint8_t)b;
-            lesson.energy = (uint8_t)c;
+            lesson.second_energy = lesson.energy = (uint8_t)c;
         }
         else if (!strcmp(argv[i], "--pad2")) second = argv[i + 1];
         else if (!strcmp(argv[i], "--drop")) drops = argv[i + 1];
@@ -566,6 +566,13 @@ int main(int argc, char **argv)
                 if (training) {
                     const Fighters *pair = training_state(s);
                     Machine *m = stage_machine(s);
+                    if (pair->lesson.behavior == PLAYER_TWO) {
+                        const Fighter *f = pair->fighter+1;
+                        printf("%u local %x:%x map %x flags %x face %u:%u request %u\n", step,
+                            half_at(m, 0xbf2ee), half_at(m, 0xbf2ec), word_at(m, 0x291c08),
+                            half_at(m, f->controller+0x6be), half_at(m, pair->fighter->actor+0x8c) >> 4 & 1,
+                            half_at(m, f->actor+0x8c) >> 4 & 1, half_at(m, f->controller+0x6dc));
+                    }
                     unsigned active[2] = {0}, shots[2] = {0};
                     for (unsigned j = 0; j < FIGHTER_PROCESSES; j++) {
                         const FighterBinding *b = &pair->child[j];

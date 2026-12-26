@@ -41,11 +41,11 @@ unsigned fighter_hooks(ExtensionHook *out, const Match *match)
 {
     static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE, 0x2ba04, 0x4d4c0};
     static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0, 0x2fe54};
-    _Static_assert(9 + READS + (sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
+    _Static_assert(17 + READS + (sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
     unsigned n = 0;
     for (unsigned i = 0; i < sizeof shared / sizeof *shared; i++) out[n++] = (ExtensionHook){VA(shared[i]), 0};
     for (unsigned i = 0; match->training && i < sizeof room / sizeof *room; i++) out[n++] = (ExtensionHook){VA(room[i]), 0};
-    if (match->training == TRAINING_NOW) {
+    if (match->training >= TRAINING_V4) {
         for (unsigned i = 0; i < READS; ++i)
             if (target_read[i].kind == match->start.hero)
                 out[n++] = (ExtensionHook){VA(target_read[i].load + 4), 0};
@@ -66,6 +66,10 @@ unsigned fighter_hooks(ExtensionHook *out, const Match *match)
         out[n++] = (ExtensionHook){VA(0x3e68), 0};
         if (match->start.hero == 0x1d || match->start.enemy == 0x1d)
             out[n++] = (ExtensionHook){VA(0x53028), 0};
+    }
+    if (match->start.behavior == PLAYER_TWO) {
+        const Word local[] = {0x15df4, 0x155c0, 0x49d14, 0x31d00, 0x2e300, 0x2e41c, 0x5c3b4};
+        for (unsigned i = 0; i < sizeof local / sizeof *local; i++) out[n++] = (ExtensionHook){VA(local[i]), 0};
     }
     return n;
 }
@@ -125,6 +129,7 @@ unsigned fighter_owner(Machine *s, Word c, ActKind kind)
 {
     const Fighters *p = fighters(s);
     if (!p || !c) return 0;
+    if (p->lesson.behavior == PLAYER_TWO && (half_at(s, c + CLASS) & 0xffc0) == 0x340) return 1;
     /* A victim runs the attacker's reaction program on its own stack.
      * An animation sound, in contrast, belongs to the body being animated. */
     if (c == p->fighter[0].controller || c == p->fighter[1].controller) {
@@ -184,6 +189,128 @@ static void room_texture(Machine *s, unsigned width, unsigned height)
     put16(s, t + 12, 2);
 }
 
+/* The resident dispatcher already keeps a second action map, three
+ * histories and paired combo stamps. Encode the event in the transient
+ * process class, bypassing the second pad's development callbacks. */
+static void second_player(Machine *s, const Fighter *f)
+{
+    put16(s, f->actor + ACTOR_FLAGS, half_at(s, f->actor + ACTOR_FLAGS) | 0x10);
+    put32(s, 0x2ecd90, f->controller);
+    put32(s, 0x2e83dc, f->actor);
+    put32(s, 0x291c08, VA(0x9f988));
+    put32(s, 0x2c0cf8, 1);
+    put32(s, 0xeebc0, 1);
+    put32(s, 0x2ecda0, 1);
+    for (unsigned i = 0; i < 16; i++) {
+        if (i >= 8 && i < 12) continue;
+        for (unsigned j = 0; j <= 32; j += 32) {
+            Word row = 0x9a9d4 + 8 * (i + j);
+            if (!word_at(s, row + 4)) continue;
+            put16(s, row + 128, 0x340 + i + j);
+            put32(s, row + 132, VA(0x155c0));
+        }
+    }
+}
+
+static bool human_service(Machine *s, Word pc, const Match *m, Fighters *p, Word c)
+{
+    Word *r = s->cpu.r;
+    Fighter *a = p->fighter, *b = a + 1;
+    /* gameplay_hud increments the first player's energy every five
+     * passes. Use precisely the same pass even if one meter is full. */
+    if (pc == VA(0x5c3b4) && b->controller && half_at(s, b->controller + ENERGY) < 166)
+        put16(s, b->controller + ENERGY, half_at(s, b->controller + ENERGY) + 1);
+    /* Pad remapping runs once per side, before the original edge filter.
+     * This sample already uses the game's logical button bits. */
+    if (pc == VA(0x15df4) && r[5] == VA(0xc1250)) {
+        r[2] = b->controller && !p->since_ko ? p->second : 0;
+        return true;
+    }
+    /* input_install_owner_action uses a boolean motion test only for
+     * player_actor. Its other branch returns 4000 or 8000, both nonzero.
+     * Apply the player branch to this owner before the original transfer. */
+    if (pc == VA(0x49d14) && c && (half_at(s, c + CLASS) & 0xffc0) == 0x340 && r[4] == 0) {
+        const Word owner = b->controller;
+        if (!owner || (!(half_at(s, owner + 0x69c) & 0x100) && word_at(s, owner + 0x6b0))) {
+            r[31] = VA(EXIT);
+            return true;
+        }
+        r[4] = 2; /* unconditional install after the owner test */
+        return false;
+    }
+    if (pc == VA(0x155c0) && c && (half_at(s, c + CLASS) & 0xffc0) == 0x340) {
+        const unsigned event = half_at(s, c + CLASS) - 0x340;
+        const uint8_t token[] = {11, 10, 5, 2, 0, 3, 4, 1, 0, 0, 0, 0, 6, 9, 7, 8};
+        const unsigned id = token[event & 15];
+        const bool down = event >= 32;
+        const Word owner = b->controller;
+        r[31] = VA(EXIT);
+        if (id >= 12 || !owner || !a->controller || !half_at(s, owner + HP) || p->since_ko) return true;
+        const Word history = !down ? 0x2ecda0 : id < 6 || id >= 10 ? 0x2c0cf8 : 0xeebc0;
+        stage_call(s, VA(0x15898), id, VA(history), 0, 0);
+        put32(s, c + 0x68c, owner);
+        put32(s, c + 0x638, VA(0xbf2ec));
+        put32(s, c + ACTOR, b->actor);
+        put32(s, c + 0x63c, a->actor);
+        put32(s, c + 0x640, a->controller);
+        if (down) {
+            const Word map = word_at(s, 0x291c08);
+            const Word request = map ? half_at(s, map + 2 * id) : 0;
+            if (request && !(p->second & 2) && half_at(s, owner + ACTION) != 0x502) {
+                put16(s, owner + 0x6dc, request);
+                stage_call(s, VA(INSTALL), owner, VA(0x28f3c), 0, 0);
+            }
+            const Word time = word_at(s, 0x2c0ce8);
+            put16(s, word_at(s, 0x9af94 + id * 8) + 2, time);
+            put16(s, word_at(s, 0x9af98 + id * 8) + 2, time);
+        }
+        if (down && !id) b->notes.punch = word_at(s, 0x2c0ce8);
+        if (down && id == 5 && !(p->second & 8)) return true;
+        const Word table = down ? m->input[id] : id == 0 ? m->release : 0;
+        if (table) {
+            r[4] = table;
+            r[31] = VA(0x4a0e0);
+        }
+        return true;
+    }
+    if (!b->controller || c != b->controller || !a->controller) return false;
+    /* The enemy branch of throw_find_target can fall through to its own
+     * class when P1 is out of reach. Apply the flat room's player checks
+     * to the other live fighter, never to the caller's own body. */
+    if (pc == VA(0x2e538)) {
+        const unsigned kind = p->lesson.enemy;
+        const int dx = ((int32_t)word_at(s, a->actor + X) >> 8) - ((int32_t)word_at(s, b->actor + X) >> 8);
+        const int reach = (int)(r[5] & 0xffff);
+        r[2] = 0x4000;
+        if (!word_at(s, 0xa1540 + 4 * kind) || kind == 9 || kind == 0x1b ||
+            p->lesson.hero == 11 || p->lesson.hero == 29 || half_at(s, 0x2c0c7c) ||
+            dx > reach || dx < -reach || !half_at(s, a->controller + HP) ||
+            half_at(s, a->controller + ACTION) == 0x304 || half_at(s, a->controller + 0x6c4) == 0x504 ||
+            (word_at(s, a->actor + 0x64) & 0x108) || word_at(s, a->controller + 0x6b4) != word_at(s, b->controller + 0x6b4) ||
+            word_at(s, a->actor + Y) != word_at(s, a->controller + 0x6b4) ||
+            stage_call(s, VA(0x52788), c, 200, 1, 0) == 0x8000 ||
+            stage_call(s, VA(0x34498), b->actor, a->actor, 0, 0) != 0x8000 ||
+            stage_call(s, VA(0x34498), a->actor, b->actor, 0, 0) != 0x8000) return true;
+        put32(s, 0x2c194c, a->controller);
+        put16(s, a->controller + 0x6c4, 0x504);
+        r[2] = 0x8000;
+        return true;
+    }
+    if (pc == VA(0x31d00)) {
+        r[2] = a->controller;
+        return true;
+    }
+    if (pc == VA(0x2e300) || pc == VA(0x2e41c)) {
+        const int dx = ((int32_t)word_at(s, a->actor + X) >> 8) - ((int32_t)word_at(s, b->actor + X) >> 8);
+        const int dy = ((int32_t)word_at(s, a->actor + Y) >> 8) - ((int32_t)word_at(s, b->actor + Y) >> 8);
+        r[2] = dx >= -80 && dx <= 80 && dy >= -128 && dy <= 128 &&
+               (int32_t)word_at(s, a->actor + Y) >= (int32_t)word_at(s, a->controller + 0x6b4) &&
+               stage_call(s, VA(0x34498), b->actor, a->actor, 0, 0) == 0x8000 ? 0x8000 : 0x4000;
+        return true;
+    }
+    return false;
+}
+
 bool fighter_service(Machine *s, Word pc, const Match *m)
 {
     Fighters *p = fighters(s);
@@ -191,7 +318,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     const Word c = word_at(s, CURRENT);
     Fighter *a = p->fighter, *b = a + 1;
     const Lesson *t = &p->lesson;
-    if (m->training == TRAINING_NOW && pc >= VA(0x3c000) && pc < VA(0x49000)) {
+    if (m->training >= TRAINING_V4 && pc >= VA(0x3c000) && pc < VA(0x49000)) {
         for (unsigned i = 0; i < READS; ++i) {
             if (target_read[i].kind != t->hero || pc != VA(target_read[i].load + 4)) continue;
             const Word instruction = word_at(s, pc - 4);
@@ -211,6 +338,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
             return false;
         }
     }
+    if (t->behavior == PLAYER_TWO && human_service(s, pc, m, p, c)) return true;
     switch (pc) {
     case VA(0x412a0): { /* enemy_teleport_dive_tick */
         /* The campaign wraps across 700 units after leaving the player's
@@ -264,7 +392,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     case VA(0x3e68):
         /* Spear and Pulse can tail-call another enemy decision after
          * contact. Return both participants to their actual input policy. */
-        if (m->training == TRAINING_NOW && c && (c == a->controller || c == b->controller)) {
+        if (m->training >= TRAINING_V4 && c && (c == a->controller || c == b->controller)) {
             r[4] = word_at(s, c + ACTOR);
             r[31] = VA(0x328fc);
             return true;
@@ -273,16 +401,16 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     case VA(CLONE):
         /* An ice shatter removes the actor, independent of the HP
          * meter. Water God is the sole surviving grid owner. */
-        if (m->training == TRAINING_NOW && c == b->controller && r[5] == VA(0x61700) &&
+        if (m->training >= TRAINING_V4 && c == b->controller && r[5] == VA(0x61700) &&
             half_at(s, b->actor + KIND) != 11) p->since_ko = 1;
         forget(p, word_at(s, FREE));
         if (m->training && c && r[4] == 0x800 && native_count_moves(t->hero, m->training == TRAINING_V3) &&
-            ((c == a->controller && (m->training == TRAINING_NOW || half_at(s, c + ACTION) == 0x603)) ||
-             (m->training == TRAINING_NOW && half_at(s, c + CLASS) == 0x700))) r[4] = 0x700;
+            ((c == a->controller && (m->training >= TRAINING_V4 || half_at(s, c + ACTION) == 0x603)) ||
+             (m->training >= TRAINING_V4 && half_at(s, c + CLASS) == 0x700))) r[4] = 0x700;
         if (m->training && s->bank == 0xa0 && s->step < 42) room_job(r);
         break;
     case VA(0x53028): /* Shinnok has only two valid reaction callbacks. */
-        if (m->training == TRAINING_NOW && (r[6] == 3 || r[6] == 4) &&
+        if (m->training >= TRAINING_V4 && (r[6] == 3 || r[6] == 4) &&
             half_at(s, word_at(s, c + ACTOR) + KIND) == 0x1d)
             r[6] = 2; /* his existing push reaction */
         break;
@@ -293,7 +421,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         /* Several enemy-only hits assume the victim already has a full
          * unarmed file. Disarm Staff Monk before the paired contact, even
          * when his policy has kept him stationary since spawn. */
-        if (m->training == TRAINING_NOW && t->enemy == 2 && b->controller && r[4] == b->controller &&
+        if (m->training >= TRAINING_V4 && t->enemy == 2 && b->controller && r[4] == b->controller &&
             half_at(s, b->actor + KIND) == 2 && c != b->controller) {
             put32(s, CURRENT, b->controller);
             stage_call(s, VA(0x572c4), b->actor, 0, 0, 0);
@@ -302,7 +430,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         /* A player hit records the player as the opponent. The spear
          * victim must instead track the moving spear until its action
          * leaves 11A. action_exit restores the normal opponent above. */
-        if (m->training == TRAINING_NOW && t->hero == 0x11 && r[4] == b->controller &&
+        if (m->training >= TRAINING_V4 && t->hero == 0x11 && r[4] == b->controller &&
             r[5] == VA(0x594a8) && half_at(s, c + CLASS) == 0x700)
             put32(s, b->controller + 0x640, c);
         /* Descheduling an interrupted action consumes any pending edge.
@@ -364,6 +492,11 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         put16(s, c + ENERGY, 166);
         if (m->training) {
             b->next = 60;
+            if (t->behavior == PLAYER_TWO) {
+                b->health = (uint16_t)half_at(s, 0xa5f54 + 2 * (m->imported_enemy ? SUB_ZERO : t->enemy));
+                put16(s, c + HP, b->health);
+                second_player(s, b);
+            }
             /* Keep traits, omit the boss camera and auxiliary encounter jobs. */
             r[31] = VA(0x3a3c);
             return true;
@@ -372,23 +505,30 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     }
     case VA(DECIDE):
         if (c && c == b->controller && half_at(s, c + HP)) {
-            r[31] = act_start(ACT_DRIVE, 0);
+            if (t->behavior == PLAYER_TWO) {
+                put32(s, c + 0x638, VA(0xbf2ec));
+                put16(s, c + 0x6dc, 0);
+                put16(s, c + 0x6be, 1);
+                r[31] = VA(0x28f3c);
+            } else r[31] = act_start(ACT_DRIVE, 0);
             return true;
         }
         break;
     case VA(0x2fe54): /* animation_select_stream */
         /* Burst and the vertical launch request player-only air poses.
          * Use the victim's ordinary airborne knockdown at the same rate. */
-        if (m->training == TRAINING_NOW && !r[4] && (r[5] == 0x2e || r[5] == 0x31)) {
+        if (m->training >= TRAINING_V4 && !r[4] && (r[5] == 0x2e || r[5] == 0x31)) {
             const unsigned k = half_at(s, word_at(s, c + ACTOR) + KIND);
             if (k != SUB_ZERO && k != SCORPION) r[5] = 0x1e;
         }
         /* Sustained body contact asks for a player-file-only secondary
          * walk. Keep the real separation, velocity and input logic and
          * use this body's forward walk. Shinnok also lacks a run loop. */
-        if (c == a->controller && t->hero != SUB_ZERO && t->hero != SCORPION &&
+        const unsigned kind = c == a->controller ? t->hero : t->enemy;
+        if ((c == a->controller || (t->behavior == PLAYER_TWO && c == b->controller)) &&
+            kind != SUB_ZERO && kind != SCORPION &&
             ((r[4] == 1 && r[5] == 0x27 && half_at(s, c + ACTION) == 0x305) ||
-             (t->hero == 0x1d && !r[4] && r[5] == 0x2b))) {
+             (kind == 0x1d && !r[4] && r[5] == 0x2b))) {
             r[4] = 0;
             r[5] = 1;
         }
@@ -400,7 +540,9 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
          * the paired script. The player then does the ordinary low punch.
          * Strong Monk and Quan Chi have enemy-only paired programs which
          * leave a non-player victim waiting for a partner-specific signal. */
-        if (c == a->controller && (!word_at(s, 0xa1540 + 4u * t->hero) || t->hero == 9 || t->hero == 0x1b)) {
+        if ((c == a->controller && (!word_at(s, 0xa1540 + 4u * t->hero) || t->hero == 9 || t->hero == 0x1b)) ||
+            (t->behavior == PLAYER_TWO && c == b->controller &&
+             (!word_at(s, 0xa1540 + 4u * t->enemy) || t->enemy == 9 || t->enemy == 0x1b))) {
             r[2] = 0x4000;
             return true;
         }
@@ -452,14 +594,13 @@ unsigned fighter_command(Machine *s, const Fighter *f, unsigned count)
     return 0;
 }
 
-uint16_t fighter_pad(Machine *s, uint16_t now)
+static uint16_t player_pad(Machine *s, Fighters *p, unsigned side, uint16_t now)
 {
-    Fighters *p = fighters(s);
-    Fighter *a = p->fighter;
+    Fighter *a = p->fighter + side;
     a->previous = a->pad;
     a->pad = now;
     a->pressed = now & ~a->previous;
-    const unsigned count = native_count_moves(p->lesson.hero, p->training == TRAINING_V3);
+    const unsigned count = native_count_moves(side ? p->lesson.enemy : p->lesson.hero, p->training == TRAINING_V3);
     const unsigned move = fighter_command(s, a, count);
     if (!a->controller || !move) return now;
     const uint16_t key = (uint16_t[]){0x10, 0x80, 0x20, 0x40}[(move - 1) % 4];
@@ -470,15 +611,25 @@ uint16_t fighter_pad(Machine *s, uint16_t now)
     return (uint16_t)(now & ~(4 | key));
 }
 
+uint16_t fighter_pad(Machine *s, uint16_t now)
+{
+    Fighters *p = fighters(s);
+    if (p->lesson.behavior == PLAYER_TWO)
+        p->second = player_pad(s, p, 1, p->second);
+    return player_pad(s, p, 0, now);
+}
+
 void fighter_step(Machine *s)
 {
     Fighters *p = fighters(s);
     if (!p) return;
     Fighter *a = p->fighter, *b = a + 1;
     const Lesson *t = &p->lesson;
-    if (b->controller && half_at(s, b->controller + ENERGY) < 166 && !(s->step % 3))
+    if (t->behavior != PLAYER_TWO && b->controller && half_at(s, b->controller + ENERGY) < 166 && !(s->step % 3))
         put16(s, b->controller + ENERGY, half_at(s, b->controller + ENERGY) + 1);
     if (!p->training) return;
+    if (t->behavior == PLAYER_TWO && b->controller)
+        meter(s, b->controller + ENERGY, t->second_energy, 166, true);
     if (p->since_ko) ++p->since_ko;
     if (!a->controller) return;
     for (unsigned i = 0; i < ROOM_ITEMS; i++)
@@ -488,7 +639,11 @@ void fighter_step(Machine *s)
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = a + i;
         if (!f->controller || !f->actor) continue;
+        if (f->impact) --f->impact;
+        if (half_at(s, f->controller + HP) < f->life) f->impact = 4;
         meter(s, f->controller + HP, i ? t->enemy_health : t->player_health, f->health, false);
+        f->life = half_at(s, f->controller + HP);
+        f->energy = half_at(s, f->controller + ENERGY);
         const int x = (int32_t)word_at(s, f->actor + X);
         /* The level extends beyond the first room. Keep both fighters on its
          * initial continuous floor, leaving the normal interior collisions. */
@@ -497,15 +652,17 @@ void fighter_step(Machine *s)
             put32(s, f->actor + VX, 0);
         }
     }
-    if (p->training == TRAINING_NOW && b->controller && b->actor) {
+    if (p->training >= TRAINING_V4 && b->controller && b->actor) {
         /* Feed the same lock, limits and scale as camera_track_opponent.
          * Limit the pullback to keep Temple's floor in frame. The player
          * can run past a stationary dummy without dragging it along. */
         const int hero = (int32_t)word_at(s, a->actor + X) >> 8;
         const int rival = (int32_t)word_at(s, b->actor + X) >> 8;
         const int gap = rival - hero, span = gap > 0 ? gap : -gap;
-        const int scale = span > 568 ? 640 : span > 440 ? span + 72 : 512;
-        const int focus = gap < -580 ? -580 : gap > 580 ? 580 : gap;
+        const bool pair = t->behavior == PLAYER_TWO;
+        const int scale = pair ? (span > 408 ? span + 104 : 512) :
+                          span > 568 ? 640 : span > 440 ? span + 72 : 512;
+        const int focus = pair ? gap : gap < -580 ? -580 : gap > 580 ? 580 : gap;
         const int center = hero * 256 + focus * 128;
         put16(s, 0x9fbe8, 1);
         put32(s, 0x111e18, 1);

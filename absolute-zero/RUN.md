@@ -70,6 +70,29 @@ Pause holds the game and its sound. The program starts Vulkan
 first on Windows too. The reported D3D12 crash in duel mode is still open,
 and `--gpu d3d12` exists for deliberate comparison.
 
+## Two-player practice
+
+Open **Play → Training**. Pause with Start or Escape. Set **Enemy behavior**
+to **Player 2** (one step left from Static). Choose Character and Enemy,
+then use left or right on **P1 device** and **P2 device**. Both players
+can select Keyboard. On Steam Deck assign the built-in pad and the external
+pad separately. To swap two pads, temporarily set one seat to Keyboard.
+Start or Escape resumes. A disconnected pad pauses play. Reconnect and
+select it again before resuming.
+
+Both pads start with the normal layout. Change either layout in
+**Controls**. P1 keeps the usual keys. P2 uses F/H to move, T/G to jump
+or crouch, right Shift to run, Y to turn, N to block, U/J for punches,
+O/K for kicks, L to use, P for inventory, B to reset and F7 for replay.
+Some keyboards cannot report many keys together. Avoid overlapping keys.
+Either player can pause, reset the room or save a clip.
+
+Try a Sub-Zero mirror. Walk through a crossover, turn manually and try
+one block against a jump kick. With Jax installed, try back, forward, HP
+at the same time from range. Watch both energy bars. To report a problem
+save a replay and note the build, fighters, settings, device assignments
+and expected outcome. Keep clips private and leave game files out.
+
 ## Training
 
 Choose **Play → Training**. You start as Sub-Zero in Temple with a stationary
@@ -186,7 +209,8 @@ Assign another in **Options → Controls → Keys and buttons** or save from pau
 
 Use the same game build when possible. Different builds work if the
 viewer supports the clip's format and simulation. This build reads format 1
-with simulations 1 through 4. New Training clips use simulation 4.
+with simulations 1 through 5. New Training clips use simulation 5, including
+both logical pads and character changes. Device IDs stay on your computer.
 Older Training clips retain simulation 3, including the half-speed
 start, original boundary and earlier combat behavior. Independent
 Temple opponents still use simulation 3. Keep every

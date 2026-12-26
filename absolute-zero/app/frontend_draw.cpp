@@ -125,7 +125,7 @@ void binds(const Style &s, const Front &f, float a)
 {
     constexpr float KEY = 690, BUTTON = 940;
     const bool pad = f.input == INPUT_PAD;
-    s.title({MIDDLE, 40}, 36, "Keys and buttons", .5f, a);
+    s.title({MIDDLE, 40}, 36, f.second_bindings ? "P2 keys and buttons" : "P1 keys and buttons", .5f, a);
     s.plate({170, 74}, {1110, 600}, a);
     s.words({KEY, 94}, 18, fade(pad ? DIM : ICE, a), s.name("Keyboard"), FACE_BLOCK, .5f, 1);
     s.words({BUTTON, 94}, 18, fade(pad ? ICE : DIM, a), s.name("Gamepad"), FACE_BLOCK, .5f, 1);
@@ -155,7 +155,7 @@ void game_menu(const Style &s, const Front &f, float a)
     const Box last = front_box(&f, f.count - 1);
     if (f.practice.active && !leaving) {
         if (f.practice.moves) {
-            heading(s, a, natives[f.practice.hero].name);
+            heading(s, a, natives[f.practice.second_moves ? f.practice.enemy : f.practice.hero].name);
             s.plate({252, 110}, {1028, last.y + last.h + 14}, a, .85f);
             rows(s, f, a, false, 23);
             s.note("Hold Run while standing. Forward is toward your opponent.", Style::NOTE, 643, a);
@@ -164,13 +164,14 @@ void game_menu(const Style &s, const Front &f, float a)
         }
         heading(s, a, "Training");
         s.plate({292, 84}, {988, last.y + last.h + 12}, a, .85f);
-        rows(s, f, a, false, 23);
+        rows(s, f, a, false, f.count > 15 ? 20 : 23);
         const Row &row = f.rows[f.selected];
         if (!notice(s, f, a, 643)) {
             std::string hint = "Left or right to change. Resume to apply.";
             if ((row.item == ITEM_LESSON && row.number == 0 && native_count_moves(f.practice.lesson.hero, false)) ||
                 row.item == ITEM_NATIVE_MOVES)
                 hint = "Choose Move list for standing specials and close combos.";
+            else if (row.item == ITEM_DEVICE) hint = "Left or right to assign. Choose Keyboard twice to share.";
             else if (row.item == ITEM_DROP) hint = "Select to place the item. Use it within reach.";
             else if (row.item == ITEM_QUICK) hint = "Restart the fight with these fighters and settings.";
             else if (row.item == ITEM_DEFAULT_TRAINING) hint = "Restore Sub-Zero, Monk and all defaults.";

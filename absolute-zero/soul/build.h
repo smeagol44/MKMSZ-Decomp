@@ -56,7 +56,7 @@ typedef struct {
 /* Prepare as many independent bodies as needed. Binding the one that
  * replaces the original opponent is a separate game policy. */
 bool rival_build(Rival *out, Regions *layout, const Character *character, const uint8_t *clean);
-bool rival_fighter(Rival *rival, Regions *layout, const Character *character, Image *image, const uint8_t *clean);
+bool rival_fighter(Rival *rival, Regions *layout, const Character *character, Image *image, const uint8_t *clean, bool human);
 void rival_bind(const Rival *rival, Image *image);
 void rival_free(Rival *rival);
 /* A stage has loaded the player's file, or begins. */

@@ -5,6 +5,7 @@ void session_open(Session *s)
 {
     *s = (Session){0};
     clock_open(&s->clock, TICK_HZ);
+    clock_open(&s->second, TICK_HZ);
     s->digest = UINT32_C(2166136261);
 }
 

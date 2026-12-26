@@ -3,19 +3,19 @@
 #include "build.h"
 #include "native.h"
 
-typedef enum { STILL, JUMPING, BLOCKING, FOLLOWING, ATTACKING, BEHAVIORS } Behavior;
+typedef enum { STILL, JUMPING, BLOCKING, FOLLOWING, ATTACKING, PLAYER_TWO, BEHAVIORS } Behavior;
 typedef enum { UNLIMITED, ORDINARY, RECHARGE, METERS } TrainingMeter;
 typedef enum { HALF_RATE, FULL_RATE, DOUBLE_RATE, RATES } Rate;
 typedef struct {
     uint8_t hero, enemy; /* native kinds, 4 and 18 are the two SOUL hosts */
-    uint8_t behavior, enemy_health, player_health, energy, speed;
+    uint8_t behavior, enemy_health, player_health, energy, speed, second_energy;
 } Lesson;
 /* Zero outside Training. Version 3 must reconstruct the original room. */
-enum { TRAINING_V3 = 3, TRAINING_NOW = 4 };
+enum { TRAINING_V3 = 3, TRAINING_V4 = 4, TRAINING_NOW = 5 };
 static inline Lesson lesson_start(unsigned revision)
 {
     Lesson t = {SUB_ZERO, MONK, STILL, UNLIMITED, UNLIMITED, UNLIMITED,
-                (uint8_t)(revision == TRAINING_V3 ? HALF_RATE : FULL_RATE)};
+                (uint8_t)(revision == TRAINING_V3 ? HALF_RATE : FULL_RATE), UNLIMITED};
     return t;
 }
 
@@ -36,14 +36,16 @@ typedef struct {
     NativeBody body[2];
     CharacterCommand command[COMMANDS_MOST];
     unsigned commands;
+    Word input[12], release;
     uint8_t training;
-    bool independent;
+    bool independent, imported_enemy;
     Lesson start;
 } Match;
 typedef struct {
     Word controller, actor, generation;
     uint16_t pad, previous, pressed, health;
     unsigned choice, next;
+    unsigned life, energy, impact;
     /* A separate local input stream can drive the opponent instead of a policy. */
     bool scripted;
     uint8_t direction[TOKENS_IN_COMMAND];
@@ -63,10 +65,11 @@ typedef struct {
     unsigned last_hits, last_xp, last_step;
     RoomItems items;
     unsigned drops, since_ko;
+    uint16_t second;
     uint8_t training;
 } Fighters;
 
-enum { FIGHTER_HOOKS = 100 };
+enum { FIGHTER_HOOKS = 124 };
 Fighters *fighters(Machine *s);
 const Fighters *training_state(const Stage *stage);
 bool training_drop(Stage *stage, unsigned item);

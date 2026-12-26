@@ -9,7 +9,7 @@ typedef struct {
     unsigned volume, music, effects, mono, background_sound;
     unsigned stick, rumble;
     unsigned difficulty, background_pause;
-    Controls controls;
+    Controls controls, second;
     bool overlay; /* diagnostics, never saved */
 } Settings;
 

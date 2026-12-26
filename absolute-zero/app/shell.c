@@ -74,6 +74,84 @@ static void set_levels(const Shell *s, Play *game)
 static void set_controls(Shell *s)
 {
     control_map(&s->keys, &s->live->controls, s->live->stick);
+    control_map(&s->other, &s->live->second, s->live->stick);
+    s->local[0].device.map = &s->keys.map;
+    s->local[1].device.map = &s->other.map;
+}
+
+static void devices_label(Shell *s)
+{
+    for (int i = 0; i < 2; i++) {
+        const LocalPlayer *p = s->local + i;
+        char *label = s->front.device[i];
+        const char *name = p->device.pad ? SDL_GetGamepadName(p->device.pad) : NULL;
+        if (local_id(p)) SDL_snprintf(label, sizeof s->front.device[i], "#%u  %.20s", local_id(p), name ? name : "Gamepad");
+        else SDL_strlcpy(label, p->keyboard ? "Keyboard" : "Choose device", sizeof s->front.device[i]);
+    }
+}
+
+/* The initial suggestions live only for this launch. Never move a surviving
+ * device to another seat when SDL reports a removal or a new arrival. */
+static void devices_start(Shell *s)
+{
+    int count = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+    local_assign(s->local, 2, 0, ids && count ? ids[0] : 0, false, NULL);
+    if (ids && count) local_assign(s->local, 2, 1, count > 1 ? ids[1] : 0, false, NULL);
+    SDL_free(ids);
+    devices_label(s);
+}
+
+static void choose_device(Shell *s)
+{
+    Front *f = &s->front;
+    const int slot = f->device_slot;
+    const LocalPlayer *p = s->local + slot;
+    int count = 0, pos = p->keyboard ? 0 : -1;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+    if (!ids) count = 0;
+    for (int i = 0; i < count; i++) if (ids[i] == local_id(p)) pos = i + 1;
+    for (int n = 0; n <= count; n++) {
+        pos = pos < 0 ? (count ? 1 : 0) : (pos + (f->device_step < 0 ? count : 1)) % (count + 1);
+        if (local_assign(s->local, 2, (unsigned)slot, pos ? ids[pos - 1] : 0, true, NULL)) break;
+    }
+    SDL_free(ids);
+    s->held = -1;
+    *f->notice = 0;
+    devices_label(s);
+    front_refresh(f);
+}
+
+static bool devices_ready(Shell *s)
+{
+    Front *f = &s->front;
+    f->good = false;
+    for (int i = 0; i < 2; i++) {
+        LocalPlayer *p = s->local + i;
+        if (!p->keyboard && (!p->device.pad || !SDL_GamepadConnected(p->device.pad))) {
+            SDL_snprintf(f->notice, sizeof f->notice, "Choose a device for P%d before playing.", i + 1);
+            return false;
+        }
+    }
+    if (s->local[0].keyboard && s->local[1].keyboard) {
+        for (int i = 0; i < BIND_COUNT; i++) for (int j = 0; j < BIND_COUNT; j++) {
+            const SDL_Scancode key = s->live->controls.key[i];
+            if (key && key == s->live->second.key[j]) {
+                SDL_snprintf(f->notice, sizeof f->notice, "Both players use %s. Change one binding in Controls.", SDL_GetScancodeName(key));
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+static Devices *menu_pad(Shell *s, const SDL_Event *e)
+{
+    SDL_JoystickID id = e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION ? e->gaxis.which :
+        e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || e->type == SDL_EVENT_GAMEPAD_BUTTON_UP ? e->gbutton.which : 0;
+    if (id) for (int i = 0; i < 2; i++)
+        if (id == local_id(&s->local[i])) return &s->local[i].device;
+    return &s->devices;
 }
 
 void shell_focus(Shell *s, Play *game, const SDL_Event *e)
@@ -167,12 +245,14 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
     front_open(&s->front, s->live, &s->desk.hub, s->rom != NULL, notice);
     if (s->profile.folder) s->front.gallery.folder = join_path(s->profile.folder, "replays/");
     dress(s);
+    devices_start(s);
     open_pad(&s->devices);
     if (s->devices.pad) s->front.input = INPUT_PAD;
 }
 
 void shell_close(Shell *s)
 {
+    for (int i = 0; i < 2; i++) local_leave(s->local + i, NULL);
     close_pad(&s->devices);
     front_close(&s->front);
     desk_close(&s->desk);
@@ -229,7 +309,7 @@ static void hold(Shell *s, int nav, bool down)
 
 static void pad_event(Shell *s, const SDL_Event *e)
 {
-    Devices *d = &s->devices;
+    Devices *d = menu_pad(s, e);
     SDL_JoystickID id = d->pad ? SDL_GetGamepadID(d->pad) : 0;
     if (e->type == SDL_EVENT_GAMEPAD_ADDED) {
         open_pad(d);
@@ -285,7 +365,7 @@ static bool typed(Shell *s, const SDL_KeyboardEvent *key)
 static bool assign(Shell *s, const SDL_Event *e)
 {
     Source kind;
-    const int code = pressed_input(&s->devices, e, &kind);
+    const int code = pressed_input(menu_pad(s, e), e, &kind);
     if (code == PAD_NONE) return e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION;
     if (kind == KEYS) {
         s->front.input = INPUT_KEYBOARD;
@@ -344,6 +424,16 @@ void shell_event(Shell *s, const SDL_Event *e)
         else if (e->user.code < 0) front_browse(&s->front);
         SDL_free(e->user.data1);
         return;
+    }
+    if (e->type == SDL_EVENT_GAMEPAD_REMOVED) {
+        for (int i = 0; i < 2; i++) if (local_id(s->local + i) == e->gdevice.which) {
+            local_leave(s->local + i, NULL);
+            s->held = -1;
+            s->front.good = false;
+            SDL_snprintf(s->front.notice, sizeof s->front.notice, "P%d disconnected. Choose a device to continue.", i + 1);
+        }
+        devices_label(s);
+        front_refresh(&s->front);
     }
     if (s->front.waiting > 0 && assign(s, e)) return;
     switch (e->type) {
@@ -425,8 +515,13 @@ Request shell_step(Shell *s, Play *game)
 {
     if (!s->front.practice.active) desk_poll(&s->desk);
     Request r = step(s);
+    if (r == REQUEST_DEVICE) {
+        choose_device(s);
+        return REQUEST_NONE;
+    }
     if (r == REQUEST_RESUME && s->front.practice.active) {
         PracticeMenu *p = &s->front.practice;
+        if (p->lesson.behavior == PLAYER_TWO && !devices_ready(s)) return REQUEST_NONE;
         TrainingEdit edit = {.lesson = p->lesson, .drop = p->drop ? p->item + 1 : 0, .reset = p->reset};
         const Roster *roster = s->desk.roster;
         bool ok = true;
@@ -448,6 +543,7 @@ Request shell_step(Shell *s, Play *game)
     if (r == REQUEST_CONTROLS) {
         set_controls(s);
         s->profile.prefs.controls = s->live->controls;
+        s->profile.prefs.second = s->live->second;
         for (int i = 0; i < SETTING_COUNT; ++i)
             if (setting_page((Setting)i) == PAGE_CONTROLS) setting_copy(&s->profile.prefs, s->live, (Setting)i);
         save(s);

@@ -92,6 +92,7 @@ typedef struct Cast {
         uint32_t color[PULSE_COLORS];
     } overdrive;
     Word combo[2];
+    Word attacks[4]; /* HP, LP, LK, HK in command table order */
     Word run_table, release_table; /* commands for the press of Run and the release of High Punch; or 0 */
     Word stick_table;              /* and for a direction */
 } Cast;

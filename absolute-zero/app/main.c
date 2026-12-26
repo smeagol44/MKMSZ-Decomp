@@ -139,7 +139,8 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     Pace pace = {d.origin, 0, p->cap};
     bool ok = true, done = false, paused = false, advance_failed = false;
     const char *operation = "session";
-    uint64_t frozen = 0, motor = 0;
+    uint64_t frozen = 0, motor = 0, motors[2] = {0};
+    bool local = false;
     while (!done) {
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
         SDL_Event e;
@@ -151,20 +152,24 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                     break;
                 }
                 shell_focus(shell, level, &e);
+                bool lost = e.type == SDL_EVENT_GAMEPAD_REMOVED &&
+                    (e.gdevice.which == local_id(shell->local) || e.gdevice.which == local_id(shell->local + 1));
                 if (paused) {
                     shell_event(shell, &e);
                     /* Hot-plugging concerns the game's pad as well. */
                     if (e.type != SDL_EVENT_GAMEPAD_ADDED && e.type != SDL_EVENT_GAMEPAD_REMOVED) continue;
                     e.common.timestamp = d.origin + frozen;
-                } else if (shell_pauses(shell, &e)) {
+                } else if (shell_pauses(shell, &e) || (local && (lost || e.type == SDL_EVENT_WINDOW_FOCUS_LOST))) {
                     paused = true;
                     frozen = now;
                     shell_pause(shell, level, true);
+                    if (lost) shell_event(shell, &e);
+                    for (unsigned i = 0; i < 2; ++i) local_clear(shell->local + i, i ? &run.second : clock);
                     /* Nothing stays pressed while the menu is open. */
                     e = (SDL_Event){0};
                     e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
                     e.common.timestamp = d.origin + now;
-                }
+                } else if (lost) shell_event(shell, &e);
             }
             if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
                 Play *next = open_campaign(e.drop.data, false, o->muted, 0, 0, 2, false);
@@ -184,7 +189,13 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                 break;
             }
             if (shell) shell_keep(shell, &before);
-            if (!o->replay && !route_input(&d, &e, clock)) {
+            bool routed = true;
+            if (local && !paused) {
+                routed = local_route(shell->local, &e, clock) && local_route(shell->local + 1, &e, &run.second);
+            }
+            if ((!local || e.type == SDL_EVENT_GAMEPAD_REMOVED || e.type == SDL_EVENT_GAMEPAD_ADDED) && !o->replay)
+                routed = routed && route_input(&d, &e, clock);
+            if (!routed) {
                 operation = "input queue full";
                 ok = SDL_SetError("Input queue capacity exceeded");
                 done = true;
@@ -211,6 +222,14 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                     d.origin += frozen;
                     run.now = frozen = 0;
                 }
+                local = shell->front.practice.active && shell->front.practice.lesson.behavior == PLAYER_TWO;
+                run.second.hz = clock->hz;
+                run.second.tick = clock->tick;
+                for (unsigned i = 0; i < 2; ++i) {
+                    local_clear(shell->local + i, i ? &run.second : clock);
+                    shell->local[i].device.origin = d.origin;
+                }
+                SDL_zero(d.axes);
                 now = last = frozen;
                 shell_pause(shell, level, false);
             }
@@ -251,7 +270,12 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         }
         if (shell && level)
             f.toast = save_step(&saves, shell->profile.folder, level, f.stage, play_requested_clip(level) || save_clip, false);
-        shake(&d, &motor, level && p->rumble && !paused && play_shakes(level), SDL_GetTicksNS());
+        shake(&d, &motor, level && !local && p->rumble && !paused && play_shakes(level), SDL_GetTicksNS());
+        if (shell) {
+            const Fighters *pair = local ? play_fighters(level) : NULL;
+            for (unsigned i = 0; i < 2; i++)
+                shake(&shell->local[i].device, &motors[i], pair && p->rumble && !paused && pair->fighter[i].impact, SDL_GetTicksNS());
+        }
         if (!game) f.view = night_view(&night, &run, p->blend);
         f.digest = run.digest;
         f.late = clock->late;
@@ -291,6 +315,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                       (unsigned long long)f.frames, (unsigned long long)clock->tick,
                       (unsigned long long)clock->late, run.digest, ok);
     save_step(&saves, NULL, NULL, NULL, false, true);
+    if (shell) for (unsigned i = 0; i < 2; ++i) shake(&shell->local[i].device, &motors[i], false, 0);
     shake(&d, &motor, false, 0);
     close_pad(&d);
     printf("frames=%" PRIu64 " submit_fps=%.2f ticks=%" PRIu64 " late=%" PRIu64
