@@ -46,7 +46,18 @@ static bool show(Shell *s, const Options *o, Play *p, const Clip *clip)
 {
     const Settings *look = s->live;
     const unsigned start = clip_first(clip), end = clip->info.ticks;
-    const Uint64 duration = (end - start) * SDL_NS_PER_SECOND / STAGE_HZ;
+    /* Exact multiples of a 60 Hz interval, including rate changes made
+     * before the visible part. Keep fractional nanoseconds until display. */
+    unsigned times[CLIP_WINDOW + 1] = {0}, event = 0;
+    unsigned units = clip->info.start.mode == PLAY_TRAINING ? 4 : 2;
+    for (unsigned i = start; i < end; ++i) {
+        while (event < clip->count && clip->events[event].tick <= i) {
+            if (clip->info.start.mode == PLAY_TRAINING) units = 4u >> clip->events[event].edit.lesson.speed;
+            event++;
+        }
+        times[i - start + 1] = times[i - start] + units;
+    }
+    const Uint64 duration = times[end - start] * SDL_NS_PER_SECOND / 60;
     unsigned tick = 0;
     Transport t = {0};
     Pace pace = {SDL_GetTicksNS(), 0, look->cap};
@@ -77,9 +88,12 @@ static bool show(Shell *s, const Options *o, Play *p, const Clip *clip)
             if (!t.origin) t.origin = now;
             Uint64 elapsed = now - t.origin;
             last = elapsed >= duration;
-            Uint64 scaled = SDL_min(duration, elapsed) * STAGE_HZ;
-            tick = SDL_min(end, start + 1 + (unsigned)(scaled / SDL_NS_PER_SECOND));
-            double alpha = !look->blend || last ? 1 : (double)(scaled % SDL_NS_PER_SECOND) / 1e9;
+            Uint64 scaled = SDL_min(duration, elapsed) * 60;
+            if (tick == start) ++tick;
+            while (tick < end && times[tick - start] * SDL_NS_PER_SECOND <= scaled) ++tick;
+            unsigned prev = times[tick - start - 1];
+            double alpha = !look->blend || last ? 1 : (double)(scaled - prev * SDL_NS_PER_SECOND) /
+                           (1e9 * (times[tick - start] - prev));
             f.front = NULL;
             f.toast = t.paused ? (s->devices.pad ? "Paused    Start to resume    B to quit" :
                                                    "Paused    Space to resume    Esc to quit") : NULL;

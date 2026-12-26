@@ -758,6 +758,7 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
     Character *rival = other ? character_open(other->file.path, reason) : NULL;
     if (other && !rival) SDL_Log("%s can't be loaded: %s", other->file.name, reason);
     x.rival = rival;
+    x.independent = rival && !x.everywhere;
     d->engine = randomizer_open(d->rom, story ? NULL : &o, &x, error, sizeof error);
     bool with_character = character != NULL, with_rival = rival != NULL, with_donor = donor != NULL;
     x.character = x.rival = NULL;

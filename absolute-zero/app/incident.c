@@ -24,7 +24,7 @@ static const char *fighter(int which)
 History *history_open(PlayStart start)
 {
     if (!diagnostics_active()) return NULL;
-    static const char *const modes[] = {"stock", "story", "randomizer", "archipelago", "practice"};
+    static const char *const modes[] = {"stock", "story", "randomizer", "archipelago", "practice", "training"};
     History *h = SDL_calloc(1, sizeof *h);
     if (h) {
         SDL_snprintf(h->start, sizeof h->start,

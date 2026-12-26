@@ -15,11 +15,20 @@ const WessLayout mkmsz_sounds = {
     .module = 0x947C80, .samples = 0x9B0650, .pan_gain = 0xA9DA0, .sfx = 0xA2330, .sfx_count = WESS_SFX_COUNT,
     .events = 0x80173960};
 
+WessLayout stage_sounds(const Stage *stage)
+{
+    WessLayout layout = mkmsz_sounds;
+    if (stage && stage->extension && stage->extension->sound_module)
+        layout.module = stage->extension->sound_module;
+    return layout;
+}
+
 bool sound_open(Stage *stage, size_t size)
 {
     char error[128];
     if (stage->mode != CAMPAIGN_LIVE) return true;
-    if (!wess_bank_load(&stage->bank, stage->rom, size, &mkmsz_sounds, error, sizeof(error))) return false;
+    const WessLayout layout = stage_sounds(stage);
+    if (!wess_bank_load(&stage->bank, stage->rom, size, &layout, error, sizeof(error))) return false;
     wess_sequencer_init(&stage->host.sounds, &stage->bank, NULL, NULL);
     return true;
 }

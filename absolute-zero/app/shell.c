@@ -386,6 +386,11 @@ void shell_pause(Shell *s, Play *game, bool pause)
     s->clock = SDL_GetTicksNS();
     s->held = -1;
     if (pause) {
+        const Fighters *pair = play_fighters(game);
+        if (pair) {
+            s->front.practice.hits = pair->last_hits;
+            s->front.practice.xp = pair->last_xp;
+        }
         front_pause(&s->front);
         open_pad(&s->devices);
         SDL_zeroa(s->devices.axes);
@@ -418,8 +423,24 @@ static Request step(Shell *s)
 
 Request shell_step(Shell *s, Play *game)
 {
-    desk_poll(&s->desk);
+    if (!s->front.practice.active) desk_poll(&s->desk);
     Request r = step(s);
+    if (r == REQUEST_RESUME && s->front.practice.active) {
+        PracticeMenu *p = &s->front.practice;
+        TrainingEdit edit = {.lesson = p->lesson, .drop = p->drop ? p->item + 1 : 0, .reset = p->reset};
+        const Roster *roster = s->desk.roster;
+        bool ok = true;
+        if (p->hero >= native_count)
+            ok = roster && p->hero - native_count < roster->ready && clip_actor(&edit.hero, &roster->member[p->hero - native_count].file);
+        if (p->enemy >= native_count)
+            ok = ok && roster && p->enemy - native_count < roster->ready && clip_actor(&edit.rival, &roster->member[p->enemy - native_count].file);
+        p->drop = p->reset = false;
+        if (!ok || !play_configure(game, edit)) {
+            s->front.good = false;
+            SDL_strlcpy(s->front.notice, ok ? "Collect an item or use Quick Reset." : "Character unavailable.", sizeof s->front.notice);
+            return REQUEST_NONE;
+        }
+    }
     if (s->front.screen == SCREEN_REPLAYS && r != REQUEST_WATCH) gallery_poll(&s->front, false);
     if (r == REQUEST_SETTING) apply_setting(s, game);
     const Cue cue = front_cue(&s->front);
@@ -479,7 +500,8 @@ static bool serve(Shell *s, Play **game)
 
 static Play *load(Shell *s)
 {
-    Play *game = desk_tell(&s->desk, s->rom, s->muted);
+    Play *game = s->front.practice.active ? play_training(s->rom, s->desk.roster, s->muted)
+                                          : desk_tell(&s->desk, s->rom, s->muted);
     if (!game) {
         SDL_Log("Game: %s", SDL_GetError());
         return NULL;
@@ -576,7 +598,7 @@ Play *shell_menu(Shell *s)
             break;
         }
         case REQUEST_LOAD:
-            if (s->profile.pending) {
+            if (s->profile.pending && !s->front.practice.active) {
                 /* Offer what was copied before anything new starts. */
                 bool copied = profile_adopt(&s->profile);
                 if (copied) save(s);
@@ -594,7 +616,11 @@ Play *shell_menu(Shell *s)
                 const char *problem = s->temporary ? rom_problem(s->rom) :
                                       check ? NULL : "Resources unavailable. Choose your ROM to reinstall.";
                 SDL_free(check);
-                if (problem) front_failed(&s->front, SCREEN_ROM, problem);
+                if (s->front.practice.active) {
+                    s->front.practice.active = false;
+                    s->front.leave_label = s->front.leave_text = NULL;
+                    front_failed(&s->front, problem ? SCREEN_ROM : SCREEN_PLAY, problem ? problem : reason);
+                } else if (problem) front_failed(&s->front, SCREEN_ROM, problem);
                 /* The reason helps whoever changes a character. */
                 else if (s->desk.hub.tale.value[CHOICE_FIGHTER] || *s->desk.hub.tale.absent) explain(s, reason, false);
                 else explain(s, s->desk.hub.resume ? "The saved game can't be loaded. Its file was left as it is."
@@ -625,6 +651,10 @@ Play *shell_menu(Shell *s)
 
 void shell_return(Shell *s, const char *problem)
 {
+    if (s->front.practice.active) {
+        s->front.practice = (PracticeMenu){0};
+        s->front.leave_label = s->front.leave_text = NULL;
+    }
     if (s->hosted) {
         s->hosted = false;
         s->front.leave_label = s->front.leave_text = NULL;
@@ -722,6 +752,11 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
     front_nav(&front, NAV_UP);
     front_nav(&front, NAV_ACCEPT);
     SHOT("pause-leave", 1);
+    front_menu(&front);
+    front.practice = (PracticeMenu){.active = true, .lesson = lesson_defaults(), .enemy = 1};
+    front_pause(&front);
+    SHOT("training", 1);
+    front.practice = (PracticeMenu){0};
     front_menu(&front);
     front_story(&front);
     for (int k = 0; k < 40; ++k) front_tick(&front, 1.f / 60);

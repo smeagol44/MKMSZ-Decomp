@@ -50,6 +50,7 @@ static bool settings(void)
     /* Assignments as well, and no two actions share an input. */
     Controls *c = &p.prefs.controls;
     CHECK(c->key[BIND_REPLAY] == SDL_SCANCODE_F6 && c->pad[BIND_REPLAY] == SDL_GAMEPAD_BUTTON_RIGHT_STICK);
+    CHECK(c->key[BIND_RESET] == SDL_SCANCODE_R && c->pad[BIND_RESET] == SDL_GAMEPAD_BUTTON_LEFT_STICK);
     const char legacy[] = "key.run=F6\npad.run=rightstick\n";
     CHECK(SDL_SaveFile("settings.ini", legacy, sizeof legacy - 1));
     Profile prior;
@@ -625,9 +626,12 @@ static bool replay_files(void)
     data[4] ^= 1;
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
-    data[4] = 3; /* future simulation */
+    data[4] = 4; /* future simulation */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
+    data[4] = 3; /* neither Training nor an independent opponent */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
     data[4] = 2; /* no imported player */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));

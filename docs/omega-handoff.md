@@ -104,19 +104,24 @@ The D3D12 failure remains open.
 [Private checks](../absolute-zero/README.md#memory-and-allocation-checks).
 Keep code, overlays and the validated stack layouts in the core. New
 shared data can use Byward regions. Store native-only fields in explicit
-stage state. A loadout can prepare many independent bodies. Only one
-player and one Temple rival are bound. The opponent still uses the
-game's AI. A shared dispatch PC cannot identify a fighter.
+stage state. A loadout can prepare many independent bodies. A shared
+dispatch PC cannot identify a fighter. The optional second pool blocks join
+the ordinary free lists. Preserve original limits for simulation 1 clips.
 
-For Gemini, associate each move, held target and effect with a live
-owner and generation. Release the association on process replacement,
-exit and stage reset. Split the player's single `ActNotes` by owner and
-audit class, targeting, collision, input and sound limits independently.
-An empty imported-player request can add one block per pool lifetime.
-Once linked, those records belong to the normal lists. Keep the stock
-path and revision 1 clips on their original policy. Use the larger
-fixture, both capacity modes, old and new cold playback and repeated
-rewind before changing ownership.
+### Gemini I · two fighters and Training
+
+[Capability table and Gemini II handoff](campaigns/gemini/gemini1.md) ·
+[Private checks](../absolute-zero/README.md#training-and-fighter-ownership).
+Keep the controller, actor and generation together. Inspect the victim's
+stack and the bound child's owner separately. Match setup owns compiled
+resources and the combined sound bank. Stage state owns the pair, move
+notes and command histories. Changes of body and quick resets rebuild the
+room. Retain the two-Jax negative controls, the native Sub-Zero finisher
+against different players and the Fast Monk lethal combo comparison.
+For a second human, start at `training_input` and `drive`. The scripted
+source lacks full player command parity. The stock collision classes still
+assume opposing sides. Keep the 17 extra native players in Training until
+the missing traversal, resource and reaction contracts are verified.
 
 ### Atlas III · engine and application
 
@@ -141,6 +146,9 @@ window is bounded, while preparation time grows with the hidden input prefix.
 Keep compatibility at the logical tick boundary. Native
 thread stacks, guest layouts and machine pointer identities stay private
 to an execution. The existing cartridge save record has its own size contract.
+Format 1 now accepts simulation 3 for Training and independent imported
+rivals. Exercise edits in the hidden prefix and the visible window, both
+dependencies, and original simulation 1 and 2 recordings.
 
 ### Sigma VIII · names and readable source
 

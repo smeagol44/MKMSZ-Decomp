@@ -67,7 +67,7 @@ that can be shared with every reader.
 |---|---|
 | Instruction fetch, services and overlays | Byward keeps the original addresses in an 8 MiB core. Absolute Zero supplies the bank and hooks. Only code inside this core can be hooked. |
 | Interpreted and recovered code sharing data | Use big-endian accessors and 32-bit references. [Regions](../byward/include/byward/regions.h) add data beyond the core with stable guest bases and separately allocated backing. Views expire on resize. Removal ends the identity. |
-| SOUL, Randomizer and the game | A loadout owns the compiled templates. Each stage owns an independent writable copy and the original file fixups. [Pool policy](../absolute-zero/game/pools.c) belongs to the game. Only an imported player's native requests can replenish an empty list. |
+| SOUL, Randomizer and the game | A loadout owns the compiled templates. Each stage owns an independent writable copy and the original file fixups. [Pool policy](../absolute-zero/game/pools.c) belongs to the game. Imported player and independent fighter sessions can replenish empty actor and controller lists once each. Original-pool playback keeps the stock limits. |
 | Native code alone | Stage state owns SOUL notes, texture leases and pool bookkeeping. Use value fields for reversible state. Keep pointers to runtime services and compiled templates out of persistent data. |
 
 A layout change must be outside a speculative comparison. Full local test
@@ -75,6 +75,24 @@ snapshots include the core, hooks, live regions and host state. Suspended
 native call stacks require reconstruction from the entry. User replays
 store inputs and logical checks. Save, clip and network formats never
 acquire an allocator layout. See [the private controls](../absolute-zero/README.md#memory-and-allocation-checks).
+
+### Fighter ownership
+
+[Gemini I](campaigns/gemini/gemini1.md) adds two combatants to the existing
+game extension. [Match](../absolute-zero/soul/fighters.h) describes the
+loaded pair. Each live stage has its own `Fighters` with two controller and
+actor bindings, generations, command history, action notes and child process
+owners. A move number means something only in its owner's compiled cast.
+The victim can execute the attacker's reaction on its own controller.
+[Dispatch](../absolute-zero/randomizer/run.c) resolves that distinction
+before entering [the move runtime](../absolute-zero/soul/act.c).
+
+The opponent can take decisions from a policy or a scripted logical pad.
+The encounter still owns progression. Allegiance still uses the game's
+player and enemy classes. A new body pair gets a fresh stage and its own
+sound bank. A quick reset can reuse the compiled pair. The application
+records inputs and Training edits at simulation boundaries and reconstructs
+the stage for playback. See [the ownership limits](soul-instances.md#gemini-i).
 
 ### Remaining coupling
 
@@ -93,7 +111,9 @@ Known, accepted and worth removing only for a reason:
   and stays as a separate regression.
 - **Checks look inside.** `lockstep`, `lift_compare`, `campaign_paths` and the
   layout tools use the machine of a stage directly, through `stage_machine` and
-  `guest.h`. The application does not.
+  `guest.h`. [Play](../absolute-zero/app/play.c) also reads lift statistics
+  and applies the current Training rules through the stage extension at
+  setup and edit boundaries.
 
 ### Where later work goes
 
@@ -105,7 +125,7 @@ None of this exists yet. The boundaries were drawn so that it has a place.
 | More graphics, audio and input settings | One row in `settings.c` each. The effect belongs in `SceneLook`, `QueueLook`, `MixerLevels` or `Bindings`. |
 | Randomization, SMRE characters | The game's. Placement in `rules/`, characters in `characters/`. They write guest memory between ticks or through a service, never from the renderer, and keep their own random numbers. |
 | Character, move and stage editors | A second program beside `app/` that links `game` and `byward_desktop` |
-| Local cooperative play | The clock has one player's actions. A second needs its own `Devices` and `Clock`, or a player index in `Input`. The game reads a second controller, but whether its scenes support two players is unresearched. |
+| Local cooperative play | The Training probe can drive the opponent from a second input stream. Device assignment, two recorded pads, allies, shared camera and progression remain open. |
 | Rollback networking | Needs a machine that can be copied. With the interpreter alone, `Registers`, RAM and `Hosted` are the whole state. With native code, thread stacks are not in it. Either rebuild them from their records at a tick boundary, which exact layouts bring closer, or resimulate from a checkpoint. |
 | RetroAchievements | The core preserves console offsets in big-endian order. Extra data has a separate lifetime. Read it between ticks. Their N64 memory map and byte order have to be checked, and there is no client code. |
 | Another Midway title | [byward/README.md](../byward/README.md#another-title) |

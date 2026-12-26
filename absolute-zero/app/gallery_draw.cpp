@@ -32,17 +32,21 @@ void card(const Style &s, const Card &item, int offset, float slide, bool chosen
     const auto &info = item.info;
     if (item.valid) {
         const auto *stage = world_stage(int(info.stage));
-        const char *modes[] = {"Story", "Story", "Randomizer", "Archipelago", "Practice"};
+        const char *modes[] = {"Story", "Story", "Randomizer", "Archipelago", "Practice", "Training"};
         char time[32];
-        std::snprintf(time, sizeof time, "%.1f s", double(std::min(info.ticks, unsigned(CLIP_WINDOW))) / 30);
+        const bool training = info.start.mode == decltype(info.start.mode)::PLAY_TRAINING;
+        if (training) std::snprintf(time, sizeof time, "%u ticks", std::min(info.ticks, unsigned(CLIP_WINDOW)));
+        else std::snprintf(time, sizeof time, "%.1f s", double(std::min(info.ticks, unsigned(CLIP_WINDOW))) / 30);
         c.box({right - 88, bottom - 37}, {right - 7, bottom - 7}, 3, fade(0x000000df, a));
         s.words({right - 47, bottom - 22}, 17, fade(WHITE, a), time, FACE_CLEAR, .5f);
         const float size = middle ? 30.f : 23.f;
-        const auto hero = s.name(*info.hero.name ? info.hero.name : "Sub-Zero");
+        const auto hero = s.name(training ? "Training" : *info.hero.name ? info.hero.name : "Sub-Zero");
         s.words({x, bottom + size}, size, fade(edge, a), s.clip(hero, size, w - 12), FACE_PLAIN, .5f);
         std::string caption = stage ? stage->name : "Ending";
-        caption += "   /   ";
-        caption += modes[info.start.mode];
+        if (!training) {
+            caption += "   /   ";
+            caption += modes[info.start.mode];
+        }
         s.words({x, bottom + size * 2.1f}, middle ? 21.f : 17.f, fade(WHITE, a), s.name(caption), FACE_PLAIN, .5f);
     } else s.words({x, bottom + 35}, 22, fade(AMBER, a), s.name("Unreadable replay"), FACE_PLAIN, .5f);
     s.words({x, base - 18}, middle ? 18.f : 16.f, fade(STEEL, a), item.date, FACE_CLEAR, .5f);

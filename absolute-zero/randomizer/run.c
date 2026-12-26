@@ -22,9 +22,11 @@ struct Randomizer {
     Extras extras;
     Regions layout;
     Build build; /* of the character, if there is one */
+    Match match;
+    uint32_t pictures[REWARDS];
     Rival rival; /* and whom he meets in Temple */
     Clothes clothes;
-    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + RIVAL_HOOKS + POOL_KINDS + 1];
+    ExtensionHook hooks[HOOKS + MOVE_HOOKS + FIGHTER_HOOKS + 2 * ACT_HOOKS + RIVAL_HOOKS + POOL_KINDS + 1];
     const ExtensionHook *act_hook; /* the character's among them */
     unsigned act_hooks;
     uint32_t toasty[TOASTY_WIDTH * TOASTY_HEIGHT];
@@ -239,21 +241,77 @@ static const Randomizer *of(const Machine *s)
  * to one stage, never part of a profile, clip or network message. */
 typedef struct {
     RunState run;
-    ActNotes notes;
+    Fighters fighters;
     ExtraPools pools;
 } ExtensionState;
+
+Fighters *fighters(Machine *s)
+{
+    if (!of(s)->match.independent) return NULL;
+    ExtensionState *local = stage_extra(s);
+    return &local->fighters;
+}
+
+static void tale_opened(Machine *s);
+
+const Fighters *training_state(const Stage *stage)
+{
+    Machine *s = (Machine *)(void *)stage;
+    if (!stage || !stage_extension(s) || stage_extension(s)->open != tale_opened || !of(s)->match.training) return NULL;
+    return fighters(s);
+}
+
+/* This source is used by the private combat tests. Device assignment and
+ * recording a second input stream are separate multiplayer work. */
+void training_input(Stage *stage, uint16_t pad)
+{
+    if (!training_state(stage)) return;
+    Machine *s = stage_machine(stage);
+    Fighter *f = &fighters(s)->fighter[1];
+    const Match *match = &of(s)->match;
+    const Word now = word_at(s, 0x2e7dc0) + 1;
+    f->scripted = true;
+    f->previous = f->pad;
+    f->pad = pad;
+    f->pressed = pad & ~f->previous;
+    f->pending = 0;
+    if (!f->actor) return;
+    if (f->pressed & 0x10) f->notes.punch = now;
+    const uint16_t directions[] = {0x1000, 0x4000, 0x8000, 0x2000};
+    for (unsigned i = 0; i < 4; i++) {
+        if (!(f->pressed & directions[i])) continue;
+        for (unsigned j = TOKENS_IN_COMMAND - 1; j; j--) {
+            f->direction[j] = f->direction[j - 1];
+            f->when[j] = f->when[j - 1];
+        }
+        f->direction[0] = (uint8_t)(6 + i);
+        f->when[0] = now;
+    }
+    const bool left = (half_at(s, f->actor + 0x8c) & 0x10) != 0;
+    const uint16_t edges[] = {0x10, 0x80, 0x40, 0x20, 4, 0xf000, 0x10};
+    for (unsigned i = 0; i < match->commands; i++) {
+        const CharacterCommand *k = &match->command[i];
+        const uint16_t edge = k->table == TABLE_RELEASE ? (uint16_t)(f->previous & ~pad) : f->pressed;
+        if (!(edge & edges[k->table] & k->mask) || (pad & k->held) != k->held) continue;
+        if (k->table == TABLE_RUN && !(pad & 8)) continue;
+        if (k->count && (now - f->when[k->count - 1] > (unsigned)k->window ||
+                         memcmp(f->direction, left ? k->left : k->right, k->count))) continue;
+        f->pending = (unsigned)k->move + 1;
+        break;
+    }
+}
 
 ActNotes *act_notes(Machine *s)
 {
     ExtensionState *local = stage_extra(s);
-    return &local->notes;
+    return &local->fighters.fighter[local->fighters.acting].notes;
 }
 
 void act_request(Machine *s, PoolKind kind)
 {
     ExtensionState *local = stage_extra(s);
     const Randomizer *r = of(s);
-    if (r->build.region && !r->extras.original_pools) pool_request(s, &local->pools, kind);
+    if ((r->build.region || r->match.independent) && !r->extras.original_pools) pool_request(s, &local->pools, kind);
 }
 
 static RunState *state(Machine *s)
@@ -586,6 +644,7 @@ static void arrives(Machine *s, Word file, Word address, Word size)
     const Randomizer *r = of(s);
     (void)size;
     if (file != FIGHTER_FILE) return;
+    fighters_open(s, &r->match);
     if (r->build.region) {
         memset(act_notes(s), 0, sizeof(ActNotes));
         build_arrives(s, &r->build, address);
@@ -597,7 +656,8 @@ static void tale_opened(Machine *s)
 {
     const Randomizer *r = of(s);
     if (!regions_copy(&s->regions, &r->layout)) machine_fail(s, "fighter regions", 0);
-    if (r->build.region) act_code(span(s, ACT_DISPATCH, ACT_SIZE));
+    fighters_open(s, &r->match);
+    if (r->build.region || r->match.independent) act_code(span(s, ACT_DISPATCH, ACT_SIZE), r->match.independent);
     if (r->rival.body.region) rival_arrives(s, &r->rival);
 }
 
@@ -617,8 +677,55 @@ static bool beside(Machine *s, Word pc)
         local->pools.pool[pc == VA(ACTOR_RESET) ? ACTOR_POOL : CONTROLLER_POOL].linked = false;
         return false; /* let the original replace both active and free lists */
     }
-    for (unsigned i = 0; i < r->act_hooks; ++i)
-        if (r->act_hook[i].pc == pc) return act_service(s, pc, &r->build.cast);
+    if (r->match.training && pc == VA(AWARD_PC)) {
+        /* Keys share the regular inventory, never a foreign overlay callback. */
+        unsigned item = s->cpu.r[5];
+        if (item == EXTRA_LIFE || item == MANA)
+            stage_call(s, item == MANA ? VA(0x38a58) : VA(0x38a1c), 0, 0, 0, 0);
+        else if (item < REWARDS && reward_info[item].item >= 0) {
+            stage_call(s, VA(INSERT), (Word)reward_info[item].item, 0, 0, 0);
+            stage_call(s, VA(SOUND), PICKED_UP, 0, 0x40, 0);
+        }
+        return true;
+    }
+    if (r->match.independent) {
+        const bool stock_mirror = r->match.training && r->match.start.enemy == SUB_ZERO && r->build.region;
+        const bool opponent = word_at(s, CURRENT) == fighters(s)->fighter[1].controller;
+        if (opponent && stock_mirror && pc == VA(0x4d4c0)) {
+            /* Imported P1 and a native Sub-Zero both occupy kind 4. The
+             * original combo entry must still run on Sub-Zero's stack. */
+            for (unsigned i = 0; i < 2; i++)
+                if (r->build.cast.combo[i] && s->cpu.r[4] == r->build.cast.combo[i])
+                    s->cpu.r[4] = i ? VA(0xb10f0) : VA(0xb10b0);
+        }
+        if (opponent && pc == VA(0x2ba04) && r->rival.normal[RIVAL_NORMALS]) {
+            for (unsigned i = stock_mirror || r->rival.body.region ? 0 : RIVAL_NORMALS; i < RIVAL_STRIKES; i++) {
+                if (s->cpu.r[4] != r->rival.original[i]) continue;
+                s->cpu.r[4] = r->rival.normal[i];
+                break;
+            }
+        }
+        /* Scorpion has null combo roots. Giving the encounter a package
+         * must not inject those chains into a human native Scorpion. */
+        if (r->rival.body.region && pc == VA(0x4d4c0) && r->match.start.hero == SCORPION &&
+            word_at(s, CURRENT) == fighters(s)->fighter[0].controller) return true;
+        if (fighter_service(s, pc, &r->match)) return true;
+    }
+    for (unsigned i = 0; i < r->act_hooks; ++i) {
+        if (r->act_hook[i].pc != pc) continue;
+        if (!r->match.independent) return act_service(s, pc, &r->build.cast);
+        Fighters *p = fighters(s);
+        const unsigned before = p->acting;
+        const unsigned side = fighter_owner(s, word_at(s, CURRENT), act_kind(s, pc));
+        if (side == 2) {
+            s->cpu.r[31] = VA(0x28564);
+            return true;
+        }
+        p->acting = side;
+        const bool handled = act_service(s, pc, side ? &r->rival.body.cast : &r->build.cast);
+        p->acting = before;
+        return handled;
+    }
     if (r->rival.body.region && rival_service(s, pc, &r->rival)) return true;
     return moves_service(s, pc, &r->extras.moves);
 }
@@ -784,6 +891,7 @@ static void fall(Machine *s, Word player)
 static void stepped(Machine *s)
 {
     dress(s);
+    if (of(s)->match.independent) fighter_step(s);
     RunState *t = state(s);
     Progress *run = &t->run;
     const Randomizer *r = of(s);
@@ -893,16 +1001,81 @@ void randomizer_kill(Stage *stage)
 
 /* ---- Opening ------------------------------------------------------------- */
 
+/* A floor slot owns one reusable manager. Re-enter only after the stock
+ * manager has removed its actor, released its texture and marked collection. */
+bool training_drop(Stage *stage, unsigned item)
+{
+    if (!training_state(stage) || item >= REWARDS || item == POWER) return false;
+    Machine *s = stage_machine(stage);
+    Fighters *p = fighters(s);
+    RoomItems *pool = &p->items;
+    unsigned i = 0;
+    while (i < ROOM_ITEMS && (pool->occupied & (1u << i))) ++i;
+    if (i == ROOM_ITEMS || !p->fighter[0].actor) return false;
+    const Randomizer *r = of(s);
+    const RewardInfo *look = reward_info + item;
+    Word record = pool->records + i * PICKUP_SIZE;
+    Word donor = places[world_stage(look->donor_stage)->first + look->donor_index].record;
+    Word hero = p->fighter[0].actor;
+    const int32_t x = (int32_t)word_at(s, hero + 0x2c);
+    int offset = (32 + 16 * (int)i) * 256;
+    if (half_at(s, hero + 0x8c) & 0x10) offset = -offset;
+    if (x + offset < ROOM_LEFT * 256 || x + offset > ROOM_RIGHT * 256) offset = -offset;
+    put32(s, record, (Word)(x + offset));
+    put32(s, record + 4, word_at(s, p->fighter[0].controller + 0x6b4) + 0x3200);
+    put32(s, record + 8, word_at(s, hero + 0x34));
+    put32(s, record + 12, image_word(&r->image, places[0].record + 12));
+    put32(s, record + 16, look->item < 0 ? 2 : 1);
+    put32(s, record + 20, item);
+    put32(s, record + 24, VA(AWARD_PC));
+    put32(s, record + 28, image_word(&r->image, donor + 28));
+    put32(s, record + 32, image_word(&r->image, donor + 32));
+    put32(s, record + 36, r->pictures[item]);
+    put32(s, record + 40, image_word(&r->image, donor + 40));
+    put32(s, record + 44, 0);
+    Word c = pool->manager[i];
+    if (c) stage_call_idle(s, VA(INSTALL_ACTION), c, VA(PICKUP_MANAGER));
+    else {
+        act_request(s, CONTROLLER_POOL);
+        const Word before = word_at(s, CURRENT);
+        put32(s, CURRENT, p->fighter[0].controller);
+        c = stage_call_idle(s, VA(START_PROCESS), 0x15, VA(PICKUP_MANAGER));
+        put32(s, CURRENT, before);
+        if (!c) return false;
+        pool->manager[i] = c;
+    }
+    put32(s, c + CONTROLLER_ARGS, 1);
+    put32(s, c + CONTROLLER_ARGS + 4, record);
+    pool->occupied |= 1u << i;
+    p->drops++;
+    return true;
+}
+
+static void training_start(Machine *s)
+{
+    put16(s, SELECTOR, 1);
+}
+
+static void fighter_stepped(Machine *s)
+{
+    dress(s);
+    fighter_step(s);
+}
+
 Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const Extras *extras, char *error, size_t size)
 {
     Randomizer *r = calloc(1, sizeof *r);
     const char *reason = "no memory";
     if (size) *error = 0;
     if (r) {
+        size_t image_size = IMAGE_SIZE;
         r->rom = rom;
         r->told = !options;
         if (extras) r->extras = *extras;
         const Character *character = r->extras.character;
+        r->match.training = r->extras.training;
+        r->match.independent = r->extras.training || (r->extras.independent && r->extras.rival);
+        r->match.start = r->extras.training ? r->extras.lesson : (Lesson){.hero = SUB_ZERO, .enemy = SCORPION, .behavior = ATTACKING};
         r->clothes = character ? character->clothes : subzero_clothes;
         if (options) r->options = *options;
         reason = "no such run";
@@ -911,14 +1084,47 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             r->image = image_open(rom);
             reason = "no memory";
             if (r->image.data) {
+                if (r->match.training) {
+                    image_open_levels(&r->image);
+                    image_training(&r->image, rom, r->pictures);
+                    Region *records = region_new(&r->layout, ROOM_ITEMS * PICKUP_SIZE);
+                    if (records) r->match.records = records->base;
+                    else image_fail(&r->image, "Training pickups", 0);
+                    const Lesson t = r->match.start;
+                    if (options || !native_fighter(t.hero) || !native_fighter(t.hero)->human || !native_fighter(t.enemy) ||
+                        (character && t.hero != SUB_ZERO) || (r->extras.rival && t.enemy != SCORPION) ||
+                        (t.hero != SUB_ZERO && !native_build(&r->match.body[0], &r->layout, &r->image, t.hero)) ||
+                        (!r->extras.rival && !native_build(&r->match.body[1], &r->layout, &r->image, t.enemy)))
+                        image_fail(&r->image, "Training roster", t.hero);
+                }
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
                 if (character) {
                     if (!options) image_open_levels(&r->image);
+                    if (r->match.training && !r->extras.rival) {
+                        /* Preserve the shared finisher and any stock kind 4
+                         * geometry before applying P1's custom strike boxes. */
+                        const unsigned first = r->match.start.enemy == SUB_ZERO ? 0 : RIVAL_NORMALS;
+                        Region *normal = region_new(&r->layout, RIVAL_STRIKES * 16);
+                        if (!normal) image_fail(&r->image, "Training strikes", 0);
+                        for (unsigned i = first; normal && i < RIVAL_STRIKES; i++) {
+                            const Word at = i == RIVAL_NORMALS ? VA(KNOCKBACK_RECORD) :
+                                            image_word(&r->image, 0xaf484 + 0xc00 + 4 * i);
+                            r->rival.original[i] = at;
+                            r->rival.normal[i] = normal->base + i * 16;
+                            memcpy(normal->bytes + i * 16, rom + (at - 0x7ffff400u), 16);
+                        }
+                    }
                     character_build(&r->build, &r->layout, character, &r->image, rom);
                 }
                 /* Without an imported player the game has its own rival already. */
-                if (!*r->image.error && (character || r->extras.rival)) {
-                    if (rival_build(&r->rival, &r->layout, r->extras.rival, rom)) rival_bind(&r->rival, &r->image);
+                if (!*r->image.error && ((character && !r->match.training) || r->extras.rival)) {
+                    if (r->match.independent && r->extras.rival) {
+                        if (rival_fighter(&r->rival, &r->layout, r->extras.rival, &r->image, rom)) {
+                            rival_bind(&r->rival, &r->image);
+                            r->match.commands = r->extras.rival->commands;
+                            memcpy(r->match.command, r->extras.rival->command, sizeof r->match.command);
+                        } else image_fail(&r->image, "Cannot allocate opponent", 0);
+                    } else if (rival_build(&r->rival, &r->layout, r->extras.rival, rom)) rival_bind(&r->rival, &r->image);
                     else image_fail(&r->image, "Cannot allocate rival data", 0);
                 }
                 for (unsigned i = 0; r->rival.body.region && r->extras.everywhere && i < ENEMY_RECORDS; ++i) image_put(&r->image, enemy_records[i].record, 0x12);
@@ -926,6 +1132,8 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
                 if (r->extras.donor && r->extras.voice >= 0) image_voice(&r->image, rom, r->extras.donor, r->extras.voice);
                 image_outfit(&r->image, &r->extras.outfit, &r->clothes);
+                if (r->match.independent && r->extras.rival && !*r->image.error)
+                    image_size = rival_sounds(&r->rival.body, r->extras.rival, &r->image);
                 r->extras.donor = NULL;
                 r->extras.character = r->extras.rival = NULL;
                 reason = r->image.error;
@@ -937,18 +1145,32 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             unsigned count = first + moves_hooks(&r->extras.moves, r->hooks + first);
             r->act_hook = r->hooks + count;
             r->act_hooks = character ? act_hooks(&r->build.cast, r->hooks + count) : 0;
+            if (r->match.independent) {
+                ExtensionHook more[ACT_HOOKS];
+                const unsigned n = act_hooks(&r->rival.body.cast, more);
+                for (unsigned i = 0; i < n; i++) {
+                    unsigned j = 0;
+                    while (j < r->act_hooks && r->act_hook[j].pc != more[i].pc) ++j;
+                    if (j == r->act_hooks) r->hooks[count + r->act_hooks++] = more[i];
+                }
+            }
             count += r->act_hooks;
-            if (character && !r->extras.original_pools) {
+            if (r->match.training) r->hooks[count++] = (ExtensionHook){VA(AWARD_PC), 0};
+            if (r->match.independent) count += fighter_hooks(r->hooks + count, r->match.training);
+            if ((character || r->match.independent) && !r->extras.original_pools) {
                 r->hooks[count++] = (ExtensionHook){VA(ACTOR_RESET), 0};
                 r->hooks[count++] = (ExtensionHook){VA(CONTROLLER_RESET), 0};
             }
             if (r->rival.body.region) count += rival_hooks(r->hooks + count);
             if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
-            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .state_size = sizeof(ExtensionState), .open = tale_opened, .service = tale_service, .loaded = arrives,
-                                       .stepped = dress};
+            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = image_size, .hooks = r->hooks,
+                                       .sound_module = image_size > IMAGE_SIZE ? IMAGE_SIZE : 0,
+                                       .hook_count = count, .state_size = sizeof(ExtensionState), .open = tale_opened, .started = r->match.training ? training_start : NULL, .service = tale_service, .loaded = arrives,
+                                       .pad = r->match.training ? fighter_pad : NULL,
+                                       .stepped = r->match.independent ? fighter_stepped : dress};
             if (!options) return r;
-            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
+            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = image_size, .hooks = r->hooks,
+                                       .sound_module = image_size > IMAGE_SIZE ? IMAGE_SIZE : 0,
                                        .hook_count = count, .state_size = sizeof(ExtensionState),
                                        .open = opened, .started = started, .service = service, .loaded = arrives,
                                        .pad = pad, .stepped = stepped};
@@ -976,6 +1198,7 @@ void randomizer_close(Randomizer *r)
     free(r->image.data);
     build_free(&r->build);
     rival_free(&r->rival);
+    regions_clear(&r->layout);
     free(r);
 }
 
@@ -1016,7 +1239,7 @@ Stage *randomizer_tell_at(Randomizer *r, unsigned stage, unsigned retry, unsigne
 
 const uint8_t *randomizer_image(const Randomizer *r, size_t *size)
 {
-    *size = IMAGE_SIZE;
+    *size = r->extension.image_size;
     return r->image.data;
 }
 

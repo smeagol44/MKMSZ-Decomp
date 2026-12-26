@@ -263,6 +263,26 @@ static void temple_check(Image *image, uint32_t palette)
     image_expect(image, 0xcc53c, 0x0c01d512, jump_and_link(TEMPLE_AWARD_PC));
 }
 
+/* The original pickup manager expects every selector in the active stage.
+ * Keep the stock file and append self-contained frames from each donor. */
+void image_training(Image *image, const uint8_t *rom, uint32_t pictures[REWARDS])
+{
+    const uint32_t row = FILES + 12 * world_stages[0].resources;
+    const uint32_t from = image_word(image, row), stock = image_word(image, row + 4) - from;
+    Growing g = {image, IMAGE_FILES, 0};
+    grow(&g, rom + from, stock);
+    const uint32_t table = grow(&g, NULL, 4 * REWARDS);
+    for (unsigned i = 0; i < REWARDS && !*image->error; ++i) {
+        if (i == POWER) continue; /* a Randomizer reward only */
+        uint32_t frame = grow_picture(&g, rom, (Reward)i);
+        image_put(image, g.start + table + i * 4, frame);
+        pictures[i] = table / 4 + i;
+    }
+    grow(&g, NULL, 0);
+    image_put(image, row, g.start);
+    image_put(image, row + 4, g.start + g.size);
+}
+
 static void place_pickups(Image *image, const uint8_t *rom, const Plan *plan)
 {
     for (unsigned s = 0; s < WORLD_STAGES; ++s) {

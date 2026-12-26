@@ -45,16 +45,18 @@ void build_arrives(Machine *s, const Build *build, Word address);
  * himself. So the rival gets a body in his own part of memory: that of the
  * game's own fighter, or if there is a `character` that one's. He is the
  * second fighter with pictures and scripts of his own at the same time. How
- * he fights stays the game's business. */
-enum { RIVAL_HOOKS = 5 };
+ * he fights depends on the selected simulation and control source. */
+enum { RIVAL_HOOKS = 5, RIVAL_NORMALS = 16, RIVAL_STRIKES = RIVAL_NORMALS + 1, KNOCKBACK_RECORD = 0xb0e30 };
 typedef struct {
     Build body;
     Word fall, fall_at[RIVAL_HOOKS]; /* the script of his fall, and the pictures that the game picks from it */
+    Word normal[RIVAL_STRIKES], original[RIVAL_STRIKES]; /* independent strike records, indexed by the game selector */
     Word pointer;                    /* the word that tells the game where his file is */
 } Rival;
 /* Prepare as many independent bodies as needed. Binding the one that
  * replaces the original opponent is a separate game policy. */
 bool rival_build(Rival *out, Regions *layout, const Character *character, const uint8_t *clean);
+bool rival_fighter(Rival *rival, Regions *layout, const Character *character, Image *image, const uint8_t *clean);
 void rival_bind(const Rival *rival, Image *image);
 void rival_free(Rival *rival);
 /* A stage has loaded the player's file, or begins. */
@@ -73,6 +75,7 @@ int build_shows(Machine *s, const Build *build, Word actor);
 uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t *at, size_t *size);
 bool character_icons(Image *image, const Character *character, const uint8_t *clean);
 /* The sounds and his voice. */
+size_t rival_sounds(Build *body, const Character *character, Image *image);
 void character_sounds(Build *out, const Character *character, Image *image);
 /* The event that says what a character has for one of the occasions of his voice. */
 unsigned character_voice(int occasion);

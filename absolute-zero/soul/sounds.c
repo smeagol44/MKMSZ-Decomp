@@ -4,6 +4,7 @@
  * Each takes one recording of his. */
 #include "build.h"
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum {
@@ -177,4 +178,129 @@ void character_sounds(Build *b, const Character *c, Image *image)
         half(data + VOICES + 2 * i, full ? said[i].descriptor : 0);
         if (full) memmove(data + EVENTS + EVENT_SIZE * said[i].event, data + EVENTS + EVENT_SIZE * b->cast.sound[c->voice[i]].event[0], EVENT_SIZE);
     }
+}
+
+/* The spare cartridge chains cannot hold two full voices. Append a larger
+ * control module to the private session image. Existing event numbers and
+ * sample offsets keep their meanings. Only the rival's book refers to the
+ * new events. Both the simulation and the device read the very same bank. */
+static unsigned rounded(unsigned n) { return (n + 7u) & ~7u; }
+
+size_t rival_sounds(Build *body, const Character *c, Image *image)
+{
+    enum { MODULE = PATCHES - 0x38, SEQUENCE = EVENTS - 32, BOOK = 264 };
+    const unsigned patches = image_word(image, MODULE + 0x24) >> 16;
+    const unsigned parts = image_word(image, MODULE + 0x28) >> 16;
+    const unsigned waves = image_word(image, MODULE + 0x2c) >> 16;
+    const unsigned events = (TRACKS - EVENTS) / EVENT_SIZE;
+    const unsigned loops = WAVES + waves * WAVE_SIZE;
+    if (rounded(PATCHES + 4 * patches) != PARTS || rounded(PARTS + PART_SIZE * parts) != WAVES ||
+        loops + 8 + waves * BOOK > SEQUENCE || image_word(image, MODULE) != 0x534e3634 ||
+        image_word(image, SEQUENCE) != 0x53534551) {
+        image_fail(image, "Unexpected sound module", MODULE);
+        return 0;
+    }
+    unsigned layers = 0, extra = 0;
+    size_t sample_bytes = 0, track_bytes = 0;
+    for (unsigned i = 0; i < c->waves; ++i) sample_bytes += 2u * (size_t)c->wave[i].sound.count;
+    for (unsigned i = 0; i < c->sounds; ++i) {
+        layers += (unsigned)c->sound[i].layers;
+        if (c->sound[i].layers) ++extra;
+    }
+    for (unsigned i = 0; i < events; ++i) {
+        unsigned row = EVENTS + EVENT_SIZE * i;
+        unsigned from = image_word(image, row + 8), size = image_word(image, row + 4);
+        if (from > IMAGE_SIZE - TRACKS || size > IMAGE_SIZE - TRACKS - from) {
+            image_fail(image, "Sound track outside session", i);
+            return 0;
+        }
+        track_bytes += size;
+    }
+    const unsigned patch = 0x38, part = rounded(patch + 4 * (patches + layers));
+    const unsigned wave = rounded(part + PART_SIZE * (parts + layers));
+    const unsigned loop = wave + WAVE_SIZE * (waves + c->waves);
+    const unsigned seq = loop + SEQUENCE - loops + BOOK * c->waves;
+    const unsigned table = seq + 32, payload = table + EVENT_SIZE * (events + extra);
+    /* Two VLQs of at most four bytes and five command bytes per note.
+     * Include the track's header, volume, terminator and alignment. */
+    size_t total = IMAGE_SIZE + payload + track_bytes + layers * (HEAD + 8 + 13 * PLAYS_MOST) + sample_bytes;
+    if (total > UINT32_MAX) {
+        image_fail(image, "Opponent bank too large", 0);
+        return 0;
+    }
+    uint8_t *data = realloc(image->data, total);
+    if (!data) {
+        image_fail(image, "No memory for opponent sounds", 0);
+        return 0;
+    }
+    image->data = data;
+    uint8_t *out = data + IMAGE_SIZE;
+    memset(out, 0, total - IMAGE_SIZE);
+    memcpy(out, data + MODULE, patch);
+    whole(out + 0x18, seq - patch);
+    half(out + 0x24, patches + layers);
+    half(out + 0x28, parts + layers);
+    half(out + 0x2c, waves + c->waves);
+    memcpy(out + patch, data + PATCHES, patches * 4);
+    memcpy(out + part, data + PARTS, parts * PART_SIZE);
+    memcpy(out + wave, data + WAVES, waves * WAVE_SIZE);
+    memcpy(out + loop, data + loops, SEQUENCE - loops);
+    half(out + loop + 6, waves + c->waves);
+    /* SN64 has one book per wave even for PCM, which ignores the book. */
+    for (unsigned i = 0; i < c->waves; ++i)
+        memcpy(out + seq - (i + 1) * BOOK, data + SEQUENCE - BOOK, BOOK);
+    memcpy(out + seq, data + SEQUENCE, 32 + events * EVENT_SIZE);
+    half(out + seq + 14, events + extra);
+    whole(out + seq + 24, (events + extra) * EVENT_SIZE);
+    unsigned at = payload;
+    for (unsigned i = 0; i < events; ++i) {
+        unsigned row = EVENTS + i * EVENT_SIZE, size = image_word(image, row + 4);
+        memcpy(out + at, data + TRACKS + image_word(image, row + 8), size);
+        whole(out + table + i * EVENT_SIZE + 8, at - payload);
+        at += size;
+    }
+    unsigned next = events, used = 0;
+    for (unsigned i = 0; i < c->sounds; ++i) {
+        const CharacterSound *from = c->sound + i;
+        CastSound *sound = body->cast.sound + i;
+        sound->plain = from->plain;
+        sound->count = 1;
+        sound->event[0] = (uint16_t)(from->game >= 0 ? from->game : 0);
+        if (!from->layers) continue;
+        const unsigned start = at;
+        for (int j = 0; j < from->layers; ++j, ++used) {
+            const SoundLayer *l = &from->layer[j];
+            uint8_t *p = out + patch + 4 * (patches + used);
+            p[0] = 1;
+            half(p + 2, parts + used);
+            uint8_t record[PART_SIZE] = {0x64, (uint8_t)l->level, 0x40, 0, NOTE_KEY, 0, 0, 127, 0, 0,
+                                         0, 0, 0, 2, 125, 0, 0, 10, 127, 127};
+            half(record + 10, waves + (unsigned)l->wave);
+            memcpy(out + part + PART_SIZE * (parts + used), record, PART_SIZE);
+            at += track(out + at, l, patches + used);
+        }
+        uint8_t *row = out + table + EVENT_SIZE * next;
+        half(row, (unsigned)from->layers);
+        whole(row + 4, at - start);
+        whole(row + 8, start - payload);
+        sound->event[0] = (uint16_t)next++;
+    }
+    for (unsigned i = 0; i < c->sounds; ++i) {
+        const CharacterSound *from = c->sound + i;
+        if (!from->any_count) continue;
+        CastSound *sound = body->cast.sound + i;
+        sound->count = (uint8_t)from->any_count;
+        for (int j = 0; j < from->any_count; ++j) sound->event[j] = body->cast.sound[from->any[j]].event[0];
+    }
+    for (unsigned i = 0; i < c->waves; ++i) {
+        const SoulSound *s = &c->wave[i].sound;
+        uint8_t *w = out + wave + WAVE_SIZE * (waves + i);
+        whole(w, IMAGE_SIZE + at - SAMPLES);
+        whole(w + 4, 2u * (unsigned)s->count);
+        w[8] = 1;
+        whole(w + 12, (uint32_t)(int32_t)lround(1200 * log2((double)s->rate / CENTER_RATE)));
+        whole(w + 16, ~0u);
+        for (int k = 0; k < s->count; ++k, at += 2) half(out + at, (uint16_t)s->samples[k]);
+    }
+    return IMAGE_SIZE + at;
 }

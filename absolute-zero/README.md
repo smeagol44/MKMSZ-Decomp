@@ -167,6 +167,30 @@ python3 absolute-zero/tests/strides.py "$b/takes" "$ROM" "$HOME/.local/share/Abs
 python3 absolute-zero/archipelago/tests/player_files.py "$AP_ROOT" "$b/player_files"
 ```
 
+### Training and fighter ownership
+
+Start with [the player guide](RUN.md#training) and the
+[Gemini I native roster and handoff](../docs/campaigns/gemini/gemini1.md).
+Use clean imports from the installed roster. The quick run covers the
+two Jax inputs, failed commands, recovery, combos, item limits and a
+Temple rival. Add `--sweep` for the native and imported roster matrix.
+
+```sh
+python3 absolute-zero/tests/gemini.py "$b/probe" "$ROM" "$PROFILE/characters" --sweep
+```
+
+Set `PROFILE` to the disposable installation folder containing the two
+resource packs and the 28 original imports. The installation test above
+runs `installed_test training` and `installed_test watch-training` in
+separate processes. To repeat those commands manually, run them in that
+folder. The first writes `training.azclip`. For a private cross-build check
+run the following in a fresh process on each target using its own matching
+installation. The reader verifies all visible ticks without a window.
+
+```sh
+"$b/absolute-zero" --verify-clip "$PROFILE/training.azclip" "$PROFILE"
+```
+
 ### Instant replay
 
 See [player controls and local storage](RUN.md#instant-replay) and the

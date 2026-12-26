@@ -573,7 +573,7 @@ static void step_strikes(void *context, SoulStep *s)
 
 static void combos(Build *b, const Character *c, Image *image)
 {
-    enum { ROOTS = 0xa1c70, KICK_ROOT = 0xa1ce8, KNOCKBACK_STRIKE = 0xb1a30, DAMAGE = 10, OPTION = 16, LAST = 0x80 };
+    enum { ROOTS = 0xa1c70, KICK_ROOT = 0xa1ce8, KNOCKBACK_STRIKE = KNOCKBACK_RECORD + 0xc00, DAMAGE = 10, OPTION = 16, LAST = 0x80 };
     static const uint32_t stock[2] = {0x800b10b0, 0x800b10f0};
     align(b, 16);
     const Word base = HERE(b);
@@ -585,8 +585,11 @@ static void combos(Build *b, const Character *c, Image *image)
         put(b, o->then >= 0 ? base + OPTION * (Word)o->then : (Word)o->wait);
     }
     for (int i = 0; i < 2; ++i)
-        if (c->combo[i] >= 0) image_expect(image, i ? KICK_ROOT : ROOTS, stock[i], base + OPTION * (Word)c->combo[i]);
-    if (c->knockback_damage && !*image->error) image->data[KNOCKBACK_STRIKE + DAMAGE] = (uint8_t)c->knockback_damage;
+        if (c->combo[i] >= 0) {
+            b->cast.combo[i] = base + OPTION * (Word)c->combo[i];
+            if (image) image_expect(image, i ? KICK_ROOT : ROOTS, stock[i], b->cast.combo[i]);
+        }
+    if (image && c->knockback_damage && !*image->error) image->data[KNOCKBACK_STRIKE + DAMAGE] = (uint8_t)c->knockback_damage;
 }
 
 /* The blows that everybody has. The game keeps their records for the player alone; only how far
@@ -810,6 +813,40 @@ static void falls(const Body *y, Image *image)
         image_expect(image, ROM(picks[i].at), 0x24420000 | 4 * picks[i].frame, 0x24420000 | pick(y, start, i));
 }
 
+static void programs(Body *y, Drawings *d)
+{
+    Build *b = y->b;
+    Cast *cast = &b->cast;
+    const Character *c = y->c;
+    arts(b, c, d);
+    cast->arts = c->arts;
+    cast->effects = c->effects;
+
+    /* Moves and what hangs on them. */
+    cast->moves = c->moves;
+    for (unsigned i = 0; i < c->moves; ++i) {
+        CastMove *m = &cast->move[i];
+        memcpy(m->v, c->move[i].v, sizeof m->v);
+        m->gate = gates[m->v[MOVE_POWER]];
+        if (m->v[MOVE_GRAB] >= 0) cast->grab = (int)i;
+        if (m->v[MOVE_PROGRAM] >= 0) {
+            Character view = {.book = {.step = cast->book}};
+            character_steps(&view, m->v[MOVE_PROGRAM], step_strikes, &(Walk){b, m, y});
+        }
+    }
+    cast->shots = c->shots;
+    memcpy(cast->shot, c->shot, sizeof cast->shot);
+    for (unsigned i = 0; i < c->shots; ++i) {
+        const int32_t strike = cast->shot[i][SHOT_STRIKE], checks = cast->shot[i][SHOT_CHECKS];
+        strike_part(b, strike);
+        strike_part(b, cast->shot[i][SHOT_BLAST]);
+        for (int32_t k = checks; k >= 0 && cast->book[k].form != SOUL_NONE; ++k)
+            strike_record(b, cast->book[k].v, cast->book[strike].v, &cast->book[k].v[STRIKE_PLACE]);
+    }
+    cast->reactions = c->reactions;
+    memcpy(cast->reaction, c->reaction, sizeof cast->reaction);
+}
+
 void character_build(Build *b, Regions *layout, const Character *c, Image *image, const uint8_t *clean)
 {
     enum { PATCHED_RATE = 0x2f7a0, FILE_BASE = 0xa0f34, TRANSFER_LIMIT = 0x4b654 };
@@ -845,33 +882,7 @@ void character_build(Build *b, Regions *layout, const Character *c, Image *image
     for (int i = 0; i < BODY_COLORS; ++i) half_to(file + FIGHTER_PALETTE + 2 * i, c->body_color[i]);
     falls(y, image);
 
-    arts(b, c, d);
-    cast->arts = c->arts;
-    cast->effects = c->effects;
-
-    /* Moves and what hangs on them. */
-    cast->moves = c->moves;
-    for (unsigned i = 0; i < c->moves; ++i) {
-        CastMove *m = &cast->move[i];
-        memcpy(m->v, c->move[i].v, sizeof m->v);
-        m->gate = gates[m->v[MOVE_POWER]];
-        if (m->v[MOVE_GRAB] >= 0) cast->grab = (int)i;
-        if (m->v[MOVE_PROGRAM] >= 0) {
-            Character view = {.book = {.step = cast->book}};
-            character_steps(&view, m->v[MOVE_PROGRAM], step_strikes, &(Walk){b, m, y});
-        }
-    }
-    cast->shots = c->shots;
-    memcpy(cast->shot, c->shot, sizeof cast->shot);
-    for (unsigned i = 0; i < c->shots; ++i) {
-        const int32_t strike = cast->shot[i][SHOT_STRIKE], checks = cast->shot[i][SHOT_CHECKS];
-        strike_part(b, strike);
-        strike_part(b, cast->shot[i][SHOT_BLAST]);
-        for (int32_t k = checks; k >= 0 && cast->book[k].form != SOUL_NONE; ++k)
-            strike_record(b, cast->book[k].v, cast->book[strike].v, &cast->book[k].v[STRIKE_PLACE]);
-    }
-    cast->reactions = c->reactions;
-    memcpy(cast->reaction, c->reaction, sizeof cast->reaction);
+    programs(y, d);
     for (unsigned i = 0; i < c->reactions; ++i) image_expect(image, REACTION_TABLE + 4u * reaction_slots[i], 0x8004e0c0, act_start(ACT_REACTION, i));
     combos(b, c, image);
     normals(c, image);
@@ -924,7 +935,43 @@ void build_arrives(Machine *s, const Build *b, Word address)
 
 /* ---- The rival ------------------------------------------------------------ */
 
-static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8_t *clean, Word initial)
+/* P2 uses a separate set of normal records. Use the same selector
+ * mapping and baseline rules as P1, without inheriting P1's geometry or
+ * changing a native Scorpion in the other slot. */
+static void rival_normals(Rival *r, const Character *c, const uint8_t *clean)
+{
+    const int box_index[] = {2, 3, 0, 1, 5, 7, 9, 8, 6, 11, 10, 13, 12, 4, -1, -1};
+    const Word lists = ROM(0x800af340);
+    const Word player = ROM(word_from(clean + lists + 4 * 4));
+    const Word host = ROM(word_from(clean + lists + 4 * 0x12));
+    Build *b = &r->body;
+    align(b, 4);
+    for (unsigned i = 0; i < RIVAL_NORMALS; i++) {
+        const Word at = ROM(word_from(clean + player + 4 * i));
+        r->original[i] = word_from(clean + host + 4 * i);
+        r->normal[i] = HERE(b);
+        const int16_t *box = box_index[i] < 0 ? NULL : c->strike[box_index[i]];
+        if (box && box[2]) {
+            put(b, (Word)box[0] << 16 | ((Word)box[1] & 0xffff));
+            put(b, (Word)box[2] << 16 | (Word)box[3]);
+        } else {
+            put(b, word_from(clean + at));
+            put(b, word_from(clean + at + 4));
+        }
+        put(b, word_from(clean + at + 8));
+        put(b, word_from(clean + at + 12));
+    }
+    /* combo_run uses the shared knockback record after the opener. */
+    r->original[RIVAL_NORMALS] = 0x80000000u | KNOCKBACK_RECORD;
+    r->normal[RIVAL_NORMALS] = HERE(b);
+    uint8_t *record = room(b, 16);
+    if (record) {
+        memcpy(record, clean + KNOCKBACK_RECORD + 0xc00, 16);
+        if (c->knockback_damage) record[10] = (uint8_t)c->knockback_damage;
+    }
+}
+
+static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8_t *clean, Word initial, Image *duel)
 {
     Build *b = &r->body;
     memset(r, 0, sizeof *r);
@@ -942,7 +989,11 @@ static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8
     if (c) {
         y->c = c;
         y->b = b;
-        y->silent = true;
+        y->silent = !duel;
+        if (duel) {
+            y->say = (HERE(b) - 0x8009f95cu) / 4;
+            put(b, act_start(ACT_SAY, 0));
+        }
         body(y);
         his_file(y, clean + FIGHTER_FILE_ROM);
         file = b->region->bytes; /* body and his_file can both grow the region */
@@ -954,6 +1005,34 @@ static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8
         const int fall = character_animation(c, "knockdown");
         if (fall >= 0) r->fall = y->token[c->animation[fall].first];
         for (unsigned i = 0; r->fall && i < RIVAL_HOOKS; ++i) r->fall_at[i] = r->fall + pick(y, r->fall, i);
+        if (duel) {
+            Cast *cast = &b->cast;
+            Drawings *d = calloc(1, sizeof *d);
+            cast->book = malloc((c->book.count + 1) * sizeof *cast->book);
+            if (!d || !cast->book) {
+                free(d);
+                free(y);
+                return false;
+            }
+            memcpy(cast->book, c->book.step, c->book.count * sizeof *cast->book);
+            cast->grab = -1;
+            cast->animations = c->animations;
+            for (unsigned i = 0; i < c->animations; ++i)
+                cast->animation[i] = (CastAnimation){y->token[c->animation[i].first], c->animation[i].frames};
+            programs(y, d);
+            free(d);
+            combos(b, c, NULL);
+            rival_normals(r, c, clean);
+            for (unsigned i = 0; i < c->reactions; i++) {
+                const Word at = REACTION_TABLE + 4u * reaction_slots[i];
+                if (image_word(duel, at) != act_start(ACT_REACTION, i))
+                    image_expect(duel, at, 0x8004e0c0, act_start(ACT_REACTION, i));
+            }
+            for (unsigned i = 0; i < 2; i++)
+                if (cast->combo[i]) image_put(duel, (i ? 0xa1cd8u : 0xa1c60u) + 4 * 0x12, cast->combo[i]);
+            memcpy(cast->throw_sound, c->throw_sound, sizeof cast->throw_sound);
+            cast->sounds = c->sounds;
+        }
     } else {
         r->fall = b->at + word_from(file + 4 * 0x1e);
         for (unsigned i = 0; i < RIVAL_HOOKS; ++i) r->fall_at[i] = r->fall + 4 * picks[i].frame;
@@ -972,12 +1051,18 @@ bool rival_build(Rival *r, Regions *layout, const Character *c, const uint8_t *c
      * and rebuild in the next fitting gap. The minimum strictly increases.
      * A real allocation failure or invalid body is final. */
     Word initial = FROZEN_PALETTE + PALETTE_BYTES;
-    while (!try_rival(r, layout, c, clean, initial)) {
+    while (!try_rival(r, layout, c, clean, initial, NULL)) {
         initial = r->body.retry_size;
         rival_free(r);
         if (!initial) return false;
     }
     return true;
+}
+
+bool rival_fighter(Rival *r, Regions *layout, const Character *c, Image *image, const uint8_t *clean)
+{
+    /* Always built last, so there is no neighboring allocation to grow into. */
+    return try_rival(r, layout, c, clean, FROZEN_PALETTE + PALETTE_BYTES, image);
 }
 
 void rival_bind(const Rival *r, Image *image)

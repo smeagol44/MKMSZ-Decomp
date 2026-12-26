@@ -25,6 +25,8 @@
  *              a character, the state of the player's file whose script he is in
  *         [--extras turn,attack,specials,jump,run] other controls, with --seed
  *         [--outfit MODE] a value of the outfit's choice
+ *         [--meters HERO:ENEMY:ENERGY] Training rules [--listen 1] print sound requests
+ *         [--training HERO:ENEMY:POLICY] kinds in hex; [--drop STEP:REWARD,...] [--pad2 STEPS:PAD,...]
  *         [--character PACKAGE] with --seed
  *         [--rival PACKAGE] who stands in for Temple's Scorpion, with --seed
  *         [--everywhere 1] and for every other enemy
@@ -40,6 +42,7 @@
 #include "moment.h"
 #include "stage_digest.h"
 #include "run.h"
+#include "sound.h"
 #include "voice.h"
 #include "visual.h"
 #include <byward/lift.h>
@@ -359,6 +362,12 @@ static void report(const Stage *s, const Plan *plan)
     puts("");
 }
 
+static void listen(void *context, const Sound *sound)
+{
+    (void)context;
+    if (sound->kind == SOUND_PLAY) printf("%u sound %d\n", sound->step, sound->event);
+}
+
 int main(int argc, char **argv)
 {
     const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *foes = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
@@ -368,7 +377,11 @@ int main(int argc, char **argv)
     const char *package = NULL, *opponent = NULL;
     int doing = -1, facing = -1;
     Moment moment = {0};
-    bool everywhere = false;
+    bool everywhere = false, training = false;
+    const char *drops = NULL, *second = NULL;
+    unsigned other_steps = 0, other_pad = 0;
+    Lesson lesson = lesson_defaults();
+    bool hear = false;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *debris = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0, difficulty = 2;
     uint32_t trace = 2166136261u;
@@ -397,6 +410,26 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
         else if (!strcmp(argv[i], "--character")) package = argv[i + 1];
         else if (!strcmp(argv[i], "--rival")) opponent = argv[i + 1];
+        else if (!strcmp(argv[i], "--listen")) hear = atoi(argv[i + 1]) != 0;
+        else if (!strcmp(argv[i], "--meters")) {
+            unsigned a, b, c;
+            if (sscanf(argv[i + 1], "%u:%u:%u", &a, &b, &c) != 3 || a >= METERS || b >= METERS || c >= METERS) return 2;
+            lesson.player_health = (uint8_t)a;
+            lesson.enemy_health = (uint8_t)b;
+            lesson.energy = (uint8_t)c;
+        }
+        else if (!strcmp(argv[i], "--pad2")) second = argv[i + 1];
+        else if (!strcmp(argv[i], "--drop")) drops = argv[i + 1];
+        else if (!strcmp(argv[i], "--training")) {
+            unsigned hero, enemy, mode;
+            if (sscanf(argv[i + 1], "%x:%x:%u", &hero, &enemy, &mode) != 3 || hero >= NATIVE_KINDS || enemy >= NATIVE_KINDS || mode >= BEHAVIORS) return 2;
+            lesson.hero = (uint8_t)hero;
+            lesson.enemy = (uint8_t)enemy;
+            lesson.behavior = (uint8_t)mode;
+            training = true;
+            retry = 0;
+            seed = "A";
+        }
         else if (!strcmp(argv[i], "--everywhere")) everywhere = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--donor")) donor = argv[i + 1];
         else if (!strcmp(argv[i], "--outfit")) outfit = atoi(argv[i + 1]);
@@ -431,10 +464,10 @@ int main(int argc, char **argv)
         if (opponent && !rival) return fprintf(stderr, "%s\n", reason), 1;
         if (fill && (!fill_sprites(character) || !fill_sprites(rival)))
             return fprintf(stderr, "Need two imported fighters and space to expand both\n"), 1;
-        const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
+        const Extras x = {.training = training, .lesson = lesson, .independent = option(options, "independent"), .moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
                           .outfit = {outfit, 60}, .character = character, .rival = rival, .everywhere = everywhere, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
-        const bool tale = option(options, "tale");
+        const bool tale = training || option(options, "tale");
         r = randomizer_open(rom, tale ? NULL : &o, &x, error, sizeof error);
         free((void *)(uintptr_t)x.donor);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
@@ -458,6 +491,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "open: %s\n", stage_error(s));
         return 1;
     }
+    if (hear) stage_listen(s, listen, NULL);
     Visual *v = visual_open(s);
     const LiftStats begin = lift_stats(stage_machine(s));
     printf("native functions %u of %u\n", begin.live, begin.functions);
@@ -469,6 +503,24 @@ int main(int argc, char **argv)
         if (end) run = *end ? end + 1 : end;
         while (steps--) {
             ++step;
+            if (second) {
+                if (!other_steps && *second) {
+                    if (sscanf(second, "%u:%x", &other_steps, &other_pad) != 2 || !other_steps) return 2;
+                    second = strchr(second, ',');
+                    second = second ? second + 1 : "";
+                }
+                training_input(s, (uint16_t)(other_steps ? other_pad : 0));
+                if (other_steps) --other_steps;
+            }
+            if (drops) {
+                unsigned when, what;
+                if (sscanf(drops, "%u:%u", &when, &what) != 2) return 2;
+                if (when == step) {
+                    if (!training_drop(s, what)) return fprintf(stderr, "cannot place item %u\n", what), 1;
+                    drops = strchr(drops, ',');
+                    if (drops) ++drops;
+                }
+            }
             poke(stage_machine(s), sets, step);
             if (step >= weak) weaken(stage_machine(s));
             const Word fighter = heal && step % heal == 0 ? word_at(stage_machine(s), 0x802c1ac0) : 0;
@@ -511,6 +563,23 @@ int main(int argc, char **argv)
                 for (int k = 0; k < t->enemy_count; ++k)
                     printf(" [%d %d hp %d act %x y %d]", t->enemies[k].kind, t->enemies[k].x, t->enemies[k].health, t->enemies[k].action, t->enemies[k].y);
                 puts("");
+                if (training) {
+                    const Fighters *pair = training_state(s);
+                    Machine *m = stage_machine(s);
+                    unsigned active[2] = {0}, shots[2] = {0};
+                    for (unsigned j = 0; j < FIGHTER_PROCESSES; j++) {
+                        const FighterBinding *b = &pair->child[j];
+                        if (!b->process) continue;
+                        active[b->side]++;
+                        unsigned type = half_at(m, b->process + 0x6d8);
+                        if (type == 0x700 || type == 0x800) shots[b->side]++;
+                    }
+                    printf("%u pair %u:%u shots %u:%u energy %u:%u hits %u xp %u floor %x slots", step,
+                           active[0], active[1], shots[0], shots[1], t->mana,
+                           half_at(m, pair->fighter[1].controller + 0x656), pair->last_hits, pair->last_xp, pair->items.occupied);
+                    for (unsigned j = 0; j < 10; ++j) printf(" %d", t->slots[j]);
+                    puts("");
+                }
                 if (r && run_state(s)) report(s, randomizer_plan(r));
             }
             if (step >= poses) told_pose(s, r ? randomizer_build(r) : NULL, character, step, pad, step == poses);

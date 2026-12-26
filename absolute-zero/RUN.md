@@ -58,6 +58,7 @@ The mouse works everywhere too.
 | Inventory | I | Back / View |
 | Pause | Escape | Start |
 | Save Replay | F6 | Click the right stick |
+| Quick Reset in Training | R | Click the left stick |
 | Fullscreen | F11 | Pause, Options |
 | Diagnostics | F1 | |
 | Cycle frame rate limit, motion smoothing | F2, F3 | Pause, Options |
@@ -69,12 +70,54 @@ Pause holds the game and its sound. The program starts Vulkan
 first on Windows too. The reported D3D12 crash in duel mode is still open,
 and `--gpu d3d12` exists for deliberate comparison.
 
+## Training
+
+Choose **Play → Training**. You start as Sub-Zero in Temple with a stationary
+Monk, infinite health on both sides, infinite energy and half speed.
+Walk right to close the gap. The normal attack, block, throw, recovery,
+inventory and power controls apply. The session starts with all powers.
+Experience stays in this room. It never changes your campaign, Randomizer
+or Archipelago progress.
+
+Press **Escape** or **Start** and use left or right to change a setting.
+Resume applies your selections. Both lists include installed fighters.
+Choose the same one twice for a mirror match. Native guest fighters are
+exclusive to Training. Try these from a standing start.
+
+| Try | Input |
+|---|---|
+| Strong Monk, close | High kick twice |
+| Quan Chi, close | High punch twice, then back + high punch |
+| Sareena, close | High punch, down + high punch, high punch twice |
+| Water God, Fire God, Guard, Kia, Jataaka, Quan Chi, Sareena | Hold Run, press High Punch for a Training adaptation of a native attack |
+| Jax, at range | Back, forward, high punch |
+
+Some native guests have limited air attacks or no safe ground throw.
+A close low punch stays a punch for those fighters. Shinnok ignores
+ordinary damage even on Normal. Staff Monk is an opponent only.
+
+- **Static** leaves hit reactions and recovery intact. **Jump**, **Block**,
+  **Follow** and **Attack** repeat a simple behavior when the opponent is free.
+- **Normal** allows knockouts. Both fighters return after a short delay.
+  **Recharge** restores a point every three simulation ticks while alive.
+  **Infinite** lets you keep practicing through an otherwise lethal hit.
+- **Simulation speed** changes the number of ticks played each second to
+  15, 30 or 60. The number of ticks in an input window stays the same.
+- **Spawn item** places the selected item nearby. Use the normal interaction
+  button to collect it. Collect or clear the eight floor items before placing
+  more. Keys go in the inventory. The room has no stage exits.
+- **Quick Reset** clears loose items and starts a fresh fight with the
+  current settings. **Reset Training** also restores the original choices.
+  Changing a fighter starts a fresh fight. The pause screen shows the last
+  combo's hit count and XP on Resume when available.
+
 ## Instant replay
 
-Press **F6** or **click the right stick** in Story, Randomizer or Archipelago.
+Press **F6** or **click the right stick** in Story, Training, Randomizer or Archipelago.
 **Replay saved** confirms the write. **Pause → Save Replay** does the same
-thing. You get the last 15 seconds of play, or everything since starting
-if less. Pausing costs no time. You can save overlapping clips. A new game,
+thing. You get up to 450 simulation ticks. That's 15 seconds at normal
+speed, 30 at half speed or 7.5 at double speed. Training clips include
+changes to fighters, rules, items and resets, and play at the recorded rates. Pausing costs no time. You can save overlapping clips. A new game,
 manual restart or new stage chosen from the map starts a new recording.
 
 Choose **Extras → Replays**. Move left or right through the cards, newest
@@ -102,8 +145,10 @@ Assign another in **Options → Controls → Keys and buttons** or save from pau
 
 Use the same game build when possible. Different builds work if the
 viewer supports the clip's format and simulation. This build reads format 1
-with simulations 1 and 2. Older clips keep the original behavior. New clips
-with an imported player use simulation 2 and need Prometheus IV or later.
+with simulations 1, 2 and 3. Older clips keep the original behavior.
+Training and independent Temple opponents use simulation 3. Keep every
+character used since the beginning of the recording installed, including
+ones you switched away from before the visible part of a clip.
 
 Each player needs their own game installation, any required Trilogy
 resources and the same versions of any recorded fighters. A matching name
@@ -308,7 +353,10 @@ Everybody who is installed can play in every mode. Choose under **Character** in
 **Story**, **Randomizer** and **Archipelago**. If the chosen one is missing or damaged, the menu
 says so and keeps the choice until you import him or pick another.
 
-**Scorpion in Temple**, in the settings of every mode, puts somebody else in his place, in the opening and in the fight. He has his own looks and fights the way Scorpion does.
+**Scorpion in Temple** chooses a replacement for the opening and the
+fight. In new games the replacement can use its own attacks, combos and
+specials. The encounter still controls story progression. Earlier replays
+keep their recorded behavior.
 
 Packages made from the image hold pictures and sounds of that game. Keep them to
 yourself.

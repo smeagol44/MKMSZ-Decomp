@@ -153,6 +153,25 @@ void game_menu(const Style &s, const Front &f, float a)
 {
     const bool leaving = f.screen == SCREEN_LEAVE;
     const Box last = front_box(&f, f.count - 1);
+    if (f.practice.active && !leaving) {
+        heading(s, a, "Training");
+        s.plate({292, 84}, {988, last.y + last.h + 12}, a, .85f);
+        rows(s, f, a, false, 23);
+        const Row &row = f.rows[f.selected];
+        if (!notice(s, f, a, 643)) {
+            std::string hint = "Left or right to change. Resume to apply.";
+            if (row.item == ITEM_LESSON && row.number == 0 && native_technique(f.practice.lesson.hero))
+                hint = "Standing special    Hold Run and press High Punch.";
+            else if (row.item == ITEM_DROP) hint = "Select to place the item. Use it within reach.";
+            else if (row.item == ITEM_QUICK) hint = "Restart the fight with these fighters and settings.";
+            else if (row.item == ITEM_DEFAULT_TRAINING) hint = "Restore Sub-Zero, Monk and all defaults.";
+            else if (f.practice.hits && !row.steps)
+                hint = "Last combo    " + std::to_string(f.practice.hits) + " hits    " + std::to_string(f.practice.xp) + " XP";
+            s.note(hint, Style::NOTE, 643, a);
+        }
+        footer(s, f, a, row.item == ITEM_LESSON ? "Change" : "Select", "Resume");
+        return;
+    }
     s.plate({400, 166}, {880, last.y + last.h + 24}, a, .8f);
     s.title({MIDDLE, 220}, 46, leaving ? (f.leave_label ? "Leave" : "Main menu") : "Paused", .5f, a);
     if (leaving)
