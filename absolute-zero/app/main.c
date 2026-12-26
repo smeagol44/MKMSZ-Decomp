@@ -122,6 +122,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     Session run;
     session_open(&run);
     Clock *clock = &run.clock;
+    if (level) clock->hz = play_rate(level);
     NightSignal night = {0};
     uint64_t end = level ? clock_ns(clock, duration) : game ? training_duration() : REPLAY_END;
     Frame f = {0};
@@ -202,6 +203,14 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                 uint64_t skipped = SDL_GetTicksNS() - d.origin - frozen;
                 d.origin += skipped;
                 first = first > skipped ? first - skipped : 0;
+                if (clock->hz != play_rate(level)) {
+                    /* Pause releases the devices. Start a fresh input epoch
+                     * so old elapsed time never changes rate retroactively. */
+                    run.epoch += clock->tick;
+                    clock_open(clock, play_rate(level));
+                    d.origin += frozen;
+                    run.now = frozen = 0;
+                }
                 now = last = frozen;
                 shell_pause(shell, level, false);
             }

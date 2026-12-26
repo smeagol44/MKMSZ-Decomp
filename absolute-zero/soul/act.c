@@ -2605,7 +2605,9 @@ static void drive(Act *x)
         x->v[0] = STILL;
         for (;;) {
             SLEEP(1, 1);
+            if (s->step < 60 && p->training) continue;
             const int mode = p->lesson.behavior;
+            if (mode != STILL && H(a + A_KIND) == 2) CALL(F_MONK, a);
             const int dx = (W(player_actor(s) + A_X) >> 8) - (W(W(target(s) + C_ACTOR) + A_X) >> 8);
             const int distance = dx < 0 ? -dx : dx;
             CALL(F_FACE, a);

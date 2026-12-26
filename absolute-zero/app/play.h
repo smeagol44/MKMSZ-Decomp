@@ -5,6 +5,10 @@
 #include "roster.h"
 #include <byward/mixer.h>
 typedef struct Play Play;
+Play *play_training(const char *path, const Roster *roster, bool muted);
+bool play_configure(Play *p, TrainingEdit edit);
+unsigned play_rate(const Play *p);
+const Fighters *play_fighters(const Play *p);
 Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty);
 /* folder holds campaign.sav and ends in a separator. Reference runs never
  * use it. */

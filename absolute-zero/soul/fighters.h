@@ -4,7 +4,7 @@
 #include "native.h"
 
 typedef enum { STILL, JUMPING, BLOCKING, FOLLOWING, ATTACKING, BEHAVIORS } Behavior;
-typedef enum { UNLIMITED, ORDINARY, RECHARGE, METERS } Meter;
+typedef enum { UNLIMITED, ORDINARY, RECHARGE, METERS } TrainingMeter;
 typedef enum { HALF_RATE, FULL_RATE, DOUBLE_RATE, RATES } Rate;
 typedef struct {
     uint8_t hero, enemy; /* native kinds, 4 and 18 are the two SOUL hosts */
@@ -16,7 +16,13 @@ static inline Lesson lesson_defaults(void)
     return t;
 }
 
+enum { ROOM_ITEMS = 8 };
 typedef struct {
+    Word records, manager[ROOM_ITEMS];
+    unsigned occupied;
+} RoomItems;
+typedef struct {
+    Word records;
     NativeBody body[2];
     CharacterCommand command[COMMANDS_MOST];
     unsigned commands;
@@ -39,13 +45,15 @@ typedef struct {
     unsigned acting;
     Lesson lesson;
     unsigned last_hits, last_xp, last_step;
-    unsigned rounds, since_ko;
+    RoomItems items;
+    unsigned drops, since_ko;
     bool training;
 } Fighters;
 
 enum { FIGHTER_HOOKS = 16 };
 Fighters *fighters(Machine *s);
 const Fighters *training_state(const Stage *stage);
+bool training_drop(Stage *stage, unsigned item);
 unsigned fighter_hooks(ExtensionHook *out, bool training);
 void fighters_open(Machine *s, const Match *match);
 bool fighter_service(Machine *s, Word pc, const Match *match);

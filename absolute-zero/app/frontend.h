@@ -59,6 +59,7 @@ typedef enum {
     ITEM_BROWSE,
     ITEM_EXIT,
     ITEM_PLAY,
+    ITEM_TRAINING, ITEM_LESSON, ITEM_DROP, ITEM_QUICK, ITEM_DEFAULT_TRAINING,
     ITEM_STORY,
     ITEM_RANDOMIZER,
     ITEM_ARCHIPELAGO,
@@ -85,7 +86,7 @@ typedef struct {
     Setting setting;  /* for ITEM_SETTING */
     const char *label;
     int number;       /* the Page or the Bind */
-    char value[24];   /* empty if the row only does something */
+    char value[48];   /* empty if the row only does something */
     char button[24];  /* for ITEM_BIND, beside the key in value */
     bool steps;       /* left and right change the value */
 } Row;
@@ -98,7 +99,15 @@ typedef struct {
 } Box;
 
 enum { ROW_LIMIT = 16, LIST_VISIBLE = 9 };
+typedef struct {
+    Lesson lesson;
+    unsigned hero, enemy; /* native row, then installed roster row */
+    unsigned item, hits, xp, occupied;
+    bool active, drop, reset;
+} PracticeMenu;
+
 typedef struct Front {
+    PracticeMenu practice;
     Screen screen, next;
     Screen behind;    /* where Options returns to */
     Screen reader;    /* where Controls returns to */

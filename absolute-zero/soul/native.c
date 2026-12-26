@@ -47,6 +47,24 @@ bool native_build(NativeBody *body, Regions *layout, const Image *clean, unsigne
     body->extra_slot = image_word(clean, row + 8);
     if (body->slot != image_word(clean, 0xa0324 + 0xc00 + 4 * source)) return false;
     body->file = copy_file(layout, clean, image_word(clean, row + 4));
+    if (kind == 9 && body->file) {
+        /* Strong Monk aliases both rolling attacks to a two-frame jump
+         * loop. player_poll_air_strike advances past a phase terminator
+         * on a miss. Give it two bounded phases from his own jump. */
+        Region *r = region_find(layout, body->file);
+        const uint32_t tail = r->size - 512;
+        if (!region_resize(r, r->size + 32)) return false;
+        uint8_t *file = r->bytes;
+        const uint32_t jump = (uint32_t)file[0x62] << 8 | file[0x63];
+        if (jump != 0x5f0 || memcmp(file + 0x60, file + 0x68, 4)) return false;
+        uint8_t *at = file + tail + 512;
+        memcpy(at, file + jump, 8);
+        memcpy(at + 8, file + jump + 4, 4);
+        memcpy(at + 16, file + jump + 4, 4);
+        memcpy(at + 20, file + jump, 4);
+        for (unsigned i = 0; i < 4; ++i)
+            file[0x60 + i] = file[0x64 + i] = file[0x5c + i] = (uint8_t)((tail + 512) >> (24 - i * 8));
+    }
     if (body->extra_slot) body->extra = copy_file(layout, clean, image_word(clean, row + 12));
     return body->file && (!body->extra_slot || body->extra);
 }

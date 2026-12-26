@@ -5,7 +5,7 @@
 /* Inputs have already gone through the controls, the 30 Hz clock and story
  * page handling. No SDL events or menu keystrokes are recorded. */
 typedef struct {
-    enum { PLAY_STOCK, PLAY_STORY, PLAY_RANDOMIZER, PLAY_NETWORK, PLAY_PRACTICE } mode;
+    enum { PLAY_STOCK, PLAY_STORY, PLAY_RANDOMIZER, PLAY_NETWORK, PLAY_PRACTICE, PLAY_TRAINING } mode;
     unsigned stage, retry, difficulty;
     bool resume;
     int fighter, rival; /* 0 stock, -1 custom, otherwise extract_id index + 1 */

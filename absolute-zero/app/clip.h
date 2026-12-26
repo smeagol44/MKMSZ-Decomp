@@ -15,6 +15,14 @@ typedef struct {
     uint64_t digest;
 } ClipActor;
 
+/* A menu transaction takes effect just before its next input sample. */
+typedef struct {
+    Lesson lesson;
+    ClipActor hero, rival;
+    bool reset;
+    unsigned drop; /* reward + 1, or zero */
+} TrainingEdit;
+
 typedef struct {
     ClipActor hero, rival;
     RunOptions options;
@@ -38,6 +46,7 @@ typedef struct {
     uint32_t value;
     int place;
     uint8_t checks[sizeof(((Progress *)0)->collected)];
+    TrainingEdit edit;
 } ClipEvent;
 
 typedef struct Clip {
@@ -55,6 +64,7 @@ bool clip_actor(ClipActor *actor, const SoulEntry *entry);
 bool clip_same_actor(const ClipActor *recorded, const ClipActor *installed);
 Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *save);
 void clip_event(void *clip, InKind kind, uint32_t value, int place, const uint8_t *checks);
+void clip_training(Clip *c, const TrainingEdit *edit);
 void clip_tick(Clip *clip, uint16_t buttons, unsigned stage, uint32_t check);
 void clip_free(Clip *clip);
 unsigned clip_first(const Clip *clip);

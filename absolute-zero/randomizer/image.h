@@ -21,6 +21,7 @@ typedef struct {
 } Image;
 /* From a clean image. NULL data: no memory. free(data) in the end. */
 Image image_open(const uint8_t *rom);
+void image_training(Image *image, const uint8_t *rom, uint32_t pictures[REWARDS]);
 void image_plan(Image *image, const PlanOptions *options, const Plan *plan);
 
 /* The words that decide which power comes first, second and so on, for another

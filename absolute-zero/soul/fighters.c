@@ -17,7 +17,7 @@ enum {
 unsigned fighter_hooks(ExtensionHook *out, bool training)
 {
     static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE};
-    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE};
+    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908};
     _Static_assert((sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
     unsigned n = 0;
     for (unsigned i = 0; i < sizeof shared / sizeof *shared; i++) out[n++] = (ExtensionHook){VA(shared[i]), 0};
@@ -35,6 +35,7 @@ void fighters_open(Machine *s, const Match *match)
         *f = (Fighter){.generation = generation};
     }
     memset(p->child, 0, sizeof p->child);
+    p->items.records = match->records;
     p->training = match->training;
     p->lesson = match->start;
     p->acting = 0;
@@ -118,7 +119,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     switch (pc) {
     case VA(CLONE):
         forget(p, word_at(s, FREE));
-        if (m->training && s->bank == 0xa0) room_job(r);
+        if (m->training && s->bank == 0xa0 && s->step < 42) room_job(r);
         break;
     case VA(EXIT): forget(p, c); break;
     case VA(REMOVE): if (c != r[4]) forget(p, r[4]); break;
@@ -152,7 +153,13 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         const Word hero = word_at(s, PLAYER_ACTOR);
         if (hero && hero == word_at(s, c + ACTOR) && !a->actor) {
             put16(s, hero + KIND, t->hero);
-            bind(a, word_at(s, HERO), hero, 166);
+            const uint16_t health = (uint16_t)half_at(s, 0xa5f54 + 2 * t->hero);
+            bind(a, word_at(s, HERO), hero, health);
+            put16(s, a->controller + HP, health);
+            /* input_append_history uses entry zero as its cursor. The
+             * test entry bypasses the title's first button transitions. */
+            put32(s, 0x2c0c20, 1);
+            put32(s, 0x1af3b0, 1);
             put32(s, 0x11200c, 7354); /* every power, still below the extended award cap */
         }
         break;
@@ -164,6 +171,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         bind(b, c, actor, (uint16_t)half_at(s, c + HP));
         put16(s, c + ENERGY, 166);
         if (m->training) {
+            b->next = 60;
             /* Keep traits, omit the boss camera and auxiliary encounter jobs. */
             r[31] = VA(0x3a3c);
             return true;
@@ -175,6 +183,11 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
             r[31] = act_start(ACT_DRIVE, 0);
             return true;
         }
+        break;
+    case VA(0x62908):
+        p->last_hits = word_at(s, c + 0x718);
+        p->last_xp = word_at(s, c + 0x714);
+        p->last_step = s->step;
         break;
     case VA(FINISH):
         if (c && c == b->controller && half_at(s, c + 0x6cc) >= 2) {
@@ -209,6 +222,9 @@ void fighter_step(Machine *s)
     if (b->controller && half_at(s, b->controller + ENERGY) < 166 && !(s->step % 3))
         put16(s, b->controller + ENERGY, half_at(s, b->controller + ENERGY) + 1);
     if (!p->training || !a->controller) return;
+    for (unsigned i = 0; i < ROOM_ITEMS; i++)
+        if (word_at(s, p->items.records + i * 0x30 + 0x2c)) p->items.occupied &= ~(1u << i);
+    if (word_at(s, 0x11200c) > 18000) put32(s, 0x11200c, 7354);
     a->previous = a->pad;
     a->pad = (uint16_t)half_at(s, 0xbf2ee);
     a->pressed = a->pad & ~a->previous;

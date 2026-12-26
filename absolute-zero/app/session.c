@@ -24,7 +24,7 @@ unsigned session_input(Session *s, unsigned *pressed)
 View session_view(const Session *s)
 {
     View v = {0};
-    v.tick = s->clock.tick;
+    v.tick = s->epoch + s->clock.tick;
     v.alpha = clock_phase(&s->clock, s->now);
     return v;
 }

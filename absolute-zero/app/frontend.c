@@ -59,6 +59,81 @@ static void fields(Front *f, int first, int end)
     }
 }
 
+static void say(Front *f, const char *text, bool good);
+
+enum { HUMAN, OPPONENT, BEHAVIOR, ENEMY_HP, HUMAN_HP, ENERGY_MODE, SPEED, LOOT };
+
+static void practice_defaults(Front *f)
+{
+    f->practice = (PracticeMenu){.active = true, .lesson = lesson_defaults(), .enemy = 1};
+}
+
+static const char *fighter_name(const Front *f, unsigned row)
+{
+    if (row < native_count) return natives[row].name;
+    const Roster *r = f->hub->tale.roster;
+    return r && row - native_count < r->ready ? r->member[row - native_count].file.name : "Unavailable";
+}
+
+static void practice_rows(Front *f)
+{
+    const PracticeMenu *p = &f->practice;
+    const Lesson t = p->lesson;
+    const char *const modes[] = {"Static", "Jump", "Block", "Follow", "Attack"};
+    const char *const meters[] = {"Infinite", "Normal", "Recharge"};
+    const char *const rates[] = {"0.5x", "1x", "2x"};
+    const char *const names[] = {"Character", "Enemy", "Enemy behavior", "Enemy health", "Player health",
+                                 "Player energy", "Simulation speed", "Spawn item"};
+    const char *const values[] = {fighter_name(f, p->hero), fighter_name(f, p->enemy), modes[t.behavior],
+                                  meters[t.enemy_health], meters[t.player_health], meters[t.energy], rates[t.speed],
+                                  reward_info[p->item].name};
+    for (int i = 0; i <= LOOT; i++) {
+        add_number(f, i == LOOT ? ITEM_DROP : ITEM_LESSON, names[i], i);
+        Row *row = &f->rows[f->count - 1];
+        row->steps = true;
+        SDL_strlcpy(row->value, values[i], sizeof row->value);
+    }
+    add(f, ITEM_SAVE_REPLAY, "Save Replay");
+    add(f, ITEM_QUICK, "Quick Reset");
+    add(f, ITEM_DEFAULT_TRAINING, "Reset Training");
+    add(f, ITEM_CONTROLS, "Controls");
+    add(f, ITEM_TITLE, "Quit Training");
+}
+
+static unsigned cycle(unsigned n, unsigned count, int direction)
+{
+    return (n + (direction < 0 ? count - 1 : 1)) % count;
+}
+
+static void practice_change(Front *f, int field, int direction)
+{
+    PracticeMenu *p = &f->practice;
+    Lesson *t = &p->lesson;
+    const Roster *r = f->hub->tale.roster;
+    const unsigned count = native_count + (r ? r->ready : 0);
+    switch (field) {
+    case HUMAN:
+        do p->hero = cycle(p->hero, count, direction);
+        while (p->hero < native_count && !natives[p->hero].human);
+        t->hero = p->hero < native_count ? natives[p->hero].kind : SUB_ZERO;
+        break;
+    case OPPONENT:
+        p->enemy = cycle(p->enemy, count, direction);
+        t->enemy = p->enemy < native_count ? natives[p->enemy].kind : SCORPION;
+        break;
+    case BEHAVIOR: t->behavior = (uint8_t)cycle(t->behavior, BEHAVIORS, direction); break;
+    case ENEMY_HP: t->enemy_health = (uint8_t)cycle(t->enemy_health, METERS, direction); break;
+    case HUMAN_HP: t->player_health = (uint8_t)cycle(t->player_health, METERS, direction); break;
+    case ENERGY_MODE: t->energy = (uint8_t)cycle(t->energy, METERS, direction); break;
+    case SPEED: t->speed = (uint8_t)cycle(t->speed, RATES, direction); break;
+    case LOOT:
+        do p->item = cycle(p->item, REWARDS, direction); while (p->item == POWER);
+        break;
+    }
+    say(f, NULL, false);
+    front_refresh(f);
+}
+
 void front_refresh(Front *f)
 {
     f->count = 0;
@@ -78,6 +153,7 @@ void front_refresh(Front *f)
         add(f, ITEM_STORY, "Story");
         add(f, ITEM_RANDOMIZER, "Randomizer");
         add(f, ITEM_ARCHIPELAGO, "Archipelago");
+        add(f, ITEM_TRAINING, "Training");
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_REPLAYS:
@@ -130,6 +206,7 @@ void front_refresh(Front *f)
         break;
     case SCREEN_PAUSE:
         add(f, ITEM_RESUME, "Resume");
+        if (f->practice.active) { practice_rows(f); break; }
         add(f, ITEM_CONTROLS, "Controls");
         add(f, ITEM_OPTIONS, "Options");
         add(f, ITEM_SAVE_REPLAY, "Save Replay");
@@ -186,6 +263,7 @@ const char *front_note(const Front *f)
 {
     if (f->screen == SCREEN_BROWSE || !f->count) return "";
     switch (f->rows[f->selected].item) {
+    case ITEM_TRAINING: return "Practice moves and combos in Temple. Pause to change fighters and rules";
     case ITEM_STORY: return "The original campaign, with any character you have";
     case ITEM_RANDOMIZER: return "Eight open stages. Keys, powers and items lie somewhere else each time";
     case ITEM_ARCHIPELAGO: return "The Randomizer with others over the net, each in a game of their own";
@@ -524,6 +602,10 @@ static void change(Front *f, const Row *row, int direction)
         say(f, NULL, false);
         return;
     }
+    if (row->item == ITEM_LESSON || row->item == ITEM_DROP) {
+        practice_change(f, row->number, direction);
+        return;
+    }
     f->setting = row->setting;
     setting_step(f->prefs, row->setting, direction);
     f->request = REQUEST_SETTING;
@@ -559,6 +641,24 @@ static void activate(Front *f)
     case ITEM_PLAY:
         say(f, NULL, false);
         go(f, SCREEN_PLAY);
+        break;
+    case ITEM_TRAINING:
+        practice_defaults(f);
+        f->leave_label = "Quit Training";
+        f->leave_text = "Unsaved attempts will be lost.";
+        front_story(f);
+        break;
+    case ITEM_LESSON: change(f, row, 1); break;
+    case ITEM_DROP:
+        f->practice.drop = true;
+        f->request = REQUEST_RESUME;
+        break;
+    case ITEM_DEFAULT_TRAINING:
+        practice_defaults(f);
+        /* fall through */
+    case ITEM_QUICK:
+        f->practice.reset = true;
+        f->request = REQUEST_RESUME;
         break;
     case ITEM_STORY: go_in(f, HUB_TALE); break;
     case ITEM_RANDOMIZER: go_in(f, HUB_HOME); break;
@@ -758,11 +858,15 @@ Box front_box(const Front *f, int row)
         return (Box){78, 106 + pitch * y, 674, pitch - 3};
     }
     case SCREEN_OPTIONS: return (Box){80, 190 + 52 * y, 470, 48};
-    case SCREEN_BINDS: return (Box){184, 109 + 33.f * y, 912, 31};
+    case SCREEN_BINDS: return (Box){184, 109 + 30.f * y, 912, 29};
     case SCREEN_PAUSE:
+        if (f->practice.active) return (Box){310, 96 + 37 * y, 660, 35};
+        /* fall through */
     case SCREEN_LEAVE: return (Box){424, 308 + 58 * y, 432, 50};
     case SCREEN_MAIN:
     case SCREEN_PLAY:
+        if (f->screen == SCREEN_PLAY) return (Box){70, 351 + 52 * y, 470, 47};
+        /* fall through */
     case SCREEN_EXTRAS: return (Box){70, 362 + 58 * y, 470, 50};
     default: { /* a page of settings, closer together the more it has */
         const float pitch = SDL_min(50.f, 476.f / (float)SDL_max(f->count, 1));

@@ -32,7 +32,7 @@ void card(const Style &s, const Card &item, int offset, float slide, bool chosen
     const auto &info = item.info;
     if (item.valid) {
         const auto *stage = world_stage(int(info.stage));
-        const char *modes[] = {"Story", "Story", "Randomizer", "Archipelago", "Practice"};
+        const char *modes[] = {"Story", "Story", "Randomizer", "Archipelago", "Practice", "Training"};
         char time[32];
         std::snprintf(time, sizeof time, "%.1f s", double(std::min(info.ticks, unsigned(CLIP_WINDOW))) / 30);
         c.box({right - 88, bottom - 37}, {right - 7, bottom - 7}, 3, fade(0x000000df, a));

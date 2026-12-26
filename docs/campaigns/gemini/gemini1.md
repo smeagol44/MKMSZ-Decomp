@@ -27,3 +27,13 @@ fighters use 4:12:4 and both --character and --rival. Initial mixed and mirror
 stress across 28 packages completed. Investigate Strong Monk's missing
 animation and Staff Monk's weapon bank before finalizing the selection.
 The menu, replay and installed acceptance are still outstanding.
+
+Third checkpoint adds the Play entry, Training pause controls and replay
+simulation 3. The P1 direction and press rings start at 1 (zero is the
+write cursor). For the Jax mirror use the probe arguments above with
+--run 40:0,8:8000,3:0,2:8000,1:0,2:2000,1:0,2:10,60:0 --state 65,67,78.
+Both own shots at 65, both stagger at 67, neither owns a shot at 78.
+--drop 60:5,108:13 with --run 66:0,10:2,36:0,10:2,48:0 takes Shield and
+Earth Square through one reusable pickup manager. Both native sweep
+failures now pass. Next verify cold playback and installed controls, extend
+ownership and audio tests and report the actual roster limits.

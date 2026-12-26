@@ -24,6 +24,12 @@ typedef struct {
 
 struct Play {
     Watch *watch;
+    Randomizer *room;
+    const Roster *roster;
+    TrainingEdit current, pending;
+    bool changed, muted;
+    MixerLevels levels;
+    unsigned audio_time; /* units of one 60 Hz interval */
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
@@ -75,6 +81,13 @@ static uint32_t fingerprint(uint32_t h, const Stage *stage)
         for (unsigned i = 0; i < sizeof r->collected; ++i) h = (h ^ r->collected[i]) * 16777619u;
         for (int i = 0; i < BOXES; ++i) for (int j = 0; j < SLOTS; ++j)
             h = (h ^ (uint8_t)r->box[i][j]) * 16777619u;
+    }
+    const Fighters *p = training_state(stage);
+    if (p) {
+        const Lesson t = p->lesson;
+        const unsigned local[] = {t.hero, t.enemy, t.behavior, t.enemy_health, t.player_health, t.energy, t.speed,
+                                  p->since_ko, p->drops, p->items.occupied, p->last_hits, p->last_xp, p->fighter[1].choice};
+        for (unsigned i = 0; i < SDL_arraysize(local); ++i) h = (h ^ local[i]) * 16777619u;
     }
     return h;
 }
@@ -206,6 +219,7 @@ void play_close(Play *p)
     close_mixer(p);
     visual_close(p->visual);
     stage_close(p->stage);
+    randomizer_close(p->room);
     if (p->watch) {
         map_close(&p->watch->map);
         randomizer_close(p->watch->engine);
@@ -226,6 +240,7 @@ void play_pause(Play *p, bool pause)
 
 void play_levels(Play *p, MixerLevels levels)
 {
+    p->levels = levels;
     mixer_levels(p->mixer, levels);
 }
 
@@ -236,7 +251,7 @@ bool play_shakes(const Play *p)
 
 bool play_ended(const Play *p)
 {
-    return p->over || stage_state(p->stage)->ended;
+    return p->over || (!p->room && stage_state(p->stage)->ended);
 }
 
 /* Sigma V logical actions, before the game's button configuration. These
@@ -299,6 +314,146 @@ static bool installed_character(const ClipActor *a, const Roster *roster, Charac
     return *out || SDL_SetError("Cannot load %s", a->name);
 }
 
+const Fighters *play_fighters(const Play *p)
+{
+    return p && p->room ? training_state(p->stage) : NULL;
+}
+
+unsigned play_rate(const Play *p)
+{
+    if (!p || !p->room) return TICK_HZ;
+    return 15u << (p->changed ? p->pending.lesson.speed : p->current.lesson.speed);
+}
+
+static void room_sound(void *context, const Sound *sound)
+{
+    Play *p = context;
+    Sound timed = *sound;
+    timed.step = p->audio_time / 2;
+    audible(p->mixer, &timed);
+}
+
+static bool room_step(Play *p, uint16_t buttons)
+{
+    p->audio_time += 4u >> p->current.lesson.speed;
+    return stage_step(p->stage, buttons);
+}
+
+/* Start over with the same immutable packages for an ordinary reset.
+ * A change of either body builds a new pair before releasing the old one. */
+static bool prepare_room(Play *p, const TrainingEdit *edit)
+{
+    const TrainingEdit *old = &p->current;
+    const Lesson t = edit->lesson;
+    const bool replace = !p->room || old->lesson.hero != t.hero || old->lesson.enemy != t.enemy ||
+                         ((old->hero.digest || edit->hero.digest) && !clip_same_actor(&old->hero, &edit->hero)) ||
+                         ((old->rival.digest || edit->rival.digest) && !clip_same_actor(&old->rival, &edit->rival));
+    Randomizer *engine = p->room;
+    if (replace) {
+        Character *hero = NULL, *rival = NULL;
+        char error[160] = "";
+        bool ok = installed_character(&edit->hero, p->roster, &hero) && installed_character(&edit->rival, p->roster, &rival);
+        if (ok) {
+            Extras x = {.training = true, .independent = true, .voice = -1, .character = hero, .rival = rival, .lesson = t};
+            engine = randomizer_open(p->rom, NULL, &x, error, sizeof error);
+        }
+        character_close(hero);
+        character_close(rival);
+        if (!ok) return false;
+        if (!engine) return SDL_SetError("Training setup failed. %s", error);
+    }
+    if (replace || edit->reset) {
+        Stage *s = randomizer_tell(engine, 2, NULL, false);
+        Visual *visual = s && !*stage_error(s) ? visual_open(s) : NULL;
+        if (!visual) {
+            stage_close(s);
+            if (replace) randomizer_close(engine);
+            return SDL_SetError("Cannot prepare Temple");
+        }
+        visual_close(p->visual);
+        stage_close(p->stage);
+        if (replace) {
+            mixer_close(p->mixer);
+            p->mixer = NULL;
+            randomizer_close(p->room);
+            p->room = engine;
+            p->source.image = randomizer_image(engine, &p->source.size);
+            bool offline = p->watch && p->watch->tick < clip_first(p->watch->clip);
+            if (!p->muted) p->mixer = open_mixer(p, offline);
+            mixer_levels(p->mixer, p->levels);
+        }
+        p->stage = s;
+        p->visual = visual;
+        visual_look(visual, p->look);
+        p->audio_time = 0;
+        if (!mixer_reset(p->mixer)) return SDL_SetError("Cannot reset training audio");
+        stage_listen(s, room_sound, p);
+        /* Settle the controllers, palettes and camera with neutral input.
+         * Do not put a second of setup between attempts. */
+        for (int i = 0; i < 42; ++i) {
+            if (!stage_step(s, 0)) return SDL_SetError("Training setup failed. %s", stage_error(s));
+            fighters(stage_machine(s))->lesson = t;
+        }
+        if (!visual_sample(visual, s)) return SDL_SetError("Cannot draw Temple");
+    }
+    fighters(stage_machine(p->stage))->lesson = t;
+    if (edit->drop && !training_drop(p->stage, edit->drop - 1)) return SDL_SetError("Cannot spawn item");
+    p->current = *edit;
+    p->current.reset = false;
+    p->current.drop = 0;
+    return true;
+}
+
+static bool open_room(Play *p, const Roster *roster, bool muted)
+{
+    p->muted = muted;
+    p->levels = (MixerLevels){100, 100, 100, false};
+    p->roster = roster;
+    p->look = (QueueLook){.half_width = 160};
+    p->check = 2166136261u;
+    return prepare_room(p, &(TrainingEdit){.lesson = lesson_defaults()});
+}
+
+Play *play_training(const char *path, const Roster *roster, bool muted)
+{
+    Play *p = SDL_calloc(1, sizeof *p);
+    if (!p) return NULL;
+    p->rom = resources_load(path, MYTHOLOGIES);
+    p->source.start = (PlayStart){.mode = PLAY_TRAINING, .difficulty = 2};
+    p->history = history_open(p->source.start);
+    p->record = clip_begin(p->source.start, NULL, NULL);
+    if (!p->rom || !open_room(p, roster, muted)) {
+        play_close(p);
+        return NULL;
+    }
+    return p;
+}
+
+bool play_configure(Play *p, TrainingEdit edit)
+{
+    if (!p || !p->room || p->watch) return false;
+    const Lesson t = edit.lesson;
+    if (t.speed >= RATES || t.energy >= METERS || t.behavior >= BEHAVIORS || t.player_health >= METERS ||
+        t.enemy_health >= METERS || edit.drop > REWARDS || edit.drop == POWER + 1) return false;
+    if (edit.drop && !edit.reset && play_fighters(p)->items.occupied == (1u << ROOM_ITEMS) - 1) return false;
+    p->pending = edit;
+    p->changed = true;
+    return true;
+}
+
+/* Both replay and live execution take the KO branch on the very same step. */
+static bool training_tick(Play *p, const TrainingEdit *edit, uint16_t pad)
+{
+    const Fighters *state = play_fighters(p);
+    const bool ko = state->since_ko >= 30 || stage_state(p->stage)->ended;
+    if (edit || ko) {
+        TrainingEdit next = edit ? *edit : p->current;
+        next.reset |= ko;
+        if (!prepare_room(p, &next)) return false;
+    }
+    return room_step(p, pad);
+}
+
 static bool rebuild(Play *p, const char *donor, const Roster *roster)
 {
     Watch *w = p->watch;
@@ -350,8 +505,9 @@ Play *watch_open(const char *rom, const char *donor, const Roster *roster, const
     p->watch = SDL_calloc(1, sizeof *p->watch);
     p->rom = resources_load(rom, MYTHOLOGIES);
     if (p->watch) p->watch->clip = clip;
+    bool training = clip->info.start.mode == PLAY_TRAINING;
     if (!p->rom) SDL_SetError("Install the game in Options to watch");
-    if (!p->watch || !p->rom || !rebuild(p, donor, roster)) {
+    if (!p->watch || !p->rom || !(training ? open_room(p, roster, muted) : rebuild(p, donor, roster))) {
         char error[256];
         SDL_strlcpy(error, SDL_GetError(), sizeof error);
         play_close(p);
@@ -359,7 +515,7 @@ Play *watch_open(const char *rom, const char *donor, const Roster *roster, const
         return NULL;
     }
     p->check = 2166136261u;
-    if (!muted) {
+    if (!muted && !training) {
         p->mixer = open_mixer(p, true);
         if (p->mixer) stage_listen(p->stage, audible, p->mixer);
     }
@@ -389,19 +545,23 @@ bool watch_reach(Play *p, unsigned tick, double alpha, Frame *f)
     if (tick > c->info.ticks || tick < w->tick) return SDL_SetError("Invalid replay time");
     if (!play_look(p, f)) return false;
     while (w->tick < tick) {
-        if (w->tick == first && p->mixer && !mixer_connect(p->mixer)) {
+        if (w->tick == first && (!p->room || first) && p->mixer && !mixer_connect(p->mixer)) {
             stage_listen(p->stage, NULL, NULL);
             close_mixer(p);
             p->mixer = NULL;
         }
+        const TrainingEdit *edit = NULL;
         while (w->event < c->count && c->events[w->event].tick == w->tick) {
-            if (!inject(p->stage, &c->events[w->event++])) return SDL_SetError("Replay event out of sync");
+            if (p->room) edit = &c->events[w->event++].edit;
+            else if (!inject(p->stage, &c->events[w->event++])) return SDL_SetError("Replay event out of sync");
         }
-        if (!stage_step(p->stage, c->pad[w->tick])) return SDL_SetError("Replay simulation stopped");
+        if (p->room) {
+            if (!training_tick(p, edit, c->pad[w->tick])) return false;
+        } else if (!stage_step(p->stage, c->pad[w->tick])) return SDL_SetError("Replay simulation stopped");
         const StageState *v = stage_state(p->stage);
         if (w->tick + 1 >= first && !visual_sample(p->visual, p->stage)) return SDL_SetError("Replay graphics failed");
         p->check = fingerprint(p->check, p->stage);
-        if (w->tick < first) mixer_drain(p->mixer, v->step, false);
+        if (w->tick < first) mixer_drain(p->mixer, p->room ? p->audio_time / 2 : v->step, false);
         else if (p->check != c->check[w->tick % CLIP_WINDOW]) {
             diagnostics_event("replay diverged tick=%u stage=%d", w->tick, v->stage);
             return SDL_SetError("Replay out of sync at step %u", w->tick + 1);
@@ -445,7 +605,7 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
         if (!p->replay && (held | pressed) & (HIGH_PUNCH | LOW_PUNCH | HIGH_KICK | LOW_KICK) && stage_reading(p->stage))
             buttons |= play_buttons(USE_BUTTON);
         ++clock->tick;
-        if ((pressed & RESTART_BUTTON) || (p->exit_step && (pressed & LOW_PUNCH))) {
+        if (!p->room && ((pressed & RESTART_BUTTON) || (p->exit_step && (pressed & LOW_PUNCH)))) {
             if (!begin(p)) return false;
             session->digest = 2166136261u;
         }
@@ -461,7 +621,17 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
             stage_listen(p->stage, p->offline ? mixer_post : audible, p->mixer);
         }
         history_input(p->history, p->stage, buttons, session->digest);
-        bool stepped = stage_step(p->stage, buttons);
+        bool stepped;
+        if (p->room) {
+            if (pressed & QUICK_RESET_BUTTON) {
+                if (!p->changed) p->pending = p->current;
+                p->changed = p->pending.reset = true;
+            }
+            if (p->changed) clip_training(p->record, &p->pending);
+            stepped = training_tick(p, p->changed ? &p->pending : NULL, buttons);
+            p->changed = false;
+            if (!stepped) return false;
+        } else stepped = stage_step(p->stage, buttons);
         if (!stepped || !visual_sample(p->visual, p->stage)) {
             diagnostics_event("%s failed", stepped ? "visual sample" : "simulation");
             return SDL_SetError("%s", stage_error(p->stage));
@@ -469,7 +639,7 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
         if (p->source.stepped && !p->source.stepped(p->source.context, p->stage)) p->over = true;
         const StageState *v = stage_state(p->stage);
         if (p->offline && !check_sound(p->mixer, v->step, p->length)) return false;
-        if ((v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
+        if (!p->room && (v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
         if (v->player.action) ++p->active_steps;
         session->digest = stage_digest(session->digest, v);
         if (p->record) {
