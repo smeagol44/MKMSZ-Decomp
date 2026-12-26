@@ -573,7 +573,7 @@ Play *shell_menu(Shell *s)
             else {
                 char reason[sizeof s->desk.hub.notice];
                 SDL_strlcpy(reason, SDL_GetError(), sizeof reason);
-                diagnostics_failure("story load");
+                diagnostics_event("story load failed");
                 uint8_t *check = s->temporary ? NULL : resources_load(s->rom, MYTHOLOGIES);
                 const char *problem = s->temporary ? rom_problem(s->rom) :
                                       check ? NULL : "Resources unavailable. Choose your ROM to reinstall.";

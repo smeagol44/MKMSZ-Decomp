@@ -97,7 +97,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         return SDL_SetError("SDL replay input mismatch");
     uint64_t last = 0, first = 0;
     Pace pace = {d.origin, 0, p->cap};
-    bool ok = true, done = false, paused = false;
+    bool ok = true, done = false, paused = false, advance_failed = false;
     uint64_t frozen = 0, motor = 0;
     while (!done) {
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
@@ -183,6 +183,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         if (level && !paused) {
             if (!play_advance(level, &run, now, p->blend, &f)) {
                 ok = false;
+                advance_failed = true;
                 if (shell) shell->stopped = true;
                 break;
             }
@@ -230,7 +231,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     if (!ok) {
         /* A device close or a return to the shell can replace the SDL error. */
         SDL_Log("Session: %s", SDL_GetError());
-        diagnostics_failure(shell && shell->stopped ? "gameplay" : "session");
+        if (!advance_failed) diagnostics_failure("session");
     }
     diagnostics_event("frames=%llu ticks=%llu late=%llu digest=%08x ok=%d",
                       (unsigned long long)f.frames, (unsigned long long)clock->tick,

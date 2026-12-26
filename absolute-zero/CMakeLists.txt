@@ -255,7 +255,7 @@ target_include_directories(player_config PUBLIC archipelago PRIVATE "${CMAKE_CUR
 target_link_libraries(player_config PRIVATE player_yaml)
 byward_warnings(player_config)
 
-add_library(app_support STATIC app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
+add_library(app_support STATIC app/incident.c app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
   app/frontend.c app/player_menu.c app/resources.c app/save_file.c app/typefaces.c app/decor.c app/chime.c)
 target_include_directories(app_support PUBLIC app game)
 target_link_libraries(app_support PUBLIC byward_desktop randomizer player_config)
@@ -293,6 +293,7 @@ if(BUILD_TESTING)
   set_tests_properties(shell PROPERTIES TIMEOUT 240)
   az_program(installed_test SOURCES tests/installed.c app/shell.c app/rom.c app/play.c randomizer/desk.c
              LIBRARIES app_support archipelago game)
+  az_program(sentinel_test SOURCES tests/sentinel.c app/play.c LIBRARIES app_support game)
   az_program(temple_live SOURCES tests/temple_live.c app/play.c LIBRARIES app_support game)
 endif()
 

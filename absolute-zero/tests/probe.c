@@ -1,6 +1,7 @@
 /* Private driver: play a scripted stage with an extension and take pictures
  * without a window. Never run with media in CI.
  *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
+ *         [--digests 1] the pre-input digest for each tick [--difficulty 0-4]
  *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...] [--debris STEP,...]
  *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
  *         [--dump STEP:ADDRESS=WORDS,...] guest memory before the step
@@ -26,11 +27,14 @@
  *         [--rival PACKAGE] who stands in for Temple's Scorpion, with --seed
  *         [--everywhere 1] and for every other enemy
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
+ *         --options tale with a seed uses Story's extension instead
+ *         (story on its own only enables story pages in Randomizer)
  * PAD is a hexadecimal mask as in campaign_pad. */
 #include "build.h"
 #include "cartridge.h"
 #include "character.h"
 #include "extension.h"
+#include "stage_digest.h"
 #include "run.h"
 #include "voice.h"
 #include "visual.h"
@@ -356,9 +360,13 @@ int main(int argc, char **argv)
     Moment moment = {0};
     bool everywhere = false;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *debris = NULL, *sets = NULL, *dumps = NULL;
-    unsigned number = 0, retry = 0;
+    unsigned number = 0, retry = 0, difficulty = 2;
+    uint32_t trace = 2166136261u;
+    bool digests = false;
     for (int i = 2; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--image")) image = argv[i + 1];
+        else if (!strcmp(argv[i], "--digests")) digests = atoi(argv[i + 1]) != 0;
+        else if (!strcmp(argv[i], "--difficulty")) difficulty = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--stage")) number = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--retry")) retry = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--run")) run = argv[i + 1];
@@ -388,7 +396,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
         else return 2;
     }
-    if (argc < 2) return 2;
+    if (argc < 2 || difficulty > 4) return 2;
     uint8_t *rom = load(argv[1], ROM_SIZE), *other = image ? load(image, ROM_SIZE) : NULL;
     const Extension extension = {.image = other, .image_size = ROM_SIZE};
     Randomizer *r = NULL;
@@ -397,7 +405,7 @@ int main(int argc, char **argv)
         RunOptions o = {.plan = {.powers = !option(options, "experience"), .clears = option(options, "clears"),
                                  .shuffle_powers = option(options, "order"), .enemies = option(options, "enemies"),
                                  .required = REQUIRED_STOCK},
-                        .difficulty = 2, .lives = 5, .continues = 3, .keep_health = true, .story = option(options, "story"),
+                        .difficulty = (int)difficulty, .lives = 5, .continues = 3, .keep_health = true, .story = option(options, "story"),
                         .all_keys = option(options, "keys"), .all_powers = option(options, "powers")};
         static char text[8192];
         char error[96];
@@ -411,22 +419,26 @@ int main(int argc, char **argv)
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
                           .outfit = {outfit, 60}, .character = character, .rival = rival, .everywhere = everywhere, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
-        r = randomizer_open(rom, &o, &x, error, sizeof error);
+        const bool tale = option(options, "tale");
+        r = randomizer_open(rom, tale ? NULL : &o, &x, error, sizeof error);
         free((void *)(uintptr_t)x.donor);
         if (!r) return fprintf(stderr, "%s\n", error), 1;
-        plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
-        if (option(options, "spoil")) puts(text);
-        run_new(&o, &run);
-        s = randomizer_play(r, &run, (int)number);
-        if (s && retry && !*stage_error(s)) { /* the same from a retry point, which a run doesn't have */
+        if (tale) s = randomizer_tell(r, difficulty, NULL, false);
+        else {
+            plan_describe(&o.plan, randomizer_plan(r), text, sizeof text);
+            if (option(options, "spoil")) puts(text);
+            run_new(&o, &run);
+            s = randomizer_play(r, &run, (int)number);
+        }
+        if (s && (retry || (tale && number)) && !*stage_error(s)) { /* the same from a retry point, which a run doesn't have */
             const Extension *same = stage_extension(stage_machine(s));
             stage_close(s);
-            s = campaign_extend(rom, ROM_SIZE, number, retry, 2, NULL, false, same);
+            s = campaign_extend(rom, ROM_SIZE, number, retry, difficulty, NULL, false, same);
         }
     } else if (tape)
         s = campaign_start(rom, ROM_SIZE, 0, 0, 2, CAMPAIGN_REFERENCE);
     else
-        s = campaign_extend(rom, ROM_SIZE, number, retry, 2, NULL, false, &extension);
+        s = campaign_extend(rom, ROM_SIZE, number, retry, difficulty, NULL, false, &extension);
     if (!s || *stage_error(s)) {
         fprintf(stderr, "open: %s\n", stage_error(s));
         return 1;
@@ -457,12 +469,14 @@ int main(int argc, char **argv)
                     if (!stage_step(s, (uint16_t)(pad ^ 0xa010))) printf("%u the wrong way: %s\n", step, stage_error(s));
                 back_to(&moment, stage_machine(s));
             }
+            if (digests) printf("tick %010u %04x %08x\n", step, (unsigned)pad, trace);
             if (!stage_step(s, (uint16_t)pad) || !visual_sample(v, s)) {
                 fprintf(stderr, "step %u: %s\n", step, stage_error(s));
                 result = 1;
                 break;
             }
             const StageState *t = stage_state(s);
+            if (digests) trace = stage_digest(trace, t);
             int away = -1;
             if (r && randomizer_toasty(s, &away) && away == 0 && !toasty_seen++) printf("%u toasty\n", step);
             if (listed(debris, step)) {
@@ -478,7 +492,7 @@ int main(int argc, char **argv)
                 for (int k = 0; k < t->enemy_count; ++k)
                     printf(" [%d %d hp %d act %x y %d]", t->enemies[k].kind, t->enemies[k].x, t->enemies[k].health, t->enemies[k].action, t->enemies[k].y);
                 puts("");
-                if (r) report(s, randomizer_plan(r));
+                if (r && run_state(s)) report(s, randomizer_plan(r));
             }
             if (step >= poses) told_pose(s, r ? randomizer_build(r) : NULL, character, step, pad, step == poses);
             if (step >= poses && r && randomizer_rival(r)) told_rival(s, randomizer_rival(r), rival, step);

@@ -47,7 +47,7 @@ def check(case):
     runs.append((110, 0))
     total = sum(n for n, _ in runs)
     cmd = [probe, rom, "--stage", str(stage), "--retry", str(retry),
-           "--seed", "abc", "--options", "story" if story else "none",
+           "--seed", "abc", "--options", "tale" if story else "none",
            "--character", str(roster / fighter),
            "--run", ",".join(f"{n}:{pad:x}" for n, pad in runs),
            "--state", ",".join(map(str, range(first - 2, total)))]

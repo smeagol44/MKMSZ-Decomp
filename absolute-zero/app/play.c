@@ -1,4 +1,6 @@
 #include "play.h"
+#include "stage_digest.h"
+#include <byward/diagnostics.h>
 #include "resources.h"
 #include "cartridge.h"
 #include "controls.h"
@@ -18,6 +20,7 @@ struct Play {
     CampaignSave save;
     char *save_path;
     PlaySource source;
+    History *history;
     bool replay, campaign, resume, offline, over;
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
@@ -30,6 +33,7 @@ static bool begin(Play *p)
     stage_close(p->stage);
     StageMode mode = !p->campaign ? TEMPLE_REGRESSION : p->replay ? CAMPAIGN_REFERENCE : CAMPAIGN_LIVE;
     p->over = false;
+    history_reset(p->history);
     p->stage = p->source.open ? p->source.open(p->source.context, &p->save)
                : mode == CAMPAIGN_LIVE
                    ? campaign_play(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, &p->save, p->resume)
@@ -98,14 +102,19 @@ static Play *open_game(const char *path, const char *folder, const PlaySource *s
         p->length = p->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
         p->retry = retry;
         p->difficulty = difficulty;
+        p->history = history_open(source ? source->start :
+                                  (PlayStart){p->campaign ? PLAY_STOCK : PLAY_PRACTICE,
+                                              p->number, retry, difficulty, resume, 0, 0});
     }
     if (!ok || !begin(p)) {
+        if (p) history_error(p->history, p->stage, "open");
         play_close(p);
         return NULL;
     }
     if (!muted) {
         p->mixer = open_mixer(p, false);
         if (!p->mixer) SDL_Log("Audio disabled: %s", SDL_GetError());
+        diagnostics_event("play audio=%s", p->mixer ? SDL_GetCurrentAudioDriver() : "unavailable");
     }
     return p;
 }
@@ -129,6 +138,7 @@ void play_close(Play *p)
     stage_close(p->stage);
     SDL_free(p->save_path);
     SDL_free(p->rom);
+    history_close(p->history);
     SDL_free(p);
 }
 
@@ -163,23 +173,6 @@ uint16_t play_buttons(unsigned keys)
            ((keys & LOW_PUNCH) ? 128 : 0) | ((keys & HIGH_KICK) ? 32 : 0) | ((keys & LOW_KICK) ? 64 : 0);
 }
 
-/* Same ordered scalar stream as tests/temple_run.py, independent of layout. */
-static uint32_t digest(uint32_t h, const StageState *v)
-{
-    const int values[] = {(int)v->step,     v->selector,   v->lock,          v->gates,      v->finish,
-                          v->lives,         v->stage,      v->player.action, v->player.x,   v->player.y,
-                          v->player.health, v->columns[0], v->columns[1],    v->columns[2], v->columns[3]};
-    for (unsigned i = 0; i < SDL_arraysize(values); i++)
-        h = (h ^ (uint32_t)values[i]) * 16777619u;
-    for (int i = 0; i < v->enemy_count; i++) {
-        FighterState e = v->enemies[i];
-        const int enemy[] = {e.slot, e.kind, e.x, e.y, e.health, e.action};
-        for (unsigned j = 0; j < SDL_arraysize(enemy); j++)
-            h = (h ^ (uint32_t)enemy[j]) * 16777619u;
-    }
-    return h;
-}
-
 bool play_look(Play *p, Frame *f)
 {
     const float reach = f->shape.reach > 160 ? f->shape.reach : 160;
@@ -206,7 +199,7 @@ static void audible(void *context, const Sound *sound)
     mixer_post(context, sound);
 }
 
-bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
+static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
 {
     uint64_t target;
     if (!session_reach(session, now, &target)) return SDL_SetError("Clock moved backwards");
@@ -232,6 +225,7 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
             if (!mixer_reset(p->mixer)) return false;
             stage_listen(p->stage, p->offline ? mixer_post : audible, p->mixer);
         }
+        history_input(p->history, p->stage, buttons, session->digest);
         if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
             return SDL_SetError("%s", stage_error(p->stage));
         if (p->source.stepped && !p->source.stepped(p->source.context, p->stage)) p->over = true;
@@ -239,7 +233,7 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
         if (p->offline && !check_sound(p->mixer, v->step, p->length)) return false;
         if ((v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
         if (v->player.action) ++p->active_steps;
-        session->digest = digest(session->digest, v);
+        session->digest = stage_digest(session->digest, v);
     }
     f->view = session_view(session);
     f->stage = visual_present(p->visual, blend ? f->view.alpha : 1);
@@ -271,6 +265,15 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
 
 /* Exercise both live binding paths against the entire held-input stream.
  * The virtual events don't require a window or a physical device. */
+bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
+{
+    if (advance(p, session, now, blend, f)) return true;
+    char error[256];
+    SDL_strlcpy(error, SDL_GetError(), sizeof error);
+    history_error(p->history, p->stage, "gameplay");
+    return SDL_SetError("%s", error);
+}
+
 static bool check_bindings(bool controller, unsigned length)
 {
     static const struct {
