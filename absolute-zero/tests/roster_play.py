@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Private: play every installed character without a window.
 
-  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random|places|rivals [ID ...]
+  roster_play.py PROBE MKMSZ.z64 PACKAGES moves|combos|random|places|rivals|around [ID ...]
       [--seed N] [--steps N] [--stages 0,1,2]
 
 Inputs come from the packages themselves, so this works for any character.
@@ -21,7 +21,13 @@ places  Picks something up, climbs a rope up and down, hangs from a ledge and
 rivals  Stands in for Temple's Scorpion while the next one of the list fights
         him by chance. Both have to show their own pictures only.
 
-Exits with 1 if a move doesn't start, a string can't be finished or a run ends early.
+around  Does each move with two enemies near, at a wall and at a ledge, also twice and
+        four times. Afterwards the game's bodies have to push each other apart again
+        (a move or a flight lets them pass), nobody may be lost, killed by his own
+        landing or put behind the wall, and two who stand in each other have to part.
+        Lists how often the move began in the eight scenes.
+
+Exits with 1 if a move doesn't start (moves), a string can't be finished or a run ends early.
 """
 import argparse
 import concurrent.futures
@@ -324,12 +330,99 @@ def rivals(player, name):
     return not wrong, [f"{name}\tagainst {other}\t{len({what for what, _ in shown})} pictures in {len({act for _, act in shown})} actions\t{wrong or 'good'}"]
 
 
+PUSH_PAUSE = "802e83e0"  # half a word: for so many steps the game leaves bodies alone that are close
+WALL, LEDGE = (9, -1090), (1, 730)  # stage and where he stands, in half dots
+WALL_AT, REACH = -1251, 40  # a body may look into the wall as far as the game's own
+PIT = 500  # deeper than this he has gone over the ledge, which is a death of the game's own; it takes enemies away sooner
+SHARES = 20  # so many steps may two stand in each other: the game parts them slowly
+THROWN = 64  # for so many steps bodies pass each other after a throw of the game's own
+FREE = re.compile(r"[123]")  # actions of somebody who isn't in a move, a hit or a fall
+
+
+def around_scene(player, name, move, scene):
+    """How often the move began, and what is wrong."""
+
+    kind, times, near, side = scene
+    made = read(player.folder / name / "moves" / f"{move}.json")
+    airborne = made.get("only_in_air") or "grab" in made
+    before = [(3, 0x1000), (5, 0)] if airborne else []
+    mirrored = kind == "wall"
+    keys = before + entry(made, made["commands"][0], mirrored)
+    # He has to have walked, or his first command counts for nothing.
+    tape = [(350, 0), (8, 0x8000 if mirrored else 0x2000), (8, 0), (8, 0x2000 if mirrored else 0x8000), (30, 0)]
+    since, foes = length(tape), []
+    if kind == "crowd":
+        stage, puts = 9, ["320:1560:0"]
+    else:
+        stage, at = WALL if mirrored else LEDGE
+        puts = [f"320:{at if mirrored else 100}:0"]
+        tape += [(4, 0x8000 if mirrored else 0x2000), (16, 0)]
+    for i in range(times):
+        start = length(tape) + 1
+        if kind == "crowd":
+            for when in (start + 1,) if airborne else (start + 1, start + 8 + length(keys)):  # on his level, so not while he jumps
+                foes += [f"{when}:0:{near}", f"{when}:1:{side}"]
+            tape += [(12, 0), *keys, (130 if i + 1 == times else 25, 0)]
+        else:
+            puts.append(f"{start}:{at}:0")
+            foes.append(f"{start}:0:{near}")
+            tape += [(8, 0), *keys, (110, 0)]
+    steps = range(since, length(tape) - 1)
+    more = ["--put", ",".join(puts), "--foe", ",".join(foes), "--heal", "5", "--dump", ",".join(f"{s}:{PUSH_PAUSE}=1" for s in steps)]
+    done = subprocess.run([player.probe, player.image, "--stage", str(stage), "--seed", player.seed, "--options", "powers", "--character", str(player.folder / name),
+                           "--run", ",".join(f"{s}:{pad:x}" for s, pad in tape), "--state", ",".join(map(str, steps)), *more], capture_output=True, text=True, timeout=600)
+    if done.returncode or "unproven 0 missing 0" not in done.stdout:
+        return 0, f"exit {done.returncode}: {(done.stdout + done.stderr)[-200:].strip()}"
+    pauses = [int(line.strip()[:4], 16) for line in done.stdout.splitlines() if re.match(r"\s+[0-9a-f]{8}$", line)]
+    rows = []
+    for line in done.stdout.splitlines():
+        if m := re.match(r"(\d+) stage \d+ act (\S+) x (-?\d+) y (-?\d+) hp (-?\d+)", line):
+            rows.append((int(m[1]), m[2], int(m[3]), int(m[4]), int(m[5]),
+                         [(int(x), int(hp), act, int(y)) for x, hp, act, y in re.findall(r"\[\d+ (-?\d+) hp (-?\d+) act (\w+) y (-?\d+)\]", line)]))
+    if len(pauses) != len(rows) or not any(enemies for *_, enemies in rows):
+        return 0, "no enemy was there"
+    began = sum(b[1] in STARTED | HELD and a[1] not in STARTED | HELD for a, b in zip(rows, rows[1:]))
+    quiet = shared = thrown = 0
+    for pause, last, (step, act, x, y, hp, enemies) in zip(pauses, [rows[0], *rows], rows):
+        free = FREE.match(act) or act == "0"
+        quiet = quiet + 1 if free and all(FREE.match(e[2]) or e[2] == "0" for e in enemies) else 0
+        thrown = THROWN if act in HELD else thrown - 1
+        if quiet > 3 and pause and thrown < 0:
+            return began, f"step {step}: bodies still pass each other"
+        if y > PIT:
+            break
+        if not hp:
+            return began, f"step {step}: he dies"
+        if mirrored and min([x, *(e[0] for e in enemies)]) < WALL_AT - REACH:
+            return began, f"step {step}: somebody is behind the wall"
+        gone = [e for e in last[5] if e[1] > 0 and abs(e[0] - x) < 600 and e[3] < PIT / 2]
+        if len(enemies) < len(last[5]) and len(gone) == len(last[5]):
+            return began, f"step {step}: an enemy is lost"
+        inside = [e for e in enemies if abs(e[0] - x) < 66 and abs(e[3] - y) < 20 and e[1] > 0 and FREE.match(e[2])]
+        shared = shared + 1 if inside and free and not pause else 0
+        if shared > SHARES:
+            return began, f"step {step}: two stand in each other"
+    return began, ""
+
+
+def around(player, name):
+    scenes = [("crowd", times, near, side) for near, side in ((100, 170), (90, -60), (260, 150)) for times in (1, 2)]
+    scenes += [("wall", 4, -110, 0), ("ledge", 4, 120, 0)]
+    good, lines = True, []
+    for move in read(player.folder / name / "character.json")["moves"]:
+        results = [around_scene(player, name, move, scene) for scene in scenes]
+        wrong = [f"{scene[0]} {scene[1:]}: {fault}" for scene, (_, fault) in zip(scenes, results) if fault]
+        good &= not wrong
+        lines.append(f"{name}\t{move}\tbegan {' '.join(str(began) for began, _ in results)}\t{'; '.join(wrong) or 'good'}")
+    return good, lines
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("probe")
     parser.add_argument("image")
     parser.add_argument("packages", type=Path)
-    parser.add_argument("what", choices=("moves", "combos", "random", "places", "rivals"))
+    parser.add_argument("what", choices=("moves", "combos", "random", "places", "rivals", "around"))
     parser.add_argument("ids", nargs="*")
     parser.add_argument("--seed", default="abc")
     parser.add_argument("--steps", type=int, default=1500)
@@ -344,7 +437,7 @@ def main():
         if args.what == "random":
             jobs = [pool.submit(chance, player, i, int(s), args.steps) for i in ids for s in args.stages.split(",")]
         else:
-            jobs = [pool.submit({"moves": moves, "combos": combos, "places": places, "rivals": rivals}[args.what], player, i) for i in ids]
+            jobs = [pool.submit({"moves": moves, "combos": combos, "places": places, "rivals": rivals, "around": around}[args.what], player, i) for i in ids]
         for job in jobs:
             fine, lines = job.result()
             good, count = good + fine, count + 1

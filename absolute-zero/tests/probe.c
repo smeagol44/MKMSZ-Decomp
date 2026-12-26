@@ -12,6 +12,8 @@
  *              digest of the memory has to stay what it is without. Needs BYWARD_THREADS=off
  *         [--weak STEP] from there on a hit is enough for each enemy
  *         [--put STEP:X:Y,...] put the player there, in the units that --state tells
+ *         [--foe STEP:NUMBER:AWAY,...] put an enemy so far to the right of the player, on his
+ *              level. They are counted from 0, as --state tells them
  *         [--changes STEP] tell each new action of the player from there on
  *         [--tape STEPS] the recorded way through the whole campaign, in place of --stage and --run
  *         [--poses STEP] tell each new picture of the player from there on: the name of
@@ -190,6 +192,24 @@ static void place(Machine *s, const char *list, unsigned step)
     }
 }
 
+static void gather(Machine *s, const char *list, unsigned step)
+{
+    unsigned at, wanted;
+    int away, used;
+    while (list && sscanf(list, "%u:%u:%d%n", &at, &wanted, &away, &used) == 3) {
+        const Word actor = word_at(s, 0x802e73dc);
+        unsigned n = 0;
+        for (Word node = word_at(s, 0x80111eac); at == step && actor && node; node = word_at(s, node)) {
+            const Word slot = half_at(s, node + 0x6d8), body = word_at(s, node + 0x6e0);
+            if (slot < 2 || slot > 5 || n++ != wanted || !body) continue;
+            put32(s, body + 0x2c, word_at(s, actor + 0x2c) + ((Word)away << 8));
+            put32(s, body + 0x30, word_at(s, actor + 0x30));
+        }
+        list += used;
+        if (*list++ != ',') break;
+    }
+}
+
 /* The player's file: two tables of offsets, and what they lead to. */
 static void told_state(Machine *s, Word base, Word at, char *out, size_t size)
 {
@@ -327,7 +347,7 @@ static void report(const Stage *s, const Plan *plan)
 
 int main(int argc, char **argv)
 {
-    const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
+    const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *foes = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
     unsigned changes = UINT32_MAX, poses = UINT32_MAX, tape = 0, heal = 0, rewind_by = 0, weak = UINT32_MAX;
     Character *character = NULL, *rival = NULL;
     int outfit = 0, toasty_seen = 0;
@@ -350,6 +370,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--start")) starts = argv[i + 1];
         else if (!strcmp(argv[i], "--go")) visits = argv[i + 1];
         else if (!strcmp(argv[i], "--put")) spots = argv[i + 1];
+        else if (!strcmp(argv[i], "--foe")) foes = argv[i + 1];
         else if (!strcmp(argv[i], "--seed")) seed = argv[i + 1];
         else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
         else if (!strcmp(argv[i], "--character")) package = argv[i + 1];
@@ -427,6 +448,7 @@ int main(int argc, char **argv)
             dump(stage_machine(s), dumps, step);
             visit(stage_machine(s), visits, step);
             place(stage_machine(s), spots, step);
+            gather(stage_machine(s), foes, step);
             start(stage_machine(s), starts, step);
             if (rewind_by && step % rewind_by == 0) {
                 if (!keep(&moment, stage_machine(s))) return 1;
@@ -446,7 +468,7 @@ int main(int argc, char **argv)
                 printf("%u stage %d act %x x %d y %d hp %d mana %d xp %d lives %d lock %d", step, t->stage, t->player.action,
                        t->player.x, t->player.y, t->player.health, t->mana, t->xp, t->lives, t->lock);
                 for (int k = 0; k < t->enemy_count; ++k)
-                    printf(" [%d %d hp %d act %x]", t->enemies[k].kind, t->enemies[k].x, t->enemies[k].health, t->enemies[k].action);
+                    printf(" [%d %d hp %d act %x y %d]", t->enemies[k].kind, t->enemies[k].x, t->enemies[k].health, t->enemies[k].action, t->enemies[k].y);
                 puts("");
                 if (r) report(s, randomizer_plan(r));
             }

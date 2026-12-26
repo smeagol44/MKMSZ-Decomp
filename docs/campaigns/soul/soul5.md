@@ -23,7 +23,7 @@ Both columns come from the same comparison, that of this version. The last line 
 
 | What was wrong | Cause | Now |
 |---|---|---|
-| Both Square Wave Punches, Teleport Stomp, the slams and other flights left their way near an enemy | Mythologies slows and pushes fighters apart whose bodies are close, also in the middle of a move | Not during a move or a flight that has its own way. It is as before for everybody else and for the game's own fighter |
+| Both Square Wave Punches, Teleport Stomp, the slams and other flights left their way near an enemy | Mythologies slows and pushes fighters apart whose bodies are close, also in the middle of a move | Not during a move or a flight that has its own way. [All enemies near the player are let be for that time](#bodies-that-are-close) |
 | Enemies hit in the air fell at once | A stagger began on the ground | They slide on their level first and fall then, as there |
 | Sindel hung still in the air | 32 dots up the floor below her was lost, which held her there | She sinks and rises. `steer` has words for it |
 | Thunder, blasts and shouts sounded thin | Sounds of one tick replaced each other | They are one layered sound |
@@ -32,6 +32,23 @@ Both columns come from the same comparison, that of this version. The last line 
 | Robots shouted like people | One set of voices for everybody | Voices are optional, and theirs is a swing |
 
 The format has new words for all this ([soul.md](../../soul.md)). Nothing in the runtime names a fighter, and packages that don't use the words load and play as before.
+
+### Bodies that are close
+
+The game has one countdown for this (`separation_pause`, `0x802E83E0`). While it runs, `actor_separation_process` neither slows nor pushes the player and any of his enemies. Its own slides, throws and freezing blows set it too, for 30 steps and more.
+SOUL sets it the same way, so this isn't only about the fighter who moves and the enemy he hits: another enemy beside them may be passed in that time as well. Enemies never push each other through this process.
+
+* **For how long:** SOUL renews it in each step of the move or the flight, to 2 steps at most. When a move is broken off or somebody lands early, the push is back 2 steps later. A longer value of the game's own is left alone.
+* **Who:** nobody who plays without imported fighters. The game's own fighter never starts it.
+
+A first version guessed the length of a flight when it began. In 15 of 702 scenes with two enemies the pause outlived an interrupted flight, by up to 70 steps. Mark's review asked for this case.
+`roster_play around` tests it now, with two enemies near, with moves repeated, and at a wall and a ledge. It found three older mistakes besides, which are corrected:
+
+| Move | What happened | Cause |
+|---|---|---|
+| Noob Saibot, Teleport Slam | On Wind he died as he landed. SOUL IV has this too | The fall was as fast as one into a pit, which that stage's watch takes for one |
+| Noob Saibot, Teleport Slam | The enemy was gone, unhurt | He is held below the floor for a moment, and the game takes away who is far below its view |
+| Stryker, Baton Toss | Next to a wall the enemy ended up behind it | Below the floor the game finds no walls |
 
 ## The three moves that weren't verified
 
@@ -125,6 +142,7 @@ The images are private, so runs with a game are repeated locally.
 | `control.py` over all 28 | 246 of 246 spoiled moves rejected, one worker and several the same |
 | `roster_play moves`, `combos` ([records](soul5/moves.tsv)) | 117 moves start, 105 strings, 28 of 28 fighters |
 | `roster_play places`, `rivals` | 28 of 28 each |
+| `roster_play around`: 936 scenes with two enemies, a wall or a ledge, once to four times | 28 of 28. It rejects 10 moves of the build before these corrections |
 | `roster_play random`, 28 fighters on 8 stages | 224 of 224 |
 | [upgrade.py](../../../absolute-zero/tests/upgrade.py) from SOUL II, III and IV | 11 of 11, 13 of 13, 13 of 13 |
 | `character_test`, the three updates and fighters in play with address and undefined behavior sanitizers | clean |
@@ -145,7 +163,7 @@ No matching source of the decompilation was touched.
 
 ## Limits
 
-* **Close isn't equal.** The tolerances are the claim, for the scenes that were recorded and against one opponent who stands, guards, ducks or jumps. Nobody has played this by hand yet with a display, sound, a gamepad or a Steam Deck.
+* **Close isn't equal.** The tolerances are the claim, for the scenes that were recorded and against one opponent who stands, guards, ducks or jumps. With two enemies, at walls and at ledges only the rules above were tested, not the likeness. Nobody has played this by hand yet with a display, sound, a gamepad or a Steam Deck.
   The [manual test](soul5-playtest.md) says where to look first.
 * The original ran in an emulator, not on a console.
 * Not compared: smoke and sparks made of many pieces, and body colors that change during a move (Jade, Rayden, Sonya, Khameleon).

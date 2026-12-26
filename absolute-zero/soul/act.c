@@ -818,25 +818,12 @@ static int32_t motion_aim(Act *x, const int32_t *q)
     return (left ? -off : off) / ticks * 128;
 }
 
-/* The game slows bodies that fly close to each other. For the time of a move or a flight it lets that be, as in its own throws. */
-static void apart(Machine *s, int steps)
+/* The game slows and pushes the player and his enemies when they are close. This lets that be, for all of
+ * them, as its own slides and throws do. A step at a time, so that it ends with the move or the flight. */
+static void apart(Machine *s)
 {
-    if (SH(VA(G_APART)) < steps) PH(VA(G_APART), steps);
-}
-/* How many steps a flight from here lasts, about. */
-static int flight_time(Machine *s, int32_t y, int32_t gravity)
-{
-    enum { MOST = 60, LANDS = 2 };
-    int32_t height = (W(current(s) + C_GROUND) - W(actor(s) + A_Y)) >> 9;
-    if (gravity <= 0 || height > 400) return MOST;
-    if (height < 0) height = 0;
-    int n = 0;
-    /* In dots with 8 bits below: a speed is 2/3 of what the game stores for it, a pull a third. */
-    for (int32_t speed = y / 171, at = -height * 256; n < MOST && (at < 0 || speed < 0); ++n) {
-        at += speed;
-        speed += gravity / 85;
-    }
-    return n + LANDS;
+    enum { NOW_AND_NEXT = 2 };
+    if (SH(VA(G_APART)) < NOW_AND_NEXT) PH(VA(G_APART), NOW_AND_NEXT);
 }
 
 /* How fast he has to rise so that he is so high when he reaches the enemy in front of him. */
@@ -872,7 +859,7 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
     const Word a = actor(s), c = current(s);
     const int32_t before = n[M_TICK];
     const int ticks = 2 + n[M_LATE];
-    enum { FAR_UP = 80 };
+    enum { FAR_UP = 80, FALLS_TO_DEATH = 0x240000 /* watch_player_fall's 0x180000, as a way of three steps */ };
     /* Somebody who comes down keeps his last picture until he is there. */
     const bool falls = q[MOTION_LANDS] && ground_of(s) < FAR_BELOW && !on_ground(s);
     int k = 0;
@@ -915,10 +902,14 @@ static int motion_step(Act *x, int32_t *n, const int32_t *q)
         if (enemy && room > -q[MOTION_NEAR] * 512 && n[M_SUM_X] * way / 128 > room) n[M_SUM_X] = room > 0 ? room * 128 * way : 0;
     }
     if (q[MOTION_PASSES]) PH(a + A_FLAGS, H(a + A_FLAGS) & ~LIT);
-    if (!q[MOTION_NEAR]) apart(s, 2);
+    if (!q[MOTION_NEAR]) apart(s);
     PW(a + A_XSPEED, n[M_SUM_X] / 3 * 2);
     if (down || below > 0) {
         if (q[MOTION_LANDS] && down > 0 && down / 128 >= below) down = below > 0 ? below * 128 : 0;
+        if (down > FALLS_TO_DEATH) { /* some stages take a speed above this for a fall into a pit */
+            PW(a + A_Y, W(a + A_Y) + (down - FALLS_TO_DEATH) / 128);
+            down = FALLS_TO_DEATH;
+        }
         PW(a + A_GRAVITY, 0);
         PW(a + A_YSPEED, down / 3 * 2);
         PH(c + C_AIRBORNE, H(c + C_AIRBORNE) + 1);
@@ -1991,8 +1982,12 @@ static void bring(Act *x, int32_t to)
     const Word a = actor(s);
     const int32_t way = to - W(a + A_X), side = way < 0 ? -1 : 1;
     if (!way) return;
+    /* A place can be below the floor, where the game finds no walls. */
+    const int32_t y = W(a + A_Y), floor = ground_of(s);
+    if (y > floor) PW(a + A_Y, floor);
     CALL(F_ROOM, a, x->frame + F_LEFT, x->frame + F_RIGHT);
     int32_t room = W(x->frame + (way < 0 ? F_LEFT : F_RIGHT)) - WALL;
+    PW(a + A_Y, y);
     if (room < 0) room = 0;
     PW(a + A_X, way * side >> 8 > room ? W(a + A_X) + side * room * 256 : to);
 }
@@ -2009,7 +2004,7 @@ static void drift(Machine *s, const int32_t *lifted, int32_t step, int32_t *rest
 static void reaction(Act *x)
 {
     enum { X, Y, GRAVITY, DISTANCE, COUNT, GAP, STALLED, SOUND_IN, SPEED, FROM_X, FROM_Y, FROM_LEFT };
-    enum { FALL_POSE = 0x1e, HIT_POSE = 0x20, NEAR_WALL = 16, STALLS = 3, PULL_LONGEST = 40 };
+    enum { FALL_POSE = 0x1e, HIT_POSE = 0x20, NEAR_WALL = 16, STALLS = 3, PULL_LONGEST = 40, DEEPEST = 0x3000 };
     Machine *s = x->s;
     int32_t *v = x->v;
     const SoulStep *r = &x->cast->book[x->cast->reaction[x->who]];
@@ -2042,11 +2037,12 @@ static void reaction(Act *x)
             CALL(F_CREATE, PICTURE_CLASS, VA(F_BLOOD));
         }
         DO(1, F_REACT, 0, 0, 1, 0);
-        PW(current(s) + C_EACH_STEP, 0);
+        PW(current(s) + C_EACH_STEP, act_start(ACT_FLIGHT, 0));
         more(x, 0, 5);
         more(x, 1, FALL_POSE);
-        apart(s, flight_time(s, v[Y], v[GRAVITY]));
+        apart(s);
         DO(2, F_JUMP, actor(s), (Word)v[X], (Word)v[Y], (Word)v[GRAVITY]);
+        PW(current(s) + C_EACH_STEP, 0);
         DO(3, F_LAND, 0);
         leave(x, 0);
         return;
@@ -2222,7 +2218,11 @@ static void reaction(Act *x)
             const Word him = player_actor(s);
             const bool alone = r->v[LED_ALONE];
             bring(x, (alone ? v[FROM_X] : W(him + A_X)) + ((alone ? v[FROM_LEFT] : H(him + A_FLAGS) & LEFT) ? -v[X] : v[X]));
-            held_in_air(s, actor(s), (alone ? v[FROM_Y] : W(him + A_Y)) + v[Y]);
+            int32_t y = (alone ? v[FROM_Y] : W(him + A_Y)) + v[Y];
+            /* The game takes an enemy away who is far below its view, and that can jump up with the player. */
+            const int32_t deepest = ground_of(s) + DEEPEST;
+            if (y > deepest) y = deepest;
+            held_in_air(s, actor(s), y);
             SLEEP(21, 1);
         }
         if (r->v[LED_ALONE]) {
@@ -2637,6 +2637,9 @@ static void act_next(Machine *s, const Cast *cast)
         const Word at = (Word)W(current(s) + C_CURSOR);
         PW(current(s) + C_CURSOR, at + 4);
         play(x, W(at));
+        leave(x, 0);
+    } else if (kind == ACT_FLIGHT) {
+        apart(s);
         leave(x, 0);
     } else if (kind == ACT_GRAB) grab_process(x);
     else if (kind == ACT_SHIELD) shield_process(x);

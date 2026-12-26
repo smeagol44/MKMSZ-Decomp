@@ -29,6 +29,10 @@ or SOUL III's own counts as the player's. `soul numbers` leaves pictures out. `u
 - **Units.** A `motion` counts `x` and `y` for a tick, and a step has two. `probe --state` prints places in half dots. A combo opens within 40 dots.
 - The Trilogy lets two fighters be 243 dots apart at most. What a scene shows beyond that says nothing. Mythologies finds enemies for `aim` within 160 dots.
 - Mythologies slows and pushes bodies that are close (`separation`). It did so in the middle of moves, which looked like a dozen different mistakes.
+  Its pause is one countdown for the player and all enemies, so renew it step by step and never for a guessed time: `apart` in `act.c`, and `ACT_FLIGHT` for somebody who flies.
+- Some stages take a downward speed above `0x180000` for a fall into a pit and kill the player. The game also removes enemies far below its view, and finds no walls for somebody who is below the floor.
+- After a change of moves or reactions run `roster_play around` too. The recorded scenes have one enemy in the open and showed none of this.
+- `probe --foe STEP:NUMBER:AWAY` puts an enemy beside the player. A tape has to walk a little before the first command, or no move begins.
 - The floor is lost for somebody who is more than 32 dots above it. Ask for it with `ground_of`.
 - An enemy who jumps is lower here at the same time. Compare a blow at him with the same jump, not with its end.
 - A strike's box begins at its far edge (`x`), and its width goes back from there.
