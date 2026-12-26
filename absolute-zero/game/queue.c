@@ -879,13 +879,12 @@ static bool construct(Assembly *model, Queue *q, Machine *s, const Duel *start)
     const bool enabled = start->rules.value[V_TRAPS] != 0;
     switch (start->rules.value[V_ARENA]) {
     case VS_MONASTERY:
-        /* Extend the Temple tiles towards the pulled-back camera. */
-        if (!piece(model, q, s, 73, 0, -1, -1, -1, false)) return false;
-        model->part[0].bind.at[0] = 88;
-        model->part[0].bind.at[2] -= 768;
-        for (int sign = -1; sign <= 1; sign += 2) {
-            if (!piece(model, q, s, 73, -6912 - 1536*sign, -2, -1, -1, false)) return false;
-            model->part[model->parts-1].bind.at[2] -= 512;
+        /* Turn the room floor towards the camera. Its long side fills
+         * the foreground revealed by zooming out for the second player. */
+        for (int j = -1; j <= 1; j++) {
+            if (!piece(model, q, s, 73, -6912 - 1280*j, -1, -1, -1, false)) return false;
+            Placed *floor = &model->part[model->parts-1].bind;
+            floor->turn[0][0] = floor->turn[2][2] = -1;
         }
         for (int j = 0; enabled && j < 2; j++)
             if (!piece(model, q, s, 313+j, -2432 + 512*j - a->hammer[j], COLUMN_UP, -1, j, false)) return false;

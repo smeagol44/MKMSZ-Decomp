@@ -213,7 +213,7 @@ void duel_items(Duel *d, const int x[2], const int y[2], const uint16_t pad[2])
     d->pickup = d->near[0] = d->near[1] = 0;
 }
 
-/* Time along a stroke. 1..30 warns, 31..39 drops, 40 hits, then
+/* Simulations 6 and 8. Time along a stroke. 1..30 warns, 31..39 drops, 40 hits, then
  * hold to 48 and retract through 68. The same phase drives the picture. */
 void duel_environment(Duel *d, const int x[2], const int y[2], const uint16_t pad[2])
 {
@@ -254,7 +254,7 @@ uint32_t duel_digest(uint32_t h, const Duel *d)
         }
         for (unsigned i = 0; i < VS_TRAPS; i++) {
             const Mechanism *m = &d->env.device[i];
-            MIX(m->phase); MIX(m->wait); MIX(m->hit); MIX(m->y); MIX(m->speed); MIX(d->env.tremor[i]);
+            MIX(m->phase); MIX(m->wait); MIX(m->hit); MIX(m->killed); MIX(m->y); MIX(m->speed); MIX(d->env.tremor[i]);
         }
     }
     MIX(d->round); MIX(d->remaining); MIX(d->phase); MIX(d->wait); MIX(d->winner);
@@ -307,6 +307,7 @@ void duel_terrain(Duel *d, const Body body[2], Contacts *out)
     }
     if (out->strike) env->shake = 6;
     d->moving = out->crush | out->graze;
+    if (v[V_IMPACT]) d->moving &= ~out->repeat;
     d->fall = out->lost;
     for (unsigned i = 0; i < 2; i++) {
         unsigned bit = 1u << i;

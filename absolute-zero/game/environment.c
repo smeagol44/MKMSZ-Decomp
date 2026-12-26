@@ -5,8 +5,11 @@ static void contact(Mechanism *m, const Body *b, int x, int radius, unsigned sid
 {
     unsigned bit = 1u << side;
     if (!b->live || b->left > x + radius || b->right < x - radius) return;
-    if (abs(b->x - x) < radius) out->crush |= bit;
-    else if (!(m->hit & bit)) out->graze |= bit;
+    if (abs(b->x - x) < radius && !(m->killed & bit)) {
+        if (m->hit & bit) out->repeat |= bit;
+        out->crush |= bit;
+        m->killed |= bit;
+    } else if (!(m->hit & bit)) out->graze |= bit;
     else return;
     m->hit |= bit;
     out->source[side] = x;
@@ -25,7 +28,7 @@ void column_tick(Mechanism *m, const Body body[2], int x, unsigned delay, unsign
             if (b->live && abs(b->y) < 4 && abs(x - (b->x < x ? b->right : b->left)) <= 100) {
                 m->wait = 5;
                 m->phase = DROP;
-                m->hit = 0;
+                m->hit = m->killed = 0;
             }
         }
         break;
@@ -71,7 +74,7 @@ void hammer_tick(Mechanism *m, const Body body[2], int x, unsigned delay, unsign
     }
     if (m->phase == HAMMER_LAST) {
         m->wait = delay;
-        m->hit = 0;
+        m->hit = m->killed = 0;
     } else if (m->phase > HAMMER_LAST) m->phase = 1;
 }
 

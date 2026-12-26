@@ -2,6 +2,7 @@
  * Run the actual shell, desk, game and picture sampling in a fresh process.
  * There is no window here. GPU presentation is checked by the app itself. */
 #include "shell.h"
+#include "sound.h"
 #include "resources.h"
 #include "cartridge.h"
 #include <byward/diagnostics.h>
@@ -395,11 +396,163 @@ static int local_training(Shell *s)
     return 0;
 }
 
+/* Exercise the real controllers in an installed room. Only the initial
+ * placement, launch velocity and the time to the next stroke are fixtures. */
+typedef struct { unsigned screams[2], impact, crush, hit, grab; } Heard;
+
+static void heard(void *context, const Sound *e)
+{
+    Heard *h = context;
+    if (e->kind != SOUND_PLAY) return;
+    if (e->event == 71 && (e->tag == 2 || e->tag == 3)) h->screams[e->tag-2]++;
+    if (e->event == 487) h->impact++;
+    if (e->event == 46) h->crush++;
+    if (e->event == 92) h->hit++;
+    if (e->event == 6) h->grab++;
+}
+
+static void place_body(Machine *m, const Fighter *f, int x)
+{
+    put32(m, f->actor+0x2c, (ARENA_X+x)*256);
+    put32(m, f->actor+0x38, (ARENA_X+x)*256);
+}
+
+enum Fixture { CASE_LETHAL, CASE_BRUISE, CASE_DISABLED, CASE_INTERRUPT, CASE_TOSS, CASE_LAUNCH, CASE_FREEZE, CASE_RETURN, CASE_DROP };
+
+static int interaction(Randomizer *room, Lesson lesson, unsigned arena, enum Fixture test, unsigned side)
+{
+    Stage *stage = randomizer_tell(room, 2, NULL, false);
+    CHECK(stage && !*stage_error(stage));
+    Machine *m = stage_machine(stage);
+    Fighters *p = fighters(m);
+    for (unsigned i = 0; i < 42; i++) {
+        CHECK(stage_step(stage, 0));
+        p->lesson = lesson;
+    }
+    Ruleset r = rules_default();
+    r.value[V_ARENA] = arena;
+    r.value[V_FALL] = test == CASE_RETURN;
+    r.value[V_IMPACT] = test == CASE_BRUISE;
+    if (test == CASE_DISABLED) r.value[V_TRAPS] = 0;
+    Duel start;
+    duel_begin(&start, r, true);
+    CHECK(fighter_arena(stage, &start));
+    for (int n = 0; n < 3; n++) CHECK(stage_step(stage, 0));
+    Heard h = {0};
+    stage_listen(stage, heard, &h);
+    Duel *d = &p->duel;
+    d->phase = VS_FIGHT;
+    Fighter *attacker = p->fighter+side, *victim = p->fighter+1-side;
+    int sign = side ? -1 : 1;
+    int x = arena == VS_MONASTERY ? 468 : arena == VS_GARDENS ? 594 : 0;
+    if (test == CASE_LAUNCH || test == CASE_DROP) {
+        place_body(m, attacker, -550*sign);
+        place_body(m, victim, -298*sign);
+        put32(m, victim->actor+0x14, sign*0x58000);
+        put32(m, victim->actor+0x18, 0x60000);
+        put32(m, victim->actor+0x10, 0x7851);
+    } else if (test == CASE_FREEZE) {
+        place_body(m, attacker, 380*sign);
+        place_body(m, victim, 530*sign);
+    } else if (test == CASE_RETURN) {
+        place_body(m, attacker, -825);
+        place_body(m, victim, 825);
+    } else {
+        place_body(m, attacker, (x-32)*sign);
+        place_body(m, victim, (x+32)*sign);
+        d->env.device[arena == VS_MONASTERY ? 1-side : 1].wait = 1;
+    }
+    bool throwing = false, frozen = false, hanging = false, climbed = false, returned = false;
+    for (unsigned n = 0; n < 105; n++) {
+        uint16_t pad[2] = {0};
+        if ((test == CASE_INTERRUPT || test == CASE_TOSS) && n >= 1 && n < 3) pad[side] = 0x80;
+        if (test == CASE_FREEZE && n >= 1 && n <= 6)
+            pad[side] = n < 3 ? 0x4000 : n < 5 ? (side ? 0x8000 : 0x2000) : 0x80;
+        if ((test == CASE_LAUNCH || test == CASE_DROP || test == CASE_TOSS) && n > 40 && n < 56)
+            pad[1-side] = test == CASE_DROP ? 0x4000 : 0x1000;
+        training_input(stage, pad[1]);
+        CHECK(stage_step(stage,pad[0]) && fighter_contest(stage,pad));
+        unsigned action = half_at(m, victim->controller+0x6aa);
+        throwing |= action == 0x504;
+        frozen |= action == 0x610;
+        hanging |= action == 0x30f;
+        climbed |= hanging && action == 0x308;
+        if (d->fall == 3 && d->hp[0] == 126 && d->hp[1] == 126) {
+            CHECK(d->bag[0].grace && d->bag[1].grace);
+            returned = true;
+        }
+        if (d->phase == VS_BREAK_TIME && n >= 32) break;
+    }
+    switch (test) {
+    case CASE_LETHAL:
+        CHECK(d->ko == 3 && h.crush == 2 && (arena == VS_MONASTERY ? h.impact : h.hit));
+        break;
+    case CASE_BRUISE:
+        CHECK(!d->ko && d->hp[0] == 150 && d->hp[1] == 150 && !h.crush);
+        break;
+    case CASE_DISABLED:
+        CHECK(!d->ko && d->hp[0] == 166 && d->hp[1] == 166 && !h.crush && !h.hit && !h.impact);
+        break;
+    case CASE_INTERRUPT:
+        CHECK(throwing && d->ko && h.crush && half_at(m,attacker->controller+0x6aa) != 0x504 &&
+              half_at(m,victim->controller+0x6aa) != 0x504);
+        break;
+    case CASE_TOSS:
+        CHECK(throwing && hanging && climbed && !d->ko && (Signed)word_at(m,victim->actor+0x30) == -82*256);
+        break;
+    case CASE_LAUNCH:
+        CHECK(h.grab && hanging && climbed && !d->ko && !word_at(m,victim->actor+0x30));
+        break;
+    case CASE_FREEZE:
+        CHECK(frozen && d->mana[side] < 166 && !d->ko);
+        break;
+    case CASE_RETURN:
+        CHECK(returned && !d->ko && h.screams[0] == 1 && h.screams[1] == 1);
+        break;
+    case CASE_DROP:
+        CHECK(hanging && h.screams[1-side] == 1 && d->ko == (1u << (1-side)));
+        break;
+    }
+    stage_close(stage);
+    return 0;
+}
+
+static int interactions(Shell *s)
+{
+    uint8_t *rom = resources_load(s->rom, MYTHOLOGIES);
+    CHECK(rom);
+    Lesson t = lesson_defaults();
+    t.hero = t.enemy = SUB_ZERO;
+    t.behavior = PLAYER_TWO;
+    t.energy = t.second_energy = t.player_health = t.enemy_health = ORDINARY;
+    Extras x = {.training=VERSUS_REVISION, .independent=true, .voice=-1, .lesson=t};
+    char error[160] = {0};
+    Randomizer *room = randomizer_open(rom, NULL, &x, error, sizeof error);
+    CHECK(room);
+    for (unsigned i = 0; i < VS_ARENAS; i += 2) {
+        CHECK(!interaction(room,t,i,CASE_LETHAL,0));
+        CHECK(!interaction(room,t,i,CASE_BRUISE,0));
+        CHECK(!interaction(room,t,i,CASE_DISABLED,0));
+        CHECK(!interaction(room,t,i,CASE_INTERRUPT,0));
+    }
+    for (unsigned i = 0; i < 2; ++i) {
+        CHECK(!interaction(room,t,VS_GARDENS,CASE_LAUNCH,i));
+        CHECK(!interaction(room,t,VS_GARDENS,CASE_FREEZE,i));
+        CHECK(!interaction(room,t,VS_GARDENS,CASE_DROP,i));
+    }
+    CHECK(!interaction(room,t,VS_GARDENS,CASE_TOSS,0));
+    CHECK(!interaction(room,t,VS_GARDENS,CASE_RETURN,0));
+    randomizer_close(room);
+    SDL_free(rom);
+    puts("Installed contacts, paired throws, recovery, fall sounds and returns passed");
+    return 0;
+}
+
 static int traverse(Shell *s)
 {
     const Roster *r = s->desk.roster;
     Frame f = {0};
-    unsigned saved = 0, tested = 0;
+    unsigned tested = 0;
     for (unsigned k = 0; k < native_count + r->ready; k++) {
         TrainingEdit edit = {.lesson = lesson_defaults()};
         if (k < native_count) {
@@ -410,56 +563,54 @@ static int traverse(Shell *s)
             edit.rival = edit.hero;
             edit.lesson.enemy = SCORPION;
         }
-        Ruleset rules = rules_default();
-        rules.value[V_ARENA] = VS_GARDENS;
-        rules.value[V_FALL] = 1;
-        Play *game = play_training(s->rom, r, true);
-        CHECK(game && play_versus(game, rules, edit));
-        Session run;
-        session_open(&run);
-        unsigned held[2] = {0}, landed = 0;
-        for (unsigned tick = 0; tick < 200; tick++) {
-            const uint64_t ns = clock_ns(&run.clock, tick);
-            for (unsigned i = 0; i < 2; i++) {
-                unsigned want = 0;
-                if (tick >= 65 && tick < 73) want = i ? LEFTWARD : RIGHTWARD;
-                if (tick >= 68 && tick < 70) want |= UPWARD;
-                if (tick >= 120 && tick < 175) want = i ? RIGHTWARD : LEFTWARD;
-                for (unsigned mask = 1; mask <= INVENTORY_BUTTON; mask <<= 1)
-                    if ((held[i] ^ want) & mask)
-                        CHECK(clock_input(i ? &run.second : &run.clock, (Input){ns, PAD, mask, (want & mask) != 0}));
-                held[i] = want;
+        for (int grab = 0; grab < 2; ++grab) {
+            Ruleset rules = rules_default();
+            rules.value[V_ARENA] = VS_GARDENS;
+            rules.value[V_FALL] = 1;
+            Play *game = play_training(s->rom, r, true);
+            CHECK(game && play_versus(game, rules, edit));
+            Session run;
+            session_open(&run);
+            unsigned held[2] = {0}, landed = 0, caught = 0, climb = 0;
+            for (unsigned tick = 0; tick < (grab ? 170u : 120u); tick++) {
+                const uint64_t ns = clock_ns(&run.clock, tick);
+                for (unsigned i = 0; i < 2; i++) {
+                    unsigned want = 0;
+                    if (tick >= 65 && tick < (grab ? 97u : 73u)) want = i ? LEFTWARD : RIGHTWARD;
+                    if (grab ? (tick >= 97 && tick < 123) : (tick >= 68 && tick < 70)) want |= UPWARD;
+                    for (unsigned mask = 1; mask <= INVENTORY_BUTTON; mask <<= 1)
+                        if ((held[i] ^ want) & mask)
+                            CHECK(clock_input(i ? &run.second : &run.clock, (Input){ns, PAD, mask, (want & mask) != 0}));
+                    held[i] = want;
+                }
+                CHECK(play_advance(game, &run, clock_ns(&run.clock, tick + 1), true, &f));
+                CHECK(f.local && !f.stage->misses && f.duel.round);
+                const StageState *state = f.stage->state;
+                if (!grab && k == 0 && tick == 78) {
+                    /* P2 used to travel at constant speed while P1 could steer. */
+                    CHECK(state->player.y == state->enemies[0].y && state->player.y < -160);
+                    CHECK(abs(state->player.x + state->enemies[0].x - 2 * ARENA_X) < 4);
+                    const QueueView *q = f.stage->queue;
+                    CHECK(q->unit > 0 && q->unit < 0.41f);
+                    for (unsigned j = 0; j < 2; ++j)
+                        CHECK(q->mark[j].shown && q->mark[j].y > -100 && fabsf(q->mark[j].x) < 152);
+                }
+                if (state->player.y == -82) landed |= 1;
+                if (state->enemies[0].y == -82) landed |= 2;
+                if (state->player.action == 0x30f) caught |= 1;
+                if (state->enemies[0].action == 0x30f) caught |= 2;
+                if ((caught & 1) && state->player.action == 0x308) climb |= 1;
+                if ((caught & 2) && state->enemies[0].action == 0x308) climb |= 2;
             }
-            CHECK(play_advance(game, &run, clock_ns(&run.clock, tick + 1), true, &f));
-            CHECK(f.local && !f.stage->misses && f.duel.round);
-            const StageState *state = f.stage->state;
-            if (k == 0 && tick == 78) {
-                /* P2 used to travel at constant speed while P1 could steer. */
-                CHECK(state->player.y == state->enemies[0].y && state->player.y < -160);
-                CHECK(abs(state->player.x + state->enemies[0].x - 2 * ARENA_X) < 4);
-                const QueueView *q = f.stage->queue;
-                CHECK(q->unit > 0 && q->unit < 0.41f);
-                for (unsigned j = 0; j < 2; ++j)
-                    CHECK(q->mark[j].shown && q->mark[j].y > -100 && fabsf(q->mark[j].x) < 152);
-            }
-            if (state->player.y == -62) landed |= 1;
-            if (state->enemies[0].y == -62) landed |= 2;
-            if (f.duel.fall) {
-                for (unsigned side = 0; side < 2; ++side)
-                    if (f.duel.fall & (1u << side)) {
-                        CHECK(f.duel.hp[side] == 126 && f.duel.bag[side].grace);
-                        saved |= 1u << side;
-                    }
-            }
+            if (landed != 3 || (grab && climb != 3))
+                fprintf(stderr, "%s land %u catch %u climb %u\n", f.players[0].name, landed, caught, climb);
+            CHECK(landed == 3 && (!grab || climb == 3) && f.duel.round == 1);
+            play_close(game);
         }
-        if (landed != 3 || f.duel.round != 1)
-            fprintf(stderr, "%s land mask %u, round %u, HP %u/%u\n", f.players[0].name, landed, f.duel.round, f.duel.hp[0], f.duel.hp[1]);
-        CHECK(landed == 3 && f.duel.round == 1);
-        play_close(game);
         tested++;
     }
-    CHECK(saved && tested >= 46);
-    printf("%u mirror pairs reached the high deck with both slots and survived the return test.\n", tested);
+    CHECK(tested >= 46);
+    printf("%u mirror pairs reached the high deck with both slots by jumping and climbing.\n", tested);
     return 0;
 }
 
@@ -564,9 +715,9 @@ static int versus_test(Shell *s)
             for (unsigned i = 0; i < 2; i++) {
                 unsigned want = 0;
                 if (arena == 0) {
-                    if (tick >= 65 && tick < 250) want = i ? RIGHTWARD : LEFTWARD;
+                    if (tick >= 465 && tick < 650) want = i ? RIGHTWARD : LEFTWARD;
                 } else if (arena == 1) {
-                    if (tick >= 65 && tick < 112) want = i ? RIGHTWARD : LEFTWARD;
+                    if (tick >= 65 && tick < 165) want = i ? RIGHTWARD : LEFTWARD;
                 } else if (tick >= 68 && tick < 100) want = i ? LEFTWARD : RIGHTWARD;
                 if (tick == 56 || tick == 57) want = HIGH_KICK;
                 if (tick == 168) want = INVENTORY_BUTTON;
@@ -579,12 +730,16 @@ static int versus_test(Shell *s)
             CHECK(play_advance(game, &run, clock_ns(&run.clock, tick + 1), true, &f));
             CHECK(f.local && !f.stage->misses && f.duel.round && !play_ended(game));
             if (tick == 58) CHECK(f.duel.phase == VS_READY && !play_fighters(game)->fighter[0].pressed);
-            if (arena == VS_GARDENS && tick == 120) CHECK(f.duel.phase == VS_BREAK_TIME && f.duel.ko);
-            if (arena == VS_FOUNDRY && tick == 200) CHECK(f.players[0].hp == 142 && f.players[1].hp == 142);
+            if (arena == VS_GARDENS && tick == 145)
+                CHECK(f.duel.phase == VS_FIGHT && f.duel.env.plunging == 3 && !f.duel.ko);
+            if (arena == VS_GARDENS && tick == 155)
+                CHECK(f.duel.phase == VS_BREAK_TIME && f.duel.ko == 3 && f.duel.fall == 3);
+            if (arena == VS_FOUNDRY && tick == 100)
+                CHECK(f.duel.ko == 3 && !f.players[0].hp && !f.players[1].hp && f.duel.env.device[1].phase == 16);
             if (f.duel.phase == VS_FINISHED) break;
         }
-        if (arena == VS_MONASTERY) CHECK(f.duel.round == 3 && !f.duel.result);
-        else CHECK(f.duel.phase == VS_FINISHED && (f.duel.result & 4));
+        if (arena == VS_MONASTERY) CHECK(f.duel.ko && f.duel.winner && f.duel.round == 1);
+        CHECK(f.duel.phase == VS_FINISHED && (f.duel.result & 4));
         if (arena == VS_GARDENS) CHECK(!result(s, game, ITEM_REMATCH));
         if (arena == VS_FOUNDRY) CHECK(!result(s, game, ITEM_CHANGE));
         const Clip *c = play_clip(game);
@@ -632,6 +787,7 @@ int main(int argc, char **argv)
         CHECK(!repetitions(&shell));
     }
     if (!strcmp(argv[1], "traverse")) CHECK(!traverse(&shell));
+    if (!strcmp(argv[1], "interactions")) CHECK(!interactions(&shell));
     if (!strcmp(argv[1], "versus")) CHECK(!versus_test(&shell));
     if (!strcmp(argv[1], "local")) CHECK(!local_training(&shell));
     if (!strcmp(argv[1], "combat")) CHECK(!combat_clip(&shell));

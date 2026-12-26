@@ -629,7 +629,7 @@ static bool replay_files(void)
     data[4] = VERSUS_REVISION + 1; /* future simulation */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
-    for (unsigned revision = TRAINING_V4; revision <= TRAINING_NOW; ++revision) {
+    for (unsigned revision = TRAINING_V4; revision <= VERSUS_REVISION; ++revision) {
         /* Training and Versus revisions cannot label a campaign. */
         data[4] = (uint8_t)revision;
         sign_fixture(data, n);

@@ -12,7 +12,7 @@ typedef struct {
     int x, y, left, right, top, bottom;
 } Body;
 typedef struct {
-    unsigned phase, wait, hit;
+    unsigned phase, wait, hit, killed;
     int y, speed;
 } Mechanism;
 typedef struct {
@@ -21,7 +21,7 @@ typedef struct {
     unsigned plunging, crushed[2], falling[2], landed[2], tremor[MECHANISMS], shake;
 } Environment;
 typedef struct {
-    unsigned crush, graze, strike, retract, scream, lost, landing;
+    unsigned crush, graze, repeat, strike, retract, scream, lost, landing;
     int source[2];
 } Contacts;
 

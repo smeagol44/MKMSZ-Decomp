@@ -101,7 +101,7 @@ and expected outcome. Keep clips private and leave game files out.
 2. For a first match choose **The Monastery**, **Rounds**, **Hazards → Off**
    and **Items → Off**. Other settings start at two wins, 60 seconds per
    round, 166 HP, normal damage and normal energy. The game remembers
-   rules. **Restore match defaults** turns hazards back on.
+   rules. **Restore match defaults** enables normal speed hazards and authentic impacts.
 3. Open **Choose fighters**. Each player browses with left/right or skips
    five with up/down. Confirm with low punch and unlock with low kick.
    On default pads use A/B. P1 uses arrows and Z/X, P2 uses F/H, T/G
@@ -115,10 +115,20 @@ and expected outcome. Keep clips private and leave game files out.
 
 | Try next | What to watch for |
 |---|---|
-| The Monastery with hazards on | Step away from a warning near either end before the pillar hits. |
-| The Floating Gardens with three stocks | Jump diagonally toward the high deck and release the direction in flight. Try both **Ring out** and **40 HP**. After a return release and press the direction again. |
-| The Foundry with a timed match | Watch the central hammer warnings. Try knocking a rival underneath a falling hammer. Switch hazards off to practice in safety. |
+| The Monastery with hazards on | Step under an end pillar. Retreat as it starts to move or stay in the center of its path for a lethal crush. Try both ends at once. |
+| The Floating Gardens with three stocks | Jump diagonally from near the edge toward the high platform. Face the rim as you descend to grab it. Once hanging, hold Up to climb or press Down to drop. Try catching opposite ends together. |
+| The Foundry with a timed match | Watch the three hammer heads. Knock a rival under one as it swings down. Try **Damage only** and then turn hazards off. |
 | Items every 4 seconds | Stand near the drop and press Use (RT, D or L). If both press together the nearer eligible player wins. At identical distances the item stays put. |
+
+**Hazards** controls frequency in the Monastery and Foundry. Choose
+**Off** to remove the mechanisms. With **Hazard impact → Authentic** a
+direct crush kills even at full health. A glancing hit or **Damage only**
+costs 16 HP (8 with armor) and can finish a wounded fighter.
+
+In the Gardens, **Falling** controls the outcome of a missed recovery.
+Try turning toward a ledge during a jump. If you fall too far to catch
+one, listen for the scream before **Ring out** costs a life or **40 HP**
+deducts health. After a return, release and press the direction again.
 
 **Scoring.** In Rounds a double KO or equal HP at timeout repeats the
 round. In Stocks, each KO costs a life. At timeout lives take priority,
@@ -260,14 +270,14 @@ Assign another in **Options → Controls → Keys and buttons** or save from pau
 
 Use the same game build when possible. Different builds work if the
 viewer supports the clip's format and simulation. This build reads format 1
-with simulations 1 through 9. Versus uses simulation 8 and saves the
+with simulations 1 through 10. Versus uses simulation 10 and saves the
 match rules, arena, fighters and both logical pads. Current Training uses
 simulation 9 and includes changes made in the room. Device IDs stay on
 your computer. Earlier Training clips retain their recorded behavior in
 simulations 3, 4 and 5, including the first two-player builds. The earlier
 Versus and Training readers (6 and 7) preserve the old charge timing and
-projectile reactions. Independent
-Temple opponents still use simulation 3. Keep every
+projectile reactions. Versus clips from simulations 6 and 8 use the
+earlier arenas. Independent Temple opponents still use simulation 3. Keep every
 character used since the beginning of the recording installed, including
 ones you switched away from before the visible part of a clip.
 

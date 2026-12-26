@@ -894,7 +894,7 @@ static bool room_for(Machine *s, Word list, unsigned reserve)
 
 static void dust(Machine *s, Word c, int x)
 {
-    if (!c || !room_for(s, FREE, 12) || !room_for(s, 0x2d0e34, 12)) return;
+    if (s->bank != 0xa0 || !c || !room_for(s, FREE, 12) || !room_for(s, 0x2d0e34, 12)) return;
     Word save = word_at(s, CURRENT), record = word_at(s, 0x111ff8) + 313*72;
     Word old_x = word_at(s, record+44), old_y = word_at(s, record+48);
     uint8_t args[64];
@@ -947,8 +947,10 @@ static void interrupt_pair(Machine *s, Fighters *p, unsigned victim)
         put32(s, c+0x63c, p->fighter[1-j].actor);
         put32(s, c+0x640, p->fighter[1-j].controller);
     }
-    if (p->duel.hp[1-victim] && !(p->duel.env.plunging & (1u << (1-victim))))
-        stage_call_idle(s, VA(INSTALL), other->controller, VA(0x28f3c));
+    if (p->duel.hp[1-victim] && !(p->duel.env.plunging & (1u << (1-victim)))) {
+        bool airborne = (Signed)word_at(s, other->actor+Y) < 0;
+        stage_call_idle(s, VA(INSTALL), other->controller, VA(airborne ? 0x25230 : 0x28f3c));
+    }
 }
 
 /* Use the original wait job, stream clock and effects, with no global
@@ -1048,6 +1050,24 @@ static void terrain(Machine *s, Fighters *p, const int x[2], const int y[2], Con
     }
     duel_terrain(d, bodies, hits);
     blocks(s, d);
+    if (d->rules.value[V_ARENA] == VS_FOUNDRY) {
+        /* Prison frame 15 pushes an airborne head out of the incoming
+         * arc. Its -100 plane is 292 above the source floor at +192. */
+        for (int j = 0; j < a->traps; ++j) {
+            if (d->env.device[j].phase != HAMMER_HIT-1) continue;
+            for (unsigned i = 0; i < 2; ++i) {
+                Body *body = bodies+i;
+                if (!body->live || body->y < -191 || body->left > a->hammer[j]+76 ||
+                    body->right < a->hammer[j]-76) continue;
+                Word actor = p->fighter[i].actor;
+                int top = (Signed)stage_call_idle(s, VA(0x31494), actor, 0) - (Signed)word_at(s, actor+0xd8)*512;
+                if (top >= -292*256) continue;
+                put32(s, actor+PREVIOUS_Y, word_at(s, actor+Y));
+                put32(s, actor+Y, word_at(s, actor+Y) - 292*256 - top);
+                if ((Signed)word_at(s, actor+VY) < 0) put32(s, actor+VY, 0);
+            }
+        }
+    }
     if (d->rules.value[V_ARENA] == VS_MONASTERY)
         for (int j = 0; j < 2; ++j)
             if (hits->strike & (1u << j)) dust(s, p->fighter[0].controller, a->hammer[j]);
@@ -1056,11 +1076,15 @@ static void terrain(Machine *s, Fighters *p, const int x[2], const int y[2], Con
         if (hits->retract & (1u << j)) effect_at(s, 0x15, 0, a->hammer[j]);
     }
     for (int j = 0; j < a->decks; j++)
-        if (hits->landing & (1u << j)) effect_at(s, 0x69, 0, (a->floor[j].left + a->floor[j].right) / 2);
+        if (hits->landing & (1u << j)) {
+            int center = (a->floor[j].left + a->floor[j].right) / 2;
+            effect_at(s, 0x69, 0, center);
+            effect_at(s, 0x6a, 0, center);
+        }
     for (int i = 0; i < 2; i++) {
         unsigned bit = 1u << i;
         if (hits->scream & bit) effect_at(s, 0xaa, 2+i, x[i]);
-        if (hits->lost & bit) stage_call_idle(s, VA(0x81148), 2+i, 0);
+        if ((hits->lost & bit) && d->hp[i]) stage_call_idle(s, VA(0x81148), 2+i, 0);
         if ((hits->crush & bit) && !d->hp[i]) effect_at(s, 0x1a, 0, x[i]);
     }
 }
@@ -1086,8 +1110,10 @@ static void contest(Stage *stage, const uint16_t buttons[2])
         }
         x[i] = ((int32_t)word_at(s, f->actor + X) >> 8) - ARENA_X;
         y[i] = (int32_t)word_at(s, f->actor + Y) >> 8;
-        d->hp[i] = f->life;
-        d->mana[i] = f->energy;
+        if (!d->env.active || d->phase != VS_BREAK_TIME) {
+            d->hp[i] = f->life;
+            d->mana[i] = f->energy;
+        }
     }
     if (d->env.active && d->phase == VS_BREAK_TIME) {
         Body empty[2] = {0};
@@ -1158,6 +1184,30 @@ bool fighter_contest(Stage *stage, const uint16_t buttons[2])
     return true;
 }
 
+/* A paired throw can finish on the same tick that the floor solver
+ * installed a catch. Its cleanup must not return a suspended body to
+ * standing or leave the throw's horizontal velocity in the attachment. */
+static void settle_ledge(Machine *s, Fighter *f, const Arena *a)
+{
+    const Word actor = f->actor, c = f->controller;
+    unsigned index = ~word_at(s, actor+0xe8);
+    if (index >= (unsigned)a->decks) return;
+    unsigned action = half_at(s, c+ACTION);
+    if (action == 0x503 || action == 0x502 || action == 0x50a) {
+        put32(s, actor+0xe8, 0);
+        return;
+    }
+    const Platform *p = a->floor+index;
+    int x = ((Signed)word_at(s, actor+X) >> 8) - ARENA_X;
+    Word edge = (ARENA_X + (x < (p->left+p->right)/2 ? p->left : p->right)) * 256;
+    put32(s, actor+X, edge);
+    put32(s, actor+VX, 0);
+    if (action == 0x303 || action == 0 || action == 0x504) {
+        put16(s, c+0x6c4, 0);
+        stage_call_idle(s, VA(INSTALL), c, VA(0x25e48));
+    }
+}
+
 void fighter_step(Machine *s)
 {
     Fighters *p = fighters(s);
@@ -1188,6 +1238,8 @@ void fighter_step(Machine *s)
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = a + i;
         if (!f->controller || !f->actor) continue;
+        if (p->duel.env.active && p->duel.rules.value[V_ARENA] == VS_GARDENS)
+            settle_ledge(s, f, duel_layout(&p->duel));
         if (f->impact) --f->impact;
         if (f->display) --f->display;
         if (half_at(s, f->controller + HP) < f->life) f->impact = 4;

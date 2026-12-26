@@ -105,6 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
     run(probe, "combat")
     run(probe, "local")
     run(probe, "versus")
+    run(probe, "interactions")
     run(probe, "traverse")
     stable = {p: fingerprint(p) for p in folder.rglob("*") if p.is_file() and "diagnostics" not in p.parts}
     run(probe, "watch")
