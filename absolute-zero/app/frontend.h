@@ -40,7 +40,7 @@ typedef enum {
 } Request;
 typedef enum { INPUT_KEYBOARD, INPUT_MOUSE, INPUT_PAD } InputKind;
 /* What the last input should sound like. */
-typedef enum { CUE_NONE, CUE_MOVE, CUE_PICK, CUE_COUNT } Cue;
+typedef enum { CUE_NONE, CUE_MOVE, CUE_PICK, CUE_BACK, CUE_COUNT } Cue;
 
 typedef enum {
     ITEM_BROWSE,

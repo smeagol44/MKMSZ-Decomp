@@ -139,7 +139,7 @@ void hub_enter(Hub *h, HubScreen screen);
 bool hub_imports(const Hub *h);
 void hub_nav(Hub *h, HubNav nav);
 /* Whether something lies there. */
-bool hub_point(Hub *h, float x, float y, bool click);
+bool hub_point(Hub *h, float x, float y, bool click, bool *back);
 void hub_wheel(Hub *h, int rows);
 /* A byte of the text that is typed, or 8 to take the last letter back. */
 void hub_type(Hub *h, char c);

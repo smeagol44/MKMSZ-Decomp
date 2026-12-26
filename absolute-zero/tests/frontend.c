@@ -324,6 +324,14 @@ static bool menus(void)
     run(&f, 1);
     CHECK(f.screen == SCREEN_PLAY && !f.picked && press(&f, NAV_BACK, SCREEN_MAIN) && !f.selected);
 
+    CHECK(front_cue(&f) == CUE_BACK);
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_PLAY));
+    Box back_row = front_box(&f, f.count - 1);
+    front_point(&f, back_row.x + 8, back_row.y + 4, true);
+    CHECK(front_cue(&f) == CUE_BACK);
+    run(&f, 1);
+    CHECK(f.screen == SCREEN_MAIN);
+
     /* Options change the shared settings and stay within their range. */
     front_nav(&f, NAV_DOWN);
     CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));

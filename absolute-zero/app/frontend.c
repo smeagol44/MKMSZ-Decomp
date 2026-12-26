@@ -427,7 +427,11 @@ void front_assign(Front *f, bool on_pad, int code)
     if (f->waiting <= 0) return;
     f->waiting = 0;
     say(f, NULL, false);
-    if (on_pad ? code == PAD_NONE : code == SDL_SCANCODE_UNKNOWN) return;
+    if (on_pad ? code == PAD_NONE : code == SDL_SCANCODE_UNKNOWN) {
+        f->cue = CUE_BACK;
+        return;
+    }
+    f->cue = CUE_PICK;
     if (!bind_set(&f->prefs->controls, (Bind)f->rows[f->selected].number, on_pad, code)) {
         say(f, on_pad ? "That button opens the menu." : "The program itself uses that key.", false);
         return;
@@ -528,7 +532,9 @@ static void activate(Front *f)
 
 static void pick(Front *f)
 {
-    f->cue = CUE_PICK;
+    bool back = f->screen == SCREEN_BROWSE ? f->entry_count && !f->entries[f->selected].path
+                                           : f->count && f->rows[f->selected].item == ITEM_BACK;
+    f->cue = back ? CUE_BACK : CUE_PICK;
     activate(f);
     f->picked = f->leaving;
 }
@@ -563,8 +569,10 @@ void front_nav(Front *f, Nav nav)
         if (nav > NAV_BACK) return;
         const int before = f->hub->selected;
         const bool steps = before >= 0 && hub_row_steps(f->hub, before) && !f->hub->typing;
+        const bool back = nav == NAV_BACK || (before >= 0 && before < f->hub->count && !f->hub->typing &&
+                                               f->hub->rows[before].item == ROW_BACK);
         hub_nav(f->hub, (HubNav)nav);
-        if (nav >= NAV_ACCEPT) f->cue = CUE_PICK;
+        if (nav >= NAV_ACCEPT) f->cue = back ? CUE_BACK : CUE_PICK;
         else if (f->hub->selected != before || (nav >= NAV_LEFT && steps)) f->cue = CUE_MOVE;
         return;
     }
@@ -587,11 +595,14 @@ void front_nav(Front *f, Nav nav)
         break;
     case NAV_ACCEPT: pick(f); break;
     case NAV_BACK:
-        if (f->screen != SCREEN_MAIN) f->cue = CUE_PICK;
+        if (f->screen != SCREEN_MAIN) f->cue = CUE_BACK;
         leave(f);
         break;
     case NAV_MENU:
-        if (f->behind == SCREEN_PAUSE) f->request = REQUEST_RESUME;
+        if (f->behind == SCREEN_PAUSE) {
+            f->cue = CUE_BACK;
+            f->request = REQUEST_RESUME;
+        }
         break;
     }
 }
@@ -629,8 +640,9 @@ void front_point(Front *f, float x, float y, bool click)
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
     if (f->screen == SCREEN_HUB) {
         const int before = f->hub->selected;
-        const bool hit = hub_point(f->hub, x, y, click);
-        if (hit && click) f->cue = CUE_PICK;
+        bool back = false;
+        const bool hit = hub_point(f->hub, x, y, click, &back);
+        if (hit && click) f->cue = back ? CUE_BACK : CUE_PICK;
         else if (f->hub->selected != before) f->cue = CUE_MOVE;
         return;
     }

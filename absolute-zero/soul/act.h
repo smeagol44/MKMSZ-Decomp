@@ -39,6 +39,8 @@ typedef struct {
     bool plain; /* with the event's own loudness */
     uint16_t event[4];
 } CastSound;
+/* Flag on a sound operand in a local animation script, never in the package. */
+enum { QUIET_STRIDE = 0x10000 };
 typedef struct {
     int32_t v[MOVE_VALUES];
     bool moves, passes; /* its program has such steps */

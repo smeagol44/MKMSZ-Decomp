@@ -763,7 +763,7 @@ HubBox hub_box(const Hub *h, int row)
     }
 }
 
-bool hub_point(Hub *h, float x, float y, bool click)
+bool hub_point(Hub *h, float x, float y, bool click, bool *back)
 {
     for (int i = first(h); i < h->count; ++i) {
         if (hub_scrolls(h) && (i < h->top || i >= h->top + HUB_VISIBLE)) continue;
@@ -776,6 +776,7 @@ bool hub_point(Hub *h, float x, float y, bool click)
         h->selected = i;
         if (i < 0) h->stage = i + WORLD_STAGES;
         if (!click) return true;
+        *back = i >= 0 && h->rows[i].item == ROW_BACK;
         if (i >= 0 && hub_row_steps(h, i) && x > b.x + b.w * .5f) change(h, x < b.x + b.w * .75f ? -1 : 1);
         else activate(h);
         return true;
