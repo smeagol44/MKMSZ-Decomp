@@ -22,6 +22,7 @@ Open **Extras** in the main menu, then **S.O.U.L.**
 
 | Row | What it does |
 |---|---|
+| Import character, From installed Trilogy | Imports from the private bank prepared by **Options → Install Trilogy**. |
 | Import character, From ROM | Takes your own Mortal Kombat Trilogy image (N64, USA, Rev. 2; `.z64`, `.v64` or `.n64`). |
 | Import character, From package | Takes a `.soul` file. Dropping either on the window does the same while one of these screens is open. |
 | Manage characters | Everybody who is installed, with portrait, moves and commands. A damaged package shows its first mistake with file and line. Choosing one leads to **Import again** and **Delete**. |
@@ -36,9 +37,16 @@ damaged, the menu says so and doesn't start with somebody else.
 **Settings**, Scorpion in Temple, puts anybody else in the place of the opponent whom the
 player meets there, with the game's own way to fight ([how](soul-instances.md)).
 
-The image is read once. Its 28 fighters become 28 folders in a few seconds, and
-later launches need only those. Only "Toasty!" and the voices of Temple's opening still
-read the image itself.
+A first direct ROM import also prepares the private Trilogy bank in a writable
+profile. Use **From ROM** again whenever desired, even with the bank installed.
+Older profiles migrate from the remembered path when it is still readable.
+The 28 fighters have their own folders. The bank supplies "Toasty!" and
+Temple voices and allows later imports after the source moves. Use **Options**
+to rebuild it from your own image. Keep both the bank and fighter files private.
+
+Walking and running effects are intentionally quiet. Animation timing, random
+choices, attacks and landing sounds stay active. The runtime applies this
+policy to existing packages without rewriting character files.
 
 ### Update, import again and delete
 

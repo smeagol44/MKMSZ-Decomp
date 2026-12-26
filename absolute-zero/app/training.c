@@ -1,4 +1,5 @@
 #include "training.h"
+#include "resources.h"
 #include "cartridge.h"
 #include "controls.h"
 #include "route.h"
@@ -89,13 +90,9 @@ static bool receive(Training *t)
 
 Training *training_open(const char *path, bool replay, bool verify, bool duel)
 {
-    SDL_IOStream *io = SDL_IOFromFile(path, "rb");
-    if (!io) return NULL;
     Training *t = SDL_calloc(1, sizeof(*t));
-    uint8_t *rom = SDL_malloc(ROM_SIZE);
-    bool valid = t && rom && SDL_GetIOSize(io) == ROM_SIZE &&
-                 SDL_ReadIO(io, rom, ROM_SIZE) == ROM_SIZE && media_open(&t->media, rom, ROM_SIZE);
-    SDL_CloseIO(io);
+    uint8_t *rom = resources_load(path, MYTHOLOGIES);
+    bool valid = t && rom && media_open(&t->media, rom, ROM_SIZE);
     SDL_free(rom);
     if (!valid) {
         training_close(t);

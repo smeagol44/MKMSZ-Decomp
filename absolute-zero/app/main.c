@@ -3,6 +3,7 @@
 #include "options.h"
 #include "play.h"
 #include "replay.h"
+#include "resources.h"
 #include "shell.h"
 #include "training.h"
 #include "typefaces.h"
@@ -240,6 +241,8 @@ static const char usage[] =
     "absolute-zero                        main menu\n"
     "absolute-zero --version              show build version and source revision\n"
     "absolute-zero --randomizer           straight to the Randomizer's menu\n"
+    "absolute-zero --install FILE         install Mythologies for this user\n"
+    "absolute-zero --install-trilogy FILE install optional Trilogy resources\n"
     "absolute-zero --rom MKMSZ.z64        straight into the campaign, without menus\n"
     "  [--continue | --stage NAME] [--checkpoint N] [--difficulty 0-4] [--campaign | --temple | --solo | --duel]\n"
     "  [--tour] [--replay | --verify]\n"
@@ -316,6 +319,16 @@ int main(int argc, char **argv)
         }
         if (!playback) fprintf(stderr, "SDL has no playback backend\n");
         return playback ? 0 : 1;
+    }
+    if (argc == 3 && (!strcmp(argv[1], "--install") || !strcmp(argv[1], "--install-trilogy"))) {
+        char *folder = data_folder();
+        char *path = resources_install(folder, !strcmp(argv[1], "--install") ? MYTHOLOGIES : TRILOGY, argv[2]);
+        const bool ok = path != NULL;
+        if (ok) puts(path);
+        else SDL_Log("Installation failed: %s", SDL_GetError());
+        SDL_free(path);
+        SDL_free(folder);
+        return ok ? 0 : 1;
     }
     Options o = {0};
     o.prefs = defaults();

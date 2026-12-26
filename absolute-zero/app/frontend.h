@@ -1,6 +1,7 @@
 #ifndef AZ_FRONTEND_H
 #define AZ_FRONTEND_H
 #include "hub.h"
+#include "player_yaml.h"
 #include "settings.h"
 
 /* Everything outside the game itself: choosing the image, the menus, the
@@ -13,6 +14,10 @@ typedef enum {
     SCREEN_MAIN,
     SCREEN_PLAY,
     SCREEN_EXTRAS,
+    SCREEN_YAML,
+    SCREEN_YAML_GAME,
+    SCREEN_YAML_TRAPS,
+    SCREEN_YAML_COMMON,
     SCREEN_OPTIONS,
     SCREEN_HUB, /* the menus of Story, Randomizer, Archipelago and S.O.U.L. (randomizer/hub.h) */
     SCREEN_PAGE, /* one for each Page of settings.h, in its order */
@@ -28,6 +33,9 @@ typedef enum { NAV_UP, NAV_DOWN, NAV_LEFT, NAV_RIGHT, NAV_ACCEPT, NAV_BACK, NAV_
 typedef enum {
     REQUEST_NONE,
     REQUEST_DIALOG,  /* open the system's file dialog */
+    REQUEST_READ_PLAYER,
+    REQUEST_EXPORT_PLAYER,
+    REQUEST_PLAYERS_FOLDER,
     REQUEST_IMPORT,  /* Front.path is offered as a character */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
@@ -40,7 +48,7 @@ typedef enum {
 } Request;
 typedef enum { INPUT_KEYBOARD, INPUT_MOUSE, INPUT_PAD } InputKind;
 /* What the last input should sound like. */
-typedef enum { CUE_NONE, CUE_MOVE, CUE_PICK, CUE_COUNT } Cue;
+typedef enum { CUE_NONE, CUE_MOVE, CUE_PICK, CUE_BACK, CUE_COUNT } Cue;
 
 typedef enum {
     ITEM_BROWSE,
@@ -51,6 +59,7 @@ typedef enum {
     ITEM_ARCHIPELAGO,
     ITEM_EXTRAS,
     ITEM_SOUL,
+    ITEM_YAML, ITEM_FIELD, ITEM_PRESET, ITEM_GROUP, ITEM_READ_PLAYER, ITEM_EXPORT_PLAYER, ITEM_PLAYERS_FOLDER,
     ITEM_OPTIONS,
     ITEM_CONTROLS,
     ITEM_PAGE,
@@ -59,6 +68,7 @@ typedef enum {
     ITEM_DEFAULTS,
     ITEM_SETTING,
     ITEM_ROM,
+    ITEM_TRILOGY,
     ITEM_BACK,
     ITEM_RESUME,
     ITEM_TITLE
@@ -86,6 +96,7 @@ typedef struct Front {
     Screen behind;    /* where Options returns to */
     Screen reader;    /* where Controls returns to */
     Screen picker;    /* where the list of files returns to */
+    bool trilogy;     /* target of the Options installer */
     bool packages;    /* that list shows characters and no images */
     bool leaving, checking, hover, first, loaded, asked;
     Row rows[ROW_LIMIT];
@@ -96,6 +107,11 @@ typedef struct Front {
     char *folder; /* folder on show, or NULL for the list of places */
     char *path;
     Hub *hub;
+    PlayerSheet *player;
+    int preset;
+    bool editing, replace;
+    size_t caret;
+    char draft[PLAYER_LINE];
     HubScreen door;   /* the one that leads to SCREEN_HUB */
     const char *leave_label, *leave_text; /* for the running game, or NULL */
     char notice[192];
@@ -120,6 +136,9 @@ typedef struct Front {
 /* The hub must outlive the front end. notice may be NULL. */
 void front_open(Front *f, Settings *prefs, Hub *hub, bool have_rom, const char *notice);
 void front_close(Front *f);
+void front_text(Front *f, const char *text);
+bool front_edit_key(Front *f, const SDL_KeyboardEvent *key);
+void player_file(Front *f, Request request, const char *folder);
 void front_nav(Front *f, Nav nav);
 void front_point(Front *f, float x, float y, bool click);
 void front_wheel(Front *f, int rows);
@@ -150,6 +169,7 @@ void front_tick(Front *f, float seconds);
 #ifdef __cplusplus
 extern "C" {
 #endif
+bool front_editor(const Front *f);
 Box front_box(const Front *f, int row);
 int front_rows(const Front *f);
 /* What the selected row leads to, or "". */

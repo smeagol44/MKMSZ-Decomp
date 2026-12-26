@@ -586,7 +586,7 @@ static Stage *open_stage(const uint8_t *rom, size_t size, unsigned number, unsig
 {
     static const unsigned limits[] = {5, 9, 6, 8, 10, 5, 0, 0, 10, 9, 0, 0};
     if (number >= COUNT(limits) || (!limits[number] && number != ENDING) || retry > limits[number] || difficulty > 4 ||
-        (extension && extension->image && extension->image_size < ROM_SIZE) || !cartridge_authentic(rom, size))
+        (extension && extension->image && extension->image_size < ROM_SIZE) || !cartridge_playable(rom, size))
         return NULL;
     const size_t extra = extension ? extension->state_size : 0;
     Stage *s = calloc(1, sizeof(*s) + extra);

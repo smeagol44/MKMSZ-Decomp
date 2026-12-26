@@ -140,6 +140,28 @@ Publish that file next to every AppImage, as CI does. Equal inputs give an ident
 
 ## Verify
 
+### Installation and player files
+
+The interactive launcher installs private resources once. For automation,
+`--install "$ROM"` and `--install-trilogy "$DONOR"` populate the SDL profile.
+Use a disposable profile for development. For direct play or verification
+`--rom` accepts either the clean cartridge or a verified `mythologies.azr`.
+The native YAML editor links the pinned MIT LibYAML 0.2.5 parser. No Python
+or Archipelago installation is needed at play time.
+
+From the repository root, after building the test targets, use the following
+private checks. Supply a clean Trilogy USA Rev. 2 image as DONOR. The first
+test uses temporary copies, migrates a profile, removes both copies and
+launches fresh processes. The second reads an existing full roster. For the
+last check use a Python environment with Archipelago's generator dependencies.
+
+```sh
+b=build/absolute-zero/linux-gcc
+python3 absolute-zero/tests/installation.py "$b" "$ROM" "$DONOR"
+python3 absolute-zero/tests/strides.py "$b/takes" "$ROM" "$HOME/.local/share/AbsoluteZero/characters"
+python3 absolute-zero/archipelago/tests/player_files.py "$AP_ROOT" "$b/player_files"
+```
+
 ### Campaign private regression
 
 From the repository root, after building with the lift enabled, use a

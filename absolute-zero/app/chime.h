@@ -3,9 +3,8 @@
 #include "frontend.h"
 #include <byward/mixer.h>
 
-/* The two sounds of the game's own menus, for ours: one to move and one to
- * choose. They are rendered from the player's image, so without one the menus
- * are silent. */
+/* Menu cues from the local bank. Move and Back use the password
+ * screen's undo effect. Without resources the menus are silent. */
 typedef struct {
     SDL_AudioStream *stream;
     int16_t *clip[CUE_COUNT];

@@ -4,8 +4,10 @@
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 
-/* As in src/n64/resident/ui/pad_menus.c. */
-static const int effects[CUE_COUNT] = {[CUE_MOVE] = 0x1fc, [CUE_PICK] = 0x1fd};
+/* The password screen's undo (0x1000 in confirmation) uses the cursor
+ * effect. Other screens share 0x1fd for exit and accept. Use the former
+ * convention consistently, including confirmations in the pause menu. */
+static const int effects[CUE_COUNT] = {[CUE_MOVE] = 0x1fc, [CUE_PICK] = 0x1fd, [CUE_BACK] = 0x1fc};
 
 bool chime_open(Chime *c, const uint8_t *rom)
 {
@@ -16,7 +18,7 @@ bool chime_open(Chime *c, const uint8_t *rom)
     if (!wess_bank_load(&bank, rom, ROM_SIZE, &mkmsz_sounds, error, sizeof error)) return SDL_SetError("%s", error);
     for (int i = CUE_MOVE; i < CUE_COUNT; ++i) c->clip[i] = wess_clip(&bank, effects[i], &c->frames[i]);
     wess_bank_free(&bank);
-    if (c->clip[CUE_MOVE] && c->clip[CUE_PICK] && SDL_InitSubSystem(SDL_INIT_AUDIO) &&
+    if (c->clip[CUE_MOVE] && c->clip[CUE_PICK] && c->clip[CUE_BACK] && SDL_InitSubSystem(SDL_INIT_AUDIO) &&
         (c->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL)) != NULL &&
         SDL_ResumeAudioStreamDevice(c->stream))
         return true;

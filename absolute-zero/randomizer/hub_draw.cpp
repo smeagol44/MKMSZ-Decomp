@@ -263,7 +263,7 @@ const char *subtitle(const Hub &h)
     switch (h.screen) {
     case HUB_HOME: return "Eight open stages. Keys, powers and items lie somewhere else each time.";
     case HUB_TALE: return "The original campaign, from Temple to Fortress.";
-    case HUB_NET: return "One world of many. What you find belongs to other players, and what you need lies in their games.";
+    case HUB_NET: return "Connect to your multiworld here. Create your player YAML under Extras, Archipelago.";
     case HUB_JOIN: return h.up[HUB_JOIN] == HUB_ROOM ? "The session stays the same." : "The multiworld must be running on a server.";
     case HUB_WAIT:
     case HUB_ROOM: return h.state;

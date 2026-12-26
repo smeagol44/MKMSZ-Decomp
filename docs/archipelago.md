@@ -4,8 +4,37 @@
 game to find what the others need. Absolute Zero takes part as **Mortal Kombat Mythologies - Sub-Zero**. The client is
 built in: whoever plays needs no emulator, no other program and no Python.
 
-[Install](#install) · [Generate](#generate) · [Host](#host) · [Connect](#connect) · [Play](#play) · [Options](#options) ·
+[Player files](#player-files) · [Install](#install) · [Generate](#generate) · [Host](#host) · [Connect](#connect) · [Play](#play) · [Options](#options) ·
 [When something goes wrong](#when-something-goes-wrong) · [Try it with several players](campaigns/nexus/nexus1-playtest.md)
+
+## Player files
+
+Choose **Extras → Archipelago** to create a player file inside Absolute Zero.
+You need only the game. Python and Archipelago are needed on the generator
+side. **Play → Archipelago** still handles the actual connection.
+
+1. Enter a name of up to 16 characters. Use the name as generated when connecting.
+2. Select **Apply preset** to start over with defaults, **First time**,
+   **Locked stages** or **The long way**. These are the APWorld presets.
+   The editable examples below have their own names and additional choices.
+   You can also choose **Import YAML** or drop a file on this page.
+3. Edit **Game settings**, **Traps and DeathLink** and **Shared options**.
+   Move left or right on a choice or number. Select a row to type or paste.
+   For example, set item hints to `[Fortress Access]`, starting inventory to
+   `{Potion: 2}` or difficulty to `{easy: 3, medium: 1}`.
+4. **Export YAML** validates the draft and saves a new, numbered file.
+   Use **Open player folder** and send just that file to the host. The folder
+   is `Archipelago` under the [application data folder](../absolute-zero/RUN.md).
+   Reimport it to resume editing. Export before leaving the application.
+
+An invalid import leaves your current draft intact. Comments and formatting
+are discarded. Choose a single UTF-8 player document up to 64 KiB, with
+ordinary mappings, sequences and scalars. The editor accepts the Launcher's
+generated templates including player-number variables. Use explicit item
+and location names or lists for planned placements in your own world.
+Tell the host to enable item plando. The generator checks availability,
+shared item pools, conflicts with other players and whether the seed can be
+completed. See [format limits and verification](campaigns/atlas/atlas5.md).
 
 ## Install
 
@@ -25,8 +54,9 @@ python3 absolute-zero/archipelago/pack.py mkmsz.apworld
 
 ## Generate
 
-1. Every player makes a YAML file with a name and options: **Options Creator** in the Launcher makes one, **Generate
-   Template Options** writes one with all explanations, and there are [three to start from](../absolute-zero/archipelago/examples):
+1. Collect one [player file](#player-files) per slot. The Archipelago Launcher
+   also offers **Options Creator** and **Generate Template Options**.
+   These [three examples](../absolute-zero/archipelago/examples) can be imported directly.
 
    | File | For whom |
    |---|---|

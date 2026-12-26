@@ -6,7 +6,7 @@
 from pathlib import Path
 import sys
 
-COMMON = {"RUN.md", "licenses/SDL.txt", "licenses/ImGui.txt", "licenses/NanoSVG.txt", "licenses/MbedTLS.txt",
+COMMON = {"RUN.md", "licenses/LibYAML.txt", "licenses/SDL.txt", "licenses/ImGui.txt", "licenses/NanoSVG.txt", "licenses/MbedTLS.txt",
           *(f"licenses/Font-{face}.txt" for face in ("Roman", "Italic", "Block", "Plain", "Story", "Clear"))}
 LINUX = COMMON | {"absolute-zero", "libSDL3.so.0"}
 WINDOWS = COMMON | {"absolute-zero.exe", "SDL3.dll"}

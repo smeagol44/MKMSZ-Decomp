@@ -42,7 +42,11 @@ draws the game's words in full resolution. Beside the story there are a
 [Randomizer](docs/campaigns/entropy/entropy1.md) and [Archipelago multiworlds](docs/archipelago.md) with
 players of other games. The verified input route clears
 Temple, Wind, Earth, Water and Fire and reaches Prison. Supply your own clean
-USA Rev. 0 image. No game media is included.
+USA Rev. 0 image once. The normal launcher installs the required game
+resources locally. **Options** can rebuild them and optionally install
+Trilogy. Make a player YAML under **Extras → Archipelago** and connect
+under **Play → Archipelago**. See [Atlas V](docs/campaigns/atlas/atlas5.md)
+for migration and private checks. No game media is included.
 
 ```sh
 ./absolute-zero

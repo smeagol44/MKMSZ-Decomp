@@ -187,7 +187,16 @@ static void scripts(Body *y, bool write)
             case TOKEN_FLIP: put(b, 2); break;
             case TOKEN_MOVE: put(b, 3), put(b, (Word)(Signed)k->a); break;
             case TOKEN_RATE: put(b, 6), put(b, 1), put(b, (Word)k->a); break;
-            case TOKEN_SOUND: put(b, 6), put(b, y->say), put(b, (Word)k->a); break;
+            case TOKEN_SOUND: {
+                /* Keep loop targets and random choices. Even a reused dash sample
+                 * should still play during an attack. */
+                const bool stride = (int)i == character_animation(c, "run") ||
+                                    (int)i == character_animation(c, "run-start") ||
+                                    (int)i == character_animation(c, "walk-forward") ||
+                                    (int)i == character_animation(c, "walk-backward");
+                put(b, 6), put(b, y->say), put(b, (Word)k->a | (stride ? QUIET_STRIDE : 0));
+                break;
+            }
             }
         }
         /* The game goes on from the end of a fall to the picture after it. */

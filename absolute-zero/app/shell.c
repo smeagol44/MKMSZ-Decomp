@@ -1,6 +1,7 @@
 #include "shell.h"
 #include "cartridge.h"
 #include "rom.h"
+#include "resources.h"
 #include "save_file.h"
 #include "starter.h"
 #include <string.h>
@@ -25,15 +26,16 @@ static void open_dialog(Shell *s, bool packages)
 {
     s->front.packages = packages;
     /* A system dialog can't be used with a pad. */
-    if (s->front.screen == SCREEN_HUB && s->front.input == INPUT_PAD) {
+    if ((s->front.screen == SCREEN_HUB || front_editor(&s->front)) && s->front.input == INPUT_PAD) {
         front_browse(&s->front);
         return;
     }
     static const SDL_DialogFileFilter filters[] = {{"Nintendo 64 image", "z64;Z64;n64;v64"}, {"All files", "*"}};
+    static const SDL_DialogFileFilter yaml[] = {{"Player YAML", "yaml;yml;YAML;YML"}, {"All files", "*"}};
     static const SDL_DialogFileFilter characters[] = {{"Character", "soul"}, {"All files", "*"}};
     if (s->dialog) return;
     s->dialog = true;
-    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, packages ? characters : filters, SDL_arraysize(filters), NULL, false);
+    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, front_editor(&s->front) ? yaml : packages ? characters : filters, SDL_arraysize(filters), NULL, false);
 }
 
 static void save(Shell *s)
@@ -95,20 +97,28 @@ static void apply_setting(Shell *s, Play *game)
 static const char uncopied[] =
     "Your earlier saves couldn't be copied, so Story is on hold. Check free space and permissions.";
 
-static void remember(Shell *s)
+/* A profile may be read-only. Keep the verified source usable for that
+ * session and make the difference explicit. Never discard a working set
+ * for a failed replacement. */
+static const char *install_game(Shell *s, const char *source)
 {
-    if (!profile_remember(&s->profile, s->rom)) SDL_Log("The ROM location wasn't saved: %s", SDL_GetError());
+    char *path = resources_install(s->profile.folder, MYTHOLOGIES, source);
+    if (!path && s->rom) return "Installation failed. Check free space and permissions.";
+    s->temporary = !path;
+    if (!path) path = SDL_strdup(source);
+    if (!path) return "No memory for the image path.";
+    if (!profile_remember(&s->profile, source)) SDL_Log("The ROM location wasn't saved: %s", SDL_GetError());
+    SDL_free(s->rom);
+    s->rom = path;
+    return NULL;
 }
+
+static const char temporary[] = "Couldn't save resources. Keep the ROM available and check free space.";
 
 /* Picture and sound of the menus, with what the image has for them. */
 static void dress(Shell *s)
 {
-    size_t size = 0;
-    uint8_t *image = s->rom ? SDL_LoadFile(s->rom, &size) : NULL;
-    if (size != ROM_SIZE) {
-        SDL_free(image);
-        image = NULL;
-    }
+    uint8_t *image = resources_load(s->rom, MYTHOLOGIES);
     decor_close(&s->decor);
     chime_close(&s->chime);
     if (!decor_open(&s->decor, image)) SDL_Log("The menus have no pictures: out of memory");
@@ -130,14 +140,17 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
     set_controls(s);
     if (!chosen) chosen = SDL_RegisterEvents(1);
 
-    /* The remembered image first, then one next to the program. */
+    /* Prefer installed resources even if a source has moved or changed.
+     * Only a missing or damaged set needs migration or recovery. */
     char notice[160] = "";
-    const char *problem = s->profile.rom ? rom_problem(s->profile.rom) : NULL;
-    if (problem) SDL_snprintf(notice, sizeof notice, "Your last ROM is unavailable.  %s", problem);
-    if (s->profile.rom && !problem) s->rom = SDL_strdup(s->profile.rom);
-    else if ((s->rom = rom_nearby()) != NULL) {
-        notice[0] = 0;
-        remember(s);
+    s->rom = resources_find(s->profile.folder, MYTHOLOGIES);
+    if (!s->rom) {
+        const char *problem = s->profile.rom ? rom_problem(s->profile.rom) : NULL;
+        if (problem) SDL_snprintf(notice, sizeof notice, "Your last ROM is unavailable.  %s", problem);
+        char *nearby = !s->profile.rom || problem ? rom_nearby() : NULL;
+        const char *source = nearby ? nearby : problem ? NULL : s->profile.rom;
+        if (source && !install_game(s, source)) SDL_strlcpy(notice, s->temporary ? temporary : "", sizeof notice);
+        SDL_free(nearby);
     }
     if (s->rom && s->profile.pending) SDL_strlcpy(notice, uncopied, sizeof notice);
     desk_open(&s->desk, s->profile.folder);
@@ -278,7 +291,7 @@ static bool assign(Shell *s, const SDL_Event *e)
 static void key_event(Shell *s, const SDL_KeyboardEvent *key)
 {
     int nav;
-    if (typed(s, key)) return;
+    if (front_edit_key(&s->front, key) || typed(s, key)) return;
     switch (key->scancode) {
     case SDL_SCANCODE_UP: nav = NAV_UP; break;
     case SDL_SCANCODE_DOWN: nav = NAV_DOWN; break;
@@ -327,6 +340,7 @@ void shell_event(Shell *s, const SDL_Event *e)
     switch (e->type) {
     case SDL_EVENT_KEY_DOWN: key_event(s, &e->key); break;
     case SDL_EVENT_TEXT_INPUT:
+        if (s->front.editing) front_text(&s->front, e->text.text);
         for (const char *c = e->text.text; s->front.screen == SCREEN_HUB && *c; ++c) hub_type(&s->desk.hub, *c);
         break;
     case SDL_EVENT_MOUSE_MOTION:
@@ -424,7 +438,7 @@ Request shell_step(Shell *s, Play *game)
 /* The system's keyboard, on a screen or not, while something is typed. */
 static void follow_typing(Shell *s)
 {
-    const bool now = s->front.screen == SCREEN_HUB && s->desk.hub.typing;
+    const bool now = s->front.editing || (s->front.screen == SCREEN_HUB && s->desk.hub.typing);
     if (now == s->typing) return;
     s->typing = now;
     if (now) SDL_StartTextInput(s->window);
@@ -445,6 +459,7 @@ static bool serve(Shell *s, Play **game)
         if (desk_outside(&s->desk)) front_outside(&s->front);
     }
     else if (wanted == HUB_STORY) front_story(&s->front);
+    else if (wanted == HUB_CACHED && s->desk.hub.installed) desk_import(&s->desk, s->desk.donor);
     else if (wanted == HUB_IMAGE || wanted == HUB_PACKAGE) open_dialog(s, wanted == HUB_PACKAGE);
     else if (desk_serve(&s->desk, wanted, s->rom, s->muted, game)) {
         s->clock = SDL_GetTicksNS();
@@ -514,15 +529,23 @@ Play *shell_menu(Shell *s)
         }
         switch (r) {
         case REQUEST_DIALOG: open_dialog(s, false); break;
+        case REQUEST_READ_PLAYER:
+        case REQUEST_EXPORT_PLAYER:
+        case REQUEST_PLAYERS_FOLDER: player_file(&s->front, r, s->profile.folder); break;
         case REQUEST_CHECK: {
-            const char *problem = rom_problem(s->front.path);
-            if (!problem) {
-                SDL_free(s->rom);
-                s->rom = SDL_strdup(s->front.path);
-                remember(s);
-                dress(s);
+            if (s->front.trilogy) {
+                front_checked(&s->front, desk_install(&s->desk, s->front.path) ? NULL :
+                              "Use Trilogy USA Rev. 2 and check free space.");
+            } else {
+                const char *problem = rom_problem(s->front.path);
+                if (!problem) problem = install_game(s, s->front.path);
+                if (!problem) dress(s);
+                front_checked(&s->front, problem);
+                if (!problem && s->temporary) {
+                    SDL_strlcpy(s->front.notice, temporary, sizeof s->front.notice);
+                    s->front.good = false;
+                }
             }
-            front_checked(&s->front, problem);
             break;
         }
         case REQUEST_LOAD:
@@ -539,7 +562,10 @@ Play *shell_menu(Shell *s)
             else {
                 char reason[sizeof s->desk.hub.notice];
                 SDL_strlcpy(reason, SDL_GetError(), sizeof reason);
-                const char *problem = rom_problem(s->rom);
+                uint8_t *check = s->temporary ? NULL : resources_load(s->rom, MYTHOLOGIES);
+                const char *problem = s->temporary ? rom_problem(s->rom) :
+                                      check ? NULL : "Resources unavailable. Choose your ROM to reinstall.";
+                SDL_free(check);
                 if (problem) front_failed(&s->front, SCREEN_ROM, problem);
                 /* The reason helps whoever changes a character. */
                 else if (s->desk.hub.tale.value[CHOICE_FIGHTER] || *s->desk.hub.tale.absent) explain(s, reason, false);
@@ -622,16 +648,19 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
         {"binds-waiting", {NAV_ACCEPT}, 1, .3f},
         {"gameplay", {NAV_BACK, NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 5, 1},
         {"extras", {NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 4, 1},
+        {"player-yaml", {NAV_DOWN, NAV_ACCEPT}, 2, 1},
+        {"player-game", {NAV_DOWN, NAV_DOWN, NAV_DOWN, NAV_ACCEPT, NAV_DOWN}, 5, 1},
+        {"player-traps", {NAV_BACK, NAV_DOWN, NAV_ACCEPT, NAV_DOWN}, 4, 1},
+        {"player-common", {NAV_BACK, NAV_DOWN, NAV_ACCEPT, NAV_DOWN, NAV_DOWN}, 5, 1},
     };
     (void)window;
     if (!SDL_CreateDirectory(folder)) return false;
     Settings prefs = o->prefs;
     Front front;
     char file[1024];
-    size_t size = 0;
-    uint8_t *image = o->rom ? SDL_LoadFile(o->rom, &size) : NULL;
+    uint8_t *image = resources_load(o->rom, MYTHOLOGIES);
     Decor decor = {0};
-    bool ok = (!o->rom || size == ROM_SIZE) && decor_open(&decor, image);
+    bool ok = (!o->rom || image) && decor_open(&decor, image);
     SDL_free(image);
     Hub hub;
     hub_open(&hub);

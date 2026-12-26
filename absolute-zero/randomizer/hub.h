@@ -43,6 +43,7 @@ typedef enum {
     HUB_STORY,  /* play the story. Hub.resume: go on from its save */
     HUB_SAVE,   /* the choices of this way to play changed */
     HUB_LOOK,   /* read the installed characters again */
+    HUB_CACHED,
     HUB_IMAGE,  /* choose the other image */
     HUB_PACKAGE, /* choose a package */
     HUB_EXAMPLE, /* write one to begin with */
@@ -71,7 +72,7 @@ typedef struct {
 } HubBox;
 typedef enum {
     ROW_CHOICE, ROW_SEED, ROW_BEGIN, ROW_CONTINUE, ROW_NEW, ROW_RULES, ROW_SETTINGS, ROW_ROSTER, ROW_LIST, ROW_BACK,
-    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_SLOT, ROW_MEMBER, ROW_IMPORT, ROW_IMAGE, ROW_PACKAGE, ROW_EXAMPLE, ROW_FOLDER,
+    ROW_REPLACE, ROW_RESUME, ROW_FRESH, ROW_SLOT, ROW_MEMBER, ROW_IMPORT, ROW_CACHED, ROW_IMAGE, ROW_PACKAGE, ROW_EXAMPLE, ROW_FOLDER,
     ROW_AGAIN, ROW_DELETE, ROW_UPDATE,
     ROW_SIT, ROW_JOIN, ROW_SEATS, ROW_SEAT, ROW_TEXT, ROW_CONNECT, ROW_ROOM, ROW_RETRY, ROW_HINTS, ROW_TALK, ROW_ASK, ROW_HINT,
     ROW_RELEASE, ROW_COLLECT, ROW_DEATH, ROW_PLAIN
@@ -90,6 +91,7 @@ enum { HUB_HINTS_MOST = 200, HUB_ROWS = (ROSTER_MOST > HUB_HINTS_MOST ? ROSTER_M
        HUB_SAYS = AP_NAME * 3, STORY_SLOTS = 2 };
 typedef struct Hub {
     HubScreen screen;
+    bool installed; /* optional local Trilogy resources */
     HubScreen up[HUB_SCREENS]; /* where each leads back to */
     int last[HUB_SCREENS];     /* and the row there */
     bool story;                /* the settings and the character are the story's */
@@ -139,7 +141,7 @@ void hub_enter(Hub *h, HubScreen screen);
 bool hub_imports(const Hub *h);
 void hub_nav(Hub *h, HubNav nav);
 /* Whether something lies there. */
-bool hub_point(Hub *h, float x, float y, bool click);
+bool hub_point(Hub *h, float x, float y, bool click, bool *back);
 void hub_wheel(Hub *h, int rows);
 /* A byte of the text that is typed, or 8 to take the last letter back. */
 void hub_type(Hub *h, char c);

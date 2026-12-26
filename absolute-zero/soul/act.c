@@ -192,9 +192,11 @@ static void play(Act *x, int name)
 {
     Machine *s = x->s;
     if (name < 0) return;
-    const CastSound *sound = &x->cast->sound[name];
+    const CastSound *sound = &x->cast->sound[name & ~QUIET_STRIDE];
     unsigned pick = 0;
     while (pick + 1 < sound->count && (CALL(F_CHANCE, 1000u / (sound->count - pick)) & 0xffff) != HIT) ++pick;
+    /* A step can draw from the same random stream as an attack. */
+    if (name & QUIET_STRIDE) return;
     PW(VA(G_SOUND), sound->plain ? 2 : 0xb);
     put8(s, VA(G_SOUND) + 4, 0x7f);
     put8(s, VA(G_SOUND) + 5, 0x40);
@@ -1009,7 +1011,7 @@ static void action(Act *x)
                 const int32_t *foot = book[v[FOOT]].v;
                 if (++v[FOOT_AT] >= foot[FOOT_CYCLE]) v[FOOT_AT] = 0;
                 if (v[FOOT_AT] != foot[FOOT_FIRST] && v[FOOT_AT] != foot[FOOT_SECOND]) continue;
-                play(x, foot[v[FOOT_SIDE] ? FOOT_RIGHT : FOOT_LEFT]);
+                play(x, foot[v[FOOT_SIDE] ? FOOT_RIGHT : FOOT_LEFT] | QUIET_STRIDE);
                 v[FOOT_SIDE] ^= 1;
             }
             NEXT;

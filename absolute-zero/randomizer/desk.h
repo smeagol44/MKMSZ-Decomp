@@ -16,7 +16,8 @@ typedef struct Desk {
     Roster *roster;          /* what is installed */
     uint8_t *rom;        /* the clean image, once it is needed */
     Randomizer *engine;  /* of the game that was opened last */
-    char *donor;         /* path of the other image */
+    char *donor;         /* active Trilogy resources or a legacy path */
+    char *original;      /* last known donor, for regeneration only */
     HubRequest waiting;  /* for that image: HUB_AGAIN, HUB_UPDATE or HUB_NOTHING */
     StageMap map;
     RunPicture picture;
@@ -31,6 +32,7 @@ typedef struct Desk {
 } Desk;
 
 /* folder is the application's data folder, ending in a separator, or NULL. */
+bool desk_install(Desk *d, const char *path);
 void desk_open(Desk *d, const char *folder);
 void desk_close(Desk *d);
 /* Read and check the files again and show the hub from this door. */

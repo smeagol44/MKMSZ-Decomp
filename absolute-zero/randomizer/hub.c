@@ -140,6 +140,7 @@ static void fill(Hub *h)
         add(h, h->sure == HUB_AGAIN ? ROW_AGAIN : h->sure == HUB_RELEASE ? ROW_RELEASE : h->sure == HUB_COLLECT ? ROW_COLLECT : h->sure == HUB_PLAIN ? ROW_PLAIN : ROW_DELETE, 0, NULL);
         return;
     case HUB_IMPORT:
+        if (h->installed) add(h, ROW_CACHED, 0, NULL);
         add(h, ROW_IMAGE, 0, NULL);
         add(h, ROW_PACKAGE, 0, NULL);
         break;
@@ -621,6 +622,7 @@ static void activate(Hub *h)
         break;
     case ROW_MEMBER: pick(h); break;
     case ROW_IMPORT: go(h, HUB_IMPORT); break;
+    case ROW_CACHED: h->request = HUB_CACHED; break;
     case ROW_IMAGE: h->request = HUB_IMAGE; break;
     case ROW_PACKAGE: h->request = HUB_PACKAGE; break;
     case ROW_EXAMPLE: h->request = HUB_EXAMPLE; break;
@@ -763,7 +765,7 @@ HubBox hub_box(const Hub *h, int row)
     }
 }
 
-bool hub_point(Hub *h, float x, float y, bool click)
+bool hub_point(Hub *h, float x, float y, bool click, bool *back)
 {
     for (int i = first(h); i < h->count; ++i) {
         if (hub_scrolls(h) && (i < h->top || i >= h->top + HUB_VISIBLE)) continue;
@@ -776,6 +778,7 @@ bool hub_point(Hub *h, float x, float y, bool click)
         h->selected = i;
         if (i < 0) h->stage = i + WORLD_STAGES;
         if (!click) return true;
+        *back = i >= 0 && h->rows[i].item == ROW_BACK;
         if (i >= 0 && hub_row_steps(h, i) && x > b.x + b.w * .5f) change(h, x < b.x + b.w * .75f ? -1 : 1);
         else activate(h);
         return true;
@@ -896,6 +899,7 @@ void hub_row_text(const Hub *h, int row, char *label, size_t label_size, char *v
         [ROW_RULES] = "Rules", [ROW_SETTINGS] = "Settings", [ROW_ROSTER] = "Character", [ROW_LIST] = "Spoiler list",
         [ROW_BACK] = "Back", [ROW_REPLACE] = "Start the new run", [ROW_RESUME] = "Continue", [ROW_FRESH] = "New game",
         [ROW_SLOT] = "Save slot", [ROW_MEMBER] = "Sub-Zero", [ROW_IMPORT] = "Import character", [ROW_IMAGE] = "From ROM",
+        [ROW_CACHED] = "From installed Trilogy",
         [ROW_PACKAGE] = "From package", [ROW_EXAMPLE] = "Add an example", [ROW_FOLDER] = "Open their folder",
         [ROW_AGAIN] = "Import again", [ROW_DELETE] = "Delete", [ROW_UPDATE] = "Update characters",
         [ROW_SIT] = "Continue", [ROW_JOIN] = "New connection", [ROW_SEATS] = "Sessions", [ROW_SEAT] = "Damaged session", [ROW_TEXT] = "",
@@ -1003,6 +1007,7 @@ const char *hub_note(const Hub *h)
     case ROW_ROSTER: return h->screen == HUB_SOUL ? "Who is installed and what they can do. Delete them, import them again, or start your own"
                                                   : "Who you play. More of them: main menu, Extras, S.O.U.L.";
     case ROW_IMPORT: return "From your own Mortal Kombat Trilogy, or a character that somebody made";
+    case ROW_CACHED: return "Import from this installation. You can also choose another ROM below";
     case ROW_IMAGE: return "Mortal Kombat Trilogy for Nintendo 64, USA Rev. 2. Needed once, then its fighters are your own files";
     case ROW_PACKAGE: return "A character that somebody made. It can also be dropped on this window";
     case ROW_EXAMPLE: return "A drawn figure with two moves, to change into a character of your own";

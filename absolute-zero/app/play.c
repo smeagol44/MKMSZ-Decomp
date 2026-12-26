@@ -1,4 +1,5 @@
 #include "play.h"
+#include "resources.h"
 #include "cartridge.h"
 #include "controls.h"
 #include "save_file.h"
@@ -83,12 +84,9 @@ Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsig
 static Play *open_game(const char *path, const char *folder, const PlaySource *source, bool replay, bool muted,
                        unsigned number, unsigned retry, unsigned difficulty, bool resume)
 {
-    SDL_IOStream *io = SDL_IOFromFile(path, "rb");
-    if (!io) return NULL;
     Play *p = SDL_calloc(1, sizeof(*p));
-    if (p) p->rom = SDL_malloc(ROM_SIZE);
-    bool ok = p && p->rom && SDL_GetIOSize(io) == ROM_SIZE && SDL_ReadIO(io, p->rom, ROM_SIZE) == ROM_SIZE;
-    SDL_CloseIO(io);
+    if (p) p->rom = resources_load(path, MYTHOLOGIES);
+    bool ok = p && p->rom;
     if (!ok) SDL_SetError("Expected a clean 16 MiB MKMSZ USA Rev. 0 big-endian .z64 file");
     if (p) {
         if (source) p->source = *source;
@@ -199,6 +197,15 @@ bool play_look(Play *p, Frame *f)
     return true;
 }
 
+/* actor_start_run requests descriptor 0x17d for kind 10. It is the only
+ * descriptor for event 391. Leave the shared random draw, sequencer status
+ * and reference stream intact. Jump and floor effects have other uses. */
+static void audible(void *context, const Sound *sound)
+{
+    if (sound->kind == SOUND_PLAY && sound->event == 391) return;
+    mixer_post(context, sound);
+}
+
 bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
 {
     uint64_t target;
@@ -223,7 +230,7 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
          * step, including the first step after an explicit restart. */
         if (!stage_state(p->stage)->step && p->mixer) {
             if (!mixer_reset(p->mixer)) return false;
-            stage_listen(p->stage, mixer_post, p->mixer);
+            stage_listen(p->stage, p->offline ? mixer_post : audible, p->mixer);
         }
         if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
             return SDL_SetError("%s", stage_error(p->stage));

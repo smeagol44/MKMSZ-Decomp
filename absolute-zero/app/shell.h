@@ -19,6 +19,7 @@ typedef struct {
     SDL_Window *window;
     Renderer *renderer;
     Devices devices;
+    bool temporary;
     char *rom;            /* accepted image */
     Decor decor;          /* what the menus are drawn with */
     Chime chime;          /* and how they sound */
