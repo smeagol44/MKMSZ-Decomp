@@ -1,6 +1,7 @@
 #ifndef AZ_FRONTEND_H
 #define AZ_FRONTEND_H
 #include "hub.h"
+#include "gallery.h"
 #include "player_yaml.h"
 #include "settings.h"
 
@@ -14,6 +15,7 @@ typedef enum {
     SCREEN_MAIN,
     SCREEN_PLAY,
     SCREEN_EXTRAS,
+    SCREEN_REPLAYS,
     SCREEN_YAML,
     SCREEN_YAML_GAME,
     SCREEN_YAML_TRAPS,
@@ -36,6 +38,7 @@ typedef enum {
     REQUEST_READ_PLAYER,
     REQUEST_EXPORT_PLAYER,
     REQUEST_PLAYERS_FOLDER,
+    REQUEST_WATCH, REQUEST_REPLAYS_FOLDER,
     REQUEST_DIAGNOSTICS,
     REQUEST_IMPORT,  /* Front.path is offered as a character */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
@@ -60,7 +63,7 @@ typedef enum {
     ITEM_RANDOMIZER,
     ITEM_ARCHIPELAGO,
     ITEM_EXTRAS,
-    ITEM_SOUL,
+    ITEM_SOUL, ITEM_REPLAYS,
     ITEM_YAML, ITEM_FIELD, ITEM_PRESET, ITEM_GROUP, ITEM_READ_PLAYER, ITEM_EXPORT_PLAYER, ITEM_PLAYERS_FOLDER,
     ITEM_OPTIONS,
     ITEM_CONTROLS,
@@ -103,6 +106,7 @@ typedef struct Front {
     bool trilogy;     /* target of the Options installer */
     bool packages;    /* that list shows characters and no images */
     bool leaving, checking, hover, first, loaded, asked;
+    Gallery gallery;
     Row rows[ROW_LIMIT];
     int count, selected, top;
     int last[SCREEN_COUNT];

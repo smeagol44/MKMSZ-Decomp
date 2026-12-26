@@ -246,7 +246,7 @@ void draw_front_end(Canvas &c, const Front &f)
     if (f.behind == SCREEN_PAUSE) c.cover(f.screen == SCREEN_PAGE + PAGE_VIDEO ? 0x02060e60 : 0x02060eb0, 0x02060ec8);
     else {
         c.cover(0x000000ff, 0x000000ff);
-        const bool busy = page_ || front_editor(&f) || f.screen == SCREEN_BINDS || f.screen == SCREEN_BROWSE || f.screen == SCREEN_ROM ||
+        const bool busy = f.screen == SCREEN_REPLAYS || page_ || front_editor(&f) || f.screen == SCREEN_BINDS || f.screen == SCREEN_BROWSE || f.screen == SCREEN_ROM ||
                           (f.screen == SCREEN_HUB && (hub_scrolls(f.hub) || f.hub->screen == HUB_MAP));
         s.wall(steps(f.backdrop), busy ? .55f : 1);
     }
@@ -256,6 +256,7 @@ void draw_front_end(Canvas &c, const Front &f)
     case SCREEN_MAIN:
     case SCREEN_PLAY:
     case SCREEN_EXTRAS: front_door(s, f, a); break;
+    case SCREEN_REPLAYS: draw_gallery(c, f, a); break;
     case SCREEN_YAML:
     case SCREEN_YAML_GAME:
     case SCREEN_YAML_TRAPS:

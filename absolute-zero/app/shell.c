@@ -165,6 +165,7 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
     /* The story's rows show the difficulty that the settings keep. */
     s->desk.hub.tale.value[CHOICE_DIFFICULTY] = (int)s->live->difficulty;
     front_open(&s->front, s->live, &s->desk.hub, s->rom != NULL, notice);
+    if (s->profile.folder) s->front.gallery.folder = join_path(s->profile.folder, "replays/");
     dress(s);
     open_pad(&s->devices);
     if (s->devices.pad) s->front.input = INPUT_PAD;
@@ -428,6 +429,7 @@ Request shell_step(Shell *s, Play *game)
 {
     desk_poll(&s->desk);
     Request r = step(s);
+    if (s->front.screen == SCREEN_REPLAYS && r != REQUEST_WATCH) gallery_poll(&s->front, false);
     if (r == REQUEST_SETTING) apply_setting(s, game);
     const Cue cue = front_cue(&s->front);
     if (cue) chime_play(&s->chime, cue, levels(s));
@@ -526,6 +528,10 @@ Play *shell_menu(Shell *s)
             desk_enter(&s->desk, s->front.door);
         follow_typing(s);
         if (s->front.screen == SCREEN_SPLASH) SDL_HideCursor();
+        if (r == REQUEST_WATCH) {
+            SDL_strlcpy(s->front.notice, "Preparing replay", sizeof s->front.notice);
+            s->front.good = true;
+        }
         /* The requests below can take a moment, so show the frame first. */
         Frame f = {0};
         f.front = &s->front;
@@ -537,6 +543,19 @@ Play *shell_menu(Shell *s)
             return NULL;
         }
         switch (r) {
+        case REQUEST_WATCH:
+            s->watch = true;
+            s->held = -1;
+            close_pad(&s->devices);
+            return NULL;
+        case REQUEST_REPLAYS_FOLDER: {
+            const char *folder = s->front.gallery.folder;
+            if (!folder || !SDL_CreateDirectory(folder) || !open_directory(folder)) {
+                SDL_strlcpy(s->front.notice, "Could not open the replays folder", sizeof s->front.notice);
+                s->front.good = false;
+            }
+            break;
+        }
         case REQUEST_DIALOG: open_dialog(s, false); break;
         case REQUEST_DIAGNOSTICS:
             s->front.good = diagnostics_export();

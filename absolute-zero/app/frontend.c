@@ -80,9 +80,14 @@ void front_refresh(Front *f)
         add(f, ITEM_ARCHIPELAGO, "Archipelago");
         add(f, ITEM_BACK, "Back");
         break;
+    case SCREEN_REPLAYS:
+        bind_name(&f->prefs->controls, BIND_REPLAY, false, NULL, f->gallery.key, sizeof f->gallery.key);
+        bind_name(&f->prefs->controls, BIND_REPLAY, true, f->pad, f->gallery.pad, sizeof f->gallery.pad);
+        break;
     case SCREEN_EXTRAS:
         add(f, ITEM_SOUL, "S.O.U.L.");
         add(f, ITEM_YAML, "Archipelago");
+        add(f, ITEM_REPLAYS, "Replays");
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_YAML:
@@ -184,6 +189,7 @@ const char *front_note(const Front *f)
     case ITEM_STORY: return "The original campaign, with any character you have";
     case ITEM_RANDOMIZER: return "Eight open stages. Keys, powers and items lie somewhere else each time";
     case ITEM_ARCHIPELAGO: return "The Randomizer with others over the net, each in a game of their own";
+    case ITEM_REPLAYS: return "Watch and manage your saved gameplay";
     case ITEM_YAML: return "Prepare a player YAML for the host. Connect under Play, Archipelago";
     case ITEM_FIELD: return sheet_option(f->rows[f->selected].number)->help;
     case ITEM_GROUP: return f->rows[f->selected].number == SCREEN_YAML_GAME ? "Choose how to win, open stages and earn powers." :
@@ -231,6 +237,7 @@ void front_close(Front *f)
     SDL_free(f->folder);
     SDL_free(f->path);
     sheet_delete(f->player);
+    gallery_close(&f->gallery);
     *f = (Front){0};
 }
 
@@ -581,6 +588,13 @@ static void activate(Front *f)
     case ITEM_EXPORT_PLAYER: f->request = REQUEST_EXPORT_PLAYER; break;
     case ITEM_DIAGNOSTICS: f->request = REQUEST_DIAGNOSTICS; break;
     case ITEM_PLAYERS_FOLDER: f->request = REQUEST_PLAYERS_FOLDER; break;
+    case ITEM_REPLAYS:
+        say(f, NULL, false);
+        f->gallery.refresh = true;
+        f->gallery.dialog = BROWSE_CLIPS;
+        f->gallery.focus = SHELF;
+        go(f, SCREEN_REPLAYS);
+        break;
     case ITEM_SOUL: go_in(f, HUB_SOUL); break;
     case ITEM_EXTRAS:
         say(f, NULL, false);
@@ -683,6 +697,10 @@ void front_nav(Front *f, Nav nav)
         return;
     }
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
+    if (f->screen == SCREEN_REPLAYS) {
+        if (!gallery_nav(f, nav)) go(f, SCREEN_EXTRAS);
+        return;
+    }
     if (f->screen == SCREEN_HUB) {
         /* The first six are the same. */
         if (nav > NAV_BACK) return;
@@ -768,6 +786,10 @@ void front_point(Front *f, float x, float y, bool click)
         return;
     }
     if (f->leaving || f->checking || f->screen == SCREEN_GAME) return;
+    if (f->screen == SCREEN_REPLAYS) {
+        gallery_point(f, x, y, click);
+        return;
+    }
     if (f->screen == SCREEN_HUB) {
         const int before = f->hub->selected;
         bool back = false;
@@ -794,6 +816,8 @@ void front_point(Front *f, float x, float y, bool click)
 
 void front_wheel(Front *f, int rows)
 {
+    if (f->screen == SCREEN_REPLAYS && f->gallery.dialog == BROWSE_CLIPS && rows)
+        front_nav(f, rows > 0 ? NAV_LEFT : NAV_RIGHT);
     if (front_editor(f) && !f->editing && !f->leaving) choose(f, f->selected - rows);
     if (f->screen == SCREEN_HUB && !f->leaving) hub_wheel(f->hub, rows);
     if (f->screen != SCREEN_BROWSE || f->leaving || f->checking) return;
@@ -833,6 +857,7 @@ void front_tick(Front *f, float seconds)
     /* Loading must not eat the splash. */
     float dt = SDL_clamp(seconds, 0.0f, 0.05f);
     f->time += dt;
+    if (f->screen == SCREEN_REPLAYS) f->gallery.slide = toward(f->gallery.slide, 0, dt * 6);
     if (f->screen == SCREEN_HUB) hub_tick(f->hub, dt);
     if (f->waiting > 0 && (f->waiting -= dt) <= 0) f->waiting = 0;
     f->settled += dt;

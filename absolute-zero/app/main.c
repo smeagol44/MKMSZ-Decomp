@@ -337,7 +337,13 @@ static bool application(SDL_Window *window, Renderer *r, Options *o, Profile *pr
     if (o->randomizer) shell_randomizer(&shell);
     bool ok = true;
     Play *game;
-    while (ok && (game = shell_menu(&shell)) != NULL) {
+    while (ok && !shell.quit) {
+        game = shell_menu(&shell);
+        if (shell.watch) {
+            viewer(&shell, o);
+            continue;
+        }
+        if (!game) break;
         ok = session(window, r, o, NULL, NULL, &game, &shell);
         play_close(game);
         o->prefs.overlay = false;
