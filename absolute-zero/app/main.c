@@ -140,7 +140,14 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     bool ok = true, done = false, paused = false, advance_failed = false;
     const char *operation = "session";
     uint64_t frozen = 0, motor = 0, motors[2] = {0};
-    bool local = false;
+    bool local = shell && shell->front.versus;
+    if (local) {
+        run.second.hz = clock->hz;
+        for (unsigned i = 0; i < 2; ++i) {
+            local_clear(shell->local + i, NULL);
+            shell->local[i].device.origin = d.origin;
+        }
+    }
     while (!done) {
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
         SDL_Event e;
@@ -259,6 +266,11 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                 break;
             }
             if (shell && play_ended(level)) break;
+            if (shell && local && f.duel.phase == VS_FINISHED) {
+                paused = true;
+                frozen = now;
+                shell_pause(shell, level, true);
+            }
         } else if (level) {
             /* The last picture stays under the menu. */
             if (!play_look(level, &f)) { ok = false; break; }

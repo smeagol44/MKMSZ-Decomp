@@ -70,6 +70,8 @@ Play *play_training(const char *path, const Roster *roster, bool muted)
     return &stand_in;
 }
 const Fighters *play_fighters(const Play *p) { (void)p; return NULL; }
+void play_portrait(const char *path, unsigned kind, RosterMember *m) { (void)path; (void)kind; (void)m; }
+bool play_versus(Play *p, Ruleset rules, TrainingEdit edit) { (void)p; (void)rules; (void)edit; return true; }
 bool play_configure(Play *p, TrainingEdit edit) { (void)p; (void)edit; return true; }
 void play_close(Play *p) { closed += p != NULL; }
 void play_pause(Play *p, bool pause) { (void)p; (void)pause; }

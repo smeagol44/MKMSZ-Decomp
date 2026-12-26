@@ -137,6 +137,7 @@ Settings defaults(void)
 {
     Settings s = {0};
     for (int i = 0; i < SETTING_COUNT; ++i) put(&s, (Setting)i, i == SETTING_PICTURE ? PICTURE_CUSTOM : table[i].standard);
+    s.versus = rules_default();
     s.controls = s.second = standard_controls();
     /* Two distinct keyboard layouts. Buttons are per physical pad. */
     const SDL_Scancode second[BIND_COUNT] = {
@@ -230,6 +231,11 @@ static bool read_control(Controls *c, const char *line, const char *value)
     return false;
 }
 
+static const char *const versus_key[V_COUNT] = {
+    "arena", "format", "wins", "stocks", "time", "health", "damage",
+    "energy", "hazards", "fall", "items", "pool", "kit", "rate"
+};
+
 bool setting_read(Settings *s, const char *line)
 {
     const char *value = strchr(line, '=');
@@ -242,6 +248,13 @@ bool setting_read(Settings *s, const char *line)
         /* A damaged value costs that one setting its default. */
         if (end != value && !*end && n <= 1000 && index_of((Setting)i, (unsigned)n) < table[i].count)
             put(s, (Setting)i, (unsigned)n);
+        return true;
+    }
+    if (length > 7 && !strncmp(line, "versus.", 7)) for (unsigned i = 0; i < V_COUNT; i++) {
+        if (strlen(versus_key[i]) != length - 7 || strncmp(line + 7, versus_key[i], length - 7)) continue;
+        if (value[0] >= '0' && value[0] < '0' + (int)rule_limit((Rule)i) && !value[1])
+            s->versus.value[i] = (uint8_t)(value[0] - '0');
+        if (!rule_valid(&s->versus)) s->versus.value[V_TIMER] = 2;
         return true;
     }
     if (!strncmp(line, "p2.", 3)) return read_control(&s->second, line + 3, value);
@@ -363,6 +376,8 @@ bool profile_save(const Profile *p)
     bool ok = path && text && SDL_IOprintf(text, "# Absolute Zero settings\n");
     for (int i = 0; i < SETTING_COUNT; ++i)
         if (table[i].key) ok = ok && SDL_IOprintf(text, "%s=%u\n", table[i].key, value_of(&p->prefs, (Setting)i));
+    for (unsigned i = 0; i < V_COUNT; i++)
+        ok = ok && SDL_IOprintf(text, "versus.%s=%u\n", versus_key[i], (unsigned)p->prefs.versus.value[i]);
     for (int side = 0; side < 2; side++) for (int i = 0; i < BIND_COUNT; ++i) {
         const Controls *c = side ? &p->prefs.second : &p->prefs.controls;
         const char *prefix = side ? "p2." : "";

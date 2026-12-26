@@ -8,7 +8,7 @@
 
 /* A clip always starts at a reproducible game entry. The prefix is only
  * inputs and logical events. The view is the last 450 simulation ticks. */
-enum { CLIP_WINDOW = 450 };
+enum { CLIP_WINDOW = 450, VERSUS_REVISION = 6 };
 #define CLIP_SUFFIX ".azclip"
 typedef struct {
     char id[SOUL_ID], name[SOUL_ID];
@@ -25,6 +25,7 @@ typedef struct {
 
 typedef struct {
     ClipActor hero, rival;
+    Ruleset versus;
     RunOptions options;
     Progress progress;
     Extras extras; /* all pointers cleared */
@@ -37,7 +38,7 @@ typedef struct {
     uint32_t simulation;
     int64_t when;
     char version[32];
-    uint8_t local, first_kind, second_kind;
+    uint8_t local, first_kind, second_kind, arena;
     ClipActor hero, rival;
 } ClipInfo;
 

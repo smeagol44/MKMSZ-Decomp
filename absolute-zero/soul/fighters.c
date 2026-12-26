@@ -367,7 +367,7 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         /* A hit can reverse velocity after integration crossed Temple's
          * flat floor but before contact. Rising actors skip the floor
          * test. Start the launch at the crossing, keeping its velocity. */
-        if (r[4] && (r[4] == a->actor || r[4] == b->actor) &&
+        if (!p->duel.round && r[4] && (r[4] == a->actor || r[4] == b->actor) &&
             (int32_t)word_at(s, r[4] + Y) > 0 && (int32_t)word_at(s, r[4] + PREVIOUS_Y) <= 0 &&
             (int32_t)word_at(s, r[4] + VY) < 0)
             put32(s, r[4] + Y, 0);
@@ -566,6 +566,21 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         }
         break;
     case VA(DAMAGE):
+        if (p->duel.round && r[4] && (r[4] == a->controller || r[4] == b->controller)) {
+            /* Retain block, held and formula defenses. Encounter-only
+             * immunity (including Shinnok) does not apply here. */
+            const Word target = r[4], actor = word_at(s, target + ACTOR);
+            unsigned n = half_at(s, r[5]), traits = half_at(s, target + 0x6bc);
+            if (half_at(s, target + ACTION) == 0x504 || (traits & 0x4000)) n = 0;
+            if (word_at(s, actor + 0x64) & 0x800) n >>= 1;
+            if (traits & 0x2000) n >>= 1;
+            n = duel_damage(&p->duel, target == b->controller, n);
+            unsigned hp = half_at(s, target + HP);
+            put16(s, r[5], n);
+            put16(s, target + HP, n >= hp ? 0 : hp - n);
+            r[2] = n >= hp ? 0x8000 : 0x4000;
+            return true;
+        }
         /* Give the original calculation headroom even for a lethal strike.
          * Restore the displayed value only after the whole step. */
         if (((r[4] == b->controller && t->enemy_health == UNLIMITED) ||
@@ -619,6 +634,107 @@ uint16_t fighter_pad(Machine *s, uint16_t now)
     return player_pad(s, p, 0, now);
 }
 
+/* Replace only this private room's floor rows. The normal frame loop and
+ * actor_resolve_floor_contact still own gravity, jumping and landing. */
+static void position(Machine *s, Fighter *f, int x, int y)
+{
+    const Word actor = f->actor, c = f->controller;
+    put32(s, actor + X, (Word)((ARENA_X + x) * 256));
+    put32(s, actor + 0x38, word_at(s, actor + X));
+    put32(s, actor + Y, (Word)(y * 256));
+    put32(s, actor + PREVIOUS_Y, word_at(s, actor + Y));
+    put32(s, actor + VX, 0);
+    put32(s, actor + VY, 0);
+    put32(s, actor + 0xe8, 0); /* held_floor */
+    put32(s, c + 0x6b4, word_at(s, actor + Y));
+}
+
+bool fighter_arena(Stage *stage, const Duel *start)
+{
+    Machine *s = stage_machine(stage);
+    Fighters *p = fighters(s);
+    const Arena *a = arenas + start->rules.value[V_ARENA];
+    if (!p || !p->fighter[0].actor || !p->fighter[1].actor || word_at(s, 0x290998) < (Word)a->decks) return false;
+    const Word floors = word_at(s, 0xc2568);
+    const Word z = (Word)((int32_t)word_at(s, p->fighter[0].actor + 0x34) >> 8);
+    for (int i = 0; i < a->decks; i++) {
+        const Platform *row = a->floor + i;
+        Word base = floors + (Word)i * 0xb8;
+        memset(span(s, base, 0xb8), 0, 0xb8);
+        put32(s, base, (Word)ARENA_X);
+        put32(s, base + 4, (Word)row->y);
+        put32(s, base + 8, z);
+        put32(s, base + 12, 2);
+        put16(s, base + 16, (uint16_t)row->left);
+        put16(s, base + 24, (uint16_t)row->right);
+        put8(s, 0x1ae580 + (Word)i, 1);
+    }
+    put32(s, 0x290998, (Word)a->decks);
+    put32(s, 0x2c0d58, 0);
+    p->duel = *start;
+    for (unsigned i = 0; i < 2; i++) {
+        Fighter *f = p->fighter + i;
+        position(s, f, i ? a->spawn : -a->spawn, 0);
+        f->health = (uint16_t)start->full[i];
+        f->life = start->hp[i];
+        f->energy = start->mana[i];
+        put16(s, f->controller + HP, f->life);
+        put16(s, f->controller + ENERGY, f->energy);
+    }
+    return true;
+}
+
+/* The two contacts and the stock decision must observe the same tick.
+ * Like the Temple column, use the original hazard reaction. Never remove
+ * a controller or install half of a new action during a paired animation. */
+void fighter_contest(Stage *stage, const uint16_t buttons[2])
+{
+    Machine *s = stage_machine(stage);
+    Fighters *p = fighters(s);
+    Duel *d = &p->duel;
+    const Arena *a = arenas + d->rules.value[V_ARENA];
+    int x[2] = {0}, y[2] = {0};
+    unsigned ko = 0;
+    for (unsigned i = 0; i < 2; i++) {
+        Fighter *f = p->fighter + i;
+        if (!f->actor || !f->controller) {
+            d->hp[i] = 0;
+            ko |= 1u << i;
+            continue;
+        }
+        x[i] = ((int32_t)word_at(s, f->actor + X) >> 8) - ARENA_X;
+        y[i] = (int32_t)word_at(s, f->actor + Y) >> 8;
+        d->hp[i] = f->life;
+        d->mana[i] = f->energy;
+    }
+    duel_environment(d, x, y, buttons);
+    for (unsigned i = 0; i < 2; i++) {
+        Fighter *f = p->fighter + i;
+        if (!f->actor || !f->controller) continue;
+        Word c = f->controller;
+        if (d->fall & (1u << i)) {
+            if (d->hp[i]) {
+                position(s, f, x[i] < 0 ? -a->spawn : a->spawn, 0);
+                d->bag[i].grace = 30;
+                stage_call_idle(s, VA(INSTALL), c, VA(0x28f3c));
+            }
+        } else if ((d->moving & (1u << i)) && d->hp[i] && half_at(s, c + ACTION) != 0x504 &&
+                   half_at(s, c + 0x6c4) != 0x504 && half_at(s, p->fighter[1 - i].controller + ACTION) != 0x504) {
+            put32(s, c + 0x6f0, VA(0x4e904));
+            stage_call_idle(s, VA(0x2e078), VA(0x4e904), c);
+        }
+        if (d->hp[i] < f->life) f->impact = 5;
+        f->life = d->hp[i];
+        f->energy = d->mana[i];
+        put16(s, c + HP, f->life);
+        put16(s, c + ENERGY, f->energy);
+    }
+    if (stage_state(stage)->ended || p->since_ko) {
+        if (d->hp[0] && d->hp[1] && !ko) ko = stage_state(stage)->ended ? 1 : 2;
+    }
+    duel_score(d, ko);
+}
+
 void fighter_step(Machine *s)
 {
     Fighters *p = fighters(s);
@@ -647,8 +763,11 @@ void fighter_step(Machine *s)
         const int x = (int32_t)word_at(s, f->actor + X);
         /* The level extends beyond the first room. Keep both fighters on its
          * initial continuous floor, leaving the normal interior collisions. */
-        if (x < ROOM_LEFT * 256 || x > room_right(p->training) * 256) {
-            put32(s, f->actor + X, (Word)((x < ROOM_LEFT * 256 ? ROOM_LEFT : room_right(p->training)) * 256));
+        const int extent = p->duel.round ? arenas[p->duel.rules.value[V_ARENA]].extent : 0;
+        const int left = extent ? ARENA_X - extent : ROOM_LEFT;
+        const int right = extent ? ARENA_X + extent : room_right(p->training);
+        if (x < left * 256 || x > right * 256) {
+            put32(s, f->actor + X, (Word)((x < left * 256 ? left : right) * 256));
             put32(s, f->actor + VX, 0);
         }
     }

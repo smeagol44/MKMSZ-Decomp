@@ -97,7 +97,7 @@ byward_lift(recovered TREE "${repository}" RULES "${CMAKE_CURRENT_SOURCE_DIR}/li
 # The table needs no linked library. Give its rule a separate owner so
 # compiling the game can overlap the large recovered object.
 add_custom_target(game_index DEPENDS index.inc)
-add_library(game STATIC game/pools.c game/stage.c game/queue.c game/letters.c game/pictures.c game/scenery.c game/pulse.c game/visual.c game/sound.c game/bridge.c)
+add_library(game STATIC game/arena.c game/pools.c game/stage.c game/queue.c game/letters.c game/pictures.c game/scenery.c game/pulse.c game/visual.c game/sound.c game/bridge.c)
 add_dependencies(game game_index)
 target_include_directories(game PUBLIC game PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${projected}" "${n64}/include")
 target_link_libraries(game PUBLIC practice recovered byward_core byward_audio)
@@ -198,6 +198,7 @@ endfunction()
 az_program(soul SOURCES tools/soul.c LIBRARIES randomizer)
 
 if(BUILD_TESTING)
+  az_program(arena_test SOURCES tests/arena.c LIBRARIES game TEST arena)
   az_program(placement_test SOURCES tests/placement.c LIBRARIES rules)
   az_script(placements placements.py placement_test)
   az_program(randomizer_test SOURCES tests/randomizer.c LIBRARIES randomizer TEST randomizer)

@@ -616,6 +616,7 @@ const QueueView *queue_present(Queue *q, double alpha)
     for (unsigned side = 0; side < 2; side++) {
         q->out.mark[side].shown = q->mark[side] != 0;
         if (!q->mark[side]) continue;
+        q->out.mark[side].index = q->mark[side] - 1;
         const SceneQuad *face = &q->out.quads[q->mark[side] - 1];
         float x = 0, y = 120;
         for (unsigned k = 0; k < 4; k++) {

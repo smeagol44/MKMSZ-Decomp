@@ -1,6 +1,7 @@
 #ifndef AZ_FIGHTERS_H
 #define AZ_FIGHTERS_H
 #include "build.h"
+#include "arena.h"
 #include "native.h"
 
 typedef enum { STILL, JUMPING, BLOCKING, FOLLOWING, ATTACKING, PLAYER_TWO, BEHAVIORS } Behavior;
@@ -59,6 +60,7 @@ typedef struct {
 } FighterBinding;
 typedef struct {
     Fighter fighter[2];
+    Duel duel;
     FighterBinding child[FIGHTER_PROCESSES]; /* covers both controller lists, including overflow */
     unsigned acting;
     Lesson lesson;
@@ -78,6 +80,8 @@ unsigned fighter_command(Machine *s, const Fighter *f, unsigned count);
 void fighters_open(Machine *s, const Match *match);
 bool fighter_service(Machine *s, Word pc, const Match *match);
 void fighter_step(Machine *s);
+bool fighter_arena(Stage *stage, const Duel *start);
+void fighter_contest(Stage *stage, const uint16_t buttons[2]);
 uint16_t fighter_pad(Machine *s, uint16_t now);
 unsigned fighter_owner(Machine *s, Word process, ActKind kind);
 void fighter_child(Machine *s, Word child);

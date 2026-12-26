@@ -21,8 +21,22 @@ P2 reset, jumping, both markers and replay rejection after changing P2
 input. The new clip matched 450 checks on cold application playback.
 Physical controllers and platform packages still need testing.
 
-Next deliver the three CI Training packages to the owner. Continue with
-the Versus flow, arena geometry, hazards, independent items, match
-replays and extended combat verification. Check imported movement rates,
-paired actions, slot order and legacy sweeps. Keep private media, clips,
-profiles and diagnostics outside history. Do not merge.
+The owner received the three Training packages from PR head 3f072bc.
+Both AppImages on Linux and the packaged Windows binary under Wine in
+an offline virtual machine matched the same 450 checks. Native Windows
+hardware, Deck and physical controller behavior still need owner testing.
+
+Versus checkpoint. Play now offers a rules lobby and independent fighter
+selection. The room holds a per-match Duel. Simulation 6 records its rules
+and one initial fighter transaction. Three layouts use replacement contact
+rows in the transient stage, the original contact solver and a deterministic
+hazard and item clock. The installed_test versus pilot exercised all three
+and played their clips back. The media-free arena test covers scoring,
+double knockouts, tied pickups and damage.
+
+Still in development. Implement the distinct environments and world-space
+drawing of platforms, traps and items and the countdown and score HUD
+before testing these builds. Verify rematches, exchanged slots, platform
+traversal and longer sessions. Finish compatibility checks, independent
+review notes, private cold replays and all final packages. No private
+media, profiles, clips or diagnostics belong in Git. Do not merge.

@@ -365,6 +365,66 @@ static int local_training(Shell *s)
     return 0;
 }
 
+static int versus_test(Shell *s)
+{
+    Frame f = {0};
+    for (unsigned arena = 0; arena < VS_ARENAS; ++arena) {
+        Ruleset rules = rules_default();
+        rules.value[V_ARENA] = (uint8_t)arena;
+        rules.value[V_MODE] = (uint8_t)arena;
+        rules.value[V_TIMER] = 1;
+        rules.value[V_DROPS] = rules.value[V_TRAPS] = 3;
+        rules.value[V_KIT] = 3;
+        rules.value[V_TARGET] = 0;
+        Play *game = play_training(s->rom, s->desk.roster, true);
+        TrainingEdit edit = {.lesson = lesson_defaults()};
+        edit.lesson.enemy = SUB_ZERO;
+        CHECK(game && play_versus(game, rules, edit));
+        Session run;
+        session_open(&run);
+        unsigned held[2] = {0};
+        for (unsigned tick = 0; tick < 2000; tick++) {
+            const uint64_t ns = clock_ns(&run.clock, tick);
+            for (unsigned i = 0; i < 2; i++) {
+                unsigned want = 0;
+                if (arena == 0) {
+                    if (tick >= 65 && tick < 250) want = i ? RIGHTWARD : LEFTWARD;
+                } else if (arena == 1) {
+                    if (tick >= 65 && tick < 112) want = i ? RIGHTWARD : LEFTWARD;
+                } else if (tick >= 68 && tick < 100) want = i ? LEFTWARD : RIGHTWARD;
+                if (tick == 56 || tick == 57) want = HIGH_KICK;
+                if (tick == 168) want = INVENTORY_BUTTON;
+                if (tick == 177) want = USE_BUTTON;
+                for (unsigned mask = 1; mask <= INVENTORY_BUTTON; mask <<= 1)
+                    if ((held[i] ^ want) & mask)
+                        CHECK(clock_input(i ? &run.second : &run.clock, (Input){ns, PAD, mask, (want & mask) != 0}));
+                held[i] = want;
+            }
+            CHECK(play_advance(game, &run, clock_ns(&run.clock, tick + 1), true, &f));
+            CHECK(f.local && !f.stage->misses && f.duel.round && !play_ended(game));
+            if (tick == 58) CHECK(f.duel.phase == VS_READY && !play_fighters(game)->fighter[0].pressed);
+            if (arena == VS_GARDENS && tick == 120) CHECK(f.duel.phase == VS_BREAK_TIME && f.duel.ko);
+            if (arena == VS_FOUNDRY && tick == 200) CHECK(f.players[0].hp == 142 && f.players[1].hp == 142);
+            if (f.duel.phase == VS_FINISHED) break;
+        }
+        if (arena == VS_MONASTERY) CHECK(f.duel.round == 3 && !f.duel.result);
+        else CHECK(f.duel.phase == VS_FINISHED && (f.duel.result & 4));
+        const Clip *c = play_clip(game);
+        char path[48];
+        SDL_snprintf(path, sizeof path, "versus%u.azclip", arena);
+        CHECK(c && c->info.simulation == VERSUS_REVISION && clip_store(c, path));
+        printf("%s ticks %u phase %u round %u result %u\n",path,c->info.ticks,f.duel.phase,f.duel.round,f.duel.result);
+        play_close(game);
+        Clip *saved = clip_load(path);
+        CHECK(saved);
+        Play *reader = watch_open(s->rom, NULL, s->desk.roster, saved, true);
+        CHECK(reader && watch_reach(reader, saved->info.ticks, .5, &f));
+        play_close(reader);
+        clip_free(saved);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     CHECK((argc == 2 || argc == 3) && SDL_Init(SDL_INIT_GAMEPAD));
@@ -393,6 +453,7 @@ int main(int argc, char **argv)
         CHECK(!train(&shell));
         CHECK(!repetitions(&shell));
     }
+    if (!strcmp(argv[1], "versus")) CHECK(!versus_test(&shell));
     if (!strcmp(argv[1], "local")) CHECK(!local_training(&shell));
     if (!strcmp(argv[1], "combat")) CHECK(!combat_clip(&shell));
     if (!strcmp(argv[1], "watch-training")) CHECK(!review_training(&shell));

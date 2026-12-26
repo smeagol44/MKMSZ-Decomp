@@ -1,6 +1,7 @@
 #ifndef AZ_SETTINGS_H
 #define AZ_SETTINGS_H
 #include "controls.h"
+#include "arena.h"
 
 /* Whatever the player can set. Each unsigned holds the value itself, as in
  * the file: percent, frames per second, or the number of a choice below. */
@@ -10,6 +11,7 @@ typedef struct {
     unsigned stick, rumble;
     unsigned difficulty, background_pause;
     Controls controls, second;
+    Ruleset versus;
     bool overlay; /* diagnostics, never saved */
 } Settings;
 
