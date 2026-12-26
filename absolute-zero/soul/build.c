@@ -935,6 +935,34 @@ void build_arrives(Machine *s, const Build *b, Word address)
 
 /* ---- The rival ------------------------------------------------------------ */
 
+/* P2 uses a separate set of normal records. Use the same selector
+ * mapping and baseline rules as P1, without inheriting P1's geometry or
+ * changing a native Scorpion in the other slot. */
+static void rival_normals(Rival *r, const Character *c, const uint8_t *clean)
+{
+    const int box_index[] = {2, 3, 0, 1, 5, 7, 9, 8, 6, 11, 10, 13, 12, 4, -1, -1};
+    const Word lists = ROM(0x800af340);
+    const Word player = ROM(word_from(clean + lists + 4 * 4));
+    const Word host = ROM(word_from(clean + lists + 4 * 0x12));
+    Build *b = &r->body;
+    align(b, 4);
+    for (unsigned i = 0; i < 16; i++) {
+        const Word at = ROM(word_from(clean + player + 4 * i));
+        r->original[i] = word_from(clean + host + 4 * i);
+        r->normal[i] = HERE(b);
+        const int16_t *box = box_index[i] < 0 ? NULL : c->strike[box_index[i]];
+        if (box && box[2]) {
+            put(b, (Word)box[0] << 16 | ((Word)box[1] & 0xffff));
+            put(b, (Word)box[2] << 16 | (Word)box[3]);
+        } else {
+            put(b, word_from(clean + at));
+            put(b, word_from(clean + at + 4));
+        }
+        put(b, word_from(clean + at + 8));
+        put(b, word_from(clean + at + 12));
+    }
+}
+
 static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8_t *clean, Word initial, Image *duel)
 {
     Build *b = &r->body;
@@ -986,6 +1014,7 @@ static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8
             programs(y, d);
             free(d);
             combos(b, c, NULL);
+            rival_normals(r, c, clean);
             for (unsigned i = 0; i < c->reactions; i++) {
                 const Word at = REACTION_TABLE + 4u * reaction_slots[i];
                 if (image_word(duel, at) != act_start(ACT_REACTION, i))

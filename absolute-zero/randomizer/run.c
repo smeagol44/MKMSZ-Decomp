@@ -688,7 +688,20 @@ static bool beside(Machine *s, Word pc)
         }
         return true;
     }
-    if (r->match.independent && fighter_service(s, pc, &r->match)) return true;
+    if (r->match.independent) {
+        if (r->rival.body.region && pc == VA(0x2ba04) && word_at(s, CURRENT) == fighters(s)->fighter[1].controller) {
+            for (unsigned i = 0; i < 16; i++) {
+                if (s->cpu.r[4] != r->rival.original[i]) continue;
+                s->cpu.r[4] = r->rival.normal[i];
+                break;
+            }
+        }
+        /* Scorpion has null combo roots. Giving the encounter a package
+         * must not inject those chains into a human native Scorpion. */
+        if (r->rival.body.region && pc == VA(0x4d4c0) && r->match.start.hero == SCORPION &&
+            word_at(s, CURRENT) == fighters(s)->fighter[0].controller) return true;
+        if (fighter_service(s, pc, &r->match)) return true;
+    }
     for (unsigned i = 0; i < r->act_hooks; ++i) {
         if (r->act_hook[i].pc != pc) continue;
         if (!r->match.independent) return act_service(s, pc, &r->build.cast);

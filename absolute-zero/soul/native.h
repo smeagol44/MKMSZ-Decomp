@@ -22,7 +22,7 @@ uint32_t native_technique(unsigned kind);
 typedef struct {
     uint32_t file, slot, extra, extra_slot;
 } NativeBody;
-bool native_build(NativeBody *body, Regions *layout, const Image *clean, unsigned kind);
+bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind);
 #ifdef __cplusplus
 }
 #endif

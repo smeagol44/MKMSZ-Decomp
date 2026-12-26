@@ -10,7 +10,7 @@ exe = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
 SCREENS = {"replays-empty", "player-yaml", "player-game", "player-traps", "player-common", "rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "options", "video", "video-textures",
-           "audio", "controls", "binds", "binds-waiting", "gameplay", "splash", "pause", "pause-leave",
+           "audio", "controls", "binds", "binds-waiting", "gameplay", "splash", "pause", "pause-leave", "training",
            "play-randomizer", "story", "story-saved", "story-settings", "story-character",
            "randomizer", "randomizer-new", "randomizer-rules", "randomizer-run", "randomizer-replace", "randomizer-map",
            "randomizer-settings", "extras", "soul", "soul-import", "soul-manage", "soul-example", "soul-member", "soul-delete",

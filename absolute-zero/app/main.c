@@ -324,6 +324,7 @@ static const char usage[] =
     "  --rom FILE [--stage NAME ... | --replay [--temple]] --at STEP --capture FILE.png\n"
     "                                     a picture of one step\n"
     "  --menu-tour FOLDER [--rom FILE]    write a picture of every menu\n"
+    "  --verify-clip FILE FOLDER         replay against an installed data folder offline\n"
     "  --check-audio                      list the audio drivers\n"
     "--temple selects the Aurora IV regression (checkpoints 0-5).\n";
 
@@ -379,11 +380,46 @@ static bool start_diagnostics(void)
     return ok;
 }
 
+/* Exercise the actual shipped reader, including on another platform.
+ * Never open the user's profile, import files, contact services or connect
+ * an audio device. The only inputs are the clip and the named installation. */
+static bool verify_clip(const char *path, const char *directory)
+{
+    Clip *clip = clip_load(path);
+    if (!clip) return false;
+    Roster roster = {0};
+    char *folder = join_path(directory, "/");
+    char *rom = folder ? resources_find(folder, MYTHOLOGIES) : NULL;
+    char *donor = folder && clip->rules.donor ? resources_find(folder, TRILOGY) : NULL;
+    char *characters = folder ? join_path(folder, "characters") : NULL;
+    if (characters) roster_open(&roster, characters);
+    Play *reader = rom ? watch_open(rom, donor, &roster, clip, true) : NULL;
+    Frame frame = {0};
+    bool ok = reader && watch_reach(reader, clip->info.ticks, 1, &frame);
+    if (ok) printf("Simulation %u, %u ticks, %u checks matched\n", clip->info.simulation,
+                   clip->info.ticks, clip->info.ticks - clip_first(clip));
+    char error[256];
+    if (!ok) SDL_strlcpy(error, rom ? SDL_GetError() : "Install the game in this folder", sizeof error);
+    play_close(reader);
+    roster_close(&roster);
+    SDL_free(characters);
+    SDL_free(donor);
+    SDL_free(rom);
+    SDL_free(folder);
+    clip_free(clip);
+    return ok || SDL_SetError("%s", error);
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && !strcmp(argv[1], "--version")) {
         puts(AZ_BUILD_INFO);
         return 0;
+    }
+    if (argc == 4 && !strcmp(argv[1], "--verify-clip")) {
+        if (verify_clip(argv[2], argv[3])) return 0;
+        fprintf(stderr, "%s\n", SDL_GetError());
+        return 1;
     }
     if (argc == 2 && !strcmp(argv[1], "--export-diagnostics")) {
         bool ok = start_diagnostics() && diagnostics_export();

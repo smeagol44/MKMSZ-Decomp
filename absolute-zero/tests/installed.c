@@ -68,6 +68,56 @@ static void button(Shell *s, SDL_GamepadButton which)
     shell_event(s, &e);
 }
 
+static int repetitions(Shell *s)
+{
+    Play *p = play_training(s->rom, s->desk.roster, true);
+    CHECK(p);
+    Session session;
+    session_open(&session);
+    Frame f = {0};
+    bool grabbed = false, defeated = false, revived = false;
+    TrainingEdit edit = {.lesson = lesson_defaults()};
+    for (unsigned i = 0; i < 640; i++) {
+        const uint64_t time = clock_ns(&session.clock, i);
+        if (i == 18 || i == 32) CHECK(clock_input(&session.clock, (Input){time, PAD, RIGHTWARD, i == 18}));
+        if (i == 36 || i == 38) CHECK(clock_input(&session.clock, (Input){time, PAD, LOW_PUNCH, i == 36}));
+        if (i == 42) {
+            CHECK(grabbed);
+            edit.lesson.player_health = ORDINARY;
+            edit.lesson.behavior = ATTACKING;
+            edit.reset = true;
+            CHECK(play_configure(p, edit));
+        }
+        if (i >= 480 && i % 10 == 0) {
+            CHECK(revived);
+            edit.lesson.hero = i % 20 ? 9 : 0x1c;
+            edit.lesson.enemy = i % 20 ? 0x1b : SCORPION;
+            edit.drop = 2;
+            edit.reset = false;
+            CHECK(play_configure(p, edit));
+        }
+        CHECK(play_advance(p, &session, clock_ns(&session.clock, i + 1), true, &f));
+        CHECK(f.stage && !f.stage->misses && !play_ended(p));
+        const StageState *v = f.stage->state;
+        const Fighters *pair = play_fighters(p);
+        if (i < 42 && v->player.action == 0x504) grabbed = true;
+        if (i == 42) CHECK(v->step == 43 && v->player.action != 0x504);
+        if (!v->player.health) defeated = true;
+        if (defeated && v->step == 43 && v->player.health == 166) revived = true;
+        if (i >= 480 && i % 10 == 0) {
+            CHECK(v->step == 43 && pair->drops == 1 && pair->items.occupied == 1);
+            CHECK(v->player.kind == edit.lesson.hero && v->enemies[0].kind == edit.lesson.enemy);
+        }
+    }
+    const Clip *c = play_clip(p);
+    Play *reader = watch_open(s->rom, NULL, s->desk.roster, c, true);
+    CHECK(reader && watch_reach(reader, c->info.ticks, 1, &f));
+    play_close(reader);
+    play_close(p);
+    puts("Interrupted throw, KO recovery, 16 replacements and replay passed");
+    return 0;
+}
+
 static int train(Shell *s)
 {
     Front *f = &s->front;
@@ -194,7 +244,10 @@ int main(int argc, char **argv)
     CHECK(shell.chime.clip[CUE_PICK] && shell.chime.clip[CUE_BACK] &&
           (shell.chime.frames[CUE_PICK] != shell.chime.frames[CUE_BACK] ||
            memcmp(shell.chime.clip[CUE_PICK], shell.chime.clip[CUE_BACK], 4 * shell.chime.frames[CUE_PICK])));
-    if (!strcmp(argv[1], "training")) CHECK(!train(&shell));
+    if (!strcmp(argv[1], "training")) {
+        CHECK(!train(&shell));
+        CHECK(!repetitions(&shell));
+    }
     if (!strcmp(argv[1], "watch-training")) CHECK(!review_training(&shell));
     if (watch) {
         /* Optional presentation rate for cold exchange between test builds.

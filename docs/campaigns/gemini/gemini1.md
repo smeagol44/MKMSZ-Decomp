@@ -55,3 +55,13 @@ and 590 and launched both projectiles at once. Both lost 16 HP. Seven
 native fighters also get a Training-only Run + High Punch entry to their
 resident attacks. See native_technique. The frontend tour covers the new
 pause view. Next verify combat, installed isolation, replay and packaging.
+
+Sixth checkpoint covers the new private tests in tests/gemini.py and
+installed_test, empty native strike records, Shinnok's extra process,
+unsupported throw entries, independent normal records and replay checking
+with a shipped executable. The extended 131-case stability run passed.
+The integrated test also resets a held pair, observes a KO and fresh round,
+switches 16 times with an item, then cold-reconstructs the inputs in memory.
+Use --verify-clip FILE FOLDER on installed builds with a disposable copy
+of the installed folder, without a renderer or live service. Remaining
+work is final platform checks, packages and documentation.

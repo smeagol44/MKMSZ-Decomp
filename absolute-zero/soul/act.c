@@ -2634,7 +2634,10 @@ static void drive(Act *x)
                 }
                 continue;
             }
-            const bool follow = f->scripted ? mode == FOLLOWING : (mode == FOLLOWING || mode == ATTACKING) && distance > 65;
+            /* Stop outside ordinary body contact. Walking at a stationary
+             * player through the separation radius pushes both to the wall. */
+            const bool follow = f->scripted ? mode == FOLLOWING :
+                (mode == FOLLOWING && distance > 96) || (mode == ATTACKING && distance > 65);
             if (x->v[0] != (follow ? FOLLOWING : STILL)) {
                 CALL(F_STOP, a);
                 if (follow) {

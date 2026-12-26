@@ -1,0 +1,133 @@
+"""Local only. python3 tests/gemini.py BUILD/probe MKMSZ.z64 CHARACTERS [--sweep]
+
+Use a clean SOUL extraction. The close tests set distance once with --foe.
+No health, timing, RNG or attack fixtures. All other setups use inputs only.
+"""
+from concurrent.futures import ThreadPoolExecutor
+import os
+from pathlib import Path
+import random
+import re
+import subprocess
+import sys
+
+probe, rom, roster = map(Path, sys.argv[1:4])
+jax = roster / "jax"
+
+
+def run(*args, fails=False, rewind=False):
+    env = dict(os.environ)
+    if rewind:
+        env["BYWARD_THREADS"] = "off"
+    p = subprocess.run([probe, rom, *args], text=True, capture_output=True, timeout=90, env=env)
+    if fails:
+        assert p.returncode == 1 and "cannot place item" in p.stderr, (args, p.stderr)
+    else:
+        assert not p.returncode and "unproven 0 missing 0" in p.stdout, (args, p.stdout[-300:], p.stderr)
+    return p.stdout
+
+
+def fight(kinds, tape, states, *args, **kwargs):
+    return run("--training", kinds, "--run", tape, "--state", states, *args, **kwargs)
+
+
+def mirror():
+    both = ("--character", jax, "--rival", jax, "--meters", "1:1:1")
+    # Each side faces the other. A facing-relative back, forward, HP.
+    first = "52:0,8:8000,3:0,2:8000,1:0,2:2000,1:0,2:10,60:0"
+    second = "65:0,2:2000,1:0,2:8000,1:0,2:10"
+    case = ("4:12:0", first, "72,77,79,90", *both, "--pad2", second)
+    log = fight(*case, "--listen", "1")
+    for marker in ("77 pair 1:1 shots 1:1 energy 139:140", "73 sound 159", "74 sound 590",
+                   "79 stage 0 act 503", "hp 150", "hp 316 act 503", "90 pair 0:0 shots 0:0"):
+        assert marker in log, (marker, log)
+    # An extra button or a valid command on one pad must not complete the other.
+    wrong = fight("4:12:0", first, "77", *both, "--pad2", "65:0,2:8000,1:0,2:2000,1:0,2:10")
+    assert "shots 1:0" in wrong and "energy 139:166" in wrong, wrong
+    assert "shots 0:1" in fight("4:12:0", "120:0", "77", *both, "--pad2", second)
+    assert "shots 1:1" in fight("4:12:4", first.replace("52:0", "40:0"), "65", *both)
+    hashes = []
+    for step in ("0", "7"):
+        log = fight(*case, "--memory", "1", "--rewind", step, rewind=True)
+        hashes.append(re.search(r"memory (\w+) after", log)[1])
+    assert hashes[0] == hashes[1], hashes
+    print("Jax mirror, simultaneous damage, independent sound events, controls and rewind passed", flush=True)
+
+
+def practice():
+    near = ("--foe", "60:0:64")
+    normal = ("--meters", "1:1:1")
+    press = "62:0,2:10,105:0"
+    for kind, health, after in (("0", 83, 83), ("1", 67, 67), ("2", 69, 83)):
+        out = fight("4:1:0", press, "74,150", *near, "--meters", "1:" + kind + ":1")
+        assert f"hp {health} act 503" in out and f"hp {after} act 303" in out and "xp 7355" in out, out
+    assert "hp 72 act 503" in fight("1:1:0", press, "74", *near, *normal)
+    assert "act 30a y -" in fight("4:1:1", "100:0", "65")
+    assert "hp 80 act 700" in fight("4:1:2", press, "73", *near, *normal)
+    follow = fight("4:1:3", "210:0", "95,200")
+    assert follow.count("x -7775 ") == 2 and follow.count("[1 -7689 ") == 2, follow
+    assert "hp 155 mana" in fight("4:1:4", "120:0", "81", *normal)
+    freeze = fight("4:1:0", "62:0,2:4000,2:2000,2:80,174:0", "90,140,230")
+    assert freeze.count("hp 83 act 610") == 2 and "hp 83 act 303" in freeze, freeze
+    throw = fight("4:1:0", "60:0,14:2000,4:0,2:80,130:0", "82,90,170")
+    assert throw.count("act 504") == 4 and "y -107" in throw and "hp 83 act 303" in throw, throw
+    for hero in ("0", "1", "3", "9", "b", "14", "1a", "1b", "1d"):
+        # No ground throw entry, or an enemy-only pair. Finish the low punch
+        # without dispatching null or stranding the dummy in a held action.
+        result = fight(hero + ":1:0", "60:0,14:2000,4:0,2:80,180:0", "245", "--foe", "76:0:55")
+        assert "act 504" not in result and result.count("[") == 1 and "245 stage 0 act 303" in result, result
+    out = fight("4:1:0", "66:0,10:2,36:0,10:2,48:0", "64,72,136", "--drop", "60:5,108:13")
+    assert "floor 1" in out and "floor 0 slots 4 4 1 6 17" in out, out
+    full = fight("4:1:0", "160:0", "67", "--drop", ",".join(f"{i}:1" for i in range(60, 69)), fails=True)
+    assert "floor ff" in full, full
+    # These are the N64 popup counts, which need not equal the number of buttons.
+    for body, buttons, gap, hits, xp in (("9", "20 20", 7, 2, 3), ("1b", "10 10 8010", 7, 3, 5),
+                                       ("1b", "20 10", 5, 2, 3), ("1c", "10 4010 10 10", 7, 3, 5),
+                                       ("4", "20 20 4010 10 80 80 8010", 5, 6, 12)):
+        tape = "62:0," + "".join(f"2:{k},{gap - 2}:0," for k in buttons.split()) + "120:0"
+        extra = ("--character", jax) if body == "4" else ()
+        out = fight(body + ":1:0", tape, "155", *near, *extra)
+        assert f"hits {hits} xp {xp}" in out and "hp 83 act 303" in out, out
+    for kind in ("b", "c", "d", "e", "13", "1b", "1c"):
+        out = fight(kind + ":1:0", "70:0,3:14,126:0", "74,195", *normal)
+        assert "74 stage 0 act 603" in out and "195 stage 0 act 303" in out and "xp 7355" in out, out
+        assert not re.search(r"195 .*?\[1 .* hp 83 ", out), out
+    out = run("--stage", "0", "--retry", "3", "--seed", "Gemini", "--options", "tale,independent",
+              "--character", roster / "rayden", "--rival", jax, "--run", "400:0", "--state", "80,125,360")
+    assert "hp 150 mana" in out and "hp 332 act 603" in out, out
+    print("Training policies, inventory limits, combat, combos, native techniques and Temple replacement passed", flush=True)
+
+
+def sweep():
+    rng = random.Random(145)
+    tape = "55:0," + ",".join(f"{rng.randint(1, 8)}:{rng.choice([0, 0, 0, 0, 0x2010, 32, 128, 64, 8, 4, 8192, 8192, 32768, 4096, 16384, 12288, 16400, 1, 16]):x}" for _ in range(330))
+    native = [0, 1, 3, 4, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 26, 27, 28, 29]
+    fighters = sorted(p for p in roster.iterdir() if (p / "character.json").is_file())
+    assert fighters
+    cases = [(k, 1, 0) for k in native] + [(4, k, 4) for k in native + [2]] + [(4, 2, 0), (4, 1, 1)]
+    cases += [(fighters[i - 1], k, 4) for i, k in enumerate(fighters)] + [(k, k, 4) for k in fighters]
+    cases += [(k, jax, 4) for k in native] + [(jax, k, 4) for k in native]
+
+    def trial(case):
+        h, e, behavior = case
+        args = []
+        if isinstance(h, Path):
+            args += ["--character", h]
+            h = 4
+        if isinstance(e, Path):
+            args += ["--rival", e]
+            e = 18
+        out = fight(f"{h:x}:{e:x}:{behavior}", tape, "60,440,1000,1300", *args, "--memory", "1")
+        assert "steps 1451 " in out and out.count(" stage 0 ") == 4, out[-400:]
+        return int(re.search(r"regions \d+ bytes (\d+)", out)[1])
+
+    with ThreadPoolExecutor(4) as pool:
+        sizes = list(pool.map(trial, cases))
+    print(f"{len(cases)} stability cases x 1,451 steps, largest final region total {max(sizes)} bytes")
+
+
+if __name__ == "__main__":
+    mirror()
+    practice()
+    if "--sweep" in sys.argv[4:]:
+        sweep()

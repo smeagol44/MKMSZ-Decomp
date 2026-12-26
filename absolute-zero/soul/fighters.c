@@ -16,8 +16,8 @@ enum {
 
 unsigned fighter_hooks(ExtensionHook *out, bool training)
 {
-    static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE};
-    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908};
+    static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE, 0x2ba04, 0x4d4c0};
+    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0};
     _Static_assert((sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
     unsigned n = 0;
     for (unsigned i = 0; i < sizeof shared / sizeof *shared; i++) out[n++] = (ExtensionHook){VA(shared[i]), 0};
@@ -194,6 +194,24 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
             r[31] = act_start(ACT_DRIVE, 0);
             return true;
         }
+        break;
+    case VA(0xb8a0): /* boss cameras and Shinnok's third, hostile proximity controller */
+        return true;
+    case VA(0x2e538): /* throw_find_target */
+        /* A missing throw must fail before setting the victim or entering
+         * the paired script. The player then does the ordinary low punch.
+         * Strong Monk and Quan Chi have enemy-only paired programs which
+         * leave a non-player victim waiting for a partner-specific signal. */
+        if (c == a->controller && (!word_at(s, 0xa1540 + 4u * t->hero) || t->hero == 9 || t->hero == 0x1b)) {
+            r[2] = 0x4000;
+            return true;
+        }
+        break;
+    case VA(0x2e884): /* enemy_try_throw_counter */
+        /* Only the player's file has the secondary victim streams used
+         * by these counters. A passive dummy never initiates one. */
+        if (t->hero != SUB_ZERO || t->behavior != ATTACKING || b->scripted ||
+            !word_at(s, 0xa1540 + 4u * t->enemy)) return true;
         break;
     case VA(0x62908):
         p->last_hits = word_at(s, c + 0x718);

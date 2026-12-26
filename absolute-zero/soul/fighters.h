@@ -55,7 +55,7 @@ typedef struct {
     bool training;
 } Fighters;
 
-enum { FIGHTER_HOOKS = 16 };
+enum { FIGHTER_HOOKS = 17 };
 Fighters *fighters(Machine *s);
 const Fighters *training_state(const Stage *stage);
 bool training_drop(Stage *stage, unsigned item);

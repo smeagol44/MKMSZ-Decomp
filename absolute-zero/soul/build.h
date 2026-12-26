@@ -45,11 +45,12 @@ void build_arrives(Machine *s, const Build *build, Word address);
  * himself. So the rival gets a body in his own part of memory: that of the
  * game's own fighter, or if there is a `character` that one's. He is the
  * second fighter with pictures and scripts of his own at the same time. How
- * he fights stays the game's business. */
+ * he fights depends on the selected simulation and control source. */
 enum { RIVAL_HOOKS = 5 };
 typedef struct {
     Build body;
     Word fall, fall_at[RIVAL_HOOKS]; /* the script of his fall, and the pictures that the game picks from it */
+    Word normal[16], original[16]; /* independent strike records, indexed by the game selector */
     Word pointer;                    /* the word that tells the game where his file is */
 } Rival;
 /* Prepare as many independent bodies as needed. Binding the one that

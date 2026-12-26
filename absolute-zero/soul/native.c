@@ -52,10 +52,38 @@ static uint32_t copy_file(Regions *layout, const Image *clean, unsigned id)
     return r->base;
 }
 
-bool native_build(NativeBody *body, Regions *layout, const Image *clean, unsigned kind)
+/* Some test characters really have 800B0E80 (10 x 10, zero damage)
+ * where player_dispatch expects a normal or close opener. Use their own
+ * corresponding standing strike for an absent close opener. For other
+ * missing inputs borrow the matching ordinary Sub-Zero record. Copy it
+ * before SOUL can apply custom reach to the player. Never edit a real
+ * character-specific strike, a special, or the original image on disk. */
+static bool complete_normals(Regions *layout, Image *image, unsigned kind)
+{
+    const uint32_t lists = 0xaf340 + 0xc00, bias = 0x7ffff400;
+    const uint32_t table = image_word(image, lists + 4 * kind) - bias;
+    const uint32_t standard = image_word(image, lists + 4 * SUB_ZERO) - bias;
+    Region *records = NULL;
+    for (unsigned i = 0; i < 16; i++) {
+        if (image_word(image, table + 4 * i) != 0x800b0e80) continue;
+        if (i >= 14) {
+            image_put(image, table + 4 * i, image_word(image, table + (i == 15 ? 8 : 0)));
+            continue;
+        }
+        if (!records) records = region_new(layout, 16 * 16);
+        if (!records) return false;
+        const uint32_t at = image_word(image, standard + 4 * i) - bias;
+        if (at > 0x1000000 - 16) return false;
+        memcpy(records->bytes + 16 * i, image->data + at, 16);
+        image_put(image, table + 4 * i, records->base + 16 * i);
+    }
+    return true;
+}
+
+bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind)
 {
     const NativeFighter *f = native_fighter(kind);
-    if (!f) return false;
+    if (!f || (f->human && !complete_normals(layout, clean, kind))) return false;
     const uint32_t row = 0x9ac0c + 0xc00 + 28u * f->test;
     const uint32_t source = kind == SUB_ZERO ? SCORPION : kind;
     if (image_word(clean, row + 16) != source) return false;

@@ -7,7 +7,7 @@
 #include <byward/soul.h>
 
 /* A clip always starts at a reproducible game entry. The prefix is only
- * input (two bytes per tick), the view is the last fifteen seconds. */
+ * inputs and logical events. The view is the last 450 simulation ticks. */
 enum { CLIP_WINDOW = 450 };
 #define CLIP_SUFFIX ".azclip"
 typedef struct {
