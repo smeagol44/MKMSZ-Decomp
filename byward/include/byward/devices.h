@@ -38,4 +38,17 @@ bool route_input(Devices *d, const SDL_Event *event, Clock *clock);
 int pressed_input(Devices *d, const SDL_Event *event, Source *kind);
 /* Vibration from 0 to 1 until the next call, or for at most a second. */
 void shake_pad(Devices *d, float strength);
+
+/* One binding table and timestamp queue per local player. The caller
+ * advances all clocks at the same tick boundary. ID zero explicitly selects
+ * keys. Losing a pad vacates its slot until the user reassigns it. */
+typedef struct {
+    Devices device;
+    bool keyboard;
+} LocalPlayer;
+SDL_JoystickID local_id(const LocalPlayer *player);
+bool local_assign(LocalPlayer *players, size_t count, size_t slot, SDL_JoystickID id, bool share, Clock *clock);
+void local_clear(LocalPlayer *player, Clock *clock);
+void local_leave(LocalPlayer *player, Clock *clock);
+bool local_route(LocalPlayer *player, const SDL_Event *e, Clock *clock);
 #endif

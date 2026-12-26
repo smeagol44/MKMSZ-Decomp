@@ -43,14 +43,15 @@ bool clock_input(Clock *c, Input event)
 unsigned clock_latch(Clock *c, unsigned *pressed, void (*press)(void *context, unsigned action), void *context)
 {
     *pressed = 0;
+    c->released = 0;
     unsigned n = 0;
     while (n < c->count && clock_ticks(c, c->queue[n].ns) <= c->tick) {
         const Input *e = &c->queue[n++];
         unsigned *held = &c->held[e->source];
-        if (!e->action) {
-            *held = 0;
-        } else if (!e->down) {
-            *held &= ~e->action;
+        if (!e->action || !e->down) {
+            unsigned before = *held;
+            *held &= e->action ? ~e->action : 0;
+            c->released |= before & ~(c->held[KEYS] | c->held[PAD] | c->held[STICK]);
         } else if (!(*held & e->action)) {
             *held |= e->action;
             *pressed |= e->action;
