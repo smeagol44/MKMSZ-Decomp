@@ -112,7 +112,7 @@ int main(int argc, char **argv)
     Frame frame = {0};
     for (unsigned i = 0; i < (overflow ? 1560u : 840u); ++i) {
         const unsigned now = overflow ? (i & 1 ? BLOCK_BUTTON : 0) : input(i, string);
-        for (unsigned bit = 1; bit <= LOW_PUNCH; bit *= 2) {
+        for (unsigned bit = 1; bit <= INVENTORY_BUTTON; bit *= 2) {
             if ((now ^ held) & bit)
                 CHECK(clock_input(&run.clock, (Input){clock_ns(&run.clock, i), PAD, bit, (now & bit) != 0}));
         }
@@ -127,6 +127,10 @@ int main(int argc, char **argv)
             CHECK(corrupt && i == 385 && strstr(SDL_GetError(), "address 9021b910"));
             stopped = true;
             break;
+        }
+        if (!overflow && i >= 361 && i < 396) {
+            const Clip *clip = play_clip(game);
+            CHECK(clip && clip->info.ticks == i + 1 && clip->pad[i] == play_buttons(now));
         }
         bool request = play_requested_clip(game);
         CHECK(request == (!overflow && i == 390));
