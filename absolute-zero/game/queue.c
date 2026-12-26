@@ -696,6 +696,19 @@ static int farther(const void *a, const void *b)
     return x->depth > y->depth ? -1 : x->depth < y->depth ? 1 : (int)x->index - (int)y->index;
 }
 
+/* A Prison hammer is one mesh. Its shaft stays behind the fighters
+ * while the head swings through their plane. Classify each face in
+ * world space so camera movement cannot change its draw pass. */
+static bool reaches_plane(const Placed *p, const Surface *face, float depth)
+{
+    const float *z = p->turn[2];
+    for (int j = 0; j < 4; ++j) {
+        const float *v = face->local[j];
+        if (p->at[2] + z[0]*v[0] + z[1]*v[1] + z[2]*v[2] <= depth) return true;
+    }
+    return false;
+}
+
 static void assembly(Queue *q, Sample *b, const Sample *a, bool front)
 {
     const Assembly *model = q->look.art->models;
@@ -704,12 +717,14 @@ static void assembly(Queue *q, Sample *b, const Sample *a, bool front)
     unsigned count = 0;
     for (unsigned i = 0; i < model->parts; ++i) {
         const Part *part = model->part + i;
-        if ((part->device >= 0) != front) continue;
+        if (!part->pivots && (part->device >= 0) != front) continue;
         Placed now;
         project_part(part, model, b, &now);
         for (unsigned j = part->start; j < part->start + part->count; ++j) {
+            const Surface *face = model->surface + j;
+            if (part->pivots && reaches_plane(&now, face, b->depth) != front) continue;
             float at[4][3];
-            corners(&now, &b->view, model->surface + j, at);
+            corners(&now, &b->view, face, at);
             if (scenery_visible(at, &b->view, q->look.half_width))
                 list[count++] = (Order){j, at[0][2]+at[1][2]+at[2][2]+at[3][2]};
         }
