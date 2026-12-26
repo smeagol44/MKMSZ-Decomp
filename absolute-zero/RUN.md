@@ -73,7 +73,7 @@ and `--gpu d3d12` exists for deliberate comparison.
 ## Training
 
 Choose **Play → Training**. You start as Sub-Zero in Temple with a stationary
-Monk, infinite health on both sides, infinite energy and half speed.
+Monk, infinite health on both sides, infinite energy and normal speed.
 Walk right to close the gap. The normal attack, block, throw, recovery,
 inventory and power controls apply. The session starts with all powers.
 Experience stays in this room. It never changes your campaign, Randomizer

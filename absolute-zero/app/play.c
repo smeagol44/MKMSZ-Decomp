@@ -359,7 +359,8 @@ static bool prepare_room(Play *p, const TrainingEdit *edit)
         char error[160] = "";
         bool ok = installed_character(&edit->hero, p->roster, &hero) && installed_character(&edit->rival, p->roster, &rival);
         if (ok) {
-            Extras x = {.training = true, .independent = true, .voice = -1, .character = hero, .rival = rival, .lesson = t};
+            Extras x = {.training = p->watch ? (uint8_t)p->watch->clip->info.simulation : TRAINING_NOW,
+                        .independent = true, .voice = -1, .character = hero, .rival = rival, .lesson = t};
             engine = randomizer_open(p->rom, NULL, &x, error, sizeof error);
         }
         character_close(hero);
@@ -416,7 +417,8 @@ static bool open_room(Play *p, const Roster *roster, bool muted)
     p->roster = roster;
     p->look = (QueueLook){.half_width = 160};
     p->check = 2166136261u;
-    return prepare_room(p, &(TrainingEdit){.lesson = lesson_defaults()});
+    const unsigned revision = p->watch ? p->watch->clip->info.simulation : TRAINING_NOW;
+    return prepare_room(p, &(TrainingEdit){.lesson = lesson_start(revision)});
 }
 
 Play *play_training(const char *path, const Roster *roster, bool muted)

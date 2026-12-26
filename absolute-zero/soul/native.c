@@ -80,7 +80,76 @@ static bool complete_normals(Regions *layout, Image *image, unsigned kind)
     return true;
 }
 
-bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind)
+/* player_process uses primary E and F as a pair of seven-phase programs.
+ * The first two are the openers. The third loops back through the first
+ * contact. The fourth and fifth retract either hand. The last two switch to
+ * the opposite program at its second or first strike. Enemy control may
+ * need only the first phase, or alias these to a completely different move.
+ * Give only those incomplete pairs private player entries. Do not edit
+ * their shared original bytes (in particular, the close combo at 0x10). */
+typedef struct {
+    uint16_t start;
+    uint8_t first, second; /* words before each zero, zero second repeats the lead */
+} Punch;
+
+static bool punch_programs(Region *r, unsigned kind)
+{
+    /* USA Rev. 0. Offsets and terminators checked against both loaded slots.
+     * Fast Monk's first phase includes rate/sound commands. Keep these. */
+    static const Punch programs[NATIVE_KINDS][2] = {
+        [0x00] = {{0x214, 3, 3}, {0x23c, 4, 3}},
+        [0x03] = {{0x2e8, 3, 3}, {0x340, 3, 0}},
+        [0x0a] = {{0x270, 11, 0}, {0x22c, 10, 0}},
+        [0x0d] = {{0x4d0, 3, 3}, {0x460, 3, 3}},
+        [0x0e] = {{0x3f8, 3, 3}, {0x434, 3, 3}},
+        [0x13] = {{0x3f0, 5, 0}, {0x3bc, 4, 0}},
+        [0x14] = {{0x278, 3, 3}, {0x2b4, 3, 0}},
+        [0x1a] = {{0x2ec, 3, 6}, {0x32c, 3, 0}},
+        [0x1c] = {{0x4ac, 4, 0}, {0x4ac, 4, 0}},
+        [0x1d] = {{0x35c, 3, 0}, {0x35c, 3, 0}}
+    };
+    const Punch *p = programs[kind];
+    if (!p->start) return true;
+    uint32_t offset[2], at = r->size;
+    for (unsigned i = 0; i < 2; ++i) {
+        offset[i] = at;
+        at += 4u * (p[i].first + (p[i].second ? p[i].second : p[i].first) + 2 + 5 + 3 + 3 + 3 + 3);
+    }
+    if (!region_resize(r, at)) return false;
+    Image file = {.data = r->bytes};
+    for (unsigned i = 0; i < 2; ++i) {
+        const uint32_t slot = 4 * (14 + i), start = p[i].start;
+        const uint32_t second = p[i].second ? start + 4u * (1 + p[i].first) : start;
+        const uint32_t n = p[i].second ? p[i].second : p[i].first;
+        if (image_word(&file, slot) != start || image_word(&file, start + 4 * p[i].first) ||
+            image_word(&file, second + 4 * n)) return false;
+        /* Find the last three pictures before contact. The only command
+         * sequences in these openers are Fast Monk's two-word trailer and
+         * four-word prefix, outside the three picture words. */
+        const unsigned trail = kind == 0x0a ? 2 : 0;
+        const uint32_t lead = start + 4 * (p[i].first - trail - 3);
+        const uint32_t follow = second + 4 * (n - trail - 3);
+        const uint32_t a = image_word(&file, lead), b = image_word(&file, lead + 4);
+        const uint32_t c = image_word(&file, follow), d = image_word(&file, follow + 4);
+        const uint32_t other = offset[1 - i];
+        const uint32_t tail[] = {
+            d, c, 1, offset[i] + lead - start + 8, 0,
+            b, a, 0, d, c, 0,
+            1, other + 4u * (1 + p[1 - i].first), 0,
+            1, other, 0
+        };
+        image_put(&file, slot, offset[i]);
+        at = offset[i];
+        memcpy(r->bytes + at, r->bytes + start, 4u * (1 + p[i].first));
+        at += 4u * (1 + p[i].first);
+        memcpy(r->bytes + at, r->bytes + second, 4u * (1 + n));
+        at += 4u * (1 + n);
+        for (unsigned j = 0; j < sizeof tail / sizeof *tail; ++j, at += 4) image_put(&file, at, tail[j]);
+    }
+    return at == r->size && !*file.error;
+}
+
+bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind, bool player)
 {
     const NativeFighter *f = native_fighter(kind);
     if (!f || (f->human && !complete_normals(layout, clean, kind))) return false;
@@ -109,6 +178,7 @@ bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind
         for (unsigned i = 0; i < 4; ++i)
             file[0x60 + i] = file[0x64 + i] = file[0x5c + i] = (uint8_t)((tail + 512) >> (24 - i * 8));
     }
+    if (player && body->file && !punch_programs(region_find(layout, body->file), kind)) return false;
     if (body->extra_slot) body->extra = copy_file(layout, clean, image_word(clean, row + 12));
     return body->file && (!body->extra_slot || body->extra);
 }

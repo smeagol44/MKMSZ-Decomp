@@ -10,13 +10,23 @@ typedef struct {
     uint8_t hero, enemy; /* native kinds, 4 and 18 are the two SOUL hosts */
     uint8_t behavior, enemy_health, player_health, energy, speed;
 } Lesson;
-static inline Lesson lesson_defaults(void)
+/* Zero outside Training. Version 3 must reconstruct the original room. */
+enum { TRAINING_V3 = 3, TRAINING_NOW = 4 };
+static inline Lesson lesson_start(unsigned revision)
 {
-    Lesson t = {SUB_ZERO, MONK, STILL, UNLIMITED, UNLIMITED, UNLIMITED, HALF_RATE};
+    Lesson t = {SUB_ZERO, MONK, STILL, UNLIMITED, UNLIMITED, UNLIMITED,
+                revision == TRAINING_V3 ? HALF_RATE : FULL_RATE};
     return t;
 }
 
-enum { ROOM_ITEMS = 8, ROOM_LEFT = -7987, ROOM_RIGHT = -7010, FIGHTER_PROCESSES = 130 };
+static inline Lesson lesson_defaults(void) { return lesson_start(TRAINING_NOW); }
+
+enum { ROOM_ITEMS = 8, ROOM_LEFT = -7987, FIGHTER_PROCESSES = 130 };
+static inline int room_right(unsigned revision)
+{
+    /* Leave a margin before the doorway at -5739. */
+    return revision == TRAINING_V3 ? -7010 : -6000;
+}
 typedef struct {
     Word records, manager[ROOM_ITEMS];
     unsigned occupied;
@@ -26,7 +36,8 @@ typedef struct {
     NativeBody body[2];
     CharacterCommand command[COMMANDS_MOST];
     unsigned commands;
-    bool training, independent;
+    uint8_t training;
+    bool independent;
     Lesson start;
 } Match;
 typedef struct {
@@ -52,7 +63,7 @@ typedef struct {
     unsigned last_hits, last_xp, last_step;
     RoomItems items;
     unsigned drops, since_ko;
-    bool training;
+    uint8_t training;
 } Fighters;
 
 enum { FIGHTER_HOOKS = 18 };

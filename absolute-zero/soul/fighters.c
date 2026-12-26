@@ -291,8 +291,8 @@ void fighter_step(Machine *s)
         const int x = (int32_t)word_at(s, f->actor + X);
         /* The level extends beyond the first room. Keep both fighters on its
          * initial continuous floor, leaving the normal interior collisions. */
-        if (x < ROOM_LEFT * 256 || x > ROOM_RIGHT * 256) {
-            put32(s, f->actor + X, (Word)((x < ROOM_LEFT * 256 ? ROOM_LEFT : ROOM_RIGHT) * 256));
+        if (x < ROOM_LEFT * 256 || x > room_right(p->training) * 256) {
+            put32(s, f->actor + X, (Word)((x < ROOM_LEFT * 256 ? ROOM_LEFT : room_right(p->training)) * 256));
             put32(s, f->actor + VX, 0);
         }
     }

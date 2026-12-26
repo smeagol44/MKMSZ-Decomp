@@ -464,7 +464,7 @@ int main(int argc, char **argv)
         if (opponent && !rival) return fprintf(stderr, "%s\n", reason), 1;
         if (fill && (!fill_sprites(character) || !fill_sprites(rival)))
             return fprintf(stderr, "Need two imported fighters and space to expand both\n"), 1;
-        const Extras x = {.training = training, .lesson = lesson, .independent = option(options, "independent"), .moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
+        const Extras x = {.training = training ? TRAINING_NOW : 0, .lesson = lesson, .independent = option(options, "independent"), .moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
                           .outfit = {outfit, 60}, .character = character, .rival = rival, .everywhere = everywhere, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
         const bool tale = training || option(options, "tale");

@@ -134,7 +134,7 @@ static int train(Shell *s)
     for (int i = 0; i < 4; i++) settle(f);
     CHECK(front_take(f) == REQUEST_LOAD && f->practice.active);
     Play *game = play_training(s->rom, r, false);
-    CHECK(game && play_rate(game) == 15);
+    CHECK(game && play_rate(game) == 30);
     f->loaded = true;
     for (int i = 0; i < 5; i++) settle(f);
     CHECK(front_take(f) == REQUEST_START && f->screen == SCREEN_GAME);
@@ -182,12 +182,12 @@ static int train(Shell *s)
         CHECK(frame.stage && !frame.stage->misses && pair && !play_ended(game));
         CHECK(play_requested_clip(game) == (i == 550));
         if (i == 60) CHECK(!pair->items.occupied && frame.stage->state->slots[3] == 1);
-        if (i == 395 || i == 421) CHECK(play_rate(game) == 30 && pair->lesson.behavior == ATTACKING && frame.stage->state->step == 43);
-        if (i == 485) CHECK(play_rate(game) == 60 && frame.stage->state->step > 43);
-        if (i == 632) CHECK(play_rate(game) == 15 && pair->lesson.enemy == MONK && !pair->drops && frame.stage->state->slots[3] < 0);
+        if (i == 395 || i == 421) CHECK(play_rate(game) == 60 && pair->lesson.behavior == ATTACKING && frame.stage->state->step == 43);
+        if (i == 485) CHECK(play_rate(game) == 15 && frame.stage->state->step > 43);
+        if (i == 632) CHECK(play_rate(game) == 30 && pair->lesson.enemy == MONK && !pair->drops && frame.stage->state->slots[3] < 0);
     }
     const Clip *c = play_clip(game);
-    CHECK(c && c->info.simulation == 3 && c->count == 5 && c->info.ticks == 730);
+    CHECK(c && c->info.simulation == 4 && c->count == 5 && c->info.ticks == 730);
     CHECK(clip_store(c, "training.azclip"));
     play_close(game);
     shell_return(s, NULL);
@@ -199,12 +199,12 @@ static int train(Shell *s)
 static int review_training(Shell *s)
 {
     Clip *clip = clip_load("training.azclip");
-    CHECK(clip && clip->count == 5 && clip->info.simulation == 3);
+    CHECK(clip && clip->count == 5 && clip->info.simulation == 4);
     Frame frame = {0};
     Play *p = watch_open(s->rom, NULL, s->desk.roster, clip, false);
     CHECK(p);
     for (unsigned i = 1; i <= clip->info.ticks; ++i) CHECK(watch_reach(p, i, .5, &frame));
-    CHECK(play_rate(p) == 15 && frame.stage && !frame.stage->misses);
+    CHECK(play_rate(p) == 30 && frame.stage && !frame.stage->misses);
     play_close(p);
     clip->events[1].edit.rival.digest ^= 1;
     p = watch_open(s->rom, NULL, s->desk.roster, clip, true);
