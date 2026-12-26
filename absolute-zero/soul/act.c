@@ -50,7 +50,7 @@ enum Game {
     F_EYE = 0x72584,
     F_REACT = 0x53028,      /* reaction_preamble */
     F_QUAKE_ONE = 0x556a4, F_FALLING = 0x532f8, F_FALL_DOWN = 0x533c8, F_LAND = 0x541d4, F_IMPACT = 0x546e8,
-    F_BLOOD = 0x5ed88, F_MONK = 0x572c4, F_FULL_FILE = 0x57478,
+    F_BLOOD = 0x5ed88, F_HIGH_LAUNCH = 0x55364, F_MONK = 0x572c4, F_FULL_FILE = 0x57478,
     F_AUDIO_LOCK = 0x8d4, F_AUDIO_FREE = 0x8dc, F_EVENT = 0x80a88, F_CHANCE = 0x16008,
     F_PAN = 0x64fa4, F_PLAY = 0x64c18, F_PLAY_KIND = 0x64b00, F_PLAY_RANDOM_KIND = 0x64b98,
     F_DROP_ALL = 0x34578, F_HOLD_ENEMY = 0x5bb84,
@@ -2661,7 +2661,7 @@ unsigned act_hooks(const Cast *cast, ExtensionHook *hooks)
         bool wanted;
     } all[ACT_HOOKS] = {{CAST_AT + ACT_NEXT, true}, {HIT_SEAM, cast->overdrive.colors != 0}, {SCHEDULED, cast->puffing},
                         {ROPE_DRAW, true}, {THROW_REACHES, cast->throw_sound[0] >= 0}, {THROW_THROWS, cast->throw_sound[1] >= 0},
-                        {THROW_RELEASES, cast->throw_sound[2] >= 0}};
+                        {THROW_RELEASES, cast->throw_sound[2] >= 0}, {F_HIGH_LAUNCH, true}};
     unsigned n = 0;
     bool ropes = false;
     for (unsigned i = 0; i < cast->shots; ++i) ropes |= cast->shot[i][SHOT_ROPE] >= 0;
@@ -2677,7 +2677,17 @@ bool act_service(Machine *s, Word pc, const Cast *cast)
         act_next(s, cast);
         return true;
     }
-    if (at == HIT_SEAM) {
+    if (at == F_HIGH_LAUNCH) {
+        /* SOUL combo strike 3 can reach reaction_heavy_high_launch
+         * against a partial weapon bank. Its airborne motion selects
+         * primary 30. Let the victim's own process switch to the complete
+         * bank and spawn the detached weapon before the original reaction.
+         * Never replace an available animation or hide a bad descriptor. */
+        const Word a = actor(s);
+        const int kind = H(a + A_KIND);
+        if ((kind == 2 || kind == 5) && W((Word)W(a + A_FILE) + 4 * 30) == -1)
+            CALL(F_MONK, a);
+    } else if (at == HIT_SEAM) {
         /* The strike's reaction has just been read, and its damage waits in
          * the caller's frame. */
         if (pulsing(s) && s->cpu.r[30] != player(s)) {

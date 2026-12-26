@@ -25,6 +25,12 @@ file chooser, speaker output, a character with local edits and a hosted
 multiworld whose players prepared their files inside the application.
 Preserve the cold restart and Launcher template checks as the APWorld evolves.
 
+[Sentinel I](campaigns/sentinel/sentinel1.md) fixes imported high launches
+against the two partial monk banks and adds local, exportable diagnostics.
+Next, check a field report on physical Windows and Deck hardware. A future
+determinism investigation should inventory save, rule and external-event
+inputs before claiming that a mid-run snapshot can restart a game.
+
 ### After the five-stage reference clear
 
 The owner reports a full 100% playthrough of Aurora V by Sagat, so all

@@ -73,6 +73,11 @@ static void choose_mode(Renderer *r, bool sync)
     r->name = std::string(SDL_GetGPUDeviceDriver(r->device)) + "  /  " + r->mode;
 }
 
+const char *renderer_backend(const Renderer *r)
+{
+    return r->name.c_str();
+}
+
 void renderer_sync(Renderer *r, bool sync)
 {
     if (r && r->sync != sync) choose_mode(r, sync);

@@ -81,6 +81,7 @@ the main menu can install game resources. Changes show at once and are saved.
 | Gameplay | Pause in the background |
 | Reinstall Mythologies | Choose the original game image again to rebuild the local resources |
 | Install Trilogy / Reinstall Trilogy | Optionally install or refresh the fighter and audio banks from your own Trilogy image |
+| Export diagnostics | Save a local [failure report](#report-a-problem) and open its folder |
 
 **Back** uses the game's undo sound. Repeating running and footstep sounds are muted by design. Combat and landings keep their effects.
 
@@ -183,6 +184,34 @@ changes the originals. If that fails, the story doesn't start and tries again ea
 time, so that a new save can't hide the old ones. Check free space and
 permissions of the folder. A build from before that change does not see newer
 saves.
+
+## Report a problem
+
+After a game stops or the program crashes, reopen it and go to **Options →
+Export diagnostics** from the main menu. The application saves a single
+`diagnostics.txt` and tries to show its folder. Read it before sharing.
+Include what you were doing and roughly when. Nothing uploads automatically.
+
+| System | Default report folder |
+|---|---|
+| Linux and Steam Deck | `~/.local/share/AbsoluteZero/diagnostics/` |
+| Windows | `%APPDATA%\AbsoluteZero\diagnostics\` |
+
+On Linux, a custom `XDG_DATA_HOME` replaces `~/.local/share`. If the window
+won't open, close any other copies and run the executable or AppImage with
+`--export-diagnostics`. This also works without either original image.
+
+The report includes the build, platform, graphics driver type, event times,
+game mode, stage, fighter and opponent state, and recent **game actions**.
+Earlier actions may be included as button runs. No text typed in menus,
+passwords, account names, server details, screenshots, saved games or game
+resources are collected. Only share the report. Keep your other files private.
+
+The newest gameplay error and crash are kept separately across restarts.
+Check their timestamps, since either can be older than your last session.
+A forced shutdown, full disk or a crash before logging starts can leave no
+report. Logs rotate automatically. Close the program before removing the
+`diagnostics` folder to clear the history. This leaves saves and settings intact.
 
 ## Randomizer
 

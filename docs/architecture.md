@@ -195,6 +195,14 @@ offsets. The engine has no dependency on this game-specific archive.
 The Archipelago editor owns a separate player draft. Only the host's
 generated slot data determines the rules of a live multiworld.
 
+[Sentinel I](campaigns/sentinel/sentinel1.md) keeps failure reporting on
+this same boundary. Byward owns bounded file rotation, report publication
+and native fatal handlers. The application observes the mapped input at
+the simulation boundary, copies numeric state and checks guest offsets
+without raising machine traps. Only the main thread prepares snapshots.
+A fatal handler freezes the last complete one. Report generation cannot
+consume randomness, advance simulation, change a save or fetch resources.
+
 [Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
 menus, splash, options and pause live in `absolute-zero/app` and only start, hold
 and end a game session. They never write guest memory. Runs with

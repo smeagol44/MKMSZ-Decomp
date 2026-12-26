@@ -1,6 +1,7 @@
 #include "save_file.h"
 #include <SDL3/SDL.h>
 #include <byward/files.h>
+#include <byward/diagnostics.h>
 
 /* Only the game's confirmed write command can replace this file. Failed
  * writes leave the prior buffer and file intact. */
@@ -9,6 +10,7 @@ static bool commit_save(void *context, const uint8_t *bytes)
     const char *path = context;
     if (path && replace_file(path, bytes, SAVE_SIZE)) return true;
     if (path) SDL_Log("Campaign save failed: %s", SDL_GetError());
+    diagnostics_event("campaign save failed storage=%d", path != NULL);
     return false;
 }
 
