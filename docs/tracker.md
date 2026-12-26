@@ -6,7 +6,7 @@ The tracker is a view of verified project work, not an independent progress ledg
 
 ## 1. Rule for every PR
 
-**Before opening or updating a PR, check whether it affects any tracker metric, evidence state or supported target. If yes, update the relevant canonical inputs or narrow evidence receipt and run the documented tracker generator/validator. If no, state "Tracker: no metric impact" in the PR. Never hand-edit counters or generated output.**
+**Check whether the PR affects tracker metrics, evidence or supported targets. If yes, update relevant canonical inputs or a narrow evidence receipt; tracker CI runs the documented validator. If no, state "Tracker: no metric impact" once. Never hand-edit counters or generated output.**
 
 This must be a small part of normal PR workflow, not a separate assignment or permission to bypass existing verification requirements. The public site publishes from merged main only; PR previews are labeled as proposed.
 
@@ -67,7 +67,7 @@ Run from the repository root with Python 3.11+ and Git. See the [site documentat
    python3 tools/progress_dashboard.py --check
    ```
 
-4. Validate an affected tracker, run its tests and build the static preview. Never commit the generated directory. UI changes should also run the [Chrome smoke test](../tracker/README.md#browser-checks).
+4. For tracker changes, the following local checks are useful during iteration; tracker CI runs them and the Chrome smoke test on the PR. Do not duplicate passing CI. Run a targeted local preview for a changed visual or a failing test. Never commit generated output.
 
    ```sh
    python3 tools/tracker_data.py --check
@@ -75,7 +75,7 @@ Run from the repository root with Python 3.11+ and Git. See the [site documentat
    python3 tools/tracker_data.py
    ```
 
-5. Review diff for correct metrics, provenance, no private data, no unrelated churn. Rebase if required and repeat checks.
+5. Review the diff for correct metrics, provenance, no private data and no unrelated churn. Rebase only if needed; rerun affected checks when evidence inputs change.
 6. Add tracker summary to PR description; submit for Mark's independent review, do not merge without owner approval.
 
 Keep ordinary tracker generation cheap and ROM-free. Optional GitHub metadata collection tolerates network failure. Expensive audits remain separate evidence-producing steps; last-known values may remain stale.
@@ -96,4 +96,4 @@ Publish validated main snapshots only. Core invariant failure or broken site bui
 
 The repository entry points are [AGENTS.md](../AGENTS.md) and the [PR template](../.github/pull_request_template.md). For projects that keep their instructions outside the repository, include the same rule in the governing `main.md`.
 
-> Project tracker: Before opening or updating every PR, read docs/tracker.md. If the PR affects tracker metrics or evidence, update the canonical data/receipts and run documented tracker validation (never hand-edit generated counters). State tracker impact or "Tracker: no metric impact" in the PR. Preserve all existing verification and review rules.
+> Project tracker: Follow docs/tracker.md. Update canonical metrics/evidence only when affected; use tracker CI for validation and never hand-edit generated counters. State tracker impact or "Tracker: no metric impact" once. Follow docs/engineering/verification.md.

@@ -10,7 +10,7 @@ Read historical results against their tested revision.
 |---|---|
 | What counts as matching? | [Reconstruction](engineering/reconstruction.md), [engineering review](engineering.md), [trial procedure](engineering/unit-trials.md) |
 | Why must a file compile alone? | [IDO storage](engineering/ido-bss.md), [register constraints](register-constraints.md), [held boundaries](research/held-boundaries.md) |
-| What does CI check, and when? | [CI reference](engineering/ci.md) |
+| What verification is necessary? | [Risk-based development and review](engineering/verification.md) · [Mark review procedure](mark-handoff.md) · [CI reference](engineering/ci.md) |
 | How is the PC version built? | [Byward Engine](../byward/README.md), [Absolute Zero](../absolute-zero/README.md), [who depends on whom](architecture.md#the-three-parts) |
 | How is evidence recorded? | [Semantic review](semantics.md), [tracker contract](tracker.md), [milestones](progress-history.tsv) |
 | What do we know about other engines? | [Source register](research/sources.md), [Midway](research/midway.md), [archives](research/midway-archive.md), [contracts](research/midway-contracts.md), [ports](research/ports.md) |

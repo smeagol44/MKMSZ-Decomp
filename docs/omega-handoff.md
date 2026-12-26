@@ -6,22 +6,19 @@ independently. The owner decides what to merge.
 
 ## Permanent maintenance rule
 
-**Update this document at the end of every Omega campaign**, including
-research-only work and early stops. Keep it compact and current. Aim for
-**2,000–3,000 words** and exceed that only when genuinely necessary for
-continuity. Update, consolidate or replace existing sections instead of
-appending a new campaign diary. Remove obsolete information, resolved
-blockers and redundant explanations. Link historical campaign reports for
-evidence, detailed procedures and results. Keep an old example only while
-it teaches a decision the next lead will still face.
+Update this handoff when a significant result, decision, blocker or unfinished
+assignment changes the next campaign. A routine fix needs only its PR and
+tests. Replace stale sections instead of appending a campaign diary. Keep
+historical receipts in their existing reports. No separate report for work
+whose evidence is adequately captured by the PR.
 
 ## Resume from a known tree
 
-[Atlas VI](campaigns/atlas/atlas6.md) starts from v0.7.2. Use the
-[iteration guide](engineering/iteration.md) first. Keep the configured
-build directory, try `check-player`, then build and run the entire affected
-configuration before review. If a console report starts to need the native
-tree, restore full report inputs in [CI](engineering/ci.md).
+Use the [Atlas VI iteration guide](engineering/iteration.md) and
+[Atlas VII verification policy](engineering/verification.md). Keep the configured
+build directory, select a targeted check, then let CI cover the routine suites.
+If a console report starts to need the native tree, restore full report inputs
+in [CI](engineering/ci.md).
 
 1. Fetch `origin/main`, record its SHA and inspect open PRs, their bases and
    reservations. Use a clean worktree at that SHA. Check [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68)
@@ -30,12 +27,12 @@ tree, restore full report inputs in [CI](engineering/ci.md).
 2. Run the read-only checks below from the repository root. Substitute the
    bank and **start** of interest. The same address can be the previous
    function's exclusive end, or identify different code in another bank.
-3. For matching work, rebuild the [intake](targets.md) before editing.
-   Keep its complete compiler report outside every build directory, keyed
-   by SHA. Also keep the last accepted batch report. Comparing with both
-   catches a lost intermediate match that the initial baseline cannot see.
-   For source work, reserve time to compare the assembly, mixed and
-   external SDK ROMs to the clean image. Media-free CI cannot do this.
+3. For matching work, reuse a retained verified compiler report for the
+   merged intake and the last accepted batch. Rebuild intake only when the
+   report is missing, untrustworthy or affected inputs changed. Keep reports
+   outside build directories, keyed by SHA. For changes affecting N64 code,
+   layout or build inputs, compare all three final ROMs and prior digests.
+   Media-free CI cannot substitute for this private comparison.
 
 ```sh
 python3 tools/progress_dashboard.py --check
@@ -418,12 +415,9 @@ for any authorized full-system observations.
   graphics. Run the [tracker checklist](tracker.md) on intermediate
   branches. Identify each tested tree or input set precisely.
 
-## Close every campaign here
+## Handoff when work needs continuation
 
-Replace the last handoff with the campaign, tested revision, report link and
-any difference from merged main. Retire resolved leads. Keep a failed approach
-only if you can say what observation would justify retrying it. Leave the
-next person one concrete first check, its decision criterion and any remaining
-review dependency. For a stopped investigation, link the last reproducible
-trial and state what was never verified. Keep totals and test receipts in
-their existing ledgers. Include this update in the closing PR.
+Update the relevant section with the tested revision, evidence link and
+one concrete next step or blocker. Retire resolved leads. If there is no
+meaningful continuation or architectural change, do not manufacture a
+handoff. Keep totals and test receipts in their existing ledgers.

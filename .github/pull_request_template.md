@@ -1,9 +1,11 @@
 ## Changes
 
-<!-- Closing an Omega campaign? Update docs/omega-handoff.md and link the handoff here. -->
+<!-- Note a handoff only if the result changes future work. -->
 
 ## Verification
 
+<!-- A few lines: affected system(s), targeted/private checks and tested revision, applicable CI (link or pending), and any limitation. Reuse valid prior evidence with its identity. Do not duplicate CI logs or run unrelated suites. -->
+
 ## Tracker
 
-<!-- Before opening or updating this PR, read docs/tracker.md. Summarize the affected metrics, evidence and validation below, or write "Tracker: no metric impact". -->
+<!-- Summarize changed canonical evidence or "Tracker: no metric impact". -->

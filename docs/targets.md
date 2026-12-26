@@ -41,8 +41,9 @@ For comparisons across revisions copy the earlier verified
 `build/functions-O2.json` outside the checkout and pass its absolute path
 as `PREVIOUS` to `make n64-check`. Without it the final comparison uses
 the same-run mixed snapshot. A zero delta in this mode checks within-run
-consistency only. Use `make test` separately for the media-free regression
-suite. See [the reproduction protocol](campaigns/omega/02/omega2.md#checks).
+consistency only. GitHub Verify runs the media-free regression suite; use `make test` locally
+for an affected failure or investigation, not as a duplicate of successful CI.
+See [the reproduction protocol](campaigns/omega/02/omega2.md#checks).
 
 ## Retained reports and Omega VI
 

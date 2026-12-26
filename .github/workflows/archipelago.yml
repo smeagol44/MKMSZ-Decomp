@@ -14,6 +14,15 @@ on:
       - 'byward/CMakeLists.txt'
       - 'byward/cmake/**'
       - '.github/workflows/archipelago.yml'
+      - 'absolute-zero/tests/player_files.cpp'
+      - 'byward/tests/wire.c'
+      - 'byward/include/byward/wire.h'
+      - 'byward/include/byward/stream.h'
+      # Presentation-only implementation changes are exercised by Native CI;
+      # any accompanying client/rules/shared input still triggers this workflow.
+      - '!absolute-zero/app/chime.*'
+      - '!absolute-zero/app/decor.*'
+      - '!absolute-zero/app/typefaces.*'
   workflow_dispatch:
   workflow_call:
     inputs:
