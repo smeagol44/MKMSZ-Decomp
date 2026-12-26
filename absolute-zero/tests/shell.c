@@ -62,6 +62,15 @@ Play *play_from(const char *path, const char *folder, const PlaySource *source, 
     (void)muted;
     return NULL;
 }
+Play *play_training(const char *path, const Roster *roster, bool muted)
+{
+    (void)path;
+    (void)roster;
+    (void)muted;
+    return &stand_in;
+}
+const Fighters *play_fighters(const Play *p) { (void)p; return NULL; }
+bool play_configure(Play *p, TrainingEdit edit) { (void)p; (void)edit; return true; }
 void play_close(Play *p) { closed += p != NULL; }
 void play_pause(Play *p, bool pause) { (void)p; (void)pause; }
 void play_levels(Play *p, MixerLevels levels) { (void)p; volume = levels.master; }

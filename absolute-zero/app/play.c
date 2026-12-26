@@ -120,9 +120,10 @@ static bool begin(Play *p)
 
 static Mixer *open_mixer(const Play *p, bool offline)
 {
+    const WessLayout layout = stage_sounds(p->stage);
     return mixer_open(&(MixerConfig){.image = p->source.image ? p->source.image : p->rom,
                                      .size = p->source.image ? p->source.size : ROM_SIZE,
-                                     .layout = &mkmsz_sounds,
+                                     .layout = &layout,
                                      .hz = TICK_HZ,
                                      .music_tag = MUSIC_TAG,
                                      .offline = offline});
@@ -372,6 +373,7 @@ static bool prepare_room(Play *p, const TrainingEdit *edit)
         }
         visual_close(p->visual);
         stage_close(p->stage);
+        p->stage = s;
         if (replace) {
             mixer_close(p->mixer);
             p->mixer = NULL;
@@ -382,12 +384,11 @@ static bool prepare_room(Play *p, const TrainingEdit *edit)
             if (!p->muted) p->mixer = open_mixer(p, offline);
             mixer_levels(p->mixer, p->levels);
         }
-        p->stage = s;
         p->visual = visual;
         visual_look(visual, p->look);
         p->audio_time = 0;
         if (!mixer_reset(p->mixer)) return SDL_SetError("Cannot reset training audio");
-        stage_listen(s, room_sound, p);
+        if (p->mixer) stage_listen(s, room_sound, p);
         /* Settle the controllers, palettes and camera with neutral input.
          * Do not put a second of setup between attempts. */
         for (int i = 0; i < 42; ++i) {

@@ -1003,6 +1003,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
     const char *reason = "no memory";
     if (size) *error = 0;
     if (r) {
+        size_t image_size = IMAGE_SIZE;
         r->rom = rom;
         r->told = !options;
         if (extras) r->extras = *extras;
@@ -1043,8 +1044,6 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                             rival_bind(&r->rival, &r->image);
                             r->match.commands = r->extras.rival->commands;
                             memcpy(r->match.command, r->extras.rival->command, sizeof r->match.command);
-                            if (character && !strcmp(character->id, r->extras.rival->id))
-                                memcpy(r->rival.body.cast.sound, r->build.cast.sound, sizeof r->build.cast.sound);
                         } else image_fail(&r->image, "Cannot allocate opponent", 0);
                     } else if (rival_build(&r->rival, &r->layout, r->extras.rival, rom)) rival_bind(&r->rival, &r->image);
                     else image_fail(&r->image, "Cannot allocate rival data", 0);
@@ -1054,6 +1053,8 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
                 if (r->extras.donor && r->extras.voice >= 0) image_voice(&r->image, rom, r->extras.donor, r->extras.voice);
                 image_outfit(&r->image, &r->extras.outfit, &r->clothes);
+                if (r->match.independent && r->extras.rival && !*r->image.error)
+                    image_size = rival_sounds(&r->rival.body, r->extras.rival, &r->image);
                 r->extras.donor = NULL;
                 r->extras.character = r->extras.rival = NULL;
                 reason = r->image.error;
@@ -1083,11 +1084,13 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             }
             if (r->rival.body.region) count += rival_hooks(r->hooks + count);
             if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
-            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
+            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = image_size, .hooks = r->hooks,
+                                       .sound_module = image_size > IMAGE_SIZE ? IMAGE_SIZE : 0,
                                        .hook_count = count, .state_size = sizeof(ExtensionState), .open = tale_opened, .started = r->match.training ? training_start : NULL, .service = tale_service, .loaded = arrives,
                                        .stepped = r->match.independent ? fighter_stepped : dress};
             if (!options) return r;
-            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
+            r->extension = (Extension){.context = r, .image = r->image.data, .image_size = image_size, .hooks = r->hooks,
+                                       .sound_module = image_size > IMAGE_SIZE ? IMAGE_SIZE : 0,
                                        .hook_count = count, .state_size = sizeof(ExtensionState),
                                        .open = opened, .started = started, .service = service, .loaded = arrives,
                                        .pad = pad, .stepped = stepped};
@@ -1156,7 +1159,7 @@ Stage *randomizer_tell_at(Randomizer *r, unsigned stage, unsigned retry, unsigne
 
 const uint8_t *randomizer_image(const Randomizer *r, size_t *size)
 {
-    *size = IMAGE_SIZE;
+    *size = r->extension.image_size;
     return r->image.data;
 }
 

@@ -858,7 +858,7 @@ Box front_box(const Front *f, int row)
         return (Box){78, 106 + pitch * y, 674, pitch - 3};
     }
     case SCREEN_OPTIONS: return (Box){80, 190 + 52 * y, 470, 48};
-    case SCREEN_BINDS: return (Box){184, 109 + 30.f * y, 912, 29};
+    case SCREEN_BINDS: return (Box){184, 109 + 30.f * y, 912, 30};
     case SCREEN_PAUSE:
         if (f->practice.active) return (Box){310, 96 + 37 * y, 660, 35};
         /* fall through */

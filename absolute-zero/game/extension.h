@@ -39,6 +39,7 @@ typedef struct Extension {
     void (*loaded)(Machine *s, Word file, Word address, Word size);
     uint16_t (*pad)(Machine *s, uint16_t actions); /* before every step */
     void (*stepped)(Machine *s);           /* after every step */
+    uint32_t sound_module; /* optional relocated SN64 bank in the session image */
 } Extension;
 
 const Extension *stage_extension(const Machine *s);

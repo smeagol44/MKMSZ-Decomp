@@ -995,10 +995,6 @@ static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8
                 if (cast->combo[i]) image_put(duel, (i ? 0xa1cd8u : 0xa1c60u) + 4 * 0x12, cast->combo[i]);
             memcpy(cast->throw_sound, c->throw_sound, sizeof cast->throw_sound);
             cast->sounds = c->sounds;
-            for (unsigned i = 0; i < c->sounds; i++) {
-                cast->sound[i].count = 1;
-                cast->sound[i].event[0] = (uint16_t)(c->sound[i].game < 0 ? 0 : c->sound[i].game);
-            }
         }
     } else {
         r->fall = b->at + word_from(file + 4 * 0x1e);

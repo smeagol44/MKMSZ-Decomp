@@ -37,3 +37,13 @@ Both own shots at 65, both stagger at 67, neither owns a shot at 78.
 Earth Square through one reusable pickup manager. Both native sweep
 failures now pass. Next verify cold playback and installed controls, extend
 ownership and audio tests and report the actual roster limits.
+
+Fourth checkpoint adds the installed training and watch-training test
+processes, the shell test doubles and a session-local extended sound bank.
+The voice slots of one playable package cannot fit two full sound sets.
+Keep the original IDs for the first package and append events for the
+second. The real-time and offline readers use the same layout. The cold
+test reproduced all 450 visible checks, detected an altered item in the
+prefix, and rejected an altered enemy digest. Muted playback needs no
+sound sink. Remaining work includes independent control inputs, broader
+combat tests, platform checks, documentation and packages.
