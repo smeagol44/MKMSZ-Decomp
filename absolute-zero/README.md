@@ -33,6 +33,11 @@ See also [placement rules](rules/README.md) and [character authoring](characters
 
 ## Build
 
+For repeated edits use the [incremental build and test guide](../docs/engineering/iteration.md).
+After configuration, `cmake --build "$b" --parallel 4 --target check-player`
+rebuilds the prerequisites and runs that CTest in build directory `$b`.
+Retain the full build and CTest commands below for integration.
+
 Use CMake 3.24+, C11, C++17 and Python 3.9+ at configure time. For the component
 suite use Python 3.11+. The first configure downloads hash-checked SDL
 3.4.22 (zlib), Dear ImGui 1.93.1 (MIT), NanoSVG (zlib) and Mbed TLS 3.6.8
@@ -65,7 +70,7 @@ cd absolute-zero
 python3 -m pip install -r ../byward/lift/requirements.txt  # in a virtual environment
 cmake --preset linux-gcc -DBYWARD_LIFT=ON
 cmake --build ../build/absolute-zero/linux-gcc --parallel 4
-ctest --test-dir ../build/absolute-zero/linux-gcc --output-on-failure
+ctest --parallel 4 --no-tests=error --test-dir ../build/absolute-zero/linux-gcc --output-on-failure
 cmake --install ../build/absolute-zero/linux-gcc --prefix ../build/absolute-zero/installed
 ../build/absolute-zero/installed/absolute-zero --check-audio
 ../build/absolute-zero/installed/absolute-zero --rom "$ROM"
@@ -87,7 +92,7 @@ Python and CMake. Run in an x64 developer PowerShell from the repository root.
 Set-Location absolute-zero
 cmake --preset windows
 cmake --build ../build/absolute-zero/windows --config Release --parallel 4
-ctest --test-dir ../build/absolute-zero/windows -C Release --output-on-failure
+ctest --parallel 4 --no-tests=error --test-dir ../build/absolute-zero/windows -C Release --output-on-failure
 cmake --install ../build/absolute-zero/windows --config Release --prefix ../build/absolute-zero/installed
 ../build/absolute-zero/installed/absolute-zero.exe --rom "$env:ROM"
 ```

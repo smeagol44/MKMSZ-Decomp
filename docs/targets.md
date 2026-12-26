@@ -1,5 +1,6 @@
 # Selecting a build or research task
 
+For repeated edits use [targeted checks](engineering/iteration.md).
 Run from the repository root. Select a make goal explicitly. No target
 discovers media or downloads it. Keep the originals outside the checkout.
 Use a separate working tree for concurrent jobs. The existing build

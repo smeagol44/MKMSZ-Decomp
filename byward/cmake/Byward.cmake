@@ -3,13 +3,28 @@ set(BYWARD_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." CACHE INTERNAL "The engine's fold
 
 # Cache only upstream archives. FetchContent still validates URL_HASH
 # before extraction into each new build tree.
+set(BYWARD_DOWNLOAD_DIR "$ENV{BYWARD_DOWNLOAD_DIR}" CACHE PATH "Directory for hash-checked upstream archives")
 function(byward_archive name)
   set(download "")
-  if(DEFINED ENV{BYWARD_DOWNLOAD_DIR} AND NOT "$ENV{BYWARD_DOWNLOAD_DIR}" STREQUAL "")
-    file(TO_CMAKE_PATH "$ENV{BYWARD_DOWNLOAD_DIR}" root)
+  if(BYWARD_DOWNLOAD_DIR)
+    file(TO_CMAKE_PATH "${BYWARD_DOWNLOAD_DIR}" root)
     set(download DOWNLOAD_DIR "${root}/${name}")
   endif()
   FetchContent_Declare(${name} ${ARGN} ${download})
+endfunction()
+
+# Opt-in development targets. Run the registered CTest (including its
+# arguments, timeout and pass criteria) after building just its prerequisites.
+# The default build and unfiltered CTest stay independent of these shortcuts.
+function(byward_check name)
+  # A CTest name need not be a portable target name or a literal regex.
+  if(NOT name MATCHES "^[a-zA-Z0-9_-]+$")
+    return()
+  endif()
+  add_custom_target(check-${name}
+    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_CURRENT_BINARY_DIR}"
+            -C "$<CONFIG>" --no-tests=error --output-on-failure -R "^${name}$"
+    DEPENDS ${ARGN} USES_TERMINAL VERBATIM)
 endfunction()
 
 function(byward_warnings target)
@@ -126,11 +141,9 @@ function(byward_generate out)
   cmake_parse_arguments(arg "REPORT" "TREE;RULES" "" ${ARGN})
   file(GLOB_RECURSE inputs CONFIGURE_DEPENDS "${arg_TREE}/src/n64/*.c" "${arg_TREE}/src/n64/*.h")
   file(GLOB rules CONFIGURE_DEPENDS "${arg_RULES}/*.tsv" "${arg_RULES}/assembly/*.c" "${arg_TREE}/config/overlay_*.ld")
-  foreach(name functions.tsv symbols.ld lift_holds.tsv ido_bss.tsv)
-    if(EXISTS "${arg_TREE}/config/${name}")
-      list(APPEND rules "${arg_TREE}/config/${name}")
-    endif()
-  endforeach()
+  file(GLOB tables CONFIGURE_DEPENDS "${arg_TREE}/config/functions.tsv" "${arg_TREE}/config/symbols.ld"
+       "${arg_TREE}/config/lift_holds.tsv" "${arg_TREE}/config/ido_bss.tsv")
+  list(APPEND rules ${tables})
   # File removals and newly discovered inputs with old mtimes must also
   # invalidate the rule. Ninja can retain consumers when the bytes agree.
   file(CONFIGURE OUTPUT "${out}/lift-inputs.txt" CONTENT "${inputs};${rules}" @ONLY)

@@ -16,6 +16,8 @@ runs:
       with:
         path: ${{ runner.temp }}/archives
         key: archives-v1-${{ runner.os }}-${{ inputs.profile }}-${{ hashFiles('byward/cmake/*.cmake', 'absolute-zero/CMakeLists.txt') }}
+        restore-keys: |
+          archives-v1-${{ runner.os }}-${{ inputs.profile }}-
     - shell: bash
       id: host
       run: |
@@ -27,7 +29,7 @@ runs:
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
       with:
         path: ${{ runner.temp }}/objects
-        key: objects-v1-${{ steps.host.outputs.image }}-${{ runner.arch }}-${{ inputs.profile }}-${{ github.sha }}
+        key: objects-v1-${{ steps.host.outputs.image }}-${{ runner.arch }}-${{ inputs.profile }}-${{ hashFiles('byward/**', 'absolute-zero/**', 'src/n64/**', 'config/**') }}
         restore-keys: |
           objects-v1-${{ steps.host.outputs.image }}-${{ runner.arch }}-${{ inputs.profile }}-
         # Manual and release jobs may seed the default branch, never restore objects.
