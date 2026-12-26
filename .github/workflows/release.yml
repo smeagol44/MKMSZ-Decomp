@@ -18,6 +18,11 @@ on:
         required: false
         type: string
         default: ''
+      summary:
+        description: 'Optional custom release summary (hides commit titles; links PR numbers only)'
+        required: false
+        type: string
+        default: ''
       publish:
         description: 'Publish an official release (only after explicit owner request)'
         required: true
@@ -118,8 +123,9 @@ jobs:
           VERSION: ${{ needs.plan.outputs.version }}
           REVISION: ${{ needs.plan.outputs.revision }}
           KIND: ${{ needs.plan.outputs.kind }}
+          RELEASE_SUMMARY: ${{ github.event_name == 'pull_request' && 'Release rehearsal with a custom summary.' || inputs.summary }}
         run: |
-          python absolute-zero/package/release.py incoming distribution --version "$VERSION" --revision "$REVISION" --kind "$KIND"
+          python absolute-zero/package/release.py incoming distribution --version "$VERSION" --revision "$REVISION" --kind "$KIND" --summary "$RELEASE_SUMMARY"
           cd distribution
           sha256sum -c SHA256SUMS.txt
           cat BUILD.json >> "$GITHUB_STEP_SUMMARY"
