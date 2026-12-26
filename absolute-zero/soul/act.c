@@ -1,4 +1,4 @@
-#include "act.h"
+#include "fighters.h"
 #include "extension.h"
 #include <string.h>
 
@@ -108,6 +108,7 @@ static Word actor(Machine *s)
 }
 static Word player(Machine *s)
 {
+    if (act_rival(s)) return fighters(s)->fighter[1].controller;
     return (Word)W(VA(G_PLAYER));
 }
 static Word player_actor(Machine *s)
@@ -115,11 +116,22 @@ static Word player_actor(Machine *s)
     return (Word)W(player(s) + C_ACTOR);
 }
 
+static Word owner_file(Machine *s)
+{
+    return act_rival(s) ? (Word)W(player_actor(s) + A_FILE) : (Word)W(VA(G_FILE));
+}
+
+static Word target(Machine *s)
+{
+    return (Word)W(VA(G_PLAYER));
+}
+
 /* Calls that never wait. They have a stack of their own among the host's
  * (stage.c), since the ones of the game's processes are small. */
 enum { CALL_STACK = 0x7f0000 };
 static int32_t call(Machine *s, Word f, Word a, Word b, Word c, Word d)
 {
+    if (f == F_NEAREST && act_rival(s)) return (int32_t)target(s);
     const Word sp = s->cpu.r[29];
     if (sp <= VA(CALL_STACK - 0x10000) || sp > VA(CALL_STACK)) s->cpu.r[29] = VA(CALL_STACK);
     const int32_t result = (int32_t)stage_call(s, VA(f), a, b, c, d);
@@ -168,7 +180,7 @@ static void leave(Act *x, Word to)
 static void play(Act *x, int name)
 {
     Machine *s = x->s;
-    if (name < 0) return;
+    if (name < 0 || (unsigned)(name & ~QUIET_STRIDE) >= x->cast->sounds) return;
     const CastSound *sound = &x->cast->sound[name & ~QUIET_STRIDE];
     unsigned pick = 0;
     while (pick + 1 < sound->count && (CALL(F_CHANCE, 1000u / (sound->count - pick)) & 0xffff) != HIT) ++pick;
@@ -296,7 +308,11 @@ static Word create(Act *x, int class, ActKind kind, int index)
 {
     Machine *s = x->s;
     act_request(s, CONTROLLER_POOL);
-    return (Word)CALL(F_CREATE, (Word)class, act_start(kind, (unsigned)index));
+    /* strike_test_volumes reserves class 700 for friendly projectiles. */
+    if (class == SHOT_CLASS && act_rival(s)) class = 0x800;
+    const Word child = (Word)CALL(F_CREATE, (Word)class, act_start(kind, (unsigned)index));
+    fighter_child(s, child);
+    return child;
 }
 
 /* ---- Effects ------------------------------------------------------------- */
@@ -368,7 +384,7 @@ static void effect_process(Act *x, bool marker)
     enum { SLOT, ACTOR, BEAT, MISSES };
     Machine *s = x->s;
     int32_t *v = x->v;
-    const Word c = current(s), file = (Word)W(VA(G_FILE));
+    const Word c = current(s), file = owner_file(s);
     const CastEffect *e = &x->cast->effect[W(c + 0x700) - 1];
     const Word a = (Word)v[ACTOR];
     switch (x->at) {
@@ -456,7 +472,7 @@ static bool allowed(Act *x)
     if (m->v[MOVE_HELD] && (!punch || now - punch < (Word)m->v[MOVE_HELD])) return false;
     const Word object = (Word)W(c + C_ACTOR);
     const bool above_ground = W(object + A_Y) < W(c + C_GROUND), air = m->v[MOVE_AIR] || m->v[MOVE_AIR_ONLY];
-    if (!air && W(W(VA(G_PLAYER_ACTOR)) + A_YSPEED) > 0xb4782) return false;
+    if (!air && W(player_actor(s) + A_YSPEED) > 0xb4782) return false;
     if (SH(c + C_HANGING) || W(object + A_PATH)) return false;
     if (H(c + C_ICE) < m->v[MOVE_COST]) return false;
     if (above_ground ? !air : m->v[MOVE_AIR_ONLY]) return false;
@@ -468,9 +484,10 @@ static bool allowed(Act *x)
             if (cast->move[i].v[MOVE_BESIDE] != m->v[MOVE_BESIDE] || (int)i == x->who) flying |= (Word)act_notes(s)->alive[i];
     }
     if (flying) {
-        if (CALL(F_FIND, SHOT_CLASS, 0xffff)) return false;
+        if (CALL(F_FIND, act_rival(s) ? 0x800 : SHOT_CLASS, 0xffff)) return false;
         for (unsigned i = 0; m->v[MOVE_BESIDE] && i < cast->moves; ++i) act_notes(s)->alive[i] = 0; /* ended by something else */
     }
+    if (act_rival(s)) return !m->v[MOVE_RANGE] || enemy_within(s, m->v[MOVE_RANGE]);
     if (SH(VA(G_BUSY))) return false;
     /* The place of the power in the order of experience, from the game's own
      * test for it. For the first power it has another form as long as a plan
@@ -761,7 +778,7 @@ static bool rope_waits(Machine *s)
     for (int i = 0; child && i < 64; ++i) {
         at = (Word)W(at);
         if (!at) return false;
-        if (at == child) return H(at + C_CLASS) == SHOT_CLASS;
+        if (at == child) return H(at + C_CLASS) == (act_rival(s) ? 0x800 : SHOT_CLASS);
     }
     return false;
 }
@@ -940,7 +957,7 @@ static void action(Act *x)
         if (p->form == SOUL_NONE) goto list_end;
         if (p->form == DO_BEGIN) {
             const Word c = current(s), a = actor(s);
-            PH(VA(G_LOCK), 1);
+            if (!act_rival(s)) PH(VA(G_LOCK), 1);
             act_notes(s)->sway = 0;
             act_notes(s)->sway_about = 0;
             PH(c + C_ACTION, SPECIAL);
@@ -1094,7 +1111,7 @@ static void action(Act *x)
         if (p->form == DO_STEER) {
             /* The pad's directions, as the game reads them. */
             enum { UP = 0x1000, RIGHT = 0x2000, DOWN = 0x4000, TO_LEFT = 0x8000 };
-            const int pad = H(VA(G_HELD));
+            const int pad = act_rival(s) ? fighters(s)->fighter[1].pad : H(VA(G_HELD));
             const Word a = actor(s);
             const int32_t height = flies_at(s);
             CALL(F_SPEED, a, (Word)(pad & RIGHT ? q[STEER_X] : pad & TO_LEFT ? -q[STEER_X] : 0));
@@ -1314,7 +1331,7 @@ static void action(Act *x)
 /* Where something lies, seen from the fighter's file. */
 static Word in_file(Machine *s, Word at)
 {
-    return at & 0x80000000u ? at - (Word)W(VA(G_FILE)) : at;
+    return at & 0x80000000u ? at - owner_file(s) : at;
 }
 enum { FILE_TABLE = 0x104, SHOT_LEVEL_LOW = 0x46 };
 /* The game makes an actor for the current process from one of the pictures. */
@@ -1429,6 +1446,7 @@ static void mirror(Machine *s, Word a, int32_t width)
 enum { FIRST_ENEMY = 2, LAST_ENEMY = 4, HUNT_RANGE = 592 };
 static bool present(Machine *s, Word enemy)
 {
+    if (act_rival(s)) return enemy == target(s);
     for (Word class = FIRST_ENEMY; class <= LAST_ENEMY; ++class)
         if ((Word)CALL(F_FIND, class, 0xffff) == enemy) return true;
     return false;
@@ -1436,6 +1454,7 @@ static bool present(Machine *s, Word enemy)
 /* The same one as long as it lives, or else the nearest. */
 static Word hunted(Machine *s, Word now)
 {
+    if (act_rival(s)) return target(s) && H(target(s) + C_HEALTH) ? target(s) : 0;
     if (now && present(s, now) && H(now + C_HEALTH) && W(now + C_ACTOR)) return now;
     const Word c = player(s), a = c ? (Word)W(c + C_ACTOR) : 0;
     Word best = 0;
@@ -1508,9 +1527,9 @@ static bool shot_hits(Act *x, int32_t record, bool *blocked)
     /* The game looks for enemies ahead of the player. After it came in from
      * the other side of the screen, they are ahead of the projectile. */
     const bool wraps = x->cast->shot[x->who][SHOT_WRAP] != 0;
-    if (wraps) PW(VA(G_PLAYER_ACTOR), actor(s));
+    if (wraps && !act_rival(s)) PW(VA(G_PLAYER_ACTOR), actor(s));
     const bool hit = strike(x, (Word)record, blocked);
-    if (wraps) PW(VA(G_PLAYER_ACTOR), usual);
+    if (wraps && !act_rival(s)) PW(VA(G_PLAYER_ACTOR), usual);
     if (hit) act_notes(s)->outcome = *blocked ? OUT_BLOCKED : OUT_HIT;
     return hit;
 }
@@ -1655,7 +1674,10 @@ static void shot_process(Act *x)
             }
             if (falls) {
                 const Word a = actor(s);
-                if (shot[SHOT_STEER]) v[FALLS] = H(VA(G_HELD)) & UP ? -shot[SHOT_STEER] : H(VA(G_HELD)) & DOWN ? shot[SHOT_STEER] : 0;
+                if (shot[SHOT_STEER]) {
+                    const int pad = act_rival(s) ? fighters(s)->fighter[1].pad : H(VA(G_HELD));
+                    v[FALLS] = pad & UP ? -shot[SHOT_STEER] : pad & DOWN ? shot[SHOT_STEER] : 0;
+                }
                 else if (shot[SHOT_FALLS] >= 0 && !v[LIES]) {
                     const int32_t known = (int32_t)soul_list_count(book, shot[SHOT_FALLS]);
                     v[FALLS] = soul_list_at(book, shot[SHOT_FALLS], (unsigned)(v[AGE] < known ? v[AGE] : known) - 1);
@@ -2377,7 +2399,7 @@ static void grab_process(Act *x)
             if ((H(a + A_FLAGS) & LEFT) != faces) CALL(F_FLIP, a);
             if ((H(on + A_FLAGS) & LEFT) == faces) CALL(F_FLIP, on);
             CALL(F_INPUT, a, VA(BUSY_INPUT));
-            PH(VA(G_LOCK), 1);
+            if (!act_rival(s)) PH(VA(G_LOCK), 1);
             CALL(F_STOP, a);
             PH(c + C_STATE, H(c + C_STATE) | 0x10);
             PH(c + C_ACTION, HELD_ACTION);
@@ -2529,7 +2551,7 @@ static void puff(Machine *s, const Cast *cast)
     if (H(VA(G_STATE)) >= 2 || H(VA(G_STAGE_STATE)) != 2) return;
     const Word c = player(s);
     if (!c || !H(c + C_HEALTH) || H(c + C_SEEN) & STEALTH) return;
-    const Word a = (Word)W(c + C_ACTOR), file = (Word)W(VA(G_FILE));
+    const Word a = (Word)W(c + C_ACTOR), file = owner_file(s);
     if (!a || a != (Word)W(VA(G_PLAYER_ACTOR)) || H(a + A_KIND) != PLAYER_KIND || !file || file != (Word)W(a + A_FILE)) return;
     if (act_notes(s)->puff_wait) {
         act_notes(s)->puff_wait--;
@@ -2559,6 +2581,81 @@ enum { HIT_SEAM = 0x2df14, THROW_REACHES = 0x5bcd4, THROW_THROWS = 0x5bdc8, THRO
 
 /* ---- Between two calls --------------------------------------------------------- */
 
+ActKind act_kind(Machine *s, Word pc)
+{
+    if (pc != VA(ACT_DISPATCH + ACT_NEXT)) return ACTS;
+    return (ActKind)(word_at(s, s->cpu.r[29] + F_WHO) / ACT_EACH);
+}
+
+/* The idle process is interrupted by install_action just like enemy_decide.
+ * Each return from an attack starts a fresh decision, never a forced
+ * restart from outside a reaction or a wait. */
+static void drive(Act *x)
+{
+    Machine *s = x->s;
+    Fighters *p = fighters(s);
+    Fighter *f = &p->fighter[1];
+    const Word a = actor(s);
+    switch (x->at) {
+    case 0:
+        CALL(0x8408, 0);
+        CALL(F_STOP, a);
+        PH(current(s) + C_STATE, H(current(s) + C_STATE) & ~0x1c);
+        CALL(0x2ff50, 0);
+        x->v[0] = STILL;
+        for (;;) {
+            SLEEP(1, 1);
+            const int mode = p->lesson.behavior;
+            const int dx = (W(player_actor(s) + A_X) >> 8) - (W(W(target(s) + C_ACTOR) + A_X) >> 8);
+            const int distance = dx < 0 ? -dx : dx;
+            CALL(F_FACE, a);
+            if (mode == BLOCKING) {
+                if (x->v[0] != BLOCKING) {
+                    x->v[0] = BLOCKING;
+                    DO(2, 0x32810, 0);
+                }
+                continue;
+            }
+            const bool follow = (mode == FOLLOWING || mode == ATTACKING) && distance > 65;
+            if (x->v[0] != (follow ? FOLLOWING : STILL)) {
+                CALL(F_STOP, a);
+                if (follow) {
+                    CALL(0x30484, 1);
+                    CALL(F_RATE, 3);
+                    PH(current(s) + C_ACTION, 0x305);
+                } else CALL(0x2ff50, 0);
+                x->v[0] = follow ? FOLLOWING : STILL;
+            }
+            if (follow) PW(a + A_XSPEED, dx > 0 ? -0x38000 : 0x38000);
+            CALL(0x3174c, 0);
+            if (s->step < f->next) continue;
+            if (mode == JUMPING) {
+                s->cpu.r[4] = 0;
+                f->next = s->step + 36;
+                leave(x, VA(0x31fb4));
+                return;
+            }
+            if (mode != ATTACKING) continue;
+            if (x->cast->moves && (!f->choice || (f->choice & 1) == 0)) {
+                for (unsigned i = 0; i < x->cast->moves; i++) {
+                    const unsigned move = (f->choice / 2 + i) % x->cast->moves;
+                    x->who = (int)move;
+                    if (x->cast->move[move].v[MOVE_PROGRAM] < 0 || !allowed(x)) continue;
+                    ++f->choice;
+                    f->next = s->step + 40;
+                    leave(x, act_start(ACT_MOVE, move));
+                    return;
+                }
+            }
+            if (follow) continue;
+            const bool kick = (f->choice++ & 2) != 0;
+            f->next = s->step + 32;
+            leave(x, VA(kick ? 0x4d280 : 0x4d3a8));
+            return;
+        }
+    }
+}
+
 static void act_next(Machine *s, const Cast *cast)
 {
     Act act = {.s = s, .cast = cast, .frame = s->cpu.r[29], .result = (int32_t)s->cpu.r[2]}, *x = &act;
@@ -2568,7 +2665,8 @@ static void act_next(Machine *s, const Cast *cast)
     x->who = (int)(who % ACT_EACH);
     x->at = (int)word_at(s, x->frame + F_AT);
     for (Word i = 0; x->at && i < STATE; ++i) x->v[i] = (int32_t)word_at(s, x->frame + F_STATE + 4 * i);
-    if (kind == ACT_MOVE) action(x);
+    if (kind == ACT_DRIVE) drive(x);
+    else if (kind == ACT_MOVE) action(x);
     else if (kind == ACT_TEST) {
         const CastCommand *c = &cast->command[x->who];
         if (((Word)H(VA(G_HELD)) & c->held) != c->held || elsewhere(x, c->move)) { /* the lines after it */

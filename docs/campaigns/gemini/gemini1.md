@@ -18,3 +18,12 @@ banks for unrestricted inputs. No campaign traversal claims.
 Next checkpoints cover ownership and the same-package pair, controlled
 Temple and item lifetimes, frontend and offline replay, then installed
 compatibility and regression tests. Keep all clips and extracted files local.
+
+The second checkpoint adds the two-sided dispatcher, scheduler, independent
+opponent build and an isolated first room accessible via the private probe.
+Run probe with the clean image, --training 4:1:0 --run 60:0,12:2000,2:10,80:0
+to check a stationary Monk with original damage reactions. For two imported
+fighters use 4:12:4 and both --character and --rival. Initial mixed and mirror
+stress across 28 packages completed. Investigate Strong Monk's missing
+animation and Staff Monk's weapon bank before finalizing the selection.
+The menu, replay and installed acceptance are still outstanding.

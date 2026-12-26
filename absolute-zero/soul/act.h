@@ -91,6 +91,7 @@ typedef struct Cast {
         unsigned colors; /* 0: he has none */
         uint32_t color[PULSE_COLORS];
     } overdrive;
+    Word combo[2];
     Word run_table, release_table; /* commands for the press of Run and the release of High Punch; or 0 */
     Word stick_table;              /* and for a direction */
 } Cast;
@@ -98,12 +99,13 @@ typedef struct Cast {
 /* The starts of its processes and functions. */
 typedef enum {
     ACT_MOVE, ACT_TEST, ACT_TRANSFER, ACT_SHOT, ACT_REACTION, ACT_EFFECT, ACT_MARKER, ACT_HELD, ACT_BLINK, ACT_VANISH, ACT_AFTERIMAGE,
-    ACT_QUAKE, ACT_JUMP, ACT_PULSE, ACT_PULSE_TEST, ACT_RUN, ACT_STICK, ACT_PUNCH, ACT_LETGO, ACT_BLOCK, ACT_GRAB, ACT_GRABBED, ACT_RELEASED, ACT_SHIELD, ACT_SAY, ACT_FLIGHT, ACTS
+    ACT_QUAKE, ACT_JUMP, ACT_PULSE, ACT_PULSE_TEST, ACT_RUN, ACT_STICK, ACT_PUNCH, ACT_LETGO, ACT_BLOCK, ACT_GRAB, ACT_GRABBED, ACT_RELEASED, ACT_SHIELD, ACT_SAY, ACT_FLIGHT, ACT_DRIVE, ACTS
 } ActKind;
 enum { ACT_EACH = 16 }; /* the starts of one kind */
 /* Shared entry points are executable, at their original PCs. No
  * per-character data or state lives with the dispatch instructions. */
 enum { ACT_DISPATCH = 0x610200, ACT_STARTS = 0x60, ACT_SIZE = ACT_STARTS + 8 * ACTS * ACT_EACH };
+ActKind act_kind(Machine *s, Word pc);
 Word act_start(ActKind kind, unsigned index);
 void act_code(uint8_t out[ACT_SIZE]);
 
