@@ -573,7 +573,13 @@ static bool replay_files(void)
     data[4] ^= 1;
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
-    data[4] ^= 1;
+    data[4] = 3; /* future simulation */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
+    data[4] = 2; /* no imported player */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
+    data[4] = 1;
     data[n - 32 - 5] = 8; /* high pad byte, an undefined action */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
@@ -582,7 +588,7 @@ static bool replay_files(void)
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
     SDL_free(data);
     Clip *shorter = clip_load(path);
-    CHECK(shorter && shorter->info.ticks == 1 && shorter->pad[0] == 4 && shorter->check[0] == 77);
+    CHECK(shorter && shorter->info.simulation == 1 && shorter->info.ticks == 1 && shorter->pad[0] == 4 && shorter->check[0] == 77);
     clip_free(shorter);
     for (unsigned i = 1; i < 1000; ++i) clip_tick(c, (uint16_t)(i & 1), 3, i);
     CHECK(clip_store(c, "replays/long.azclip"));

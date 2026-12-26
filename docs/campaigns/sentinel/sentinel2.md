@@ -87,7 +87,7 @@ packages.
 
 | Part | Version 1 contract |
 | --- | --- |
-| Identification | `AZR`, one byte format, independent 32-bit simulation revision 1. Require both supported versions. The build label is informational. |
+| Identification | `AZR`, one byte format, independent 32-bit simulation revision 1 at this checkpoint. [Prometheus IV](../prometheus/prometheus4.md) also reads and writes revision 2 for imported players. The build label is informational. |
 | First 256 bytes | Build label, UTC nanoseconds, completed tick count, last stage, mode, entry stage, retry, difficulty, resume flag, hero and rival IDs, display names and 64-bit SOUL package digests. The gallery converts time to local time. |
 | Entry | Save presence and availability for Story, then the save if present. Randomizer and network entries store the effective plan, inventory, progress, and if applicable the seat ledger and placements. Extended games carry scalar move, outfit, HUD and Trilogy choices. |
 | Timeline | Event count and ordered zero-based pre-step events with typed payloads, one pad per tick, then up to 450 32-bit checks in chronological order. The first visible tick is `max(0, ticks - 450)`. |

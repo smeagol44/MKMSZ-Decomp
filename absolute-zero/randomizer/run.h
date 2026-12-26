@@ -90,6 +90,7 @@ typedef struct {
     const struct Character *character; /* in place of Sub-Zero, or NULL */
     const struct Character *rival;     /* in place of Temple's Scorpion, or NULL */
     bool everywhere;                   /* an experiment: and of every other enemy (docs/soul-instances.md) */
+    bool original_pools; /* preserve the first replay simulation contract */
 } Extras;
 /* `rom` is the clean image, which the caller keeps. Without options there is
  * no run, only the extras. NULL and a reason in `error` if the options don't

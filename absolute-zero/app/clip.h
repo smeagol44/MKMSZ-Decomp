@@ -26,6 +26,7 @@ typedef struct {
 typedef struct {
     PlayStart start;
     unsigned ticks, stage;
+    uint32_t simulation;
     int64_t when;
     char version[32];
     ClipActor hero, rival;

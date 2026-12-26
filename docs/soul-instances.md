@@ -14,6 +14,12 @@ player, here or over a network. The first stage is built and in the application.
 
 ## What works now
 
+[Prometheus IV](campaigns/prometheus/prometheus4.md) supersedes the memory
+budget and rollback proposal below. Its tests load 32 independent bodies
+in a single layout and play a pair larger than both former windows. The
+game still binds only the player and the Temple rival. The observations
+and play counts in this section are from the original SOUL work.
+
 **Temple's Scorpion has a body of his own.** He never had one: the game shows the player's file with other colors.
 So whoever played an imported fighter met himself in yellow, in the opening and in the fight. Now the
 opponent is the game's own Scorpion again.
@@ -37,8 +43,8 @@ as the game's Scorpion does: walks, blocks, punches, kicks, throws, falls, gets 
 |---|---|---|
 | **File**: pictures, scripts, palettes | One for each *kind* of actor. A table by kind gives the address of a word that holds the file's address | Another word and another file. *Seen* |
 | **Added part**: more pictures, scripts, moves | The character's own region of memory | Another region. *Seen* |
-| **Actor and controller**: place, picture, health, action, script position | Each has his own, from pools. The controller pool links 64 records | Nothing to do. *Seen* |
-| **Notes** of moves in progress: what flies, whom he holds, cooldowns | One set at the start of the region (`N_*` in `act.c`) | One set for each. *Plan* |
+| **Actor and controller**: place, picture, health, action, script position | Each has his own, from pools. The original lists contain 80 actors and 65 controllers | Bounded overflow for imported-player requests. Target selection is separate |
+| **Notes** of moves in progress: what flies, whom he holds, cooldowns | One native `ActNotes` in the stage | One set for each owner. *Plan* |
 | **Move runtime** | Asks for *the* player in 35 places | An owner in place of the player. *Plan* |
 | **Commands** | Tables of the game, read for the player's pad only | Enemies have none. They need a chooser. *Plan* |
 | **Sounds** | Written into the image's sound bank, 28 at most | A share of the places, or a longer bank. *Plan* |
@@ -55,21 +61,23 @@ instructions pick a picture of a fall by its place in the script. Imported falls
 these were patched in the code, for everybody. The second body gets the difference at the same five places,
 when the script is his. *Seen.*
 
-**Memory.** The console's 4 MB are full. The guest has 8 MB here. Of the upper half, measured in long random play on all eight stages:
+**Historical memory survey.** The original console used 4 MiB. The earlier
+PC design put both characters inside an 8 MiB core. Long random play on
+all eight stages gave these observations for the upper half.
 
 | Range | Use |
 |---|---|
-| `0x400000` to `0x4F0000` | Free. Now the second body, 960 KB |
+| `0x400000` to `0x4F0000` | Former second body, 960 KiB |
 | `0x500000` to about `0x5F8000` | Files being loaded, and locals of recovered C beside the thread records. Not free |
-| `0x610000` to `0x6C0000` | The player's added part, 704 KB |
+| `0x610000` to `0x6C0000` | Former player window, 704 KiB. Only shared dispatch code stays here |
 | `0x6C0000` to `0x780000` | Nearly free: single words of host stacks at `0x6DFD50` and `0x780000` |
 
-Bodies in full need 550 to 709 KB with their file, so a third fits after sharing less than a megabyte better, and a fourth
-doesn't. The way out is the size of `RAM_SIZE`: the guest's addresses leave room for 512 MB, and only the engine's
-own table of hooks and snapshots grow with it. *Plan.*
+The current builder places each body outside the core in its own
+allocation. The loadout owns the templates and the stage owns the writable
+copies. This leaves the hook table and the core size unchanged.
 
 **Processes.** Each move is a process of the game with its own stack, and the program's position is on it. That already
-allows several at once. `act_start` has to tell which fighter's program it is, by an address in his region. *Read.*
+allows several at once. The current `act_start` selects a program and index. Its PC is shared. Owner identity still needs to follow the process.
 
 **Projectiles.** A strike looks for controllers of a class. The player's look for enemies, classes 2 to 5. The game's enemies throw things at
 the player with the same functions and another class, so an owner's *side* in the strike is enough. *Read.*
@@ -87,7 +95,7 @@ the view: `camera_track_opponent`, for its boss fights. It takes any two control
 **Progression.** Experience, items, lives, the retry point and doors belong to one player (`player_experience` has 54 uses). A second one should share them. Falls into the
 depths, crushing columns and stage ends test the player only. *Read.*
 
-**Determinism.** Everything about moves is in the guest's memory by design. An experiment shows that this pays:
+**Determinism in the original experiment.** Moves were then entirely in guest memory. In that test,
 every seven steps the whole stage was copied, played on for seven steps with other
 input, put back, and played with the right input. The 8 MB at the end are equal to those of a run that never went back. That held for six runs of
 1,500 to 2,500 steps with imported fighters on six stages, one of them with two of them. *Seen.*
@@ -97,29 +105,32 @@ input, put back, and played with the right input. The 8 MB at the end are equal 
 * Copying takes 10 MB, twice. The seven extra steps and the copies together took under 1 ms for each step played, so a correction by eight steps fits into one frame of 33 ms.
 * Between two computers it also needs equal builds and options, and sounds and pictures that wait until a step is certain.
 
+The current [rewind check](../absolute-zero/README.md#memory-and-allocation-checks)
+also copies live regions and native stage state. A suspended native fiber
+still requires input reconstruction.
+
 ## Architecture
 
-**A fighter is an instance.** `Build` has its region (`at`, `limit`) since this campaign, and `rival_build` makes one that owns nothing but a body. The
-next step is to give the same to `Cast` and the notes:
+**A fighter is an instance.** `Build` owns a template through its loadout
+and `rival_build` can create a separate body without binding any game
+tables. The following is a design sketch for Gemini.
 
 ```c
 typedef struct {
     Build body;       /* region, file, scripts. As now */
-    const Cast *cast; /* his moves, in his region */
-    Word notes;       /* what is in progress */
+    const Cast *cast; /* immutable moves, runtime binding only */
+    ActNotes notes;   /* native values for this owner */
     Word controller;  /* who he is now, or 0 */
     int side;         /* whom he hits */
 } Fighter;
 ```
 
-1. **Find the owner by address.** A process of a move starts at an address in its fighter's region. So `act.c` finds the fighter from the program counter, and no table
-   can go out of date. `player(s)` and `player_actor(s)` become `owner(s)`, and `CAST_VA` the region's start.
-2. **One region for each, with one layout.** The same code and offsets, another base. Transforming is then a change of the
-   file's address and of the base, not a load.
+1. **Resolve the live owner.** Bind a move process to its fighter and distinguish recycled records. Carry the binding into effects, hits and throws. Check exit, cancellation and replacement.
+2. **Keep bodies independent.** Share a template where appropriate. The mutable file, offsets and texture words must resolve in the right stage and for the right instance.
 3. **Kinds for bodies.** The game's kind stays the index for enemies. An imported opponent takes the kind whose behavior he
    should have, and gets a word for his file, as the rival does.
 4. **What the engine keeps.** `byward/soul` knows packages and nothing of this. `Fighter` is this game's.
-5. **Never in host memory.** Whatever changes while playing stays in the guest's memory. This is what makes going back possible.
+5. **Capture reversible state.** Keep mutable native fields in the stage snapshot. Reconstruct runtime bindings from stable identities. Never serialize host pointers.
 
 ## Roadmap
 

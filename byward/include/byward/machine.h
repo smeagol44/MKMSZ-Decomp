@@ -7,6 +7,7 @@
  * recovered C, original instructions, saved data and outside tools all name
  * the same byte by the same address. One host thread runs a machine at a
  * time. Two machines share nothing, which is what paired runs rely on. */
+#include <byward/regions.h>
 #include <setjmp.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -15,7 +16,7 @@
 
 typedef uint32_t Word;
 typedef int32_t Signed;
-/* 8 MB of RAM. A call that the host makes returns to RETURN_PC, an offset
+/* 8 MiB of core memory. Data regions have separate backing. A call that the host makes returns to RETURN_PC, an offset
  * where no game code lies. */
 enum { RAM_SIZE = 8 << 20, RETURN_PC = 0x7ff000 };
 typedef struct {
@@ -113,6 +114,7 @@ struct Machine {
     Registers cpu;
     const MachineHost *host;
     uint8_t *ram;
+    Regions regions;
     uint8_t hooks[RAM_SIZE / 4];
     /* The code that an overlay area holds now, by the game's own number. */
     Word bank;
@@ -172,14 +174,15 @@ static inline bool machine_aside(const MachineMap *map, unsigned at)
            (at >= map->host_stacks - map->host_aside && at < RAM_SIZE - map->host_aside);
 }
 
-/* Checked access. Every address outside RAM ends the step. */
+/* Keep the common path inline. Only physical offsets and the two
+ * direct segments may address memory. Never straddle allocations. */
+uint8_t *machine_data(Machine *s, Word address, Word n);
 static inline uint8_t *span(Machine *s, Word a, Word n)
 {
     Word offset = a & 0x1fffffffu;
-    if ((a && a < 0x80000000u && a >= RAM_SIZE) || a >= 0xc0000000u || offset >= RAM_SIZE ||
-        n > RAM_SIZE - offset)
-        machine_fail(s, "address", a);
-    return s->ram + offset;
+    if ((a < RAM_SIZE || a - 0x80000000u < 0x40000000u) && offset < RAM_SIZE && n <= RAM_SIZE - offset)
+        return s->ram + offset;
+    return machine_data(s, a, n);
 }
 static inline Word byte_at(Machine *s, Word a)
 {

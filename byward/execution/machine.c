@@ -29,6 +29,7 @@ void machine_close(Machine *s)
 {
     context_release(s);
     lift_release(s);
+    regions_clear(&s->regions);
     free(s->ram);
     s->ram = NULL;
 }

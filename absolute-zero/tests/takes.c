@@ -15,6 +15,7 @@
 #include "cartridge.h"
 #include "character.h"
 #include "extension.h"
+#include "moment.h"
 #include "run.h"
 #include "sound.h"
 #include <stdio.h>
@@ -110,36 +111,6 @@ static uint8_t *load(const char *path, size_t size)
     return data;
 }
 
-typedef struct {
-    Registers cpu;
-    Word bank;
-    bool side;
-    uint8_t *ram, *hooks, *state;
-} Moment;
-
-static void keep(Moment *m, const Machine *s)
-{
-    m->ram = malloc(RAM_SIZE);
-    m->hooks = malloc(sizeof s->hooks);
-    m->state = malloc(s->state_size);
-    if (!m->ram || !m->hooks || !m->state) exit(1);
-    m->cpu = s->cpu;
-    m->bank = s->bank;
-    m->side = s->side;
-    memcpy(m->ram, s->ram, RAM_SIZE);
-    memcpy(m->hooks, s->hooks, sizeof s->hooks);
-    memcpy(m->state, s->state, s->state_size);
-}
-static void back_to(const Moment *m, Machine *s)
-{
-    s->cpu = m->cpu;
-    s->bank = m->bank;
-    s->side = m->side;
-    memcpy(s->ram, m->ram, RAM_SIZE);
-    memcpy(s->hooks, m->hooks, sizeof s->hooks);
-    memcpy(s->state, m->state, s->state_size);
-}
-
 /* The nearest enemy's process. */
 static Word enemy_of(Machine *s)
 {
@@ -201,8 +172,8 @@ int main(int argc, char **argv)
     }
     put32(s, (Word)PACES, pace);
     stage_listen(stage, hear, NULL);
-    Moment moment;
-    keep(&moment, s);
+    Moment moment = {0};
+    if (!keep(&moment, s)) return fprintf(stderr, "Cannot capture stage, takes needs BYWARD_THREADS=off\n"), 1;
     build = randomizer_build(r);
     who = character;
     while (fgets(line, sizeof line, stdin)) {
@@ -283,6 +254,7 @@ int main(int argc, char **argv)
             }
         }
     }
+    forget(&moment);
     stage_close(stage);
     randomizer_close(r);
     character_close(character);

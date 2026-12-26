@@ -72,7 +72,7 @@ OVERLAYS = ["bridge", "earth", "fire", "fortress", "prison", "temple", "water", 
 BANK = {"global": 0, **{f"overlay_{name}": 0x9B + i for i, name in enumerate(OVERLAYS)}}
 STAGES = {0: 6, 1: 10, 2: 7, 3: 9, 4: 11, 5: 6, 8: 11, 9: 10}  # starting points of each
 KIND = {"void": 0, "f32": 3, "f64": 4, "s64": 5, "u64": 5, "s16": 6, "u16": 7, "s8": 8, "u8": 9}
-SOURCES = ["byward/execution/machine.c", "byward/execution/lift.c", "byward/execution/context.c", "byward/execution/fiber.c",
+SOURCES = ["byward/execution/regions.c", "byward/execution/machine.c", "byward/execution/lift.c", "byward/execution/context.c", "byward/execution/fiber.c",
            *(f"byward/audio/{name}.c" for name in ("bank", "vadpcm", "sequencer", "synth", "numerics", "sound")),
            *(f"absolute-zero/game/{name}.c" for name in ("stage", "pulse", "sound", "bridge", "cartridge")), "absolute-zero/practice/temple.c"]
 FLAGS = "-O2 -g -w -std=gnu11 -ffp-contract=off -fwrapv".split()
