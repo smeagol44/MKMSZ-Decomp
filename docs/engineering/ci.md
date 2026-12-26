@@ -6,7 +6,7 @@ measured them and made them faster without removing a check.
 
 | Workflow | When it runs | Jobs |
 |---|---|---|
-| [Verify without game files](../../.github/workflows/verify.yml) | every pull request revision; every push to `main`; Mondays at 05:23 UTC; by hand | `verify (toolchain)`, `verify (other)`, `native-readiness`, `dependency-core`, `platform-foundations (abi)`, `(declarations)`, `(services)`, `platform-foundations`, `verify-result` |
+| [Verify without game files](../../.github/workflows/verify.yml) | every pull request revision; every push to `main`; Mondays at 05:23 UTC; by hand | `verify (toolchain)`, `verify (matching)`, `verify (other)`, `native-readiness`, `dependency-core`, `platform-foundations (abi)`, `(declarations)`, `(services)`, `platform-foundations`, `verify-result` |
 | [Absolute Zero tracker](../../.github/workflows/tracker.yml) | every pull request revision; every push to `main` | `validate`; `publish` on `main` only |
 | [Native checks](../../.github/workflows/native.yml) | pull requests that touch `byward/`, `absolute-zero/`, `src/n64/`, the configuration that the lifter reads or the Delta VI and VII tools | `byward`, three compiler contracts, `linux-appimage`, `steam-runtime` |
 
@@ -17,9 +17,9 @@ workflow by hand with **Run workflow**, which always measures afresh.
 
 ## What each job checks
 
-- `verify (toolchain)`, `verify (other)`: `make setup`, then the unit tests of
-  `make test` in two shards on two runners. [tools/ci_tests.py](../../tools/ci_tests.py)
-  partitions exactly the tests `make test` discovers: `tests/toolchain`, and
+- `verify (toolchain)`, `verify (matching)`, `verify (other)`: `make setup`, then the unit tests of
+  `make test` on three runners. [tools/ci_tests.py](../../tools/ci_tests.py)
+  partitions exactly the tests `make test` discovers, split into `tests/toolchain`, `tests/matching` and
   every other test, including any new package and any module that fails to
   import. The toolchain shard includes the compile and link of all exact
   matches against `config/matches.sha256` (`test_c_relocations`), which runs in
@@ -102,7 +102,7 @@ took 2 min 13 s in one run and 4 min 21 s in a later one. Every run is listed in
 ## Running the checks locally
 
 ```sh
-make test                                   # what the two verify shards run, after make setup
+make test                                   # what the three verify shards run, after make setup
 python3 tools/native_readiness.py --row
 python3 tools/dependency_core.py --row
 python3 tools/platform_foundations.py --all --row        # about 6 minutes on four cores

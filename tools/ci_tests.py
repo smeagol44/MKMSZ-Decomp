@@ -1,8 +1,8 @@
 """Operation Delta XI: `make test` in shards, so CI can run them on separate runners.
 
 The shards partition the tests `make test` discovers (`unittest discover -s tests` with
-tools/ on the path): `toolchain` holds the tests/toolchain package and `other` holds every
-other test, including any package added later and any module that fails to import. No test
+tools/ on the path). The toolchain and matching packages each get a runner.
+The `other` shard holds the rest, including any package added later and any module that fails to import. No test
 can fall between them, and each keeps the order `make test` gives it.
 
     PYTHONPATH=tools python3 tools/ci_tests.py --shard toolchain
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # so test modules can import `tests.…`. Mirror it.
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-NAMED = {"toolchain": ("toolchain",)}
+NAMED = {"toolchain": ("toolchain",), "matching": ("matching",)}
 SHARDS = (*NAMED, "other")
 
 

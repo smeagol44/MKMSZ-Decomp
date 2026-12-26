@@ -24,13 +24,13 @@ env:
   REUSE: ${{ github.event_name == 'pull_request' && inputs.revision == '' }}
 jobs:
   verify:
-    # make test, as two shards on two runners (tools/ci_tests.py): tests/toolchain, and
+    # make test, as three shards (tools/ci_tests.py): toolchain, matching and
     # every other test. Together they are exactly the tests make test discovers.
     name: verify (${{ matrix.shard }})
     strategy:
       fail-fast: false
       matrix:
-        shard: [toolchain, other]
+        shard: [toolchain, matching, other]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
