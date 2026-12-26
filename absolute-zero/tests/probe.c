@@ -25,7 +25,8 @@
  *              a character, the state of the player's file whose script he is in
  *         [--extras turn,attack,specials,jump,run] other controls, with --seed
  *         [--outfit MODE] a value of the outfit's choice
- *         [--training HERO:ENEMY:POLICY] kinds in hex; [--drop STEP:REWARD,...]
+ *         [--meters HERO:ENEMY:ENERGY] Training rules [--listen 1] print sound requests
+ *         [--training HERO:ENEMY:POLICY] kinds in hex; [--drop STEP:REWARD,...] [--pad2 STEPS:PAD,...]
  *         [--character PACKAGE] with --seed
  *         [--rival PACKAGE] who stands in for Temple's Scorpion, with --seed
  *         [--everywhere 1] and for every other enemy
@@ -41,6 +42,7 @@
 #include "moment.h"
 #include "stage_digest.h"
 #include "run.h"
+#include "sound.h"
 #include "voice.h"
 #include "visual.h"
 #include <byward/lift.h>
@@ -360,6 +362,12 @@ static void report(const Stage *s, const Plan *plan)
     puts("");
 }
 
+static void listen(void *context, const Sound *sound)
+{
+    (void)context;
+    if (sound->kind == SOUND_PLAY) printf("%u sound %d\n", sound->step, sound->event);
+}
+
 int main(int argc, char **argv)
 {
     const char *seed = NULL, *options = NULL, *visits = NULL, *spots = NULL, *foes = NULL, *starts = NULL, *extras = NULL, *donor = NULL;
@@ -370,8 +378,10 @@ int main(int argc, char **argv)
     int doing = -1, facing = -1;
     Moment moment = {0};
     bool everywhere = false, training = false;
-    const char *drops = NULL;
+    const char *drops = NULL, *second = NULL;
+    unsigned other_steps = 0, other_pad = 0;
     Lesson lesson = lesson_defaults();
+    bool hear = false;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *debris = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0, difficulty = 2;
     uint32_t trace = 2166136261u;
@@ -400,6 +410,15 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--extras")) extras = argv[i + 1];
         else if (!strcmp(argv[i], "--character")) package = argv[i + 1];
         else if (!strcmp(argv[i], "--rival")) opponent = argv[i + 1];
+        else if (!strcmp(argv[i], "--listen")) hear = atoi(argv[i + 1]) != 0;
+        else if (!strcmp(argv[i], "--meters")) {
+            unsigned a, b, c;
+            if (sscanf(argv[i + 1], "%u:%u:%u", &a, &b, &c) != 3 || a >= METERS || b >= METERS || c >= METERS) return 2;
+            lesson.player_health = (uint8_t)a;
+            lesson.enemy_health = (uint8_t)b;
+            lesson.energy = (uint8_t)c;
+        }
+        else if (!strcmp(argv[i], "--pad2")) second = argv[i + 1];
         else if (!strcmp(argv[i], "--drop")) drops = argv[i + 1];
         else if (!strcmp(argv[i], "--training")) {
             unsigned hero, enemy, mode;
@@ -472,6 +491,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "open: %s\n", stage_error(s));
         return 1;
     }
+    if (hear) stage_listen(s, listen, NULL);
     Visual *v = visual_open(s);
     const LiftStats begin = lift_stats(stage_machine(s));
     printf("native functions %u of %u\n", begin.live, begin.functions);
@@ -483,6 +503,15 @@ int main(int argc, char **argv)
         if (end) run = *end ? end + 1 : end;
         while (steps--) {
             ++step;
+            if (second) {
+                if (!other_steps && *second) {
+                    if (sscanf(second, "%u:%x", &other_steps, &other_pad) != 2 || !other_steps) return 2;
+                    second = strchr(second, ',');
+                    second = second ? second + 1 : "";
+                }
+                training_input(s, (uint16_t)(other_steps ? other_pad : 0));
+                if (other_steps) --other_steps;
+            }
             if (drops) {
                 unsigned when, what;
                 if (sscanf(drops, "%u:%u", &when, &what) != 2) return 2;

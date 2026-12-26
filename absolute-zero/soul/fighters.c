@@ -119,9 +119,20 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     switch (pc) {
     case VA(CLONE):
         forget(p, word_at(s, FREE));
+        if (m->training && c && c == a->controller && native_technique(t->hero) &&
+            half_at(s, c + ACTION) == 0x603 && r[4] == 0x800) r[4] = 0x700;
         if (m->training && s->bank == 0xa0 && s->step < 42) room_job(r);
         break;
-    case VA(EXIT): forget(p, c); break;
+    case VA(INSTALL):
+        /* Descheduling an interrupted action consumes any pending edge.
+         * Existing projectiles retain their own process and lifetime. */
+        if (b->controller && r[4] == b->controller) b->pending = 0;
+        break;
+    case VA(EXIT):
+        if (m->training && c && (c == b->controller || c == a->controller) && !half_at(s, c + HP))
+            p->since_ko = 1;
+        forget(p, c);
+        break;
     case VA(REMOVE): if (c != r[4]) forget(p, r[4]); break;
     case VA(SPAWN): {
         const Word hero = word_at(s, PLAYER_ACTOR);
@@ -199,8 +210,9 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     case VA(DAMAGE):
         /* Give the original calculation headroom even for a lethal strike.
          * Restore the displayed value only after the whole step. */
-        if ((r[4] == b->controller && t->enemy_health == UNLIMITED) ||
-            (r[4] == a->controller && t->player_health == UNLIMITED)) put16(s, r[4] + HP, 0x7fff);
+        if (((r[4] == b->controller && t->enemy_health == UNLIMITED) ||
+             (r[4] == a->controller && t->player_health == UNLIMITED)) &&
+            half_at(s, r[5]) >= half_at(s, r[4] + HP)) put16(s, r[4] + HP, 0x7fff);
         break;
     }
     return false;
@@ -211,6 +223,21 @@ static void meter(Machine *s, Word at, unsigned mode, unsigned full)
     const Word now = half_at(s, at);
     if (mode == UNLIMITED) put16(s, at, full);
     else if (mode == RECHARGE && now && now < full && !(s->step % 3)) put16(s, at, now + 1);
+}
+
+uint16_t fighter_pad(Machine *s, uint16_t now)
+{
+    Fighters *p = fighters(s);
+    Fighter *a = p->fighter;
+    a->previous = a->pad;
+    a->pad = now;
+    a->pressed = now & ~a->previous;
+    if (!a->controller || !native_technique(p->lesson.hero) || (now & 0x14) != 0x14) return now;
+    const Word action = half_at(s, a->controller + ACTION);
+    if ((a->pressed & 0x10) && (action == 0x303 || action == 0x305) &&
+        !(half_at(s, a->controller + 0x6be) & 0x1c) && half_at(s, a->controller + HP))
+        stage_call_idle(s, VA(INSTALL), a->controller, act_start(ACT_DRIVE, 1));
+    return (uint16_t)(now & ~0x14);
 }
 
 void fighter_step(Machine *s)
@@ -225,9 +252,6 @@ void fighter_step(Machine *s)
     for (unsigned i = 0; i < ROOM_ITEMS; i++)
         if (word_at(s, p->items.records + i * 0x30 + 0x2c)) p->items.occupied &= ~(1u << i);
     if (word_at(s, 0x11200c) > 18000) put32(s, 0x11200c, 7354);
-    a->previous = a->pad;
-    a->pad = (uint16_t)half_at(s, 0xbf2ee);
-    a->pressed = a->pad & ~a->previous;
     meter(s, a->controller + ENERGY, t->energy, 166);
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = a + i;

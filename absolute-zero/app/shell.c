@@ -753,6 +753,11 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
     front_nav(&front, NAV_ACCEPT);
     SHOT("pause-leave", 1);
     front_menu(&front);
+    front.practice = (PracticeMenu){.active = true, .lesson = lesson_defaults(), .enemy = 1};
+    front_pause(&front);
+    SHOT("training", 1);
+    front.practice = (PracticeMenu){0};
+    front_menu(&front);
     front_story(&front);
     for (int k = 0; k < 40; ++k) front_tick(&front, 1.f / 60);
     SHOT("splash", 1.8f);

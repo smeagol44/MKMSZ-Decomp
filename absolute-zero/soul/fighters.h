@@ -33,6 +33,11 @@ typedef struct {
     Word controller, actor, generation;
     uint16_t pad, previous, pressed, health;
     unsigned choice, next;
+    /* A separate local input stream can drive the opponent instead of a policy. */
+    bool scripted;
+    uint8_t direction[TOKENS_IN_COMMAND];
+    Word when[TOKENS_IN_COMMAND];
+    unsigned pending; /* move index plus one, only on this tick */
     ActNotes notes;
 } Fighter;
 typedef struct {
@@ -58,8 +63,9 @@ unsigned fighter_hooks(ExtensionHook *out, bool training);
 void fighters_open(Machine *s, const Match *match);
 bool fighter_service(Machine *s, Word pc, const Match *match);
 void fighter_step(Machine *s);
+uint16_t fighter_pad(Machine *s, uint16_t now);
 unsigned fighter_owner(Machine *s, Word process, ActKind kind);
 void fighter_child(Machine *s, Word child);
 bool act_rival(Machine *s);
-Word fighter_cast_request(Machine *s, const Cast *cast);
+void training_input(Stage *stage, uint16_t pad);
 #endif

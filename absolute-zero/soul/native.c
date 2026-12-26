@@ -23,6 +23,22 @@ const NativeFighter *native_fighter(unsigned kind)
     return NULL;
 }
 
+/* These resident attacks normally have only an enemy decision entry.
+ * New binding in Training, original animation, contacts and waits. */
+uint32_t native_technique(unsigned kind)
+{
+    switch (kind) {
+    case 0x0b: return 0x3f820;
+    case 0x0e: return 0x4319c;
+    case 0x0c: return 0x40164;
+    case 0x0d: return 0x42590;
+    case 0x13: return 0x42690;
+    case 0x1b: return 0x453c8;
+    case 0x1c: return 0x498a8;
+    default: return 0;
+    }
+}
+
 static uint32_t copy_file(Regions *layout, const Image *clean, unsigned id)
 {
     uint32_t start, end;

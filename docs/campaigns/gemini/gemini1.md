@@ -47,3 +47,11 @@ test reproduced all 450 visible checks, detected an altered item in the
 prefix, and rejected an altered enemy digest. Muted playback needs no
 sound sink. Remaining work includes independent control inputs, broader
 combat tests, platform checks, documentation and packages.
+
+Fifth checkpoint adds opponent-local command history and a second logical
+input stream for the private probe. In a Jax mirror with two direction
+sequences the fighters spent their own energy, emitted sound events 159
+and 590 and launched both projectiles at once. Both lost 16 HP. Seven
+native fighters also get a Training-only Run + High Punch entry to their
+resident attacks. See native_technique. The frontend tour covers the new
+pause view. Next verify combat, installed isolation, replay and packaging.

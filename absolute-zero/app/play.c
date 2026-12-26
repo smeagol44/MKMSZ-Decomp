@@ -340,15 +340,19 @@ static bool room_step(Play *p, uint16_t buttons)
     return stage_step(p->stage, buttons);
 }
 
+static bool different_fighters(const TrainingEdit *old, const TrainingEdit *edit)
+{
+    return old->lesson.hero != edit->lesson.hero || old->lesson.enemy != edit->lesson.enemy ||
+           ((old->hero.digest || edit->hero.digest) && !clip_same_actor(&old->hero, &edit->hero)) ||
+           ((old->rival.digest || edit->rival.digest) && !clip_same_actor(&old->rival, &edit->rival));
+}
+
 /* Start over with the same immutable packages for an ordinary reset.
  * A change of either body builds a new pair before releasing the old one. */
 static bool prepare_room(Play *p, const TrainingEdit *edit)
 {
-    const TrainingEdit *old = &p->current;
     const Lesson t = edit->lesson;
-    const bool replace = !p->room || old->lesson.hero != t.hero || old->lesson.enemy != t.enemy ||
-                         ((old->hero.digest || edit->hero.digest) && !clip_same_actor(&old->hero, &edit->hero)) ||
-                         ((old->rival.digest || edit->rival.digest) && !clip_same_actor(&old->rival, &edit->rival));
+    const bool replace = !p->room || different_fighters(&p->current, edit);
     Randomizer *engine = p->room;
     if (replace) {
         Character *hero = NULL, *rival = NULL;
@@ -436,7 +440,11 @@ bool play_configure(Play *p, TrainingEdit edit)
     const Lesson t = edit.lesson;
     if (t.speed >= RATES || t.energy >= METERS || t.behavior >= BEHAVIORS || t.player_health >= METERS ||
         t.enemy_health >= METERS || edit.drop > REWARDS || edit.drop == POWER + 1) return false;
-    if (edit.drop && !edit.reset && play_fighters(p)->items.occupied == (1u << ROOM_ITEMS) - 1) return false;
+    const TrainingEdit *old = &p->current;
+    if (!edit.reset && !different_fighters(old, &edit)) {
+        if (edit.drop && play_fighters(p)->items.occupied == (1u << ROOM_ITEMS) - 1) return false;
+        if (!edit.drop && !p->changed && !memcmp(&old->lesson, &t, sizeof t)) return true;
+    }
     p->pending = edit;
     p->changed = true;
     return true;

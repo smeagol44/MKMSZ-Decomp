@@ -107,7 +107,7 @@ enum { ACT_EACH = 16 }; /* the starts of one kind */
 enum { ACT_DISPATCH = 0x610200, ACT_STARTS = 0x60, ACT_SIZE = ACT_STARTS + 8 * ACTS * ACT_EACH };
 ActKind act_kind(Machine *s, Word pc);
 Word act_start(ActKind kind, unsigned index);
-void act_code(uint8_t out[ACT_SIZE]);
+void act_code(uint8_t out[ACT_SIZE], bool independent);
 
 /* The places in the game that need the character beside his own processes. */
 enum { ACT_HOOKS = 8 };

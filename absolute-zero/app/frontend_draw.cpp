@@ -160,7 +160,9 @@ void game_menu(const Style &s, const Front &f, float a)
         const Row &row = f.rows[f.selected];
         if (!notice(s, f, a, 643)) {
             std::string hint = "Left or right to change. Resume to apply.";
-            if (row.item == ITEM_DROP) hint = "Select to place the item. Use it within reach.";
+            if (row.item == ITEM_LESSON && row.number == 0 && native_technique(f.practice.lesson.hero))
+                hint = "Standing special    Hold Run and press High Punch.";
+            else if (row.item == ITEM_DROP) hint = "Select to place the item. Use it within reach.";
             else if (row.item == ITEM_QUICK) hint = "Restart the fight with these fighters and settings.";
             else if (row.item == ITEM_DEFAULT_TRAINING) hint = "Restore Sub-Zero, Monk and all defaults.";
             else if (f.practice.hits && !row.steps)

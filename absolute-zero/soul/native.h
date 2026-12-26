@@ -11,12 +11,19 @@ typedef struct {
     unsigned char kind, test;
     bool human;
 } NativeFighter;
+#ifdef __cplusplus
+extern "C" {
+#endif
 extern const NativeFighter natives[];
 extern const unsigned native_count;
 const NativeFighter *native_fighter(unsigned kind);
+uint32_t native_technique(unsigned kind);
 
 typedef struct {
     uint32_t file, slot, extra, extra_slot;
 } NativeBody;
 bool native_build(NativeBody *body, Regions *layout, const Image *clean, unsigned kind);
+#ifdef __cplusplus
+}
+#endif
 #endif

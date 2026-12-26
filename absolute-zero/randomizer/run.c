@@ -261,6 +261,46 @@ const Fighters *training_state(const Stage *stage)
     return fighters(s);
 }
 
+/* This source is used by the private combat tests. Device assignment and
+ * recording a second input stream are separate multiplayer work. */
+void training_input(Stage *stage, uint16_t pad)
+{
+    if (!training_state(stage)) return;
+    Machine *s = stage_machine(stage);
+    Fighter *f = &fighters(s)->fighter[1];
+    const Match *match = &of(s)->match;
+    const Word now = word_at(s, 0x2e7dc0) + 1;
+    f->scripted = true;
+    f->previous = f->pad;
+    f->pad = pad;
+    f->pressed = pad & ~f->previous;
+    f->pending = 0;
+    if (!f->actor) return;
+    if (f->pressed & 0x10) f->notes.punch = now;
+    const uint16_t directions[] = {0x1000, 0x4000, 0x8000, 0x2000};
+    for (unsigned i = 0; i < 4; i++) {
+        if (!(f->pressed & directions[i])) continue;
+        for (unsigned j = TOKENS_IN_COMMAND - 1; j; j--) {
+            f->direction[j] = f->direction[j - 1];
+            f->when[j] = f->when[j - 1];
+        }
+        f->direction[0] = (uint8_t)(6 + i);
+        f->when[0] = now;
+    }
+    const bool left = (half_at(s, f->actor + 0x8c) & 0x10) != 0;
+    const uint16_t edges[] = {0x10, 0x80, 0x40, 0x20, 4, 0xf000, 0x10};
+    for (unsigned i = 0; i < match->commands; i++) {
+        const CharacterCommand *k = &match->command[i];
+        const uint16_t edge = k->table == TABLE_RELEASE ? (uint16_t)(f->previous & ~pad) : f->pressed;
+        if (!(edge & edges[k->table] & k->mask) || (pad & k->held) != k->held) continue;
+        if (k->table == TABLE_RUN && !(pad & 8)) continue;
+        if (k->count && (now - f->when[k->count - 1] > (unsigned)k->window ||
+                         memcmp(f->direction, left ? k->left : k->right, k->count))) continue;
+        f->pending = (unsigned)k->move + 1;
+        break;
+    }
+}
+
 ActNotes *act_notes(Machine *s)
 {
     ExtensionState *local = stage_extra(s);
@@ -617,7 +657,7 @@ static void tale_opened(Machine *s)
     const Randomizer *r = of(s);
     if (!regions_copy(&s->regions, &r->layout)) machine_fail(s, "fighter regions", 0);
     fighters_open(s, &r->match);
-    if (r->build.region || r->match.independent) act_code(span(s, ACT_DISPATCH, ACT_SIZE));
+    if (r->build.region || r->match.independent) act_code(span(s, ACT_DISPATCH, ACT_SIZE), r->match.independent);
     if (r->rival.body.region) rival_arrives(s, &r->rival);
 }
 
@@ -1087,6 +1127,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = image_size, .hooks = r->hooks,
                                        .sound_module = image_size > IMAGE_SIZE ? IMAGE_SIZE : 0,
                                        .hook_count = count, .state_size = sizeof(ExtensionState), .open = tale_opened, .started = r->match.training ? training_start : NULL, .service = tale_service, .loaded = arrives,
+                                       .pad = r->match.training ? fighter_pad : NULL,
                                        .stepped = r->match.independent ? fighter_stepped : dress};
             if (!options) return r;
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = image_size, .hooks = r->hooks,

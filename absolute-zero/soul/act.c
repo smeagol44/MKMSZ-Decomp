@@ -2587,9 +2587,23 @@ ActKind act_kind(Machine *s, Word pc)
     return (ActKind)(word_at(s, s->cpu.r[29] + F_WHO) / ACT_EACH);
 }
 
-/* The idle process is interrupted by install_action just like enemy_decide.
- * Each return from an attack starts a fresh decision, never a forced
- * restart from outside a reaction or a wait. */
+/* The human binding and opponent use the same scheduler continuation. */
+static void technique(Act *x)
+{
+    Machine *s = x->s;
+    const Word a = actor(s);
+    switch (x->at) {
+    case 0:
+        CALL(F_BEGIN, a);
+        PH(current(s) + C_ACTION, SPECIAL);
+        DO(1, native_technique(H(a + A_KIND)), 0);
+        s->cpu.r[4] = a;
+        leave(x, VA(F_EXIT));
+        break;
+    }
+}
+
+/* Reactions and recovery can replace this idle process at any wait. */
 static void drive(Act *x)
 {
     Machine *s = x->s;
@@ -2606,7 +2620,9 @@ static void drive(Act *x)
         for (;;) {
             SLEEP(1, 1);
             if (s->step < 60 && p->training) continue;
-            const int mode = p->lesson.behavior;
+            const int mode = !f->scripted ? p->lesson.behavior :
+                f->pending || (f->pressed & 0xf0) ? ATTACKING :
+                f->pad & 8 ? BLOCKING : f->pad & 0x1000 ? JUMPING : f->pad & 0xa000 ? FOLLOWING : STILL;
             if (mode != STILL && H(a + A_KIND) == 2) CALL(F_MONK, a);
             const int dx = (W(player_actor(s) + A_X) >> 8) - (W(W(target(s) + C_ACTOR) + A_X) >> 8);
             const int distance = dx < 0 ? -dx : dx;
@@ -2618,7 +2634,7 @@ static void drive(Act *x)
                 }
                 continue;
             }
-            const bool follow = (mode == FOLLOWING || mode == ATTACKING) && distance > 65;
+            const bool follow = f->scripted ? mode == FOLLOWING : (mode == FOLLOWING || mode == ATTACKING) && distance > 65;
             if (x->v[0] != (follow ? FOLLOWING : STILL)) {
                 CALL(F_STOP, a);
                 if (follow) {
@@ -2628,9 +2644,12 @@ static void drive(Act *x)
                 } else CALL(0x2ff50, 0);
                 x->v[0] = follow ? FOLLOWING : STILL;
             }
-            if (follow) PW(a + A_XSPEED, dx > 0 ? -0x38000 : 0x38000);
+            if (follow) {
+                const bool left = f->scripted ? (f->pad & 0x8000) != 0 : dx > 0;
+                PW(a + A_XSPEED, left ? -0x38000 : 0x38000);
+            }
             CALL(0x3174c, 0);
-            if (s->step < f->next) continue;
+            if (!f->scripted && s->step < f->next) continue;
             if (mode == JUMPING) {
                 s->cpu.r[4] = 0;
                 f->next = s->step + 36;
@@ -2638,7 +2657,26 @@ static void drive(Act *x)
                 return;
             }
             if (mode != ATTACKING) continue;
-            if (x->cast->moves && (!f->choice || (f->choice & 1) == 0)) {
+            if (p->training && native_technique(p->lesson.enemy) &&
+                (f->scripted ? (f->pad & 0x14) == 0x14 : !(f->choice & 1) && distance < 220)) {
+                f->choice++;
+                f->next = s->step + 48;
+                leave(x, act_start(ACT_DRIVE, 1));
+                return;
+            }
+            if (f->scripted) {
+                if (f->pending && f->pending <= x->cast->moves) {
+                    x->who = (int)f->pending - 1;
+                    if (x->cast->move[x->who].v[MOVE_PROGRAM] >= 0 && allowed(x)) {
+                        leave(x, act_start(ACT_MOVE, (unsigned)x->who));
+                        return;
+                    }
+                }
+                if (!(f->pressed & 0xf0)) continue;
+                leave(x, VA(f->pressed & 0x60 ? 0x4d280 : 0x4d3a8));
+                return;
+            }
+            if (x->cast->moves && !(f->choice & 1)) {
                 for (unsigned i = 0; i < x->cast->moves; i++) {
                     const unsigned move = (f->choice / 2 + i) % x->cast->moves;
                     x->who = (int)move;
@@ -2667,7 +2705,8 @@ static void act_next(Machine *s, const Cast *cast)
     x->who = (int)(who % ACT_EACH);
     x->at = (int)word_at(s, x->frame + F_AT);
     for (Word i = 0; x->at && i < STATE; ++i) x->v[i] = (int32_t)word_at(s, x->frame + F_STATE + 4 * i);
-    if (kind == ACT_DRIVE) drive(x);
+    if (kind == ACT_DRIVE && x->who == 1) technique(x);
+    else if (kind == ACT_DRIVE) drive(x);
     else if (kind == ACT_MOVE) action(x);
     else if (kind == ACT_TEST) {
         const CastCommand *c = &cast->command[x->who];
@@ -2799,7 +2838,7 @@ static void store(uint8_t *p, Word word)
     for (int i = 0; i < 4; ++i) p[i] = (uint8_t)(word >> (24 - 8 * i));
 }
 
-void act_code(uint8_t out[ACT_SIZE])
+void act_code(uint8_t out[ACT_SIZE], bool independent)
 {
     /* t9: which start this was, and later where to go. */
     const Word code[] = {
@@ -2814,9 +2853,11 @@ void act_code(uint8_t out[ACT_SIZE])
         0x03200008, 0x27bd0000 | FRAME, 0, 0,              /* jr t9; addiu sp, sp, FRAME */
         0x03e00008, 0                                      /* next: act_service is there first */
     };
-    memset(out, 0, ACT_SIZE);
+    /* Older clips see exactly their original set of entry points. */
+    const Word starts = (independent ? ACTS : ACT_DRIVE) * ACT_EACH;
+    memset(out, 0, ACT_STARTS + 8 * starts);
     for (size_t i = 0; i < sizeof code / sizeof *code; ++i) store(out + 4 * i, code[i]);
-    for (Word i = 0; i < ACTS * ACT_EACH; ++i) {
+    for (Word i = 0; i < starts; ++i) {
         store(out + ACT_STARTS + 8 * i, 0x08000000 | (ACT_DISPATCH >> 2)); /* j entry */
         store(out + ACT_STARTS + 8 * i + 4, 0x24190000 | i);                  /* addiu t9, zero, i */
     }
