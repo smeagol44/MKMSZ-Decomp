@@ -1,5 +1,9 @@
 # Gemini I · Independent fighters and Training
 
+This report records the original #218 build. See [combat stabilization](stabilization.md)
+for the current movesets, 1× default, larger arena and simulation 4.
+The half-speed start and single specials below still describe simulation 3.
+
 [Player guide](../../../absolute-zero/RUN.md#training) ·
 [Reproduce the tests](../../../absolute-zero/README.md#training-and-fighter-ownership) ·
 [PR 218](https://github.com/smeagol44/MKMSZ-Decomp/pull/218)
