@@ -94,8 +94,10 @@ with tempfile.TemporaryDirectory() as tmp:
     print("Both original locations are now absent.", flush=True)
     output = run(probe, "play")
     assert output.count("840 live ticks") == 4
+    run(build / "instant_test", game_pack, "record")
     stable = {p: fingerprint(p) for p in folder.rglob("*") if p.is_file() and "diagnostics" not in p.parts}
     run(probe, "watch")
+    run(build / "instant_test", game_pack, "watch")
     assert stable == {p: fingerprint(p) for p in folder.rglob("*") if p.is_file() and "diagnostics" not in p.parts}
     print("Cold playback of four modes passed without changing any player files.", flush=True)
     report = (folder / "diagnostics" / "diagnostics.txt").read_text()

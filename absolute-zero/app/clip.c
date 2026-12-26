@@ -12,6 +12,9 @@ enum {
     FORMAT = 1, SIMULATION = 1, HEADER = 256, HASH = 32,
     MAX_TICKS = 24 * 3600 * 30, MAX_EVENTS = 65536, MAX_FILE = 10 << 20
 };
+/* Wire sizes are independent of the process memory model. This is the
+ * persistent cartridge save protocol already used by campaign.sav. */
+_Static_assert(SAVE_SIZE == 2048 && SOUL_ID == 40, "add a wire adapter before changing storage");
 _Static_assert(sizeof(double) == 8, "Replay hues use binary64");
 
 bool clip_actor(ClipActor *actor, const SoulEntry *entry)
@@ -32,7 +35,8 @@ Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *sa
     Clip *c = SDL_calloc(1, sizeof *c);
     if (!c) return NULL;
     c->info.start = start;
-    SDL_strlcpy(c->info.version, CLIP_RELEASE, sizeof c->info.version);
+    const char *build = SDL_GetAppMetadataProperty(SDL_PROP_APP_METADATA_VERSION_STRING);
+    SDL_strlcpy(c->info.version, build && *build ? build : CLIP_RELEASE, sizeof c->info.version);
     if (rules) {
         c->rules = *rules;
         c->rules.extras.donor = NULL;
@@ -93,7 +97,9 @@ void clip_tick(Clip *c, uint16_t buttons, unsigned stage, uint32_t check)
         c->pad = pad;
         c->capacity = capacity;
     }
-    c->info.stage = stage;
+    /* A transition can briefly have no active stage. Keep the most
+     * recent label. The state check still observes the exact value. */
+    if (stage <= ENDING) c->info.stage = stage;
     c->pad[c->info.ticks] = buttons;
     c->check[c->info.ticks++ % CLIP_WINDOW] = check;
 }
@@ -138,7 +144,9 @@ static uint64_t number(Wire *w, uint64_t v, unsigned width, uint64_t high)
 static void label(Wire *w, char *s, unsigned size)
 {
     bytes(w, s, size);
-    if (s[size - 1]) w->bad = true;
+    if (s[size - 1]) { w->bad = true; return; }
+    const char *p = s;
+    while (*p) if (SDL_StepUTF8(&p, NULL) == SDL_INVALID_UNICODE_CODEPOINT) w->bad = true;
     for (unsigned i = 0; i < size; ++i) {
         if (s[i] && ((uint8_t)s[i] < 32 || (i && !s[i - 1]))) w->bad = true;
     }
@@ -149,6 +157,7 @@ static void actor(Wire *w, ClipActor *a)
     label(w, a->id, sizeof a->id);
     label(w, a->name, sizeof a->name);
     a->digest = number(w, a->digest, 8, UINT64_MAX);
+    if (SDL_strpbrk(a->id, "/\\:")) w->bad = true;
     if (!!a->id[0] != !!a->name[0] || !!a->digest != !!a->id[0]) w->bad = true;
 }
 
@@ -162,9 +171,9 @@ static bool header(Wire *w, ClipInfo *i)
     label(w, i->version, sizeof i->version);
     i->when = (int64_t)number(w, (uint64_t)i->when, 8, INT64_MAX);
     WORD(i->ticks, MAX_TICKS);
-    BYTE(i->stage, 10);
+    BYTE(i->stage, ENDING);
     BYTE(i->start.mode, PLAY_PRACTICE);
-    BYTE(i->start.stage, 10);
+    BYTE(i->start.stage, ENDING);
     BYTE(i->start.retry, 255);
     BYTE(i->start.difficulty, 4);
     FLAG(i->start.resume);
@@ -218,8 +227,12 @@ static void progress(Wire *w, Progress *p, bool network)
     BYTE(p->page, BOXES);
     BYTE(p->owed_count, PLACES_WITH_CLEARS);
     ARRAY(p->owed);
-    for (unsigned i = 0; i < p->owed_count && !w->bad; ++i)
-        if (p->owed[i] >= PLACES_WITH_CLEARS) w->bad = true;
+    bool owed[PLACES_WITH_CLEARS] = {false};
+    for (unsigned i = 0; i < p->owed_count && !w->bad; ++i) {
+        unsigned place = p->owed[i];
+        if (network || place >= PLACES_WITH_CLEARS || owed[place] || !run_has(p, place)) w->bad = true;
+        else owed[place] = true;
+    }
     p->stage = (int8_t)((int)number(w, (unsigned)(p->stage + 1), 1, 10) - 1);
     p->xp = (int32_t)number(w, (unsigned)p->xp, 4, 99999);
     p->lives = (int16_t)number(w, (unsigned)p->lives, 2, 999);
@@ -231,7 +244,7 @@ static void progress(Wire *w, Progress *p, bool network)
     WORD(p->falls, INT32_MAX);
     if (!network) return;
     Share *s = &p->share;
-    WORD(s->keys, UINT32_MAX);
+    WORD(s->keys, ALL_KEYS);
     WORD(s->received, INT32_MAX);
     BYTE(s->stages, 255);
     s->have = (uint16_t)number(w, s->have, 2, (1 << POWERS) - 1);
@@ -244,9 +257,36 @@ static void progress(Wire *w, Progress *p, bool network)
     ARRAY(s->given);
     for (unsigned i = 0; i < FIRST_KEY; ++i) s->owed[i] = (uint16_t)number(w, s->owed[i], 2, 999);
     ARRAY(s->traps);
+    for (unsigned i = 0; i < TRAPS; ++i) if (s->traps[i] > 99) w->bad = true;
     FLAG(s->doomed);
     WORD(s->mourned, INT32_MAX);
     FLAG(s->won);
+}
+
+/* Progressive and individual grants have different ledgers. Reject a
+ * mixed pool before any grant can reach the live run implementation. */
+static bool permitted(const PlanOptions *plan, unsigned code)
+{
+    if (!reward_known((int)code)) return false;
+    if (code == POWER) return plan->powers && !plan->single;
+    if (code >= POWER_ITEM && code < POWER_ITEM + POWERS) return plan->single;
+    return true;
+}
+
+static bool seat_valid(const ClipRules *r)
+{
+    const PlanOptions *plan = &r->options.plan;
+    const Progress *p = &r->progress;
+    if (p->powers > POWERS || (plan->single && !plan->powers)) return false;
+    unsigned owned = 0;
+    if (plan->single) for (unsigned i = 0; i < p->powers; ++i) {
+        if (p->share.order[i] >= POWERS) return false;
+        owned |= 1u << p->share.order[i];
+    }
+    if (owned != p->share.have) return false;
+    for (unsigned i = 0; i < PLACES_WITH_CLEARS; ++i)
+        if (!permitted(plan, plan->at[i])) return false;
+    return true;
 }
 
 static void rules(Wire *w, Clip *c)
@@ -262,7 +302,10 @@ static void rules(Wire *w, Clip *c)
     if (mode != PLAY_STORY) {
         options(w, &r->options, mode == PLAY_NETWORK);
         progress(w, &r->progress, mode == PLAY_NETWORK);
-        if (!world_stage((int)c->info.start.stage)) w->bad = true;
+        if (!world_stage((int)c->info.start.stage) || (mode == PLAY_NETWORK && !seat_valid(r))) w->bad = true;
+        if (!r->options.plan.clears && !w->bad)
+            for (unsigned i = 0; i < r->progress.owed_count; ++i)
+                if (r->progress.owed[i] >= PLACES) w->bad = true;
     }
     r->hero = c->info.hero;
     r->rival = c->info.rival;
@@ -308,7 +351,7 @@ static void records(Wire *w, Clip *c)
         switch (e->kind) {
         case IN_ITEM:
             BYTE(e->value, FOREIGN_KEY);
-            if (!reward_known((int)e->value) || e->value >= FOREIGN) w->bad = true;
+            if (!permitted(&c->rules.options.plan, e->value) || e->value >= FOREIGN) w->bad = true;
             e->place = (int)number(w, (unsigned)(e->place + 1), 1, PLACES_WITH_CLEARS) - 1;
             break;
         case IN_COUNT: WORD(e->value, INT32_MAX); break;
@@ -383,7 +426,7 @@ bool clip_store(const Clip *clip, const char *path)
 {
     if (!clip || clip->failed || !clip->info.ticks) return SDL_SetError("No gameplay to save");
     Clip copy = *clip;
-    SDL_GetCurrentTime(&copy.info.when);
+    if (!copy.info.when) SDL_GetCurrentTime(&copy.info.when);
     /* A multiworld update waiting for its next tick isn't visible yet. */
     while (copy.count && copy.events[copy.count - 1].tick >= copy.info.ticks) --copy.count;
     size_t cap = HEADER + 8192 + 2 * copy.info.ticks + copy.count * sizeof(ClipEvent);
@@ -447,6 +490,7 @@ ClipWriter *clip_write(const Clip *c, const char *directory, const QueueView *vi
     } while (writer->path && SDL_GetPathInfo(writer->path, &info));
     Clip *s = &writer->snapshot;
     *s = *c;
+    s->info.when = now;
     size_t n = c->info.ticks * sizeof *c->pad, m = c->count * sizeof *c->events;
     s->pad = SDL_malloc(n);
     s->events = m ? SDL_malloc(m) : NULL;

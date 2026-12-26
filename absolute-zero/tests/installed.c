@@ -30,6 +30,7 @@ static int play(Play *game, const char *what, Stage *network)
             randomizer_receive(network, HERBS, -1);
             randomizer_received(network, 1);
         }
+        if (network && i == 800) randomizer_kill(network);
         if (i == 500 || i == 685) CHECK(clock_input(&session.clock, (Input){time, PAD, RIGHTWARD, i == 500}));
         if (i == 544 || i == 610) CHECK(clock_input(&session.clock, (Input){time, PAD, RUN_BUTTON, i == 544}));
         if (i == 695 || i == 701) CHECK(clock_input(&session.clock, (Input){time, KEYS, HIGH_PUNCH, i == 695}));
@@ -40,7 +41,7 @@ static int play(Play *game, const char *what, Stage *network)
     }
     CHECK(moved && session.clock.tick == 840);
     const Clip *clip = play_clip(game);
-    CHECK(clip && clip->info.ticks == 840 && (!network || clip->count == 4));
+    CHECK(clip && clip->info.ticks == 840 && (!network || clip->count == 5));
     char path[40];
     SDL_snprintf(path, sizeof path, "check%d.azclip", clip->info.start.mode);
     CHECK(clip_store(clip, path));

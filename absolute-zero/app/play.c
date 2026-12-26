@@ -56,14 +56,26 @@ const Clip *play_clip(const Play *p)
 
 /* Keep the existing verification and diagnostic digest unchanged. The
  * replay also checks inventory, powers and the presentation queue. */
-static uint32_t fingerprint(uint32_t h, const StageState *v)
+static uint32_t fingerprint(uint32_t h, const Stage *stage)
 {
+    const StageState *v = stage_state(stage);
     h = stage_digest(h, v);
     const unsigned values[] = {(unsigned)v->xp, (unsigned)v->tier, (unsigned)v->mana, v->awards, v->overlay,
                                v->inventory, (unsigned)v->item_slot, (unsigned)v->power_index,
                                (unsigned)v->power_page, v->projected, v->entries};
     for (unsigned i = 0; i < SDL_arraysize(values); ++i) h = (h ^ values[i]) * 16777619u;
     for (int i = 0; i < 10; ++i) h = (h ^ (unsigned)v->slots[i]) * 16777619u;
+    const RunState *state = run_state(stage);
+    if (state) {
+        const Progress *r = &state->run;
+        const unsigned fields[] = {r->cleared, r->powers, r->sparks, r->page, r->owed_count, r->steps,
+                                   r->falls, r->share.keys, r->share.received, r->share.stages, r->share.have,
+                                   r->share.doomed, state->reversed};
+        for (unsigned i = 0; i < SDL_arraysize(fields); ++i) h = (h ^ fields[i]) * 16777619u;
+        for (unsigned i = 0; i < sizeof r->collected; ++i) h = (h ^ r->collected[i]) * 16777619u;
+        for (int i = 0; i < BOXES; ++i) for (int j = 0; j < SLOTS; ++j)
+            h = (h ^ (uint8_t)r->box[i][j]) * 16777619u;
+    }
     return h;
 }
 
@@ -388,7 +400,7 @@ bool watch_reach(Play *p, unsigned tick, double alpha, Frame *f)
         if (!stage_step(p->stage, c->pad[w->tick])) return SDL_SetError("Replay simulation stopped");
         const StageState *v = stage_state(p->stage);
         if (w->tick + 1 >= first && !visual_sample(p->visual, p->stage)) return SDL_SetError("Replay graphics failed");
-        p->check = fingerprint(p->check, v);
+        p->check = fingerprint(p->check, p->stage);
         if (w->tick < first) mixer_drain(p->mixer, v->step, false);
         else if (p->check != c->check[w->tick % CLIP_WINDOW]) {
             diagnostics_event("replay diverged tick=%u stage=%d", w->tick, v->stage);
@@ -461,7 +473,7 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
         if (v->player.action) ++p->active_steps;
         session->digest = stage_digest(session->digest, v);
         if (p->record) {
-            p->check = fingerprint(p->check, v);
+            p->check = fingerprint(p->check, p->stage);
             clip_tick(p->record, buttons, (unsigned)v->stage, p->check);
         }
     }

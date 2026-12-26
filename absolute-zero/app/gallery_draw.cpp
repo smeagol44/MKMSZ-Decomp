@@ -1,5 +1,6 @@
 #include "draw.h"
 #include "style.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -55,8 +56,9 @@ void actions(const Style &s, const Front &f, float a)
     s.c.cover(fade(0x010408b8, a), fade(0x010408db, a));
     s.plate({342, 251}, {938, 462}, a, .98f);
     s.title({MIDDLE, 302}, 32, danger ? "Delete replay?" : "Replay", .5f, a);
-    const std::string line = danger ? "This recording will be permanently removed." : item.date;
-    s.words({MIDDLE, 344}, 20, fade(danger ? AMBER : WHITE, a), line, FACE_STORY, .5f);
+    std::string line = danger ? "This recording will be permanently removed." : item.date;
+    if (!danger && item.valid) line += std::string("    /    ") + item.info.version;
+    s.words({MIDDLE, 344}, 19, fade(danger ? AMBER : WHITE, a), s.clip(line, 19, 530, FACE_STORY), FACE_STORY, .5f);
     s.row({376, 374}, {636, 432}, {danger ? "Cancel" : "Play", "", !g.option, false, true, true, 25}, a, f.settled, false);
     s.row({644, 374}, {904, 432}, {"Delete", "", !!g.option, false, true, true, 25}, a, f.settled, false);
 }
@@ -72,10 +74,10 @@ void draw_gallery(Canvas &c, const Front &f, float a)
         s.plate({236, 145}, {1044, 492}, a, .8f);
         s.medal({MIDDLE, 245}, 126, a);
         s.title({MIDDLE, 348}, 31, g.scan ? "Finding replays" : "No replays yet", .5f, a);
-        std::string save = "Press ";
-        save += pad ? g.pad : g.key;
-        save += " during play or choose Save Replay from pause.";
-        s.words({MIDDLE, 405}, 22, fade(WHITE, a), save, FACE_STORY, .5f);
+        const std::string key = pad ? g.pad : g.key;
+        const std::string save = key == "None" || key.empty() ? "Pause during play and choose Save Replay." :
+            "Press " + key + " during play or choose Save Replay from pause.";
+        s.words({MIDDLE, 405}, 21, fade(WHITE, a), save, FACE_STORY, .5f);
         s.words({MIDDLE, 441}, 21, fade(STEEL, a), "Keep the last 15 seconds of gameplay here.", FACE_STORY, .5f);
     } else {
         for (int i : {-1, 1, 0}) {
@@ -92,6 +94,9 @@ void draw_gallery(Canvas &c, const Front &f, float a)
     s.row({279, 584}, {738, 638}, {"Open Replays Folder", "", g.focus == FOLDER, false, true, true, 24}, a, f.settled, false);
     s.row({750, 584}, {1001, 638}, {"Back", "", g.focus == RETURN, false, true, true, 24}, a, f.settled, false);
     if (g.dialog != BROWSE_CLIPS && g.count) actions(s, f, a);
+    if (g.dialog == ACTIONS)
+        s.words({MIDDLE, 495}, 20, fade(WHITE, a), pad ? "Start to pause     /     B to quit" :
+                "Space to pause     /     Esc to quit", FACE_STORY, .5f);
     const Style::Key keys[] = {{pad ? f.accept : "Enter", "Select"}, {pad ? f.back : "Esc", "Back"}};
     s.keys(keys, 2, a);
 }

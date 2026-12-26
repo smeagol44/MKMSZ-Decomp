@@ -9,7 +9,7 @@ from pacing import analyze
 exe = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
-SCREENS = {"player-yaml", "player-game", "player-traps", "player-common", "rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "options", "video", "video-textures",
+SCREENS = {"replays-empty", "player-yaml", "player-game", "player-traps", "player-common", "rom", "rom-drop", "rom-checking", "rom-refused", "main", "play", "options", "video", "video-textures",
            "audio", "controls", "binds", "binds-waiting", "gameplay", "splash", "pause", "pause-leave",
            "play-randomizer", "story", "story-saved", "story-settings", "story-character",
            "randomizer", "randomizer-new", "randomizer-rules", "randomizer-run", "randomizer-replace", "randomizer-map",

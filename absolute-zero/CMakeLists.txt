@@ -321,6 +321,7 @@ if(BUILD_TESTING)
   set_tests_properties(shell PROPERTIES TIMEOUT 240 COST 60)
   az_program(installed_test SOURCES tests/installed.c app/shell.c app/rom.c app/play.c randomizer/desk.c
              LIBRARIES app_support archipelago game)
+  az_program(instant_test SOURCES tests/instant.c app/play.c LIBRARIES app_support game)
   az_program(sentinel_test SOURCES tests/sentinel.c app/play.c LIBRARIES app_support game)
   az_program(temple_live SOURCES tests/temple_live.c app/play.c LIBRARIES app_support game)
 endif()

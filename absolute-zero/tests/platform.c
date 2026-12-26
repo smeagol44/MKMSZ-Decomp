@@ -87,6 +87,19 @@ int main(void)
     e.gaxis.value = SDL_JOYSTICK_AXIS_MAX;
     CHECK(route_input(&d, &e, &sim.clock));
     CHECK(session_input(&sim, &pressed) == USE_BUTTON && pressed == USE_BUTTON);
+    /* The application uses the editable map. A click must request a
+     * single save without contributing a gameplay button. */
+    ControlMap map;
+    control_map(&map, &s.controls, 50);
+    d.map = &map.map;
+    session_open(&sim);
+    CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_RIGHT_STICK, false));
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
+    CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_RIGHT_STICK, true));
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
+    sim.clock.tick = clock_ticks(&sim.clock, SDL_GetTicksNS()) + 1;
+    CHECK(session_input(&sim, &pressed) == SAVE_REPLAY_BUTTON && pressed == SAVE_REPLAY_BUTTON);
+    CHECK(session_input(&sim, &pressed) == SAVE_REPLAY_BUTTON && !pressed);
     CHECK(SDL_DetachVirtualJoystick(id));
     while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim.clock));
     CHECK(night_advance(&night, &sim, SDL_GetTicksNS() + SECOND_NS) && night.current.held == 0);

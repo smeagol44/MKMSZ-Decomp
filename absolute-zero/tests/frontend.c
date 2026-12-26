@@ -5,6 +5,7 @@
 #include "rom.h"
 #include "save_file.h"
 #include "typefaces.h"
+#include <byward/sha256.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -535,9 +536,99 @@ static bool browsing(void)
     return true;
 }
 
+static void sign_fixture(uint8_t *data, size_t n)
+{
+    Sha sha;
+    sha_init(&sha);
+    sha_add(&sha, data, (uint32_t)n - 32);
+    sha_end(&sha, data + n - 32);
+}
+
+static bool replay_files(void)
+{
+    Settings prefs = defaults();
+    Front f;
+    front_open(&f, &prefs, NULL, true, NULL);
+    Gallery *g = &f.gallery;
+    g->folder = SDL_strdup("replays/");
+    CHECK(choose(&f, ITEM_EXTRAS, 0) && press(&f, NAV_ACCEPT, SCREEN_EXTRAS));
+    CHECK(choose(&f, ITEM_REPLAYS, 0) && press(&f, NAV_ACCEPT, SCREEN_REPLAYS));
+    gallery_poll(&f, true);
+    CHECK(!g->count && g->focus == FOLDER);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_REPLAYS_FOLDER);
+
+    Clip *c = clip_begin((PlayStart){.mode = PLAY_STOCK}, NULL, NULL);
+    const char *path = "replays/short.azclip", *bad = "damaged.azclip";
+    CHECK(c && !clip_store(c, path));
+    clip_tick(c, 4, 0, 77);
+    CHECK(clip_store(c, path));
+    size_t n = 0;
+    uint8_t *data = SDL_LoadFile(path, &n);
+    CHECK(data && n > 256 + 32);
+    CHECK(SDL_SaveFile(bad, data, n - 5) && !clip_load(bad));
+    data[n - 1] ^= 1;
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
+    /* Also check structural rejection with an intact checksum. */
+    data[4] ^= 1;
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
+    data[4] ^= 1;
+    data[n - 32 - 5] = 8; /* high pad byte, an undefined action */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
+    SDL_memset(data + 48, 255, 4); /* tick count */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
+    SDL_free(data);
+    Clip *shorter = clip_load(path);
+    CHECK(shorter && shorter->info.ticks == 1 && shorter->pad[0] == 4 && shorter->check[0] == 77);
+    clip_free(shorter);
+    for (unsigned i = 1; i < 1000; ++i) clip_tick(c, (uint16_t)(i & 1), 3, i);
+    CHECK(clip_store(c, "replays/long.azclip"));
+    Clip *longer = clip_load("replays/long.azclip");
+    CHECK(longer && clip_first(longer) == 550 && longer->info.stage == 3);
+    for (unsigned i = 550; i < 1000; ++i) CHECK(longer->check[i % CLIP_WINDOW] == i);
+    clip_free(longer);
+    clip_free(c);
+
+    g->refresh = true;
+    gallery_poll(&f, true);
+    CHECK(g->count == 2 && g->cards[0].info.ticks == 1000 && g->focus == SHELF);
+    front_nav(&f, NAV_RIGHT);
+    CHECK(g->at == 1);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(g->dialog == ACTIONS);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_WATCH && g->at == 1);
+    CHECK(SDL_SaveFile("replays/new.azclip", "bad", 3));
+    g->refresh = true;
+    gallery_poll(&f, true);
+    CHECK(g->count == 3 && g->cards[g->at].info.ticks == 1);
+    for (int confirm = 0; confirm < 2; ++confirm) {
+        front_nav(&f, NAV_ACCEPT);
+        front_nav(&f, NAV_RIGHT);
+        front_nav(&f, NAV_ACCEPT);
+        CHECK(g->dialog == CONFIRM && !g->option);
+        if (confirm) front_nav(&f, NAV_RIGHT);
+        front_nav(&f, NAV_ACCEPT);
+        SDL_PathInfo info;
+        CHECK(g->dialog == BROWSE_CLIPS && SDL_GetPathInfo(path, &info) == !confirm);
+    }
+    gallery_poll(&f, true);
+    CHECK(g->count == 2);
+    CHECK(SDL_RemovePath("replays/new.azclip"));
+    g->refresh = true;
+    gallery_poll(&f, true);
+    CHECK(g->count == 1 && g->cards[0].valid && g->at == 0);
+    CHECK(press(&f, NAV_BACK, SCREEN_EXTRAS));
+    front_close(&f);
+    return true;
+}
+
 int main(void)
 {
-    if (!settings() || !adoption() || !image() || !materials() || !menus() || !browsing()) return 1;
+    if (!settings() || !adoption() || !image() || !materials() || !menus() || !browsing() || !replay_files()) return 1;
     puts("Settings, earlier files, image check, menus and file list passed");
     return 0;
 }
