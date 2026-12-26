@@ -1,18 +1,43 @@
 # Several fighters at once
 
 What it takes to have more than one SOUL fighter in the game: as opponents, as Shang Tsung's morphs, and as a second
-player, here or over a network. The first stage is built and in the application. The rest is a plan with its evidence.
+player, here or over a network. The current implementation is summarized first.
+The original investigation and roadmap below describe the earlier prototype.
 
 *Seen* means that it ran in this campaign. *Read* means that the recovered code says so. *Plan* is neither yet.
 
-* [What works now](#what-works-now)
+* [Gemini I](#gemini-i)
+* [First SOUL prototype](#first-soul-prototype)
 * [What a fighter is made of](#what-a-fighter-is-made-of)
 * [Findings, one by one](#findings-one-by-one)
 * [Architecture](#architecture)
 * [Roadmap](#roadmap)
 * [Try it](#try-it)
 
-## What works now
+## Gemini I
+
+[Training](../absolute-zero/RUN.md#training) and new games with an imported
+Temple rival use the two-fighter dispatcher. The same installed character
+can fill both positions. Both can run their own attacks, combo trees and
+specials. The earlier visual replacement path remains for older replays.
+The broad enemy substitution experiment below still tests bodies only.
+
+* **Immutable resources** come from the loadout. The stage owns the writable
+  regions and [two live bindings](../absolute-zero/soul/fighters.c). A
+  child records its owner's generation. Controller recycling removes its
+  previous binding. A stale generation stops the child on dispatch.
+* **Runtime state** includes separate action notes, inputs, meters, normal
+  strike records where they could alias and choices for the opponent. The
+  second sound set extends the session bank. Each side has its own shot class.
+* **Scope** is one player and one opponent. A private scripted pad exercises
+  the second input path. The public game uses a decision policy for that
+  position. Multi-ally targeting, indexed physical devices, two-pad recording
+  and full command parity remain open.
+
+See [the capability table and handoff](campaigns/gemini/gemini1.md) for
+the tested range, adaptations and reproduction steps.
+
+## First SOUL prototype
 
 [Prometheus IV](campaigns/prometheus/prometheus4.md) supersedes the memory
 budget and rollback proposal below. Its tests load 32 independent bodies
@@ -35,7 +60,7 @@ as the game's Scorpion does: walks, blocks, punches, kicks, throws, falls, gets 
 | Opening, ice, defeat by a punch and by an uppercut | looked at |
 | Every enemy of Wind, Water, Fire and Fortress replaced by the stand-in (an experiment, not in the menus) | they walk, climb, fall and die there. Up to two were alive at once, from one body |
 
-**What he doesn't have** are his special moves, combos and sounds. That is [stage 2](#roadmap).
+This prototype lacked his special moves, combos and sounds. See the original [roadmap](#roadmap) and the [current implementation](#gemini-i).
 
 ## What a fighter is made of
 

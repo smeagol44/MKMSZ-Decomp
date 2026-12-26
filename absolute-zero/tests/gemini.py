@@ -86,13 +86,21 @@ def practice():
     full = fight("4:1:0", "160:0", "67", "--drop", ",".join(f"{i}:1" for i in range(60, 69)), fails=True)
     assert "floor ff" in full, full
     # These are the N64 popup counts, which need not equal the number of buttons.
-    for body, buttons, gap, hits, xp in (("9", "20 20", 7, 2, 3), ("1b", "10 10 8010", 7, 3, 5),
+    for body, buttons, gap, hits, xp in (("9", "20 20", 7, 2, 3), ("9", "10 10 80 40 20", 6, 5, 9),
+                                       ("11", "20 10 10 10", 5, 4, 7), ("1b", "10 10 8010", 7, 3, 5),
                                        ("1b", "20 10", 5, 2, 3), ("1c", "10 4010 10 10", 7, 3, 5),
-                                       ("4", "20 20 4010 10 80 80 8010", 5, 6, 12)):
+                                       ("1c", "20 10 10", 5, 3, 5)):
         tape = "62:0," + "".join(f"2:{k},{gap - 2}:0," for k in buttons.split()) + "120:0"
-        extra = ("--character", jax) if body == "4" else ()
-        out = fight(body + ":1:0", tape, "155", *near, *extra)
+        out = fight(body + ":1:0", tape, "155", *near)
         assert f"hits {hits} xp {xp}" in out and "hp 83 act 303" in out, out
+    # Same Jax string. On Monk, compare the airborne reaction and recovery.
+    # On Fast Monk the fifth hit kills on Normal, cutting the string short.
+    tape = "62:0,2:20,3:0,2:20,3:0,2:4010,3:0,2:10,3:0,2:80,3:0,2:80,3:0,2:8010,120:0"
+    for kind, rules, hp, xp in (("1", normal, 30, 12), ("1", (), 83, 12), ("a", (), 41, 48)):
+        out = fight("4:" + kind + ":0", tape, "110,155", *near, "--character", jax, *rules)
+        assert f"hp {hp} act 503 y -67" in out and f"hp {hp} act 303" in out and f"hits 6 xp {xp}" in out, out
+    ko = fight("4:a:0", tape, "110", *near, "--character", jax, *normal)
+    assert "hp 0 act 502" in ko and "hits 5 xp 20" in ko, ko
     for kind in ("b", "c", "d", "e", "13", "1b", "1c"):
         out = fight(kind + ":1:0", "70:0,3:14,126:0", "74,195", *normal)
         assert "74 stage 0 act 603" in out and "195 stage 0 act 303" in out and "xp 7355" in out, out
