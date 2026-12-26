@@ -1,6 +1,6 @@
 name: Verify without game files
 # Delta XI (docs/engineering/ci.md): one run per pull request revision, superseded runs
-# cancelled, and the three whole-tree report jobs reuse an earlier result only when every
+# cancelled, and the five report jobs reuse an earlier result only when every
 # non-Markdown input in the isolated report tree and the runner toolchain match. Main, the
 # weekly run and a manual run always measure afresh.
 on:
@@ -87,6 +87,7 @@ jobs:
       - run: gcc --version && clang --version
       - name: Fingerprint the inputs
         id: inputs
+        shell: bash
         run: python3 tools/ci_inputs.py digest --isolated --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
       - name: Look for a result of identical inputs
         id: cache
@@ -150,6 +151,7 @@ jobs:
       - run: gcc --version && clang --version
       - name: Fingerprint the inputs
         id: inputs
+        shell: bash
         run: python3 tools/ci_inputs.py digest --isolated --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
       - name: Look for a result of identical inputs
         id: cache
@@ -228,6 +230,7 @@ jobs:
       - run: gcc --version && clang --version && ld.lld --version && wasm-ld --version && llvm-nm --version && node --version
       - name: Fingerprint the inputs
         id: inputs
+        shell: bash
         run: python3 tools/ci_inputs.py digest --isolated --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
       - name: Look for a result of identical inputs
         id: cache

@@ -1,14 +1,16 @@
 # Continuous integration
 
-Three workflows check every pull request against `main`. None of them reads a
-ROM, an extracted asset or any other private media. [Delta XI](../campaigns/delta/delta11.md)
-measured them and made them faster without removing a check.
+See [the iteration guide](iteration.md) for local checks and [Atlas VI](../campaigns/atlas/atlas6.md)
+for current measurements. Every workflow uses a checkout without private
+media. Only Verify and the tracker run on every PR targeting main.
 
 | Workflow | When it runs | Jobs |
 |---|---|---|
 | [Verify without game files](../../.github/workflows/verify.yml) | every pull request revision; every push to `main`; Mondays at 05:23 UTC; by hand | `verify (toolchain)`, `verify (matching)`, `verify (other)`, `native-readiness`, `dependency-core`, `platform-foundations (abi)`, `(declarations)`, `(services)`, `platform-foundations`, `verify-result` |
 | [Absolute Zero tracker](../../.github/workflows/tracker.yml) | every pull request revision; every push to `main` | `validate`; `publish` on `main` only |
 | [Native checks](../../.github/workflows/native.yml) | pull requests that touch `byward/`, `absolute-zero/`, `src/n64/`, the configuration that the lifter reads or the Delta VI and VII tools | `byward`, three compiler contracts, `linux-appimage`, `steam-runtime` |
+| [Archipelago](../../.github/workflows/archipelago.yml) | client, world, shared build and workflow paths | `multiworlds`, `windows-certificates` |
+| [Release](../releases.md) | release paths on a PR or explicit dispatch | plan, Verify, Native checks, Archipelago, assembly and owner-authorized publication only |
 
 A new push to a pull request cancels that pull request's runs that are still
 going. Runs on `main` are never cancelled, so every merge is verified. A branch
@@ -39,45 +41,67 @@ workflow by hand with **Run workflow**, which always measures afresh.
   and its `byward_lift` test build with GCC, Clang and ClangCL. The SDK image of
   `steam-runtime` has too old a Python, so the job generates `lifted.c` on the
   runner and passes it as `BYWARD_LIFT_SOURCE`.
-- `verify-result`: green only when every job above succeeded. It is the one
+- `verify-result` covers every Verify job, including all three unit-test shards. It is the one
   stable name to require in branch protection.
 
 ## Reuse of an identical result
 
-The whole-tree report jobs (`native-readiness`, `dependency-core` and the three
-`platform-foundations` parts) depend only on the tracked files they read and on
-the runner's toolchain. [tools/ci_inputs.py](../../tools/ci_inputs.py) hashes
-both: the path, mode and Git object id of every tracked file except Markdown,
-and the runner image version with the version of every compiler, linker,
-Node.js, Python and installed Python package the jobs use. On a pull request a
-job restores an earlier result only under that exact digest, checks the stored
-files against the digest and file hashes recorded by the run that produced
-them, prints that run's link and its summary, and uploads the same artifact.
-Anything else measures again.
+Only the five console report jobs can reuse a measurement. These are
+`native-readiness`, `dependency-core` and the three `platform-foundations`
+parts. They compile and analyze the historical console tree. They have
+no dependency on the game application or the engine.
 
-The rules that keep a reused result from hiding a regression:
+- These five jobs use a non-cone sparse checkout that physically omits
+  `absolute-zero/` and `byward/`. [ci_inputs.py](../../tools/ci_inputs.py)
+  refuses `--isolated` if either path exists, including a symlink. The default
+  full-tree mode has a separate digest. Restore the full checkout and remove
+  both `--isolated` options before adding a native dependency to a report.
+- The key includes job, schema, isolation mode, paths, modes and blob IDs of
+  all other tracked files except Markdown, the runner image and probes of
+  the compilers, linkers, Node.js, Python and installed Python packages.
+  The dependency report fixes Python's hash seed so ties in its reference
+  counts have a repeatable order.
+- Each fresh run still audits tracked excluded files opened by Python or
+  passed as subprocess arguments. A violation fails the job. The workflow
+  saves a result only on success. On an exact hit it checks provenance,
+  report JSON and file hashes, prints the producing run and reuploads the
+  evidence. Missing or damaged results are measured again. The platform
+  join checks the parts on every run.
+- Only ordinary PRs may reuse results. Main, scheduled, manual and release
+  calls (including rehearsals) always measure again. Unit tests, native
+  tests and tracker validation never reuse test outcomes. Their checkouts
+  remain complete.
 
-1. **Only identical inputs.** Any change to a C file, header, tool, test,
-   workflow, requirement, configuration file or the runner image measures again.
-   A Markdown edit is the only change that keeps the digest.
-2. **The exclusion is proved on every measurement.** `ci_inputs.py run` executes
-   the tool under a Python audit hook. If the tool opens a tracked Markdown
-   file, or passes one to a subprocess, the job fails and asks for the
-   exclusion to be removed.
-3. **Only successful, audited measurements are stored.** A failed or cancelled
-   measurement stores nothing.
-4. **Only pull requests reuse.** Pushes to `main`, the weekly run and runs
-   started by hand always measure and then store their results. GitHub limits a
-   pull request to its own stored results and those of `main`, so one pull
-   request never sees another's.
-5. **The unit tests never reuse.** The unit tests read Markdown (the link check and
-   the tracker tests), so they run on every revision.
+## Build inputs and test scheduling
 
-A typical case: a review correction to a report on a pull request whose code
-already passed. The report jobs reuse their results in seconds, while `verify`
-and the tracker run in full.
+The [native cache action](../../.github/actions/native-cache/action.yml)
+keeps downloaded archives outside build trees. Each configuration extracts
+its own dependencies through the original CMake URL and SHA-256 checks.
+The archive key includes OS, profile and dependency declarations. Old keys
+can supply downloads for revalidation. Python setup caches downloads, then
+runs the existing installs. No installed virtual environment is restored.
 
-## Measured times
+Linux jobs use a hash-pinned ccache executable, with a 128 MB limit per
+profile. A runner image, SDK digest where applicable, architecture and
+profile separate stores. Source hashes choose a snapshot. On a prefix hit,
+ccache itself still checks the compiler contents, options and preprocessed
+input for every object. Direct mode is off. Unsupported precompiled-header
+work runs normally. The job log ends with cache statistics. Manual and
+release builds use lookup-only mode so no compiler cache is downloaded.
+Windows retains Visual Studio and ClangCL and shares only downloads.
+Never cache a build directory, AST pickle, package, game file, profile,
+test output or private data in these caches.
+
+CTest runs all registrations with four workers. The longer shell test
+starts early. Its existing private working folder and each other test's
+separate outputs keep the runs independent. Give any new tests that share
+a mutable resource their own directories or use a CTest resource lock.
+Window, pacing, audio, sanitizer, package, real server and certificate
+checks keep their separate commands and pass criteria. Steam pulls its two
+pinned SDKs during lifting and compilation, checking completion before use.
+
+## Historical Delta XI times
+
 
 Wall time from the start of a pull request run to its last job, on GitHub's
 `ubuntu-24.04` runners. Before: Delta X's last revision
@@ -125,5 +149,5 @@ change.
    run on `main` checks the merged tree in any case.
 3. Turn on "Automatically delete head branches", so merged branches do not
    accumulate.
-4. Keep the default Actions cache limit (10 GB). A stored result is a few
-   hundred kilobytes; unused ones expire after seven days.
+4. Monitor cache size and eviction in Actions. A missing cache must always
+   be recoverable from the pinned upstream inputs and a fresh measurement.
