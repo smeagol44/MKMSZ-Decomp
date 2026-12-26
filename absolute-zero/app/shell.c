@@ -26,15 +26,16 @@ static void open_dialog(Shell *s, bool packages)
 {
     s->front.packages = packages;
     /* A system dialog can't be used with a pad. */
-    if (s->front.screen == SCREEN_HUB && s->front.input == INPUT_PAD) {
+    if ((s->front.screen == SCREEN_HUB || front_editor(&s->front)) && s->front.input == INPUT_PAD) {
         front_browse(&s->front);
         return;
     }
     static const SDL_DialogFileFilter filters[] = {{"Nintendo 64 image", "z64;Z64;n64;v64"}, {"All files", "*"}};
+    static const SDL_DialogFileFilter yaml[] = {{"Player YAML", "yaml;yml;YAML;YML"}, {"All files", "*"}};
     static const SDL_DialogFileFilter characters[] = {{"Character", "soul"}, {"All files", "*"}};
     if (s->dialog) return;
     s->dialog = true;
-    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, packages ? characters : filters, SDL_arraysize(filters), NULL, false);
+    SDL_ShowOpenFileDialog(dialog_done, NULL, s->window, front_editor(&s->front) ? yaml : packages ? characters : filters, SDL_arraysize(filters), NULL, false);
 }
 
 static void save(Shell *s)
@@ -290,7 +291,7 @@ static bool assign(Shell *s, const SDL_Event *e)
 static void key_event(Shell *s, const SDL_KeyboardEvent *key)
 {
     int nav;
-    if (typed(s, key)) return;
+    if (front_edit_key(&s->front, key) || typed(s, key)) return;
     switch (key->scancode) {
     case SDL_SCANCODE_UP: nav = NAV_UP; break;
     case SDL_SCANCODE_DOWN: nav = NAV_DOWN; break;
@@ -339,6 +340,7 @@ void shell_event(Shell *s, const SDL_Event *e)
     switch (e->type) {
     case SDL_EVENT_KEY_DOWN: key_event(s, &e->key); break;
     case SDL_EVENT_TEXT_INPUT:
+        if (s->front.editing) front_text(&s->front, e->text.text);
         for (const char *c = e->text.text; s->front.screen == SCREEN_HUB && *c; ++c) hub_type(&s->desk.hub, *c);
         break;
     case SDL_EVENT_MOUSE_MOTION:
@@ -436,7 +438,7 @@ Request shell_step(Shell *s, Play *game)
 /* The system's keyboard, on a screen or not, while something is typed. */
 static void follow_typing(Shell *s)
 {
-    const bool now = s->front.screen == SCREEN_HUB && s->desk.hub.typing;
+    const bool now = s->front.editing || (s->front.screen == SCREEN_HUB && s->desk.hub.typing);
     if (now == s->typing) return;
     s->typing = now;
     if (now) SDL_StartTextInput(s->window);
@@ -527,6 +529,9 @@ Play *shell_menu(Shell *s)
         }
         switch (r) {
         case REQUEST_DIALOG: open_dialog(s, false); break;
+        case REQUEST_READ_PLAYER:
+        case REQUEST_EXPORT_PLAYER:
+        case REQUEST_PLAYERS_FOLDER: player_file(&s->front, r, s->profile.folder); break;
         case REQUEST_CHECK: {
             if (s->front.trilogy) {
                 front_checked(&s->front, desk_install(&s->desk, s->front.path) ? NULL :
@@ -643,6 +648,10 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
         {"binds-waiting", {NAV_ACCEPT}, 1, .3f},
         {"gameplay", {NAV_BACK, NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 5, 1},
         {"extras", {NAV_BACK, NAV_BACK, NAV_DOWN, NAV_ACCEPT}, 4, 1},
+        {"player-yaml", {NAV_DOWN, NAV_ACCEPT}, 2, 1},
+        {"player-game", {NAV_DOWN, NAV_DOWN, NAV_DOWN, NAV_ACCEPT, NAV_DOWN}, 5, 1},
+        {"player-traps", {NAV_BACK, NAV_DOWN, NAV_ACCEPT, NAV_DOWN}, 4, 1},
+        {"player-common", {NAV_BACK, NAV_DOWN, NAV_ACCEPT, NAV_DOWN, NAV_DOWN}, 5, 1},
     };
     (void)window;
     if (!SDL_CreateDirectory(folder)) return false;

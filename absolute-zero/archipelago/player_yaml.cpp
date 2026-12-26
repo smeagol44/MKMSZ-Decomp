@@ -57,7 +57,7 @@ const PlayerOption options[] = {
     TEXT("exclude_locations","Exclude locations","Keep progression away from these locations. Example [Wind cleared]","[]"),
     TEXT("priority_locations","Priority locations","Favor progression here. Example [Temple elevator]","[]"),
     TEXT("item_links","Item links","Share items. Example [{name: Team, item_pool: [Keys], replacement_item: Potion}]","[]"),
-    TEXT("plando_items","Planned items","Requires host permission. Example [{item: Potion, location: Temple elevator}]","[]"),
+    TEXT("plando_items","Planned items","Local placements require host permission. Example [{item: Potion, location: Temple elevator}]","[]"),
 };
 static_assert(sizeof options / sizeof *options == Y_COUNT);
 #undef TEXT
@@ -118,6 +118,96 @@ void require_list(const Node &node)
     if (node.kind != Node::List) fail("Use a list in square brackets.");
 }
 
+bool plain(const Node &n, const char *word)
+{
+    return n.kind == Node::Scalar && !n.quoted && n.text == word;
+}
+
+void object(const Node &n, const std::set<string> &keys)
+{
+    if (n.kind != Node::Map) fail("Each entry must be a mapping.");
+    for (const auto &k : n.keys)
+        if (!keys.count(k)) fail("Unsupported field " + k);
+}
+
+void flag(const Node &n)
+{
+    if (!plain(n, "true") && !plain(n, "false")) fail("Use true or false without quotes.");
+}
+
+void placements(const Node &entry)
+{
+    object(entry, {"item", "items", "location", "locations", "from_pool", "force", "percentage", "count", "world"});
+    if (entry.find("world") && !plain(*entry.find("world"), "false"))
+        fail("The editor supports placements in your own world only.");
+    for (bool where : {false, true}) {
+        auto one = entry.find(where ? "location" : "item");
+        auto many = entry.find(where ? "locations" : "items");
+        if ((!one && !many) || (one && many)) fail("Specify items and locations once each.");
+        auto check = [where](const Node &n) {
+            const auto v = n.scalar();
+            if (where && !in(v, places) && !in(v, areas)) fail("Unknown location " + v);
+            if (!where && !in(v, items) && !in(v, groups)) fail("Unknown item " + v);
+        };
+        if (one) check(*one);
+        else {
+            if (many->kind != Node::List || many->children.empty()) fail("Use nonempty item and location lists.");
+            for (auto &v : many->children) check(v);
+        }
+    }
+    if (auto v = entry.find("from_pool")) flag(*v);
+    if (auto v = entry.find("force"); v && v->scalar() != "silent") flag(*v);
+    for (auto key : {"percentage", "count"}) {
+        if (auto v = entry.find(key)) {
+            const bool count = key[0] == 'c';
+            if (v->quoted || v->kind != Node::Scalar) fail("Use whole numbers for count and percentage.");
+            const int n = number(v->text, count ? 1 : 0, count ? 92 : 100);
+            if (count && n > 1 && (entry.find("item") || entry.find("location")))
+                fail("A count above one needs lists of items and locations.");
+        }
+    }
+}
+
+using Pool = std::set<string>;
+Pool expand(const Node *n)
+{
+    Pool result;
+    if (!n) return result;
+    require_list(*n);
+    for (auto &v : n->children) {
+        const auto name = v.scalar();
+        if (in(name, items)) result.insert(name);
+        else if (in(name, groups)) {
+            for (const auto &member : members)
+                if (name == member.group) result.insert(member.item);
+        } else fail("Unknown pool item " + name);
+    }
+    return result;
+}
+
+void links(const Node &entry, Pool &seen)
+{
+    object(entry, {"name", "item_pool", "exclude", "local_items", "non_local_items", "replacement_item",
+                   "link_replacement", "skip_if_solo"});
+    auto name = entry.find("name"), pool = entry.find("item_pool"), replacement = entry.find("replacement_item");
+    if (!name || !pool || !replacement) fail("A link needs name, item_pool and replacement_item.");
+    const auto title = name->scalar();
+    if (title.empty() || title.size() > 16 || title.front() == ' ' || title.back() == ' ' ||
+        title.find_first_of("\r\n\t") != string::npos || !seen.insert(title).second ||
+        (!name->quoted && name->flow() == title))
+        fail("Use unique link names of 1 to 16 bytes.");
+    if (!plain(*replacement, "null") && !in(replacement->scalar(), items))
+        fail("Use a single replacement item or null.");
+    for (auto key : {"link_replacement", "skip_if_solo"})
+        if (auto v = entry.find(key); v && !plain(*v, "null")) flag(*v);
+    Pool all = expand(pool);
+    for (auto &v : expand(entry.find("exclude"))) all.erase(v);
+    if (all.empty()) fail("An item link needs a nonempty pool.");
+    const auto local = expand(entry.find("local_items"));
+    for (auto &v : expand(entry.find("non_local_items")))
+        if (all.count(v) && local.count(v)) fail("Conflicting linked preferences for " + v);
+}
+
 void structured(int i, const Node &n)
 {
     if (i == Y_START || i == Y_POOL) {
@@ -129,16 +219,11 @@ void structured(int i, const Node &n)
         return;
     }
     require_list(n);
+    Pool seen;
     for (const auto &entry : n.children) {
-        if (i == Y_LINKS) {
-            const Node *name = entry.find("name"), *pool = entry.find("item_pool");
-            if (!name || name->scalar().empty() || !pool || !entry.find("replacement_item"))
-                fail("An item link needs name, item_pool and replacement_item.");
-            structured(Y_LOCAL, *pool);
-        } else if (i == Y_PLANDO) {
-            if ((!entry.find("item") && !entry.find("items")) || (!entry.find("location") && !entry.find("locations")))
-                fail("Specify items and locations for each planned placement.");
-        } else {
+        if (i == Y_LINKS) links(entry, seen);
+        else if (i == Y_PLANDO) placements(entry);
+        else {
             auto v = entry.scalar();
             if (i >= Y_LOC_HINTS) {
                 if (!in(v, places) && !in(v, areas) && v != "Everywhere") fail("Unknown location " + v);
@@ -202,6 +287,8 @@ void validate(const PlayerSheet &s)
     const auto &v = s.values;
     if (v[Y_CHANCE] != "0" && v[Y_ICE] == "0" && v[Y_DRAIN] == "0" && v[Y_REVERSED] == "0")
         fail("Set a positive trap weight or turn trap chance off.");
+    for (const auto &link : player::parse(v[Y_LINKS].data(), v[Y_LINKS].size()).children)
+        if (link.find("name")->text == v[Y_NAME]) fail("Use a link name different from your player name.");
     for (int i : {Y_LOCAL, Y_EXCLUDE}) {
         const auto a = player::parse(v[i].data(), v[i].size());
         const auto b = player::parse(v[i+1].data(), v[i+1].size());
@@ -228,7 +315,9 @@ void load(PlayerSheet &s, const Node &root)
         if (k == "name") assign(s, Y_NAME, n);
         else if (k == "description") assign(s, Y_DESCRIPTION, n);
         else if (k == "requires") {
-            if (n.keys.size() != 1 || !n.find("version")) fail("Only a generator version is supported in requires.");
+            object(n, {"version", "plando"});
+            if (n.find("plando") && n.find("plando")->scalar() != "items") fail("Only item plando is supported.");
+            if (!n.find("version")) continue;
             s.requires_version = n.find("version")->scalar();
             if (s.requires_version.empty() || s.requires_version.find_first_not_of("0123456789.") != string::npos)
                 fail("Invalid generator version.");
@@ -335,7 +424,8 @@ bool sheet_export(const PlayerSheet *s, char *out, char *error)
         validate(*s);
         const auto &v = s->values;
         string text = "name: " + player::quote(v[Y_NAME]) + "\ndescription: " + player::quote(v[Y_DESCRIPTION]) +
-                      "\ngame: " + game + "\nrequires:\n  version: " + player::quote(s->requires_version) + "\n\n" + game + ":\n";
+                      "\ngame: " + game + "\nrequires:\n  version: " + player::quote(s->requires_version) +
+                      (v[Y_PLANDO] == "[]" ? "" : "\n  plando: items") + "\n\n" + game + ":\n";
         for (int i = Y_GOAL; i < Y_COUNT; ++i) {
             if (i == Y_REVERSED) text += "  trap_weights:\n";
             if (sheet_structured(i) && v[i] == options[i].initial) continue;

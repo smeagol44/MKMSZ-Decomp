@@ -408,6 +408,39 @@ static bool menus(void)
         CHECK(f.screen == doors[i].outside && f.rows[f.selected].item == doors[i].second && press(&f, NAV_BACK, SCREEN_MAIN));
     }
 
+    /* A draft belongs to Extras. A failed edit or import leaves it alone,
+     * exporting twice keeps both files, and the Play door is unaffected. */
+    CHECK(choose(&f, ITEM_EXTRAS, 0) && press(&f, NAV_ACCEPT, SCREEN_EXTRAS));
+    CHECK(choose(&f, ITEM_YAML, 0) && press(&f, NAV_ACCEPT, SCREEN_YAML) && fits(&f));
+    CHECK(press(&f, NAV_ACCEPT, SCREEN_YAML) && f.editing);
+    front_text(&f, "Bi-Han");
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(!f.editing && !strcmp(sheet_value(f.player, Y_NAME), "Bi-Han"));
+    CHECK(choose(&f, ITEM_PRESET, 0));
+    front_nav(&f, NAV_RIGHT);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(!strcmp(sheet_value(f.player, Y_REQUIRED), "5"));
+    for (int i = SCREEN_YAML_GAME; i <= SCREEN_YAML_COMMON; ++i) {
+        CHECK(choose(&f, ITEM_GROUP, i) && press(&f, NAV_ACCEPT, (Screen)i) && fits(&f));
+        CHECK(press(&f, NAV_BACK, SCREEN_YAML));
+    }
+    CHECK(choose(&f, ITEM_EXPORT_PLAYER, 0));
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_EXPORT_PLAYER);
+    player_file(&f, REQUEST_EXPORT_PLAYER, "./");
+    CHECK(f.good && SDL_GetPathInfo("Archipelago/player-Bi-Han-001.yaml", NULL));
+    player_file(&f, REQUEST_EXPORT_PLAYER, "./");
+    CHECK(f.good && SDL_GetPathInfo("Archipelago/player-Bi-Han-002.yaml", NULL));
+    sheet_preset(f.player, 0);
+    front_offer(&f, "Archipelago/player-Bi-Han-001.yaml");
+    CHECK(front_take(&f) == REQUEST_READ_PLAYER);
+    player_file(&f, REQUEST_READ_PLAYER, NULL);
+    CHECK(f.good && !strcmp(sheet_value(f.player, Y_REQUIRED), "5"));
+    front_offer(&f, "missing.yml");
+    player_file(&f, front_take(&f), NULL);
+    CHECK(!f.good && !strcmp(sheet_value(f.player, Y_NAME), "Bi-Han"));
+    CHECK(press(&f, NAV_BACK, SCREEN_EXTRAS) && press(&f, NAV_BACK, SCREEN_MAIN));
+
     /* The story leads to the splash, which waits for the load. */
     CHECK(choose(&f, ITEM_PLAY, 0) && press(&f, NAV_ACCEPT, SCREEN_PLAY) && choose(&f, ITEM_STORY, 0) && press(&f, NAV_ACCEPT, SCREEN_HUB));
     front_story(&f);

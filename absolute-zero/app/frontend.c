@@ -45,6 +45,20 @@ static void add_page(Front *f, Page page)
     if (page == PAGE_CONTROLS) add(f, ITEM_DEFAULTS, "Restore defaults");
 }
 
+bool front_editor(const Front *f)
+{
+    return f->screen >= SCREEN_YAML && f->screen <= SCREEN_YAML_COMMON;
+}
+
+static void fields(Front *f, int first, int end)
+{
+    for (int i = first; i < end; ++i) {
+        const PlayerOption *o = sheet_option(i);
+        add_number(f, ITEM_FIELD, o->title, i);
+        f->rows[f->count - 1].steps = o->low != o->high;
+    }
+}
+
 void front_refresh(Front *f)
 {
     f->count = 0;
@@ -68,6 +82,27 @@ void front_refresh(Front *f)
         break;
     case SCREEN_EXTRAS:
         add(f, ITEM_SOUL, "S.O.U.L.");
+        add(f, ITEM_YAML, "Archipelago");
+        add(f, ITEM_BACK, "Back");
+        break;
+    case SCREEN_YAML:
+        fields(f, Y_NAME, Y_GOAL);
+        add(f, ITEM_PRESET, "Apply preset");
+        f->rows[f->count - 1].steps = true;
+        add_number(f, ITEM_GROUP, "Game settings", SCREEN_YAML_GAME);
+        add_number(f, ITEM_GROUP, "Traps and DeathLink", SCREEN_YAML_TRAPS);
+        add_number(f, ITEM_GROUP, "Shared options", SCREEN_YAML_COMMON);
+        add(f, ITEM_READ_PLAYER, "Import YAML");
+        add(f, ITEM_EXPORT_PLAYER, "Export YAML");
+        add(f, ITEM_PLAYERS_FOLDER, "Open player folder");
+        add(f, ITEM_BACK, "Back");
+        break;
+    case SCREEN_YAML_GAME:
+    case SCREEN_YAML_TRAPS:
+    case SCREEN_YAML_COMMON:
+        if (f->screen == SCREEN_YAML_GAME) fields(f, Y_GOAL, Y_CHANCE);
+        if (f->screen == SCREEN_YAML_TRAPS) fields(f, Y_CHANCE, Y_BALANCE);
+        if (f->screen == SCREEN_YAML_COMMON) fields(f, Y_BALANCE, Y_COUNT);
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_OPTIONS:
@@ -147,6 +182,15 @@ const char *front_note(const Front *f)
     case ITEM_STORY: return "The original campaign, with any character you have";
     case ITEM_RANDOMIZER: return "Eight open stages. Keys, powers and items lie somewhere else each time";
     case ITEM_ARCHIPELAGO: return "The Randomizer with others over the net, each in a game of their own";
+    case ITEM_YAML: return "Prepare a player YAML for the host. Connect under Play, Archipelago";
+    case ITEM_FIELD: return sheet_option(f->rows[f->selected].number)->help;
+    case ITEM_GROUP: return f->rows[f->selected].number == SCREEN_YAML_GAME ? "Choose how to win, open stages and earn powers." :
+                            f->rows[f->selected].number == SCREEN_YAML_TRAPS ? "Set trap frequency and decide whether to share deaths." :
+                            "Balance progression, choose items and locations, and plan placements.";
+    case ITEM_PRESET: return "Choose with left and right. Apply to reset all options while keeping your player name.";
+    case ITEM_READ_PLAYER: return "Open or drop a single player file to replace this draft. The original file stays untouched.";
+    case ITEM_EXPORT_PLAYER: return "Write a new file in your Archipelago folder. Give that YAML to the host before generation.";
+    case ITEM_PLAYERS_FOLDER: return "Find exported YAML files in your AbsoluteZero data folder, under Archipelago.";
     case ITEM_SOUL: return "Scriptable Object & Unit Loader: import characters and manage them";
     case ITEM_SETTING: return setting_note(f->prefs, f->rows[f->selected].setting);
     default: return "";
@@ -183,6 +227,7 @@ void front_close(Front *f)
     forget_entries(f);
     SDL_free(f->folder);
     SDL_free(f->path);
+    sheet_delete(f->player);
     *f = (Front){0};
 }
 
@@ -201,6 +246,7 @@ static bool put_entry(Front *f, const char *name, const char *path, bool folder)
 static bool wanted(const Front *f, const char *name)
 {
     const char *dot = strrchr(name, '.');
+    if (f->picker == SCREEN_YAML) return dot && (!SDL_strcasecmp(dot, ".yaml") || !SDL_strcasecmp(dot, ".yml"));
     if (f->picker == SCREEN_HUB && f->packages) return dot && !SDL_strcasecmp(dot, SOUL_ENDING);
     return dot && (!SDL_strcasecmp(dot, ".z64") || !SDL_strcasecmp(dot, ".n64") || !SDL_strcasecmp(dot, ".v64"));
 }
@@ -298,18 +344,23 @@ static void open_parent(Front *f)
 
 void front_browse(Front *f)
 {
-    if (f->screen != SCREEN_ROM && f->screen != SCREEN_HUB) return;
+    if (f->screen != SCREEN_ROM && f->screen != SCREEN_HUB && f->screen != SCREEN_YAML) return;
     f->picker = f->screen;
     go(f, SCREEN_BROWSE);
 }
 
 void front_offer(Front *f, const char *path)
 {
-    if (f->checking || f->screen >= SCREEN_PAUSE) return;
+    if (f->checking || f->editing || f->screen >= SCREEN_PAUSE) return;
     char *copy = SDL_strdup(path);
     if (!copy) return;
     SDL_free(f->path);
     f->path = copy;
+    if (front_editor(f) || (f->screen == SCREEN_BROWSE && f->picker == SCREEN_YAML)) {
+        f->request = REQUEST_READ_PLAYER;
+        if (f->screen != SCREEN_YAML) go(f, SCREEN_YAML);
+        return;
+    }
     if (f->screen == SCREEN_HUB || (f->screen == SCREEN_BROWSE && f->picker == SCREEN_HUB)) {
         f->request = REQUEST_IMPORT;
         if (f->screen == SCREEN_BROWSE) go(f, SCREEN_HUB);
@@ -416,6 +467,10 @@ static void leave(Front *f)
         if (f->folder) open_parent(f);
         else go(f, f->picker);
         break;
+    case SCREEN_YAML: say(f, NULL, false); go(f, SCREEN_EXTRAS); break;
+    case SCREEN_YAML_GAME:
+    case SCREEN_YAML_TRAPS:
+    case SCREEN_YAML_COMMON: say(f, NULL, false); go(f, SCREEN_YAML); break;
     case SCREEN_PLAY:
     case SCREEN_EXTRAS: go(f, SCREEN_MAIN); break;
     case SCREEN_OPTIONS:
@@ -453,6 +508,12 @@ void front_assign(Front *f, bool on_pad, int code)
 
 static void change(Front *f, const Row *row, int direction)
 {
+    if (front_editor(f)) {
+        if (row->item == ITEM_PRESET) f->preset = (f->preset + direction + PLAYER_PRESETS) % PLAYER_PRESETS;
+        else sheet_step(f->player, row->number, direction);
+        say(f, NULL, false);
+        return;
+    }
     f->setting = row->setting;
     setting_step(f->prefs, row->setting, direction);
     f->request = REQUEST_SETTING;
@@ -492,6 +553,30 @@ static void activate(Front *f)
     case ITEM_STORY: go_in(f, HUB_TALE); break;
     case ITEM_RANDOMIZER: go_in(f, HUB_HOME); break;
     case ITEM_ARCHIPELAGO: go_in(f, HUB_NET); break;
+    case ITEM_YAML:
+        if (!f->player) f->player = sheet_new();
+        if (f->player) {
+            say(f, NULL, false);
+            go(f, SCREEN_YAML);
+        } else say(f, "Unable to allocate a new player.", false);
+        break;
+    case ITEM_GROUP: say(f, NULL, false); go(f, (Screen)row->number); break;
+    case ITEM_PRESET:
+        sheet_preset(f->player, f->preset);
+        say(f, "Preset applied. Check your player name before exporting.", true);
+        break;
+    case ITEM_FIELD:
+        SDL_strlcpy(f->draft, sheet_value(f->player, row->number), sizeof f->draft);
+        f->caret = SDL_strlen(f->draft);
+        f->editing = f->replace = true;
+        say(f, NULL, false);
+        break;
+    case ITEM_READ_PLAYER:
+        if (f->input == INPUT_PAD) front_browse(f);
+        else f->request = REQUEST_DIALOG;
+        break;
+    case ITEM_EXPORT_PLAYER: f->request = REQUEST_EXPORT_PLAYER; break;
+    case ITEM_PLAYERS_FOLDER: f->request = REQUEST_PLAYERS_FOLDER; break;
     case ITEM_SOUL: go_in(f, HUB_SOUL); break;
     case ITEM_EXTRAS:
         say(f, NULL, false);
@@ -560,6 +645,7 @@ static void choose(Front *f, int row)
     const int before = f->selected;
     f->selected = SDL_clamp(row, 0, SDL_max(front_rows(f) - 1, 0));
     if (f->selected != before) {
+        if (front_editor(f)) say(f, NULL, false);
         f->settled = 0;
         f->cue = CUE_MOVE;
     }
@@ -570,6 +656,18 @@ static void choose(Front *f, int row)
 
 void front_nav(Front *f, Nav nav)
 {
+    if (f->editing) {
+        if (nav == NAV_ACCEPT) {
+            f->good = sheet_set(f->player, f->rows[f->selected].number, f->draft, f->notice);
+            if (f->good) f->editing = false;
+            f->cue = f->good ? CUE_PICK : CUE_BACK;
+        } else if (nav == NAV_BACK) {
+            f->editing = false;
+            say(f, NULL, false);
+            f->cue = CUE_BACK;
+        }
+        return;
+    }
     if (f->screen == SCREEN_SPLASH) {
         /* Skip, but never past the loading or out of the fade. */
         if (nav >= NAV_ACCEPT && f->loaded && f->splash_time < SPLASH_HOLD) f->splash_time = SPLASH_HOLD;
@@ -629,6 +727,13 @@ Box front_box(const Front *f, int row)
     switch (f->screen) {
     case SCREEN_ROM: return (Box){500, 412 + 56 * y + (y > 0 ? 104 : 0), 280, 50};
     case SCREEN_BROWSE: return (Box){236, 168 + 44 * (y - (float)f->top), 792, 42};
+    case SCREEN_YAML:
+    case SCREEN_YAML_GAME:
+    case SCREEN_YAML_TRAPS:
+    case SCREEN_YAML_COMMON: {
+        const float pitch = SDL_min(49.f, 492.f / (float)f->count);
+        return (Box){78, 106 + pitch * y, 674, pitch - 3};
+    }
     case SCREEN_OPTIONS: return (Box){80, 206 + 58 * y, 470, 50};
     case SCREEN_BINDS: return (Box){184, 109 + 34.5f * y, 912, 32};
     case SCREEN_PAUSE:
@@ -645,6 +750,10 @@ Box front_box(const Front *f, int row)
 
 void front_point(Front *f, float x, float y, bool click)
 {
+    if (f->editing) {
+        if (click) front_nav(f, NAV_ACCEPT);
+        return;
+    }
     if (f->screen == SCREEN_SPLASH) {
         if (click) front_nav(f, NAV_ACCEPT);
         return;
@@ -680,6 +789,7 @@ void front_point(Front *f, float x, float y, bool click)
 
 void front_wheel(Front *f, int rows)
 {
+    if (front_editor(f) && !f->editing && !f->leaving) choose(f, f->selected - rows);
     if (f->screen == SCREEN_HUB && !f->leaving) hub_wheel(f->hub, rows);
     if (f->screen != SCREEN_BROWSE || f->leaving || f->checking) return;
     f->top = SDL_clamp(f->top - rows, 0, SDL_max(0, f->entry_count - LIST_VISIBLE));

@@ -38,6 +38,11 @@ int main(int argc, char **argv)
     CHECK(!sheet_set(s, Y_REQUIRED, "10", message));
     CHECK(!sheet_set(s, Y_LOCAL, "[Mistake]", message));
     CHECK(!sheet_set(s, Y_LINKS, "[{}]", message));
+    CHECK(!sheet_set(s, Y_LINKS, "[{name: Team, item_pool: [Keys], replacement_item: []}]", message));
+    CHECK(!sheet_set(s, Y_LINKS, "[{name: Team, item_pool: [Keys], replacement_item: Keys}]", message));
+    CHECK(!sheet_set(s, Y_PLANDO, "[{item: NotARealItem, location: Temple elevator}]", message));
+    CHECK(!sheet_set(s, Y_PLANDO, "[{item: Potion, location: Somewhere}]", message));
+    CHECK(!sheet_set(s, Y_PLANDO, "[{item: Potion, location: Temple elevator, from_pool: 1}]", message));
     CHECK(sheet_set(s, Y_POOL, "{Potion: 1}", message));
     CHECK(sheet_set(s, Y_LOC_HINTS, "[Temple elevator]", message));
     CHECK(sheet_set(s, Y_DIFFICULTY, "{easy: 1, hard: 2}", message));

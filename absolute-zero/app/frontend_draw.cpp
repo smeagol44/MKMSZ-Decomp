@@ -68,7 +68,7 @@ void cartridge(const Style &s, float x, float y, Color tint, float a)
 
 void browse(const Style &s, const Front &f, float a)
 {
-    heading(s, a, f.picker != SCREEN_HUB ? "Choose your ROM" : f.packages ? "Choose a package" : "Choose the Trilogy ROM");
+    heading(s, a, f.picker == SCREEN_YAML ? "Choose a player YAML" : f.picker != SCREEN_HUB ? "Choose your ROM" : f.packages ? "Choose a package" : "Choose the Trilogy ROM");
     const std::string where = f.folder ? f.folder : "Places";
     s.words({MIDDLE, 112}, 19, fade(STEEL, a), s.clip(where, 19, 860, FACE_PLAIN, true), FACE_PLAIN, .5f);
     s.plate({222, 146}, {1058, 584}, a);
@@ -99,7 +99,7 @@ void browse(const Style &s, const Front &f, float a)
     }
     if (f.folder && f.entry_count == 1 && !f.notice[0])
         s.words({MIDDLE, 340}, 21, fade(STEEL, a),
-                f.picker == SCREEN_HUB && f.packages ? "No folders or .soul files here" : "No folders or .z64 files here", FACE_STORY, .5f);
+                f.picker == SCREEN_YAML ? "No folders or player YAML files here" : f.picker == SCREEN_HUB && f.packages ? "No folders or .soul files here" : "No folders or .z64 files here", FACE_STORY, .5f);
     notice(s, f, a, 628);
     footer(s, f, a, "Open", "Back");
 }
@@ -161,6 +161,63 @@ void game_menu(const Style &s, const Front &f, float a)
     footer(s, f, a, "Select", leaving ? "Back" : "Resume");
 }
 
+void editor(const Style &s, const Front &f, float a)
+{
+    const char *title = f.screen == SCREEN_YAML_GAME ? "Game settings" : f.screen == SCREEN_YAML_COMMON ? "Shared options" :
+                        f.screen == SCREEN_YAML_TRAPS ? "Traps and DeathLink" : "Archipelago";
+    heading(s, a, title);
+    for (int i = 0; i < f.count; ++i) {
+        const Row &r = f.rows[i];
+        const Box b = front_box(&f, i);
+        const bool exact = r.item == ITEM_FIELD && (!r.steps || f.editing);
+        std::string value;
+        if (r.item == ITEM_PRESET) value = sheet_preset_name(f.preset);
+        if (r.item == ITEM_FIELD) {
+            value = sheet_value(f.player, r.number);
+            if (value.empty() || value == "[]" || value == "{}") value = "None";
+            if (r.steps && (value.front() == '{' || value.front() == '[')) value = "Weighted";
+            if (r.steps) std::replace(value.begin(), value.end(), '_', ' ');
+        }
+        const bool on = i == f.selected;
+        s.row({b.x, b.y}, {b.x + b.w, b.y + b.h}, {s.name(r.label), value, on, r.steps, true, false, 23, exact}, a, f.settled, on && f.picked);
+    }
+    const Row &row = f.rows[f.selected];
+    const bool field = row.item == ITEM_FIELD;
+    const auto *o = field ? sheet_option(row.number) : nullptr;
+    s.plate({786, 110}, {1208, 572}, a, .85f);
+    s.words({823, 151}, 17, fade(ICE, a), "PLAYER YAML", FACE_PLAIN);
+    s.title({823, 202}, 28, row.label, 0, a);
+    s.paragraph({823, 253}, 21, 348, fade(WHITE, a), front_note(&f), FACE_STORY);
+    if (o && row.steps) {
+        std::string choices;
+        if (o->choices[0]) {
+            for (int i = 0; i <= o->high; ++i) {
+                if (i) choices += "  /  ";
+                choices += o->choices[i];
+            }
+        } else choices = std::to_string(o->low) + "  -  " + std::to_string(o->high);
+        s.paragraph({823, 371}, 18, 348, fade(ICE, a), choices, FACE_PLAIN);
+    }
+    if (f.editing) {
+        std::string input(f.draft);
+        const auto left = s.clip(input.substr(0, f.caret), 19, 305, FACE_PLAIN, true);
+        const auto right = s.clip(input.substr(f.caret), 19, 330 - s.measure(left, 19));
+        s.words({823, 460}, 19, fade(YELLOW, a), left + "|" + right);
+        s.words({823, 515}, 16, fade(STEEL, a), f.replace ? "Type to replace or move to edit" : "Enter to apply, Esc to discard");
+    } else if (field) {
+        const std::string value = sheet_value(f.player, row.number);
+        s.words({823, 455}, 19, fade(YELLOW, a), s.clip(value, 19, 345));
+        s.paragraph({823, 497}, 17, 350, fade(STEEL, a), row.steps ? "Left and right change the value. Select to enter YAML." :
+                    "Select to type or paste a value.", FACE_PLAIN);
+    } else {
+        s.words({823, 467}, 18, fade(STEEL, a), "Connect under Play, Archipelago");
+        s.words({823, 514}, 23, fade(YELLOW, a), sheet_value(f.player, Y_NAME));
+    }
+    if (!notice(s, f, a, 635) && f.screen == SCREEN_YAML)
+        s.note("Choose a preset or change individual options, then export a file for your host", Style::NOTE, 635, a);
+    footer(s, f, a, f.editing ? "Apply" : field ? "Edit" : "Select", f.editing ? "Cancel" : "Back");
+}
+
 void front_door(const Style &s, const Front &f, float a)
 {
     if (f.brand > 0) {
@@ -189,7 +246,7 @@ void draw_front_end(Canvas &c, const Front &f)
     if (f.behind == SCREEN_PAUSE) c.cover(f.screen == SCREEN_PAGE + PAGE_VIDEO ? 0x02060e60 : 0x02060eb0, 0x02060ec8);
     else {
         c.cover(0x000000ff, 0x000000ff);
-        const bool busy = page_ || f.screen == SCREEN_BINDS || f.screen == SCREEN_BROWSE || f.screen == SCREEN_ROM ||
+        const bool busy = page_ || front_editor(&f) || f.screen == SCREEN_BINDS || f.screen == SCREEN_BROWSE || f.screen == SCREEN_ROM ||
                           (f.screen == SCREEN_HUB && (hub_scrolls(f.hub) || f.hub->screen == HUB_MAP));
         s.wall(steps(f.backdrop), busy ? .55f : 1);
     }
@@ -199,6 +256,10 @@ void draw_front_end(Canvas &c, const Front &f)
     case SCREEN_MAIN:
     case SCREEN_PLAY:
     case SCREEN_EXTRAS: front_door(s, f, a); break;
+    case SCREEN_YAML:
+    case SCREEN_YAML_GAME:
+    case SCREEN_YAML_TRAPS:
+    case SCREEN_YAML_COMMON: editor(s, f, a); break;
     case SCREEN_HUB: draw_hub(c, *f.hub, f, a); break;
     case SCREEN_OPTIONS:
         s.title({96, 130}, 50, "Options", 0, a);
