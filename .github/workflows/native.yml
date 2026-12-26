@@ -155,16 +155,6 @@ jobs:
       - name: Execute window, Vulkan, HUD and clean replay
         if: runner.os == 'Linux'
         run: xvfb-run -a python absolute-zero/tests/window.py package/absolute-zero evidence
-      - name: Retain only the replay test executables for this private comparison
-        if: runner.os == 'Windows' && github.head_ref == 'sentinel/replay-portability'
-        uses: actions/upload-artifact@v4
-        with:
-          name: replay-tests-Windows
-          path: |
-            out/Release/installed_test.exe
-            out/Release/sentinel_test.exe
-          if-no-files-found: error
-          retention-days: 1
       - name: Execute window and both replays on Windows
         if: runner.os == 'Windows'
         run: python absolute-zero/tests/window.py package/absolute-zero.exe evidence
@@ -298,16 +288,6 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN=1 python absolute-zero/package/version.py --check Absolute-Zero-SteamDeck-x86_64.AppImage
           sha256sum Absolute-Zero-SteamDeck-x86_64.AppImage | tee -a "$GITHUB_STEP_SUMMARY"
           objdump -T package/absolute-zero package/libSDL3.so.0 | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Retain only the replay test executables for this private comparison
-        if: github.head_ref == 'sentinel/replay-portability'
-        uses: actions/upload-artifact@v4
-        with:
-          name: replay-tests-SteamDeck
-          path: |
-            out/installed_test
-            out/sentinel_test
-          if-no-files-found: error
-          retention-days: 1
       - name: Run the packaged SDK 3 binary with a modern Vulkan provider inside Steam Runtime 4
         run: |
           # SDK 3's distro lavapipe (20.3) is rejected by SDL_GPU.

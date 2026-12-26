@@ -182,3 +182,65 @@ runs with uncommon moves, throws and freezing. These checks do not
 establish cross-build or cross-platform determinism for every state.
 No rollback, training tools, replay takeover, video export or online
 sharing are included.
+
+## Replay exchange
+
+Follow-up on x64 from merged Sentinel II `bbf2fe5`. See the
+[player procedure](../../../absolute-zero/RUN.md#watching-a-friends-replay)
+and [private reproduction](../../../absolute-zero/README.md#instant-replay).
+
+With the [earlier readers](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51939007353),
+the Windows and Linux gameplay checks agreed but Linux refused independently
+imported Cyrax and Jax. CMake embedded the checkout's line endings in the
+fighter JSON. CRLF changed those files and their `imported.json` provenance.
+The replay correctly saw a different full package digest. Using the same
+package on both machines made playback work.
+
+The build now embeds LF from either checkout. Forced CRLF inputs produced
+identical generated C tables to LF inputs. For existing installations,
+[the compatibility table](../../../absolute-zero/app/clip_imports.inc) lists
+only the two full `soul_digest(package, NULL)` values per stock SOUL V ID.
+To verify the rows, import the same clean Trilogy revision at `259937c`
+with LF and CRLF checkouts. Change only the copied templates' LF to CRLF
+in a disposable copy of the first tree and regenerate its import record.
+All 28 resulting file trees exactly matched the Windows output. Both
+directions passed for all pairs. Changing a digest bit broke each match.
+All other packages still require an exact digest match. Format and
+simulation stay at 1. No installed file is rewritten.
+
+[Checks for the fix](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51940980407)
+use a synthetic v1 byte-for-byte round trip on Windows Server 2022, Ubuntu
+and Steam Runtime 3. CI has no game data. Private gameplay used Linux GCC 14,
+the Deck's Steam Runtime 3 build on Linux, and Windows clang-cl binaries
+under Wine 10 in an offline x64 QEMU guest. Actual Windows and physical Deck
+gameplay still need field confirmation. The table lists passing exchanges of
+the original files. It uses the earlier reader with identical packages and
+the fixed reader at `1d2e2ec` for Windows recordings with legacy imports.
+Rates are simulated presentation samples, independent of display performance.
+
+| Producer | Reader | Four-mode test |
+| --- | --- | --- |
+| Desktop Linux | Steam Runtime | 90 Hz |
+| Steam Runtime | Desktop Linux | 240 Hz |
+| Desktop Linux | Windows under Wine | 60 Hz |
+| Steam Runtime | Windows under Wine | 120 Hz |
+| Windows under Wine | Desktop Linux | 144 Hz |
+| Windows under Wine | Steam Runtime | 120 Hz |
+
+Each of the four modes covered 840 ticks, with 390 hidden and 450 checked.
+Final checks were `2b156530` for Story, `e212b238` for Cyrax, `0803b36f` for Randomizer
+with Trilogy sounds and `a01b232c` for an offline Archipelago seat with
+external events. Two additional Jax combo clips (402 and 680 ticks) used
+60, 144 and 240 Hz. Across producers, only the build label, timestamp,
+legacy package digests and trailing checksum differed.
+Three clips from an earlier development build also passed on Linux.
+The same Cyrax files in a renamed archive worked. The fixed Steam Runtime
+reader also played Linux clips with legacy Windows imports at 90 Hz.
+
+Linux played all six Windows recordings without previews through the gallery
+on offscreen Vulkan with dummy audio. The selection returned correctly.
+All 7,193 non-diagnostic files stayed identical. Missing resources, missing
+or edited fighters with the same ID, changed format or simulation revisions,
+truncation and checksum damage stopped cleanly. With recomputed checksums,
+wrong first and last state checks stopped at steps 391 and 840 respectively.
+The installed campaign retained `7dc16d36` across 37,376 ticks.
