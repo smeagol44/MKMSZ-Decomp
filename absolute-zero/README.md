@@ -175,11 +175,25 @@ The `--replay` and `--verify` reference routes retain their own inputs and
 digests. The interactive viewer starts in **Extras → Replays**.
 
 `frontend_test` covers migrations, browsing and malformed recordings.
+Each host also reads synthetic Story files for simulations 1 and 2 with a
+known fighter digest, hue, timestamp and pad, then must reproduce every byte.
 `platform_test` exercises the editable virtual pad and keyboard map. The
 private `installation.py` command above also needs `instant_test`. It records
 and watches after a clean restart. The `sentinel.py` command below runs three
-Jax strings and exercises overlapping writes. Keep all clips, previews and
+Jax strings and exercises overlapping writes. Keep test clips, previews and
 profiles local. The gallery only reads installed packages by roster identity.
+
+To repeat the [cross-build comparison](../docs/campaigns/sentinel/sentinel2.md#replay-exchange),
+use a **disposable** working directory per build with installed
+`mythologies.azr` and `trilogy.azr`. Run `installed_test play` there. Save
+the four `check*.azclip` files separately, copy the other build's four
+into their place and run `installed_test watch 144` in a fresh process.
+For files recorded before Prometheus IV, use `installed_test watch-v1 144`
+to assert that the imported fighter uses the original pools.
+This checks each visible tick at a simulated presentation rate, including
+the final check printed for each file. Reverse the exchange at a different
+rate. Omit the rate to sample once per simulation tick. Never run these
+drivers in a player's profile or attach their outputs to CI.
 
 ### Memory and allocation checks
 

@@ -52,6 +52,7 @@ typedef struct Clip {
 } Clip;
 
 bool clip_actor(ClipActor *actor, const SoulEntry *entry);
+bool clip_same_actor(const ClipActor *recorded, const ClipActor *installed);
 Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *save);
 void clip_event(void *clip, InKind kind, uint32_t value, int place, const uint8_t *checks);
 void clip_tick(Clip *clip, uint16_t buttons, unsigned stage, uint32_t check);

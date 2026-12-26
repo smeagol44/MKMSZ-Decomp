@@ -1,6 +1,7 @@
 /* Settings file, image check and menu flow. No window and no image needed.
  * tests/frontend.py runs this in an empty folder. */
 #include "decor.h"
+#include "extract.h"
 #include "frontend.h"
 #include "rom.h"
 #include "save_file.h"
@@ -544,6 +545,57 @@ static void sign_fixture(uint8_t *data, size_t n)
     sha_end(&sha, data + n - 32);
 }
 
+/* Synthetic format 1 Story files for both simulation revisions. Every CI host reads and rewrites
+ * the same bytes, independently of its native types and current build ID. */
+static bool replay_wire(void)
+{
+    enum { HEADER = 256, RULES = 22, TIMELINE = 10, HASH = 32 };
+    uint8_t file[HEADER + RULES + TIMELINE + HASH] = {
+        'A', 'Z', 'R', 1, 1, 0, 0, 0, 'o', 'l', 'd',
+        [40] = 8, 7, 6, 5, 4, 3, 2, 1, /* UTC nanoseconds */
+        [48] = 1, 0, 0, 0, 3, 1, 3, 0, 2, 0, /* one step, Story */
+        [58] = 'i', 'd', [98] = 'B', 'o', 'x',
+        [138] = 1, 2, 3, 4, 5, 6, 7, 8, /* package digest */
+        [HEADER + 13] = 10, 0, 0, 0, 0, 0, 0x80, 0x46, 0x40, /* custom hue 45 */
+        [HEADER + RULES + 4] = 0x80, 0x20, 4, 3, 2, 1 /* pad and check */
+    };
+    const char *path = "fixture.azclip";
+    for (uint8_t revision = 1; revision <= 2; ++revision) {
+        file[4] = revision;
+        sign_fixture(file, sizeof file);
+        CHECK(SDL_SaveFile(path, file, sizeof file));
+        Clip *c = clip_load(path);
+        CHECK(c && !strcmp(c->info.version, "old") && c->info.start.mode == PLAY_STORY);
+        CHECK(c->info.simulation == revision && c->rules.extras.original_pools == (revision == 1));
+        CHECK(c->info.when == INT64_C(0x0102030405060708) && c->info.hero.digest == UINT64_C(0x0807060504030201));
+        CHECK(c->rules.extras.outfit.mode == OUTFIT_HUE && c->rules.extras.outfit.hue == 45);
+        CHECK(c->pad[0] == 0x2080 && c->check[0] == 0x01020304 && clip_store(c, path));
+        clip_free(c);
+        size_t n;
+        void *out = SDL_LoadFile(path, &n);
+        CHECK(out && n == sizeof file && !memcmp(out, file, n));
+        SDL_free(out);
+    }
+    file[3]++; /* valid checksum, incompatible format */
+    sign_fixture(file, sizeof file);
+    CHECK(SDL_SaveFile(path, file, sizeof file) && !clip_load(path) && strstr(SDL_GetError(), "version"));
+    return SDL_RemovePath(path);
+}
+
+static bool replay_imports(void)
+{
+    for (const TemplateFile *t = template_files; t->name; ++t) CHECK(!memchr(t->data, '\r', t->size));
+    ClipActor a = {.id = "jax", .digest = UINT64_C(0xc6fccbf8f34ced97)};
+    ClipActor b = {.id = "jax", .digest = UINT64_C(0xd12a2e0d9460f926)};
+    CHECK(clip_same_actor(&a, &b) && clip_same_actor(&b, &a));
+    b.digest ^= 1;
+    CHECK(!clip_same_actor(&a, &b) && clip_same_actor(&b, &b));
+    b.digest ^= 1;
+    a.id[0] = b.id[0] = 'x';
+    CHECK(!clip_same_actor(&a, &b));
+    return true;
+}
+
 static bool replay_files(void)
 {
     Settings prefs = defaults();
@@ -634,7 +686,8 @@ static bool replay_files(void)
 
 int main(void)
 {
-    if (!settings() || !adoption() || !image() || !materials() || !menus() || !browsing() || !replay_files()) return 1;
+    if (!settings() || !adoption() || !image() || !materials() || !menus() || !browsing() ||
+        !replay_wire() || !replay_imports() || !replay_files()) return 1;
     puts("Settings, earlier files, image check, menus and file list passed");
     return 0;
 }

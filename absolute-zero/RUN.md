@@ -83,16 +83,41 @@ a second choice and starts on **Cancel**. Move down to reach **Open Replays
 Folder** and **Back**. During playback use Space or Start to pause and
 resume, Escape or B to leave. The player returns to the same card at the end.
 
-Clips stay on this device in the `replays` subfolder beside your settings.
-Each `.azclip` holds session data and inputs. Its optional `.preview`
-shows the moment you saved. Keep both private. There is no automatic
-deletion. Leave your game resources and any recorded character packages
-installed. Changing a fighter may prevent playback until you restore that
-version. A long play session can take time to reconstruct. Escape or B
-also works during preparation. Playback is offline and keeps saves separate.
+Clips stay in the `replays` subfolder beside your settings. There is no
+automatic deletion. A long play session can take time to reconstruct.
+Escape or B also works during preparation. Playback is offline and keeps
+saves separate.
 
 If a previous binding already uses a new default, it keeps that control.
 Assign another in **Options → Controls → Keys and buttons** or save from pause.
+
+### Watching a friend's replay
+
+1. Both players open **Extras → Replays → Open Replays Folder**.
+2. Send only the `.azclip` privately. Copy it into the other player's
+   replay folder under an unused name. Keep the extension. The
+   `.azclip.preview` thumbnail is optional and can stay on the sender's machine.
+3. Return to **Replays** and choose **Play**. Cards sort by recording time.
+   Reopen the gallery if the new file hasn't appeared.
+
+Use the same game build when possible. Different builds work if the
+viewer supports the clip's format and simulation. This build reads format 1
+with simulations 1 and 2. Older clips keep the original behavior. New clips
+with an imported player use simulation 2 and need Prometheus IV or later.
+
+Each player needs their own game installation, any required Trilogy
+resources and the same versions of any recorded fighters. A matching name
+alone isn't enough. If clean Windows and Linux imports disagree, update
+the viewer to this build. It recognizes both original SOUL V import
+variants without reimporting.
+For modified fighters, keep your edits safe and use the recorded version.
+For a damaged file, ask for a fresh copy. If playback goes out of sync,
+try the exact recording build and report the step where it stopped.
+
+Choose someone you trust. A clip can include save progress, earlier inputs
+from the session, a seed, item placements and multiworld progress. Avoid
+sharing it during a race. Keep game resources, profiles and clips out of
+public reports.
 
 ## Options
 

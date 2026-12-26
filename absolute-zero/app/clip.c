@@ -30,6 +30,26 @@ bool clip_actor(ClipActor *actor, const SoulEntry *entry)
     return actor->digest != 0;
 }
 
+bool clip_same_actor(const ClipActor *recorded, const ClipActor *installed)
+{
+    if (!recorded->digest || !installed->digest || strcmp(recorded->id, installed->id)) return false;
+    if (recorded->digest == installed->digest) return true;
+
+    /* Sentinel II shipped two byte representations of each stock SOUL V
+     * import. Only template line endings and their import records differed.
+     * Match these exact pairs in either direction. Never trust a package's
+     * self-reported digest or normalize files from a player's installation. */
+    static const struct { const char *id; uint64_t lf, crlf; } pairs[] = {
+#include "clip_imports.inc"
+    };
+    for (unsigned i = 0; i < SDL_arraysize(pairs); ++i) {
+        if (strcmp(pairs[i].id, recorded->id)) continue;
+        return (recorded->digest == pairs[i].lf && installed->digest == pairs[i].crlf) ||
+               (recorded->digest == pairs[i].crlf && installed->digest == pairs[i].lf);
+    }
+    return false;
+}
+
 Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *save)
 {
     Clip *c = SDL_calloc(1, sizeof *c);

@@ -43,6 +43,7 @@
     }
   },
   "behavior": [
+    ["Replay exchange", "Linux x64 · Steam Runtime · Windows under Wine", "Simulations 1 and 2 across three builds. Checked all 28 clean SOUL V import pairs and rejected same-ID edits. Native Windows CI used synthetic files.", "Private exchange at 113dd52 · Sentinel II", "docs/campaigns/sentinel/sentinel2.md"],
     ["Instant replay", "Absolute Zero · Linux x64", "Three Jax strings at 60, 144 and 240 Hz. Cold playback of Story, Cyrax, Randomizer and offline Archipelago after removing both test ROM copies. Player files unchanged.", "Private stage and viewer checks · Sentinel II", "docs/campaigns/sentinel/sentinel2.md"],
     ["High launch and disarm", "SOUL · Story and Randomizer", "22 scenes pass in both thread modes. Jax and Jade no longer enter an absent animation. Detached parts retire, a valid armed bank remains intact and corrupt offsets still stop.", "Private input and lifetime checks · Sentinel I", "docs/campaigns/sentinel/sentinel1.md"],
     ["Local failure reports", "Absolute Zero and Byward · Linux x64", "Reproduced the original Jax stop from 386 inputs and matching pre-step digests. Verified restart, export, controlled failure, fatal signal, bounded history and privacy controls.", "Private Session and probe comparison · Sentinel I", "docs/campaigns/sentinel/sentinel1.md"],
