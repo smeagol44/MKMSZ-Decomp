@@ -6,6 +6,8 @@ The Temple Jax cases have no fixture writes. Start at checkpoint 2, walk
 left into the monk's attack range, then make five-tick button intervals.
 Water and Prison use --put once to isolate distance from currents or guards.
 Jade's Temple control moves the enemy once. No edits to health, RNG or rules.
+Fortress uses a test seed to put an armed guard at the entrance and the
+same approach in Story against the unarmed guard. Both use only pad input.
 Run again with BYWARD_THREADS=off for the non-threaded guest path.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +24,7 @@ SCENES = {
     "Temple": (0, 2, LEFT, 177, None, 2, 1),
     "Water": (2, 0, RIGHT, 118, (-4335, 7114), 5, 26),
     "Prison": (4, 2, RIGHT, 70, (2617, 192), 21, 21),
+    "Fortress": (9, 0, RIGHT, 106, None, 15, 14),
 }
 
 
@@ -34,6 +37,12 @@ def strings(away):
 def check(case):
     scene, story, index = case
     stage, retry, direction, walk, place, armed, after = SCENES[scene]
+    seed, options = "abc", "tale" if story else "none"
+    if scene == "Fortress":
+        if story:
+            armed = after
+        else:
+            seed, options = "hotfix-1034", "enemies,powers"
     fighter = "jade" if index == 3 else "jax"
     if fighter == "jade" and scene == "Temple":
         walk = 110
@@ -47,14 +56,16 @@ def check(case):
     runs.append((110, 0))
     total = sum(n for n, _ in runs)
     cmd = [probe, rom, "--stage", str(stage), "--retry", str(retry),
-           "--seed", "abc", "--options", "tale" if story else "none",
+           "--seed", seed, "--options", options,
            "--character", str(roster / fighter),
            "--run", ",".join(f"{n}:{pad:x}" for n, pad in runs),
            "--state", ",".join(map(str, range(first - 2, total)))]
     cmd += ["--debris", cmd[-1]]
+    if scene == "Fortress":
+        cmd += ["--difficulty", "4", "--lives", "10"]
     if place:
         cmd += ["--put", f"{first - 1}:{place[0]}:{place[1]}"]
-    elif fighter == "jade":
+    elif fighter == "jade" and scene == "Temple":
         cmd += ["--foe", f"{first - 1}:0:-64"]
     result = subprocess.run(cmd, text=True, capture_output=True, timeout=40)
     label = f"{scene} {'Story' if story else 'Randomizer'} {fighter} {index % 3 + 1}"
@@ -74,8 +85,12 @@ def check(case):
     if not debris or debris[0] or transitions != ([] if armed == after else [1, 0]):
         return f"{label} unexpected detached part transitions {transitions}"
     height = [int(r[5]) for r in rows]
-    if armed != after and (not height or min(height) >= height[0] or height[-1] != height[0]):
+    if (armed != after or scene == "Fortress") and (not height or min(height) >= height[0] or height[-1] != height[0]):
         return f"{label} missing launch or landing"
+    if scene == "Fortress":
+        # Only string two takes the ordinary disarming kick path.
+        if min(height) != (-80 if index == 1 else -117) or not any(r[4] == "503" for r in rows):
+            return f"{label} wrong airborne reaction"
     if (kinds != expected or hits < required or not any(r[1] == "116" for r in rows)
             or f"steps {total} " not in result.stdout or "missing 0" not in result.stdout):
         return f"{label} unexpected {kinds}, {hits} blows, {list(dict.fromkeys(hp))}"
@@ -85,6 +100,13 @@ def check(case):
                              text=True, capture_output=True, timeout=40)
         if bad.returncode != 1 or "address 9021b910" not in bad.stderr:
             return f"{label} lost invalid descriptor fault"
+    if case == ("Fortress", False, 0):
+        # Keep the retail slot offset, change its first word in the test
+        # machine. A different bad descriptor must still fault.
+        bad = subprocess.run(cmd + ["--set", "300:8026b924=10000000"],
+                             text=True, capture_output=True, timeout=40)
+        if bad.returncode != 1 or "address 9026b4b0" not in bad.stderr:
+            return f"{label} lost invalid descriptor fault"
     return None
 
 
@@ -92,7 +114,7 @@ if __name__ == "__main__":
     probe, rom, roster = map(Path, sys.argv[1:])
     probe = probe.resolve()
     cases = list(product(SCENES, (True, False), range(3)))
-    cases.extend(product(("Temple", "Water"), (True, False), [3]))
+    cases.extend(product(("Temple", "Water", "Fortress"), (True, False), [3]))
     with ThreadPoolExecutor(4) as workers:
         failures = [error for error in workers.map(check, cases) if error]
     print(*failures, sep="\n")

@@ -1,7 +1,7 @@
 """Developer-only. Check a local diagnostic against the regular stage probe.
 
     python3 reproduce.py REPORT BUILD/probe CLEAN.z64 [--roster CHARACTERS]
-        [--incident failure|crash|standalone] [--seed SEED] [--options RULES]
+        [--incident failure|crash|standalone] [--seed SEED] [--options RULES] [--lives N]
 
 Use the same revision, user-supplied game, packages, rules and optional
 seed. A match compares the existing ordered scalar digest before each
@@ -55,6 +55,8 @@ def reproduce(args):
         if not args.seed:
             raise ValueError("provide the private seed and matching --options")
         cmd.extend(["--seed", args.seed, "--options", args.options])
+        if args.lives is not None:
+            cmd.extend(["--lives", str(args.lives)])
     elif mode == "story":
         cmd.extend(["--seed", "unused", "--options", "tale"])
     for flag, name in (("--character", fighter), ("--rival", rival)):
@@ -87,6 +89,7 @@ def main():
     p.add_argument("--incident", choices=("failure", "crash", "standalone"), default="failure")
     p.add_argument("--seed")
     p.add_argument("--options", default="none")
+    p.add_argument("--lives", type=int, choices=range(1, 11), help="Randomizer starting lives")
     args = p.parse_args()
     try:
         return reproduce(args)

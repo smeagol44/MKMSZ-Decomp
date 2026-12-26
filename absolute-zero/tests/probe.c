@@ -31,6 +31,7 @@
  *         [--rival PACKAGE] who stands in for Temple's Scorpion, with --seed
  *         [--everywhere 1] and for every other enemy
  *         [--seed TEXT] a Randomizer run, with [--options OPTION,...]
+ *         [--lives 1-10] Randomizer starting lives, including the current one
  *         --options tale with a seed uses Story's extension instead
  *         (story on its own only enables story pages in Randomizer)
  * PAD is a hexadecimal mask as in campaign_pad. */
@@ -383,7 +384,7 @@ int main(int argc, char **argv)
     Lesson lesson = lesson_defaults();
     bool hear = false;
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *debris = NULL, *sets = NULL, *dumps = NULL;
-    unsigned number = 0, retry = 0, difficulty = 2;
+    unsigned number = 0, retry = 0, difficulty = 2, lives = 5;
     uint32_t trace = 2166136261u;
     bool digests = false, memory = false, fill = false;
     Word actors = 0, controllers = 0;
@@ -393,6 +394,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--memory")) memory = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--digests")) digests = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--difficulty")) difficulty = (unsigned)atoi(argv[i + 1]);
+        else if (!strcmp(argv[i], "--lives")) lives = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--stage")) number = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--retry")) retry = (unsigned)atoi(argv[i + 1]);
         else if (!strcmp(argv[i], "--run")) run = argv[i + 1];
@@ -442,7 +444,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--options")) options = argv[i + 1];
         else return 2;
     }
-    if (argc < 2 || difficulty > 4) return 2;
+    if (argc < 2 || difficulty > 4 || lives < 1 || lives > 10) return 2;
     uint8_t *rom = load(argv[1], ROM_SIZE), *other = image ? load(image, ROM_SIZE) : NULL;
     const Extension extension = {.image = other, .image_size = ROM_SIZE};
     Randomizer *r = NULL;
@@ -451,7 +453,7 @@ int main(int argc, char **argv)
         RunOptions o = {.plan = {.powers = !option(options, "experience"), .clears = option(options, "clears"),
                                  .shuffle_powers = option(options, "order"), .enemies = option(options, "enemies"),
                                  .required = REQUIRED_STOCK},
-                        .difficulty = (int)difficulty, .lives = 5, .continues = 3, .keep_health = true, .story = option(options, "story"),
+                        .difficulty = (int)difficulty, .lives = (int)lives, .continues = 3, .keep_health = true, .story = option(options, "story"),
                         .all_keys = option(options, "keys"), .all_powers = option(options, "powers")};
         static char text[8192];
         char error[96];
