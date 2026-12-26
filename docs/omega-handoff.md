@@ -98,6 +98,26 @@ still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../absolute-zero/README.md#optional-comparison-with-the-original-instructions).
 The D3D12 failure remains open.
 
+### Prometheus IV · memory and ownership
+
+[Report and evidence](campaigns/prometheus/prometheus4.md) ·
+[Private checks](../absolute-zero/README.md#memory-and-allocation-checks).
+Keep code, overlays and the validated stack layouts in the core. New
+shared data can use Byward regions. Store native-only fields in explicit
+stage state. A loadout can prepare many independent bodies. Only one
+player and one Temple rival are bound. The opponent still uses the
+game's AI. A shared dispatch PC cannot identify a fighter.
+
+For Gemini, associate each move, held target and effect with a live
+owner and generation. Release the association on process replacement,
+exit and stage reset. Split the player's single `ActNotes` by owner and
+audit class, targeting, collision, input and sound limits independently.
+An empty imported-player request can add one block per pool lifetime.
+Once linked, those records belong to the normal lists. Keep the stock
+path and revision 1 clips on their original policy. Use the larger
+fixture, both capacity modes, old and new cold playback and repeated
+rewind before changing ownership.
+
 ### Atlas III · engine and application
 
 [Atlas III](campaigns/atlas/atlas3.md) split the PC code. [byward/](../byward/README.md)
@@ -118,7 +138,7 @@ See the [campaign report](campaigns/sentinel/sentinel2.md) before changing
 simulation entry, external actions, state checks or save encoding. Exercise
 an older clip and cold playback with the installed roster. The visible
 window is bounded, while preparation time grows with the hidden input prefix.
-For Prometheus, keep compatibility at the logical tick boundary. Native
+Keep compatibility at the logical tick boundary. Native
 thread stacks, guest layouts and machine pointer identities stay private
 to an execution. The existing cartridge save record has its own size contract.
 
