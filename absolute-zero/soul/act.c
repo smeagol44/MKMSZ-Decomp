@@ -2592,11 +2592,13 @@ static void technique(Act *x)
 {
     Machine *s = x->s;
     const Word a = actor(s);
+    const NativeMove *move = native_move(H(a + A_KIND), (unsigned)x->who - 1);
+    if (!move) machine_fail(s, "Invalid native command", x->who);
     switch (x->at) {
     case 0:
         CALL(F_BEGIN, a);
         PH(current(s) + C_ACTION, SPECIAL);
-        DO(1, native_technique(H(a + A_KIND)), 0);
+        DO(1, move->entry, 0);
         s->cpu.r[4] = a;
         leave(x, VA(F_EXIT));
         break;
@@ -2660,11 +2662,13 @@ static void drive(Act *x)
                 return;
             }
             if (mode != ATTACKING) continue;
-            if (p->training && native_technique(p->lesson.enemy) &&
-                (f->scripted ? (f->pad & 0x14) == 0x14 : !(f->choice & 1) && distance < 220)) {
+            const unsigned count = p->training ? native_count_moves(p->lesson.enemy, p->training == TRAINING_V3) : 0;
+            const unsigned command = f->scripted ? fighter_command(s, f, count) :
+                count && !(f->choice & 1) && distance < 220 ? (f->choice / 2) % count + 1 : 0;
+            if (command) {
                 f->choice++;
                 f->next = s->step + 48;
-                leave(x, act_start(ACT_DRIVE, 1));
+                leave(x, act_start(ACT_DRIVE, command));
                 return;
             }
             if (f->scripted) {
@@ -2708,7 +2712,7 @@ static void act_next(Machine *s, const Cast *cast)
     x->who = (int)(who % ACT_EACH);
     x->at = (int)word_at(s, x->frame + F_AT);
     for (Word i = 0; x->at && i < STATE; ++i) x->v[i] = (int32_t)word_at(s, x->frame + F_STATE + 4 * i);
-    if (kind == ACT_DRIVE && x->who == 1) technique(x);
+    if (kind == ACT_DRIVE && x->who > 0) technique(x);
     else if (kind == ACT_DRIVE) drive(x);
     else if (kind == ACT_MOVE) action(x);
     else if (kind == ACT_TEST) {

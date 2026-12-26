@@ -66,11 +66,12 @@ typedef struct {
     uint8_t training;
 } Fighters;
 
-enum { FIGHTER_HOOKS = 18 };
+enum { FIGHTER_HOOKS = 100 };
 Fighters *fighters(Machine *s);
 const Fighters *training_state(const Stage *stage);
 bool training_drop(Stage *stage, unsigned item);
-unsigned fighter_hooks(ExtensionHook *out, bool training);
+unsigned fighter_hooks(ExtensionHook *out, const Match *match);
+unsigned fighter_command(Machine *s, const Fighter *f, unsigned count);
 void fighters_open(Machine *s, const Match *match);
 bool fighter_service(Machine *s, Word pc, const Match *match);
 void fighter_step(Machine *s);

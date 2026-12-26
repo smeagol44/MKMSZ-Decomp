@@ -17,7 +17,13 @@ extern "C" {
 extern const NativeFighter natives[];
 extern const unsigned native_count;
 const NativeFighter *native_fighter(unsigned kind);
-uint32_t native_technique(unsigned kind);
+enum { NATIVE_COMMANDS = 6 };
+typedef struct {
+    uint32_t entry;
+    const char *name;
+} NativeMove;
+const NativeMove *native_move(unsigned kind, unsigned index);
+unsigned native_count_moves(unsigned kind, bool original);
 
 typedef struct {
     uint32_t file, slot, extra, extra_slot;

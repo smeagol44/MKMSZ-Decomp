@@ -23,20 +23,43 @@ const NativeFighter *native_fighter(unsigned kind)
     return NULL;
 }
 
-/* These resident attacks normally have only an enemy decision entry.
- * New binding in Training, original animation, contacts and waits. */
-uint32_t native_technique(unsigned kind)
+/* Columns use Run with HP, LP, HK, LK, forward HP and forward LP.
+ * The first column of the seven original moves is also used by sim 3.
+ * Numbers are resident entry offsets, never addresses supplied by a file. */
+static const NativeMove moves[NATIVE_KINDS][NATIVE_COMMANDS] = {
+    [0x09] = {{0x3cff4, "Power grab"}, {0x3d3d4, "Leaping slam"}},
+    [0x0b] = {{0x3f820, "Ground wave"}, {0x3fa08, "High wave"}, {0x3e0dc, "Ground strike"},
+              {0x3da84, "Rising strikes"}},
+    [0x0c] = {{0x40164, "Short flame"}, {0x4078c, "Advance"}, {0x3ffc4, "Uppercut"},
+              {0x40380, "Relocate"}},
+    [0x0d] = {{0x42590, "Looping blade"}, {0x42630, "Returning attack"}},
+    [0x0e] = {{0x4319c, "High shot"}, {0x4323c, "Low shot"}},
+    [0x11] = {{0x41918, "Spear"}, {0x41abc, "Teleport dive"}},
+    [0x13] = {{0x42690, "Strike"}, {0x42fd4, "Thrown shot"}, {0x427a8, "Leap"}, {0x429bc, "Double strike"}},
+    [0x1b] = {{0x453c8, "Flying shot"}, {0x45a0c, "Burst"}, {0x46c94, "Thrown shot"},
+              {0x45e88, "Alignment"}, {0x44cb4, "Vanish"}, {0x46318, "Pulse"}},
+    [0x1c] = {{0x498a8, "Projectile"}, {0x492dc, "Dash"}, {0x49940, "Kick pair"},
+              {0x49434, "Retreating strike"}, {0x49aa8, "Punch pair"}, {0x49540, "Strike"}},
+    [0x1d] = {{0x4796c, "Descending shot"}, {0x4851c, "Trailing shot"}, {0x47e10, "Volley"}}
+};
+
+const NativeMove *native_move(unsigned kind, unsigned index)
 {
-    switch (kind) {
-    case 0x0b: return 0x3f820;
-    case 0x0e: return 0x4319c;
-    case 0x0c: return 0x40164;
-    case 0x0d: return 0x42590;
-    case 0x13: return 0x42690;
-    case 0x1b: return 0x453c8;
-    case 0x1c: return 0x498a8;
-    default: return 0;
+    if (kind >= NATIVE_KINDS || index >= NATIVE_COMMANDS || !moves[kind][index].entry) return NULL;
+    return &moves[kind][index];
+}
+
+unsigned native_count_moves(unsigned kind, bool original)
+{
+    if (original) {
+        switch (kind) {
+        case 0x0b: case 0x0c: case 0x0d: case 0x0e: case 0x13: case 0x1b: case 0x1c: return 1;
+        default: return 0;
+        }
     }
+    unsigned count = 0;
+    while (native_move(kind, count)) ++count;
+    return count;
 }
 
 static uint32_t copy_file(Regions *layout, const Image *clean, unsigned id)
@@ -149,6 +172,57 @@ static bool punch_programs(Region *r, unsigned kind)
     return at == r->size && !*file.error;
 }
 
+/* A normal uses the contact phase and then consumes a second phase on
+ * recovery. On an air miss the controller steps over the contact zero.
+ * Some guests have just the lead, or a continuous somersault with no
+ * contact zero at all. Group aliases of each such Rev. 0 sequence. */
+static bool strike_programs(Region *r, unsigned kind)
+{
+    static const struct {
+        uint8_t kind, first, last, frames;
+        uint16_t start;
+        bool loop;
+    } single[] = {
+        {0, 0x10, 0x10, 3, 0x26c, false}, {0, 0x17, 0x19, 4, 0x318, false},
+        {1, 0x10, 0x10, 3, 0x324, false}, {3, 0x10, 0x10, 3, 0x340, false},
+        {10, 8, 10, 3, 0x2e0, false}, {10, 0x13, 0x13, 4, 0x3b8, false},
+        {10, 0x17, 0x19, 4, 0x3b8, false},
+        {11, 8, 8, 6, 0x480, false}, {11, 11, 11, 6, 0x480, false},
+        {11, 0x11, 0x15, 6, 0x564, false}, {11, 0x17, 0x19, 6, 0x564, false},
+        {12, 0x10, 0x10, 3, 0x4ec, false}, {12, 0x13, 0x13, 4, 0x588, false},
+        {12, 0x17, 0x19, 4, 0x588, false}, {14, 0x11, 0x15, 3, 0x4b8, false},
+        {0x14, 0x10, 0x10, 3, 0x2b4, false}, {0x14, 0x17, 0x17, 3, 0x330, false},
+        {0x14, 0x18, 0x18, 10, 0x35c, true}, {0x1a, 0x10, 0x10, 3, 0x32c, false},
+        {0x1a, 0x18, 0x18, 9, 0x3ec, true}, {0x1b, 0x18, 0x18, 9, 0x84c, true},
+        {0x1d, 8, 11, 3, 0x35c, false}, {0x1d, 0x10, 0x10, 3, 0x35c, false},
+        {0x1d, 0x11, 0x15, 3, 0x36c, false}, {0x1d, 0x17, 0x19, 3, 0x36c, false}
+    };
+    for (unsigned i = 0; i < sizeof single / sizeof *single; ++i) {
+        if (single[i].kind != kind) continue;
+        const uint32_t at = r->size, start = single[i].start, end = start + 4u * single[i].frames;
+        /* Reach contact before the air poll ends at 16 ticks. */
+        const unsigned lead = single[i].loop ? 6 : single[i].frames;
+        if (end + 8 > at || !region_resize(r, at + 4u * (lead + 4))) return false;
+        Image file = {.data = r->bytes};
+        if (image_word(&file, end) != (unsigned)single[i].loop ||
+            (single[i].loop && image_word(&file, end + 4) != start + 4)) return false;
+        for (unsigned slot = single[i].first; slot <= single[i].last; ++slot) {
+            if (image_word(&file, 4 * slot) != start) return false;
+            image_put(&file, 4 * slot, at);
+        }
+        for (unsigned j = 0; j < lead; ++j) {
+            const uint32_t picture = image_word(&file, start + j * 4);
+            if (picture < 0x104 || picture >= at) return false;
+            image_put(&file, at + j * 4, picture);
+        }
+        /* The zero-filled extension supplies both phase terminators. */
+        image_put(&file, at + 4 * (lead + 1), image_word(&file, start + 4));
+        image_put(&file, at + 4 * (lead + 2), image_word(&file, start));
+        if (*file.error) return false;
+    }
+    return true;
+}
+
 bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind, bool player)
 {
     const NativeFighter *f = native_fighter(kind);
@@ -178,7 +252,10 @@ bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind
         for (unsigned i = 0; i < 4; ++i)
             file[0x60 + i] = file[0x64 + i] = file[0x5c + i] = (uint8_t)((tail + 512) >> (24 - i * 8));
     }
-    if (player && body->file && !punch_programs(region_find(layout, body->file), kind)) return false;
+    if (player && body->file) {
+        Region *r = region_find(layout, body->file);
+        if (!punch_programs(r, kind) || !strike_programs(r, kind)) return false;
+    }
     if (body->extra_slot) body->extra = copy_file(layout, clean, image_word(clean, row + 12));
     return body->file && (!body->extra_slot || body->extra);
 }

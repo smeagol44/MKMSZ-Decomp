@@ -16,5 +16,11 @@ After the change both recover and accept a jump and a fresh attack.
 
 Training uses simulation 4 with a 1× default and more Temple floor to the
 right. Keep simulation 3 playback on its original timing, data and bounds.
-Next finish the all-roster controls and special move investigation, then
-recheck installed playback, CI and packages before independent review.
+The next checkpoint adds private recovery phases, a native move list
+and 35 standing commands. The first isolated sweep exposed unsupported
+victim streams and the stationary Staff Monk transition. Long simultaneous
+casts also exposed a lack of texture storage and a short reservation for
+Quan Chi. Before review finish the full roster regression, extended
+mirror, floor and camera checks, replay exchange and package verification.
+Track forced ice shatter separately from ordinary damage and preserve
+the original Water God exemption.

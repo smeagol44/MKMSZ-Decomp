@@ -59,7 +59,7 @@ typedef enum {
     ITEM_BROWSE,
     ITEM_EXIT,
     ITEM_PLAY,
-    ITEM_TRAINING, ITEM_LESSON, ITEM_DROP, ITEM_QUICK, ITEM_DEFAULT_TRAINING,
+    ITEM_TRAINING, ITEM_LESSON, ITEM_DROP, ITEM_QUICK, ITEM_DEFAULT_TRAINING, ITEM_NATIVE_MOVES,
     ITEM_STORY,
     ITEM_RANDOMIZER,
     ITEM_ARCHIPELAGO,
@@ -103,7 +103,7 @@ typedef struct {
     Lesson lesson;
     unsigned hero, enemy; /* native row, then installed roster row */
     unsigned item, hits, xp, occupied;
-    bool active, drop, reset;
+    bool active, drop, reset, moves;
 } PracticeMenu;
 
 typedef struct Front {

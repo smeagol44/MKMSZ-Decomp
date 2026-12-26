@@ -75,6 +75,40 @@ static const char *fighter_name(const Front *f, unsigned row)
     return r && row - native_count < r->ready ? r->member[row - native_count].file.name : "Unavailable";
 }
 
+static void command_row(Front *f, const char *label, const char *keys)
+{
+    add(f, ITEM_BACK, label);
+    SDL_strlcpy(f->rows[f->count - 1].value, keys, sizeof f->rows[0].value);
+}
+
+static void command_rows(Front *f)
+{
+    static const char *const keys[NATIVE_COMMANDS] = {
+        "Run + HP", "Run + LP", "Run + HK", "Run + LK", "Forward + Run + HP", "Forward + Run + LP"
+    };
+    const unsigned kind = f->practice.lesson.hero;
+    for (unsigned i = 0; i < native_count_moves(kind, false); ++i)
+        command_row(f, native_move(kind, i)->name, keys[i]);
+    switch (kind) {
+    case 9:
+        command_row(f, "Close combo", "HK, HK");
+        command_row(f, "Close combo", "HP, HP, LP, LK, HK");
+        break;
+    case 0x11:
+        command_row(f, "Close combo", "HK, HP, HP, HP");
+        break;
+    case 0x1b:
+        command_row(f, "Close combo", "HP, HP, Back + HP");
+        command_row(f, "Close combo", "HK, HP");
+        break;
+    case 0x1c:
+        command_row(f, "Close combo", "HP, Down + HP, HP, HP");
+        command_row(f, "Close combo", "HK, HP, HP");
+        break;
+    }
+    add(f, ITEM_BACK, "Back");
+}
+
 static void practice_rows(Front *f)
 {
     const PracticeMenu *p = &f->practice;
@@ -96,6 +130,8 @@ static void practice_rows(Front *f)
     add(f, ITEM_SAVE_REPLAY, "Save Replay");
     add(f, ITEM_QUICK, "Quick Reset");
     add(f, ITEM_DEFAULT_TRAINING, "Reset Training");
+    if (p->hero < native_count && native_count_moves(t.hero, false))
+        add(f, ITEM_NATIVE_MOVES, "Move list");
     add(f, ITEM_CONTROLS, "Controls");
     add(f, ITEM_TITLE, "Quit Training");
 }
@@ -205,6 +241,7 @@ void front_refresh(Front *f)
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_PAUSE:
+        if (f->practice.active && f->practice.moves) { command_rows(f); break; }
         add(f, ITEM_RESUME, "Resume");
         if (f->practice.active) { practice_rows(f); break; }
         add(f, ITEM_CONTROLS, "Controls");
@@ -501,6 +538,7 @@ void front_failed(Front *f, Screen screen, const char *problem)
 
 void front_pause(Front *f)
 {
+    f->practice.moves = false;
     f->last[SCREEN_PAUSE] = f->last[SCREEN_LEAVE] = 0;
     f->behind = SCREEN_PAUSE;
     say(f, NULL, false);
@@ -568,7 +606,13 @@ static void leave(Front *f)
         break;
     case SCREEN_CONTROLS: go(f, f->reader); break;
     case SCREEN_BINDS: go(f, SCREEN_CONTROLS); break;
-    case SCREEN_PAUSE: f->request = REQUEST_RESUME; break;
+    case SCREEN_PAUSE:
+        if (f->practice.moves) {
+            f->practice.moves = false;
+            f->selected = f->last[SCREEN_PAUSE];
+            front_refresh(f);
+        } else f->request = REQUEST_RESUME;
+        break;
     case SCREEN_LEAVE: go(f, SCREEN_PAUSE); break;
     default:
         if (f->screen > SCREEN_OPTIONS && f->screen < SCREEN_BINDS) go(f, SCREEN_OPTIONS);
@@ -652,6 +696,12 @@ static void activate(Front *f)
     case ITEM_DROP:
         f->practice.drop = true;
         f->request = REQUEST_RESUME;
+        break;
+    case ITEM_NATIVE_MOVES:
+        f->last[SCREEN_PAUSE] = f->selected;
+        f->selected = 0;
+        f->practice.moves = true;
+        front_refresh(f);
         break;
     case ITEM_DEFAULT_TRAINING:
         practice_defaults(f);
@@ -860,6 +910,8 @@ Box front_box(const Front *f, int row)
     case SCREEN_OPTIONS: return (Box){80, 190 + 52 * y, 470, 48};
     case SCREEN_BINDS: return (Box){184, 109 + 30.f * y, 912, 30};
     case SCREEN_PAUSE:
+        if (f->practice.moves) return (Box){270, 124 + 50 * y, 740, 48};
+        if (f->practice.active && f->count > 14) return (Box){310, 96 + 34 * y, 660, 33};
         if (f->practice.active) return (Box){310, 96 + 37 * y, 660, 35};
         /* fall through */
     case SCREEN_LEAVE: return (Box){424, 308 + 58 * y, 432, 50};

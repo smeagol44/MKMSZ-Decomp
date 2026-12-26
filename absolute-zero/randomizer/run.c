@@ -1157,7 +1157,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             }
             count += r->act_hooks;
             if (r->match.training) r->hooks[count++] = (ExtensionHook){VA(AWARD_PC), 0};
-            if (r->match.independent) count += fighter_hooks(r->hooks + count, r->match.training);
+            if (r->match.independent) count += fighter_hooks(r->hooks + count, &r->match);
             if ((character || r->match.independent) && !r->extras.original_pools) {
                 r->hooks[count++] = (ExtensionHook){VA(ACTOR_RESET), 0};
                 r->hooks[count++] = (ExtensionHook){VA(CONTROLLER_RESET), 0};

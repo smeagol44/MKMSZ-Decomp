@@ -149,7 +149,22 @@ static int train(Shell *s)
             CHECK(f->screen == SCREEN_PAUSE && f->count == 14);
             if (i == 25) {
                 CHECK(f->practice.lesson.enemy == MONK && !f->practice.lesson.behavior);
-                for (int j = 0; j < 8; ++j) button(s, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+                button(s, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+                for (unsigned k = 0; k < native_count && f->practice.lesson.hero != 0x1b; ++k)
+                    button(s, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+                CHECK(f->practice.lesson.hero == 0x1b && f->count == 15);
+                for (int j = 1; j < 12; ++j) button(s, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+                CHECK(f->rows[f->selected].item == ITEM_NATIVE_MOVES);
+                button(s, SDL_GAMEPAD_BUTTON_SOUTH);
+                CHECK(f->practice.moves && f->count == 9 && !strcmp(f->rows[1].label, "Burst"));
+                CHECK(!strcmp(f->rows[5].value, "Forward + Run + LP"));
+                button(s, SDL_GAMEPAD_BUTTON_EAST);
+                CHECK(!f->practice.moves && f->rows[f->selected].item == ITEM_NATIVE_MOVES);
+                for (int j = 12; j > 1; --j) button(s, SDL_GAMEPAD_BUTTON_DPAD_UP);
+                for (unsigned k = 0; k < native_count && f->practice.lesson.hero != SUB_ZERO; ++k)
+                    button(s, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+                CHECK(f->practice.lesson.hero == SUB_ZERO && f->count == 14);
+                for (int j = 1; j < 8; ++j) button(s, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
                 CHECK(f->rows[f->selected].item == ITEM_DROP);
                 button(s, SDL_GAMEPAD_BUTTON_SOUTH);
             } else if (i == 395) {
