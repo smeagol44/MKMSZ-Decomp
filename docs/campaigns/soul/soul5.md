@@ -128,7 +128,7 @@ The images are private, so runs with a game are repeated locally.
 | `roster_play random`, 28 fighters on 8 stages | 224 of 224 |
 | [upgrade.py](../../../absolute-zero/tests/upgrade.py) from SOUL II, III and IV | 11 of 11, 13 of 13, 13 of 13 |
 | `character_test`, the three updates and fighters in play with address and undefined behavior sanitizers | clean |
-| CTest, whole application | CTESTS |
+| CTest, whole application | 33 of 33 (another needs a graphics card and is skipped here) |
 
 **The game without characters** is as before:
 

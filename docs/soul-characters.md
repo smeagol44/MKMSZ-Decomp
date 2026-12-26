@@ -64,7 +64,7 @@ isn't solved. Blows, movement and combos were compared the same way
 | [Shang Tsung](#shang-tsung) | Partial | 4 | 4 / 4 | 1 of 4 | 2 of 4 | 0 | 3 / 3 | Missing: morphs into others. One character is loaded at a time. The eruption comes out where the enemy stands. |
 | [Sheeva](#sheeva) | Full | 3 | 3 / 3 | 3 of 3 | 3 of 3 | 0 | 5 / 5 |  |
 | [Sindel](#sindel) | Full | 4 | 4 / 2 | 2 of 4 | 3 of 4 | 0 | 5 / 5 | Flight ends by itself or with a second press. |
-| [Human Smoke](#smoke) | Full | 3 | 3 / 3 | 2 of 3 | 3 of 3 | 0 | 5 / 5 | His clothes are grey, so the outfit setting doesn't show. |
+| [Human Smoke](#human-smoke) | Full | 3 | 3 / 3 | 2 of 3 | 3 of 3 | 0 | 5 / 5 | His clothes are grey, so the outfit setting doesn't show. |
 | [Sonya](#sonya) | Full | 4 | 4 / 3 | 2 of 4 | 4 of 4 | 0 | 7 / 7 | Square Wave Punch goes over the head of somebody who stands, as in the Trilogy. Leg Grab throws the enemy without the pair of them drawn together. |
 | [Stryker](#stryker) | Full | 5 | 5 / 5 | 4 of 5 | 5 of 5 | 0 | 4 / 4 | Baton Toss throws the enemy without the pair of them drawn together. |
 

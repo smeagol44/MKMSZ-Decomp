@@ -169,7 +169,7 @@ def page():
         same = [(all(t == "nothing" for t in found), not any("pictures" in t for t in found)) for found in (compared(takes, folder.name, m) for m in he["moves"]) if found]
         for sums, (b, p) in ((whole_roster, one) for one in same):
             sums[0], sums[1], sums[2] = sums[0] + b, sums[1] + p, sums[2] + 1
-        names.append(f"| [{who['name']}](#{folder.name}) | {'Partial' if missing else 'Full'} | {len(he['moves'])} | {starts} / {hits} | {sum(b for b, _ in same)} of {len(same)} | {sum(p for _, p in same)} of {len(same)} | {len(he['moves']) - len(same)} | {combos} / {whole} | {text} |")
+        names.append(f"| [{who['name']}](#{who['name'].lower().replace(' ', '-')}) | {'Partial' if missing else 'Full'} | {len(he['moves'])} | {starts} / {hits} | {sum(b for b, _ in same)} of {len(same)} | {sum(p for _, p in same)} of {len(same)} | {len(he['moves']) - len(same)} | {combos} / {whole} | {text} |")
         moves.append(f'\n<a id="{folder.name}"></a>\n\n### {who["name"]}\n\n| Move | Command | Unlocked by | In the running game | Beside the Trilogy |\n|---|---|---|---|---|\n')
         for name in he["moves"]:
             m = read(folder / "moves" / f"{name}.json")
