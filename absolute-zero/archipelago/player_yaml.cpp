@@ -14,7 +14,7 @@ using player::fail;
 
 struct PlayerSheet {
     std::array<string, Y_COUNT> values;
-    string requires_version = "0.6.7";
+    string requires_version = "0.6.7", world_version;
 };
 
 namespace {
@@ -92,6 +92,17 @@ string single(int i, string value)
 {
     const auto &o = options[i];
     if (value == "random" && !trap(i)) return value;
+    if (!o.choices[0] && !trap(i)) {
+        if (value == "random-low" || value == "random-middle" || value == "random-high") return value;
+        for (const string prefix : {"random-range-", "random-range-low-", "random-range-middle-", "random-range-high-"}) {
+            if (value.compare(0, prefix.size(), prefix)) continue;
+            const auto middle = value.find('-', prefix.size());
+            if (middle == string::npos || value[prefix.size()] < '0' || value[prefix.size()] > '9') continue;
+            number(value.substr(prefix.size(), middle - prefix.size()), o.low, o.high);
+            number(value.substr(middle + 1), o.low, o.high);
+            return value;
+        }
+    }
     if (i == Y_BALANCE) {
         if (value == "disabled") return "0";
         if (value == "normal") return "50";
@@ -214,7 +225,10 @@ void structured(int i, const Node &n)
         if (n.kind != Node::Map) fail("Use item counts such as {Potion: 2}.");
         for (size_t j = 0; j < n.keys.size(); ++j) {
             if (!in(n.keys[j], items)) fail("Unknown item " + n.keys[j]);
-            number(n.children[j].scalar(), 0, 999);
+            const auto &count = n.children[j];
+            if (count.quoted || (count.text.size() > 1 && count.text.front() == '0'))
+                fail("Use whole numbers without quotes or leading zeros.");
+            number(count.scalar(), 0, 999);
         }
         return;
     }
@@ -237,10 +251,18 @@ string option(int i, const Node &n)
     if (i == Y_NAME || i == Y_DESCRIPTION) {
         auto v = n.scalar();
         if (i == Y_NAME) {
-            const auto chars = std::count_if(v.begin(), v.end(), [](unsigned char c) { return (c & 192) != 128; });
-            if (v.empty() || chars > 16 || v.size() >= 64 || v.front() == ' ' || v.back() == ' ' ||
-                v == "Archipelago" || v.find_first_of("\r\n\t{}%") != string::npos)
-                fail("Choose a player name of 1 to 16 characters without padding or template codes.");
+            if (v.size() >= 64) fail("Choose a shorter player name.");
+            // The generator's own templates use Player{number}. Only
+            // recognize its four documented substitutions.
+            string name = v;
+            for (const string tag : {"{number}", "{player}", "{NUMBER}", "{PLAYER}"}) {
+                size_t pos;
+                while ((pos = name.find(tag)) != string::npos) name.replace(pos, tag.size(), "1");
+            }
+            const auto chars = std::count_if(name.begin(), name.end(), [](unsigned char c) { return (c & 192) != 128; });
+            if (v.empty() || chars > 16 || v.front() == ' ' || v.back() == ' ' ||
+                name == "Archipelago" || name.find_first_of("\r\n\t{}%") != string::npos)
+                fail("Choose a player name of 1 to 16 characters without padding or unknown codes.");
         }
         player::quote(v);
         return v;
@@ -305,6 +327,15 @@ int field(const string &key)
     fail("Unsupported option " + key);
 }
 
+string version(const Node &n)
+{
+    const string v = n.scalar();
+    if (v.size() > 32 || std::count(v.begin(), v.end(), '.') != 2 || v.front() == '.' || v.back() == '.' ||
+        v.find("..") != string::npos || v.find_first_not_of("0123456789.") != string::npos)
+        fail("Use a three-part version such as 0.6.8.");
+    return v;
+}
+
 void load(PlayerSheet &s, const Node &root)
 {
     if (!root.find("game") || root.find("game")->scalar() != game || !root.find(game) || root.find(game)->kind != Node::Map)
@@ -315,12 +346,13 @@ void load(PlayerSheet &s, const Node &root)
         if (k == "name") assign(s, Y_NAME, n);
         else if (k == "description") assign(s, Y_DESCRIPTION, n);
         else if (k == "requires") {
-            object(n, {"version", "plando"});
+            object(n, {"version", "plando", "game"});
             if (n.find("plando") && n.find("plando")->scalar() != "items") fail("Only item plando is supported.");
-            if (!n.find("version")) continue;
-            s.requires_version = n.find("version")->scalar();
-            if (s.requires_version.empty() || s.requires_version.find_first_not_of("0123456789.") != string::npos)
-                fail("Invalid generator version.");
+            if (auto v = n.find("version")) s.requires_version = version(*v);
+            if (auto games = n.find("game")) {
+                object(*games, {game});
+                if (auto v = games->find(game)) s.world_version = version(*v);
+            }
         } else if (k != "game" && k != game) fail("Unsupported player key " + k);
     }
     const auto &body = *root.find(game);
@@ -425,6 +457,7 @@ bool sheet_export(const PlayerSheet *s, char *out, char *error)
         const auto &v = s->values;
         string text = "name: " + player::quote(v[Y_NAME]) + "\ndescription: " + player::quote(v[Y_DESCRIPTION]) +
                       "\ngame: " + game + "\nrequires:\n  version: " + player::quote(s->requires_version) +
+                      (s->world_version.empty() ? "" : string("\n  game:\n    ") + game + ": " + player::quote(s->world_version)) +
                       (v[Y_PLANDO] == "[]" ? "" : "\n  plando: items") + "\n\n" + game + ":\n";
         for (int i = Y_GOAL; i < Y_COUNT; ++i) {
             if (i == Y_REVERSED) text += "  trap_weights:\n";

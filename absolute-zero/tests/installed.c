@@ -37,7 +37,7 @@ static int play(Play *game, const char *what)
 
 int main(int argc, char **argv)
 {
-    CHECK(argc == 2 && SDL_Init(SDL_INIT_GAMEPAD));
+    CHECK((argc == 2 || argc == 3) && SDL_Init(SDL_INIT_GAMEPAD));
     static Shell shell;
     Profile p;
     profile_open(&p, SDL_strdup("./"));
@@ -46,6 +46,13 @@ int main(int argc, char **argv)
     Desk *d = &shell.desk;
     Hub *h = &d->hub;
     CHECK(shell.front.screen == SCREEN_MAIN && shell.rom && strstr(shell.rom, "mythologies.azr"));
+    if (argc == 3) {
+        CHECK(!strcmp(argv[1], "independent") && !h->installed && !d->donor);
+        desk_enter(d, HUB_SOUL);
+        desk_import(d, argv[2]);
+        CHECK(h->good && h->installed && d->donor && d->roster && d->roster->ready >= 28);
+        CHECK(desk_install(d, argv[2]));
+    }
     CHECK(!shell.temporary && h->installed && d->donor && strstr(d->donor, "trilogy.azr"));
     CHECK(shell.chime.clip[CUE_PICK] && shell.chime.clip[CUE_BACK] &&
           (shell.chime.frames[CUE_PICK] != shell.chime.frames[CUE_BACK] ||

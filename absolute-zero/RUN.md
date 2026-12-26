@@ -209,7 +209,8 @@ Scorpion, Kitana, Liu Kang, Sektor and 24 more come from your own image of **Mor
 Kombat Trilogy for Nintendo 64, USA Rev. 2** (12 MiB, `.z64`, `.v64` or `.n64`).
 Choose **Options → Install Trilogy** once. Then use **Extras → S.O.U.L. →
 Import character → From installed Trilogy**. You can also use **From ROM**
-at any time or drop your own image on the import screen. All 28 fighters
+at any time or drop your own image on the import screen. The first import
+prepares the bank too, if the folder is writable. All 28 fighters
 have packages in `characters`. The installed bank also supplies "Toasty!"
 and other voices for Temple's opening. Both can be switched off.
 

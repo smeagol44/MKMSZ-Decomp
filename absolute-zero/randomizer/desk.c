@@ -328,7 +328,11 @@ static void remember_donor(Desk *d, const char *path)
     d->original = copy;
     if (!d->hub.installed) {
         SDL_free(d->donor);
-        d->donor = SDL_strdup(path);
+        /* A direct SOUL import may be the only time we see this file.
+         * Keep the imported fighters usable even if caching fails. */
+        d->donor = resources_install(d->home, TRILOGY, copy);
+        d->hub.installed = d->donor != NULL;
+        if (!d->donor) d->donor = SDL_strdup(copy);
     }
     save_extras(d);
 }

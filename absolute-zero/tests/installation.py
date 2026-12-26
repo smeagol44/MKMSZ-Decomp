@@ -80,6 +80,12 @@ with tempfile.TemporaryDirectory() as tmp:
     run(app, "--rom", game_pack, "--campaign", "--verify", succeeds=False)
     run(probe, "recover")
     assert [fingerprint(p) for p in (game_pack, bank)] == first
+    # SOUL must accept a new image with no bank or remembered source,
+    # and prepare voices now even if that image is gone on next launch.
+    bank.unlink()
+    (extras / "extras.txt").unlink()
+    run(probe, "independent", trilogy)
+    assert fingerprint(bank) == first[1]
     run(app, "--install", original)
     run(app, "--install-trilogy", trilogy)
     assert fingerprint(game) == fingerprint(original) and fingerprint(donor) == fingerprint(trilogy)

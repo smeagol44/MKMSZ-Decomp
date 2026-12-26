@@ -33,7 +33,12 @@ int main(int argc, char **argv)
     }
     CHECK(!sheet_set(s, Y_NAME, "Archipelago", message));
     CHECK(!sheet_set(s, Y_NAME, "a field much too long", message));
+    CHECK(sheet_set(s, Y_NAME, "Player{number}", message));
+    CHECK(!sheet_set(s, Y_NAME, "Player{bad}", message));
     CHECK(sheet_set(s, Y_NAME, "Ice: #1", message));
+    CHECK(sheet_set(s, Y_REQUIRED, "random-range-low-2-7", message));
+    CHECK(!sheet_set(s, Y_REQUIRED, "random-range-2-10", message));
+    CHECK(!sheet_set(s, Y_POOL, "{Potion: '2'}", message));
     CHECK(!sheet_set(s, Y_DIFFICULTY, "{hard: 0}", message));
     CHECK(!sheet_set(s, Y_REQUIRED, "10", message));
     CHECK(!sheet_set(s, Y_LOCAL, "[Mistake]", message));
