@@ -13,6 +13,125 @@ void add_quad(std::vector<Corner> &corners, const TempleView &temple, unsigned q
         corners.push_back({{640+unit*p.x,360+unit*p.y},(p.u+.5f)/ATLAS_SIDE,(p.v+.5f)/ATLAS_SIDE,p.tint});
 }
 
+// Project the contact extents with the same transform as the rendered floor.
+// Red marks a live stroke, the white edge is the one damaging frame.
+static void contest(style::Style &s, const Duel &d, const QueueView &q, float sx, float sy)
+{
+    using namespace style;
+    auto &c = s.c;
+    const auto *v = d.rules.value;
+    const Arena &arena = arenas[v[V_ARENA]];
+    const bool iron = v[V_ARENA] == VS_FOUNDRY;
+    auto wx = [&](int x) { return 640 + (q.center + q.unit * x) * sx; };
+    const float floor = 360 + q.floor * sy, u = q.unit * sy, w = 56 * q.unit * sx;
+    c.clip({640-q.half_width*sx,360-120*sy},{640+q.half_width*sx,360+120*sy});
+    for (int j = 0; v[V_TRAPS] && j < arena.traps; ++j) {
+        const float x = wx(arena.hammer[j]);
+        if (x + w < 0 || x - w > 1280) continue;
+        unsigned phase = d.trap[j];
+        const float stroke = phase <= 30 ? 0 : phase < 40 ? (phase-30)*.1f : phase <= 48 ? 1 : (68-phase)*.05f;
+        float end = floor - (iron ? 322 : 340)*u*(1-stroke*stroke);
+        float top = end - 66*u;
+        Color glow = phase == 40 ? WHITE : phase && phase <= 48 ? (phase%8 < 4 ? 0xff502aff : 0xffb632ff) :
+                     iron ? 0xdf6327ff : 0xc29658ff;
+        c.ellipse({x,floor+2*u}, w, 8*u, 0x08080894);
+        if (phase && phase < 41) {
+            c.wash({x-w,floor-113*u},{x+w,floor},0xff220000,0xff39107d);
+            c.box({x-w,floor-2*u},{x+w,floor+3*u},0,glow);
+            for (int sign : {-1,1}) {
+                float edge = x+sign*w;
+                c.line({edge,floor-14*u},{edge,floor},glow,2*u);
+                c.line({edge,floor-14*u},{edge-sign*9*u,floor-5*u},glow,2*u);
+            }
+            if (phase == 40) c.ellipse({x,floor}, w*1.18f,13*u,0xffe5abcf);
+        }
+        if (end < 0) continue;
+        const float shaft = (iron ? .36f : .87f)*w;
+        c.box({x-shaft,0},{x+shaft,end-50*u},0,iron ? 0x282935ff : 0x594029ff);
+        for (int sign : {-1,1}) {
+            float e = x+sign*shaft;
+            c.line({e,0},{e,end-50*u},0x170f10ff,5*u);
+            c.line({e-sign*5*u,0},{e-sign*5*u,end-50*u},iron ? 0x868384ff : 0x987452ff,4*u);
+        }
+        for (float y = top-15*u; y > 0; y -= (iron ? 23 : 58)*u)
+            c.box({x-shaft,y},{x+shaft,y+4*u},0,0x100c0cff);
+        c.wash({x-w,top},{x+w,end},iron ? 0x786852ff : 0x96764dff,0x201715ff);
+        c.outline({x-w,top},{x+w,end},1,0x100c0cff,3*u);
+        for (float y : {top+5*u,end-16*u}) {
+            c.wash({x-w,y},{x+w,y+9*u},iron ? 0xaa9686ff : 0xb79466ff,0x292124ff);
+            c.line({x-w,y+9*u},{x+w,y+9*u},0x0e0b0eff,2*u);
+        }
+        c.box({x-w,top+17*u},{x+w,end-19*u},0,0x1e1816ff);
+        for (int k = -2; k <= 2; ++k) {
+            float a = x+k*w*.37f;
+            if (iron) c.line({a-6*u,top+20*u},{a+6*u,end-22*u},glow,8*u);
+            else c.outline({a-7*u,top+21*u},{a+7*u,end-23*u},2*u,glow,2*u);
+        }
+        c.line({x-w,end-2*u},{x+w,end-2*u},glow,3*u);
+    }
+    if (d.pickup) {
+        const float x = wx(d.drop_x), y = floor+(d.drop_y-26)*u;
+        Color tint[] = {WHITE, GREEN, ICE, AMBER, 0xff6846ff};
+        c.ellipse({x,y+26*u},25*u,5*u,0x081018ce);
+        c.disc({x,y},17*u,0x101421fa);
+        c.triangle({x-11*u,y},{x+11*u,y},{x,y-15*u},tint[d.pickup]);
+        c.triangle({x-11*u,y},{x+11*u,y},{x,y+15*u},fade(tint[d.pickup],.6f));
+        c.line({x-5*u,y-2*u},{x,y-10*u},WHITE,2*u);
+        const float cy = y-22*u-12;
+        c.box({x-58,cy-12},{x+58,cy+12},3,0x070c19e8);
+        s.words({x,cy},16,tint[d.pickup],s.name(pickup_name[d.pickup]),FACE_PLAIN,.5f);
+    }
+    c.unclip();
+    const auto mode = v[V_MODE];
+    c.box({546,21},{734,86},3,0x050e1cea);
+    const std::string label = mode == VS_SETS ? "Round " + std::to_string(d.round) :
+                              mode == VS_STOCKS ? "Stocks" : "Knockouts";
+    s.words({640,37},17,STEEL,s.name(label),FACE_PLAIN,.5f);
+    const std::string timer = v[V_TIMER] ? std::to_string((d.remaining+29)/30) : "VS";
+    s.words({640,65},28,d.remaining && d.remaining <= 300 ? AMBER : WHITE,timer,FACE_BLOCK,.5f);
+    for (unsigned i = 0; i < 2; i++) {
+        const Color tint = i ? AMBER : ICE;
+        s.words({i ? 707.f : 573.f,63},23,tint,std::to_string(d.score[i]),FACE_BLOCK,.5f);
+        const auto &bag = d.bag[i];
+        if (v[V_KIT] || v[V_DROPS] || bag.grace) {
+            std::string item;
+            if (d.near[i]) item = bag.count == VS_BELT ? "Belt full" : std::string("Take  ") + pickup_name[d.pickup];
+            else if (bag.count) item = std::to_string(bag.slot + 1) + "/" + std::to_string(bag.count) +
+                                       "    " + pickup_name[bag.item[bag.slot]];
+            else item = "Empty";
+            if (bag.armor) item += "   Armor " + std::to_string((bag.armor+29)/30);
+            if (bag.fury) item += "   Fury " + std::to_string((bag.fury+29)/30);
+            if (bag.grace) item += "   Safe";
+            item = s.name(item);
+            float w = s.measure(item,18)+28, x = i ? 1214-w : 66;
+            c.box({x,648},{x+w,683},3,0x040a16d8);
+            c.line({x,682},{x+w,682},tint,2);
+            s.words({x+14,665},18,bag.flash || d.near[i] ? YELLOW : tint,item);
+        }
+    }
+    if (d.phase == VS_FIGHT && d.elapsed > 13) return;
+    const bool last = d.result & 4;
+    unsigned win = last ? d.result & 3 : d.winner;
+    std::string title, caption;
+    if (d.phase == VS_READY) {
+        caption = arena.name;
+        title = d.wait > 30 ? "Ready" : "Get set";
+    } else if (d.phase == VS_FIGHT) title = "Fight";
+    else {
+        caption = d.fall ? "Ring out" : !d.ko ? "Time" : d.ko == 3 ? "Double knockout" : "Knockout";
+        title = win ? std::string(win == 1 ? "P1" : "P2") + (last ? " wins the match" : " wins") :
+                last ? "Draw" : mode == VS_SETS ? "Round tied" : "Tie";
+    }
+    float base = d.phase == VS_FIGHT ? 181 : 329;
+    float half = std::max(215.f,s.measure(s.name(title),39,FACE_BLOCK)*.5f+32);
+    c.box({640-half,base-37},{640+half,base+37},2,0x040915e2);
+    c.line({640-half,base+37},{640+half,base+37},AMBER,2);
+    s.words({640,base},39,WHITE,s.name(title),FACE_BLOCK,.5f);
+    if (caption.empty()) return;
+    c.box({640-half,base-74},{640+half,base-37},1,0x040915d0);
+    s.words({640,base-54},21,AMBER,s.name(caption),FACE_PLAIN,.5f);
+}
+
 static void local_hud(Canvas &c, const Frame &f, const Settings &look)
 {
     using namespace style;
@@ -21,6 +140,8 @@ static void local_hud(Canvas &c, const Frame &f, const Settings &look)
     const Point window = c.window();
     const Shape shape = picture_shape(&look, window.x, window.y);
     const float scale = std::max(1280/window.x, 720/window.y);
+    if (f.duel.round && q.unit > 0)
+        contest(s, f.duel, q, shape.width*scale/(2*q.half_width), shape.height*scale/240);
     for (unsigned i = 0; i < 2; i++) {
         const auto &r = f.players[i];
         const Color tint = i ? AMBER : ICE;

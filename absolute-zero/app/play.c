@@ -33,6 +33,7 @@ struct Play {
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
+    ArenaArt *art;
     QueueLook look;
     Mixer *mixer;
     CampaignSave save;
@@ -226,6 +227,7 @@ void play_close(Play *p)
     if (!p) return;
     close_mixer(p);
     visual_close(p->visual);
+    arena_art_close(p->art);
     stage_close(p->stage);
     randomizer_close(p->room);
     if (p->watch) {
@@ -297,7 +299,7 @@ bool play_look(Play *p, Frame *f)
     const float reach = f->shape.reach > 160 ? f->shape.reach : 160;
     /* At the console's own size and resolution show what the game drew. */
     const bool plain = !f->look || (reach == 160 && f->look->resolution == 1);
-    const QueueLook look = {.half_width = reach, .local = p->look.local, .scenery = !plain, .edges = f->look && f->look->hud == HUD_EDGES,
+    const QueueLook look = {.half_width = reach, .local = p->look.local, .art = p->art, .scenery = !plain && !p->art, .edges = f->look && f->look->hud == HUD_EDGES,
                             .text = f->look ? (TextLook)f->look->text : TEXT_ORIGINAL,
                             .scale = SDL_roundf(f->shape.height * f->density) / 240, .letters = f->letters};
     if (queue_looks_equal(&look, &p->look)) return true;
@@ -530,6 +532,13 @@ static bool start_bout(Play *p, TrainingEdit edit, Duel start)
 {
     edit.reset = true;
     if (!prepare_room(p, &edit)) return false;
+    if (!p->art && start.rules.value[V_ARENA] != VS_MONASTERY) {
+        p->art = arena_art(p->rom, ROM_SIZE, start.rules.value[V_ARENA]);
+        if (!p->art) return SDL_SetError("Cannot load arena scenery");
+        p->look.scenery = false;
+        p->look.art = p->art;
+        visual_look(p->visual, p->look);
+    }
     if (!fighter_arena(p->stage, &start)) return SDL_SetError("Cannot place fighters in this arena");
     /* Give the recovered camera and contact solver both neutral samples
      * before the introduction freezes on the opening poses. */

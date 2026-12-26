@@ -34,9 +34,16 @@ hazard and item clock. The installed_test versus pilot exercised all three
 and played their clips back. The media-free arena test covers scoring,
 double knockouts, tied pickups and damage.
 
-Still in development. Implement the distinct environments and world-space
-drawing of platforms, traps and items and the countdown and score HUD
-before testing these builds. Verify rematches, exchanged slots, platform
-traversal and longer sessions. Finish compatibility checks, independent
-review notes, private cold replays and all final packages. No private
-media, profiles, clips or diagnostics belong in Git. Do not merge.
+Arena presentation checkpoint. Wind and Fortress contribute scenery and
+platform materials from the installed media at runtime. The draw queue
+projects the new decks with the original view. World-space warnings, drops,
+countdown, controls and match score use the same sampled state. Checked
+the three arenas visually via offscreen Vulkan and the corresponding
+installed cold clips. An exploratory mirror jump reached the elevated
+deck with every available body, but exposed a player-only midair steering
+branch in actor_run_airborne_motion. Address it before final delivery.
+
+Still in development. Verify rematches, exchanged slots, drops, steering
+and longer sessions. Finish compatibility checks, independent review notes,
+private cold replays and all final packages. No private media, profiles,
+clips or diagnostics belong in Git. Do not merge.

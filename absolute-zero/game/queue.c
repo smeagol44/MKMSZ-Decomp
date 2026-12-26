@@ -32,7 +32,14 @@ typedef struct {
     int stage;
     Word objects;
     bool visible;
+    float depth;
 } Sample;
+struct ArenaArt {
+    unsigned kind, count, rows;
+    float focal;
+    SceneQuad material, face[QUEUE_LIMIT / 2];
+    Word atlas[];
+};
 struct Queue {
     QueueView out;
     Word *atlas;
@@ -543,6 +550,90 @@ static void lean(Queue *q, float to)
     q->lean += q->speed;
 }
 
+/* Keep the original distance sorting inside the distant landscape.
+ * A pair of world-space points encodes the floor plane for all overlays. */
+static void landscape(Queue *q, Sample *b)
+{
+    const ArenaArt *art = q->look.art;
+    if (!art) return;
+    memcpy(q->atlas, art->atlas, sizeof(Word) * QUEUE_SIDE * art->rows);
+    q->top = (int)art->rows;
+    float scale = fmaxf(1, q->look.half_width / 215);
+    for (unsigned i = 0; i < art->count; i++) {
+        SceneQuad *out = &q->out.quads[i];
+        *out = art->face[i];
+        float ratio = scale * art->focal / b->view.focal;
+        for (int j = 0; j < 4; j++) {
+            SceneCorner *c = out->corner + j;
+            float *dst = b->shape[i].at[j];
+            dst[0] = c->x * ratio;
+            dst[1] = c->y * ratio;
+            dst[2] = c->z;
+            const uint32_t color = c->tint;
+            const unsigned factor = art->kind == VS_GARDENS ? 202 : 170;
+            c->tint = (color & 0xff000000) | ((color & 0xff) * factor / 256) |
+                      (((color >> 8 & 0xff) * factor / 256) << 8) | (((color >> 16 & 0xff) * factor / 256) << 16);
+        }
+        q->leans[i] = false;
+    }
+    b->count = art->count;
+}
+
+/* Draw the real contact spans, using material from the installed stage.
+ * Preserve fractions as the camera tracks and projects them. */
+static void slab(Queue *q, Sample *b, const Sample *a, float left, float right, float top, float bottom,
+                 float far, float near, uint32_t upper, uint32_t lower, bool texture)
+{
+    if (b->count >= QUEUE_LIMIT) return;
+    unsigned n = b->count++;
+    SceneQuad *out = &q->out.quads[n];
+    *out = texture ? q->look.art->material : (SceneQuad){0};
+    out->light = 0;
+    q->leans[n] = false;
+    for (int i = 0; i < 4; ++i) {
+        const bool end = i == 1 || i == 2;
+        const float world[3] = {ARENA_X + (end ? right : left), i < 2 ? top : bottom, b->depth + (i < 2 ? far : near)};
+        SceneCorner *c = &out->corner[i];
+        c->u = (float)(end ? out->right : out->left) + .5f;
+        c->v = (float)(i < 2 ? out->top : out->bottom) + .5f;
+        c->tint = i < 2 ? upper : lower;
+        float *at = b->shape[n].at[i];
+        view_turn(&b->view, world, at);
+        if (!q->out.cut) {
+            float *from = q->moved[n][i];
+            view_turn(&a->view, world, from);
+            for (unsigned k = 0; k < 3; k++) from[k] -= at[k];
+        }
+    }
+}
+
+static void platforms(Queue *q, Sample *b, const Sample *a)
+{
+    const Arena *arena = arenas + q->look.art->kind;
+    const bool sky = q->look.art->kind == VS_GARDENS;
+    for (int i = 0; i < arena->decks; ++i) {
+        const Platform *p = arena->floor + i;
+        const float l = (float)p->left, r = (float)p->right, y = (float)p->y;
+        const uint32_t accent = sky ? 0xff9ace93 : 0xff4086ff;
+        slab(q,b,a,l+18,r-18,y+15,y+62,-34,-34,0xff333e43,0xff111820,false);
+        for (float x = l+22; x < r-25; x += 44) {
+            float end = fminf(x+42,r-18);
+            slab(q,b,a,x,end,y+20,y+59,-35,-35,0xffa3c0bb,0xff626e71,true);
+            if (!sky) slab(q,b,a,x+8,end-8,y+31,y+37,-36,-36,accent,0xff0d3aba,false);
+            else slab(q,b,a,x+5,x+12,y+58,y+69+fmodf(x*x,27),-36,-36,0xff46713f,0xff172e19,false);
+        }
+        slab(q,b,a,l+10,r-10,y+8,y+24,-38,-38,0xff6c7176,0xff14151a,false);
+        slab(q,b,a,l,r,y,y+13,-42,-42,0xff908780,0xff252329,false);
+        slab(q,b,a,l,r,y+8,y+10,-43,-43,accent,accent,false);
+        for (float x = l; x < r; x += 56) {
+            const float end = fminf(x+56,r);
+            slab(q,b,a,x,end,y,y,50,-42,0xffdfdfdf,0xffffffff,true);
+            slab(q,b,a,x,end,y,y+3,-42,-42,0xffc3c6c9,0xff787880,false);
+            slab(q,b,a,x,x+1,y,y,50,-42,0xff26201e,0xff16161a,false);
+        }
+    }
+}
+
 void queue_sample(Queue *q, Stage *stage)
 {
     Machine *s = &stage->machine;
@@ -561,6 +652,10 @@ void queue_sample(Queue *q, Stage *stage)
                  fabsf(b->view.move[0] - a->view.move[0]) > 128 || fabsf(b->view.move[1] - a->view.move[1]) > 128;
     q->zoomed = q->out.cut ? 0 : a->view.focal - b->view.focal;
     unsigned brightness = stage->mode == CAMPAIGN_REFERENCE ? 128 : half_at(s, 0x800c1f80);
+    if (q->look.local && b->visible)
+        b->depth = (int32_t)word_at(s, word_at(s, 0x2e73dc) + 0x34) >> 8;
+    landscape(q, b);
+    if (q->look.art) platforms(q, b, a);
     q->edges = q->look.edges && !stage->host.state.inventory;
     unsigned seen = 0;
     if (q->look.scenery) {
@@ -572,12 +667,12 @@ void queue_sample(Queue *q, Stage *stage)
         unsigned at = q->look.scenery ? q->scenery.first[k] : 0;
         for (Word node = word_at(s, 0x802d0e40 + k * 0x58); node; node = word_at(s, node)) {
             if (++seen >= NODE_LIMIT) machine_fail(s, "draw queue", node);
-            if (q->look.scenery && scenery_owns(s, node, (unsigned)k)) continue;
+            if ((q->look.scenery || q->look.art) && scenery_owns(s, node, (unsigned)k)) continue;
             while (at && q->scenery.face[at - 1].time > node) {
                 emit_face(q, s, &q->scenery.face[at - 1], brightness);
                 at = q->scenery.face[at - 1].next;
             }
-            emit(q, s, node, k, brightness);
+            if (!q->look.landscape) emit(q, s, node, k, brightness);
         }
         for (; at; at = q->scenery.face[at - 1].next) emit_face(q, s, &q->scenery.face[at - 1], brightness);
     }
@@ -587,7 +682,8 @@ void queue_sample(Queue *q, Stage *stage)
 
 bool queue_looks_equal(const QueueLook *a, const QueueLook *b)
 {
-    return a->half_width == b->half_width && a->scenery == b->scenery && a->local == b->local && a->edges == b->edges && a->text == b->text &&
+    return a->half_width == b->half_width && a->scenery == b->scenery && a->local == b->local && a->art == b->art && a->landscape == b->landscape &&
+           a->edges == b->edges && a->text == b->text &&
            a->scale == b->scale && a->letters.draw == b->letters.draw && a->letters.context == b->letters.context;
 }
 
@@ -613,6 +709,17 @@ const QueueView *queue_present(Queue *q, double alpha)
             c->y = at[1] + k * back[1];
             c->z = at[2] + k * back[2];
         }
+    if (q->look.local) {
+        const Sample *a = q->out.cut ? b : &q->sample[q->current ^ 1];
+        const float origin[] = {ARENA_X, 0, b->depth};
+        float now[3], before[3];
+        view_turn(&b->view, origin, now);
+        view_turn(&a->view, origin, before);
+        for (unsigned j = 0; j < 3; j++) now[j] += k * (before[j] - now[j]);
+        q->out.unit = q->out.focal / fmaxf(1, now[2]);
+        q->out.center = (now[0] - lean) * q->out.unit;
+        q->out.floor = now[1] * q->out.unit;
+    }
     for (unsigned side = 0; side < 2; side++) {
         q->out.mark[side].shown = q->mark[side] != 0;
         if (!q->mark[side]) continue;
@@ -628,4 +735,53 @@ const QueueView *queue_present(Queue *q, double alpha)
         q->out.mark[side].y = y;
     }
     return &q->out;
+}
+
+/* Photograph the original scenery in an isolated, disposable campaign
+ * machine. Keep the static draw list and its decoded atlas in memory only.
+ * No campaign actors, HUD, encounter scripts or save callback follow it. */
+ArenaArt *arena_art(const uint8_t *rom, size_t size, unsigned number)
+{
+    if (number != VS_GARDENS && number != VS_FOUNDRY) return NULL;
+    Stage *source = campaign_start(rom, size, number == VS_GARDENS ? 1 : 9,
+                                   number == VS_GARDENS ? 2 : 5, 2, CAMPAIGN_LIVE);
+    if (!source) return NULL;
+    ArenaArt *art = NULL;
+    Queue *q = queue_open();
+    if (!q || *stage_error(source)) goto done;
+    unsigned ready = 0;
+    for (unsigned t = 0; t < 700; t++) {
+        if (!stage_step(source, stage_reading(source) && t % 4 < 2 ? 2 : 0)) goto done;
+        const StageState *v = stage_state(source);
+        if (t > 60 && !v->lock && v->player.action == 0x303 && ++ready > 10) break;
+    }
+    queue_look(q, (QueueLook){.scenery = true, .landscape = true, .half_width = 255});
+    if (setjmp(source->machine.trap)) goto done;
+    queue_sample(q, source);
+    const QueueView *view = queue_present(q, 1);
+    if (!view->count || view->missing || view->count >= QUEUE_LIMIT / 2 || view->rows > QUEUE_SIDE / 2) goto done;
+    art = calloc(1, sizeof *art + sizeof(Word) * QUEUE_SIDE * view->rows);
+    if (!art) goto done;
+    art->count = view->count;
+    art->rows = view->rows;
+    art->kind = number;
+    art->focal = view->focal;
+    memcpy(art->atlas, view->pixels, sizeof(Word) * QUEUE_SIDE * view->rows);
+    memcpy(art->face, view->quads, view->count * sizeof(SceneQuad));
+    for (unsigned i = view->count; i-- > 0;) {
+        const SceneQuad *f = view->quads + i;
+        if (f->right >= f->left + 24 && f->bottom >= f->top + 16) {
+            art->material = *f;
+            break;
+        }
+    }
+done:
+    queue_close(q);
+    stage_close(source);
+    return art;
+}
+
+void arena_art_close(ArenaArt *art)
+{
+    free(art);
 }

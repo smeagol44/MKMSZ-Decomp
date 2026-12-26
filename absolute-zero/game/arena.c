@@ -200,7 +200,9 @@ void duel_environment(Duel *d, const int x[2], const int y[2], const uint16_t pa
     items(d, x, y, pad);
     d->moving = d->fall = 0;
     for (int t = 0; period && t < a->traps; ++t) {
-        unsigned phase = (d->elapsed + (unsigned)t * period / (unsigned)a->traps) % period;
+        unsigned offset = (unsigned)t * period / (unsigned)a->traps;
+        if (offset && d->elapsed <= period - offset) continue;
+        unsigned phase = (d->elapsed + offset) % period;
         d->trap[t] = phase <= 68 ? phase : 0;
         if (phase != 40 || d->elapsed < 40) continue;
         for (unsigned i = 0; i < 2; i++) {
