@@ -148,6 +148,8 @@ bool bind_set(Controls *c, Bind which, bool on_pad, int code)
 void control_map(ControlMap *m, const Controls *c, unsigned stick_percent)
 {
     for (int i = 0; i < BIND_COUNT; ++i) m->button[i] = (Binding){binds[i].standard.action, c->key[i], c->pad[i]};
+    /* Only the fixed command-line map has one-touch restart. R and the
+     * pad's Share button are ordinary assignable controls in the app. */
     m->map = (Bindings){m->button, BIND_COUNT, LEFTWARD, RIGHTWARD, UPWARD, DOWNWARD, stick_percent};
 }
 

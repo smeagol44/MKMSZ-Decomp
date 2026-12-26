@@ -5,6 +5,9 @@
 __pycache__/
 *.pyc
 *.z64
+*.azclip
+*.azclip.preview
+*.azclip*.tmp
 *.v64
 *.n64
 *.iso

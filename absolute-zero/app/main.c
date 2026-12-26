@@ -163,7 +163,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                     e = (SDL_Event){0};
                     e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
                     e.common.timestamp = d.origin + now;
-                } else if (shell_restarts(&e)) continue;
+                }
             }
             if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
                 Play *next = open_campaign(e.drop.data, false, o->muted, 0, 0, 2, false);

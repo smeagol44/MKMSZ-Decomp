@@ -112,6 +112,16 @@ attempt. A digest difference is evidence to investigate. On partial weapon
 banks, check the current controller and animation sentinel before assuming
 a lifetime error. Keep unknown addresses fatal. Never attach the report to Git.
 
+### Sentinel II · local replay
+
+See the [campaign report](campaigns/sentinel/sentinel2.md) before changing
+simulation entry, external actions, state checks or save encoding. Exercise
+an older clip and cold playback with the installed roster. The visible
+window is bounded, while preparation time grows with the hidden input prefix.
+For Prometheus, keep compatibility at the logical tick boundary. Native
+thread stacks, guest layouts and machine pointer identities stay private
+to an execution. The existing cartridge save record has its own size contract.
+
 ### Sigma VIII · names and readable source
 
 [Sigma VIII](campaigns/sigma/sigma8.md) named 2,295 of 2,374 functions, the shared

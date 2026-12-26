@@ -203,6 +203,16 @@ without raising machine traps. Only the main thread prepares snapshots.
 A fatal handler freezes the last complete one. Report generation cannot
 consume randomness, advance simulation, change a save or fetch resources.
 
+[Instant replay](campaigns/sentinel/sentinel2.md) observes the same normalized
+pad and commits only completed gameplay ticks. Absolute Zero owns the
+versioned entry, multiworld event journal, 450-tick check ring, gallery and
+viewer. Reconstruction starts at the entry and steps the input prefix
+without displaying it. It gets a private save service, separate SOUL and
+Randomizer state and no network client. Byward can connect an offline mixer
+to the device without losing its cursor. Future memory work should preserve
+these logical boundaries and test the simulation version independently of
+the wire format.
+
 [Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
 menus, splash, options and pause live in `absolute-zero/app` and only start, hold
 and end a game session. They never write guest memory. Runs with

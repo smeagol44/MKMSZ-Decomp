@@ -33,12 +33,15 @@ static Stage *checkpoint(void *context, CampaignSave *save)
     return f->stage;
 }
 
-static unsigned input(unsigned tick)
+static unsigned input(unsigned tick, int string)
 {
     if (tick >= 180 && tick < 357) return LEFTWARD;
-    static const unsigned combo[] = {HIGH_PUNCH, HIGH_PUNCH, LOW_PUNCH, LOW_PUNCH, RIGHTWARD | HIGH_PUNCH};
+    static const unsigned combo[][7] = {
+        {HIGH_PUNCH, HIGH_PUNCH, LOW_PUNCH, LOW_PUNCH, RIGHTWARD | HIGH_PUNCH},
+        {HIGH_KICK, HIGH_KICK, RIGHTWARD | HIGH_KICK},
+        {HIGH_KICK, HIGH_KICK, DOWNWARD | HIGH_PUNCH, HIGH_PUNCH, LOW_PUNCH, LOW_PUNCH, RIGHTWARD | HIGH_PUNCH}};
     unsigned at = tick - 361;
-    return at / 5 < SDL_arraysize(combo) && at % 5 < 2 ? combo[at / 5] : 0;
+    return at / 5 < SDL_arraysize(combo[0]) && at % 5 < 2 ? combo[string][at / 5] : 0;
 }
 
 static int review(const char *rom, const char *path)
@@ -81,8 +84,10 @@ static int review(const char *rom, const char *path)
 
 int main(int argc, char **argv)
 {
-    CHECK(argc == 4 && diagnostics_open("./", "Sentinel private fixture"));
+    CHECK(argc == 4);
     if (!strcmp(argv[3], "review")) return review(argv[1], argv[2]);
+    CHECK(diagnostics_open("./", "Sentinel private fixture"));
+    int string = !strcmp(argv[3], "kicks") ? 1 : !strcmp(argv[3], "extended") ? 2 : 0;
     Fixture f = {.rom = resources_load(argv[1], MYTHOLOGIES)};
     char error[SOUL_REASON];
     Character *jax = character_open(argv[2], error);
@@ -106,7 +111,7 @@ int main(int argc, char **argv)
     unsigned held = 0;
     Frame frame = {0};
     for (unsigned i = 0; i < (overflow ? 1560u : 840u); ++i) {
-        const unsigned now = overflow ? (i & 1 ? BLOCK_BUTTON : 0) : input(i);
+        const unsigned now = overflow ? (i & 1 ? BLOCK_BUTTON : 0) : input(i, string);
         for (unsigned bit = 1; bit <= LOW_PUNCH; bit *= 2) {
             if ((now ^ held) & bit)
                 CHECK(clock_input(&run.clock, (Input){clock_ns(&run.clock, i), PAD, bit, (now & bit) != 0}));

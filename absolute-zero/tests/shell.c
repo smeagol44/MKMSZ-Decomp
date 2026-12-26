@@ -551,9 +551,11 @@ int main(int argc, char **argv)
     SDL_Event e = {0};
     e.type = SDL_EVENT_GAMEPAD_BUTTON_DOWN;
     e.gbutton.button = SDL_GAMEPAD_BUTTON_START;
-    CHECK(shell_pauses(&shell, &e) && !shell_restarts(&e));
+    CHECK(shell_pauses(&shell, &e));
     e.gbutton.button = SDL_GAMEPAD_BUTTON_MISC1;
-    CHECK(!shell_pauses(&shell, &e) && shell_restarts(&e));
+    CHECK(!shell_pauses(&shell, &e));
+    for (size_t i = 0; i < shell.keys.map.buttons; ++i)
+        CHECK(shell.keys.map.button[i].action != RESTART_BUTTON);
     /* The game goes quiet in the background if asked to, and pauses unless
      * asked not to. */
     e.type = SDL_EVENT_WINDOW_FOCUS_LOST;

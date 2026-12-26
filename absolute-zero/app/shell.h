@@ -45,7 +45,6 @@ void shell_return(Shell *s, const char *problem);
 
 /* While a game runs. The session owns the clock. */
 bool shell_pauses(Shell *s, const SDL_Event *e);
-bool shell_restarts(const SDL_Event *e);
 void shell_pause(Shell *s, Play *game, bool pause);
 /* Every event, so that the game can fall silent in the background. */
 void shell_focus(Shell *s, Play *game, const SDL_Event *e);

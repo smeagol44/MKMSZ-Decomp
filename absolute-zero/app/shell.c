@@ -380,15 +380,6 @@ bool shell_pauses(Shell *s, const SDL_Event *e)
            (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e->gbutton.button == SDL_GAMEPAD_BUTTON_START);
 }
 
-/* Restarting at a touch belongs to command-line launches. Here it would
- * throw progress away, and pads report their share button like this. */
-bool shell_restarts(const SDL_Event *e)
-{
-    return ((e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_KEY_UP) && e->key.scancode == SDL_SCANCODE_R) ||
-           ((e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || e->type == SDL_EVENT_GAMEPAD_BUTTON_UP) &&
-            e->gbutton.button == SDL_GAMEPAD_BUTTON_MISC1);
-}
-
 void shell_pause(Shell *s, Play *game, bool pause)
 {
     play_pause(game, pause);
