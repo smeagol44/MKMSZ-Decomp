@@ -190,7 +190,7 @@ def sounds_of(args, fighter):
     out |= {n: said(n) for n in made}
     # Which of his shouts goes with a blow is chance, and so is how a step sounds.
     steps = [n for n in out if n in STEPS or n in made and any(w in out.get(s, []) for w in said(n) for s in STEPS)]
-    for some in [[n for n in made if n.startswith("voice-attack")], steps, *(row["any"] for row in made.values() if "any" in row)]:
+    for some in [[n for n in made if n.startswith("voice-attack") and "+" not in n], steps, *(row["any"] for row in made.values() if "any" in row)]:
         some = [w for n in some for w in out[n]]
         out = {n: w + some if any(one in some for one in w) else w for n, w in out.items()}
     return out
@@ -572,12 +572,12 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False, basic
             a, b = halves[hit + i]["foe"], ours[mine + i]["foe"]
             if a[2] >> 8 == 3 and i > 4 or b[3] <= 0 or b[2] == OWN_WAY:  # he stands again, or jumps for himself
                 break
-            if abs(a[0] - halves[hit + i]["x"]) < SCREEN:  # the edge of the Trilogy's screen stops whoever flies
-                far[0].append(min(abs(a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0]) for k in (-2, -1, 0, 1, 2)))
+            # The edge of the Trilogy's screen stops whoever flies or slides. Here he may go on, but not less far.
+            edge = halves[0]["foe"][0] > 150 or abs(a[0] - halves[hit + i]["x"]) >= SCREEN
+            ways = [a[0] - a0[0] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][0] + b0[0] for k in (-2, -1, 0, 1, 2)]
+            far[0].append(min(max(0, w if a[0] > halves[hit + i]["x"] else -w) if edge else abs(w) for w in ways))
             far[1].append(min(abs(a[1] - a0[1] - ours[min(max(mine + i + k, 0), len(ours) - 1)]["foe"][1] + b0[1]) for k in (-2, -1, 0, 1, 2)))
         far = [sorted(v)[int(len(v) * 0.85)] for v in far]  # places held for a tick or two are not always met
-        if halves[0]["foe"][0] > 150:
-            far[0] = 0  # there he stands at the edge of the Trilogy's screen, which stops his slide
         out["enemy"] = [hit, mine] + [round(v, 1) for v in far]
     own = tracks_of(ours, lambda k: k == "shot")
     shots = [{i // 2: s for i, s in t.items() if i % 2} for t in tracks_of(theirs, own_shot)]

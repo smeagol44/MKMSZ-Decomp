@@ -340,18 +340,18 @@ kung-lao	basic	duck-block	-	-	-	-	-	-	20	20	nothing
 kung-lao	basic	jump	-	-	-	-	-	-	24	29	length 29 not 24; path off by 0, 21.5 at 2; 4 of 24 pictures
 kung-lao	basic	flip-forward	-	-	-	-	-	-	23	29	length 29 not 23; path off by 15.2, 21.6 at 22; 13 of 23 pictures
 kung-lao	basic	flip-back	-	-	-	-	-	-	23	29	length 29 not 23; path off by 14.6, 21.6 at 22; 13 of 23 pictures
-kung-lao	basic	high-punch	-	-	5.5	4	5.5	4	10	12	sounds: no 82 at 1, voice-attack-2 at 1 too many
+kung-lao	basic	high-punch	-	-	5.5	4	5.5	4	10	12	nothing
 kung-lao	basic	low-punch	-	-	5.5	4	5.5	4	10	12	nothing
-kung-lao	basic	high-kick	-	-	4	4	4	4	18	18	sounds: no 82 at 1, voice-attack-2 at 1 too many
-kung-lao	basic	low-kick	-	-	4	4	4	4	18	18	sounds: no 82 at 1, voice-attack-2 at 1 too many
-kung-lao	basic	roundhouse	-	-	7	7	7	7	18	18	enemy off by 24.0, 4.8; sounds: no 82 at 1, voice-attack-2 at 1 too many
+kung-lao	basic	high-kick	-	-	4	4	4	4	18	18	nothing
+kung-lao	basic	low-kick	-	-	4	4	4	4	18	18	nothing
+kung-lao	basic	roundhouse	-	-	7	7	7	7	18	18	enemy off by 24.0, 4.8
 kung-lao	basic	sweep	-	-	8.5	9	8.5	9	21	19	2 of 21 pictures; sounds: no 82 at 5.5, voice-attack-2 at 1 too many
 kung-lao	basic	uppercut	-	-	11	12	-	12	19	26	length 26 not 19; damage [36] not []; sounds: voice-attack-2 at 8 too many
 kung-lao	basic	duck-punch	-	-	12.5	12	12.5	12	34	29	length 29 not 34
-kung-lao	basic	duck-high-kick	-	-	14	14	14	14	34	29	length 29 not 34; 10 of 28 pictures; sounds: no 82 at 8, voice-attack-2 at 8 too many
-kung-lao	basic	duck-low-kick	-	-	12.5	12	12.5	12	34	29	length 29 not 34; 4 of 28 pictures; sounds: no 82 at 8, voice-attack-2 at 8 too many
-kung-lao	basic	jump-punch	-	-	13.5	15	16.5	21	30	32	path off by 0, 19.2 at 17; 3 of 30 pictures; strike 15-21 not 13.5-16.5; box (90, 18, 54, 39) not (83, 18, 46, 39); enemy reacts at 21 not 16; damage at [21] not [16.5]; sounds: no 82 at 10, voice-attack-2 at 10 too many
-kung-lao	basic	jump-kick	-	-	13.5	15	16	21	29	32	length 32 not 29; path off by 0, 17.4 at 16; 4 of 29 pictures; strike 15-21 not 13.5-16.0; box (73, 10, 54, 50) not (66, 10, 46, 50); enemy reacts at 21 not 16; damage at [21] not [16.0]; sounds: no 82 at 10, voice-attack-2 at 10 too many
+kung-lao	basic	duck-high-kick	-	-	14	14	14	14	34	29	length 29 not 34; 10 of 28 pictures
+kung-lao	basic	duck-low-kick	-	-	12.5	12	12.5	12	34	29	length 29 not 34; 4 of 28 pictures
+kung-lao	basic	jump-punch	-	-	13.5	15	16.5	21	30	32	path off by 0, 19.2 at 17; 3 of 30 pictures; strike 15-21 not 13.5-16.5; box (90, 18, 54, 39) not (83, 18, 46, 39); enemy reacts at 21 not 16; damage at [21] not [16.5]
+kung-lao	basic	jump-kick	-	-	13.5	15	16	21	29	32	length 32 not 29; path off by 0, 17.4 at 16; 4 of 29 pictures; strike 15-21 not 13.5-16.0; box (73, 10, 54, 50) not (66, 10, 46, 50); enemy reacts at 21 not 16; damage at [21] not [16.0]
 kung-lao	basic	flip-punch	-	-	14.5	16	17	-	29	29	path off by 57.9, 27.5 at 26; 11 of 29 pictures; strike 16-26 not 14.5-17.0; box (89, 21, 54, 38) not (82, 21, 46, 38); damage [] not [16]; looks the other way in 17 of 29
 kung-lao	basic	flip-kick	-	-	14.5	16	16	-	29	29	path off by 64.3, 23.4 at 26; 11 of 29 pictures; strike 16-26 not 14.5-16.0; damage [] not [26]; looks the other way in 17 of 29
 kung-lao	combo	high-punch, low-kick, high-kick back	-	-	2.5	4	2.5	4	16	16	nothing
@@ -758,16 +758,16 @@ stryker	basic	duck-block	-	-	-	-	-	-	20	20	nothing
 stryker	basic	jump	-	-	-	-	-	-	24	29	length 29 not 24; path off by 0, 21.5 at 2; 4 of 24 pictures
 stryker	basic	flip-forward	-	-	-	-	-	-	23	29	length 29 not 23; path off by 15.0, 21.6 at 22; 12 of 23 pictures
 stryker	basic	flip-back	-	-	-	-	-	-	23	29	length 29 not 23; path off by 14.6, 21.6 at 22; 12 of 23 pictures
-stryker	basic	high-punch	-	-	5.5	4	5.5	4	10	12	sounds: no 76 at 1, voice-attack-2 at 1 too many
+stryker	basic	high-punch	-	-	5.5	4	5.5	4	10	12	nothing
 stryker	basic	low-punch	-	-	5.5	4	5.5	4	10	12	nothing
-stryker	basic	high-kick	-	-	4	4	4	4	18	18	sounds: no 76 at 1, voice-attack-2 at 1 too many
-stryker	basic	low-kick	-	-	4	4	4	4	18	18	sounds: no 76 at 1, voice-attack-2 at 1 too many
-stryker	basic	roundhouse	-	-	8.5	9	8.5	9	22	22	enemy off by 24.0, 4.8; sounds: no 76 at 1, voice-attack-2 at 1 too many
+stryker	basic	high-kick	-	-	4	4	4	4	18	18	nothing
+stryker	basic	low-kick	-	-	4	4	4	4	18	18	nothing
+stryker	basic	roundhouse	-	-	8.5	9	8.5	9	22	22	enemy off by 24.0, 4.8
 stryker	basic	sweep	-	-	8.5	9	8.5	9	21	19	sounds: no 76 at 5.5, voice-attack-2 at 1 too many
 stryker	basic	uppercut	-	-	11	12	11	12	41	26	length 26 not 41; 16 of 39 pictures; enemy off by 8.9, 25.0; sounds: no 353 at 20.5, voice-attack-2 at 8 too many
 stryker	basic	duck-punch	-	-	12.5	12	12.5	12	34	29	length 29 not 34
-stryker	basic	duck-high-kick	-	-	14	14	14	14	34	29	length 29 not 34; 10 of 28 pictures; sounds: no 76 at 8, voice-attack-2 at 8 too many
-stryker	basic	duck-low-kick	-	-	12.5	12	12.5	12	34	29	length 29 not 34; 4 of 28 pictures; sounds: no 76 at 8, voice-attack-2 at 8 too many
+stryker	basic	duck-high-kick	-	-	14	14	14	14	34	29	length 29 not 34; 10 of 28 pictures
+stryker	basic	duck-low-kick	-	-	12.5	12	12.5	12	34	29	length 29 not 34; 4 of 28 pictures
 stryker	basic	jump-punch	-	-	13.5	15	17.5	22	30	32	path off by 0, 21.4 at 18; strike 15-22 not 13.5-17.5; box (79, 14, 54, 37) not (72, 14, 49, 37); enemy reacts at 22 not 17; damage at [22] not [17.5]
 stryker	basic	jump-kick	-	-	13.5	15	16.5	20	30	32	path off by 0, 19.2 at 17; strike 15-20 not 13.5-16.5; box (69, 2, 54, 61) not (62, 2, 48, 61); enemy reacts at 20 not 16; damage at [20] not [16.5]
 stryker	basic	flip-punch	-	-	14.5	16	-	-	23	29	length 29 not 23; path off by 16.6, 21.6 at 22; 3 of 23 pictures; strike 16-26 not 14.5-19.0; box (79, 14, 54, 37) not (72, 14, 49, 37)
