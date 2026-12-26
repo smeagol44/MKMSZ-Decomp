@@ -200,11 +200,12 @@ installation. The reader verifies all visible ticks without a window.
 ### Two local players
 
 See [the controls and rules](RUN.md#local-versus) and the
-[Gemini II handoff](../docs/campaigns/gemini/gemini2.md).
-The installation suite also runs `installed_test local`, `versus` and
-`traverse`. The first two write private `local.azclip` and
+[arena recovery and Gemini III handoff](../docs/campaigns/gemini/arenas.md).
+The installation suite also runs `installed_test local`, `versus`,
+`interactions` and `traverse`. The first two write private `local.azclip` and
 `versus0.azclip` through `versus2.azclip` in the disposable profile.
-Use the same cold verifier as above. For just the command probes run
+Use the same cold verifier as above. The latter two exercise installed
+environmental contacts, falls, audio requests and roster traversal. For just the command probes run
 `gemini.py` without flags. To add the seeded local combat sweep use
 
 ```sh

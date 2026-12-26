@@ -20,12 +20,12 @@ static void contest(style::Style &s, const Duel &d, const QueueView &q, float sx
     using namespace style;
     auto &c = s.c;
     const auto *v = d.rules.value;
-    const Arena &arena = arenas[v[V_ARENA]];
+    const Arena &arena = *duel_layout(&d);
     const bool iron = v[V_ARENA] == VS_FOUNDRY;
     auto wx = [&](int x) { return 640 + (q.center + q.unit * x) * sx; };
     const float floor = 360 + q.floor * sy, u = q.unit * sy, w = 56 * q.unit * sx;
     c.clip({640-q.half_width*sx,360-120*sy},{640+q.half_width*sx,360+120*sy});
-    for (int j = 0; v[V_TRAPS] && j < arena.traps; ++j) {
+    for (int j = 0; !d.env.active && v[V_TRAPS] && j < arena.traps; ++j) {
         const float x = wx(arena.hammer[j]);
         if (x + w < 0 || x - w > 1280) continue;
         unsigned phase = d.trap[j];
@@ -111,6 +111,8 @@ static void contest(style::Style &s, const Duel &d, const QueueView &q, float sx
     const std::string timer = v[V_TIMER] ? std::to_string((d.remaining+29)/30) : "VS";
     s.words({640,65},28,d.remaining && d.remaining <= 300 ? AMBER : WHITE,timer,FACE_BLOCK,.5f);
     if (d.phase == VS_FIGHT && d.elapsed > 13) return;
+    if (d.env.active && (d.moving & d.ko) && d.phase == VS_BREAK_TIME &&
+        d.wait > (d.result ? 39u : 21u)) return;
     const bool last = d.result & 4;
     unsigned win = last ? d.result & 3 : d.winner;
     std::string title, caption;
@@ -165,7 +167,7 @@ static void local_hud(Canvas &c, const Frame &f, const Settings &look)
             bar(90, 32, 218, 0x050e1cd8);
             s.words({x+sign*12,106},18,tint,s.name(feedback),FACE_PLAIN,float(i));
         }
-        if (!q.mark[i].shown) continue;
+        if (!q.mark[i].shown || (f.duel.env.active && (f.duel.ko & (1u << i)))) continue;
         float px = 640 + q.mark[i].x * shape.width*scale/(2*q.half_width);
         float py = 360 + q.mark[i].y * shape.height*scale/240 - 16;
         px = std::clamp(px, 24.f, 1256.f);

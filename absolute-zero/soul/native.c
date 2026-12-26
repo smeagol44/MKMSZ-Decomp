@@ -223,7 +223,7 @@ static bool strike_programs(Region *r, unsigned kind)
     return true;
 }
 
-bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind, bool player)
+bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind, bool player, bool ledge)
 {
     const NativeFighter *f = native_fighter(kind);
     if (!f || (f->human && !complete_normals(layout, clean, kind))) return false;
@@ -255,6 +255,22 @@ bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind
     if (player && body->file) {
         Region *r = region_find(layout, body->file);
         if (!punch_programs(r, kind) || !strike_programs(r, kind)) return false;
+        if (ledge && kind != SUB_ZERO && kind != SCORPION) {
+            /* Enemy files have no ledge program. Give the attached action
+             * a grab phase and a holding loop from this body's own jump.
+             * Keep its secondary table (including any aliases) intact. */
+            uint32_t at = r->size;
+            if (!region_resize(r, at + 32)) return false;
+            Image file = {.data = r->bytes};
+            uint32_t jump = image_word(&file, 4 * 0x16);
+            if (jump >= at - 8) return false;
+            uint32_t first = image_word(&file, jump), second = image_word(&file, jump + 4);
+            if (first < 256 || first >= at) return false;
+            if (second < 256 || second >= at) second = first;
+            uint32_t script[] = {first, second, 0, second, second, 1, at + 12, 0};
+            for (int i = 0; i < 8; ++i) image_put(&file, at + 4*i, script[i]);
+            body->hang = at;
+        }
     }
     if (body->extra_slot) body->extra = copy_file(layout, clean, image_word(clean, row + 12));
     return body->file && (!body->extra_slot || body->extra);

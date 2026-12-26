@@ -40,7 +40,7 @@ static const TargetRead target_read[] = {
 unsigned fighter_hooks(ExtensionHook *out, const Match *match)
 {
     static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE, 0x2ba04, 0x4d4c0};
-    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0, 0x2fe54};
+    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0, 0x2fe54, 0x2696c};
     _Static_assert(44 + READS + (sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
     unsigned n = 0;
     for (unsigned i = 0; i < sizeof shared / sizeof *shared; i++) out[n++] = (ExtensionHook){VA(shared[i]), 0};
@@ -477,6 +477,13 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
             r[4] = r[5] = 128;
         room_texture(s, (uint16_t)r[4], (uint16_t)r[5]);
         break;
+    case VA(0x2696c):
+        /* actor_resolve_floor_contact, after the player_actor load.
+         * Allow the unmodified grab path for the second human as well.
+         * s1 is the candidate actor, independent of the running job. */
+        if (p->duel.env.active && p->duel.rules.value[V_ARENA] == VS_GARDENS && r[17] == b->actor)
+            r[2] = b->actor;
+        break;
     case VA(0x24ba8): /* actor_update_stage_contacts */
         /* A hit can reverse velocity after integration crossed Temple's
          * flat floor but before contact. Rising actors skip the floor
@@ -629,6 +636,14 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         }
         break;
     case VA(0x2fe54): /* animation_select_stream */
+        if (p->duel.env.active && (c == a->controller || c == b->controller) && !r[4] && r[5] == 0x46) {
+            const Word hang = m->body[c == b->controller].hang;
+            if (hang) {
+                r[2] = word_at(s, word_at(s, c + ACTOR) + 0x98) + hang;
+                put32(s, c + 0x6e4, r[2]);
+                return true;
+            }
+        }
         /* Burst and the vertical launch request player-only air poses.
          * Use the victim's ordinary airborne knockdown at the same rate. */
         if (m->training >= TRAINING_V4 && !r[4] && (r[5] == 0x2e || r[5] == 0x31)) {
@@ -772,11 +787,36 @@ static void position(Machine *s, Fighter *f, int x, int y)
     put32(s, c + 0x6b4, word_at(s, actor + Y));
 }
 
+/* Preserve the original block solver for the solid portions of a stroke.
+ * These are the translated Temple 24/25 and Prison 11..13 wall boxes. */
+static void blocks(Machine *s, const Duel *d)
+{
+    const Arena *a = duel_layout(d);
+    const int count = d->rules.value[V_TRAPS] ? a->traps : 0;
+    const bool column = d->rules.value[V_ARENA] == VS_MONASTERY;
+    Word table = word_at(s, 0x2e729c);
+    put32(s, 0x2c0d58, count);
+    for (int i = 0; i < count; i++) {
+        const Mechanism *m = d->env.device + i;
+        Word block = table + i * 60;
+        bool active = column || (m->phase >= HAMMER_HIT && m->phase < 33);
+        int bottom = column ? m->y : m->phase >= 29 ? -298 : m->phase >= 27 ? -89 : 0;
+        put32(s, block, ARENA_X + a->hammer[i] - column);
+        put32(s, block + 4, bottom);
+        put32(s, block + 8, 0);
+        put32(s, block + 12, column ? 280 : 256);
+        put32(s, block + 16, column ? 451 : 512);
+        put32(s, block + 20, active);
+        put32(s, block + 24, 0);
+        put8(s, 0xc2458 + i, active);
+    }
+}
+
 bool fighter_arena(Stage *stage, const Duel *start)
 {
     Machine *s = stage_machine(stage);
     Fighters *p = fighters(s);
-    const Arena *a = arenas + start->rules.value[V_ARENA];
+    const Arena *a = duel_layout(start);
     if (!p || !p->fighter[0].actor || !p->fighter[1].actor || word_at(s, 0x290998) < (Word)a->decks) return false;
     const Word floors = word_at(s, 0xc2568);
     const Word z = (Word)((int32_t)word_at(s, p->fighter[0].actor + 0x34) >> 8);
@@ -788,6 +828,7 @@ bool fighter_arena(Stage *stage, const Duel *start)
         put32(s, base + 4, (Word)row->y);
         put32(s, base + 8, z);
         put32(s, base + 12, 2);
+        if (start->env.active && a->decks > 1) put32(s, base + 0x94, 0x800);
         put16(s, base + 16, (uint16_t)row->left);
         put16(s, base + 24, (uint16_t)row->right);
         put8(s, 0x1ae580 + (Word)i, 1);
@@ -795,6 +836,7 @@ bool fighter_arena(Stage *stage, const Duel *start)
     put32(s, 0x290998, (Word)a->decks);
     put32(s, 0x2c0d58, 0);
     p->duel = *start;
+    if (start->env.active) blocks(s, start);
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = p->fighter + i;
         position(s, f, i ? a->spawn : -a->spawn, 0);
@@ -827,17 +869,238 @@ bool fighter_drop(Stage *stage, unsigned pickup)
     return true;
 }
 
+/* The panned resident service also feeds the live mixer and event sink. */
+static void effect_at(Machine *s, unsigned sound, unsigned tag, int x)
+{
+    const int center = ((int32_t)word_at(s, 0x111e10) >> 8) - ARENA_X;
+    const int pan = 64 + (x - center) / 12;
+    Word save = s->cpu.r[6];
+    s->cpu.r[6] = pan < 0 ? 0 : pan > 127 ? 127 : (Word)pan;
+    stage_call_idle(s, VA(0x64c18), sound, tag);
+    s->cpu.r[6] = save;
+}
+
+/* The campaign launches these from a dedicated controller. Leave the
+ * borrowed fighter and its argument area unchanged after the clones. */
+static bool room_for(Machine *s, Word list, unsigned reserve)
+{
+    Word node = word_at(s, list);
+    while (node && reserve) {
+        node = word_at(s, node);
+        --reserve;
+    }
+    return node != 0;
+}
+
+static void dust(Machine *s, Word c, int x)
+{
+    if (s->bank != 0xa0 || !c || !room_for(s, FREE, 12) || !room_for(s, 0x2d0e34, 12)) return;
+    Word save = word_at(s, CURRENT), record = word_at(s, 0x111ff8) + 313*72;
+    Word old_x = word_at(s, record+44), old_y = word_at(s, record+48);
+    uint8_t args[64];
+    memcpy(args, span(s, c+ACTOR, sizeof args), sizeof args);
+    put32(s, CURRENT, c);
+    put32(s, record+44, ARENA_X+x);
+    put32(s, record+48, 0);
+    stage_call_idle(s, VA(0x2f0918), 313, 0);
+    put32(s, record+44, old_x);
+    put32(s, record+48, old_y);
+    memcpy(span(s, c+ACTOR, sizeof args), args, sizeof args);
+    put32(s, CURRENT, save);
+}
+
+static void shatter(Machine *s, Word actor)
+{
+    if (!room_for(s, FREE, 32) || !room_for(s, 0x2d0e34, 32)) return;
+    Word x = word_at(s, actor+X);
+    Word top = stage_call_idle(s, VA(0x31494), actor, 0);
+    Word bottom = stage_call_idle(s, VA(0x314cc), actor, 0);
+    Word burst = stage_call_idle(s, VA(CLONE), 0x15, VA(0x604cc));
+    if (!burst) return;
+    put32(s, burst+ACTOR, actor);
+    put32(s, burst+0x6f4, stage_call_idle(s, VA(0x31508), actor, 0));
+    put32(s, burst+0x6f8, stage_call_idle(s, VA(0x31540), actor, 0));
+    put32(s, burst+0x6fc, top);
+    put32(s, burst+0x700, bottom);
+    put32(s, burst+0x704, word_at(s, actor+0x34));
+    put32(s, burst+0x708, 18);
+    put32(s, 0xc11a0, 0);
+    for (int j = 0; j < 5; ++j) {
+        Word part = stage_call_idle(s, VA(CLONE), 0x15, VA(j < 2 ? 0x5df48 : j < 4 ? 0x5e7f4 : 0x5e530));
+        if (!part) break;
+        put32(s, part+0x6fc, 0);
+        put32(s, part+0x714, j == 4 ? x : j & 1 ? x+0x1400 : x-0x1400);
+        put32(s, part+0x718, j == 4 ? top : (Word)(((Signed)(top+bottom) >> 2) * (j < 2 ? 3 : 1)));
+    }
+}
+
+static void interrupt_pair(Machine *s, Fighters *p, unsigned victim)
+{
+    Fighter *f = p->fighter + victim, *other = p->fighter + (1-victim);
+    if (!other->controller || !other->actor) return;
+    if (half_at(s, f->controller+ACTION) != 0x504 && half_at(s, f->controller+0x6c4) != 0x504 &&
+        half_at(s, other->controller+ACTION) != 0x504 && half_at(s, other->controller+0x6c4) != 0x504) return;
+    for (int j = 0; j < 2; ++j) {
+        Word c = p->fighter[j].controller;
+        put16(s, c+0x6c4, 0);
+        put16(s, c+0x6dc, 0);
+        put32(s, c+0x63c, p->fighter[1-j].actor);
+        put32(s, c+0x640, p->fighter[1-j].controller);
+    }
+    if (p->duel.hp[1-victim] && !(p->duel.env.plunging & (1u << (1-victim)))) {
+        bool airborne = (Signed)word_at(s, other->actor+Y) < 0;
+        stage_call_idle(s, VA(INSTALL), other->controller, VA(airborne ? 0x25230 : 0x28f3c));
+    }
+}
+
+/* Use the original wait job, stream clock and effects, with no global
+ * pad lock, campaign restart, forced camera or continue panel. */
+static void consequence(Machine *s, Fighters *p, unsigned i, const Contacts *hits)
+{
+    Fighter *f = p->fighter + i;
+    Word c = f->controller, actor = f->actor, save = word_at(s, CURRENT);
+    Duel *d = &p->duel;
+    unsigned bit = 1u << i;
+    bool lethal = (d->moving & bit) && !d->hp[i];
+    if ((hits->scream | hits->lost | d->moving) & bit) interrupt_pair(s, p, i);
+    put32(s, CURRENT, c);
+    if (lethal || (hits->scream & bit)) {
+        put16(s, c+0x6dc, 0);
+        put32(s, actor+0xe8, 0);
+        stage_call_idle(s, VA(INSTALL), c, VA(0x5aa00));
+        stage_call_idle(s, VA(0x2b05c), actor, VA(0x9f988));
+        if (lethal) {
+            put16(s, c+ACTION, 0x502);
+            stage_call_idle(s, VA(0x2b1c0), actor, 0);
+            shatter(s, actor);
+            put32(s, actor+0x64, (word_at(s, actor+0x64) | 0x8100) & ~2u);
+        } else {
+            put16(s, c+ACTION, 0x50a);
+            put32(s, actor+0x10, 0x7851);
+            stage_call_idle(s, VA(0x2fe54), 0, 0x1e);
+            stage_call_idle(s, VA(0x31724), 2, 0);
+        }
+    }
+    if (d->env.plunging & bit) {
+        const unsigned kind = half_at(s, actor+KIND);
+        if (++d->env.falling[i] == 5 && (kind == SUB_ZERO || kind == SCORPION))
+            stage_call_idle(s, VA(0x2fe54), 1, 8);
+        stage_call_idle(s, VA(0x3174c), 0, 0);
+    }
+    if (hits->lost & bit) {
+        d->env.falling[i] = 0;
+        if (!d->hp[i]) {
+            put16(s, c+ACTION, 0x502);
+            put32(s, actor+0x64, (word_at(s, actor+0x64) | 0x100) & ~2u);
+            stage_call_idle(s, VA(0x2b1c0), actor, 0);
+        }
+    }
+    put32(s, CURRENT, save);
+}
+
+/* At floor contact the original action replaces the body by the shared
+ * crushed sequence in the player package. Use that resource even when
+ * the participant normally animates from an enemy or SOUL file. */
+static void crushed(Machine *s, Fighters *p, unsigned i)
+{
+    Fighter *f = p->fighter + i;
+    Word c = f->controller, a = f->actor, old = word_at(s, CURRENT);
+    if (!a || !c) return;
+    unsigned *frame = &p->duel.env.crushed[i];
+    put32(s, CURRENT, c);
+    if (!(*frame)++) {
+        Word file = word_at(s, 0x291c10);
+        Word saved = s->cpu.r[6];
+        s->cpu.r[6] = 0;
+        Signed palette = stage_call_idle(s, VA(0x1c528), VA(0xb16c0), 256);
+        s->cpu.r[6] = saved;
+        if (palette >= 0) {
+            put32(s, a+0x98, file);
+            put16(s, a+0x9e, palette-128);
+            put32(s, a+Y, 0);
+            put32(s, a+0x64, (word_at(s, a+0x64) & ~0x110u) | 2);
+            put32(s, c+0x6e4, file + word_at(s, file+0xfc4));
+            stage_call_idle(s, VA(0x304c0), a, 0);
+        }
+    } else if (*frame % 4 == 1 && (word_at(s, a+0x64) & 2) && word_at(s, word_at(s, c+0x6e4))) {
+        stage_call_idle(s, VA(0x304c0), a, 0);
+    }
+    put32(s, CURRENT, old);
+}
+
+static void terrain(Machine *s, Fighters *p, const int x[2], const int y[2], Contacts *hits)
+{
+    Duel *d = &p->duel;
+    const Arena *a = duel_layout(d);
+    Body bodies[2] = {0};
+    for (unsigned i = 0; i < 2; i++) {
+        const Fighter *f = p->fighter + i;
+        Word actor = f->actor;
+        if (!actor || !d->hp[i]) continue;
+        Body *body = &bodies[i];
+        body->live = !d->bag[i].grace || a->decks > 1;
+        body->x = x[i];
+        body->y = y[i];
+        body->held = (int32_t)word_at(s, actor + 0xe8) < 0;
+        if (!a->traps || !d->rules.value[V_TRAPS]) continue;
+        body->left = ((int32_t)stage_call_idle(s, VA(0x31508), actor, 0) >> 8) - ARENA_X;
+        body->right = ((int32_t)stage_call_idle(s, VA(0x31540), actor, 0) >> 8) - ARENA_X;
+        body->top = ((int32_t)stage_call_idle(s, VA(0x31494), actor, 0) >> 8) - 216;
+        body->bottom = ((int32_t)stage_call_idle(s, VA(0x314cc), actor, 0) >> 8) - 216;
+    }
+    duel_terrain(d, bodies, hits);
+    blocks(s, d);
+    if (d->rules.value[V_ARENA] == VS_FOUNDRY) {
+        /* Prison frame 15 pushes an airborne head out of the incoming
+         * arc. Its -100 plane is 292 above the source floor at +192. */
+        for (int j = 0; j < a->traps; ++j) {
+            if (d->env.device[j].phase != HAMMER_HIT-1) continue;
+            for (unsigned i = 0; i < 2; ++i) {
+                Body *body = bodies+i;
+                if (!body->live || body->y < -191 || body->left > a->hammer[j]+76 ||
+                    body->right < a->hammer[j]-76) continue;
+                Word actor = p->fighter[i].actor;
+                int top = (Signed)stage_call_idle(s, VA(0x31494), actor, 0) - (Signed)word_at(s, actor+0xd8)*512;
+                if (top >= -292*256) continue;
+                put32(s, actor+PREVIOUS_Y, word_at(s, actor+Y));
+                put32(s, actor+Y, word_at(s, actor+Y) - 292*256 - top);
+                if ((Signed)word_at(s, actor+VY) < 0) put32(s, actor+VY, 0);
+            }
+        }
+    }
+    if (d->rules.value[V_ARENA] == VS_MONASTERY)
+        for (int j = 0; j < 2; ++j)
+            if (hits->strike & (1u << j)) dust(s, p->fighter[0].controller, a->hammer[j]);
+    for (int j = 0; j < a->traps; ++j) {
+        if (hits->strike & (1u << j)) effect_at(s, a->traps == 2 ? 0x16 : 0x114, 0, a->hammer[j]);
+        if (hits->retract & (1u << j)) effect_at(s, 0x15, 0, a->hammer[j]);
+    }
+    for (int j = 0; j < a->decks; j++)
+        if (hits->landing & (1u << j)) {
+            int center = (a->floor[j].left + a->floor[j].right) / 2;
+            effect_at(s, 0x69, 0, center);
+            effect_at(s, 0x6a, 0, center);
+        }
+    for (int i = 0; i < 2; i++) {
+        unsigned bit = 1u << i;
+        if (hits->scream & bit) effect_at(s, 0xaa, 2+i, x[i]);
+        if ((hits->lost & bit) && d->hp[i]) stage_call_idle(s, VA(0x81148), 2+i, 0);
+        if ((hits->crush & bit) && !d->hp[i]) effect_at(s, 0x1a, 0, x[i]);
+    }
+}
+
 /* The two contacts and the stock decision must observe the same tick.
  * Like the Temple column, use the original hazard reaction. Never remove
  * a controller or install half of a new action during a paired animation. */
-void fighter_contest(Stage *stage, const uint16_t buttons[2])
+static void contest(Stage *stage, const uint16_t buttons[2])
 {
     Machine *s = stage_machine(stage);
     Fighters *p = fighters(s);
     Duel *d = &p->duel;
-    const Arena *a = arenas + d->rules.value[V_ARENA];
+    const Arena *a = duel_layout(d);
     int x[2] = {0}, y[2] = {0};
     unsigned ko = 0;
+    Contacts hits = {0};
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = p->fighter + i;
         if (!f->actor || !f->controller) {
@@ -847,21 +1110,47 @@ void fighter_contest(Stage *stage, const uint16_t buttons[2])
         }
         x[i] = ((int32_t)word_at(s, f->actor + X) >> 8) - ARENA_X;
         y[i] = (int32_t)word_at(s, f->actor + Y) >> 8;
-        d->hp[i] = f->life;
-        d->mana[i] = f->energy;
+        if (!d->env.active || d->phase != VS_BREAK_TIME) {
+            d->hp[i] = f->life;
+            d->mana[i] = f->energy;
+        }
+    }
+    if (d->env.active && d->phase == VS_BREAK_TIME) {
+        Body empty[2] = {0};
+        for (int j = 0; d->rules.value[V_ARENA] == VS_MONASTERY && j < 2; ++j) {
+            Mechanism *m = d->env.device + j;
+            if (!m->speed) continue;
+            column_tick(m, empty, a->hammer[j], 30, 1u << j, &hits);
+            if (hits.strike & (1u << j)) {
+                effect_at(s, 0x16, 0, a->hammer[j]);
+                dust(s, p->fighter[0].controller, a->hammer[j]);
+                d->env.shake = 6;
+            }
+        }
+        if (d->rules.value[V_ARENA] == VS_MONASTERY)
+            for (unsigned i = 0; i < 2; ++i)
+                if ((d->ko & d->moving & (1u << i)) && !d->env.device[x[i] > 0].y) crushed(s, p, i);
+        if (d->env.shake) d->env.shake--;
+        return;
     }
     if (!d->round) {
         if (!d->sequence) return;
         for (unsigned i = 0; i < 2; ++i) d->full[i] = p->fighter[i].health;
         duel_items(d, x, y, buttons);
+    } else if (d->env.active) {
+        d->elapsed++;
+        duel_items(d, x, y, buttons);
+        terrain(s, p, x, y, &hits);
     } else duel_environment(d, x, y, buttons);
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = p->fighter + i;
         if (!f->actor || !f->controller) continue;
         Word c = f->controller;
+        if (d->env.active) consequence(s, p, i, &hits);
         if (d->fall & (1u << i)) {
             if (d->hp[i]) {
                 position(s, f, x[i] < 0 ? -a->spawn : a->spawn, 0);
+                if (d->env.active) put32(s, f->actor+0x10, 0);
                 /* A held direction that caused the fall must not march
                  * the fighter off the return platform a second time. */
                 d->ignore[i] = buttons[i];
@@ -870,6 +1159,7 @@ void fighter_contest(Stage *stage, const uint16_t buttons[2])
             }
         } else if ((d->moving & (1u << i)) && d->hp[i] && half_at(s, c + ACTION) != 0x504 &&
                    half_at(s, c + 0x6c4) != 0x504 && half_at(s, p->fighter[1 - i].controller + ACTION) != 0x504) {
+            if (d->env.active) put32(s, c + 0x714, (Word)((ARENA_X + hits.source[i]) * 256));
             put32(s, c + 0x6f0, VA(0x4e904));
             stage_call_idle(s, VA(0x2e078), VA(0x4e904), c);
         }
@@ -884,6 +1174,38 @@ void fighter_contest(Stage *stage, const uint16_t buttons[2])
         if (d->hp[0] && d->hp[1] && !ko) ko = stage_state(stage)->ended ? 1 : 2;
     }
     duel_score(d, ko);
+}
+
+bool fighter_contest(Stage *stage, const uint16_t buttons[2])
+{
+    Machine *s = stage_machine(stage);
+    if (setjmp(s->trap)) return false;
+    contest(stage, buttons);
+    return true;
+}
+
+/* A paired throw can finish on the same tick that the floor solver
+ * installed a catch. Its cleanup must not return a suspended body to
+ * standing or leave the throw's horizontal velocity in the attachment. */
+static void settle_ledge(Machine *s, Fighter *f, const Arena *a)
+{
+    const Word actor = f->actor, c = f->controller;
+    unsigned index = ~word_at(s, actor+0xe8);
+    if (index >= (unsigned)a->decks) return;
+    unsigned action = half_at(s, c+ACTION);
+    if (action == 0x503 || action == 0x502 || action == 0x50a) {
+        put32(s, actor+0xe8, 0);
+        return;
+    }
+    const Platform *p = a->floor+index;
+    int x = ((Signed)word_at(s, actor+X) >> 8) - ARENA_X;
+    Word edge = (ARENA_X + (x < (p->left+p->right)/2 ? p->left : p->right)) * 256;
+    put32(s, actor+X, edge);
+    put32(s, actor+VX, 0);
+    if (action == 0x303 || action == 0 || action == 0x504) {
+        put16(s, c+0x6c4, 0);
+        stage_call_idle(s, VA(INSTALL), c, VA(0x25e48));
+    }
 }
 
 void fighter_step(Machine *s)
@@ -916,6 +1238,8 @@ void fighter_step(Machine *s)
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = a + i;
         if (!f->controller || !f->actor) continue;
+        if (p->duel.env.active && p->duel.rules.value[V_ARENA] == VS_GARDENS)
+            settle_ledge(s, f, duel_layout(&p->duel));
         if (f->impact) --f->impact;
         if (f->display) --f->display;
         if (half_at(s, f->controller + HP) < f->life) f->impact = 4;
@@ -925,7 +1249,7 @@ void fighter_step(Machine *s)
         const int x = (int32_t)word_at(s, f->actor + X);
         /* The level extends beyond the first room. Keep both fighters on its
          * initial continuous floor, leaving the normal interior collisions. */
-        const int extent = p->duel.round ? arenas[p->duel.rules.value[V_ARENA]].extent : 0;
+        const int extent = p->duel.round ? duel_layout(&p->duel)->extent : 0;
         const int left = extent ? ARENA_X - extent : ROOM_LEFT;
         const int right = extent ? ARENA_X + extent : room_right(p->training);
         if (x < left * 256 || x > right * 256) {
@@ -960,7 +1284,30 @@ void fighter_step(Machine *s)
         put32(s, 0x111e10, center);
         put32(s, 0x111e14, center);
         put32(s, 0x2c1bb4, scale);
-        put32(s, 0x9a8e4, (140 + (scale - 512) / 2) * 256);
+        int height = 140 + (scale - 512) / 2;
+        if (p->duel.env.active) {
+            const int y0 = (int32_t)word_at(s, a->actor + Y) >> 8;
+            const int y1 = (int32_t)word_at(s, b->actor + Y) >> 8;
+            const int top = (y0 < y1 ? y0 : y1) - 238;
+            int bottom = y0 > y1 ? y0 : y1;
+            /* Follow through a recoverable drop. Committed falls leave
+             * the view naturally instead of pulling the stage out of it. */
+            if (bottom > 480) bottom = 480;
+            int high = top < -238 ? top : -238;
+            if (bottom < 0) bottom = 0;
+            const int vertical = (bottom - high + 50) * 256 / 174;
+            scale = span > 420 ? span + 174 : 594;
+            if (scale < vertical) scale = vertical;
+            int middle = (high + bottom) / 2;
+            if (p->duel.rules.value[V_ARENA] != VS_GARDENS && middle > -160) middle = -160;
+            int bump = (int)p->duel.env.shake;
+            if (bump & 1) bump = -bump;
+            put32(s, 0x2c1bb4, scale);
+            put32(s, 0x111e24, 1);
+            put32(s, 0x111e1c, (middle - bump) * 256);
+            put32(s, 0x111e20, (middle - bump) * 256);
+        }
+        put32(s, 0x9a8e4, height * 256);
     }
     if (!p->since_ko && (!half_at(s, a->controller + HP) || (b->controller && !half_at(s, b->controller + HP))))
         p->since_ko = 1;

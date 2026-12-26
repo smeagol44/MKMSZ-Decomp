@@ -233,7 +233,7 @@ static bool read_control(Controls *c, const char *line, const char *value)
 
 static const char *const versus_key[V_COUNT] = {
     "arena", "format", "wins", "stocks", "time", "health", "damage",
-    "energy", "hazards", "fall", "items", "pool", "kit", "rate"
+    "energy", "hazards", "fall", "items", "pool", "kit", "rate", "impact"
 };
 
 bool setting_read(Settings *s, const char *line)

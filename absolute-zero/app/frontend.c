@@ -143,19 +143,20 @@ static void versus_rows(Front *f)
 {
     static const char *const labels[V_COUNT] = {
         "Arena", "Format", "Rounds to win", "Stocks", "Time limit", "Health", "Damage",
-        "Energy", "Hazards", "Falling", "Items", "Item pool", "Starting items", "Speed"
+        "Energy", "Hazards", "Falling", "Items", "Item pool", "Starting items", "Speed", "Hazard impact"
     };
     static const char *const values[V_COUNT][5] = {
         {NULL}, {"Rounds", "Stocks", "Timed"}, {"1","2","3","4","5"}, {"1","2","3","4","5"},
         {"Unlimited","30 s","60 s","90 s","180 s"}, {"83","166","250","332"}, {"75%","100%","125%"},
         {"Infinite","Normal","Recharge"}, {"Off","Slow","Normal","Fast"}, {"Ring out","40 HP"},
         {"Off","Every 12 s","Every 7 s","Every 4 s"}, {"All","Recovery","Power-ups"},
-        {"None","Herbs","Armor","Herbs + Fury"}, {"0.5x","1x","2x"}
+        {"None","Herbs","Armor","Herbs + Fury"}, {"0.5x","1x","2x"}, {"Authentic","Damage only"}
     };
     const Ruleset *rules = &f->prefs->versus;
     add(f, ITEM_SELECT, "Choose fighters");
     device_rows(f);
-    for (int i = 0; i < V_COUNT; i++) {
+    for (int n = 0; n < V_COUNT; n++) {
+        const int i = n == V_FALL ? V_IMPACT : n > V_FALL ? n - 1 : n;
         if (!rule_visible(rules, (Rule)i)) continue;
         add_number(f, ITEM_RULE, labels[i], i);
         Row *row = &f->rows[f->count - 1];

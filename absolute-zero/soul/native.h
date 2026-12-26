@@ -26,9 +26,9 @@ const NativeMove *native_move(unsigned kind, unsigned index);
 unsigned native_count_moves(unsigned kind, bool original);
 
 typedef struct {
-    uint32_t file, slot, extra, extra_slot;
+    uint32_t file, slot, extra, extra_slot, hang;
 } NativeBody;
-bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind, bool player);
+bool native_build(NativeBody *body, Regions *layout, Image *clean, unsigned kind, bool player, bool ledge);
 #ifdef __cplusplus
 }
 #endif
