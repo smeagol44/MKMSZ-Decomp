@@ -592,6 +592,14 @@ static void combos(Build *b, const Character *c, Image *image)
     if (image && c->knockback_damage && !*image->error) image->data[KNOCKBACK_STRIKE + DAMAGE] = (uint8_t)c->knockback_damage;
 }
 
+uint32_t character_walk(const Character *c, unsigned back)
+{
+    const Word base = back ? 0x00042066 : 0x00032ecc;
+    const Word rate = c && c->walk_rate[back] ? (Word)c->walk_rate[back] : base >> 16;
+    const Word speed = c && c->walk_speed[back] ? (Word)c->walk_speed[back] : base & 0xffff;
+    return rate << 16 | speed;
+}
+
 /* The blows that everybody has. The game keeps their records for the player alone; only how far
  * they reach is the fighter's own, what they do stays as it is balanced for the game's enemies. */
 static void normals(const Character *c, Image *image)
@@ -610,13 +618,8 @@ static void normals(const Character *c, Image *image)
     enum { STANCE_RATES = 0xa044c + 4, FOUR_KINDS = 0x06060606 };
     image_expect(image, STANCE_RATES, FOUR_KINDS, (FOUR_KINDS & 0xffffff) | (Word)c->stance_rate << 25);
     /* How he walks forward and back: steps for each picture, and the speed. */
-    static const struct {
-        uint32_t at, old;
-    } walks[2] = {{0xa047c, 0x00032ecc}, {0xa04f4, 0x00042066}};
-    for (int i = 0; i < 2; ++i) {
-        const Word rate = c->walk_rate[i] ? (Word)c->walk_rate[i] : walks[i].old >> 16, speed = c->walk_speed[i] ? (Word)c->walk_speed[i] : walks[i].old & 0xffff;
-        image_expect(image, walks[i].at, walks[i].old, rate << 16 | speed);
-    }
+    for (unsigned i = 0; i < 2; i++)
+        image_expect(image, i ? 0xa04f4 : 0xa047c, character_walk(NULL, i), character_walk(c, i));
 }
 
 /* ---- Commands ----------------------------------------------------------------------------------- */

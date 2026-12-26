@@ -12,7 +12,7 @@ typedef struct {
     uint8_t behavior, enemy_health, player_health, energy, speed, second_energy;
 } Lesson;
 /* Zero outside Training. Version 3 must reconstruct the original room. */
-enum { TRAINING_V3 = 3, TRAINING_V4 = 4, TRAINING_NOW = 5 };
+enum { TRAINING_V3 = 3, TRAINING_V4 = 4, TRAINING_V5 = 5, TRAINING_NOW = 7 };
 static inline Lesson lesson_start(unsigned revision)
 {
     Lesson t = {SUB_ZERO, MONK, STILL, UNLIMITED, UNLIMITED, UNLIMITED,
@@ -37,16 +37,17 @@ typedef struct {
     NativeBody body[2];
     CharacterCommand command[COMMANDS_MOST];
     unsigned commands;
-    Word input[12], release;
+    Word input[12], release, walk[2][2];
     uint8_t training;
     bool independent, imported_enemy;
     Lesson start;
 } Match;
 typedef struct {
-    Word controller, actor, generation;
+    Word controller, actor, generation, reaction, slide;
     uint16_t pad, previous, pressed, health;
     unsigned choice, next;
     unsigned life, energy, impact;
+    unsigned hits, xp, display;
     /* A separate local input stream can drive the opponent instead of a policy. */
     bool scripted;
     uint8_t direction[TOKENS_IN_COMMAND];
@@ -67,11 +68,12 @@ typedef struct {
     unsigned last_hits, last_xp, last_step;
     RoomItems items;
     unsigned drops, since_ko;
+    bool settling;
     uint16_t second;
     uint8_t training;
 } Fighters;
 
-enum { FIGHTER_HOOKS = 124 };
+enum { FIGHTER_HOOKS = 152 };
 Fighters *fighters(Machine *s);
 const Fighters *training_state(const Stage *stage);
 bool training_drop(Stage *stage, unsigned item);
@@ -81,6 +83,7 @@ void fighters_open(Machine *s, const Match *match);
 bool fighter_service(Machine *s, Word pc, const Match *match);
 void fighter_step(Machine *s);
 bool fighter_arena(Stage *stage, const Duel *start);
+bool fighter_drop(Stage *stage, unsigned pickup);
 void fighter_contest(Stage *stage, const uint16_t buttons[2]);
 uint16_t fighter_pad(Machine *s, uint16_t now);
 unsigned fighter_owner(Machine *s, Word process, ActKind kind);

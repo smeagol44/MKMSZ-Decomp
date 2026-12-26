@@ -1109,8 +1109,13 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                     r->match.input[1] = VA(0xb0f0c);
                     r->match.input[3] = VA(0xb0f98);
                     r->match.input[4] = VA(0xb0f68);
-                    r->match.input[8] = VA(0xb0ff8);
-                    r->match.input[9] = VA(0xb0fc8);
+                    /* The stock kind-4 directional handlers are null.
+                     * The unused double-tap turn tables break commands
+                     * which end in two back inputs. Preserve the pilot. */
+                    if (r->match.training == TRAINING_V5) {
+                        r->match.input[8] = VA(0xb0ff8);
+                        r->match.input[9] = VA(0xb0fc8);
+                    }
                 }
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
                 if (character) {
@@ -1130,6 +1135,15 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                         }
                     }
                     character_build(&r->build, &r->layout, character, &r->image, rom);
+                }
+                if (r->match.training > TRAINING_V5 && r->match.start.behavior == PLAYER_TWO) {
+                    const Lesson t = r->match.start;
+                    for (unsigned back = 0; back < 2; ++back) {
+                        const Word table = back ? 0xa04e4 : 0xa046c;
+                        r->match.walk[0][back] = image_word(&r->image, table + 4u * t.hero);
+                        r->match.walk[1][back] = r->extras.rival || t.enemy == SUB_ZERO ?
+                            character_walk(r->extras.rival, back) : image_word(&r->image, table + 4u * t.enemy);
+                    }
                 }
                 /* Without an imported player the game has its own rival already. */
                 if (!*r->image.error && ((character && !r->match.training) || r->extras.rival)) {

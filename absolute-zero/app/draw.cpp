@@ -82,18 +82,11 @@ static void contest(style::Style &s, const Duel &d, const QueueView &q, float sx
         s.words({x,cy},16,tint[d.pickup],s.name(pickup_name[d.pickup]),FACE_PLAIN,.5f);
     }
     c.unclip();
-    const auto mode = v[V_MODE];
-    c.box({546,21},{734,86},3,0x050e1cea);
-    const std::string label = mode == VS_SETS ? "Round " + std::to_string(d.round) :
-                              mode == VS_STOCKS ? "Stocks" : "Knockouts";
-    s.words({640,37},17,STEEL,s.name(label),FACE_PLAIN,.5f);
-    const std::string timer = v[V_TIMER] ? std::to_string((d.remaining+29)/30) : "VS";
-    s.words({640,65},28,d.remaining && d.remaining <= 300 ? AMBER : WHITE,timer,FACE_BLOCK,.5f);
     for (unsigned i = 0; i < 2; i++) {
         const Color tint = i ? AMBER : ICE;
-        s.words({i ? 707.f : 573.f,63},23,tint,std::to_string(d.score[i]),FACE_BLOCK,.5f);
+        if (d.round) s.words({i ? 707.f : 573.f,63},23,tint,std::to_string(d.score[i]),FACE_BLOCK,.5f);
         const auto &bag = d.bag[i];
-        if (v[V_KIT] || v[V_DROPS] || bag.grace) {
+        if (d.sequence || v[V_KIT] || v[V_DROPS] || bag.grace) {
             std::string item;
             if (d.near[i]) item = bag.count == VS_BELT ? "Belt full" : std::string("Take  ") + pickup_name[d.pickup];
             else if (bag.count) item = std::to_string(bag.slot + 1) + "/" + std::to_string(bag.count) +
@@ -109,6 +102,14 @@ static void contest(style::Style &s, const Duel &d, const QueueView &q, float sx
             s.words({x+14,665},18,bag.flash || d.near[i] ? YELLOW : tint,item);
         }
     }
+    if (!d.round) return;
+    const auto mode = v[V_MODE];
+    c.box({546,21},{734,86},3,0x050e1cea);
+    const std::string label = mode == VS_SETS ? "Round " + std::to_string(d.round) :
+                              mode == VS_STOCKS ? "Stocks" : "Knockouts";
+    s.words({640,37},17,STEEL,s.name(label),FACE_PLAIN,.5f);
+    const std::string timer = v[V_TIMER] ? std::to_string((d.remaining+29)/30) : "VS";
+    s.words({640,65},28,d.remaining && d.remaining <= 300 ? AMBER : WHITE,timer,FACE_BLOCK,.5f);
     if (d.phase == VS_FIGHT && d.elapsed > 13) return;
     const bool last = d.result & 4;
     unsigned win = last ? d.result & 3 : d.winner;
@@ -140,7 +141,7 @@ static void local_hud(Canvas &c, const Frame &f, const Settings &look)
     const Point window = c.window();
     const Shape shape = picture_shape(&look, window.x, window.y);
     const float scale = std::max(1280/window.x, 720/window.y);
-    if (f.duel.round && q.unit > 0)
+    if ((f.duel.round || f.duel.sequence) && q.unit > 0)
         contest(s, f.duel, q, shape.width*scale/(2*q.half_width), shape.height*scale/240);
     for (unsigned i = 0; i < 2; i++) {
         const auto &r = f.players[i];
@@ -158,6 +159,12 @@ static void local_hud(Canvas &c, const Frame &f, const Settings &look)
         std::string label = s.name(std::string(i ? "P2   " : "P1   ") + r.name);
         s.words({x + sign*12, 40}, 21, tint, s.clip(label,21,340,FACE_BLOCK), FACE_BLOCK, float(i));
         s.words({x + sign*456, 40}, 19, WHITE, std::to_string(r.hp), FACE_PLAIN, 1.f-i);
+        if (r.hits) {
+            std::string feedback = std::to_string(r.hits) + " hits";
+            if (!f.duel.round) feedback += "    +" + std::to_string(r.xp) + " XP";
+            bar(90, 32, 218, 0x050e1cd8);
+            s.words({x+sign*12,106},18,tint,s.name(feedback),FACE_PLAIN,float(i));
+        }
         if (!q.mark[i].shown) continue;
         float px = 640 + q.mark[i].x * shape.width*scale/(2*q.half_width);
         float py = 360 + q.mark[i].y * shape.height*scale/240 - 16;

@@ -7,6 +7,8 @@
 #include <byward/diagnostics.h>
 #include <SDL3/SDL.h>
 #include <stdio.h>
+#include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%d %s: %s\n", __LINE__, #x, SDL_GetError()); return 1; } } while (0)
@@ -361,13 +363,187 @@ static int local_training(Shell *s)
     CHECK(watch && !watch_reach(watch, 540, 1, &frame) && strstr(SDL_GetError(), "out of sync"));
     play_close(watch);
     clip_free(saved);
+    /* A drop in human practice goes to P2's own belt. Use does not
+     * open the single-player inventory or consume P1's items. */
+    Play *practice = play_training(s->rom, r, true);
+    TrainingEdit edit = {.lesson = lesson_defaults(), .drop = VS_ARMOR};
+    edit.lesson.enemy = SUB_ZERO;
+    edit.lesson.behavior = PLAYER_TWO;
+    CHECK(practice && play_configure(practice, edit));
+    session_open(&run);
+    for (unsigned i = 0; i < 100; i++) {
+        const uint64_t ns = clock_ns(&run.clock, i);
+        if (i == 3 || i == 11) CHECK(clock_input(&run.second, (Input){ns, KEYS, LEFTWARD, i == 3}));
+        if (i == 12 || i == 13 || i == 20 || i == 21)
+            CHECK(clock_input(&run.second, (Input){ns, KEYS, USE_BUTTON, !(i & 1)}));
+        if (i == 45 || i == 70) {
+            edit.lesson.behavior = i == 45 ? STILL : PLAYER_TWO;
+            edit.drop = 0;
+            CHECK(play_configure(practice, edit));
+        }
+        CHECK(play_advance(practice, &run, clock_ns(&run.clock, i + 1), true, &frame));
+        CHECK(frame.local == (i < 45 || i >= 70));
+        if (i == 14) CHECK(!frame.duel.pickup && frame.duel.bag[1].count == 1 && !frame.duel.bag[0].count);
+        if (i == 21) CHECK(frame.duel.bag[1].armor && !frame.duel.bag[0].armor && !frame.stage->state->inventory);
+        if (i == 75) CHECK(!frame.duel.bag[1].armor);
+    }
+    watch = watch_open(s->rom, NULL, r, play_clip(practice), true);
+    CHECK(watch && watch_reach(watch, 100, 1, &frame));
+    play_close(watch);
+    play_close(practice);
     puts("P2 join, Jax trade, two meters, P2 reset, jump and replay with altered second input rejected");
+    return 0;
+}
+
+static int traverse(Shell *s)
+{
+    const Roster *r = s->desk.roster;
+    Frame f = {0};
+    unsigned saved = 0, tested = 0;
+    for (unsigned k = 0; k < native_count + r->ready; k++) {
+        TrainingEdit edit = {.lesson = lesson_defaults()};
+        if (k < native_count) {
+            if (!natives[k].human) continue;
+            edit.lesson.hero = edit.lesson.enemy = natives[k].kind;
+        } else {
+            CHECK(clip_actor(&edit.hero, &r->member[k-native_count].file));
+            edit.rival = edit.hero;
+            edit.lesson.enemy = SCORPION;
+        }
+        Ruleset rules = rules_default();
+        rules.value[V_ARENA] = VS_GARDENS;
+        rules.value[V_FALL] = 1;
+        Play *game = play_training(s->rom, r, true);
+        CHECK(game && play_versus(game, rules, edit));
+        Session run;
+        session_open(&run);
+        unsigned held[2] = {0}, landed = 0;
+        for (unsigned tick = 0; tick < 200; tick++) {
+            const uint64_t ns = clock_ns(&run.clock, tick);
+            for (unsigned i = 0; i < 2; i++) {
+                unsigned want = 0;
+                if (tick >= 65 && tick < 73) want = i ? LEFTWARD : RIGHTWARD;
+                if (tick >= 68 && tick < 70) want |= UPWARD;
+                if (tick >= 120 && tick < 175) want = i ? RIGHTWARD : LEFTWARD;
+                for (unsigned mask = 1; mask <= INVENTORY_BUTTON; mask <<= 1)
+                    if ((held[i] ^ want) & mask)
+                        CHECK(clock_input(i ? &run.second : &run.clock, (Input){ns, PAD, mask, (want & mask) != 0}));
+                held[i] = want;
+            }
+            CHECK(play_advance(game, &run, clock_ns(&run.clock, tick + 1), true, &f));
+            CHECK(f.local && !f.stage->misses && f.duel.round);
+            const StageState *state = f.stage->state;
+            if (k == 0 && tick == 78) {
+                /* P2 used to travel at constant speed while P1 could steer. */
+                CHECK(state->player.y == state->enemies[0].y && state->player.y < -160);
+                CHECK(abs(state->player.x + state->enemies[0].x - 2 * ARENA_X) < 4);
+                const QueueView *q = f.stage->queue;
+                CHECK(q->unit > 0 && q->unit < 0.41f);
+                for (unsigned j = 0; j < 2; ++j)
+                    CHECK(q->mark[j].shown && q->mark[j].y > -100 && fabsf(q->mark[j].x) < 152);
+            }
+            if (state->player.y == -62) landed |= 1;
+            if (state->enemies[0].y == -62) landed |= 2;
+            if (f.duel.fall) {
+                for (unsigned side = 0; side < 2; ++side)
+                    if (f.duel.fall & (1u << side)) {
+                        CHECK(f.duel.hp[side] == 126 && f.duel.bag[side].grace);
+                        saved |= 1u << side;
+                    }
+            }
+        }
+        if (landed != 3 || f.duel.round != 1)
+            fprintf(stderr, "%s land mask %u, round %u, HP %u/%u\n", f.players[0].name, landed, f.duel.round, f.duel.hp[0], f.duel.hp[1]);
+        CHECK(landed == 3 && f.duel.round == 1);
+        play_close(game);
+        tested++;
+    }
+    CHECK(saved && tested >= 46);
+    printf("%u mirror pairs reached the high deck with both slots and survived the return test.\n", tested);
+    return 0;
+}
+
+static void key(Shell *s, SDL_Scancode code)
+{
+    SDL_Event event = {.type = SDL_EVENT_KEY_DOWN};
+    event.key.scancode = code;
+    event.key.down = true;
+    shell_event(s, &event);
+    event.type = SDL_EVENT_KEY_UP;
+    event.key.down = false;
+    shell_event(s, &event);
+}
+
+static int lobby(Shell *s)
+{
+    Front *f = &s->front;
+    settle(f);
+    button(s, SDL_GAMEPAD_BUTTON_SOUTH);
+    settle(f);
+    CHECK(f->screen == SCREEN_PLAY);
+    for (int i = 0; i < 4; ++i) button(s, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+    CHECK(f->rows[f->selected].item == ITEM_VERSUS);
+    button(s, SDL_GAMEPAD_BUTTON_SOUTH);
+    settle(f);
+    CHECK(f->screen == SCREEN_VERSUS && f->rows[f->selected].item == ITEM_SELECT);
+    CHECK(local_assign(s->local, 2, 0, 0, true, NULL));
+    CHECK(local_assign(s->local, 2, 1, 0, true, NULL));
+    SDL_Scancode saved = s->live->second.key[BIND_LEFT];
+    s->live->second.key[BIND_LEFT] = s->live->controls.key[BIND_LEFT];
+    front_nav(f, NAV_ACCEPT);
+    CHECK(shell_step(s, NULL) == REQUEST_NONE && f->screen == SCREEN_VERSUS && *f->notice);
+    s->live->second.key[BIND_LEFT] = saved;
+    front_nav(f, NAV_ACCEPT);
+    CHECK(shell_step(s, NULL) == REQUEST_NONE && f->screen == SCREEN_SELECT);
+    settle(f);
+    key(s, s->live->second.key[BIND_LEFT]);
+    CHECK(!f->practice.enemy && !f->practice.hero);
+    key(s, s->live->second.key[BIND_LOW_PUNCH]);
+    key(s, s->live->second.key[BIND_RIGHT]);
+    CHECK(f->ready[1] && !f->ready[0] && !f->practice.enemy);
+    key(s, s->live->second.key[BIND_LOW_KICK]);
+    CHECK(!f->ready[1]);
+    key(s, s->live->controls.key[BIND_RIGHT]);
+    CHECK(f->practice.hero == 1 && !f->practice.enemy);
+    key(s, s->live->controls.key[BIND_LEFT]);
+    key(s, s->live->controls.key[BIND_LOW_PUNCH]);
+    key(s, s->live->second.key[BIND_LOW_PUNCH]);
+    CHECK(f->versus && f->practice.active && f->practice.lesson.enemy == SUB_ZERO);
+    for (int i = 0; i < 4; i++) settle(f);
+    CHECK(front_take(f) == REQUEST_LOAD);
+    f->loaded = true;
+    for (int i = 0; i < 5; i++) settle(f);
+    CHECK(front_take(f) == REQUEST_START && f->screen == SCREEN_GAME);
+    return 0;
+}
+
+static int result(Shell *s, Play *game, Item choice)
+{
+    Front *f = &s->front;
+    shell_pause(s, game, true);
+    settle(f);
+    CHECK(f->screen == SCREEN_PAUSE && f->result && f->rows[0].item == ITEM_REMATCH);
+    for (int i = 0; i < f->count; i++)
+        if (f->rows[i].item == choice) f->selected = i;
+    front_nav(f, NAV_ACCEPT);
+    CHECK(shell_step(s, game) == REQUEST_TITLE && f->after == choice);
+    shell_return(s, NULL);
+    settle(f);
+    if (choice == ITEM_REMATCH) {
+        CHECK(f->versus && !f->result && f->practice.lesson.enemy == SUB_ZERO);
+        for (int i = 0; i < 4; i++) settle(f);
+        CHECK(front_take(f) == REQUEST_LOAD);
+        f->loaded = true;
+        for (int i = 0; i < 5; i++) settle(f);
+        CHECK(front_take(f) == REQUEST_START);
+    } else CHECK(f->screen == SCREEN_SELECT && !f->ready[0] && !f->ready[1]);
     return 0;
 }
 
 static int versus_test(Shell *s)
 {
     Frame f = {0};
+    CHECK(!lobby(s));
     for (unsigned arena = 0; arena < VS_ARENAS; ++arena) {
         Ruleset rules = rules_default();
         rules.value[V_ARENA] = (uint8_t)arena;
@@ -409,6 +585,8 @@ static int versus_test(Shell *s)
         }
         if (arena == VS_MONASTERY) CHECK(f.duel.round == 3 && !f.duel.result);
         else CHECK(f.duel.phase == VS_FINISHED && (f.duel.result & 4));
+        if (arena == VS_GARDENS) CHECK(!result(s, game, ITEM_REMATCH));
+        if (arena == VS_FOUNDRY) CHECK(!result(s, game, ITEM_CHANGE));
         const Clip *c = play_clip(game);
         char path[48];
         SDL_snprintf(path, sizeof path, "versus%u.azclip", arena);
@@ -453,6 +631,7 @@ int main(int argc, char **argv)
         CHECK(!train(&shell));
         CHECK(!repetitions(&shell));
     }
+    if (!strcmp(argv[1], "traverse")) CHECK(!traverse(&shell));
     if (!strcmp(argv[1], "versus")) CHECK(!versus_test(&shell));
     if (!strcmp(argv[1], "local")) CHECK(!local_training(&shell));
     if (!strcmp(argv[1], "combat")) CHECK(!combat_clip(&shell));

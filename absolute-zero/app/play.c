@@ -86,7 +86,7 @@ static uint32_t fingerprint(uint32_t h, const Stage *stage)
     const Fighters *p = training_state(stage);
     if (p) {
         const Lesson t = p->lesson;
-        if (p->training >= TRAINING_NOW && t.behavior == PLAYER_TWO) {
+        if (p->training >= TRAINING_V5 && t.behavior == PLAYER_TWO) {
             h = duel_digest(h, &p->duel);
             const Fighter *other = &p->fighter[1];
             const unsigned extra[] = {other->pad, other->previous, t.second_energy, other->generation, p->second,
@@ -291,6 +291,8 @@ static void local_view(const Play *p, Frame *f)
         f->players[i].full = fighter->health;
         f->players[i].energy = fighter->energy;
         f->players[i].impact = fighter->impact;
+        f->players[i].hits = fighter->display ? fighter->hits : 0;
+        f->players[i].xp = fighter->xp;
     }
 }
 
@@ -433,7 +435,11 @@ static bool prepare_room(Play *p, const TrainingEdit *edit)
         if (!visual_sample(visual, s)) return SDL_SetError("Cannot draw Temple");
     }
     fighters(stage_machine(p->stage))->lesson = t;
-    if (edit->drop && !training_drop(p->stage, edit->drop - 1)) return SDL_SetError("Cannot spawn item");
+    if (edit->drop) {
+        const bool belts = t.behavior == PLAYER_TWO && play_fighters(p)->training > TRAINING_V5;
+        if (!(belts ? fighter_drop(p->stage, edit->drop) : training_drop(p->stage, edit->drop - 1)))
+            return SDL_SetError("Cannot spawn item");
+    }
     p->current = *edit;
     p->current.reset = false;
     p->current.drop = 0;
@@ -498,7 +504,7 @@ bool play_configure(Play *p, TrainingEdit edit)
     if (t.speed >= RATES || t.energy >= METERS || t.second_energy >= METERS || t.behavior >= BEHAVIORS || t.player_health >= METERS ||
         t.enemy_health >= METERS || edit.drop > REWARDS || edit.drop == POWER + 1) return false;
     if (!native_fighter(t.hero) || !native_fighter(t.hero)->human || !native_fighter(t.enemy) ||
-        (t.behavior == PLAYER_TWO && !native_fighter(t.enemy)->human)) return false;
+        (t.behavior == PLAYER_TWO && (!native_fighter(t.enemy)->human || edit.drop > VS_PICKUPS))) return false;
     const TrainingEdit *old = &p->current;
     if (!edit.reset && !different_fighters(old, &edit)) {
         if (edit.drop && play_fighters(p)->items.occupied == (1u << ROOM_ITEMS) - 1) return false;
@@ -594,7 +600,16 @@ static bool training_tick(Play *p, const TrainingEdit *edit, uint32_t pad)
         next.reset |= ko;
         if (!prepare_room(p, &next)) return false;
     }
-    if (p->current.lesson.behavior == PLAYER_TWO) training_input(p->stage, (uint16_t)(pad >> 16));
+    if (p->current.lesson.behavior == PLAYER_TWO) {
+        if (play_fighters(p)->training > TRAINING_V5) {
+            uint16_t key[2] = {(uint16_t)pad, (uint16_t)(pad >> 16)};
+            training_input(p->stage, key[1] & ~0x102u);
+            if (!room_step(p, key[0] & ~0x102u)) return false;
+            fighter_contest(p->stage, key);
+            return true;
+        }
+        training_input(p->stage, (uint16_t)(pad >> 16));
+    }
     else if (pad >> 16) return SDL_SetError("Unexpected second input in replay");
     return room_step(p, (uint16_t)pad);
 }

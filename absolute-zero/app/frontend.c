@@ -195,7 +195,7 @@ static void practice_rows(Front *f)
                                  "Player energy", "Simulation speed", "Spawn item"};
     const char *const values[] = {fighter_name(f, p->hero), fighter_name(f, p->enemy), modes[t.behavior],
                                   meters[t.enemy_health], meters[t.player_health], meters[t.energy], rates[t.speed],
-                                  reward_info[p->item].name};
+                                  t.behavior == PLAYER_TWO ? pickup_name[1 + p->item % VS_PICKUPS] : reward_info[p->item].name};
     for (int i = 0; i <= LOOT; i++) {
         add_number(f, i == LOOT ? ITEM_DROP : ITEM_LESSON, names[i], i);
         Row *row = &f->rows[f->count - 1];
@@ -212,9 +212,9 @@ static void practice_rows(Front *f)
     add(f, ITEM_SAVE_REPLAY, "Save Replay");
     add(f, ITEM_QUICK, "Quick Reset");
     add(f, ITEM_DEFAULT_TRAINING, "Reset Training");
-    if (p->hero < native_count && native_count_moves(t.hero, false))
+    if (t.behavior == PLAYER_TWO || (p->hero < native_count && native_count_moves(t.hero, false)))
         add_number(f, ITEM_NATIVE_MOVES, t.behavior == PLAYER_TWO ? "P1 move list" : "Move list", 0);
-    if (t.behavior == PLAYER_TWO && p->enemy < native_count && native_count_moves(t.enemy, false))
+    if (t.behavior == PLAYER_TWO)
         add_number(f, ITEM_NATIVE_MOVES, "P2 move list", 1);
     add(f, ITEM_CONTROLS, "Controls");
     add(f, ITEM_TITLE, "Quit Training");
@@ -243,7 +243,9 @@ static void practice_change(Front *f, int field, int direction)
         t->enemy = p->enemy < native_count ? natives[p->enemy].kind : SCORPION;
         break;
     case BEHAVIOR:
+        if (t->behavior == PLAYER_TWO) p->item = 0;
         t->behavior = (uint8_t)cycle(t->behavior, BEHAVIORS, direction);
+        if (t->behavior == PLAYER_TWO) p->item = 0;
         if (t->behavior == PLAYER_TWO && p->enemy < native_count && !natives[p->enemy].human) {
             p->enemy = 0;
             t->enemy = SUB_ZERO;
@@ -255,7 +257,8 @@ static void practice_change(Front *f, int field, int direction)
     case ENERGY_MODE: t->energy = (uint8_t)cycle(t->energy, METERS, direction); break;
     case SPEED: t->speed = (uint8_t)cycle(t->speed, RATES, direction); break;
     case LOOT:
-        do p->item = cycle(p->item, REWARDS, direction); while (p->item == POWER);
+        if (t->behavior == PLAYER_TWO) p->item = cycle(p->item, VS_PICKUPS, direction);
+        else do p->item = cycle(p->item, REWARDS, direction); while (p->item == POWER);
         break;
     }
     say(f, NULL, false);

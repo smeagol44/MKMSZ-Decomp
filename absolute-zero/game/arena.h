@@ -47,6 +47,7 @@ void rule_change(Ruleset *r, Rule key, int delta);
 void duel_begin(Duel *d, Ruleset rules);
 void duel_next(Duel *d);
 void duel_score(Duel *d, unsigned ko);
+void duel_items(Duel *d, const int x[2], const int y[2], const uint16_t pad[2]);
 void duel_environment(Duel *d, const int x[2], const int y[2], const uint16_t pad[2]);
 unsigned duel_damage(const Duel *d, unsigned victim, unsigned damage);
 uint32_t duel_digest(uint32_t h, const Duel *d);

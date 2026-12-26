@@ -40,10 +40,19 @@ projects the new decks with the original view. World-space warnings, drops,
 countdown, controls and match score use the same sampled state. Checked
 the three arenas visually via offscreen Vulkan and the corresponding
 installed cold clips. An exploratory mirror jump reached the elevated
-deck with every available body, but exposed a player-only midair steering
-branch in actor_run_airborne_motion. Address it before final delivery.
+deck with every available body. That exposed a player-only midair steering
+branch in actor_run_airborne_motion.
 
-Still in development. Verify rematches, exchanged slots, drops, steering
-and longer sessions. Finish compatibility checks, independent review notes,
-private cold replays and all final packages. No private media, profiles,
-clips or diagnostics belong in Git. Do not merge.
+## Final gameplay checkpoint
+
+The steering and per-body walk rates are now routed independently. Cold
+Training uses simulation 7. The intermediate simulation 5 remains readable.
+Versus uses simulation 6. The new code handles simultaneous ordinary
+strikes, interrupted light effects, P2 powers and contested Training items.
+The camera follows the higher fighter. See the [owner guide](../../../absolute-zero/RUN.md#local-versus).
+
+Both slots reached the high deck for all 46 available bodies. The extra
+local sweep completed 230 pairs and 278,288 ticks. To resume, finish the
+private cold playback checks against the three packages from this head,
+record their CI provenance and complete the architecture and review notes.
+No private media, profiles, clips or diagnostics belong in Git. Do not merge.

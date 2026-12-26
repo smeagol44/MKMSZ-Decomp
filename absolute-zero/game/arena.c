@@ -152,7 +152,7 @@ static void use(Duel *d, unsigned i)
 
 /* One contested drop. Both distances are sampled before either belt
  * changes. An exact tie leaves it on the floor for the next attempt. */
-static void items(Duel *d, const int x[2], const int y[2], const uint16_t pad[2])
+void duel_items(Duel *d, const int x[2], const int y[2], const uint16_t pad[2])
 {
     const uint8_t *v = d->rules.value;
     if (d->next && d->elapsed >= d->next) {
@@ -197,7 +197,7 @@ void duel_environment(Duel *d, const int x[2], const int y[2], const uint16_t pa
     const Arena *a = arenas + d->rules.value[V_ARENA];
     unsigned period = (unsigned[]){0,240,156,84}[d->rules.value[V_TRAPS]];
     d->elapsed++;
-    items(d, x, y, pad);
+    duel_items(d, x, y, pad);
     d->moving = d->fall = 0;
     for (int t = 0; period && t < a->traps; ++t) {
         unsigned offset = (unsigned)t * period / (unsigned)a->traps;
@@ -221,7 +221,7 @@ void duel_environment(Duel *d, const int x[2], const int y[2], const uint16_t pa
 
 uint32_t duel_digest(uint32_t h, const Duel *d)
 {
-    if (!d->round) return h;
+    if (!d->round && !d->sequence) return h;
 #define MIX(x) h = (h ^ (uint32_t)(x)) * 16777619u
     for (unsigned i = 0; i < V_COUNT; i++) MIX(d->rules.value[i]);
     MIX(d->round); MIX(d->remaining); MIX(d->phase); MIX(d->wait); MIX(d->winner);
