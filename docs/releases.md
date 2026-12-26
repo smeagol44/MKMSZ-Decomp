@@ -38,7 +38,7 @@ the distribution source of truth.
 ## Run the workflow
 
 In GitHub Actions, select **Absolute Zero release**, **Run workflow**, choose
-`main`, optionally enter a stable version, and leave **publish** unchecked
+`main`, optionally enter a stable version and custom **summary**, and leave **publish** unchecked
 for a rehearsal. An actual release requires explicit owner authorization
 and `publish=true` on the canonical repository's main. Mark should record
 the requested version and check the run's actual revision before dispatch.
@@ -47,6 +47,13 @@ automatically run the same read-only rehearsal. Ordinary CI continues
 independently. Both rehearsal and publication use fresh compiler work and
 new console reports. They may restore [hash-checked downloads](engineering/ci.md#build-inputs-and-test-scheduling).
 A passing PR package is never substituted for a release build.
+
+A nonempty custom summary replaces the automatic change subjects in both the
+GitHub Release body and the packaged `RELEASE-NOTES.md`. Only numbered links
+are extracted from squash-commit suffixes; PR titles are not copied. An empty
+summary retains the existing automatic changelog. Release rehearsals on PRs
+exercise the custom summary path. Use this option for a surprise-feature
+release; repository history and linked PRs remain public.
 
 The workflow pins one exact revision, runs the existing ROM-free Verify,
 native Linux/Windows/Steam Runtime, Archipelago and tracker checks, assembles
