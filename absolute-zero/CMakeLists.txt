@@ -121,7 +121,11 @@ function(az_templates target array where)
     file(GLOB_RECURSE files CONFIGURE_DEPENDS RELATIVE "${folder}" "${folder}/*.json")
     foreach(file IN LISTS files)
       set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${folder}/${file}")
-      file(READ "${folder}/${file}" bytes HEX)
+      # Git can check these JSON templates out as CRLF. Their exact bytes
+      # enter both the imported package and its per-file provenance record.
+      file(READ "${folder}/${file}" json)
+      string(REPLACE "\r\n" "\n" json "${json}")
+      string(HEX "${json}" bytes)
       string(REGEX REPLACE "(................................)" "\\1\n" bytes "${bytes}")
       string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${bytes}")
       string(APPEND text "static const unsigned char file_${n}[] = {\n${bytes}};\n")

@@ -1,6 +1,7 @@
 /* Settings file, image check and menu flow. No window and no image needed.
  * tests/frontend.py runs this in an empty folder. */
 #include "decor.h"
+#include "extract.h"
 #include "frontend.h"
 #include "rom.h"
 #include "save_file.h"
@@ -577,6 +578,20 @@ static bool replay_wire(void)
     return SDL_RemovePath(path);
 }
 
+static bool replay_imports(void)
+{
+    for (const TemplateFile *t = template_files; t->name; ++t) CHECK(!memchr(t->data, '\r', t->size));
+    ClipActor a = {.id = "jax", .digest = UINT64_C(0xc6fccbf8f34ced97)};
+    ClipActor b = {.id = "jax", .digest = UINT64_C(0xd12a2e0d9460f926)};
+    CHECK(clip_same_actor(&a, &b) && clip_same_actor(&b, &a));
+    b.digest ^= 1;
+    CHECK(!clip_same_actor(&a, &b) && clip_same_actor(&b, &b));
+    b.digest ^= 1;
+    a.id[0] = b.id[0] = 'x';
+    CHECK(!clip_same_actor(&a, &b));
+    return true;
+}
+
 static bool replay_files(void)
 {
     Settings prefs = defaults();
@@ -662,7 +677,7 @@ static bool replay_files(void)
 int main(void)
 {
     if (!settings() || !adoption() || !image() || !materials() || !menus() || !browsing() ||
-        !replay_wire() || !replay_files()) return 1;
+        !replay_wire() || !replay_imports() || !replay_files()) return 1;
     puts("Settings, earlier files, image check, menus and file list passed");
     return 0;
 }

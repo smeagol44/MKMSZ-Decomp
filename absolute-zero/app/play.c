@@ -292,7 +292,7 @@ static bool installed_character(const ClipActor *a, const Roster *roster, Charac
     if (i < 0) return SDL_SetError("Missing character. Install %s to watch.", a->name);
     ClipActor current = {0};
     const SoulEntry *entry = &roster->member[i].file;
-    if (!clip_actor(&current, entry) || current.digest != a->digest)
+    if (!clip_actor(&current, entry) || !clip_same_actor(a, &current))
         return SDL_SetError("%s has changed since recording", a->name);
     char reason[SOUL_REASON];
     *out = character_open(entry->path, reason);
