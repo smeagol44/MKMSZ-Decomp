@@ -390,7 +390,8 @@ static bool prepare_room(Play *p, const TrainingEdit *edit)
         char error[160] = "";
         bool ok = installed_character(&edit->hero, p->roster, &hero) && installed_character(&edit->rival, p->roster, &rival);
         if (ok) {
-            Extras x = {.training = p->watch ? (uint8_t)p->watch->clip->info.simulation : TRAINING_NOW,
+            Extras x = {.training = p->watch ? (uint8_t)p->watch->clip->info.simulation :
+                                     p->versus ? VERSUS_REVISION : TRAINING_NOW,
                         .independent = true, .voice = -1, .character = hero, .rival = rival, .lesson = t};
             engine = randomizer_open(p->rom, NULL, &x, error, sizeof error);
         }
@@ -557,7 +558,7 @@ static bool versus_tick(Play *p, const TrainingEdit *edit, uint32_t pad)
 {
     if (edit) {
         Duel start;
-        duel_begin(&start, p->rules.versus);
+        duel_begin(&start, p->rules.versus, !p->watch || p->watch->clip->info.simulation == VERSUS_REVISION);
         if (!start_bout(p, *edit, start)) return false;
     }
     Duel *d = &fighters(stage_machine(p->stage))->duel;

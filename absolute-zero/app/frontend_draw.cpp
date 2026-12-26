@@ -160,7 +160,7 @@ const char *chosen_name(const Front &f, int i)
 void lobby(const Style &s, const Front &f, float a)
 {
     const auto &r = f.prefs->versus.value;
-    const Arena &arena = arenas[r[V_ARENA]];
+    const Arena &arena = stages[r[V_ARENA]];
     s.title({70,51},43,"Versus",0,a);
     s.words({1206,51},21,fade(ICE,a),s.name("Local   /   Two players"),FACE_BLOCK,1,1.2f);
     s.plate({58,88},{744,618},a);
@@ -174,17 +174,17 @@ void lobby(const Style &s, const Front &f, float a)
     for (int i = 0; i < arena.decks; i++) {
         const auto &p = arena.floor[i];
         float y = 295+p.y*.36f;
-        s.c.box({x+p.left*.32f,y},{x+p.right*.32f,y+9},0,color);
-        s.c.box({x+p.left*.32f+7,y+9},{x+p.right*.32f-7,y+14},0,fade(STEEL,a*.55f));
+        s.c.box({x+p.left*.245f,y},{x+p.right*.245f,y+9},0,color);
+        s.c.box({x+p.left*.245f+7,y+9},{x+p.right*.245f-7,y+14},0,fade(STEEL,a*.55f));
     }
     if (r[V_TRAPS]) for (int i=0; i<arena.traps; i++) {
-        float h = x + .32f*arena.hammer[i], y = 222 + 16*std::sin(float(f.time*2.4+i*2));
+        float h = x + .245f*arena.hammer[i], y = 222 + 16*std::sin(float(f.time*2.4+i*2));
         s.c.box({h-6,173},{h+6,y},0,fade(STEEL,a));
         s.c.box({h-17,y},{h+17,y+24},1,fade(RUST,a));
         s.c.box({h-17,y+20},{h+17,y+24},0,fade(AMBER,a));
     }
     for (int i = 0; i < 2; i++) {
-        const float at = x + (i ? 1 : -1)*arena.spawn*.32f;
+        const float at = x + (i ? 1 : -1)*arena.spawn*.245f;
         s.c.triangle({at-7,277},{at+7,277},{at,287},fade(i ? AMBER : ICE,a));
         s.words({at,259},18,fade(i ? AMBER : ICE,a),i ? "P2" : "P1",FACE_BLOCK,.5f);
     }

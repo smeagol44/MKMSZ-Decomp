@@ -1096,12 +1096,13 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                     if (records) r->match.records = records->base;
                     else image_fail(&r->image, "Training pickups", 0);
                     const Lesson t = r->match.start;
+                    const bool ledge = r->match.training == ARENA_REVISION;
                     if (options || !native_fighter(t.hero) || !native_fighter(t.hero)->human || !native_fighter(t.enemy) ||
                         (t.behavior == PLAYER_TWO && !native_fighter(t.enemy)->human) ||
                         (character && t.hero != SUB_ZERO) || (r->extras.rival && t.enemy != SCORPION) ||
                         (t.hero != SUB_ZERO && !native_build(&r->match.body[0], &r->layout, &r->image, t.hero,
-                                                             r->match.training >= TRAINING_V4)) ||
-                        (!r->extras.rival && !native_build(&r->match.body[1], &r->layout, &r->image, t.enemy, t.behavior == PLAYER_TWO)))
+                                                             r->match.training >= TRAINING_V4, ledge)) ||
+                        (!r->extras.rival && !native_build(&r->match.body[1], &r->layout, &r->image, t.enemy, t.behavior == PLAYER_TWO, ledge)))
                         image_fail(&r->image, "Training roster", t.hero);
                 }
                 if (r->match.start.behavior == PLAYER_TWO && r->match.start.enemy == SUB_ZERO) {
@@ -1138,6 +1139,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 }
                 if (r->match.training > TRAINING_V5 && r->match.start.behavior == PLAYER_TWO) {
                     const Lesson t = r->match.start;
+                    const bool ledge = r->match.training == ARENA_REVISION;
                     for (unsigned back = 0; back < 2; ++back) {
                         const Word table = back ? 0xa04e4 : 0xa046c;
                         r->match.walk[0][back] = image_word(&r->image, table + 4u * t.hero);

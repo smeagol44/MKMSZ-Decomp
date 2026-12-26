@@ -10,8 +10,22 @@ const Arena arenas[VS_ARENAS] = {
     {"The Foundry", "Watch the warning lights. Three overhead hammers alternate.",
      522, 294, 1, 3, {{-552,552,0}}, {-152, 0, 152}}
 };
+const Arena stages[VS_ARENAS] = {
+    {"The Monastery", "Approach a column to trigger it. Get clear before it drops.",
+     650, 155, 1, 2, {{-704,704,0}}, {-468,468}},
+    {"The Floating Gardens", "Face a ledge to catch it as you fall. Press Up to climb or Down to drop.",
+     882, 380, 3, 0, {{-737,-314,0}, {-221,210,-82}, {325,753,0}}, {0}},
+    {"The Foundry", "Three Prison hammers strike in turn. The gaps between them are safe.",
+     728, 268, 1, 3, {{-768,768,0}}, {-512,0,512}}
+};
+
+const Arena *duel_layout(const Duel *d)
+{
+    return (d->env.active ? stages : arenas) + d->rules.value[V_ARENA];
+}
+
 const char *const pickup_name[VS_PICKUPS + 1] = {"Empty", "Herbs", "Energy", "Armor", "Fury"};
-static const uint8_t counts[V_COUNT] = {VS_ARENAS,3,5,5,5,4,3,3,4,2,4,3,4,3};
+static const uint8_t counts[V_COUNT] = {VS_ARENAS,3,5,5,5,4,3,3,4,2,4,3,4,3,2};
 
 Ruleset rules_default(void)
 {
@@ -33,6 +47,7 @@ bool rule_visible(const Ruleset *r, Rule key)
     case V_LIVES: return v[V_MODE] == VS_STOCKS;
     case V_TARGET: return v[V_MODE] == VS_SETS;
     case V_FALL: return v[V_ARENA] == VS_GARDENS;
+    case V_IMPACT: return v[V_TRAPS] && v[V_ARENA] != VS_GARDENS;
     case V_TRAPS: return v[V_ARENA] != VS_GARDENS;
     case V_POOL: return v[V_DROPS] != 0;
     default: return true;
@@ -56,6 +71,14 @@ static unsigned interval(const Duel *d)
 void duel_next(Duel *d)
 {
     const uint8_t *v = d->rules.value;
+    if (d->env.active) {
+        d->env = (Environment){.active = true};
+        for (unsigned j = 0; j < VS_TRAPS; j++) {
+            Mechanism *m = &d->env.device[j];
+            m->y = COLUMN_UP;
+            m->wait = v[V_ARENA] == VS_MONASTERY ? 30 : 18 + ((j+2)%3) * 23;
+        }
+    }
     d->round++;
     d->phase = VS_READY;
     d->wait = d->round == 1 ? 60 : 36;
@@ -82,9 +105,9 @@ void duel_next(Duel *d)
     d->ko = 0;
 }
 
-void duel_begin(Duel *d, Ruleset rules)
+void duel_begin(Duel *d, Ruleset rules, bool modern)
 {
-    *d = (Duel){.rules = rules};
+    *d = (Duel){.rules = rules, .env = {.active = modern}};
     if (rules.value[V_MODE] == VS_STOCKS) d->score[0] = d->score[1] = rules.value[V_LIVES] + 1;
     duel_next(d);
 }
@@ -156,7 +179,7 @@ void duel_items(Duel *d, const int x[2], const int y[2], const uint16_t pad[2])
 {
     const uint8_t *v = d->rules.value;
     if (d->next && d->elapsed >= d->next) {
-        const Arena *a = &arenas[v[V_ARENA]];
+        const Arena *a = duel_layout(d);
         unsigned k = d->sequence++;
         const Platform *p = a->floor + (a->decks == 1 ? 0 : (k + 1) % 3);
         d->drop_x = a->decks > 1 ? (p->left + p->right) / 2 : (int[]){0, -253, 253, 0}[k % 4];
@@ -223,7 +246,15 @@ uint32_t duel_digest(uint32_t h, const Duel *d)
 {
     if (!d->round && !d->sequence) return h;
 #define MIX(x) h = (h ^ (uint32_t)(x)) * 16777619u
-    for (unsigned i = 0; i < V_COUNT; i++) MIX(d->rules.value[i]);
+    for (unsigned i = 0; i < (d->env.active ? V_COUNT : V_IMPACT); i++) MIX(d->rules.value[i]);
+    if (d->env.active) {
+        MIX(d->env.plunging); MIX(d->env.shake);
+        for (unsigned i = 0; i < 2; i++) MIX(d->env.landed[i]);
+        for (unsigned i = 0; i < VS_TRAPS; i++) {
+            const Mechanism *m = &d->env.device[i];
+            MIX(m->phase); MIX(m->wait); MIX(m->hit); MIX(m->y); MIX(m->speed); MIX(d->env.tremor[i]);
+        }
+    }
     MIX(d->round); MIX(d->remaining); MIX(d->phase); MIX(d->wait); MIX(d->winner);
     MIX(d->result); MIX(d->ko); MIX(d->elapsed); MIX(d->moving); MIX(d->fall);
     MIX(d->pickup); MIX(d->sequence); MIX(d->next); MIX(d->drop_x); MIX(d->drop_y);
@@ -237,4 +268,50 @@ uint32_t duel_digest(uint32_t h, const Duel *d)
     }
 #undef MIX
     return h;
+}
+
+void duel_terrain(Duel *d, const Body body[2], Contacts *out)
+{
+    const Arena *a = duel_layout(d);
+    const uint8_t *v = d->rules.value;
+    Environment *env = &d->env;
+    unsigned rate = v[V_TRAPS];
+    if (env->shake) env->shake--;
+    if (v[V_ARENA] == VS_GARDENS) {
+        abyss_tick(env, body, out);
+        for (int j = 0; j < a->decks; ++j)
+            if (env->tremor[j]) env->tremor[j]--;
+        for (int i = 0; i < 2; ++i) {
+            const Body *b = &body[i];
+            unsigned floor = 0;
+            for (unsigned j = 0; j < VS_DECKS; j++) {
+                const Platform *p = &a->floor[j];
+                if (b->y == p->y && b->x >= p->left && b->x <= p->right) floor = j+1;
+            }
+            if (floor && !env->landed[i] && d->elapsed > 1 && !env->tremor[floor-1]) {
+                env->tremor[floor-1] = 30;
+                out->landing |= 1u << (floor-1);
+            }
+            env->landed[i] = floor;
+        }
+    } else if (rate) {
+        for (int j = 0; j < a->traps; j++) {
+            Mechanism *m = &env->device[j];
+            if (v[V_ARENA] == VS_MONASTERY)
+                column_tick(m, body, a->hammer[j], (unsigned[]){0,60,30,15}[rate], 1u << j, out);
+            else
+                hammer_tick(m, body, a->hammer[j], (unsigned[]){0,100,46,13}[rate], 1u << j, out);
+        }
+    }
+    if (out->strike) env->shake = 6;
+    d->moving = out->crush | out->graze;
+    d->fall = out->lost;
+    for (unsigned i = 0; i < 2; i++) {
+        unsigned bit = 1u << i;
+        unsigned n = 0;
+        if (out->lost & bit) n = v[V_FALL] ? 40 : d->hp[i];
+        else if ((out->crush & bit) && !v[V_IMPACT]) n = d->hp[i];
+        else if (d->moving & bit) n = d->bag[i].armor ? 8 : 16;
+        d->hp[i] = d->hp[i] > n ? d->hp[i] - n : 0;
+    }
 }

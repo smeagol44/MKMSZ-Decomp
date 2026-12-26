@@ -8,7 +8,7 @@ int main(void)
     Ruleset r = rules_default();
     CHECK(rule_valid(&r) && !rule_visible(&r, V_LIVES) && !rule_visible(&r, V_POOL));
     Duel d;
-    duel_begin(&d, r);
+    duel_begin(&d, r, false);
     duel_score(&d, 3);
     CHECK(!d.winner && !d.result && !d.score[0] && !d.score[1]);
     duel_next(&d);
@@ -22,7 +22,7 @@ int main(void)
     r.value[V_MODE] = VS_STOCKS;
     r.value[V_LIVES] = 1;
     r.value[V_TIMER] = 0;
-    duel_begin(&d, r);
+    duel_begin(&d, r, false);
     d.hp[0] = 45;
     d.mana[0] = 9;
     duel_score(&d, 2);
@@ -33,7 +33,7 @@ int main(void)
     rule_change(&r, V_MODE, 1);
     CHECK(r.value[V_MODE] == VS_TIMED && r.value[V_TIMER]);
     for (int i = 0; i < 8; i++) { rule_change(&r, V_TIMER, -1); CHECK(rule_valid(&r)); }
-    duel_begin(&d, r);
+    duel_begin(&d, r, false);
     duel_score(&d, 2);
     unsigned left = d.remaining;
     duel_next(&d);
@@ -44,7 +44,7 @@ int main(void)
     r.value[V_DROPS] = 3;
     r.value[V_ARENA] = VS_FOUNDRY;
     r.value[V_TRAPS] = 0;
-    duel_begin(&d, r);
+    duel_begin(&d, r, false);
     int x[] = {-10, 10}, y[] = {0,0};
     uint16_t keys[] = {0,0};
     for (int i = 0; i < 119; i++) duel_environment(&d, x, y, keys);
@@ -65,7 +65,7 @@ int main(void)
     duel_environment(&d, x, y, keys);
     CHECK(d.hp[1] == 115 && d.hp[0] == 60 && !d.bag[1].count);
     r.value[V_TRAPS] = 3;
-    duel_begin(&d, r);
+    duel_begin(&d, r, false);
     d.elapsed = 95;
     duel_environment(&d, x, y, keys);
     CHECK(d.moving == 3 && d.hp[0] == 142 && d.hp[1] == 142);
@@ -76,12 +76,12 @@ int main(void)
     d.bag[1].grace = 2;
     CHECK(!duel_damage(&d, 1, 12));
     r.value[V_ARENA] = VS_GARDENS;
-    duel_begin(&d, r);
+    duel_begin(&d, r, false);
     y[1] = 174;
     duel_environment(&d, x, y, keys);
     CHECK(d.hp[0] && !d.hp[1] && d.fall == 2);
     r.value[V_FALL] = 1;
-    duel_begin(&d, r);
+    duel_begin(&d, r, false);
     duel_environment(&d, x, y, keys);
     CHECK(d.hp[1] == 126 && !d.moving);
     uint32_t digest = duel_digest(1, &d);

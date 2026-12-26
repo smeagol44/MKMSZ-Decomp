@@ -360,7 +360,7 @@ static void rules(Wire *w, Clip *c)
     r->extras.independent = c->info.simulation == FIGHTERS;
     if (mode == PLAY_TRAINING) {
         if (clip_versus(c->info.simulation)) {
-            ARRAY(r->versus.value);
+            bytes(w, r->versus.value, c->info.simulation == VERSUS_REVISION ? V_COUNT : V_IMPACT);
             if (!rule_valid(&r->versus) || r->versus.value[V_ARENA] != c->info.arena || !c->info.local)
                 w->bad = true;
         }

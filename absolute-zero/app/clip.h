@@ -8,10 +8,10 @@
 
 /* A clip always starts at a reproducible game entry. The prefix is only
  * inputs and logical events. The view is the last 450 simulation ticks. */
-enum { CLIP_WINDOW = 450, VERSUS_V6 = 6, VERSUS_REVISION = 8 };
+enum { CLIP_WINDOW = 450, VERSUS_V6 = 6, VERSUS_V8 = 8, VERSUS_REVISION = ARENA_REVISION };
 static inline bool clip_versus(unsigned revision)
 {
-    return revision == VERSUS_V6 || revision == VERSUS_REVISION;
+    return revision == VERSUS_V6 || revision == VERSUS_V8 || revision == VERSUS_REVISION;
 }
 #define CLIP_SUFFIX ".azclip"
 typedef struct {
