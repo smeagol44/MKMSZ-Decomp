@@ -17,5 +17,8 @@
   "teleport-3": {"wave": "sounds/teleport-3.wav", "level": 127, "length": 0.412},
   "net-2": {"wave": "sounds/net-2.wav", "level": 100, "length": 0.588},
   "air-throw": {"wave": "sounds/air-throw.wav", "level": 127, "length": 0.825},
-  "air-throw-2": {"wave": "sounds/air-throw-2.wav", "level": 112, "length": 0.188}
+  "air-throw-2": {"wave": "sounds/air-throw-2.wav", "level": 112, "length": 0.188},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 100, "length": 0.904},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "air-throw-2"]}
 }

@@ -1,6 +1,6 @@
 {
   "ground": 124,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["spear", "teleport-uppercut", "invisibility", "air-throw"],
   "keeps": ["polar-blast"],
   "powers": {
@@ -158,5 +158,6 @@
     "jump-punch": [74, 15, 60, 45],
     "flip-punch": [74, 15, 60, 45],
     "flip-kick": [79, 40, 60, 32]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }

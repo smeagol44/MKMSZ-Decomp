@@ -1,6 +1,6 @@
 {
   "ground": 122,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["spark", "blade-fury", "blade-spin", "blade-swipe"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -150,5 +150,6 @@
     "jump-punch": [86, 18, 60, 49],
     "flip-punch": [87, 33, 60, 33],
     "flip-kick": [93, 36, 60, 28]
-  }
+  },
+  "walk": {"forward": 5.4, "back": 3.8}
 }

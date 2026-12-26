@@ -562,7 +562,13 @@ static void climb(Job *j, const char *name, const Json *plan)
     Easel *e = &j->easel;
     const char *run_names[RUN_MOST], *head_name = json_text(plan, "head", NULL);
     const char *running = json_text(plan, "run", "run");
-    const int n = (int)shown(j, running, run_names);
+    const Json *told = json_get(plan, "reaches");
+    const int all = (int)shown(j, running, run_names);
+    int n = 0;
+    for (int i = 0, k; i < all; ++i) { /* one that stays longer is there several times */
+        for (k = 0; k < n && strcmp(run_names[k], run_names[i]); ++k) {}
+        if (k == n) run_names[n++] = run_names[i];
+    }
     if (!n) fail(j, "\"%s\" is made out of \"%s\", which shows nothing.", name, running);
     Runner run[RUN_MOST];
     int set[SETS][REACH];
@@ -571,7 +577,6 @@ static void climb(Job *j, const char *name, const Json *plan)
         if (!run[i].upper.dots) fail(j, "%s can't be told apart into its parts.", run_names[i]);
     }
     if (j->bad) return;
-    const Json *told = json_get(plan, "reaches");
     if (!told && !pick(run, n, set)) {
         fail(j, "The run doesn't show how he reaches: \"%s\" needs \"reaches\".", name);
         return;

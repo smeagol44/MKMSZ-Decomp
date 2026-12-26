@@ -2630,6 +2630,11 @@ static void act_next(Machine *s, const Cast *cast)
             s->cpu.r[5] = cast->move[cast->grab].v[MOVE_PROGRAM] >= 0 ? act_start(ACT_MOVE, (unsigned)cast->grab) : act_start(ACT_GRAB, 0);
         }
         leave(x, his ? VA(F_INPUT_TRANSFER) : VA(F_STOCK_BLOCK));
+    } else if (kind == ACT_SAY) { /* a script's sound: the word after it says which */
+        const Word at = (Word)W(current(s) + C_CURSOR);
+        PW(current(s) + C_CURSOR, at + 4);
+        play(x, W(at));
+        leave(x, 0);
     } else if (kind == ACT_GRAB) grab_process(x);
     else if (kind == ACT_SHIELD) shield_process(x);
     else grabbed_process(x, kind == ACT_RELEASED);

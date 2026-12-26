@@ -1,6 +1,6 @@
 {
   "ground": 124,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["beam", "air-beam", "dash", "saw"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -234,5 +234,6 @@
     "jump-punch": [84, 26, 60, 37],
     "flip-punch": [84, 26, 60, 37],
     "flip-kick": [88, 39, 60, 40]
-  }
+  },
+  "walk": {"forward": 4.8, "back": 3.6}
 }

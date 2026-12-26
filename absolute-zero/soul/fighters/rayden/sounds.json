@@ -59,5 +59,9 @@
     ]
   },
   "torpedo": {"wave": "sounds/torpedo.wav", "level": 127, "length": 1.387},
-  "torpedo-shout": {"any": ["shout-2", "torpedo"]}
+  "torpedo-shout": {"any": ["shout-2", "torpedo"]},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 1.096},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step-2": {"wave": "sounds/step-2.wav", "level": 112, "length": 0.188},
+  "step": {"any": ["step-1", "step-2"]}
 }

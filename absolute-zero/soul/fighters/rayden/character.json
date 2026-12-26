@@ -1,6 +1,6 @@
 {
   "ground": 122,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["lightning", "reverse-lightning", "teleport", "torpedo", "shocker"],
   "keeps": ["spine-rip", "polar-blast"],
   "powers": {
@@ -160,5 +160,6 @@
     "jump-punch": [96, 7, 58, 33],
     "flip-punch": [96, 7, 60, 38],
     "flip-kick": [98, 36, 60, 35]
-  }
+  },
+  "walk": {"forward": 5.1, "back": 3.5}
 }

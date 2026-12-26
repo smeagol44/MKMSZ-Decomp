@@ -256,7 +256,8 @@
     "cloud-2": 101,
     "disabler": 81,
     "shadow-6": 209,
-    "teleport-slam": 75
+    "teleport-slam": 75,
+    "voice-run": 118
   },
   "icons": {
     "ice-blast": {

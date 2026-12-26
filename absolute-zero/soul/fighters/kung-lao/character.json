@@ -1,6 +1,6 @@
 {
   "ground": 115,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["hat", "dive-kick", "teleport", "spin"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -164,5 +164,6 @@
     "jump-punch": [100, 19, 60, 41],
     "flip-punch": [99, 22, 60, 40],
     "flip-kick": [76, 40, 54, 27]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }

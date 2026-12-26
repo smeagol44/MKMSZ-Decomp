@@ -236,7 +236,10 @@
     "bolt": 200,
     "bolt-3": 208,
     "orb-2": 374,
-    "super-kick": 62
+    "super-kick": 62,
+    "voice-run": 118,
+    "step-1": 84,
+    "step-2": 75
   },
   "icons": {
     "ice-blast": {

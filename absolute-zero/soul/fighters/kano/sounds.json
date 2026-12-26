@@ -13,5 +13,8 @@
   "cannonball": {"wave": "sounds/cannonball.wav", "level": 105, "length": 0.304},
   "cannonball-2": {"wave": "sounds/cannonball-2.wav", "level": 110, "length": 1.004},
   "choke": {"wave": "sounds/choke.wav", "level": 115, "length": 2.433},
-  "knife-2": {"wave": "sounds/knife-2.wav", "level": 100, "length": 0.392}
+  "knife-2": {"wave": "sounds/knife-2.wav", "level": 100, "length": 0.392},
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 0.988},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "air-throw"]}
 }

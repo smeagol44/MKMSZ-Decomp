@@ -1,6 +1,6 @@
 {
   "ground": 121,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["rings", "square-punch", "leg-grab", "bicycle-kick"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -225,5 +225,6 @@
     "jump-punch": [70, 15, 59, 45],
     "flip-punch": [70, 15, 59, 45],
     "flip-kick": [72, 32, 60, 31]
-  }
+  },
+  "walk": {"forward": 4.8, "back": 3.6}
 }

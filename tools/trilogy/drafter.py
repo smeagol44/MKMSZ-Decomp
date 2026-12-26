@@ -1383,6 +1383,45 @@ def told(v, indent=0, width=110):
     return "[\n" + ",\n".join(pad + told(x, indent + 2, width) for x in v) + "\n" + " " * indent + "]"
 
 
+STEPS, STOCK_RUN = (144, 145, 146, 147), 2  # how his feet sound, one by chance; and the steps for each picture that everybody runs with
+
+
+def running(t, rows):
+    """The pictures of his run at their own pace, his footsteps, and what he shouts when he begins. True if anything changed."""
+
+    path = t.folder / "animations.json"
+    shown = json.loads(path.read_text())
+    old = [p for p in shown["run"][0] if isinstance(p, str)]
+    cycle = list(dict.fromkeys(old))
+    pics = [r["pic"] for r in rows]
+    at = [i for i in range(1, len(rows)) if pics[i] != pics[i - 1] and pics[i] in cycle]
+    ticks = sorted(b - a for a, b in zip(at, at[1:]))[len(at) // 2 - 1]
+    first = cycle.index(pics[at[0]])
+    heard = [(i, e[1]) for i, r in enumerate(rows) for e in r["events"] if e[0] == "sound"]
+    feet = sorted({(first + round((i - at[0]) / ticks)) % len(cycle) for i, n in heard if n in STEPS and i <= at[-1]})
+    shout = next((t.sound(n, "voice-run") for i, n in heard if i < at[0] and n not in STEPS), None)
+    steps = [t.sound(n, "step-1") for n in STEPS[::2]]
+    if feet and all(steps):
+        t.sounds["step"] = {"any": steps}
+    turns = 1 if len(cycle) * ticks % 2 == 0 else 2  # his pace may be half a step off the game's
+    when = [2 * k // ticks for k in range(turns * len(cycle) * ticks // 2)]
+    out, before = [{"rate": 1}] if ticks % 2 or ticks == 2 else [{"rate": ticks // 2}], None
+    if ticks % 2 == 0:
+        when = range(len(cycle))
+    if shout:
+        out.append({"sound": shout})
+    top = len(out)
+    for k in when:
+        if k != before and k % len(cycle) in feet and all(steps):
+            out.append({"sound": "step"})
+        out.append(cycle[(first + k) % len(cycle)])
+        before = k
+    shown["run"] = [out + [{"loop": top}]]
+    path.write_text(t.text(shown) + "\n")
+    path = t.folder / "character.json"
+    path.write_text(t.text(json.loads(path.read_text()) | {"run_rate": STOCK_RUN}) + "\n")
+
+
 def fighter(args, name, moves):
     drafts = json.loads(DRAFTS.read_text()) if DRAFTS.exists() else {}
     own = drafts.get(name, {})
@@ -1427,6 +1466,7 @@ def fighter(args, name, moves):
         return
     for path, whole in done.items():
         path.write_text(told(whole) + "\n")
+    running(t, theirs["basic/run"])
     # Sounds that nothing plays any more would only take room.
     used = json.dumps([json.loads(p.read_text()) for p in (t.folder / "moves").glob("*.json")] + [t.shots, t.new, json.loads((t.folder / "character.json").read_text()),
                                                                                                       json.loads((t.folder / "animations.json").read_text())])

@@ -26,5 +26,8 @@
       {"wave": "sounds/baton-toss.wav", "level": 120, "plays": [[0, 0.508]]},
       {"wave": "sounds/baton-toss-2.wav", "level": 100, "plays": [[0, 0.267]]}
     ]
-  }
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 105, "length": 0.988},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "baton-toss-3"]}
 }

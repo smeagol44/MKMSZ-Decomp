@@ -92,6 +92,7 @@ typedef struct {
     int then, wait; /* then: an option, or -1 */
 } ComboOption;
 enum { VOICES_OF_PLAYER = 12 };
+#define WALK_UNIT (65536.0 / 24) /* of the game, for one dot in a step */
 enum { LOOK_OWN, LOOK_STOCK, LOOK_EMPTY };
 /* Commands of the game's own that he can keep, by a bit each. */
 enum { KEEP_SPINE_RIP, KEEP_POLAR_BLAST, KEEP_FREEZE_ON_CONTACT, KEEP_ICE_CLONE, KEEP_ICE_BLAST, KEEPS };
@@ -116,6 +117,7 @@ typedef struct Character {
     int body_colors; /* with 0 */
     uint16_t body_color[BODY_COLORS];
     int voice[VOICES_OF_PLAYER], throw_sound[THROW_STAGES], combo[2], knockback_damage, run_rate, stance_rate;
+    int walk_speed[2], walk_rate[2]; /* forward and back: as the game counts it, and steps for each picture; 0 for the game's own */
     int16_t strike[NORMAL_STRIKES][4]; /* how far his own blows reach, or 0 wide */
     int ground;           /* how far his place lies above the ground in the package */
     unsigned keeps;       /* KEEP_* */

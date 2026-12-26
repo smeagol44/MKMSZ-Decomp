@@ -1,6 +1,6 @@
 {
   "ground": 122,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["grenade-high", "grenade-low", "riot-gun", "baton-trip", "baton-toss"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -153,5 +153,6 @@
     "jump-punch": [88, 15, 60, 39],
     "flip-punch": [88, 15, 60, 39],
     "flip-kick": [84, 37, 60, 32]
-  }
+  },
+  "walk": {"forward": 4.8, "back": 3.6}
 }

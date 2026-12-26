@@ -11,7 +11,7 @@ enum {
     EVENT_SIZE = 16, PART_SIZE = 20, UNUSED = 16, WAVE_SIZE = 24, HEAD = 20, TICKS = 240, NOTE_KEY = 0x3c, CENTER_RATE = 22050,
     PATCH_OF = 157, WAVE_OF = 10, /* event 159 plays patch 316 and that part 159 with recording 149; a voice's has its own number */
     SOUND_FILES = 0x1800000, /* past the files that a plan adds */
-    VOICES = 0xa3ac8
+    VOICES = 0xa3ac8, SPEAKS = 0x8000 /* the chain is a place of his voice */
 };
 static const uint16_t chains[UNUSED] = {159, 164, 168, 170, 171, 172, 173, 175, 177, 332, 335, 336, 437, 453, 459, 478};
 /* What the player says: the descriptor for each occasion and its event. */
@@ -79,14 +79,20 @@ static uint32_t track(uint8_t *out, const SoundLayer *layer, unsigned patch)
     return (uint32_t)(p - out);
 }
 
-void character_sounds(Build *b, const Character *c, Image *image, uint8_t descriptor[SOUNDS_MOST])
+void character_sounds(Build *b, const Character *c, Image *image)
 {
     unsigned chain[WAVES_MOST] = {0}, used = 0, voices = 0;
     int says[SOUNDS_MOST]; /* the first occasion of a sound of his voice, or -1 */
     bool spoken[WAVES_MOST] = {0};
+    /* The chains that nobody uses, and the places of a voice that says nothing. */
+    uint16_t spare[UNUSED + VOICES_OF_PLAYER];
+    unsigned spares = 0;
+    for (unsigned i = 0; i < UNUSED; ++i)
+        if (!taken(c, chains[i])) spare[spares++] = chains[i];
+    for (unsigned i = 0; i < VOICES_OF_PLAYER; ++i)
+        if (c->voice[i] < 0) spare[spares++] = said[i].event;
     uint8_t *data = image->data;
     Word at = SOUND_FILES;
-    memset(descriptor, 0, SOUNDS_MOST);
     for (unsigned i = 0; i < c->sounds; ++i) {
         says[i] = -1;
         for (int k = VOICES_OF_PLAYER - 1; k >= 0; --k)
@@ -97,12 +103,12 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
         const SoulSound *s = &c->wave[i].sound;
         while (spoken[i] && voices < VOICES_OF_PLAYER && c->voice[voices] < 0) ++voices;
         const bool voice = spoken[i] && voices < VOICES_OF_PLAYER;
-        while (!voice && used < UNUSED && taken(c, chains[used])) ++used;
-        if (!voice && used == UNUSED) {
+        if (!voice && used == spares) {
             image_fail(image, "The character has too many sounds", i);
             return;
         }
-        const unsigned event = chain[i] = voice ? said[voices++].event : chains[used++];
+        const unsigned event = chain[i] = voice ? said[voices++].event : spare[used++];
+        if (voice) chain[i] |= SPEAKS;
         uint8_t *wave = data + WAVES + WAVE_SIZE * wave_of(event);
         if ((Word)s->count > (IMAGE_SIZE - at) / 2 - 64) {
             image_fail(image, "The character's sounds are too long", i);
@@ -130,7 +136,7 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
         const Word start = at;
         for (int k = 0; k < from->layers; ++k) {
             const SoundLayer *l = &from->layer[k];
-            const unsigned event = chain[l->wave] & 0xffff;
+            const unsigned event = chain[l->wave] & 0x7fff;
             const uint8_t part[PART_SIZE] = {0x64, (uint8_t)l->level, 0x40, 0, NOTE_KEY, 0, 0, 0x7f, 0, 0, (uint8_t)(wave_of(event) >> 8), (uint8_t)wave_of(event),
                                              0, 2, 0x7d, 0, 0, 10, 0x7f, 0x7f};
             memcpy(data + PARTS + PART_SIZE * event, part, PART_SIZE);
@@ -139,14 +145,11 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
         unsigned event = says[i] >= 0 ? said[says[i]].event : 0;
         for (int k = 0; k < from->layers && !event; ++k) {
             unsigned *own = &chain[from->layer[k].wave];
-            if (*own >> 16 || *own < chains[0]) continue;
+            if (*own >> 16 || *own & SPEAKS) continue;
             event = *own;
             *own |= 1u << 16;
         }
-        while (!event && used < UNUSED) {
-            if (!taken(c, chains[used])) event = chains[used];
-            ++used;
-        }
+        if (!event && used < spares) event = spare[used++];
         if (!event) {
             image_fail(image, "The character has too many sounds", i);
             return;
@@ -164,26 +167,10 @@ void character_sounds(Build *b, const Character *c, Image *image, uint8_t descri
             b->cast.sound[i].event[k] = b->cast.sound[c->sound[i].any[k]].event[0];
             b->cast.sound[i].count = (uint8_t)c->sound[i].any_count;
         }
-    /* His voice, and in what is left of its places the sounds of scripts. */
-    bool full[VOICES_OF_PLAYER] = {0};
+    /* His voice. */
     for (int i = 0; i < VOICES_OF_PLAYER; ++i) {
-        full[i] = c->voice[i] >= 0;
-        half(data + VOICES + 2 * i, full[i] ? said[i].descriptor : 0);
-        if (full[i]) memmove(data + EVENTS + EVENT_SIZE * said[i].event, data + EVENTS + EVENT_SIZE * b->cast.sound[c->voice[i]].event[0], EVENT_SIZE);
-    }
-    for (unsigned t = 0; t < c->tokens; ++t) {
-        const int name = c->token[t].a;
-        if (c->token[t].kind != TOKEN_SOUND || descriptor[name]) continue;
-        const int order[] = {10, 11, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
-        int place = -1;
-        for (int i = 0; i < VOICES_OF_PLAYER && place < 0; ++i)
-            if (!full[order[i]]) place = order[i];
-        if (place < 0) {
-            image_fail(image, "The character's animations have too many sounds", (uint32_t)name);
-            return;
-        }
-        full[place] = true;
-        descriptor[name] = said[place].descriptor;
-        memmove(data + EVENTS + EVENT_SIZE * said[place].event, data + EVENTS + EVENT_SIZE * b->cast.sound[name].event[0], EVENT_SIZE);
+        const bool full = c->voice[i] >= 0;
+        half(data + VOICES + 2 * i, full ? said[i].descriptor : 0);
+        if (full) memmove(data + EVENTS + EVENT_SIZE * said[i].event, data + EVENTS + EVENT_SIZE * b->cast.sound[c->voice[i]].event[0], EVENT_SIZE);
     }
 }

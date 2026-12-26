@@ -250,7 +250,9 @@
     "teleport-3": 152,
     "net-2": 156,
     "air-throw": 360,
-    "air-throw-2": 75
+    "air-throw-2": 75,
+    "voice-run": 157,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

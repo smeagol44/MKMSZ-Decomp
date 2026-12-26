@@ -1,6 +1,6 @@
 {
   "ground": 123,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["high-fire", "low-fire", "shadow-uppercut", "shadow-kick", "red-shadow-kick"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -133,5 +133,6 @@
     "jump-punch": [81, 34, 51, 38],
     "flip-punch": [83, 38, 53, 34],
     "flip-kick": [82, 39, 60, 37]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }

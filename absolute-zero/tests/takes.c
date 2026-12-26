@@ -190,8 +190,14 @@ int main(int argc, char **argv)
     Stage *stage = campaign_extend(rom, ROM_SIZE, 0, 0, 2, NULL, false, &mine);
     if (!stage || *stage_error(stage)) return fprintf(stderr, "open: %s\n", stage_error(stage)), 1;
     Machine *s = stage_machine(stage);
-    for (int i = 0; i < WAIT + WALK + SETTLE; ++i)
+    /* Everybody goes there at the pace of the game's own fighter, so that all find the same scene. */
+    enum { PACES = (int)0x8009f87c, PACE = 0x00032ecc };
+    const Word pace = word_at(s, (Word)PACES);
+    for (int i = 0; i < WAIT + WALK + SETTLE; ++i) {
+        if (i == WAIT) put32(s, (Word)PACES, PACE);
         if (!stage_step(stage, i >= WAIT && i < WAIT + WALK ? 0x2000 : 0)) return fprintf(stderr, "%s\n", stage_error(stage)), 1;
+    }
+    put32(s, (Word)PACES, pace);
     stage_listen(stage, hear, NULL);
     Moment moment;
     keep(&moment, s);

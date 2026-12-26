@@ -6,6 +6,7 @@ Mythologies has one set of blows, Sub-Zero's. From the Trilogy's own come here, 
 
     strikes      in character.json: how far his punches and kicks reach
     stance_rate  how long each picture of his stance stays
+    walk         how fast he walks forward and back, and the pace of the pictures
     pictures     of kicks on their way to the strike, so that they arrive when they did
 
 Damage and what a blow does to the enemy stay the game's: its enemies are balanced for them. Run it
@@ -27,6 +28,7 @@ BLOWS = {"high-punch": 0, "low-punch": 0, "high-kick": 1, "low-kick": 1, "roundh
 TAKES = {"sweep-kick": "sweep"}
 KICKS = ("high-kick", "roundhouse")  # they have to touch the game's enemies, who are lower than the Trilogy's
 
+WALKS = {"forward": 3, "back": 4}  # and the steps for each picture that the game shows
 NEAREST, WIDEST = 48, 60  # the game looks at nine points of a blow, and an enemy is no broader than half of this
 
 
@@ -38,6 +40,23 @@ def way(rows, at, every, own):
     shown = [rows[min(begun + 2 * every * i + every, at)]["pic"] for i in range(count)]
     shown[-1] = rows[at]["pic"]
     return shown if all(p in own for p in shown) else None
+
+
+def walking(takes):
+    """How fast he walks, in dots a step, and the pace of its pictures where the game's own isn't as near as it can be."""
+
+    out = {}
+    for way, pace in WALKS.items():
+        rows = takes[f"basic/walk-{way}"]
+        steps = [abs(b["x"] - a["x"]) for a, b in zip(rows, rows[1:])]
+        going = sorted(s for s in steps if s > 0.5)
+        out[way] = drafter.tidy(2 * going[len(going) // 2], 2)
+        turns = [i for i, (a, b) in enumerate(zip(rows, rows[1:])) if a["pic"] != b["pic"] and abs(b["x"] - a["x"]) > 0.5]
+        lasts = sorted(b - a for a, b in zip(turns[1:], turns[2:]))
+        each = lasts[len(lasts) // 2] / 2
+        if abs(each - pace) > 0.5:
+            out[f"{way}_rate"] = round(each)
+    return out
 
 
 def main():
@@ -82,9 +101,10 @@ def main():
         turns = [i for i, (a, b) in enumerate(zip(stance, stance[1:])) if a != b]
         lasts = sorted(b - a for a, b in zip(turns, turns[1:]))
         made["stance_rate"], made["strikes"] = round(lasts[len(lasts) // 2] / 2 + 0.01), strikes
+        made["walk"] = walking(takes)
         for n, v in (("character", made), ("animations", shown)):
             (folder / f"{n}.json").write_text(roster.text(v) + "\n")
-        print(name, made["stance_rate"], *said, sep="; ")
+        print(name, made["stance_rate"], made["walk"], *said, sep="; ")
 
 
 if __name__ == "__main__":

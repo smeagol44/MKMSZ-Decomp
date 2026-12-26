@@ -239,7 +239,9 @@
     "voice-jump-1": 172,
     "voice-swept-1": 167,
     "air-fire": 75,
-    "bicycle-kick": 90
+    "bicycle-kick": 90,
+    "voice-run": 166,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

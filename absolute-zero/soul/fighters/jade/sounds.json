@@ -28,5 +28,9 @@
         "plays": [[0, 0.55]]
       }
     ]
-  }
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 120, "length": 1.433},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step-2": {"wave": "sounds/step-2.wav", "level": 112, "length": 0.188},
+  "step": {"any": ["step-1", "step-2"]}
 }

@@ -26,5 +26,8 @@
       {"wave": "sounds/bicycle.wav", "level": 110, "plays": [[0, 0.708]]},
       {"wave": "sounds/bicycle-shout.wav", "level": 120, "plays": [[0, 1.271]]}
     ]
-  }
+  },
+  "voice-run": {"wave": "sounds/voice-run.wav", "level": 120, "length": 1.433},
+  "step-1": {"wave": "sounds/step-1.wav", "level": 110, "length": 0.154},
+  "step": {"any": ["step-1", "bicycle-kick-2"]}
 }

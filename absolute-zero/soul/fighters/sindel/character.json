@@ -1,6 +1,6 @@
 {
   "ground": 119,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["fireball", "air-fireball", "scream", "flight"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -178,5 +178,6 @@
     "jump-punch": [83, 5, 58, 39],
     "flip-punch": [84, 11, 60, 38],
     "flip-kick": [87, 23, 60, 46]
-  }
+  },
+  "walk": {"forward": 5.6, "back": 3.6}
 }

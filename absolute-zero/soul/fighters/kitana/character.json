@@ -1,6 +1,6 @@
 {
   "ground": 118,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["fan", "air-fan", "fan-lift", "square-punch"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -130,5 +130,6 @@
     "jump-punch": [67, 21, 60, 36],
     "flip-punch": [67, 21, 60, 36],
     "flip-kick": [69, 38, 60, 32]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }

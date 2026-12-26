@@ -253,7 +253,9 @@
     "baton-toss-2": 66,
     "baton-toss-3": 75,
     "baton-trip": 62,
-    "grenade-high": 148
+    "grenade-high": 148,
+    "voice-run": 132,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

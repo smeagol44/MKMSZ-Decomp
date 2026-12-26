@@ -595,7 +595,10 @@ def recordings(events, sounds):
     return out
 
 
-def faults(m, case="far", sounds={}):
+THE_GAMES = {173, 175, 176, 177, 358, 417, 146}  # a swing, a turn in the air and a landing: Mythologies plays its own at the same places
+
+
+def faults(m, case="far", sounds={}, basic=False):
     """What of it is more than a small difference, in words. How enemies block is the game's own."""
 
     if not m["seen"]:
@@ -604,7 +607,7 @@ def faults(m, case="far", sounds={}):
         return ["did not begin"]
     out = []
     theirs, ours = m.get("onset") or (None, None)  # what everybody does has none
-    if (theirs is None) != (ours is None) or theirs is not None and abs(theirs - ours) > 1:
+    if not basic and (theirs is None) != (ours is None) or theirs is not None and abs(theirs - ours) > 1:
         out.append(f"begins {number(ours) if ours is not None else '?'} steps after the command, not {number(theirs) if theirs is not None else '?'}")
     if abs(m["length"][0] - m["length"][1]) > (2 if m["length"][0] else 3):
         out.append("length {} not {}".format(m["length"][1], m["length"][0]))
@@ -643,6 +646,8 @@ def faults(m, case="far", sounds={}):
     if len(a) == len(b) and any(abs(x[0] - y[0]) > 2.5 for x, y in zip(a, b)):
         out.append(f"damage at {[d[0] for d in b]} not {[d[0] for d in a]}")
     a, b = m["sounds"]
+    if basic:
+        a = [s for s in a if s[1] not in THE_GAMES]
     left, lost = recordings(b, sounds), []
     a = recordings(a, sounds)
     for at, what, may in a:
@@ -714,7 +719,7 @@ def table(args):
         for take, m in takes.items():
             if take.startswith("basic/") and not args.basics:
                 continue
-            said = faults(m, take.split("/")[1], known[name])
+            said = faults(m, take.split("/")[1], known[name], take.startswith("basic/"))
             every += 1
             good += not said
             if said:

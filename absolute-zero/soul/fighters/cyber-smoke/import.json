@@ -209,7 +209,9 @@
     "voice-hit-2": 154,
     "voice-launched-1": 155,
     "voice-launched-2": 144,
-    "air-throw": 75
+    "air-throw": 75,
+    "voice-run": 157,
+    "step-1": 84
   },
   "icons": {
     "ice-blast": {

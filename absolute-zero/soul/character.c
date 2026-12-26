@@ -935,10 +935,21 @@ static void himself(Reading *r)
     Character *c = r->c;
     Json *root = json(r, "character.json");
     if (!root) return;
-    only(r, root, "ground run_rate stance_rate strikes moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
+    only(r, root, "ground run_rate stance_rate walk strikes moves keeps needs powers voices throw_sounds combos outfit overdrive puffs");
     c->ground = number(r, root, "ground", 60, 200, GROUND);
     c->run_rate = number(r, root, "run_rate", 1, 20, 3);
     c->stance_rate = number(r, root, "stance_rate", 1, 20, 3);
+    enum { SLOWEST = 1, FASTEST_WALK = 10 };
+    static const char *const ways[2][2] = {{"forward", "back"}, {"forward_rate", "back_rate"}};
+    const Json *walk = json_get(root, "walk");
+    if (walk) only(r, walk, "forward back forward_rate back_rate");
+    for (int i = 0; walk && i < 2; ++i) {
+        const Json *speed = json_get(walk, ways[0][i]);
+        c->walk_rate[i] = number(r, walk, ways[1][i], 1, 20, 0);
+        if (!speed) continue;
+        if (speed->kind != JSON_NUMBER || speed->number < SLOWEST || speed->number > FASTEST_WALK) complain(r, speed, "how fast he walks has to be from 1 to 10 dots in a step%s", "");
+        else c->walk_speed[i] = (int)lround(speed->number * WALK_UNIT);
+    }
     const Json *strikes = json_get(root, "strikes");
     if (strikes) only(r, strikes, normal_strikes);
     for (const Json *j = strikes ? strikes->first : NULL; j && !wrong(r); j = j->next) {

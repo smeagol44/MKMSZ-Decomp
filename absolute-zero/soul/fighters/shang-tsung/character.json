@@ -1,6 +1,6 @@
 {
   "ground": 112,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["skull", "skulls-2", "skulls-3", "volcanic-skulls"],
   "keeps": ["spine-rip"],
   "powers": {
@@ -154,5 +154,6 @@
     "jump-punch": [86, 9, 60, 36],
     "flip-punch": [86, 9, 60, 36],
     "flip-kick": [86, 21, 60, 39]
-  }
+  },
+  "walk": {"forward": 5, "back": 3.6}
 }

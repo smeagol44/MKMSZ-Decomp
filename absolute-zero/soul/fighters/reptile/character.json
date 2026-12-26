@@ -1,6 +1,6 @@
 {
   "ground": 116,
-  "run_rate": 3,
+  "run_rate": 2,
   "moves": ["fast-forceball", "acid-spit", "slow-forceball", "elbow-dash", "invisibility"],
   "keeps": ["spine-rip", "polar-blast"],
   "powers": {
@@ -141,5 +141,6 @@
     "jump-punch": [77, 21, 60, 41],
     "flip-punch": [77, 21, 60, 41],
     "flip-kick": [67, 32, 57, 34]
-  }
+  },
+  "walk": {"forward": 5.2, "back": 3.6}
 }
