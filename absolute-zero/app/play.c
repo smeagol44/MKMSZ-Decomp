@@ -1,5 +1,7 @@
 #include "play.h"
 #include "stage_digest.h"
+#include "character.h"
+#include "hud.h"
 #include <byward/diagnostics.h>
 #include "resources.h"
 #include "cartridge.h"
@@ -11,7 +13,17 @@
 #include <inttypes.h>
 #include <stdio.h>
 
+typedef struct {
+    const Clip *clip;
+    Randomizer *engine;
+    unsigned tick, event;
+    StageMap map;
+    Choices choices;
+    RunPicture picture;
+} Watch;
+
 struct Play {
+    Watch *watch;
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
@@ -21,10 +33,51 @@ struct Play {
     char *save_path;
     PlaySource source;
     History *history;
+    Clip *record;
+    bool requested;
+    ClipRules rules;
+    uint32_t check;
     bool replay, campaign, resume, offline, over;
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
 };
+
+bool play_requested_clip(Play *p)
+{
+    bool requested = p && p->requested;
+    if (p) p->requested = false;
+    return requested;
+}
+
+const Clip *play_clip(const Play *p)
+{
+    return p ? p->record : NULL;
+}
+
+/* Keep the existing verification and diagnostic digest unchanged. The
+ * replay also checks inventory, powers and the presentation queue. */
+static uint32_t fingerprint(uint32_t h, const Stage *stage)
+{
+    const StageState *v = stage_state(stage);
+    h = stage_digest(h, v);
+    const unsigned values[] = {(unsigned)v->xp, (unsigned)v->tier, (unsigned)v->mana, v->awards, v->overlay,
+                               v->inventory, (unsigned)v->item_slot, (unsigned)v->power_index,
+                               (unsigned)v->power_page, v->projected, v->entries};
+    for (unsigned i = 0; i < SDL_arraysize(values); ++i) h = (h ^ values[i]) * 16777619u;
+    for (int i = 0; i < 10; ++i) h = (h ^ (unsigned)v->slots[i]) * 16777619u;
+    const RunState *state = run_state(stage);
+    if (state) {
+        const Progress *r = &state->run;
+        const unsigned fields[] = {r->cleared, r->powers, r->sparks, r->page, r->owed_count, r->steps,
+                                   r->falls, r->share.keys, r->share.received, r->share.stages, r->share.have,
+                                   r->share.doomed, state->reversed};
+        for (unsigned i = 0; i < SDL_arraysize(fields); ++i) h = (h ^ fields[i]) * 16777619u;
+        for (unsigned i = 0; i < sizeof r->collected; ++i) h = (h ^ r->collected[i]) * 16777619u;
+        for (int i = 0; i < BOXES; ++i) for (int j = 0; j < SLOTS; ++j)
+            h = (h ^ (uint8_t)r->box[i][j]) * 16777619u;
+    }
+    return h;
+}
 
 static bool begin(Play *p)
 {
@@ -34,6 +87,13 @@ static bool begin(Play *p)
     StageMode mode = !p->campaign ? TEMPLE_REGRESSION : p->replay ? CAMPAIGN_REFERENCE : CAMPAIGN_LIVE;
     p->over = false;
     history_reset(p->history);
+    if (!p->replay && (!p->source.open || p->source.rules)) {
+        clip_free(p->record);
+        if (p->source.current) p->rules.progress = *p->source.current;
+        p->record = clip_begin(p->source.start, &p->rules, &p->save);
+        if (p->source.engine) randomizer_observe(p->source.engine, clip_event, p->record);
+        p->check = 2166136261u;
+    }
     p->stage = p->source.open ? p->source.open(p->source.context, &p->save)
                : mode == CAMPAIGN_LIVE
                    ? campaign_play(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, &p->save, p->resume)
@@ -104,9 +164,13 @@ static Play *open_game(const char *path, const char *folder, const PlaySource *s
         p->length = p->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
         p->retry = retry;
         p->difficulty = difficulty;
-        p->history = history_open(source ? source->start :
-                                  (PlayStart){p->campaign ? PLAY_STOCK : PLAY_PRACTICE,
-                                              p->number, retry, difficulty, resume, 0, 0});
+        if (!source) p->source.start = (PlayStart){p->campaign ? PLAY_STOCK : PLAY_PRACTICE,
+                                                   p->number, retry, difficulty, resume, 0, 0};
+        if (source && source->rules) {
+            p->rules = *source->rules;
+            p->source.rules = &p->rules;
+        }
+        p->history = history_open(p->source.start);
     }
     if (!ok || !begin(p)) {
         char error[256];
@@ -142,8 +206,15 @@ void play_close(Play *p)
     close_mixer(p);
     visual_close(p->visual);
     stage_close(p->stage);
+    if (p->watch) {
+        map_close(&p->watch->map);
+        randomizer_close(p->watch->engine);
+        SDL_free(p->watch);
+    }
     SDL_free(p->save_path);
     SDL_free(p->rom);
+    if (p->source.engine) randomizer_observe(p->source.engine, NULL, NULL);
+    clip_free(p->record);
     history_close(p->history);
     SDL_free(p);
 }
@@ -205,6 +276,157 @@ static void audible(void *context, const Sound *sound)
     mixer_post(context, sound);
 }
 
+/* The game's save service copies the committed bytes back into p->save.
+ * A viewer has no path, profile, hub, lobby, input device or live callbacks. */
+static bool memory_commit(void *context, const uint8_t *bytes)
+{
+    (void)context;
+    (void)bytes;
+    return true;
+}
+
+static bool installed_character(const ClipActor *a, const Roster *roster, Character **out)
+{
+    if (!*a->id) return true;
+    const int i = roster_find(roster, a->id);
+    if (i < 0) return SDL_SetError("Missing character. Install %s to watch.", a->name);
+    ClipActor current = {0};
+    const SoulEntry *entry = &roster->member[i].file;
+    if (!clip_actor(&current, entry) || current.digest != a->digest)
+        return SDL_SetError("%s has changed since recording", a->name);
+    char reason[SOUL_REASON];
+    *out = character_open(entry->path, reason);
+    return *out || SDL_SetError("Cannot load %s", a->name);
+}
+
+static bool rebuild(Play *p, const char *donor, const Roster *roster)
+{
+    Watch *w = p->watch;
+    const ClipRules *r = &w->clip->rules;
+    const PlayStart start = w->clip->info.start;
+    p->save = w->clip->save;
+    p->save.commit = memory_commit;
+    p->save.context = NULL;
+    if (start.mode == PLAY_STOCK) {
+        p->stage = campaign_play(p->rom, ROM_SIZE, start.stage, start.retry, start.difficulty, &p->save, start.resume);
+    } else if (start.mode == PLAY_PRACTICE) {
+        p->stage = stage_start(p->rom, ROM_SIZE, start.retry, start.difficulty);
+    } else {
+        Extras x = r->extras;
+        Character *hero = NULL, *rival = NULL;
+        uint8_t *bank = r->donor && donor ? resources_load(donor, TRILOGY) : NULL;
+        if (r->donor && !bank) return SDL_SetError("Install Trilogy in Options to watch");
+        bool ok = installed_character(&r->hero, roster, &hero) && installed_character(&r->rival, roster, &rival);
+        const bool story = start.mode == PLAY_STORY;
+        if (ok) {
+            char error[160] = "";
+            x.donor = bank;
+            x.character = hero;
+            x.rival = rival;
+            w->engine = randomizer_open(p->rom, story ? NULL : &r->options, &x, error, sizeof error);
+            if (!w->engine) SDL_SetError("Cannot restore replay rules");
+        }
+        character_close(hero);
+        character_close(rival);
+        SDL_free(bank);
+        if (!w->engine) return false;
+        w->choices.value[CHOICE_MAP] = r->map;
+        w->choices.value[CHOICE_NEWS] = r->news;
+        w->map.stage = -1;
+        p->source.image = randomizer_image(w->engine, &p->source.size);
+        p->stage = story ? randomizer_tell_at(w->engine, start.stage, start.retry, start.difficulty, &p->save, start.resume)
+                         : randomizer_play(w->engine, &r->progress, (int)start.stage);
+    }
+    if (!p->stage || *stage_error(p->stage)) return SDL_SetError("Cannot restore replay entry");
+    p->visual = visual_open(p->stage);
+    p->look = (QueueLook){.half_width = 160};
+    return p->visual || SDL_SetError("Cannot prepare replay graphics");
+}
+
+Play *watch_open(const char *rom, const char *donor, const Roster *roster, const Clip *clip, bool muted)
+{
+    Play *p = SDL_calloc(1, sizeof *p);
+    if (!p) return NULL;
+    p->watch = SDL_calloc(1, sizeof *p->watch);
+    p->rom = resources_load(rom, MYTHOLOGIES);
+    if (p->watch) p->watch->clip = clip;
+    if (!p->rom) SDL_SetError("Install the game in Options to watch");
+    if (!p->watch || !p->rom || !rebuild(p, donor, roster)) {
+        char error[256];
+        SDL_strlcpy(error, SDL_GetError(), sizeof error);
+        play_close(p);
+        SDL_SetError("%s", error);
+        return NULL;
+    }
+    p->check = 2166136261u;
+    if (!muted) {
+        p->mixer = open_mixer(p, true);
+        if (p->mixer) stage_listen(p->stage, audible, p->mixer);
+    }
+    return p;
+}
+
+static bool inject(Stage *stage, const ClipEvent *e)
+{
+    switch (e->kind) {
+    case IN_ITEM:
+        if (!randomizer_ready(stage)) return false;
+        randomizer_receive(stage, (Reward)e->value, e->place);
+        break;
+    case IN_COUNT: randomizer_received(stage, e->value); break;
+    case IN_CHECKS: randomizer_empty(stage, e->checks); break;
+    case IN_CLEARS: randomizer_cleared(stage, (uint8_t)e->value); break;
+    case IN_DEATH: randomizer_kill(stage); break;
+    }
+    return true;
+}
+
+bool watch_reach(Play *p, unsigned tick, double alpha, Frame *f)
+{
+    Watch *w = p->watch;
+    const Clip *c = w->clip;
+    const unsigned first = clip_first(c);
+    if (tick > c->info.ticks || tick < w->tick) return SDL_SetError("Invalid replay time");
+    if (!play_look(p, f)) return false;
+    while (w->tick < tick) {
+        if (w->tick == first && p->mixer && !mixer_connect(p->mixer)) {
+            stage_listen(p->stage, NULL, NULL);
+            close_mixer(p);
+            p->mixer = NULL;
+        }
+        while (w->event < c->count && c->events[w->event].tick == w->tick) {
+            if (!inject(p->stage, &c->events[w->event++])) return SDL_SetError("Replay event out of sync");
+        }
+        if (!stage_step(p->stage, c->pad[w->tick])) return SDL_SetError("Replay simulation stopped");
+        const StageState *v = stage_state(p->stage);
+        if (w->tick + 1 >= first && !visual_sample(p->visual, p->stage)) return SDL_SetError("Replay graphics failed");
+        p->check = fingerprint(p->check, p->stage);
+        if (w->tick < first) mixer_drain(p->mixer, v->step, false);
+        else if (p->check != c->check[w->tick % CLIP_WINDOW]) {
+            diagnostics_event("replay diverged tick=%u stage=%d", w->tick, v->stage);
+            return SDL_SetError("Replay out of sync at step %u", w->tick + 1);
+        }
+        ++w->tick;
+    }
+    if (tick <= first) return true;
+    f->view.tick = tick - first;
+    f->view.alpha = alpha;
+    f->stage = visual_present(p->visual, alpha);
+    f->view.cut = f->stage->cut;
+    f->temple = f->stage->scene;
+    if (w->engine) {
+        int stage = stage_state(p->stage)->stage;
+        if (w->choices.value[CHOICE_MAP] && w->map.stage != stage && world_stage(stage)) {
+            map_close(&w->map);
+            map_open(&w->map, p->rom, stage);
+        }
+        const Plan *plan = c->info.start.mode == PLAY_STORY ? NULL : randomizer_plan(w->engine);
+        hud_take(&w->picture, p->stage, plan, p->rom, &w->map, &w->choices);
+        f->run = &w->picture;
+    }
+    return true;
+}
+
 static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
 {
     uint64_t target;
@@ -217,6 +439,7 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
     while (clock->tick < target) {
         unsigned pressed = 0;
         unsigned held = p->replay ? 0 : session_input(session, &pressed);
+        if (pressed & SAVE_REPLAY_BUTTON) p->requested = true;
         uint16_t buttons = p->replay ? campaign_pad((unsigned)clock->tick) : play_buttons(held | pressed);
         /* The original turns pages with Use and Turn only. */
         if (!p->replay && (held | pressed) & (HIGH_PUNCH | LOW_PUNCH | HIGH_KICK | LOW_KICK) && stage_reading(p->stage))
@@ -249,6 +472,10 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
         if ((v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
         if (v->player.action) ++p->active_steps;
         session->digest = stage_digest(session->digest, v);
+        if (p->record) {
+            p->check = fingerprint(p->check, p->stage);
+            clip_tick(p->record, buttons, (unsigned)v->stage, p->check);
+        }
     }
     f->view = session_view(session);
     f->stage = visual_present(p->visual, blend ? f->view.alpha : 1);

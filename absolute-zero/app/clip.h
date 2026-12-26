@@ -1,0 +1,67 @@
+#ifndef AZ_CLIP_H
+#define AZ_CLIP_H
+
+#include "incident.h"
+#include "run.h"
+#include "preview.h"
+#include <byward/soul.h>
+
+/* A clip always starts at a reproducible game entry. The prefix is only
+ * input (two bytes per tick), the view is the last fifteen seconds. */
+enum { CLIP_WINDOW = 450 };
+#define CLIP_SUFFIX ".azclip"
+typedef struct {
+    char id[SOUL_ID], name[SOUL_ID];
+    uint64_t digest;
+} ClipActor;
+
+typedef struct {
+    ClipActor hero, rival;
+    RunOptions options;
+    Progress progress;
+    Extras extras; /* all pointers cleared */
+    bool donor, map, news;
+} ClipRules;
+
+typedef struct {
+    PlayStart start;
+    unsigned ticks, stage;
+    int64_t when;
+    char version[32];
+    ClipActor hero, rival;
+} ClipInfo;
+
+typedef struct {
+    unsigned tick;
+    InKind kind;
+    uint32_t value;
+    int place;
+    uint8_t checks[sizeof(((Progress *)0)->collected)];
+} ClipEvent;
+
+typedef struct Clip {
+    ClipInfo info;
+    ClipRules rules;
+    CampaignSave save; /* data only, no callbacks */
+    uint16_t *pad;
+    ClipEvent *events;
+    unsigned count, capacity, space;
+    uint32_t check[CLIP_WINDOW];
+    bool failed;
+} Clip;
+
+bool clip_actor(ClipActor *actor, const SoulEntry *entry);
+Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *save);
+void clip_event(void *clip, InKind kind, uint32_t value, int place, const uint8_t *checks);
+void clip_tick(Clip *clip, uint16_t buttons, unsigned stage, uint32_t check);
+void clip_free(Clip *clip);
+unsigned clip_first(const Clip *clip);
+bool clip_info(const char *path, ClipInfo *info);
+Clip *clip_load(const char *path);
+bool clip_store(const Clip *clip, const char *path);
+
+/* The writer owns a snapshot. The live game can change or end immediately. */
+typedef struct ClipWriter ClipWriter;
+ClipWriter *clip_write(const Clip *clip, const char *directory, const QueueView *view);
+bool clip_finished(ClipWriter *writer, bool wait, bool *ok);
+#endif

@@ -65,7 +65,7 @@ static bool inject(Devices *d, Clock *clock, unsigned before, unsigned after, bo
     return true;
 }
 
-static bool run(Play *game, bool pad, unsigned hz)
+static bool run(Play *game, const char *rom, bool pad, unsigned hz)
 {
     Devices devices = {.map = &game_controls};
     Session session;
@@ -85,12 +85,20 @@ static bool run(Play *game, bool pad, unsigned hz)
         } while (clock->tick == i);
         if (clock->tick != i + 1 || clock->late || frame.stage->misses) return false;
         const StageState *v = frame.stage->state;
-        if (i == STAGE_EXIT) return v->step == 1 && v->stage == 0;
+        if (i == STAGE_EXIT) return v->step == 1 && v->stage == 0 && play_clip(game)->info.ticks == 1;
         if (v->stage != (i + 1 == STAGE_EXIT)) return false;
         if (v->stage) {
             printf("%s %u Hz, exit %u digest %08" PRIx32 "\n", pad ? "pad" : "keyboard", hz, v->step,
                    session.digest);
             if (session.digest != 0x2c02fb00u) return false;
+            if (hz == 60) {
+                Frame replay = {0};
+                const Clip *clip = play_clip(game);
+                Play *watch = clip ? watch_open(rom, NULL, NULL, clip, true) : NULL;
+                bool crossed = watch && watch_reach(watch, STAGE_EXIT, 1, &replay) && replay.stage->state->stage == 1;
+                play_close(watch);
+                if (!crossed) return false;
+            }
         }
     }
     return false;
@@ -102,7 +110,7 @@ int main(int argc, char **argv)
     if (argc != 2) return 1;
     for (unsigned i = 0; i < SDL_arraysize(rates); ++i) {
         Play *game = play_open(argv[1], false, true, 0, 2);
-        bool ok = game && run(game, i % 2 != 0, rates[i]);
+        bool ok = game && run(game, argv[1], i % 2 != 0, rates[i]);
         play_close(game);
         if (!ok) {
             fprintf(stderr, "Live route failed at %u Hz. %s\n", rates[i], SDL_GetError());

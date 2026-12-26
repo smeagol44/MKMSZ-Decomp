@@ -6,7 +6,7 @@
 /* What the player can assign, in the order of the menu. */
 typedef enum {
     BIND_LEFT, BIND_RIGHT, BIND_UP, BIND_DOWN, BIND_RUN, BIND_TURN, BIND_BLOCK,
-    BIND_HIGH_PUNCH, BIND_LOW_PUNCH, BIND_HIGH_KICK, BIND_LOW_KICK, BIND_USE, BIND_INVENTORY,
+    BIND_HIGH_PUNCH, BIND_LOW_PUNCH, BIND_HIGH_KICK, BIND_LOW_KICK, BIND_USE, BIND_INVENTORY, BIND_REPLAY,
     BIND_COUNT
 } Bind;
 /* One key and one button of the pad for each, PAD_NONE or

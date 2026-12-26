@@ -27,9 +27,12 @@ Preserve the cold restart and Launcher template checks as the APWorld evolves.
 
 [Sentinel I](campaigns/sentinel/sentinel1.md) fixes imported high launches
 against the two partial monk banks and adds local, exportable diagnostics.
-Next, check a field report on physical Windows and Deck hardware. A future
-determinism investigation should inventory save, rule and external-event
-inputs before claiming that a mid-run snapshot can restart a game.
+[Sentinel II](campaigns/sentinel/sentinel2.md) adds local 15-second clips
+and the Extras gallery. Next, test long sessions and audio on physical
+Windows and Deck hardware, capture a field report and exercise an active
+multiworld. Investigate bounded preparation time using verified logical
+restart points. Preserve simulation compatibility as Prometheus changes
+the memory model.
 
 ### After the five-stage reference clear
 

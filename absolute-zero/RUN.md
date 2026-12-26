@@ -32,7 +32,7 @@ space and write access to the folder below before moving your image.
 |---|---|
 | **Play** | **Story**, the original game, the **Randomizer**, and [**Archipelago**](#archipelago), the Randomizer together with others. Each has *Start* or *New run*, *Continue* when there is something to continue, *Character*, and *Settings* of its own |
 | **Options** | What holds for the whole program: *Video*, *Audio*, *Controls*, *Gameplay* and installation |
-| **Extras** | **S.O.U.L.** for characters and **Archipelago** for player YAML files |
+| **Extras** | **Replays** for recent highlights, **S.O.U.L.** for characters and **Archipelago** for player YAML files |
 | **Quit** | |
 
 Every screen ends with **Back**.
@@ -57,6 +57,7 @@ The mouse works everywhere too.
 | Interact / use selected item, confirm, next story page | D | RT / R2 |
 | Inventory | I | Back / View |
 | Pause | Escape | Start |
+| Save Replay | F6 | Click the right stick |
 | Fullscreen | F11 | Pause, Options |
 | Diagnostics | F1 | |
 | Cycle frame rate limit, motion smoothing | F2, F3 | Pause, Options |
@@ -67,6 +68,31 @@ action another key or button. One that is taken changes places with it.
 Pause holds the game and its sound. The program starts Vulkan
 first on Windows too. The reported D3D12 crash in duel mode is still open,
 and `--gpu d3d12` exists for deliberate comparison.
+
+## Instant replay
+
+Press **F6** or **click the right stick** in Story, Randomizer or Archipelago.
+**Replay saved** confirms the write. **Pause → Save Replay** does the same
+thing. You get the last 15 seconds of play, or everything since starting
+if less. Pausing costs no time. You can save overlapping clips. A new game,
+manual restart or new stage chosen from the map starts a new recording.
+
+Choose **Extras → Replays**. Move left or right through the cards, newest
+first. Press Enter or A to choose **Play** or **Delete**. Deletion needs
+a second choice and starts on **Cancel**. Move down to reach **Open Replays
+Folder** and **Back**. During playback use Space or Start to pause and
+resume, Escape or B to leave. The player returns to the same card at the end.
+
+Clips stay on this device in the `replays` subfolder beside your settings.
+Each `.azclip` holds session data and inputs. Its optional `.preview`
+shows the moment you saved. Keep both private. There is no automatic
+deletion. Leave your game resources and any recorded character packages
+installed. Changing a fighter may prevent playback until you restore that
+version. A long play session can take time to reconstruct. Escape or B
+also works during preparation. Playback is offline and keeps saves separate.
+
+If a previous binding already uses a new default, it keeps that control.
+Assign another in **Options → Controls → Keys and buttons** or save from pause.
 
 ## Options
 

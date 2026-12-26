@@ -76,6 +76,12 @@ player files, media, credentials or process memory to a report. Keep all
 real reports out of version control. For combat and diagnostic changes see
 [the private regressions](absolute-zero/README.md#failure-diagnostics-and-private-reproduction).
 
+[Sentinel II](docs/campaigns/sentinel/sentinel2.md) keeps instant replays
+separate from diagnostics and regression tapes. Keep clips and previews
+local. When simulation or data contracts change, check the independent
+simulation and format versions. Preserve offline playback with no profile
+writes, guest memory snapshots or serialized host pointers.
+
 For [campaign work](docs/campaigns/aurora/aurora5.md) select relevant
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all
 overlay calls and measurements on the loaded bank and PC. Keep the stock

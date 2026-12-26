@@ -43,9 +43,16 @@ def main():
         # interpreter instruction. RA, bad address and step agree.
         assert "PC 80055364" in incident or "PC 80031784" in incident
         run(*test, "good")
+        run(*test, "review")
         assert "840 inputs, 600 pre-step digests matched" in run(*check, "--incident", "standalone")
         # The deliberately corrupted descriptor is absent on a clean run.
         assert "difference at tick 386" in run(*check, result=2)
+        for move in ("kicks", "extended"):
+            run(*test, move)
+            run(*test, "review")
+        saved = list((root / "replays").glob("*.azclip"))
+        assert len(saved) == 6 and all(Path(str(file) + ".preview").stat().st_size == 69124 for file in saved)
+        print("Cold replay of three Jax strings and six overlapping writes passed.", flush=True)
         run(*test, "overflow")
         assert "truncated=1" in bundle.read_text()
         assert "needs earlier inputs" in run(*check, "--incident", "standalone", result=2)

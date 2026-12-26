@@ -8,6 +8,7 @@
 #include "training.h"
 #include "typefaces.h"
 #include <byward/artwork.h>
+#include <byward/files.h>
 #include <byward/diagnostics.h>
 #include <SDL3/SDL_main.h>
 #include <inttypes.h>
@@ -72,10 +73,48 @@ static void shake(Devices *d, uint64_t *since, bool on, uint64_t now)
     *since = on ? now : 0;
 }
 
+/* A save leaves the input clock, the mixer and the application responsive.
+ * Limit outstanding work independently of the number of files on disk. */
+typedef struct {
+    ClipWriter *pending[8];
+    const char *message;
+    uint64_t until;
+} Saves;
+
+static const char *save_step(Saves *s, const char *folder, Play *game, const StageView *view, bool requested, bool closing)
+{
+    int slot = -1;
+    const char *message = NULL;
+    for (int i = 0; i < (int)SDL_arraysize(s->pending); ++i) {
+        bool ok;
+        if (clip_finished(s->pending[i], closing, &ok)) {
+            s->pending[i] = NULL;
+            message = ok ? "Replay saved" : "Could not save replay";
+        }
+        if (!s->pending[i]) slot = i;
+    }
+    if (requested) {
+        const Clip *clip = play_clip(game);
+        char *directory = folder ? join_path(folder, "replays/") : NULL;
+        if (!clip || clip->failed) message = "Recording unavailable";
+        else if (!clip->info.ticks) message = "No gameplay yet";
+        else if (slot < 0) message = "Still saving. Try again";
+        else if (!(s->pending[slot] = clip_write(clip, directory, view ? view->queue : NULL))) message = "Could not save replay";
+        SDL_free(directory);
+    }
+    uint64_t now = SDL_GetTicksNS();
+    if (message) {
+        s->message = message;
+        s->until = now + 2 * SECOND_NS;
+    }
+    return now < s->until ? s->message : NULL;
+}
+
 static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *practice, Play **active,
                     Shell *shell)
 {
     Play *level = *active;
+    Saves saves = {0};
     bool game = level || practice;
     Settings *p = &o->prefs;
     Devices d = {.map = shell ? &shell->keys.map : game ? &game_controls : &night_controls};
@@ -124,7 +163,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
                     e = (SDL_Event){0};
                     e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
                     e.common.timestamp = d.origin + now;
-                } else if (shell_restarts(&e)) continue;
+                }
             }
             if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
                 Play *next = open_campaign(e.drop.data, false, o->muted, 0, 0, 2, false);
@@ -152,9 +191,11 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
         }
         if (done) break;
+        bool save_clip = false;
         if (shell) {
             Request r = shell_step(shell, level);
             if (r == REQUEST_TITLE) break;
+            save_clip = r == REQUEST_SAVE_REPLAY;
             if (r == REQUEST_RESUME) {
                 paused = false;
                 /* The time in the menu never happened for the game. */
@@ -199,6 +240,8 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             ok = SDL_SetError("Clock moved backwards");
             break;
         }
+        if (shell && level)
+            f.toast = save_step(&saves, shell->profile.folder, level, f.stage, play_requested_clip(level) || save_clip, false);
         shake(&d, &motor, level && p->rumble && !paused && play_shakes(level), SDL_GetTicksNS());
         if (!game) f.view = night_view(&night, &run, p->blend);
         f.digest = run.digest;
@@ -238,6 +281,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     diagnostics_event("frames=%llu ticks=%llu late=%llu digest=%08x ok=%d",
                       (unsigned long long)f.frames, (unsigned long long)clock->tick,
                       (unsigned long long)clock->late, run.digest, ok);
+    save_step(&saves, NULL, NULL, NULL, false, true);
     shake(&d, &motor, false, 0);
     close_pad(&d);
     printf("frames=%" PRIu64 " submit_fps=%.2f ticks=%" PRIu64 " late=%" PRIu64
@@ -293,7 +337,13 @@ static bool application(SDL_Window *window, Renderer *r, Options *o, Profile *pr
     if (o->randomizer) shell_randomizer(&shell);
     bool ok = true;
     Play *game;
-    while (ok && (game = shell_menu(&shell)) != NULL) {
+    while (ok && !shell.quit) {
+        game = shell_menu(&shell);
+        if (shell.watch) {
+            viewer(&shell, o);
+            continue;
+        }
+        if (!game) break;
         ok = session(window, r, o, NULL, NULL, &game, &shell);
         play_close(game);
         o->prefs.overlay = false;

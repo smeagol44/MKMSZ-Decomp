@@ -74,6 +74,11 @@ typedef struct {
 } RunState;
 
 typedef struct Randomizer Randomizer;
+/* Only the changes made between steps by the multiworld. No connection,
+ * player, text or server information crosses this boundary. */
+typedef enum { IN_ITEM, IN_COUNT, IN_CHECKS, IN_CLEARS, IN_DEATH } InKind;
+typedef void (*RunObserver)(void *context, InKind kind, uint32_t value, int place, const uint8_t *checks);
+void randomizer_observe(Randomizer *r, RunObserver observe, void *context);
 /* What the player changes beside the run, or beside the game as it is. */
 typedef struct {
     Moves moves;
@@ -122,6 +127,7 @@ bool run_enters(const Progress *run, const Plan *plan, int stage); /* whether th
 /* Enter a stage by the game's number. */
 Stage *randomizer_play(Randomizer *r, const Progress *run, int stage);
 /* The game from its start, or from its newest save. Only without a run. */
+Stage *randomizer_tell_at(Randomizer *r, unsigned stage, unsigned retry, unsigned difficulty, CampaignSave *save, bool resume);
 Stage *randomizer_tell(Randomizer *r, unsigned difficulty, CampaignSave *save, bool resume);
 /* The image that its stages load from. */
 const uint8_t *randomizer_image(const Randomizer *r, size_t *size);

@@ -1,4 +1,5 @@
 #include "draw.h"
+#include "style.h"
 
 void load_scenery(Canvas &c, const TempleView &temple)
 {
@@ -24,5 +25,13 @@ void draw_frame(Canvas *canvas, const void *data)
         draw_run(c, *f.run, picture_shape(&look, window.x, window.y), look);
     }
     if (f.front) draw_front_end(c, *f.front);
+    if (f.toast) {
+        const style::Style s{c, nullptr, look.text == TEXT_CLEAR, 0};
+        const auto text = s.name(f.toast);
+        const float w = s.measure(text, 18) + 36;
+        c.box({1244 - w, 38}, {1244, 80}, 2, 0x061121e8);
+        c.box({1244 - w, 38}, {1247 - w, 80}, 0, style::ICE);
+        s.words({1226, 59}, 18, style::WHITE, text, FACE_PLAIN, 1);
+    }
     if (f.overlay && !(f.stage && f.stage->state->inventory)) draw_diagnostics(c, f);
 }

@@ -330,6 +330,12 @@ void profile_open(Profile *p, char *folder)
         p->extra = more;
     }
     SDL_free(text);
+    /* Keep old custom bindings if the new defaults were in use. */
+    Controls *keys = &p->prefs.controls;
+    for (int i = 0; i < BIND_REPLAY; ++i) {
+        if (keys->key[i] == keys->key[BIND_REPLAY]) keys->key[BIND_REPLAY] = SDL_SCANCODE_UNKNOWN;
+        if (keys->pad[i] == keys->pad[BIND_REPLAY]) keys->pad[BIND_REPLAY] = PAD_NONE;
+    }
     /* Files from before this setting: the original picture stays one. */
     if (!lettered) {
         Settings original = p->prefs;

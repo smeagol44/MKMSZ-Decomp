@@ -25,6 +25,7 @@ static const struct {
     [BIND_HIGH_KICK] = {"high_kick", "High kick", {HIGH_KICK, SDL_SCANCODE_S, SDL_GAMEPAD_BUTTON_NORTH}},
     [BIND_LOW_KICK] = {"low_kick", "Low kick", {LOW_KICK, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_EAST}},
     [BIND_USE] = {"use", "Use item, confirm", {USE_BUTTON, SDL_SCANCODE_D, PAD_RIGHT_TRIGGER}},
+    [BIND_REPLAY] = {"save_replay", "Save Replay", {SAVE_REPLAY_BUTTON, SDL_SCANCODE_F6, SDL_GAMEPAD_BUTTON_RIGHT_STICK}},
     [BIND_INVENTORY] = {"inventory", "Inventory", {INVENTORY_BUTTON, SDL_SCANCODE_I, SDL_GAMEPAD_BUTTON_BACK}},
 };
 
@@ -147,6 +148,8 @@ bool bind_set(Controls *c, Bind which, bool on_pad, int code)
 void control_map(ControlMap *m, const Controls *c, unsigned stick_percent)
 {
     for (int i = 0; i < BIND_COUNT; ++i) m->button[i] = (Binding){binds[i].standard.action, c->key[i], c->pad[i]};
+    /* Only the fixed command-line map has one-touch restart. R and the
+     * pad's Share button are ordinary assignable controls in the app. */
     m->map = (Bindings){m->button, BIND_COUNT, LEFTWARD, RIGHTWARD, UPWARD, DOWNWARD, stick_percent};
 }
 

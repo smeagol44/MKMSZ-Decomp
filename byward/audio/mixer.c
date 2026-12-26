@@ -20,7 +20,8 @@ struct Mixer {
     unsigned dropped, delayed, worst, retimed, trim, music, effects, controls, peak, starts;
     unsigned hz;
     int music_tag;
-    bool offline, failed;
+    float master_gain;
+    bool offline, failed, audio;
 };
 
 static void synth(void *data, unsigned tick, const WessOp *op)
@@ -165,16 +166,23 @@ Mixer *mixer_open(const MixerConfig *config)
     }
     wess_sequencer_init(&m->seq, &m->bank, synth, m);
     mixer_levels(m, (MixerLevels){100, 100, 100, false});
-    if (!m->offline) {
-        SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
-        if (!SDL_InitSubSystem(SDL_INIT_AUDIO) ||
-            !(m->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio, m)) ||
-            !SDL_ResumeAudioStreamDevice(m->stream)) {
-            mixer_close(m);
-            return NULL;
-        }
+    if (!m->offline && !mixer_connect(m)) {
+        mixer_close(m);
+        return NULL;
     }
     return m;
+}
+
+bool mixer_connect(Mixer *m)
+{
+    SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
+    if (!m || m->stream || !SDL_InitSubSystem(SDL_INIT_AUDIO)) return false;
+    m->audio = true;
+    m->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio, m);
+    if (!m->stream || !SDL_SetAudioStreamGain(m->stream, m->master_gain) ||
+        !SDL_ResumeAudioStreamDevice(m->stream)) return false;
+    m->offline = false;
+    return true;
 }
 
 /* The block cursor stops with the device, so queued commands keep their
@@ -199,13 +207,15 @@ void mixer_levels(Mixer *m, MixerLevels levels)
     SDL_SetAtomicInt(&m->music_gain, (int)(gain(levels.music) * 65536));
     SDL_SetAtomicInt(&m->effect_gain, (int)(gain(levels.effects) * 65536));
     SDL_SetAtomicInt(&m->mono, levels.mono);
-    if (m->stream) SDL_SetAudioStreamGain(m->stream, gain(levels.master));
+    m->master_gain = gain(levels.master);
+    if (m->stream) SDL_SetAudioStreamGain(m->stream, m->master_gain);
 }
 
 void mixer_close(Mixer *m)
 {
     if (!m) return;
     if (m->stream) SDL_DestroyAudioStream(m->stream);
+    if (m->audio) SDL_QuitSubSystem(SDL_INIT_AUDIO);
     wess_synth_free(&m->synth);
     wess_bank_free(&m->bank);
     SDL_free(m);

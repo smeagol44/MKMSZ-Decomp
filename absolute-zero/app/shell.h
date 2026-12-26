@@ -23,7 +23,7 @@ typedef struct {
     char *rom;            /* accepted image */
     Decor decor;          /* what the menus are drawn with */
     Chime chime;          /* and how they sound */
-    bool muted, dialog, quit, failed;
+    bool muted, dialog, quit, failed, watch;
     bool hosted;          /* the game is a stage of a run */
     bool typing;          /* the system sends text */
     bool stopped;         /* the game itself reported an error */
@@ -45,7 +45,6 @@ void shell_return(Shell *s, const char *problem);
 
 /* While a game runs. The session owns the clock. */
 bool shell_pauses(Shell *s, const SDL_Event *e);
-bool shell_restarts(const SDL_Event *e);
 void shell_pause(Shell *s, Play *game, bool pause);
 /* Every event, so that the game can fall silent in the background. */
 void shell_focus(Shell *s, Play *game, const SDL_Event *e);
@@ -56,5 +55,6 @@ void shell_keep(Shell *s, const Settings *before);
 /* Draw every screen without the player's files and write one PNG each to
  * o->menus. An image, if o has one, gives them its emblem and medallion.
  * Developer and CI use. */
+void viewer(Shell *s, const Options *o);
 bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o);
 #endif

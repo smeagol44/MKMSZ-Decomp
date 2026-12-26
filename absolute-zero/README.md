@@ -167,6 +167,20 @@ python3 absolute-zero/tests/strides.py "$b/takes" "$ROM" "$HOME/.local/share/Abs
 python3 absolute-zero/archipelago/tests/player_files.py "$AP_ROOT" "$b/player_files"
 ```
 
+### Instant replay
+
+See [player controls and local storage](RUN.md#instant-replay) and the
+[format, compatibility and test notes](../docs/campaigns/sentinel/sentinel2.md).
+The `--replay` and `--verify` reference routes retain their own inputs and
+digests. The interactive viewer starts in **Extras → Replays**.
+
+`frontend_test` covers migrations, browsing and malformed recordings.
+`platform_test` exercises the editable virtual pad and keyboard map. The
+private `installation.py` command above also needs `instant_test`. It records
+and watches after a clean restart. The `sentinel.py` command below runs three
+Jax strings and exercises overlapping writes. Keep all clips, previews and
+profiles local. The gallery only reads installed packages by roster identity.
+
 ### Failure diagnostics and private reproduction
 
 See [Report a problem](RUN.md#report-a-problem) for the player path. From
@@ -373,7 +387,9 @@ has the whole picture.
   machine without SDL video, and `shell.c` connects it to events, dialogs, the
   profile and the game. `settings.c` has the one table of options that the main
   menu, the pause menu and `settings.ini` share: a new option is a row there.
-  `rom.c` explains a refused image.
+  `rom.c` explains a refused image. `clip.c` owns the instant replay codec
+  and writer, `gallery.c` the index and navigation, `preview.c` the local
+  thumbnail and `viewer.c` the isolated transport and presentation clock.
 * `app/*_draw.cpp` draw a const `Frame` (`picture.h`) on the engine's `Canvas`.
   They touch neither the game nor the GPU.
 * `rules/` is an independent library for placement consumers, and `characters/`

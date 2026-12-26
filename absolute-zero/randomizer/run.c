@@ -10,6 +10,8 @@
 
 enum { HOOKS = 19 }; /* the run's own */
 struct Randomizer {
+    RunObserver observe;
+    void *observer;
     const uint8_t *rom;
     RunOptions options;
     Plan plan;
@@ -799,10 +801,23 @@ bool randomizer_ready(const Stage *stage)
     return stage_extension(s) && !of(s)->told && !stage_state(stage)->ended && lives(state(s), s);
 }
 
+void randomizer_observe(Randomizer *r, RunObserver observe, void *context)
+{
+    r->observe = observe;
+    r->observer = context;
+}
+
+static void incoming(Stage *stage, InKind kind, uint32_t value, int place, const uint8_t *checks)
+{
+    const Randomizer *r = of((Machine *)(void *)stage);
+    if (r->observe) r->observe(r->observer, kind, value, place, checks);
+}
+
 int randomizer_receive(Stage *stage, Reward reward, int place)
 {
     Machine *s = (Machine *)(void *)stage;
     Progress *run = &state(s)->run;
+    incoming(stage, IN_ITEM, (uint32_t)reward, place, NULL);
     if (!deliver(run, place)) return -1;
     const int page = give(s, reward, BETWEEN);
     if (page < 0) owe(run, reward);
@@ -813,21 +828,33 @@ int randomizer_receive(Stage *stage, Reward reward, int place)
 
 void randomizer_received(Stage *stage, uint32_t count)
 {
+    incoming(stage, IN_COUNT, count, -1, NULL);
     state((Machine *)(void *)stage)->run.share.received = count;
 }
 
 void randomizer_empty(Stage *stage, const uint8_t *collected)
 {
-    run_empty(&state((Machine *)(void *)stage)->run, collected);
+    Progress *run = &state((Machine *)(void *)stage)->run;
+    for (unsigned i = 0; i < sizeof run->collected; ++i) {
+        if (collected[i] & ~run->collected[i]) {
+            incoming(stage, IN_CHECKS, 0, -1, collected);
+            break;
+        }
+    }
+    run_empty(run, collected);
 }
 
 void randomizer_cleared(Stage *stage, uint8_t stages)
 {
-    run_cleared(&state((Machine *)(void *)stage)->run, stages);
+    Progress *run = &state((Machine *)(void *)stage)->run;
+    if ((stages & ~run->cleared) || ((stages >> (WORLD_STAGES - 1) & 1) && !run->share.won))
+        incoming(stage, IN_CLEARS, stages, -1, NULL);
+    run_cleared(run, stages);
 }
 
 void randomizer_kill(Stage *stage)
 {
+    incoming(stage, IN_DEATH, 0, -1, NULL);
     state((Machine *)(void *)stage)->run.share.doomed = true;
 }
 
@@ -939,7 +966,12 @@ Stage *randomizer_play(Randomizer *r, const Progress *run, int stage)
 
 Stage *randomizer_tell(Randomizer *r, unsigned difficulty, CampaignSave *save, bool resume)
 {
-    return r->told ? campaign_extend(r->rom, ROM_SIZE, 0, 0, difficulty, save, resume, &r->extension) : NULL;
+    return randomizer_tell_at(r, 0, 0, difficulty, save, resume);
+}
+
+Stage *randomizer_tell_at(Randomizer *r, unsigned stage, unsigned retry, unsigned difficulty, CampaignSave *save, bool resume)
+{
+    return r->told ? campaign_extend(r->rom, ROM_SIZE, stage, retry, difficulty, save, resume, &r->extension) : NULL;
 }
 
 const uint8_t *randomizer_image(const Randomizer *r, size_t *size)
