@@ -165,16 +165,21 @@ Mixer *mixer_open(const MixerConfig *config)
     }
     wess_sequencer_init(&m->seq, &m->bank, synth, m);
     mixer_levels(m, (MixerLevels){100, 100, 100, false});
-    if (!m->offline) {
-        SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
-        if (!SDL_InitSubSystem(SDL_INIT_AUDIO) ||
-            !(m->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio, m)) ||
-            !SDL_ResumeAudioStreamDevice(m->stream)) {
-            mixer_close(m);
-            return NULL;
-        }
+    if (!m->offline && !mixer_connect(m)) {
+        mixer_close(m);
+        return NULL;
     }
     return m;
+}
+
+bool mixer_connect(Mixer *m)
+{
+    SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, WESS_OUTPUT_RATE};
+    if (!m || m->stream || !SDL_InitSubSystem(SDL_INIT_AUDIO)) return false;
+    m->stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio, m);
+    if (!m->stream || !SDL_ResumeAudioStreamDevice(m->stream)) return false;
+    m->offline = false;
+    return true;
 }
 
 /* The block cursor stops with the device, so queued commands keep their

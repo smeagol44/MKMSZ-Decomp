@@ -2,6 +2,7 @@
 #define AZ_PLAY_H
 #include "picture.h"
 #include "clip.h"
+#include "roster.h"
 #include <byward/mixer.h>
 typedef struct Play Play;
 Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty);
@@ -37,6 +38,10 @@ bool play_shakes(const Play *game);
 /* Follow the frame's look and shape, also while no time passes. */
 bool play_look(Play *game, Frame *frame);
 bool play_advance(Play *game, Session *session, uint64_t now, bool blend, Frame *frame);
+/* Isolated playback. The clip outlives the player. tick is one-based,
+ * including the hidden prefix. Call in small batches while preparing. */
+Play *watch_open(const char *rom, const char *donor, const Roster *roster, const Clip *clip, bool muted);
+bool watch_reach(Play *p, unsigned tick, double alpha, Frame *frame);
 bool play_verify(const char *path);
 uint16_t play_buttons(unsigned held);
 #endif

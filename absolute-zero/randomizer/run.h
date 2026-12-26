@@ -127,6 +127,7 @@ bool run_enters(const Progress *run, const Plan *plan, int stage); /* whether th
 /* Enter a stage by the game's number. */
 Stage *randomizer_play(Randomizer *r, const Progress *run, int stage);
 /* The game from its start, or from its newest save. Only without a run. */
+Stage *randomizer_tell_at(Randomizer *r, unsigned stage, unsigned retry, unsigned difficulty, CampaignSave *save, bool resume);
 Stage *randomizer_tell(Randomizer *r, unsigned difficulty, CampaignSave *save, bool resume);
 /* The image that its stages load from. */
 const uint8_t *randomizer_image(const Randomizer *r, size_t *size);

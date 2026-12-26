@@ -43,6 +43,7 @@ def main():
         # interpreter instruction. RA, bad address and step agree.
         assert "PC 80055364" in incident or "PC 80031784" in incident
         run(*test, "good")
+        run(*test, "review")
         assert "840 inputs, 600 pre-step digests matched" in run(*check, "--incident", "standalone")
         # The deliberately corrupted descriptor is absent on a clean run.
         assert "difference at tick 386" in run(*check, result=2)

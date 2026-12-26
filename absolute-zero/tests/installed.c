@@ -12,7 +12,7 @@
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "%d %s: %s\n", __LINE__, #x, SDL_GetError()); return 1; } } while (0)
 void draw_frame(Canvas *canvas, const void *frame) { (void)canvas; (void)frame; }
 
-static int play(Play *game, const char *what)
+static int play(Play *game, const char *what, Stage *network)
 {
     CHECK(game);
     Session session;
@@ -22,6 +22,14 @@ static int play(Play *game, const char *what)
     bool moved = false;
     for (uint64_t i = 0; i < 840; ++i) {
         const uint64_t time = clock_ns(&session.clock, i);
+        if (network && i == 640) {
+            uint8_t found[sizeof(((Progress *)0)->collected)] = {4};
+            CHECK(randomizer_ready(network));
+            randomizer_empty(network, found);
+            randomizer_cleared(network, 2);
+            randomizer_receive(network, HERBS, -1);
+            randomizer_received(network, 1);
+        }
         if (i == 500 || i == 685) CHECK(clock_input(&session.clock, (Input){time, PAD, RIGHTWARD, i == 500}));
         if (i == 544 || i == 610) CHECK(clock_input(&session.clock, (Input){time, PAD, RUN_BUTTON, i == 544}));
         if (i == 695 || i == 701) CHECK(clock_input(&session.clock, (Input){time, KEYS, HIGH_PUNCH, i == 695}));
@@ -31,6 +39,11 @@ static int play(Play *game, const char *what)
         if (i > 500 && frame.stage->state->player.x != first) moved = true;
     }
     CHECK(moved && session.clock.tick == 840);
+    const Clip *clip = play_clip(game);
+    CHECK(clip && clip->info.ticks == 840 && (!network || clip->count == 4));
+    char path[40];
+    SDL_snprintf(path, sizeof path, "check%d.azclip", clip->info.start.mode);
+    CHECK(clip_store(clip, path));
     CHECK(diagnostics_export());
     printf("%s: 840 live ticks, digest %08x\n", what, session.digest);
     play_close(game);
@@ -59,10 +72,28 @@ int main(int argc, char **argv)
     CHECK(shell.chime.clip[CUE_PICK] && shell.chime.clip[CUE_BACK] &&
           (shell.chime.frames[CUE_PICK] != shell.chime.frames[CUE_BACK] ||
            memcmp(shell.chime.clip[CUE_PICK], shell.chime.clip[CUE_BACK], 4 * shell.chime.frames[CUE_PICK])));
+    if (!strcmp(argv[1], "watch")) {
+        for (int i = 0; i < 4; ++i) {
+            char path[40];
+            SDL_snprintf(path, sizeof path, "check%d.azclip", i);
+            Clip *clip = clip_load(path);
+            CHECK(clip && clip->info.ticks == 840);
+            if (i == PLAY_RANDOMIZER) CHECK(!watch_open(shell.rom, NULL, d->roster, clip, true));
+            Play *game = watch_open(shell.rom, d->donor, d->roster, clip, true);
+            CHECK(game);
+            Frame frame = {0};
+            for (unsigned tick = 391; tick <= 840; ++tick) {
+                CHECK(watch_reach(game, tick, 1, &frame));
+                CHECK(frame.stage && !frame.stage->misses);
+            }
+            play_close(game);
+            clip_free(clip);
+        }
+    }
     if (!strcmp(argv[1], "play")) {
         CHECK(diagnostics_open("./", "private installation check"));
         desk_enter(d, HUB_TALE);
-        CHECK(!play(desk_tell(d, shell.rom, true), "Story"));
+        CHECK(!play(desk_tell(d, shell.rom, true), "Story", NULL));
         desk_enter(d, HUB_SOUL);
         desk_import(d, d->donor);
         printf("SOUL %s\n", h->notice);
@@ -70,7 +101,7 @@ int main(int argc, char **argv)
         int at = roster_find(d->roster, "cyrax");
         CHECK(at >= 0);
         h->tale.value[CHOICE_FIGHTER] = at + 1;
-        CHECK(!play(desk_tell(d, shell.rom, true), "Cyrax"));
+        CHECK(!play(desk_tell(d, shell.rom, true), "Cyrax", NULL));
         desk_return(d, NULL);
         desk_enter(d, HUB_HOME);
         h->draft.value[CHOICE_TOASTY] = h->draft.value[CHOICE_VOICE] = 1;
@@ -83,7 +114,7 @@ int main(int argc, char **argv)
         CHECK(data && bytes >= ROM_SIZE && data[0x9798cb] == 0x44);
         CHECK(memcmp(data + 0xf6b5d0, d->rom + 0xf6b5d0, 0x820));
         CHECK(memcmp(data + 0xf6bdf0, d->rom + 0xf6bdf0, 0x1a20));
-        CHECK(!play(game, "Randomizer with Trilogy sound events"));
+        CHECK(!play(game, "Randomizer with Trilogy sound events", NULL));
         desk_return(d, NULL);
 
         /* A disconnected seat. Server and generator tests run separately. */
@@ -102,7 +133,7 @@ int main(int argc, char **argv)
         seat_choices(&l->seat, &h->rules);
         h->stage = 0;
         CHECK(h->linked && desk_serve(d, HUB_ENTER, shell.rom, true, &game) && game);
-        CHECK(!play(game, "Archipelago offline seat"));
+        CHECK(!play(game, "Archipelago offline seat", d->live));
     }
     shell_close(&shell);
     diagnostics_close();

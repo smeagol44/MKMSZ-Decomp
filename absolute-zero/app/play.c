@@ -1,5 +1,7 @@
 #include "play.h"
 #include "stage_digest.h"
+#include "character.h"
+#include "hud.h"
 #include <byward/diagnostics.h>
 #include "resources.h"
 #include "cartridge.h"
@@ -11,7 +13,17 @@
 #include <inttypes.h>
 #include <stdio.h>
 
+typedef struct {
+    const Clip *clip;
+    Randomizer *engine;
+    unsigned tick, event;
+    StageMap map;
+    Choices choices;
+    RunPicture picture;
+} Watch;
+
 struct Play {
+    Watch *watch;
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
@@ -174,6 +186,11 @@ void play_close(Play *p)
     close_mixer(p);
     visual_close(p->visual);
     stage_close(p->stage);
+    if (p->watch) {
+        map_close(&p->watch->map);
+        randomizer_close(p->watch->engine);
+        SDL_free(p->watch);
+    }
     SDL_free(p->save_path);
     SDL_free(p->rom);
     if (p->source.engine) randomizer_observe(p->source.engine, NULL, NULL);
@@ -237,6 +254,157 @@ static void audible(void *context, const Sound *sound)
 {
     if (sound->kind == SOUND_PLAY && sound->event == 391) return;
     mixer_post(context, sound);
+}
+
+/* The game's save service copies the committed bytes back into p->save.
+ * A viewer has no path, profile, hub, lobby, input device or live callbacks. */
+static bool memory_commit(void *context, const uint8_t *bytes)
+{
+    (void)context;
+    (void)bytes;
+    return true;
+}
+
+static bool installed_character(const ClipActor *a, const Roster *roster, Character **out)
+{
+    if (!*a->id) return true;
+    const int i = roster_find(roster, a->id);
+    if (i < 0) return SDL_SetError("Missing character. Install %s to watch.", a->name);
+    ClipActor current = {0};
+    const SoulEntry *entry = &roster->member[i].file;
+    if (!clip_actor(&current, entry) || current.digest != a->digest)
+        return SDL_SetError("%s has changed since recording", a->name);
+    char reason[SOUL_REASON];
+    *out = character_open(entry->path, reason);
+    return *out || SDL_SetError("Cannot load %s", a->name);
+}
+
+static bool rebuild(Play *p, const char *donor, const Roster *roster)
+{
+    Watch *w = p->watch;
+    const ClipRules *r = &w->clip->rules;
+    const PlayStart start = w->clip->info.start;
+    p->save = w->clip->save;
+    p->save.commit = memory_commit;
+    p->save.context = NULL;
+    if (start.mode == PLAY_STOCK) {
+        p->stage = campaign_play(p->rom, ROM_SIZE, start.stage, start.retry, start.difficulty, &p->save, start.resume);
+    } else if (start.mode == PLAY_PRACTICE) {
+        p->stage = stage_start(p->rom, ROM_SIZE, start.retry, start.difficulty);
+    } else {
+        Extras x = r->extras;
+        Character *hero = NULL, *rival = NULL;
+        uint8_t *bank = r->donor && donor ? resources_load(donor, TRILOGY) : NULL;
+        if (r->donor && !bank) return SDL_SetError("Install Trilogy in Options to watch");
+        bool ok = installed_character(&r->hero, roster, &hero) && installed_character(&r->rival, roster, &rival);
+        const bool story = start.mode == PLAY_STORY;
+        if (ok) {
+            char error[160] = "";
+            x.donor = bank;
+            x.character = hero;
+            x.rival = rival;
+            w->engine = randomizer_open(p->rom, story ? NULL : &r->options, &x, error, sizeof error);
+            if (!w->engine) SDL_SetError("Cannot restore replay rules");
+        }
+        character_close(hero);
+        character_close(rival);
+        SDL_free(bank);
+        if (!w->engine) return false;
+        w->choices.value[CHOICE_MAP] = r->map;
+        w->choices.value[CHOICE_NEWS] = r->news;
+        w->map.stage = -1;
+        p->source.image = randomizer_image(w->engine, &p->source.size);
+        p->stage = story ? randomizer_tell_at(w->engine, start.stage, start.retry, start.difficulty, &p->save, start.resume)
+                         : randomizer_play(w->engine, &r->progress, (int)start.stage);
+    }
+    if (!p->stage || *stage_error(p->stage)) return SDL_SetError("Cannot restore replay entry");
+    p->visual = visual_open(p->stage);
+    p->look = (QueueLook){.half_width = 160};
+    return p->visual || SDL_SetError("Cannot prepare replay graphics");
+}
+
+Play *watch_open(const char *rom, const char *donor, const Roster *roster, const Clip *clip, bool muted)
+{
+    Play *p = SDL_calloc(1, sizeof *p);
+    if (!p) return NULL;
+    p->watch = SDL_calloc(1, sizeof *p->watch);
+    p->rom = resources_load(rom, MYTHOLOGIES);
+    if (p->watch) p->watch->clip = clip;
+    if (!p->rom) SDL_SetError("Install the game in Options to watch");
+    if (!p->watch || !p->rom || !rebuild(p, donor, roster)) {
+        char error[256];
+        SDL_strlcpy(error, SDL_GetError(), sizeof error);
+        play_close(p);
+        SDL_SetError("%s", error);
+        return NULL;
+    }
+    p->check = 2166136261u;
+    if (!muted) {
+        p->mixer = open_mixer(p, true);
+        if (p->mixer) stage_listen(p->stage, audible, p->mixer);
+    }
+    return p;
+}
+
+static bool inject(Stage *stage, const ClipEvent *e)
+{
+    switch (e->kind) {
+    case IN_ITEM:
+        if (!randomizer_ready(stage)) return false;
+        randomizer_receive(stage, (Reward)e->value, e->place);
+        break;
+    case IN_COUNT: randomizer_received(stage, e->value); break;
+    case IN_CHECKS: randomizer_empty(stage, e->checks); break;
+    case IN_CLEARS: randomizer_cleared(stage, (uint8_t)e->value); break;
+    case IN_DEATH: randomizer_kill(stage); break;
+    }
+    return true;
+}
+
+bool watch_reach(Play *p, unsigned tick, double alpha, Frame *f)
+{
+    Watch *w = p->watch;
+    const Clip *c = w->clip;
+    const unsigned first = clip_first(c);
+    if (tick > c->info.ticks || tick < w->tick) return SDL_SetError("Invalid replay time");
+    if (!play_look(p, f)) return false;
+    while (w->tick < tick) {
+        if (w->tick == first && p->mixer && !mixer_connect(p->mixer)) {
+            stage_listen(p->stage, NULL, NULL);
+            close_mixer(p);
+            p->mixer = NULL;
+        }
+        while (w->event < c->count && c->events[w->event].tick == w->tick) {
+            if (!inject(p->stage, &c->events[w->event++])) return SDL_SetError("Replay event out of sync");
+        }
+        if (!stage_step(p->stage, c->pad[w->tick])) return SDL_SetError("Replay simulation stopped");
+        const StageState *v = stage_state(p->stage);
+        if (w->tick + 1 >= first && !visual_sample(p->visual, p->stage)) return SDL_SetError("Replay graphics failed");
+        p->check = fingerprint(p->check, v);
+        if (w->tick < first) mixer_drain(p->mixer, v->step, false);
+        else if (p->check != c->check[w->tick % CLIP_WINDOW]) {
+            diagnostics_event("replay diverged tick=%u stage=%d", w->tick, v->stage);
+            return SDL_SetError("Replay out of sync at step %u", w->tick + 1);
+        }
+        ++w->tick;
+    }
+    if (tick <= first) return true;
+    f->view.tick = tick - first;
+    f->view.alpha = alpha;
+    f->stage = visual_present(p->visual, alpha);
+    f->view.cut = f->stage->cut;
+    f->temple = f->stage->scene;
+    if (w->engine) {
+        int stage = stage_state(p->stage)->stage;
+        if (w->choices.value[CHOICE_MAP] && w->map.stage != stage && world_stage(stage)) {
+            map_close(&w->map);
+            map_open(&w->map, p->rom, stage);
+        }
+        const Plan *plan = c->info.start.mode == PLAY_STORY ? NULL : randomizer_plan(w->engine);
+        hud_take(&w->picture, p->stage, plan, p->rom, &w->map, &w->choices);
+        f->run = &w->picture;
+    }
+    return true;
 }
 
 static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)

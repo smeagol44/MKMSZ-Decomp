@@ -19,6 +19,8 @@ typedef struct {
 } MixerConfig;
 typedef struct Mixer Mixer;
 Mixer *mixer_open(const MixerConfig *config);
+/* Hand a pre-rolled offline stream to the device at its current cursor. */
+bool mixer_connect(Mixer *m);
 void mixer_close(Mixer *m);
 /* All below accept NULL, a mixer that could not be opened. */
 void mixer_pause(Mixer *m, bool pause);

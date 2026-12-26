@@ -966,7 +966,12 @@ Stage *randomizer_play(Randomizer *r, const Progress *run, int stage)
 
 Stage *randomizer_tell(Randomizer *r, unsigned difficulty, CampaignSave *save, bool resume)
 {
-    return r->told ? campaign_extend(r->rom, ROM_SIZE, 0, 0, difficulty, save, resume, &r->extension) : NULL;
+    return randomizer_tell_at(r, 0, 0, difficulty, save, resume);
+}
+
+Stage *randomizer_tell_at(Randomizer *r, unsigned stage, unsigned retry, unsigned difficulty, CampaignSave *save, bool resume)
+{
+    return r->told ? campaign_extend(r->rom, ROM_SIZE, stage, retry, difficulty, save, resume, &r->extension) : NULL;
 }
 
 const uint8_t *randomizer_image(const Randomizer *r, size_t *size)

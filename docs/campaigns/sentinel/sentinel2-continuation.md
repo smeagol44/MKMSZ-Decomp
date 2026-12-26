@@ -2,5 +2,5 @@
 
 Base 5ed51fe, branch `sentinel/instant-replay`. Follow AGENTS.md and Atlas VII. Keep all game data and captures private. No merge or release.
 
-- Draft #215. First code checkpoint builds the desktop, shell and Sentinel tests locally. Live plays now capture entry data, normalized pads, rolling state checks and inbound multiworld changes. Versioned file codec and async writer in app/clip.c. No UI yet, execution tests pending.
-- Next implement isolated reconstruction with playback progress and offline mixer catch-up, then bind controls and pause, add Extras gallery, verify, measure, document and deliver CI test packages. See docs/soul-instances.md for why a session prefix is required with host stacks.
+- Recording and isolated watch_open / watch_reach are wired to real stages. Prefix advances WESS offline before device connection. Local tests/sentinel.c good + fresh review reproduced Jax at 60/144/240 Hz and rejected changed/missing characters and drift. tests/installation.py passed after removing local copies of both sources, including fresh viewer and unchanged files in four modes.
+- Next add F6/right stick and pause action, async completion notices, Extras gallery and player control loop. Cover migrations, malformed files, deletion, performance and window tests. Finish docs, tracker, CI packages and review.
