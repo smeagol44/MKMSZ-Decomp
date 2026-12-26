@@ -573,7 +573,7 @@ static void step_strikes(void *context, SoulStep *s)
 
 static void combos(Build *b, const Character *c, Image *image)
 {
-    enum { ROOTS = 0xa1c70, KICK_ROOT = 0xa1ce8, KNOCKBACK_STRIKE = 0xb1a30, DAMAGE = 10, OPTION = 16, LAST = 0x80 };
+    enum { ROOTS = 0xa1c70, KICK_ROOT = 0xa1ce8, KNOCKBACK_STRIKE = KNOCKBACK_RECORD + 0xc00, DAMAGE = 10, OPTION = 16, LAST = 0x80 };
     static const uint32_t stock[2] = {0x800b10b0, 0x800b10f0};
     align(b, 16);
     const Word base = HERE(b);
@@ -946,7 +946,7 @@ static void rival_normals(Rival *r, const Character *c, const uint8_t *clean)
     const Word host = ROM(word_from(clean + lists + 4 * 0x12));
     Build *b = &r->body;
     align(b, 4);
-    for (unsigned i = 0; i < 16; i++) {
+    for (unsigned i = 0; i < RIVAL_NORMALS; i++) {
         const Word at = ROM(word_from(clean + player + 4 * i));
         r->original[i] = word_from(clean + host + 4 * i);
         r->normal[i] = HERE(b);
@@ -960,6 +960,14 @@ static void rival_normals(Rival *r, const Character *c, const uint8_t *clean)
         }
         put(b, word_from(clean + at + 8));
         put(b, word_from(clean + at + 12));
+    }
+    /* combo_run uses the shared knockback record after the opener. */
+    r->original[RIVAL_NORMALS] = 0x80000000u | KNOCKBACK_RECORD;
+    r->normal[RIVAL_NORMALS] = HERE(b);
+    uint8_t *record = room(b, 16);
+    if (record) {
+        memcpy(record, clean + KNOCKBACK_RECORD + 0xc00, 16);
+        if (c->knockback_damage) record[10] = (uint8_t)c->knockback_damage;
     }
 }
 

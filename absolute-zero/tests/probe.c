@@ -567,7 +567,7 @@ int main(int argc, char **argv)
                     const Fighters *pair = training_state(s);
                     Machine *m = stage_machine(s);
                     unsigned active[2] = {0}, shots[2] = {0};
-                    for (unsigned j = 0; j < 130; j++) {
+                    for (unsigned j = 0; j < FIGHTER_PROCESSES; j++) {
                         const FighterBinding *b = &pair->child[j];
                         if (!b->process) continue;
                         active[b->side]++;

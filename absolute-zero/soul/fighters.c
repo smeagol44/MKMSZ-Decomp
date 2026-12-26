@@ -17,7 +17,7 @@ enum {
 unsigned fighter_hooks(ExtensionHook *out, bool training)
 {
     static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE, 0x2ba04, 0x4d4c0};
-    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0};
+    static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0, 0x2fe54};
     _Static_assert((sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
     unsigned n = 0;
     for (unsigned i = 0; i < sizeof shared / sizeof *shared; i++) out[n++] = (ExtensionHook){VA(shared[i]), 0};
@@ -48,7 +48,7 @@ static void forget(Fighters *p, Word c)
         Fighter *f = p->fighter + i;
         if (f->controller == c) *f = (Fighter){.generation = f->generation + 1};
     }
-    for (unsigned i = 0; i < 130; i++) if (p->child[i].process == c) p->child[i].process = 0;
+    for (unsigned i = 0; i < FIGHTER_PROCESSES; i++) if (p->child[i].process == c) p->child[i].process = 0;
 }
 
 static void bind(Fighter *f, Word c, Word actor, uint16_t hp)
@@ -61,7 +61,7 @@ void fighter_child(Machine *s, Word child)
 {
     Fighters *p = fighters(s);
     if (!p || !child) return;
-    for (unsigned i = 0; i < 130; i++) {
+    for (unsigned i = 0; i < FIGHTER_PROCESSES; i++) {
         FighterBinding *b = &p->child[i];
         if (b->process) continue;
         *b = (FighterBinding){child, p->fighter[p->acting].generation, p->acting};
@@ -87,7 +87,7 @@ unsigned fighter_owner(Machine *s, Word c, ActKind kind)
         if (kind == ACT_REACTION || kind == ACT_GRABBED || kind == ACT_RELEASED) return 1 - side;
         return side;
     }
-    for (unsigned i = 0; i < 130; i++) {
+    for (unsigned i = 0; i < FIGHTER_PROCESSES; i++) {
         const FighterBinding *b = &p->child[i];
         if (b->process == c) return b->generation == p->fighter[b->side].generation ? b->side : 2;
     }
@@ -195,6 +195,17 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
             return true;
         }
         break;
+    case VA(0x2fe54): /* animation_select_stream */
+        /* Sustained body contact asks for a player-file-only secondary
+         * walk. Keep the real separation, velocity and input logic and
+         * use this body's forward walk. Shinnok also lacks a run loop. */
+        if (c == a->controller && t->hero != SUB_ZERO && t->hero != SCORPION &&
+            ((r[4] == 1 && r[5] == 0x27 && half_at(s, c + ACTION) == 0x305) ||
+             (t->hero == 0x1d && !r[4] && r[5] == 0x2b))) {
+            r[4] = 0;
+            r[5] = 1;
+        }
+        break;
     case VA(0xb8a0): /* boss cameras and Shinnok's third, hostile proximity controller */
         return true;
     case VA(0x2e538): /* throw_find_target */
@@ -236,11 +247,11 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     return false;
 }
 
-static void meter(Machine *s, Word at, unsigned mode, unsigned full)
+static void meter(Machine *s, Word at, unsigned mode, unsigned full, bool energy)
 {
     const Word now = half_at(s, at);
     if (mode == UNLIMITED) put16(s, at, full);
-    else if (mode == RECHARGE && now && now < full && !(s->step % 3)) put16(s, at, now + 1);
+    else if (mode == RECHARGE && (now || energy) && now < full && !(s->step % 3)) put16(s, at, now + 1);
 }
 
 uint16_t fighter_pad(Machine *s, uint16_t now)
@@ -266,23 +277,25 @@ void fighter_step(Machine *s)
     const Lesson *t = &p->lesson;
     if (b->controller && half_at(s, b->controller + ENERGY) < 166 && !(s->step % 3))
         put16(s, b->controller + ENERGY, half_at(s, b->controller + ENERGY) + 1);
-    if (!p->training || !a->controller) return;
+    if (!p->training) return;
+    if (p->since_ko) ++p->since_ko;
+    if (!a->controller) return;
     for (unsigned i = 0; i < ROOM_ITEMS; i++)
         if (word_at(s, p->items.records + i * 0x30 + 0x2c)) p->items.occupied &= ~(1u << i);
     if (word_at(s, 0x11200c) > 18000) put32(s, 0x11200c, 7354);
-    meter(s, a->controller + ENERGY, t->energy, 166);
+    meter(s, a->controller + ENERGY, t->energy, 166, true);
     for (unsigned i = 0; i < 2; i++) {
         Fighter *f = a + i;
         if (!f->controller || !f->actor) continue;
-        meter(s, f->controller + HP, i ? t->enemy_health : t->player_health, f->health);
+        meter(s, f->controller + HP, i ? t->enemy_health : t->player_health, f->health, false);
         const int x = (int32_t)word_at(s, f->actor + X);
         /* The level extends beyond the first room. Keep both fighters on its
          * initial continuous floor, leaving the normal interior collisions. */
-        if (x < -7987 * 256 || x > -7010 * 256) {
-            put32(s, f->actor + X, (Word)((x < -7987 * 256 ? -7987 : -7010) * 256));
+        if (x < ROOM_LEFT * 256 || x > ROOM_RIGHT * 256) {
+            put32(s, f->actor + X, (Word)((x < ROOM_LEFT * 256 ? ROOM_LEFT : ROOM_RIGHT) * 256));
             put32(s, f->actor + VX, 0);
         }
     }
-    if (p->since_ko || !half_at(s, a->controller + HP) || (b->controller && !half_at(s, b->controller + HP)))
-        p->since_ko++;
+    if (!p->since_ko && (!half_at(s, a->controller + HP) || (b->controller && !half_at(s, b->controller + HP))))
+        p->since_ko = 1;
 }

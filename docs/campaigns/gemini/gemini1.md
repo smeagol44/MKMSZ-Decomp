@@ -65,3 +65,11 @@ switches 16 times with an item, then cold-reconstructs the inputs in memory.
 Use --verify-clip FILE FOLDER on installed builds with a disposable copy
 of the installed folder, without a renderer or live service. Remaining
 work is final platform checks, packages and documentation.
+
+Seventh checkpoint handles a player-only contact walk reached after
+sustained pressure and keeps the knockback finisher private. Before the
+latter fix, a native Sub-Zero combo against idle Jax left 112 health
+instead of 115. All three opponents now leave 115 in the control.
+The remaining tasks are final test results, architecture notes, review
+handoff and media-free PR packages. The gameplay matrix is in
+absolute-zero/tests/gemini.py. Use --sweep against the clean imports.

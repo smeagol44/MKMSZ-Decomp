@@ -689,8 +689,17 @@ static bool beside(Machine *s, Word pc)
         return true;
     }
     if (r->match.independent) {
-        if (r->rival.body.region && pc == VA(0x2ba04) && word_at(s, CURRENT) == fighters(s)->fighter[1].controller) {
-            for (unsigned i = 0; i < 16; i++) {
+        const bool stock_mirror = r->match.training && r->match.start.enemy == SUB_ZERO && r->build.region;
+        const bool opponent = word_at(s, CURRENT) == fighters(s)->fighter[1].controller;
+        if (opponent && stock_mirror && pc == VA(0x4d4c0)) {
+            /* Imported P1 and a native Sub-Zero both occupy kind 4. The
+             * original combo entry must still run on Sub-Zero's stack. */
+            for (unsigned i = 0; i < 2; i++)
+                if (r->build.cast.combo[i] && s->cpu.r[4] == r->build.cast.combo[i])
+                    s->cpu.r[4] = i ? VA(0xb10f0) : VA(0xb10b0);
+        }
+        if (opponent && pc == VA(0x2ba04) && r->rival.normal[RIVAL_NORMALS]) {
+            for (unsigned i = stock_mirror || r->rival.body.region ? 0 : RIVAL_NORMALS; i < RIVAL_STRIKES; i++) {
                 if (s->cpu.r[4] != r->rival.original[i]) continue;
                 s->cpu.r[4] = r->rival.normal[i];
                 break;
@@ -1008,8 +1017,11 @@ bool training_drop(Stage *stage, unsigned item)
     Word record = pool->records + i * PICKUP_SIZE;
     Word donor = places[world_stage(look->donor_stage)->first + look->donor_index].record;
     Word hero = p->fighter[0].actor;
-    Word x = word_at(s, hero + 0x2c);
-    put32(s, record, x + (half_at(s, hero + 0x8c) & 0x10 ? -1u : 1u) * (32 + 16 * i) * 256);
+    const int32_t x = (int32_t)word_at(s, hero + 0x2c);
+    int offset = (32 + 16 * (int)i) * 256;
+    if (half_at(s, hero + 0x8c) & 0x10) offset = -offset;
+    if (x + offset < ROOM_LEFT * 256 || x + offset > ROOM_RIGHT * 256) offset = -offset;
+    put32(s, record, (Word)(x + offset));
     put32(s, record + 4, word_at(s, p->fighter[0].controller + 0x6b4) + 0x3200);
     put32(s, record + 8, word_at(s, hero + 0x34));
     put32(s, record + 12, image_word(&r->image, places[0].record + 12));
@@ -1088,6 +1100,20 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
                 if (character) {
                     if (!options) image_open_levels(&r->image);
+                    if (r->match.training && !r->extras.rival) {
+                        /* Preserve the shared finisher and any stock kind 4
+                         * geometry before applying P1's custom strike boxes. */
+                        const unsigned first = r->match.start.enemy == SUB_ZERO ? 0 : RIVAL_NORMALS;
+                        Region *normal = region_new(&r->layout, RIVAL_STRIKES * 16);
+                        if (!normal) image_fail(&r->image, "Training strikes", 0);
+                        for (unsigned i = first; normal && i < RIVAL_STRIKES; i++) {
+                            const Word at = i == RIVAL_NORMALS ? VA(KNOCKBACK_RECORD) :
+                                            image_word(&r->image, 0xaf484 + 0xc00 + 4 * i);
+                            r->rival.original[i] = at;
+                            r->rival.normal[i] = normal->base + i * 16;
+                            memcpy(normal->bytes + i * 16, rom + (at - 0x7ffff400u), 16);
+                        }
+                    }
                     character_build(&r->build, &r->layout, character, &r->image, rom);
                 }
                 /* Without an imported player the game has its own rival already. */

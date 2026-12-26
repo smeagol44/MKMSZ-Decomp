@@ -16,7 +16,7 @@ static inline Lesson lesson_defaults(void)
     return t;
 }
 
-enum { ROOM_ITEMS = 8 };
+enum { ROOM_ITEMS = 8, ROOM_LEFT = -7987, ROOM_RIGHT = -7010, FIGHTER_PROCESSES = 130 };
 typedef struct {
     Word records, manager[ROOM_ITEMS];
     unsigned occupied;
@@ -46,7 +46,7 @@ typedef struct {
 } FighterBinding;
 typedef struct {
     Fighter fighter[2];
-    FighterBinding child[130]; /* covers both controller lists, including overflow */
+    FighterBinding child[FIGHTER_PROCESSES]; /* covers both controller lists, including overflow */
     unsigned acting;
     Lesson lesson;
     unsigned last_hits, last_xp, last_step;
@@ -55,7 +55,7 @@ typedef struct {
     bool training;
 } Fighters;
 
-enum { FIGHTER_HOOKS = 17 };
+enum { FIGHTER_HOOKS = 18 };
 Fighters *fighters(Machine *s);
 const Fighters *training_state(const Stage *stage);
 bool training_drop(Stage *stage, unsigned item);

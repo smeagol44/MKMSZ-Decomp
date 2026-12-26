@@ -67,6 +67,11 @@ def practice():
     follow = fight("4:1:3", "210:0", "95,200")
     assert follow.count("x -7775 ") == 2 and follow.count("[1 -7689 ") == 2, follow
     assert "hp 155 mana" in fight("4:1:4", "120:0", "81", *normal)
+    # A native Sub-Zero uses the unmodified stock combo and finisher even
+    # when the human character installs a different tree into kind 4.
+    for player in ((), ("--character", jax), ("--character", roster / "cyrax")):
+        out = fight("4:4:4", "155:0", "100", *normal, *player)
+        assert "hp 115 mana" in out and "hp 166 act 116" in out, out
     freeze = fight("4:1:0", "62:0,2:4000,2:2000,2:80,174:0", "90,140,230")
     assert freeze.count("hp 83 act 610") == 2 and "hp 83 act 303" in freeze, freeze
     throw = fight("4:1:0", "60:0,14:2000,4:0,2:80,130:0", "82,90,170")
@@ -121,7 +126,20 @@ def sweep():
         assert "steps 1451 " in out and out.count(" stage 0 ") == 4, out[-400:]
         return int(re.search(r"regions \d+ bytes (\d+)", out)[1])
 
+    def contact(k):
+        # Sustained contact selects a different stream from ordinary walking.
+        walk = fight(f"{k:x}:1:0", "62:0,2:10,68:0,25:2000,10:0,2:20,80:0,2:1000,70:0",
+                     "75,176,258,310", "--foe", "60:0:64,164:0:64", "--meters", "1:1:1")
+        assert not re.search(r"^75 .*?\[1 .* hp 83 ", walk, re.M), walk
+        assert "258 stage 0 act 30a" in walk and "310 stage 0 act 303" in walk, walk
+        for direction in ("2000", "2004"):
+            out = fight(f"{k:x}:1:0", f"60:0,240:{direction},60:0,120:8004,60:0,50:4000,120:8,120:0",
+                        "90,300,490,615,815")
+            assert out.count("[") == 5 and "815 stage 0 act 303" in out, out
+
     with ThreadPoolExecutor(4) as pool:
+        list(pool.map(contact, native))
+        print(f"{len(native)} native punch, jump and sustained walk/run contact cases passed", flush=True)
         sizes = list(pool.map(trial, cases))
     print(f"{len(cases)} stability cases x 1,451 steps, largest final region total {max(sizes)} bytes")
 

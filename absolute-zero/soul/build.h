@@ -46,11 +46,11 @@ void build_arrives(Machine *s, const Build *build, Word address);
  * game's own fighter, or if there is a `character` that one's. He is the
  * second fighter with pictures and scripts of his own at the same time. How
  * he fights depends on the selected simulation and control source. */
-enum { RIVAL_HOOKS = 5 };
+enum { RIVAL_HOOKS = 5, RIVAL_NORMALS = 16, RIVAL_STRIKES = RIVAL_NORMALS + 1, KNOCKBACK_RECORD = 0xb0e30 };
 typedef struct {
     Build body;
     Word fall, fall_at[RIVAL_HOOKS]; /* the script of his fall, and the pictures that the game picks from it */
-    Word normal[16], original[16]; /* independent strike records, indexed by the game selector */
+    Word normal[RIVAL_STRIKES], original[RIVAL_STRIKES]; /* independent strike records, indexed by the game selector */
     Word pointer;                    /* the word that tells the game where his file is */
 } Rival;
 /* Prepare as many independent bodies as needed. Binding the one that
