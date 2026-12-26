@@ -1,7 +1,7 @@
 /* Private driver: play a scripted stage with an extension and take pictures
  * without a window. Never run with media in CI.
  *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
- *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...]
+ *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...] [--debris STEP,...]
  *         [--set STEP:ADDRESS=VALUE,...] a word of guest memory, for test setups
  *         [--dump STEP:ADDRESS=WORDS,...] guest memory before the step
  *         [--start STEP:FUNCTION,...] a process of the game's, such as a stage's end
@@ -355,7 +355,7 @@ int main(int argc, char **argv)
     int doing = -1, facing = -1;
     Moment moment = {0};
     bool everywhere = false;
-    const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *sets = NULL, *dumps = NULL;
+    const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *debris = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--image")) image = argv[i + 1];
@@ -364,6 +364,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--run")) run = argv[i + 1];
         else if (!strcmp(argv[i], "--shot")) shots = argv[i + 1];
         else if (!strcmp(argv[i], "--out")) out = argv[i + 1];
+        else if (!strcmp(argv[i], "--debris")) debris = argv[i + 1];
         else if (!strcmp(argv[i], "--state")) states = argv[i + 1];
         else if (!strcmp(argv[i], "--set")) sets = argv[i + 1];
         else if (!strcmp(argv[i], "--dump")) dumps = argv[i + 1];
@@ -464,6 +465,13 @@ int main(int argc, char **argv)
             const StageState *t = stage_state(s);
             int away = -1;
             if (r && randomizer_toasty(s, &away) && away == 0 && !toasty_seen++) printf("%u toasty\n", step);
+            if (listed(debris, step)) {
+                Machine *m = stage_machine(s);
+                unsigned count = 0;
+                for (Word c = word_at(m, 0x80111eac); c; c = word_at(m, c))
+                    if (half_at(m, c + 0x6d8) == 0x207) ++count;
+                printf("%u debris %u\n", step, count);
+            }
             if (listed(states, step)) {
                 printf("%u stage %d act %x x %d y %d hp %d mana %d xp %d lives %d lock %d", step, t->stage, t->player.action,
                        t->player.x, t->player.y, t->player.health, t->mana, t->xp, t->lives, t->lock);

@@ -51,6 +51,7 @@ def check(case):
            "--character", str(roster / fighter),
            "--run", ",".join(f"{n}:{pad:x}" for n, pad in runs),
            "--state", ",".join(map(str, range(first - 2, total)))]
+    cmd += ["--debris", cmd[-1]]
     if place:
         cmd += ["--put", f"{first - 1}:{place[0]}:{place[1]}"]
     elif fighter == "jade":
@@ -69,9 +70,22 @@ def check(case):
     # A high launch can carry the enemy past the last punch. Require
     # contact up to and including that launch, and keep the kick control.
     required = len(combo) - (index in (0, 2))
+    debris = [int(n) for n in re.findall(r"^\d+ debris (\d+)$", result.stdout, re.M)]
+    transitions = [b for a, b in zip(debris, debris[1:]) if a != b]
+    if not debris or debris[0] or transitions != ([] if armed == after else [1, 0]):
+        return f"{label} unexpected detached part transitions {transitions}"
+    height = [int(r[5]) for r in rows]
+    if armed != after and (not height or min(height) >= height[0] or height[-1] != height[0]):
+        return f"{label} missing launch or landing"
     if (kinds != expected or hits < required or not any(r[1] == "116" for r in rows)
             or f"steps {total} " not in result.stdout or "missing 0" not in result.stdout):
         return f"{label} unexpected {kinds}, {hits} blows, {list(dict.fromkeys(hp))}"
+    if case == ("Temple", True, 0):
+        # A corrupt non-sentinel slot must still fail, at the actual access.
+        bad = subprocess.run(cmd + ["--set", "380:8021b988=10000000"],
+                             text=True, capture_output=True, timeout=40)
+        if bad.returncode != 1 or "address 9021b910" not in bad.stderr:
+            return f"{label} lost invalid descriptor fault"
     return None
 
 

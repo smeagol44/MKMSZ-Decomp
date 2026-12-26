@@ -5,4 +5,4 @@ Read AGENTS.md, docs/architecture.md, SOUL V and Atlas V. Keep private cartridge
 
 - PR #212. Private reproducer: build probe and soul, use soul extract on a private Rev. 2 donor into a temporary roster. Run python3 absolute-zero/tests/disarm.py BUILD/probe MKMSZ.z64 ROSTER.
 - Baseline v0.7.2 fails 12 of 22 cases at 8001BDA0 from 80030E44. Jax 1 and 3 in both modes at Temple checkpoint 2 (input only, zero-based steps 386 and 396). Also Jade, also Water. Verified 80055364 requests primary slot 30, absent (-1) on kinds 2 and 5, present on Prison kind 21. Keep the valid path.
-- Reproducer checkpoint. Correction, diagnostics, crash coverage, documentation, tracker and builds pending.
+- In SOUL only, at 80055364, use original monk_drop_weapon for these two banks with absent slot 30. Continue original launch. 22/22 now pass, including debris retirement, landing, and a separate corrupt descriptor negative control. Next implement automatic Byward and session reports, export, crash and input tests. Final integrated checks, packages, documentation and tracker pending.
