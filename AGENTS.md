@@ -53,6 +53,15 @@ stage use the parts of `absolute-zero/app/style.h`, see
 [Aurora VII](docs/campaigns/aurora/aurora7.md). [Archipelago](docs/archipelago.md) is
 [Nexus I](docs/campaigns/nexus/nexus1.md): ids in `absolute-zero/archipelago/world/mkmsz/data.py` never change.
 
+Follow [Atlas V](docs/campaigns/atlas/atlas5.md) for installation and menu changes.
+Use `resources_load` for application game and donor data. Keep source
+authentication separate from installed-view verification. Never package
+`.azr` files, extracted fighters, local profiles or player YAML exports.
+Preserve v1 migration and exercise [a cold restart without both images](absolute-zero/README.md#installation-and-player-files)
+for resource changes. Keep movement cues quiet without changing random draws.
+When changing player options, update the native editor and check its exported
+files with the actual generator. Keep connection setup under Play.
+
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all
 overlay calls and measurements on the loaded bank and PC. Keep the stock

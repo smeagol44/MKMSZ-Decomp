@@ -188,7 +188,12 @@ that writes guest memory or takes part in a decision breaks every replay.
 the same way: `letters.c` recognizes them in the queue by slot and content, and
 the engine's `lettering.cpp` draws outlines in their place. Menus are drawn with
 `style.h` from the materials of `decor.c`. What of them belongs to the game comes
-from the player's image at startup, never from the repository.
+from the player's private installation. [Atlas V](campaigns/atlas/atlas5.md)
+keeps cartridge layout and install policy in `absolute-zero/app/resources.c`.
+The game and the donor readers consume verified memory views with stock
+offsets. The engine has no dependency on this game-specific archive.
+The Archipelago editor owns a separate player draft. Only the host's
+generated slot data determines the rules of a live multiworld.
 
 [Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
 menus, splash, options and pause live in `absolute-zero/app` and only start, hold

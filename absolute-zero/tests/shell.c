@@ -2,6 +2,7 @@
  * renderer and the game are stand-ins, so no display or image is needed.
  *   shell_test [MKT]  in an empty folder. With the owner's Trilogy image the
  *                     choice of an older version is imported from it, privately. */
+#include "extract.h"
 #include "rom.h"
 #include "save_file.h"
 #include "shell.h"
@@ -332,9 +333,22 @@ static int older_choice(SDL_Window *window, const char *donor)
     launch_in("older/", window, &o);
     shell.rom = SDL_strdup("good.z64");
     shell_randomizer(&shell);
-    CHECK(run && h->have_run && !strcmp(h->draft.seed, seed) && h->draft.roster->count == (donor ? 5 : 1));
+    unsigned fighters = 0;
+    if (donor) while (extract_id(fighters)) ++fighters;
+    CHECK(run && h->have_run && !strcmp(h->draft.seed, seed) && h->draft.roster->count == 1 + fighters);
     if (donor) {
-        CHECK(!*h->draft.absent && !strcmp(choices_character(&h->draft)->file.id, "cyber-smoke") && !*h->notice);
+        CHECK(h->installed && !*h->draft.absent && choices_character(&h->draft) &&
+              !strcmp(choices_character(&h->draft)->file.id, "cyber-smoke") && !*h->notice);
+        shell_close(&shell);
+        /* The old numeric choice must survive when the donor goes away. */
+        SDL_snprintf(text, sizeof text, "fighter=4\nmap=0\nseed=%s\ndonor=gone.z64\n", seed);
+        CHECK(SDL_SaveFile("older/randomizer/extras.txt", text, strlen(text)));
+        launch_in("older/", window, &o);
+        shell.rom = SDL_strdup("good.z64");
+        shell_randomizer(&shell);
+        CHECK(h->installed && h->have_run && !strcmp(h->draft.seed, seed) &&
+              h->draft.roster->ready == 1 + fighters && !*h->draft.absent && choices_character(&h->draft) &&
+              !strcmp(choices_character(&h->draft)->file.id, "cyber-smoke") && !*h->notice);
         shell_close(&shell);
         SDL_free(run);
         return 0;

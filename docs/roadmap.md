@@ -18,6 +18,13 @@ priorities further down stay open and keep their rules.
 people's games through [Archipelago](archipelago.md). Its next step is a
 [test with several players](campaigns/nexus/nexus1-playtest.md) on real devices.
 
+[Atlas V](campaigns/atlas/atlas5.md) adds local installation for both titles,
+player YAML under Extras and quieter movement. Next, test upgrades from a
+real v0.7.1 profile on Windows and Deck, including the system keyboard,
+file chooser, speaker output, a character with local edits and a hosted
+multiworld whose players prepared their files inside the application.
+Preserve the cold restart and Launcher template checks as the APWorld evolves.
+
 ### After the five-stage reference clear
 
 The owner reports a full 100% playthrough of Aurora V by Sagat, so all
