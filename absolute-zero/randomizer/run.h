@@ -92,7 +92,8 @@ typedef struct {
     const struct Character *rival;     /* in place of Temple's Scorpion, or NULL */
     bool everywhere;                   /* an experiment: and of every other enemy (docs/soul-instances.md) */
     bool original_pools; /* preserve the first replay simulation contract */
-    bool training, independent;
+    uint8_t training;
+    bool independent;
     Lesson lesson;
 } Extras;
 /* `rom` is the clean image, which the caller keeps. Without options there is

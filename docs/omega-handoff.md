@@ -110,8 +110,13 @@ the ordinary free lists. Preserve original limits for simulation 1 clips.
 
 ### Gemini I · two fighters and Training
 
-[Capability table and Gemini II handoff](campaigns/gemini/gemini1.md) ·
+[Combat stabilization and moves](campaigns/gemini/stabilization.md) ·
+[Original capability table](campaigns/gemini/gemini1.md) ·
 [Private checks](../absolute-zero/README.md#training-and-fighter-ownership).
+New Training uses simulation 4. Preserve its private player streams,
+35 standing commands and paired landing test. Keep simulation 3 playback
+on the old scripts, half-speed start and bounds. Run `native_combat.py`
+with `--full` for changes to native attack ownership or recovery.
 Keep the controller, actor and generation together. Inspect the victim's
 stack and the bound child's owner separately. Match setup owns compiled
 resources and the combined sound bank. Stage state owns the pair, move
@@ -146,9 +151,10 @@ window is bounded, while preparation time grows with the hidden input prefix.
 Keep compatibility at the logical tick boundary. Native
 thread stacks, guest layouts and machine pointer identities stay private
 to an execution. The existing cartridge save record has its own size contract.
-Format 1 now accepts simulation 3 for Training and independent imported
-rivals. Exercise edits in the hidden prefix and the visible window, both
-dependencies, and original simulation 1 and 2 recordings.
+Format 1 accepts simulation 3 for earlier Training and independent imported
+rivals. Simulation 4 is specific to Training. Exercise edits in the hidden
+prefix and the visible window, both dependencies and recordings from all
+four simulation versions.
 
 ### Sigma VIII · names and readable source
 

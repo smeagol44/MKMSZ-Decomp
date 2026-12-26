@@ -7,21 +7,66 @@
 enum {
     CURRENT = 0x2ece20, HERO = 0x2c1ac0, PLAYER_ACTOR = 0x2e73dc,
     CLASS = 0x6d8, ACTOR = 0x6e0, ACTION = 0x6aa, HP = 0x654, ENERGY = 0x656,
-    KIND = 0x78, X = 0x2c, VX = 0x14, ACTOR_FLAGS = 0x8c,
+    KIND = 0x78, X = 0x2c, Y = 0x30, PREVIOUS_Y = 0x3c,
+    VX = 0x14, VY = 0x18, ACTOR_FLAGS = 0x8c,
     CLONE = 0x2830c, FREE = 0x111dc8, INSTALL = 0x32cd4, DECIDE = 0x3b54,
     SPAWN = 0x71b20, ENTER = 0x39ac, CREATE = 0x2fcdc, PALETTE = 0x34658,
     FINISH = 0x32d28, DAMAGE = 0x2e1fc, EXIT = 0x28564, REMOVE = 0x28408
 };
 #define VA(x) (0x80000000u | (Word)(x))
 
-unsigned fighter_hooks(ExtensionHook *out, bool training)
+/* Specific enemy routines read g_player_controller directly, even while
+ * standing on the player side. Intercept only the consumer of each known
+ * load. The global and unrelated processes keep the original player.
+ * These functions run through the interpreter in the affected room. */
+typedef struct { unsigned kind; Word load; } TargetRead;
+static const TargetRead target_read[] = {
+    {0x0b, 0x3db78}, {0x0b, 0x3f3f8}, {0x0b, 0x3f410}, {0x0b, 0x3f4d4}, {0x0b, 0x3f4ec},
+    {0x0c, 0x40470}, {0x0c, 0x40490},
+    {0x11, 0x4110c}, {0x11, 0x41124}, {0x11, 0x4113c},
+    {0x11, 0x41638}, {0x11, 0x41650}, {0x11, 0x416dc}, {0x11, 0x416f4}, {0x11, 0x41888}, {0x11, 0x419f0},
+    {0x13, 0x42ca0}, {0x13, 0x42cb8},
+    {0x1b, 0x44dc0}, {0x1b, 0x44dd4}, {0x1b, 0x4515c}, {0x1b, 0x4517c},
+    {0x1b, 0x458bc}, {0x1b, 0x458d4}, {0x1b, 0x45de0}, {0x1b, 0x4640c}, {0x1b, 0x464c4},
+    {0x1b, 0x45f74}, {0x1b, 0x466fc}, {0x1b, 0x46714},
+    {0x1d, 0x47c48}, {0x1d, 0x47c60}, {0x1d, 0x48424}, {0x1d, 0x4843c},
+    {9, 0x3d0ac}, {9, 0x3d0e4}, {9, 0x3d0f8}, {9, 0x3d138}, {9, 0x3d14c}, {9, 0x3d168},
+    {9, 0x3d188}, {9, 0x3d1b4}, {9, 0x3d1dc}, {9, 0x3d204}, {9, 0x3d22c}, {9, 0x3d254}, {9, 0x3d2b8},
+    {9, 0x3d4b8}, {9, 0x3d52c}, {9, 0x3d554}, {9, 0x3d588}, {9, 0x3d5d8}, {9, 0x3d604},
+    {9, 0x3d6dc}, {9, 0x3d79c}, {9, 0x3d7d4}
+};
+#define READS (sizeof target_read / sizeof *target_read)
+
+unsigned fighter_hooks(ExtensionHook *out, const Match *match)
 {
     static const Word shared[] = {CLONE, INSTALL, DECIDE, ENTER, EXIT, REMOVE, 0x2ba04, 0x4d4c0};
     static const Word room[] = {SPAWN, CREATE, PALETTE, FINISH, DAMAGE, 0x62908, 0x2e538, 0x2e884, 0xb8a0, 0x2fe54};
-    _Static_assert((sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
+    _Static_assert(9 + READS + (sizeof shared + sizeof room) / sizeof(Word) <= FIGHTER_HOOKS, "fighter hooks");
     unsigned n = 0;
     for (unsigned i = 0; i < sizeof shared / sizeof *shared; i++) out[n++] = (ExtensionHook){VA(shared[i]), 0};
-    for (unsigned i = 0; training && i < sizeof room / sizeof *room; i++) out[n++] = (ExtensionHook){VA(room[i]), 0};
+    for (unsigned i = 0; match->training && i < sizeof room / sizeof *room; i++) out[n++] = (ExtensionHook){VA(room[i]), 0};
+    if (match->training == TRAINING_NOW) {
+        for (unsigned i = 0; i < READS; ++i)
+            if (target_read[i].kind == match->start.hero)
+                out[n++] = (ExtensionHook){VA(target_read[i].load + 4), 0};
+        out[n++] = (ExtensionHook){VA(0x1c2b4), 0};
+        out[n++] = (ExtensionHook){VA(0x4b71c), 0};
+        out[n++] = (ExtensionHook){VA(0x24ba8), 0};
+        if (match->start.hero == 9 || match->start.enemy == 9)
+            out[n++] = (ExtensionHook){VA(0x3d5ec), 0};
+        if (match->start.hero == 0x1b || match->start.enemy == 0x1b) {
+            out[n++] = (ExtensionHook){VA(0x4600c), 0};
+            /* Pulse has a second contact window. Use the original routine
+             * for either side, including its late hit and miss branches. */
+            if (match->start.hero != 0x1b) out[n++] = (ExtensionHook){VA(0x46410), 0};
+        }
+        if (match->start.hero == 0x11 || match->start.enemy == 0x11)
+            out[n++] = (ExtensionHook){VA(0x412a0), 0};
+        if (match->start.hero == 0x11) out[n++] = (ExtensionHook){VA(0x328fc), 0};
+        out[n++] = (ExtensionHook){VA(0x3e68), 0};
+        if (match->start.hero == 0x1d || match->start.enemy == 0x1d)
+            out[n++] = (ExtensionHook){VA(0x53028), 0};
+    }
     return n;
 }
 
@@ -109,6 +154,36 @@ static void room_job(Word *r)
     }
 }
 
+/* The Temple texture stack can run out with two simultaneous partner
+ * attacks. The stock effect exits on a failed allocation, leaving its
+ * parent with no attachment. Back an unused slot exactly like a fixed
+ * 8-bit reservation when the stack cannot fit this request. The normal
+ * acquire, upload and release paths own it thereafter, including reuse. */
+static void room_texture(Machine *s, unsigned width, unsigned height)
+{
+    if (!width || !height || width > 512 || height > 512) return;
+    const Word pitch = (width + 31) & ~31u, size = pitch * height;
+    const Word top = word_at(s, 0xbf2fc), floor = word_at(s, 0x1ae478);
+    if (top >= floor && top - floor >= size) return;
+    Word slot = 0;
+    for (unsigned i = 0x200; i < 0x300; ++i) {
+        const Word t = 0x2e83f0 + i * 16;
+        if (half_at(s, t + 14)) continue;
+        if (half_at(s, t + 12)) {
+            if (half_at(s, t + 4) >= width && half_at(s, t + 6) >= height) return;
+        } else if (!slot) slot = i;
+    }
+    if (!slot || s->lift.shadow) machine_fail(s, "Training texture slot", size);
+    Region *r = region_new(&s->regions, size);
+    if (!r) machine_fail(s, "Training texture backing", size);
+    const Word t = 0x2e83f0 + slot * 16;
+    put32(s, 0xed940 + slot * 4, r->base);
+    put16(s, t, (word_at(s, 0x9a5f0) << 5) | 0x80);
+    put32(s, t + 4, (pitch << 16) | height);
+    put32(s, t + 8, (pitch << 16) | height);
+    put16(s, t + 12, 2);
+}
+
 bool fighter_service(Machine *s, Word pc, const Match *m)
 {
     Fighters *p = fighters(s);
@@ -116,14 +191,120 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
     const Word c = word_at(s, CURRENT);
     Fighter *a = p->fighter, *b = a + 1;
     const Lesson *t = &p->lesson;
+    if (m->training == TRAINING_NOW && pc >= VA(0x3c000) && pc < VA(0x49000)) {
+        for (unsigned i = 0; i < READS; ++i) {
+            if (target_read[i].kind != t->hero || pc != VA(target_read[i].load + 4)) continue;
+            const Word instruction = word_at(s, pc - 4);
+            const unsigned reg = (instruction >> 16) & 31u;
+            const bool actor = (instruction & 0xffff) == 0x73dc;
+            if ((instruction >> 26) != 35 || (!actor && (instruction & 0xffff) != 0x1ac0) ||
+                !reg || r[reg] != word_at(s, actor ? PLAYER_ACTOR : HERO))
+                machine_fail(s, "Unexpected native target load", pc);
+            /* The grab temporarily steps the victim's stream, retaining
+             * the attacker in s0. Pulse reads facing in the victim's job. */
+            const bool victim = pc == VA(0x45f78);
+            const bool paired = pc == VA(0x3d13c) || pc == VA(0x3d150);
+            const bool player = paired ? r[16] == a->controller : victim ? c == b->controller :
+                                c == a->controller || (c && half_at(s, c + CLASS) == 0x700);
+            if (b->controller && player)
+                r[reg] = actor ? b->actor : b->controller;
+            return false;
+        }
+    }
     switch (pc) {
+    case VA(0x412a0): { /* enemy_teleport_dive_tick */
+        /* The campaign wraps across 700 units after leaving the player's
+         * padded view (320 + 112). The Training camera follows the pair.
+         * Measure against the target and wrap at an earlier room edge too. */
+        if (!a->controller || !b->controller || (c != a->controller && c != b->controller)) break;
+        const Word actor = word_at(s, c + ACTOR);
+        const int x = (int32_t)word_at(s, actor + X);
+        const int target = (int32_t)word_at(s, (c == a->controller ? b : a)->actor + X);
+        const int sign = (int32_t)word_at(s, actor + VX) < 0 ? -1 : 1;
+        if ((x - target) * sign >= 432 * 256 || x <= ROOM_LEFT * 256 || x >= room_right(p->training) * 256) {
+            put32(s, actor + X, (Word)(target - sign * (700 - 432) * 256));
+            put32(s, c + 0x68c, VA(0x41094)); /* original hit, block and landing */
+        }
+        return true;
+    }
+    case VA(0x1c2b4):
+        /* The flying effect requests 80 by 80, then uploads an 88 by
+         * 90 frame. Reserve for the animation, including a partial row. */
+        if ((t->hero == 0x1b || t->enemy == 0x1b) && r[31] == VA(0x4708c) &&
+            r[4] == 80 && r[5] == 80)
+            r[4] = r[5] = 128;
+        room_texture(s, (uint16_t)r[4], (uint16_t)r[5]);
+        break;
+    case VA(0x24ba8): /* actor_update_stage_contacts */
+        /* A hit can reverse velocity after integration crossed Temple's
+         * flat floor but before contact. Rising actors skip the floor
+         * test. Start the launch at the crossing, keeping its velocity. */
+        if (r[4] && (r[4] == a->actor || r[4] == b->actor) &&
+            (int32_t)word_at(s, r[4] + Y) > 0 && (int32_t)word_at(s, r[4] + PREVIOUS_Y) <= 0 &&
+            (int32_t)word_at(s, r[4] + VY) < 0)
+            put32(s, r[4] + Y, 0);
+        break;
+    case VA(0x4b71c):
+        /* A landing may cross y=0 just before a spear or lift connects.
+         * Sample the actual floor rather than searching below it. */
+        if ((c == a->controller || c == b->controller) && r[4] == 48 && (int32_t)r[6] > 0)
+            r[6] = 0;
+        break;
+    case VA(0x3d5ec):
+        /* A rising victim has a temporary floor sentinel. The slam
+         * places both fighters on the thrower's landing surface. */
+        if (r[2] == 0x7d0000 || r[2] == 0x7fbc00) r[2] = word_at(s, c + 0x6b4);
+        break;
+    case VA(0x4600c):
+        /* Pulse pulls to 60 units. Ordinary push boxes can hold the
+         * fighters farther apart indefinitely. Allow the paired motion
+         * to finish, as in the original close throws. */
+        if (half_at(s, 0x2e83e0) < 3) put16(s, 0x2e83e0, 3);
+        break;
+    case VA(0x3e68):
+        /* Spear and Pulse can tail-call another enemy decision after
+         * contact. Return both participants to their actual input policy. */
+        if (m->training == TRAINING_NOW && c && (c == a->controller || c == b->controller)) {
+            r[4] = word_at(s, c + ACTOR);
+            r[31] = VA(0x328fc);
+            return true;
+        }
+        break;
     case VA(CLONE):
+        /* An ice shatter removes the actor, independent of the HP
+         * meter. Water God is the sole surviving grid owner. */
+        if (m->training == TRAINING_NOW && c == b->controller && r[5] == VA(0x61700) &&
+            half_at(s, b->actor + KIND) != 11) p->since_ko = 1;
         forget(p, word_at(s, FREE));
-        if (m->training && c && c == a->controller && native_technique(t->hero) &&
-            half_at(s, c + ACTION) == 0x603 && r[4] == 0x800) r[4] = 0x700;
+        if (m->training && c && r[4] == 0x800 && native_count_moves(t->hero, m->training == TRAINING_V3) &&
+            ((c == a->controller && (m->training == TRAINING_NOW || half_at(s, c + ACTION) == 0x603)) ||
+             (m->training == TRAINING_NOW && half_at(s, c + CLASS) == 0x700))) r[4] = 0x700;
         if (m->training && s->bank == 0xa0 && s->step < 42) room_job(r);
         break;
+    case VA(0x53028): /* Shinnok has only two valid reaction callbacks. */
+        if (m->training == TRAINING_NOW && (r[6] == 3 || r[6] == 4) &&
+            half_at(s, word_at(s, c + ACTOR) + KIND) == 0x1d)
+            r[6] = 2; /* his existing push reaction */
+        break;
+    case VA(0x328fc):
+        if (c == b->controller && a->controller) put32(s, c + 0x640, a->controller);
+        break;
     case VA(INSTALL):
+        /* Several enemy-only hits assume the victim already has a full
+         * unarmed file. Disarm Staff Monk before the paired contact, even
+         * when his policy has kept him stationary since spawn. */
+        if (m->training == TRAINING_NOW && t->enemy == 2 && b->controller && r[4] == b->controller &&
+            half_at(s, b->actor + KIND) == 2 && c != b->controller) {
+            put32(s, CURRENT, b->controller);
+            stage_call(s, VA(0x572c4), b->actor, 0, 0, 0);
+            put32(s, CURRENT, c);
+        }
+        /* A player hit records the player as the opponent. The spear
+         * victim must instead track the moving spear until its action
+         * leaves 11A. action_exit restores the normal opponent above. */
+        if (m->training == TRAINING_NOW && t->hero == 0x11 && r[4] == b->controller &&
+            r[5] == VA(0x594a8) && half_at(s, c + CLASS) == 0x700)
+            put32(s, b->controller + 0x640, c);
         /* Descheduling an interrupted action consumes any pending edge.
          * Existing projectiles retain their own process and lifetime. */
         if (b->controller && r[4] == b->controller) b->pending = 0;
@@ -196,6 +377,12 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         }
         break;
     case VA(0x2fe54): /* animation_select_stream */
+        /* Burst and the vertical launch request player-only air poses.
+         * Use the victim's ordinary airborne knockdown at the same rate. */
+        if (m->training == TRAINING_NOW && !r[4] && (r[5] == 0x2e || r[5] == 0x31)) {
+            const unsigned k = half_at(s, word_at(s, c + ACTOR) + KIND);
+            if (k != SUB_ZERO && k != SCORPION) r[5] = 0x1e;
+        }
         /* Sustained body contact asks for a player-file-only secondary
          * walk. Keep the real separation, velocity and input logic and
          * use this body's forward walk. Shinnok also lacks a run loop. */
@@ -254,6 +441,17 @@ static void meter(Machine *s, Word at, unsigned mode, unsigned full, bool energy
     else if (mode == RECHARGE && (now || energy) && now < full && !(s->step % 3)) put16(s, at, now + 1);
 }
 
+unsigned fighter_command(Machine *s, const Fighter *f, unsigned count)
+{
+    if (!count || !f->actor || !(f->pad & 4)) return 0;
+    const unsigned forward = half_at(s, f->actor + ACTOR_FLAGS) & 0x10 ? 0x8000 : 0x2000;
+    const uint16_t keys[] = {0x10, 0x80, 0x20, 0x40};
+    for (unsigned i = 0; i < count && i < 4; ++i) {
+        if (f->pad & keys[i]) return i + 1 + ((i + 4 < count && (f->pad & forward)) ? 4 : 0);
+    }
+    return 0;
+}
+
 uint16_t fighter_pad(Machine *s, uint16_t now)
 {
     Fighters *p = fighters(s);
@@ -261,12 +459,15 @@ uint16_t fighter_pad(Machine *s, uint16_t now)
     a->previous = a->pad;
     a->pad = now;
     a->pressed = now & ~a->previous;
-    if (!a->controller || !native_technique(p->lesson.hero) || (now & 0x14) != 0x14) return now;
+    const unsigned count = native_count_moves(p->lesson.hero, p->training == TRAINING_V3);
+    const unsigned move = fighter_command(s, a, count);
+    if (!a->controller || !move) return now;
+    const uint16_t key = (uint16_t[]){0x10, 0x80, 0x20, 0x40}[(move - 1) % 4];
     const Word action = half_at(s, a->controller + ACTION);
-    if ((a->pressed & 0x10) && (action == 0x303 || action == 0x305) &&
+    if ((a->pressed & key) && (action == 0x303 || action == 0x305) &&
         !(half_at(s, a->controller + 0x6be) & 0x1c) && half_at(s, a->controller + HP))
-        stage_call_idle(s, VA(INSTALL), a->controller, act_start(ACT_DRIVE, 1));
-    return (uint16_t)(now & ~0x14);
+        stage_call_idle(s, VA(INSTALL), a->controller, act_start(ACT_DRIVE, move));
+    return (uint16_t)(now & ~(4 | key));
 }
 
 void fighter_step(Machine *s)
@@ -291,10 +492,27 @@ void fighter_step(Machine *s)
         const int x = (int32_t)word_at(s, f->actor + X);
         /* The level extends beyond the first room. Keep both fighters on its
          * initial continuous floor, leaving the normal interior collisions. */
-        if (x < ROOM_LEFT * 256 || x > ROOM_RIGHT * 256) {
-            put32(s, f->actor + X, (Word)((x < ROOM_LEFT * 256 ? ROOM_LEFT : ROOM_RIGHT) * 256));
+        if (x < ROOM_LEFT * 256 || x > room_right(p->training) * 256) {
+            put32(s, f->actor + X, (Word)((x < ROOM_LEFT * 256 ? ROOM_LEFT : room_right(p->training)) * 256));
             put32(s, f->actor + VX, 0);
         }
+    }
+    if (p->training == TRAINING_NOW && b->controller && b->actor) {
+        /* Feed the same lock, limits and scale as camera_track_opponent.
+         * Limit the pullback to keep Temple's floor in frame. The player
+         * can run past a stationary dummy without dragging it along. */
+        const int hero = (int32_t)word_at(s, a->actor + X) >> 8;
+        const int rival = (int32_t)word_at(s, b->actor + X) >> 8;
+        const int gap = rival - hero, span = gap > 0 ? gap : -gap;
+        const int scale = span > 568 ? 640 : span > 440 ? span + 72 : 512;
+        const int focus = gap < -580 ? -580 : gap > 580 ? 580 : gap;
+        const int center = hero * 256 + focus * 128;
+        put16(s, 0x9fbe8, 1);
+        put32(s, 0x111e18, 1);
+        put32(s, 0x111e10, center);
+        put32(s, 0x111e14, center);
+        put32(s, 0x2c1bb4, scale);
+        put32(s, 0x9a8e4, (140 + (scale - 512) / 2) * 256);
     }
     if (!p->since_ko && (!half_at(s, a->controller + HP) || (b->controller && !half_at(s, b->controller + HP))))
         p->since_ko = 1;

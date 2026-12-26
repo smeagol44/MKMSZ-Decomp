@@ -102,11 +102,13 @@ with tempfile.TemporaryDirectory() as tmp:
     before_training = profile()
     run(probe, "training")
     assert before_training == profile()
+    run(probe, "combat")
     stable = {p: fingerprint(p) for p in folder.rglob("*") if p.is_file() and "diagnostics" not in p.parts}
     run(probe, "watch")
     run(probe, "watch-training")
     assert "450 checks matched" in run(app, "--verify-clip", "training.azclip", folder)
     run(app, "--verify-clip", "training.azclip", extras, succeeds=False)
+    assert "450 checks matched" in run(app, "--verify-clip", "combat.azclip", folder)
     run(build / "instant_test", game_pack, "watch")
     assert stable == {p: fingerprint(p) for p in folder.rglob("*") if p.is_file() and "diagnostics" not in p.parts}
     print("Cold playback of four existing modes and Training passed without changing any player files.", flush=True)

@@ -9,7 +9,7 @@
 /* Format and simulation compatibility evolve separately. Bump the latter
  * when a change invalidates old starts, event order or state checks. */
 enum {
-    FORMAT = 1, ORIGINAL = 1, EXPANDED_POOLS = 2, FIGHTERS = 3, HEADER = 256, HASH = 32,
+    FORMAT = 1, ORIGINAL = 1, EXPANDED_POOLS = 2, FIGHTERS = TRAINING_V3, HEADER = 256, HASH = 32,
     MAX_TICKS = 24 * 3600 * 30, MAX_EVENTS = 65536, MAX_FILE = 10 << 20
 };
 /* Wire sizes are independent of the process memory model. This is the
@@ -55,7 +55,7 @@ Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *sa
     Clip *c = SDL_calloc(1, sizeof *c);
     if (!c) return NULL;
     c->info.start = start;
-    c->info.simulation = start.mode == PLAY_TRAINING || (rules && rules->extras.independent && *rules->rival.id)
+    c->info.simulation = start.mode == PLAY_TRAINING ? TRAINING_NOW : (rules && rules->extras.independent && *rules->rival.id)
                        ? FIGHTERS : rules && *rules->hero.id && !rules->extras.original_pools ? EXPANDED_POOLS : ORIGINAL;
     const char *build = SDL_GetAppMetadataProperty(SDL_PROP_APP_METADATA_VERSION_STRING);
     SDL_strlcpy(c->info.version, build && *build ? build : CLIP_RELEASE, sizeof c->info.version);
@@ -196,7 +196,8 @@ static bool header(Wire *w, ClipInfo *i)
     ARRAY(magic);
     if (memcmp(magic, "AZR", 3)) return SDL_SetError("This is not an Absolute Zero replay");
     WORD(i->simulation, UINT32_MAX);
-    if (magic[3] != FORMAT || (i->simulation != ORIGINAL && i->simulation != EXPANDED_POOLS && i->simulation != FIGHTERS))
+    if (magic[3] != FORMAT || (i->simulation != ORIGINAL && i->simulation != EXPANDED_POOLS && i->simulation != FIGHTERS &&
+                               i->simulation != TRAINING_NOW))
         return SDL_SetError("Incompatible replay version");
     label(w, i->version, sizeof i->version);
     i->when = (int64_t)number(w, (uint64_t)i->when, 8, INT64_MAX);
@@ -210,9 +211,10 @@ static bool header(Wire *w, ClipInfo *i)
     actor(w, &i->hero);
     actor(w, &i->rival);
     if (i->start.mode == PLAY_TRAINING) {
-        if (i->simulation != FIGHTERS || *i->hero.id || *i->rival.id || i->start.resume || i->start.stage ||
+        if ((i->simulation != FIGHTERS && i->simulation != TRAINING_NOW) || *i->hero.id || *i->rival.id || i->start.resume || i->start.stage ||
             i->stage || i->start.retry || i->start.difficulty != 2) w->bad = true;
-    } else if (i->simulation == FIGHTERS &&
+    } else if (i->simulation == TRAINING_NOW) w->bad = true;
+    else if (i->simulation == FIGHTERS &&
                (!*i->rival.id || i->start.mode == PLAY_STOCK || i->start.mode == PLAY_PRACTICE)) w->bad = true;
     if (i->simulation == EXPANDED_POOLS && !*i->hero.id) w->bad = true;
     if (w->bad || w->pos > HEADER || w->length < HEADER || !i->ticks || !i->when)
@@ -337,8 +339,9 @@ static void rules(Wire *w, Clip *c)
     if (mode == PLAY_STOCK || mode == PLAY_PRACTICE) return;
     r->extras.independent = c->info.simulation == FIGHTERS;
     if (mode == PLAY_TRAINING) {
-        r->extras.training = true;
-        r->extras.lesson = lesson_defaults();
+        r->extras.training = (uint8_t)c->info.simulation;
+        r->extras.independent = true;
+        r->extras.lesson = lesson_start(c->info.simulation);
         r->extras.voice = -1;
         return;
     }

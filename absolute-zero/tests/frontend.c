@@ -626,9 +626,12 @@ static bool replay_files(void)
     data[4] ^= 1;
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
-    data[4] = 4; /* future simulation */
+    data[4] = 5; /* future simulation */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
+    data[4] = 4; /* Training only */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
     data[4] = 3; /* neither Training nor an independent opponent */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));

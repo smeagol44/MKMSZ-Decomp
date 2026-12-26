@@ -49,7 +49,7 @@ static bool show(Shell *s, const Options *o, Play *p, const Clip *clip)
     /* Exact multiples of a 60 Hz interval, including rate changes made
      * before the visible part. Keep fractional nanoseconds until display. */
     unsigned times[CLIP_WINDOW + 1] = {0}, event = 0;
-    unsigned units = clip->info.start.mode == PLAY_TRAINING ? 4 : 2;
+    unsigned units = clip->info.start.mode == PLAY_TRAINING ? 4u >> lesson_start(clip->info.simulation).speed : 2;
     for (unsigned i = start; i < end; ++i) {
         while (event < clip->count && clip->events[event].tick <= i) {
             if (clip->info.start.mode == PLAY_TRAINING) units = 4u >> clip->events[event].edit.lesson.speed;

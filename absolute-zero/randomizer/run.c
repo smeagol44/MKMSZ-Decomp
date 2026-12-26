@@ -1020,7 +1020,7 @@ bool training_drop(Stage *stage, unsigned item)
     const int32_t x = (int32_t)word_at(s, hero + 0x2c);
     int offset = (32 + 16 * (int)i) * 256;
     if (half_at(s, hero + 0x8c) & 0x10) offset = -offset;
-    if (x + offset < ROOM_LEFT * 256 || x + offset > ROOM_RIGHT * 256) offset = -offset;
+    if (x + offset < ROOM_LEFT * 256 || x + offset > room_right(p->training) * 256) offset = -offset;
     put32(s, record, (Word)(x + offset));
     put32(s, record + 4, word_at(s, p->fighter[0].controller + 0x6b4) + 0x3200);
     put32(s, record + 8, word_at(s, hero + 0x34));
@@ -1093,8 +1093,9 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                     const Lesson t = r->match.start;
                     if (options || !native_fighter(t.hero) || !native_fighter(t.hero)->human || !native_fighter(t.enemy) ||
                         (character && t.hero != SUB_ZERO) || (r->extras.rival && t.enemy != SCORPION) ||
-                        (t.hero != SUB_ZERO && !native_build(&r->match.body[0], &r->layout, &r->image, t.hero)) ||
-                        (!r->extras.rival && !native_build(&r->match.body[1], &r->layout, &r->image, t.enemy)))
+                        (t.hero != SUB_ZERO && !native_build(&r->match.body[0], &r->layout, &r->image, t.hero,
+                                                             r->match.training == TRAINING_NOW)) ||
+                        (!r->extras.rival && !native_build(&r->match.body[1], &r->layout, &r->image, t.enemy, false)))
                         image_fail(&r->image, "Training roster", t.hero);
                 }
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
@@ -1156,7 +1157,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             }
             count += r->act_hooks;
             if (r->match.training) r->hooks[count++] = (ExtensionHook){VA(AWARD_PC), 0};
-            if (r->match.independent) count += fighter_hooks(r->hooks + count, r->match.training);
+            if (r->match.independent) count += fighter_hooks(r->hooks + count, &r->match);
             if ((character || r->match.independent) && !r->extras.original_pools) {
                 r->hooks[count++] = (ExtensionHook){VA(ACTOR_RESET), 0};
                 r->hooks[count++] = (ExtensionHook){VA(CONTROLLER_RESET), 0};

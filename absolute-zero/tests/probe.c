@@ -464,7 +464,7 @@ int main(int argc, char **argv)
         if (opponent && !rival) return fprintf(stderr, "%s\n", reason), 1;
         if (fill && (!fill_sprites(character) || !fill_sprites(rival)))
             return fprintf(stderr, "Need two imported fighters and space to expand both\n"), 1;
-        const Extras x = {.training = training, .lesson = lesson, .independent = option(options, "independent"), .moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
+        const Extras x = {.training = training ? TRAINING_NOW : 0, .lesson = lesson, .independent = option(options, "independent"), .moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
                           .outfit = {outfit, 60}, .character = character, .rival = rival, .everywhere = everywhere, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};
         const bool tale = training || option(options, "tale");
@@ -578,7 +578,8 @@ int main(int argc, char **argv)
                            active[0], active[1], shots[0], shots[1], t->mana,
                            half_at(m, pair->fighter[1].controller + 0x656), pair->last_hits, pair->last_xp, pair->items.occupied);
                     for (unsigned j = 0; j < 10; ++j) printf(" %d", t->slots[j]);
-                    puts("");
+                    printf("\n%u room camera %d scale %u ko %u\n", step, (int32_t)word_at(m, 0x111e44) >> 8,
+                           word_at(m, 0x2c1bb4), pair->since_ko);
                 }
                 if (r && run_state(s)) report(s, randomizer_plan(r));
             }
