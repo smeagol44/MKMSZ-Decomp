@@ -148,13 +148,6 @@
     ["swipe-10", "swipe-11", "swipe-12", "swipe-13", "swipe-14", "swipe-15"]
   ],
   "choke": [["choke-1", "choke-2", "choke-3"], ["choke-3", "choke-4", "choke-5"]],
-  "ball": [
-    [
-      "forward-flip-1", "forward-flip-2", "forward-flip-3", "forward-flip-4", "forward-flip-5",
-      "forward-flip-6", {"loop": 0}
-    ]
-  ],
-  "ball-start": [["ball-start-1", "ball-start-2", "ball-start-3"]],
   "air-reach": [["choke-1", "throw-1"]],
   "air-hold": [["throw-2", "throw-3", "throw-4"]],
   "rope-climb": [

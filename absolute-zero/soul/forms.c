@@ -84,7 +84,7 @@ static const SoulField effect[] = {NAME("effect", EFFECT_NAME, NAME_EFFECT, 1), 
 static const SoulField vanish[] = {NEED("every", VANISH_EVERY, 1, 999), NEED("cost", VANISH_DRAIN, 0, 166)};
 static const SoulField motion[] = {PARTS("poses", MOTION_POSES, pose_form, 1), PART("strike", MOTION_STRIKE, strike_form, 0), COUNT("strike_from", MOTION_FROM, 0, 999, 0),
     COUNT("strike_ticks", MOTION_TICKS, 1, 999, 999), STEPS("hit", MOTION_HIT, 0), STEPS("blocked", MOTION_BLOCKED, 0), FLAG("lands", MOTION_LANDS, 0), FLAG("passes", MOTION_PASSES, 0),
-    {.name = "aim", .place = MOTION_AIM, .least = -300, .most = 300, .scale = DOT, .other = SAME},
+    {.name = "aim", .place = MOTION_AIM, .least = -300, .most = 300, .scale = DOT, .other = SAME}, COUNT("aim_ticks", MOTION_AIM_TICKS, 0, 999, 0),
     COUNT("keeps", MOTION_NEAR, 0, 200, 0), COUNT("climbs", MOTION_CLIMBS, 0, 200, 0), FLAG("strikes_behind", MOTION_BEHIND, 0), DOTS("meets", MOTION_MEETS, 0),
     {.name = "until", .kind = SOUL_CHOICE, .words = "end projectile rope", .place = MOTION_UNTIL}};
 

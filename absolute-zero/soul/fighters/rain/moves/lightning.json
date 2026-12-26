@@ -25,6 +25,33 @@
         {"picture": "call-3", "ticks": 2},
         {"picture": "call-2", "ticks": 2},
         {"picture": "call-1", "ticks": 2}
+      ],
+      "until": "projectile",
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 2},
+            {"picture": "call-4", "ticks": 2},
+            {"picture": "call-3", "ticks": 2},
+            {"picture": "call-2", "ticks": 2},
+            {"picture": "call-1", "ticks": 2}
+          ]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {"ticks": 36},
+            {"picture": "call-4", "ticks": 2},
+            {"picture": "call-3", "ticks": 2},
+            {"picture": "call-2", "ticks": 2},
+            {"picture": "call-1", "ticks": 2}
+          ]
+        },
+        {"do": "end"}
       ]
     },
     {"do": "end"}

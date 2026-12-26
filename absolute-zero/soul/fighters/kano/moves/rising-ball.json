@@ -5,21 +5,144 @@
   "commands": [{"press": "low-kick", "sequence": ["forward", "down", "forward"], "window": 32}],
   "program": [
     {"do": "begin"},
-    {"do": "sound", "sound": "ball"},
-    {"do": "animate", "animation": "ball-start", "rate": 1},
-    {"do": "start", "animation": "ball", "rate": 1},
     {
-      "do": "leap",
-      "forward": 10,
-      "y": -14.0,
-      "gravity": 2.4,
-      "strike": {"box": [57, 14, 72, 62], "damage": 24, "blocked_damage": 5, "reaction": "ball"},
-      "strike_when": "always",
-      "back_x": -4.8,
-      "back_y": -8.4,
-      "rate": 1
+      "do": "motion",
+      "poses": [
+        {"picture": "duck-2", "ticks": 1, "x": 12, "y": -15.5, "gravity": 0, "sound": "ball"},
+        {"picture": "forward-flip-2", "ticks": 3},
+        {"picture": "forward-flip-3", "ticks": 3},
+        {"picture": "forward-flip-4", "ticks": 1},
+        {"picture": "forward-flip-4", "ticks": 2, "y": 15.5},
+        {"picture": "forward-flip-5", "ticks": 3},
+        {"picture": "forward-flip-6", "ticks": 3},
+        {"picture": "forward-flip-2", "ticks": 3},
+        {"picture": "forward-flip-3", "ticks": 3},
+        {"picture": "forward-flip-4", "ticks": 3},
+        {"picture": "forward-flip-5", "ticks": 12}
+      ],
+      "strike": {"box": [57, 14, 72, 30], "damage": 24, "blocked_damage": 5, "reaction": "ball"},
+      "strike_from": 1,
+      "strike_ticks": 40,
+      "hit": [
+        {
+          "do": "motion",
+          "poses": [
+            {
+              "picture": "forward-flip-6",
+              "ticks": 2,
+              "x": -4,
+              "y": -6.8,
+              "gravity": 0.32,
+              "sound": "cannonball"
+            },
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-throw"}, {"picture": "jump-1", "ticks": 3}]
+        },
+        {"do": "end"}
+      ],
+      "blocked": [
+        {
+          "do": "motion",
+          "poses": [
+            {
+              "picture": "forward-flip-6",
+              "ticks": 2,
+              "x": -0.8,
+              "y": -6.8,
+              "gravity": 0.32,
+              "sound": "cannonball-2"
+            },
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2},
+            {"picture": "forward-flip-2", "ticks": 2},
+            {"picture": "forward-flip-3", "ticks": 2},
+            {"picture": "forward-flip-4", "ticks": 2},
+            {"picture": "forward-flip-5", "ticks": 2},
+            {"picture": "forward-flip-6", "ticks": 2}
+          ],
+          "lands": true
+        },
+        {
+          "do": "motion",
+          "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-throw"}, {"picture": "jump-1", "ticks": 3}]
+        },
+        {"do": "end"}
+      ],
+      "aim": 0,
+      "aim_ticks": 16,
+      "lands": true
     },
-    {"do": "wait", "steps": 2},
+    {
+      "do": "motion",
+      "poses": [{"picture": "jump-2", "ticks": 3, "sound": "air-throw"}, {"picture": "jump-1", "ticks": 3}]
+    },
     {"do": "end"}
   ]
 }

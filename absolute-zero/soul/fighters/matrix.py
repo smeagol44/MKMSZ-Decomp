@@ -1,7 +1,7 @@
 """Write docs/soul-characters.md, the table of who is in and what he can do.
 
 What he can do comes from the templates in this folder. What was seen in the running
-game comes from the records of tests/roster_play.py in docs/campaigns/soul/soul4. A move or a combo
+game comes from the records of tests/roster_play.py in docs/campaigns/soul/soul5. A move or a combo
 without a record is shown as not checked. Whether he does it as in the Trilogy comes from takes.tsv
 there, which tools/trilogy/compare.py writes. A move that isn't the same in every take needs a line in
 differences.json that says why.
@@ -15,7 +15,7 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-RECORDS = HERE.parents[2] / "docs" / "campaigns" / "soul" / "soul4"
+RECORDS = HERE.parents[2] / "docs" / "campaigns" / "soul" / "soul5"
 OUT = HERE.parents[2] / "docs" / "soul-characters.md"
 WAYS = {"forward": "F", "back": "B", "up": "U", "down": "D"}
 BUTTONS = {"high-punch": "HP", "low-punch": "LP", "high-kick": "HK", "low-kick": "LK", "block": "Block", "run": "Run"}
@@ -28,7 +28,7 @@ NOTES = {
     "baraka": "Blade Spin has a command of its own, since Run is taken.",
     "classic-sub-zero": "His slide is the game's own.",
     "cyber-smoke": "",
-    "cyrax": "The teleport and the air throw have commands without Run and directions.",
+    "cyrax": "The teleport and the air throw have commands without Run and directions. The air throw begins in the air, as everybody's.",
     "ermac": "",
     "jade": "",
     "jax": "Ground Pound has a command in place of a held button.",
@@ -36,7 +36,7 @@ NOTES = {
     "kabal": "Ground Saw has a command without Run. The dash leaves the enemy spinning.",
     "kano": "Both Cannonballs have commands in place of held buttons.",
     "khameleon": "Has moves of Kitana and Mileena at the same time. In the Trilogy she changes between them. Her grey clothes stay grey with every outfit.",
-    "kitana": "",
+    "kitana": "Square Wave Punch goes over the head of somebody who stands, as in the Trilogy.",
     "kung-lao": "The spin has a command in place of repeated Run.",
     "liu-kang": "Bicycle Kick has a command in place of a held button.",
     "mileena": "",
@@ -51,7 +51,7 @@ NOTES = {
     "sheeva": "",
     "sindel": "Flight ends by itself or with a second press.",
     "smoke": "His clothes are grey, so the outfit setting doesn't show.",
-    "sonya": "Leg Grab throws the enemy without the pair of them drawn together.",
+    "sonya": "Square Wave Punch goes over the head of somebody who stands, as in the Trilogy. Leg Grab throws the enemy without the pair of them drawn together.",
     "stryker": "Baton Toss throws the enemy without the pair of them drawn together.",
 }
 HEAD = """# Characters from the Trilogy
@@ -76,7 +76,7 @@ moves and commands are the ones that the game uses.
 | Combos, 3 / 3 | Strings / seen to hit with every press |
 
 **What everybody has:** his own pictures for all states of the game's player, with up to
-31 colors; punches, kicks, uppercut, sweep, roundhouse, jump attacks and a throw; his own combos
+31 colors; his own walking pace and footsteps; punches, kicks, uppercut, sweep, roundhouse, jump attacks and a throw; his own combos
 from the Trilogy; his voices and the sounds of his moves; an icon, a help text and a
 command for each move; other colors for the clothes; and the powers of the game that unlock his moves one
 by one, in the story and in the Randomizer.
@@ -87,8 +87,9 @@ of the running game. This game has no place for them. Damage follows this game's
 **How it was compared.** The original game ran in an emulator with the same commands. Every tick of its fighter,
 enemy, projectiles, hitboxes and sounds was recorded, once with the enemy near, once far away and once on
 guard. The same moves were recorded here and laid beside it
-([how](campaigns/soul/soul4.md#how-a-move-is-compared), [every take](campaigns/soul/soul4/takes.tsv)). *Meant* marks a difference that this game asks for, *open* one that
-isn't solved. Smaller parts of effects, such as smoke and sparks of many pieces, are not compared at all.
+([how](campaigns/soul/soul5.md#how-a-move-is-compared), [every take](campaigns/soul/soul5/takes.tsv)). *Meant* marks a difference that this game asks for, *open* one that
+isn't solved. Blows, movement and combos were compared the same way
+([every take](campaigns/soul/soul5/ordinary.tsv), [what stays this game's](campaigns/soul/soul5.md#what-stays-this-games)). Smaller parts of effects, such as smoke and sparks of many pieces, are not compared at all.
 
 """
 
@@ -196,8 +197,8 @@ or being thrown. The two hidden entries 28 and 29 of the Trilogy's list repeat o
 
 **Checked for each of them** in the running game: every special move with an enemy, every combo until its last
 hit, the places of the game (rope, ledge, post, pickup), and eight stages with random input. The
-[report](campaigns/soul/soul4.md) has the numbers, and the records are [moves.tsv](campaigns/soul/soul4/moves.tsv),
-[combos.tsv](campaigns/soul/soul4/combos.tsv) and [takes.tsv](campaigns/soul/soul4/takes.tsv). Nobody has played whole campaigns
+[report](campaigns/soul/soul5.md) has the numbers, and the records are [moves.tsv](campaigns/soul/soul5/moves.tsv),
+[combos.tsv](campaigns/soul/soul5/combos.tsv) and [takes.tsv](campaigns/soul/soul5/takes.tsv). Nobody has played whole campaigns
 with all of them yet, and balance is a first guess.
 
 """

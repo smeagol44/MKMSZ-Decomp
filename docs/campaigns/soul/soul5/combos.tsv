@@ -1,0 +1,106 @@
+character	combo	hits	damage
+baraka	high-punch, high-punch, high-punch (away), high-punch (toward)	4 of 4	16, 10, 10, 7
+baraka	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+baraka	high-kick, high-kick, high-punch, high-punch (away), high-punch (toward)	5 of 5	18, 7, 10, 10, 7
+classic-sub-zero	high-punch, high-punch, low-punch (down), high-punch (down)	4 of 4	16, 7, 7, 7
+classic-sub-zero	high-punch, high-punch, low-kick, high-kick (away), low-kick (toward)	5 of 5	16, 7, 7, 7, 10
+classic-sub-zero	high-kick, high-kick (away), low-kick (toward)	3 of 3	18, 7, 10
+cyber-smoke	high-punch, high-punch, low-kick, high-kick, low-punch	5 of 5	16, 7, 7, 7, 10
+cyber-smoke	high-punch, high-punch, high-kick	3 of 3	16, 7, 10
+cyber-smoke	high-punch, high-punch, low-punch	3 of 3	16, 7, 10
+cyber-smoke	high-kick, high-kick, low-punch	3 of 3	18, 7, 10
+cyrax	high-punch, high-punch, low-punch	3 of 3	16, 7, 10
+cyrax	high-punch, high-punch, high-kick, high-punch, high-kick, high-kick (away)	6 of 6	16, 7, 7, 7, 7, 10
+cyrax	high-kick, high-kick, high-kick (away)	3 of 3	18, 7, 10
+ermac	high-punch, high-punch, low-punch (away), high-kick, low-kick	5 of 5	16, 7, 7, 7, 10
+ermac	high-punch, high-punch, low-punch (away), low-punch	4 of 4	16, 7, 7, 7
+ermac	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+ermac	high-kick, low-punch	2 of 2	18, 7
+jade	high-punch, high-punch, low-punch (down), low-kick, high-kick, low-kick, high-kick (away)	7 of 7	16, 7, 7, 7, 7, 7, 10
+jade	high-punch, high-punch, low-punch (down), high-punch (down)	4 of 4	16, 7, 7, 7
+jade	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+jax	high-punch, high-punch, low-punch, low-punch, high-punch (away)	5 of 5	16, 7, 7, 7, 5
+jax	high-kick, high-kick, high-kick (away)	3 of 3	18, 7, 10
+jax	high-kick, high-kick, high-punch (down), high-punch, low-punch, low-punch, high-punch (away)	7 of 7	18, 7, 7, 7, 7, 7, 5
+johnny-cage	high-punch, high-punch, low-punch, low-punch (down)	4 of 4	16, 7, 7, 7
+johnny-cage	high-kick, low-kick, high-kick, low-kick, low-kick	5 of 5	18, 7, 7, 7, 10
+kabal	high-punch, high-punch, high-kick, high-kick (away)	4 of 4	16, 10, 7, 10
+kabal	high-punch, high-punch, high-punch (down)	3 of 3	16, 10, 7
+kabal	high-punch, high-punch, low-punch (down), high-punch (down)	4 of 4	16, 10, 10, 7
+kabal	high-kick, low-kick, high-kick (away)	3 of 3	18, 7, 10
+kabal	high-kick, low-kick, high-kick, high-kick (away)	4 of 4	18, 7, 10, 10
+kabal	high-kick, low-kick, high-punch, high-punch, high-kick, high-kick (away)	6 of 6	18, 7, 10, 10, 7, 10
+kabal	high-kick, low-kick, high-punch, high-punch, high-punch (down)	5 of 5	18, 7, 10, 10, 7
+kabal	high-kick, low-kick, high-punch, high-punch, low-punch (down), high-punch (down)	6 of 6	18, 7, 10, 10, 10, 7
+kano	high-punch, high-punch, high-kick, low-kick, high-kick (away)	5 of 5	16, 7, 7, 7, 10
+kano	high-punch, high-punch, low-punch (down), high-punch (down)	4 of 4	16, 7, 7, 7
+kano	high-punch, high-punch, low-punch	3 of 3	16, 7, 7
+kano	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+kano	high-kick, low-punch (down), high-punch (down)	3 of 3	18, 7, 7
+kano	high-kick, low-punch	2 of 2	18, 7
+khameleon	high-punch, high-punch, low-punch (away), high-punch (toward)	4 of 4	16, 10, 10, 7
+khameleon	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+kitana	high-punch, high-punch, low-punch (away), high-punch (toward)	4 of 4	16, 10, 10, 7
+kitana	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+kung-lao	high-punch, low-kick, high-kick (away)	3 of 3	16, 7, 10
+kung-lao	high-punch, low-punch, high-punch, low-punch, low-kick, low-kick, high-kick	7 of 7	16, 7, 7, 7, 7, 7, 10
+kung-lao	high-kick, low-kick, high-kick	3 of 3	18, 7, 10
+liu-kang	high-punch, high-punch, low-punch (away)	3 of 3	16, 7, 7
+liu-kang	high-punch, high-punch, low-punch, low-kick, low-kick, high-kick, low-kick	7 of 7	16, 7, 7, 7, 10, 7, 10
+liu-kang	high-punch, low-kick, low-kick, high-kick, low-kick	5 of 5	16, 7, 10, 7, 10
+liu-kang	high-kick, low-kick, high-kick, low-kick	4 of 4	18, 10, 7, 10
+mileena	high-punch, high-punch, high-kick, high-kick, low-kick (up), high-kick (up)	6 of 6	16, 7, 7, 7, 7, 10
+mileena	high-punch, high-punch, high-kick, high-kick, low-kick	5 of 5	16, 7, 7, 7, 7
+mileena	high-punch, high-punch, low-punch (up), low-punch (down)	4 of 4	16, 7, 7, 7
+mileena	high-kick, high-kick, low-kick (up), high-kick (up)	4 of 4	18, 7, 7, 10
+mileena	high-kick, high-kick, low-kick	3 of 3	18, 7, 7
+nightwolf	high-punch, high-punch, low-punch, high-kick	4 of 4	16, 7, 7, 10
+nightwolf	high-kick, high-punch, high-punch, low-punch, high-kick	5 of 5	18, 7, 7, 7, 10
+nightwolf	high-kick, high-kick, high-kick (away)	3 of 3	18, 7, 10
+noob-saibot	high-punch, high-punch, low-punch, high-kick	4 of 4	16, 7, 7, 7
+noob-saibot	high-kick, low-kick, low-kick, low-kick	4 of 4	18, 7, 7, 10
+rain	high-punch, high-punch, low-punch, high-punch	4 of 4	16, 7, 7, 10
+rain	high-kick, high-kick, low-kick, high-kick	4 of 4	18, 7, 7, 7
+rain	high-kick, high-kick, low-punch, high-punch	4 of 4	18, 7, 7, 10
+rayden	high-punch, high-punch, low-punch, low-punch	4 of 4	16, 7, 7, 7
+rayden	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+rayden	high-kick, low-kick, high-kick (away)	3 of 3	18, 7, 10
+reptile	high-punch, high-punch, high-kick, high-kick (away)	4 of 4	16, 7, 7, 10
+reptile	high-punch, high-punch, low-punch (down)	3 of 3	16, 7, 7
+reptile	high-kick, high-kick, high-kick (away)	3 of 3	18, 7, 10
+scorpion	high-punch, high-punch, high-kick, high-kick (away)	4 of 4	16, 7, 7, 10
+scorpion	high-punch, high-punch, low-punch (up)	3 of 3	16, 7, 10
+scorpion	high-kick, high-kick, low-kick, low-kick	4 of 4	18, 7, 7, 10
+sektor	high-punch, high-punch, high-kick, high-kick (away)	4 of 4	16, 7, 7, 10
+sektor	high-punch, high-punch, high-kick, high-kick, high-kick (away)	5 of 5	16, 7, 7, 7, 10
+sektor	high-punch, high-punch, low-punch (down)	3 of 3	16, 7, 7
+sektor	high-kick, high-kick	2 of 2	18, 10
+shang-tsung	high-punch, high-punch, low-punch, high-kick (away)	4 of 4	16, 7, 7, 10
+shang-tsung	high-kick, high-punch, high-punch, low-punch, high-kick (away)	5 of 5	18, 7, 7, 7, 10
+shang-tsung	high-kick, high-kick, high-kick (away)	3 of 3	18, 7, 10
+sheeva	high-punch, high-punch, low-punch, high-kick, high-kick, low-kick, high-kick (away)	7 of 7	16, 10, 10, 7, 10, 7, 10
+sheeva	high-punch, high-punch, low-punch, high-kick, high-kick, high-punch (away), high-punch (toward)	7 of 7	16, 10, 10, 7, 10, 10, 7
+sheeva	high-punch, high-punch, low-punch, high-punch (toward)	4 of 4	16, 10, 10, 7
+sheeva	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 10, 7, 10
+sheeva	high-kick, high-kick, high-punch (away), high-punch (toward)	4 of 4	18, 10, 10, 7
+sindel	high-punch, high-punch, low-punch, high-kick	4 of 4	16, 10, 10, 10
+sindel	high-punch, high-punch, high-punch (down)	3 of 3	16, 10, 7
+sindel	high-kick, high-punch, high-punch, low-punch, high-kick	5 of 5	18, 10, 10, 10, 10
+sindel	high-kick, high-punch, high-punch, high-punch (down)	4 of 4	18, 10, 10, 7
+sindel	high-kick, high-kick, high-kick (away)	3 of 3	18, 7, 10
+smoke	high-punch, high-punch, high-kick, high-kick (away)	4 of 4	16, 7, 7, 10
+smoke	high-punch, high-punch, low-punch (up)	3 of 3	16, 7, 10
+smoke	high-kick, high-kick, low-kick, high-kick (away)	4 of 4	18, 7, 7, 10
+smoke	high-kick, low-punch (down), high-punch (down)	3 of 3	18, 7, 7
+smoke	high-kick, low-punch	2 of 2	18, 7
+sonya	high-punch, high-punch, low-punch (up)	3 of 3	16, 7, 7
+sonya	high-punch, high-punch, low-punch, high-punch (away)	4 of 4	16, 7, 7, 10
+sonya	high-kick, high-kick, high-kick (away)	3 of 3	18, 7, 10
+sonya	high-kick, high-kick, high-punch, high-punch, low-punch (up)	5 of 5	18, 7, 7, 7, 7
+sonya	high-kick, high-kick, high-punch, high-punch, low-punch, high-punch (away)	6 of 6	18, 7, 7, 7, 7, 10
+sonya	high-kick, high-punch, high-punch, low-punch (up)	4 of 4	18, 7, 7, 7
+sonya	high-kick, high-punch, high-punch, low-punch, high-punch (away)	5 of 5	18, 7, 7, 7, 10
+stryker	high-punch, high-punch, low-punch	3 of 3	16, 7, 7
+stryker	high-kick, high-punch, high-punch, low-punch	4 of 4	18, 7, 7, 7
+stryker	high-kick, low-kick, low-punch (away), high-kick (away)	4 of 4	18, 7, 7, 10
+stryker	high-kick, low-kick, high-kick (away)	3 of 3	18, 7, 10

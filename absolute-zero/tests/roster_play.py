@@ -120,7 +120,7 @@ def moves(player, name):
     good, lines = True, []
     for move in read(player.folder / name / "character.json")["moves"]:
         made = read(player.folder / name / "moves" / f"{move}.json")
-        ways = [(walk, []) for walk in (344, 336, 320, 300, 326, 350, 354, 358)] + [(340, [(30, 0)])]
+        ways = [(walk, []) for walk in (344, 336, 320, 300, 326, 350, 354, 358, 346, 340, 348, 330)] + [(340, [(30, 0)])]
         if made.get("only_in_air"):
             ways = [(walk, [(3, 0x1000), (wait, 0)]) for wait in (18, 14, 3) for walk in (300, 330, 344, 350)]
         if "grab" in made:
@@ -154,7 +154,8 @@ def combos(player, name):
     trees, lines, good = read(player.folder / name / "character.json").get("combos", {}), [], True
 
     def play(place, string):
-        tape = [(WAIT, 0), (240, WAY["forward"]), (4, 0)]  # until the first enemy is there, who hasn't seen him
+        rest, walk = walked(player, name, 260)
+        tape = [(WAIT + rest, 0), (walk, WAY["forward"]), (4, 0)]  # until the first enemy is there, who hasn't seen him
         first = length(tape) - 1
         put = ("--put", f"{first}:{STANDS - place}:0")
         for press, when, space in string:
@@ -184,8 +185,8 @@ def combos(player, name):
     for press, options in trees.items():
         if isinstance(options, list):
             # Where the first two blows are one string, whose second takes less, and nobody guards.
-            begins = [(press, "", 7), (options[0]["press"], options[0].get("when", ""), 10)]
-            place = next((p for p in NEAR if len(hits := play(p, begins)) > 1 and 5 < hits[0] > hits[1]), NEAR[0])
+            second = (options[0]["press"], options[0].get("when", ""), 10)
+            place = next((p for space in SPACES for p in NEAR if len(hits := play(p, [(press, "", space), second])) > 1 and 5 < hits[0] > hits[1]), NEAR[0])
             follow(place, options, [(press, "", 10)], press)
     return good, lines
 

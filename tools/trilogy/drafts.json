@@ -3,7 +3,8 @@
     "ice": {"waits": true, "reaction": "freeze", "reach": {"strike": 0}, "change": [{"do": "motion", "nth": -1, "outer": true, "drop": ["until", "hit", "blocked"]}]}
   },
   "cyber-smoke": {
-    "invisibility": {"by_hand": true}
+    "invisibility": {"by_hand": true},
+    "spear": {"by_hand": true}
   },
   "ermac": {
     "teleport-punch": {"base": "hit"}
@@ -52,6 +53,7 @@
     "shadow": {"reaction": "shadow"}
   },
   "rain": {
+    "lightning": {"by_hand": true},
     "orb": {"waits": true}
   },
   "rayden": {

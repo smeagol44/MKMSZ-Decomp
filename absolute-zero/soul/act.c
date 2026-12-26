@@ -792,7 +792,8 @@ enum { M_POSE, M_LEFT, M_TICK, M_PICTURE, M_X, M_Y, M_GRAVITY, M_LATE, M_SUM_X, 
 enum { MOTION_OVER, MOTION_GOES, MOTION_STRIKES };
 
 /* What to add to each tick's way so that the motion ends as far from the
- * nearest enemy in front of him as it wants. */
+ * nearest enemy in front of him as it wants, or that it is there by the tick
+ * in which it wants to be. */
 static int32_t motion_aim(Act *x, const int32_t *q)
 {
     enum { RANGE = 320, MOST_OFF = 200 * 256 };
@@ -804,8 +805,10 @@ static int32_t motion_aim(Act *x, const int32_t *q)
     for (const SoulStep *p = &x->cast->book[q[MOTION_POSES]]; p->form != SOUL_NONE; ++p) {
         if (p->v[POSE_TURN]) side = -side;
         if (p->v[POSE_X] != SAME) speed = side * p->v[POSE_X];
-        way += side * p->v[POSE_SHIFT_X] + p->v[POSE_TICKS] * (speed / 128);
-        ticks += p->v[POSE_TICKS];
+        const int32_t rest = q[MOTION_AIM_TICKS] ? q[MOTION_AIM_TICKS] - ticks : p->v[POSE_TICKS];
+        const int32_t takes = rest < p->v[POSE_TICKS] ? rest : p->v[POSE_TICKS];
+        way += side * p->v[POSE_SHIFT_X] + takes * (speed / 128);
+        ticks += takes;
     }
     const int32_t between = left ? W(a + A_X) - W(enemy + A_X) : W(enemy + A_X) - W(a + A_X);
     int32_t off = between + q[MOTION_AIM] - way;

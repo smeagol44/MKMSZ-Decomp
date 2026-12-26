@@ -5,6 +5,7 @@
     compare.py TAKES MKMSZ_IMAGE PACKAGES WORK --json FILE                 all that was measured
     compare.py TAKES MKMSZ_IMAGE PACKAGES WORK --receipt FILE              times and results without any of
                                                                           the games' data, for matrix.py
+    compare.py TAKES MKMSZ_IMAGE PACKAGES WORK --ordinary FILE             the same of blows, movement and combos
 
 TAKES is absolute-zero/tests/takes.c, WORK the folder of record.py. All times are steps of the simulation,
 30 in a second, which are two ticks of the Trilogy. Places are dots, from where the fighter
@@ -754,8 +755,8 @@ def takes_of(args, names, workers=None):
     return {name: takes for name, _, takes in done}, {name: known for name, known, _ in done}
 
 
-def receipt(path, out, known):
-    """One line for each take: when the move began after its command, first struck, first hurt and ended, there and here."""
+def receipt(path, out, known, ordinary=False):
+    """What everybody has, or the moves. One line for each take: when the move began after its command, first struck, first hurt and ended, there and here."""
 
     def pair(a, b):
         return "\t".join("-" if v is None else number(v) for v in (a, b))
@@ -764,14 +765,19 @@ def receipt(path, out, known):
     for name, takes in sorted(out.items()):
         for take, m in takes.items():
             move, case = take.split("/")
-            if move in ("basic", "combo"):
+            if take.startswith(EVERYBODY) != ordinary:
                 continue
-            said = faults(m, case, known[name])
+            said = faults(m, case, known[name], ordinary)
+            if move == "combo":
+                hits = [[h[0] for h in side] for side in m["hits"]]
+                first = pair(*(h[0] if h else None for h in hits))
+                lines.append("\t".join([name, move, ", ".join(m["string"]), "-\t-", first, first, pair(*(h[-1] if h else None for h in hits)), "; ".join(said) or "nothing"]))
+                continue
             times = ["-\t-"] * 4
             if m["seen"] and m["began"]:
                 first = [side[0] if side else None for side in m.get("strike", (None, None))]
                 hurt = [side[0][0] if side else None for side in m["damage"]]
-                times = [pair(*v) for v in (m["onset"], first, hurt, m["length"])]
+                times = [pair(*v) for v in (m.get("onset") if m.get("onset") and not ordinary else (None, None), first, hurt, m["length"])]
             lines.append("\t".join([name, move, case, *times, "; ".join(said) or "nothing"]))
     Path(path).write_text("\n".join(lines) + "\n")
 
@@ -782,6 +788,8 @@ def table(args):
         Path(args.json).write_text(json.dumps(out, indent=1))
     if args.receipt:
         receipt(args.receipt, out, known)
+    if args.ordinary:
+        receipt(args.ordinary, out, known, True)
     good = every = 0
     for name, takes in out.items():
         for take, m in takes.items():
@@ -807,8 +815,9 @@ def main():
     parser.add_argument("--basics", action="store_true")
     parser.add_argument("--json")
     parser.add_argument("--receipt")
+    parser.add_argument("--ordinary")
     args = parser.parse_args()
-    if args.table or args.json or args.receipt:
+    if args.table or args.json or args.receipt or args.ordinary:
         return table(args)
     theirs = reference(args, args.fighter)
     wanted = [t for t in theirs if not args.moves or t in args.moves or t.split("/")[0] in args.moves]

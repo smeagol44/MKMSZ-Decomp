@@ -6,7 +6,7 @@ moves in open formats. Adding or changing one needs a text editor and a paint
 program, not a compiler. [SOUL I](campaigns/soul/soul1.md) reports how it was made
 and checked, [SOUL II](campaigns/soul/soul2.md) how it learned the rest of the
 Trilogy's fighters, [SOUL III](campaigns/soul/soul3.md) how they stand, climb and
-are kept up to date, and [SOUL IV](campaigns/soul/soul4.md) how close their moves are to the original. [All of them with their moves](soul-characters.md).
+are kept up to date, [SOUL IV](campaigns/soul/soul4.md) how their moves are compared with the original, and [SOUL V](campaigns/soul/soul5.md) how close they and everything else are now. [All of them with their moves](soul-characters.md).
 
 * [Install and play](#install-and-play)
 * [Make a character](#make-a-character)
@@ -156,13 +156,14 @@ lies around its place. The strikes, projectiles and effects of a fighter with an
 | `powers` | For each power of the game: `icon` (a picture of 28 by 28 dots, `"stock"` or `"empty"`) and `help` (parts, each a list of lines of up to 19 capital letters, `"stock"` or `"empty"`) |
 | `keeps` | Moves of Sub-Zero that he keeps: `spine-rip`, `polar-blast`, `freeze-on-contact`, `ice-clone`, `ice-blast` |
 | `needs` | `{"super-slide": "freeze-on-contact"}`: a power that opens with another one |
-| `voices` | `attack` (2), `hit` (4), `launched` (2), `jump`, `swept`, `landing`, `slide`: one sound or a list |
+| `voices` | Any of `attack` (2), `hit` (4), `launched` (2), `jump`, `swept`, `landing`, `slide`: one sound or a list |
 | `throw_sounds` | `reach`, `throw`, `release` |
 | `combos` | `high-punch` and `high-kick`: what may follow, as a tree. Without them he has Sub-Zero's. |
 | `outfit` | The body colors that an outfit changes, and which of `red`, `green` and `blue` is his own |
 | `overdrive` | Colors and time of the pulse for Polar Blast's Cryo Overdrive |
 | `puffs` | An effect that he gives off in bursts, like smoke |
-| `run_rate` | Steps for each picture while running |
+| `run_rate` | Steps for each picture while he runs |
+| `walk` | How he walks: `forward` and `back` in dots for each step, 1 to 10, and `forward_rate` and `back_rate`, the steps for each picture, 1 to 20. What is missing is Sub-Zero's: 4.4 dots forward and 3 back |
 | `stance_rate` | Steps for each picture of the stance, 1 to 20. Without it 3 |
 | `strikes` | How far his ordinary blows reach, as a `box` for each of `high-punch`, `low-punch`, `high-kick`, `low-kick`, `roundhouse`, `sweep-kick`, `uppercut`, `duck-punch`, `duck-low-kick`, `duck-high-kick`, `jump-kick`, `jump-punch`, `flip-punch` and `flip-kick`. What is missing is Sub-Zero's. Damage and reaction stay the game's. The game looks at nine points of a box, so one wider than 60 dots has gaps between them. The edge farthest ahead may lie up to 48 dots beyond the width |
 | `ground` | How many dots his place lies above the ground, 60 to 200. Usually 119. Each of the Trilogy's fighters has his own, from 112 to 132 |
@@ -175,7 +176,7 @@ to everybody from the start.
 
 ### animations.json
 
-Each name has up to eight phases, and each phase is a list. The game asks for the
+Each name has up to 32 phases, and each phase is a list. The game asks for the
 player's states by name: `stance`, `walk-forward`, `jump`, `high-punch`, `throw` and
 so on. A state that is missing falls back to `stance`. `combo-2`, `combo-3` and `combo-4` are
 room for more pictures of combos. `impaled` is for Earth's spikes and is the end of `knockdown` without it.
@@ -194,7 +195,7 @@ a loop stays on its last picture.
 | `{"quick": "stance-1"}` | The same, and on to the next item in the same step |
 | `{"loop": 0}` | Back to an item of this phase, counted from 0 |
 | `{"go": ["low-punch", 1, 0]}` | To an item of a phase of another animation |
-| `{"move": 3}`, `{"rate": 2}`, `{"sound": "step"}`, `{"do": "flip"}` | Moves him forward, changes the pace, plays a sound, turns him |
+| `{"move": 3}`, `{"rate": 2}`, `{"sound": "step"}`, `{"do": "flip"}` | Moves him forward, changes the pace, plays a sound of his (any number of them, also one with `any`), turns him |
 
 `"run-start": "run"` gives an animation a second name.
 
@@ -257,7 +258,7 @@ not two together.
 | `move`, `stop`, `pass`, `hover` | Forward at a speed; no longer; through fighters, or without falling, for one step |
 | `leap` | A jump with `y` and `gravity`, and `forward` (where he looks) or `x` (away from the nearest enemy, as the game counts it). Optionally `steer`, a `strike` with `strike_when` (`rising`, `falling` or `always`), `back_x` and `back_y` for the way back after it touched somebody, and another gravity after a block |
 | `sink`, `rise`, `behind`, `above` | Into the ground, out of it, to the enemy's other side (`distance`, below 0 for this side, `height`, and `"turns": false` to look on), and over the enemy at a `height` |
-| `steer` | The pad moves him through the air for one step, with `x` and `y` for the speed. `climb` lets him rise, up to the `ceiling`. |
+| `steer` | The pad moves him through the air for one step, with `x` and `y` for the speed. `climb` lets him rise, up to the `ceiling`. With `about`, a height above the floor, he sways when nobody steers: `lift` draws him up while he is below it, `sink` down while he is above. |
 | `shield` | Nothing touches him for so many `steps`. He may `blink`. `sound` is heard after `sound_after` steps and then every `sound_every`. |
 | `strike` | Tests a box for some steps. `every_step`, `hit` and `blocked` are lists of steps. |
 | `throw`, `hold` | A projectile; something that is in his hands until then |
@@ -297,7 +298,8 @@ a recording of the original, and the way to say exactly what happens when.
 | `hit`, `blocked` | Steps in place of the rest once it has hit, or met a guard |
 | `lands` | It ends when he reaches the ground |
 | `passes` | He goes through others |
-| `aim` | He travels so far that he ends at this distance from the enemy |
+| `aim` | He travels so far that he ends at this distance from the enemy, up to 100 dots farther or less far than his speeds say |
+| `aim_ticks` | He is there after so many ticks and goes on as fast, for a motion with `lands` that has ticks to spare |
 | `keeps` | The nearest that he comes to the enemy, as if the bodies pushed each other |
 | `climbs` | How strongly he flies up or down toward the enemy's height |
 | `meets` | `hit` begins at this distance from the enemy, without a strike |
@@ -321,16 +323,20 @@ optionally `checks` (boxes for the first pictures, before it flies), `trail`, `h
 
 | `through`, `blocked_x`, `blocked_y` | flies on after a hit; bounces off a guard with these speeds |
 | `turned` | shows its picture, and strikes, the other way round |
-| `strike_from`, `delay` | can hit only from this step on; appears so many steps later |
+| `strike_from`, `strike_until`, `delay` | can hit only from this step on, and until this one; appears so many steps later |
 | `speed_for` | is thrown slower at an enemy who is nearer than so many dots |
 | `rolls`, `floor_sound`, `floor_sound_2` | keeps so many percent of its speed at each touch of the ground, and what is heard at the first and the later ones |
-| `hum`, `hum_every` | is heard again after so many steps, halves included |
+| `hum`, `hum_every`, `hum_at` | is heard again after so many steps, halves included, or once in this step |
+| `wrap_at` | with `wrap`, leaves the screen so many dots from its middle and comes in at the other edge |
+| `y_speeds` | goes up or down with a speed for each step, like `speeds` |
+| `blocked_at` | bounces off a guard from here, `[x, y]` beside its place |
 
 `checks` may say at which `step` each box counts. `rope` may have `"waits": false`, so that he goes on before it is back.
 `homing` may have `hits_on_arrival`.
 
 `impact` is what is left at a hit. It lies where the projectile or the `enemy` was (`at`), `x` and `y` beside it, and may `follow` the enemy, be `turned`, or
-go on with a `speed` for `speed_steps`. `sound` is heard at a hit and `blocked_sound` at a guard; `only_hits` shows nothing at a guard. `away_x`, `away_y`, `away_at`,
+go on with a `speed` for `speed_steps`. `sound` is heard at a hit and `blocked_sound` at a guard; `only_hits` shows nothing at a guard, `blocked_x` puts it elsewhere there, and
+`blocked_from` leaves out so many of its steps. `away_x`, `away_y`, `away_at`,
 `away_turned` and `away_sound` send the art's `away` pictures off from there.
 
 `at` is where it starts, seen from his place. A picture that was drawn together with a pose has that in
@@ -344,14 +350,14 @@ one who guards takes the `blocked_damage`. The reaction is one of the game's (`h
 | `do` | The enemy |
 |---|---|
 | `knockback` | flies with `x`, `y` and `gravity` |
-| `stagger` | slides back with `push` for `steps`, and may `blink` |
+| `stagger` | slides back with `push` for `steps`, and may `blink`. `at` brings him to this distance first. With `gravity`, somebody who is hit in the air slides on his level and falls then |
 | `stand` | stands still for `steps` |
 | `carried` | hangs on the attacker |
 | `shocked` | is held in front of him, swaying |
 | `reeled` | is pulled in, then dazed |
 | `led` | is put at each of the `places` in turn, for `ticks`, seen from him who holds him: `x`, `y`, a `pose` (`same`, `hit`, `fall`, or the `next` one of a fall), and `damage` and `sound` there. Then falls with `x`, `y` and `gravity`. `alone` counts the places from where the enemy was. `faces_him` turns the enemy |
 | `lifted` | goes up to a `height` with the speed `rise`, may hang there for `steps` with some `sway`, and falls with `x`, `y` and `gravity`. `drift` moves the enemy sideways from step `drift_from` on |
-| `dazed` | stands helpless for `steps`. May `sway`, or turn around every `spin` steps. |
+| `dazed` | stands helpless for `steps`. May `sway`, or turn around every `spin` steps. With `push` he is thrown back first, and `pull` draws him near again, faster in every step, up to the distance `stop` |
 
 `stagger` and `dazed` may have a `sound`, first after `sound_after` steps and then every `sound_every`.
 A projectile and a strike may say `"blocked_damage": 0`.
@@ -393,7 +399,7 @@ which move, and what his sounds are. Sektor, Reptile, Rayden and Cyber Smoke go 
 [recipe.py](../absolute-zero/soul/fighters/recipe.py) with a description of the MKMSZ-Randomizer.
 Special moves, projectiles, reactions and the reach of ordinary blows are measured in the running original and written by
 [drafter.py](../tools/trilogy/drafter.py) and [normals.py](../tools/trilogy/normals.py), after `roster.py` and `poses.py`. [compare.py](../tools/trilogy/compare.py) lays
-the result beside the original ([how](campaigns/soul/soul4.md#how-a-move-is-compared)).
+the result beside the original ([how](campaigns/soul/soul4.md#how-a-move-is-compared), [blows and combos](campaigns/soul/soul5.md#blows-movement-and-combos)).
 [matrix.py](../absolute-zero/soul/fighters/matrix.py) writes the [table](soul-characters.md) of everybody.
 
 **Another donor game** needs an extractor that writes the same package. Nothing after
