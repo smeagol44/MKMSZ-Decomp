@@ -1,8 +1,10 @@
 # Continuous integration
 
 See [the iteration guide](iteration.md) for local checks and [Atlas VI](../campaigns/atlas/atlas6.md)
-for current measurements. Every workflow uses a checkout without private
-media. Only Verify and the tracker run on every PR targeting main.
+for current measurements. [Atlas VII](verification.md) sets the scope of
+necessary evidence; CI handles routine automated suites without requiring
+developers or reviewers to duplicate them. Every workflow uses a checkout
+without private media. Verify and the tracker run on every PR targeting main.
 
 | Workflow | When it runs | Jobs |
 |---|---|---|
@@ -12,10 +14,19 @@ media. Only Verify and the tracker run on every PR targeting main.
 | [Archipelago](../../.github/workflows/archipelago.yml) | client, world, shared build and workflow paths | `multiworlds`, `windows-certificates` |
 | [Release](../releases.md) | release paths on a PR or explicit dispatch | plan, Verify, Native checks, Archipelago, assembly and owner-authorized publication only |
 
-A new push to a pull request cancels that pull request's runs that are still
-going. Runs on `main` are never cancelled, so every merge is verified. A branch
-without a pull request is not checked; open a draft pull request, or start the
-workflow by hand with **Run workflow**, which always measures afresh.
+A new push to a pull request cancels its superseded ordinary runs. Main
+runs are never cancelled. Open a draft PR for CI feedback and continue other
+nonoverlapping work while checks run. Do not wait on every draft checkpoint
+or independently repeat passed jobs. Use the final candidate's workflow
+summary, inspect failures or suspicious evidence, and use the existing
+manual dispatch to cover a relevant workflow not triggered by its paths.
+Standalone native README edits do not trigger Native checks; isolated chime,
+decor and typeface implementation edits use Native CI instead of the AP
+real-server matrix; the full release
+workflow still calls every suite. Workflow scope is not a pass or a waiver
+of a relevant check. A read-only release rehearsal that covers the same
+candidate and jobs is sufficient evidence for those jobs, not a reason to
+repeat them manually; it cannot excuse a real failure.
 
 ## What each job checks
 

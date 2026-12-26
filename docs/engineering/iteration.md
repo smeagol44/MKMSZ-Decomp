@@ -73,31 +73,21 @@ trees, saves, traces, personal settings, game files or extracted data.
 
 ## Integration and final PR validation
 
-1. After a coherent change, build the full affected configuration and run
-   **every** registered test. For desktop work this includes the application.
-   For engine changes also test the independent Byward build. Use bounded
-   parallelism and reduce the worker count on smaller hosts. Keep timing
-   and private runs isolated from load and one another.
+Follow [the verification policy](verification.md). Run the smallest meaningful
+regression locally, including private tests CI cannot perform where relevant.
+Push a coherent revision and let the applicable GitHub Actions suites run.
+Continue independent work in another worktree while CI runs; don't watch its
+logs or rerun a green job locally. Only inspect failed, unexpected or incomplete
+results, or evidence needed to establish a new claim.
 
-   ```sh
-   cmake --build "$b" --config Release --parallel 4
-   ctest --test-dir "$b" -C Release --parallel 4 --no-tests=error --output-on-failure
-   ```
+For debugging a broad native change, a complete local build and unfiltered CTest
+remain available (`cmake --build "$b" --config Release --parallel 4` and
+`ctest --test-dir "$b" -C Release --parallel 4 --no-tests=error --output-on-failure`).
+These are not extra requirements when the same tests run in CI. Matching changes
+still require the [three-image checks](../targets.md) and retained digest baseline.
 
-2. Before review, run the [applicable checks](../../AGENTS.md), including
-   affected package, replay, comparison and device procedures. For console
-   work retain the [intake and three-image checks](../targets.md). Use
-   the default four workers for `make n64-check` or `JOBS=1` for serial
-   reproduction. Keep `make test`, tracker validation and specialist
-   acceptance checks intact.
-   `make setup` verifies retained compiler archives and extracts the tools
-   again. The three [CI shards](ci.md) together run the suite. Running all
-   three locally in addition to `make test` repeats the same tests.
-3. Check CI for the actual PR revision and base. Follow [tracker policy](../tracker.md).
-   Record which commands ran, skips, failures, inputs and run links. A
-   targeted success is development feedback only. Recheck after integration
-   or a rebase. Reuse a report only via the [audited CI path](ci.md#reuse-of-an-identical-result).
-   Do not infer a pass from a path filter, a cached object or an older revision.
-4. For [releases](../releases.md), Mark uses the exact pinned revision,
-   complete workflows, package audits and read-only rehearsal. Only the
-   owner's explicit release request permits publication.
+Before merge, verify the final tested head/base or establish equivalent inputs
+for any carried evidence. Record the relevant checks, their result and limits
+once in the PR. Do not infer a pass from a path filter, a cached object or an
+unrelated older revision. [Official releases](../releases.md) retain the full
+pinned workflows and package audits and require the owner's explicit request.

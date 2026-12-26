@@ -7,15 +7,16 @@ Resolve N64 code through `config/functions.tsv` by scope and start, then
 `tools/source_tree.py` by unique unit stem. Follow the resident, overlay,
 multi-scope and include layout under `src/n64/`. Keep path moves separate
 from grouping. Preserve profiles and digests, verify every peer and check
-host tools, evidence links and fixtures. Run `python3 tools/source_tree.py`.
-Use [the build checks](docs/targets.md) with a retained baseline for source changes.
-Follow the [iteration guide](docs/engineering/iteration.md). Configure once per
-toolchain and option set, keep the build directory, and start each edit with
-the affected `check-<CTest name>` or Python module. At integration build all
-affected targets and run unfiltered CTest. Retain every applicable final PR
-and private check. Check the current PR revision and report actual skips.
-Only [CI](docs/engineering/ci.md) may reuse audited console reports for
-identical isolated inputs. Never share a private workspace cache.
+host tools, evidence links and fixtures when source ownership changes.
+Follow [Atlas VII's verification policy](docs/engineering/verification.md).
+Choose evidence for the actual diff and its dependencies, using the verified
+merged baseline. Run targeted regressions while editing; let GitHub Actions
+run routine build, test and tracker suites once. Do not duplicate a successful
+check without a concrete reason. Record the tested revision, relevant checks
+and limits in the PR. Reuse verified evidence only when its inputs remain
+unchanged. Keep the [iteration guide](docs/engineering/iteration.md) and
+[build targets](docs/targets.md) as tools, not universal checklists.
+Never share private workspace caches.
 
 Use [domain probes](tools/traces/README.md), the corresponding test package
 and the [campaign archive](docs/README.md#campaign-archive). Keep original
@@ -38,10 +39,10 @@ only once something needs it there. Read
 Use [the device checklist](absolute-zero/RUN.md) for owner verification. Keep
 placement rules and host-only fixtures separate from N64 and PS1 builds.
 Preserve target layout assertions.
-Check the replay digest, timing oracle and CTest. For GPU or input work,
-execute the installed application and distinguish OS, graphics backend,
-container and physical device results. Never infer display latency from
-a submission log. Include no game assets in packages or CI. Keep dependency
+Check replays, timing and CTests when the change can affect them.
+For GPU or input behavior changes, exercise the affected installed application
+path and distinguish OS, graphics backend, container and physical device
+results. Never infer display latency from a submission log. Include no game assets in packages or CI. Keep dependency
 pins and notices with the native build. Owner approval is required before
 introducing a project license or GPL dependency.
 
@@ -75,28 +76,30 @@ player files, media, credentials or process memory to a report. Keep all
 real reports out of version control. For combat and diagnostic changes see
 [the private regressions](absolute-zero/README.md#failure-diagnostics-and-private-reproduction).
 
-For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
+For [campaign work](docs/campaigns/aurora/aurora5.md) select relevant
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all
 overlay calls and measurements on the loaded bank and PC. Keep the stock
 texture group jobs. Live sound requests share gameplay randomness even
 when muted. Keep the Sigma VI recording on its reference policy and
 preserve the separate shared-randomness comparison. Use temporary storage
-for save tests. Run the installed Linux and Steam builds with `--check-audio`.
+for save tests. Check installed audio when audio or packaging changes.
 Keep the Sigma V regression and typed projections in `absolute-zero/practice/project.py`.
-Preserve guest widths and byte order. With the owner's image read-only,
-run `--rom "$ROM"` with `--campaign`, `--temple`, `--solo` and `--duel` in headless
-`--verify` and windowed `--replay`. For Temple changes run the [full trace,
-five retry comparisons and alternate inputs](absolute-zero/README.md#temple-private-regression).
-For actor, wait, contact or resource changes run the [private comparisons
-and stress tests](absolute-zero/README.md#optional-comparison-with-the-original-instructions).
+Preserve guest widths and byte order. With the owner's image read-only, select
+headless or windowed replays and [private probes](docs/engineering/verification.md)
+that exercise the affected behavior. For changes spanning campaign execution,
+run all four stock modes; for a narrow Temple or actor change select the
+relevant [Temple](absolute-zero/README.md#temple-private-regression) or
+[actor and resource](absolute-zero/README.md#optional-comparison-with-the-original-instructions)
+controls. Do not repeat unrelated probes or a successful equivalent run.
 Explain the first divergence before changing expectations.
 [Lifted recovered C](byward/lift/README.md) is generated in the build tree
 from the matching sources. Prefer extending the lifter to hand bridges. Engine
 variables and CMake options start with `BYWARD_`. The old `AURORA_` names are
 refused.
-For stage, engine execution or lifter changes run `lift_compare` with
-`BYWARD_LIFT_VERIFY=strict` for both tapes. Refresh the [campaign
-measurement](tracker/README.md#temple-execution) when its inputs change.
+For changes to stage execution, CPU semantics or lift generation that can
+affect the reference tapes, run strict `lift_compare` for the affected tape(s);
+use both for shared execution or lift changes. Refresh the [campaign
+measurement](tracker/README.md#temple-execution) only when its inputs change.
 When the build says that a layout describes another version of its source,
 run [`derive.py`](absolute-zero/lift/README.md#where-the-rows-come-from) again.
 Keep the media-free CTests and Night Signal window run in CI. Keep images, game
@@ -105,11 +108,18 @@ from independent readiness, matching and physical device checks.
 
 ## Omega campaigns
 
-Read [the Omega handoff](docs/omega-handoff.md) at intake. At the conclusion of every Omega campaign, update it in the closing PR, including research-only campaigns and early stops. Link the report, record what changed the next decision and leave a concrete restart point. Keep proposed work distinct from merged `main`.
+Consult the [Omega handoff](docs/omega-handoff.md) for relevant technical
+context. Update existing handoff sections when a significant result, blocker,
+decision or unfinished assignment changes future work. Ordinary fixes need
+only the PR description and relevant tests; no separate campaign report or
+handoff duplication. Keep proposed work distinct from merged `main`.
 
 ## Project tracker
 
-Before opening or updating every PR, read [docs/tracker.md](docs/tracker.md). If the PR affects tracker metrics or evidence, update the canonical data or receipts and run the documented tracker validation. Never hand-edit generated counters. State the tracker impact or "Tracker: no metric impact" in the PR. Preserve all existing verification and review rules.
+Follow [docs/tracker.md](docs/tracker.md). If metrics, evidence or supported
+targets change, update canonical inputs and let tracker CI validate them.
+Never hand-edit generated counters. State tracker impact or "Tracker: no
+metric impact" once in the PR; no new receipt for unrelated work.
 
 ## Versioning and releases (Atlas IV)
 

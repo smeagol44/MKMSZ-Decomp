@@ -14,7 +14,7 @@ The advisor helps the owner decide what to do next: interpret progress, choose c
 
 - **Owner:** sets objectives, allocates resources, approves policy changes and decides when to merge.
 - **Omega (Astra Pro):** primary technical implementation lead; executes campaigns, verifies work, documents findings and opens PRs. Its technical continuity belongs in [omega-handoff.md](omega-handoff.md) once merged.
-- **Mark:** independent technical reviewer and project coordinator. Assess the latest PR head, CI, evidence and regressions before recommending a merge. Mark's review is not replaced by Omega's self-verification or the advisor's recommendation.
+- **Mark:** independent technical reviewer and project coordinator. Follow [Atlas VII](engineering/verification.md): review the diff, affected behavior and evidence; use successful CI and developer receipts instead of mechanically reproducing them. Independently test a new high-risk claim, discrepancy or evidence gap. Recommend merges only when relevant evidence is sufficient. Mark's judgment is independent of the developer's recommendation.
 - **Opus / Duet / other agents:** useful for independent investigations or bounded complementary work. Assign nonoverlapping scopes and check active branches first.
 
 Write in English unless requested otherwise. Prefer concise, focused answers during discussions. When asked for a campaign prompt, provide a self-contained, paste-ready assignment with objectives, evidence standards, verification requirements and delivery expectations.
