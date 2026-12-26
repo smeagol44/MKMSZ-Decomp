@@ -89,8 +89,12 @@ def check(case):
         return f"{label} missing launch or landing"
     if scene == "Fortress":
         # Only string two takes the ordinary disarming kick path.
-        if min(height) != (-80 if index == 1 else -117) or not any(r[4] == "503" for r in rows):
-            return f"{label} wrong airborne reaction"
+        flight = [(int(r[2]), int(r[5])) for r in rows if r[4] == "503" and int(r[5]) < 0]
+        # A recording ending on the first airborne tick must still agree
+        # with the pre-fix simulation. Drop once, on the next frame read.
+        start = [(14, -20)] if index == 1 else [(armed, -25), (14, -46)]
+        if flight[:len(start)] != start or min(height) != (-80 if index == 1 else -117):
+            return f"{label} wrong airborne reaction {flight[:2]}"
     if (kinds != expected or hits < required or not any(r[1] == "116" for r in rows)
             or f"steps {total} " not in result.stdout or "missing 0" not in result.stdout):
         return f"{label} unexpected {kinds}, {hits} blows, {list(dict.fromkeys(hp))}"
