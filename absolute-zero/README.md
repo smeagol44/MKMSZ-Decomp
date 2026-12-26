@@ -167,6 +167,29 @@ python3 absolute-zero/tests/strides.py "$b/takes" "$ROM" "$HOME/.local/share/Abs
 python3 absolute-zero/archipelago/tests/player_files.py "$AP_ROOT" "$b/player_files"
 ```
 
+### Failure diagnostics and private reproduction
+
+See [Report a problem](RUN.md#report-a-problem) for the player path. From
+the repository root with the desktop tests built, set `b` to the build
+directory and `cast` to a disposable extracted roster. Use fresh local
+images and keep all output private.
+
+```sh
+"$b/soul" extract "$DONOR" "$cast"
+python3 absolute-zero/tests/disarm.py "$b/probe" "$ROM" "$cast"
+python3 absolute-zero/tests/sentinel.py "$b" "$ROM" "$cast"
+python3 absolute-zero/tests/reproduce.py "$REPORT" "$b/probe" "$ROM" --roster "$cast"
+```
+
+The third line deliberately aborts a **child** on Linux with core dumps
+disabled. Use an available SDL video driver with Vulkan. The last line
+reads an existing controlled failure. Add `--incident crash` for an
+unexpected termination. Use a matching private seed and rules for
+Randomizer. See [Sentinel I](../docs/campaigns/sentinel/sentinel1.md) for
+the limits and the shorter checkpoint 2 input sequence. The probe reports
+which pre-step digest first disagrees and returns a failure if a guest
+error recurs.
+
 ### Campaign private regression
 
 From the repository root, after building with the lift enabled, use a

@@ -109,7 +109,11 @@ is the application. **The dependency goes one way**, and `python3
 tools/boundaries.py` fails on anything else. `native/` is gone, `AURORA_*`
 options and variables are now `BYWARD_*`, and old ones are refused. A
 [table](campaigns/atlas/atlas3.md#where-everything-went) translates older notes.
-The behavior is that of `5c42a8c`. Gameplay fidelity is Aurora VI's.
+For a stop, start with the [Sentinel I procedure](campaigns/sentinel/sentinel1.md).
+Use the private report, matching build and roster. The last input can be an
+attempt. A digest difference is evidence to investigate. On partial weapon
+banks, check the current controller and animation sentinel before assuming
+a lifetime error. Keep unknown addresses fatal. Never attach the report to Git.
 
 ### Sigma VIII · names and readable source
 

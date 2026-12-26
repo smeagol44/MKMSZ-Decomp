@@ -30,6 +30,22 @@ outside the repository.
 SDL3 and Mbed TLS, at [pinned versions](cmake/Dependencies.cmake). [assets/](assets/) holds the
 official mark, used unmodified.
 
+## Local diagnostics
+
+Desktop clients can use [diagnostics.h](include/byward/diagnostics.h)
+before opening a window. Pass a private preference folder and build
+identity. One application thread supplies curated events and snapshots,
+marks controlled failures before cleanup, and closes the writer after
+teardown. Export is explicit, local and bounded. There is no network
+dependency. A second process using the same folder runs without a writer.
+
+The [fault handlers](platform/faults.c) emit a committed snapshot, code
+and main-image instruction offset where available. They never walk a stack,
+use the renderer, allocate a report or include memory from an external
+module. Keep labels and numeric observations free of paths, input text and
+personal data. The [child tests](tests/diagnostics.py) exercise actual
+process termination. Synthetic tests must stay separate from player data.
+
 ## What a game supplies
 
 The interface is data and a few callbacks. There is no registry, plug-in

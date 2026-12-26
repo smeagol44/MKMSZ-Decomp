@@ -8,6 +8,7 @@
 #include "starter.h"
 #include <SDL3/SDL.h>
 #include <byward/files.h>
+#include <byward/diagnostics.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -709,6 +710,11 @@ static const RunPicture *take_picture(void *context, const Stage *stage, bool bl
 }
 
 /* A stage of the run, or the story with its save in `folder`. */
+static int diagnostic_id(const RosterMember *member)
+{
+    return !member ? 0 : member->origin.fighter < 0 ? -1 : member->origin.fighter + 1;
+}
+
 static Play *start(Desk *d, const char *rom, bool muted, bool story, const char *folder)
 {
     char error[160], reason[SOUL_REASON];
@@ -768,7 +774,12 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
     if (linked) lobby_enter(&d->lobby);
     size_t size;
     const uint8_t *image = randomizer_image(d->engine, &size);
-    const PlaySource source = {d, open_stage, after_step, take_picture, image, size};
+    const PlayStart initial = {
+        story ? PLAY_STORY : linked ? PLAY_NETWORK : PLAY_RANDOMIZER,
+        story ? 0 : (unsigned)d->entered, 0,
+        (unsigned)(story ? h->tale.value[CHOICE_DIFFICULTY] : o.difficulty),
+        story ? h->resume : h->run.steps != 0, diagnostic_id(member), diagnostic_id(other)};
+    const PlaySource source = {d, open_stage, after_step, take_picture, image, size, initial};
     return play_from(rom, folder, &source, muted);
 }
 
@@ -847,11 +858,13 @@ bool desk_serve(Desk *d, HubRequest request, const char *rom, bool muted, Play *
     case HUB_FOLDER: open_characters(d); return false;
     case HUB_ENTER:
         hub_say(h, NULL, false);
+        diagnostics_event("load %s", h->linked ? "archipelago" : "randomizer");
         *game = start(d, rom, muted, false, NULL);
         if (!*game) {
             SDL_Log("Randomizer: %s", SDL_GetError());
             /* The reason helps whoever changes a character. */
             hub_say(h, choices_character(behind(d, h->linked ? HUB_NET : HUB_HOME)) || *behind(d, h->linked ? HUB_NET : HUB_HOME)->absent ? SDL_GetError() : "The stage can't be opened.", false);
+            diagnostics_event("stage load failed");
         }
         return true;
     default: serve_net(d, request); return false;

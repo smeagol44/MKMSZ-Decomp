@@ -24,6 +24,7 @@ extern "C" {
 /* driver is an SDL_GPU driver name, "auto", or NULL for the best order on
  * this system. */
 Renderer *renderer_open(SDL_Window *window, const char *driver, const RendererConfig *config);
+const char *renderer_backend(const Renderer *renderer);
 /* Whether to wait for the display. Without it a frame shows as soon as the
  * system can do so, if possible without tearing. */
 void renderer_sync(Renderer *renderer, bool sync);

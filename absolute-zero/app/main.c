@@ -8,6 +8,7 @@
 #include "training.h"
 #include "typefaces.h"
 #include <byward/artwork.h>
+#include <byward/diagnostics.h>
 #include <SDL3/SDL_main.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -87,13 +88,17 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     Frame f = {0};
     f.can_drop = !game && !o->replay && !o->capture && !log;
     if (!o->replay) open_pad(&d);
+    diagnostics_event("session=%s cap=%u sync=%u blend=%u scale=%u filter=%u samples=%u pad=%d",
+                      level ? "campaign" : practice ? "training" : "demo", p->cap, p->sync,
+                      p->blend, p->scaling, p->filter, p->samples, d.pad != NULL);
     if (log) fputs("frame,sample_ns,submit_ns,interval_ns,tick,steps,alpha,cut,late,cap,digest\n", log);
     d.origin = SDL_GetTicksNS();
     if (!game && o->replay && !inject_replay(clock, d.origin))
         return SDL_SetError("SDL replay input mismatch");
     uint64_t last = 0, first = 0;
     Pace pace = {d.origin, 0, p->cap};
-    bool ok = true, done = false, paused = false;
+    bool ok = true, done = false, paused = false, advance_failed = false;
+    const char *operation = "session";
     uint64_t frozen = 0, motor = 0;
     while (!done) {
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
@@ -140,6 +145,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
             if (shell) shell_keep(shell, &before);
             if (!o->replay && !route_input(&d, &e, clock)) {
+                operation = "input queue full";
                 ok = SDL_SetError("Input queue capacity exceeded");
                 done = true;
                 break;
@@ -179,6 +185,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         if (level && !paused) {
             if (!play_advance(level, &run, now, p->blend, &f)) {
                 ok = false;
+                advance_failed = true;
                 if (shell) shell->stopped = true;
                 break;
             }
@@ -202,7 +209,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         f.pad = d.pad != NULL;
         const char *shot = now >= 800000000 || o->at ? o->capture : NULL;
         Present result = present(renderer, draw_frame, &f, shot);
-        if (result == PRESENT_FAILED) { ok = false; break; }
+        if (result == PRESENT_FAILED) { operation = "presentation"; ok = false; break; }
         if (result == PRESENT_SKIPPED) {
             SDL_Delay(10);
             continue;
@@ -223,6 +230,14 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         }
         if (!done) pace_wait(&pace, p->cap);
     }
+    if (!ok) {
+        /* A device close or a return to the shell can replace the SDL error. */
+        SDL_Log("Session: %s", SDL_GetError());
+        if (!advance_failed) diagnostics_failure(operation);
+    }
+    diagnostics_event("frames=%llu ticks=%llu late=%llu digest=%08x ok=%d",
+                      (unsigned long long)f.frames, (unsigned long long)clock->tick,
+                      (unsigned long long)clock->late, run.digest, ok);
     shake(&d, &motor, false, 0);
     close_pad(&d);
     printf("frames=%" PRIu64 " submit_fps=%.2f ticks=%" PRIu64 " late=%" PRIu64
@@ -239,6 +254,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
 
 static const char usage[] =
     "absolute-zero                        main menu\n"
+    "absolute-zero --export-diagnostics    save a local report and print its path\n"
     "absolute-zero --version              show build version and source revision\n"
     "absolute-zero --randomizer           straight to the Randomizer's menu\n"
     "absolute-zero --install FILE         install Mythologies for this user\n"
@@ -284,8 +300,7 @@ static bool application(SDL_Window *window, Renderer *r, Options *o, Profile *pr
         if (shell.quit) break;
         char problem[160] = "";
         if (!ok && shell.stopped) {
-            SDL_Log("Game: %s", SDL_GetError());
-            SDL_strlcpy(problem, "The game stopped because of an error. Your last save is unchanged.", sizeof problem);
+            SDL_strlcpy(problem, "Game stopped. Your save is unchanged. See Options > Export diagnostics.", sizeof problem);
             ok = true;
         }
         shell.stopped = false;
@@ -296,11 +311,26 @@ static bool application(SDL_Window *window, Renderer *r, Options *o, Profile *pr
     return ok;
 }
 
+static bool start_diagnostics(void)
+{
+    char *folder = data_folder();
+    bool ok = diagnostics_open(folder, AZ_BUILD_INFO);
+    SDL_free(folder);
+    if (!ok) SDL_Log("Local diagnostics unavailable");
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 2 && !strcmp(argv[1], "--version")) {
         puts(AZ_BUILD_INFO);
         return 0;
+    }
+    if (argc == 2 && !strcmp(argv[1], "--export-diagnostics")) {
+        bool ok = start_diagnostics() && diagnostics_export();
+        if (ok) printf("%sdiagnostics.txt\n", diagnostics_directory());
+        diagnostics_close();
+        return ok ? 0 : 1;
     }
     SDL_Log("%s", AZ_BUILD_INFO);
 #ifdef _WIN32
@@ -321,11 +351,14 @@ int main(int argc, char **argv)
         return playback ? 0 : 1;
     }
     if (argc == 3 && (!strcmp(argv[1], "--install") || !strcmp(argv[1], "--install-trilogy"))) {
+        start_diagnostics();
         char *folder = data_folder();
         char *path = resources_install(folder, !strcmp(argv[1], "--install") ? MYTHOLOGIES : TRILOGY, argv[2]);
         const bool ok = path != NULL;
         if (ok) puts(path);
         else SDL_Log("Installation failed: %s", SDL_GetError());
+        diagnostics_event("install donor=%d ok=%d", !strcmp(argv[1], "--install-trilogy"), ok);
+        diagnostics_close();
         SDL_free(path);
         SDL_free(folder);
         return ok ? 0 : 1;
@@ -346,6 +379,8 @@ int main(int argc, char **argv)
     FILE *log = o.log ? fopen(o.log, "w") : NULL;
     if (o.log && !log) { perror(o.log); return 1; }
     SDL_SetAppMetadata("Absolute Zero", AZ_VERSION, "absolute-zero");
+    /* Reference runs must leave the player's data directory alone. */
+    if (!o.replay && !o.menus) start_diagnostics();
     bool ok = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
     Profile profile = {0};
     if (o.app) {
@@ -384,8 +419,14 @@ int main(int argc, char **argv)
     if (o.app && !r)
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Absolute Zero",
                                  "The window can't be opened. A graphics driver with Vulkan support is needed.", NULL);
-    if (!r) ok = false;
-    else if (o.menus) ok = shell_tour(window, r, &o);
+    if (r) diagnostics_event("video=%s gpu=%s", SDL_GetCurrentVideoDriver(), renderer_backend(r));
+    if (!r) {
+        SDL_Log("Startup: %s", SDL_GetError());
+        if (window) diagnostics_failure("renderer startup");
+        else if (o.rom && !game && !level && o.temple) diagnostics_event("campaign unavailable");
+        else diagnostics_failure("window or player startup");
+        ok = false;
+    } else if (o.menus) ok = shell_tour(window, r, &o);
     else if (o.app) ok = application(window, r, &o, &profile);
     else {
         bool started_with_player = game || level;
@@ -397,12 +438,13 @@ int main(int argc, char **argv)
     }
     play_close(level);
     training_close(game);
-    if (!ok) SDL_Log("Absolute Zero: %s", SDL_GetError());
     if (log && fclose(log)) { perror(o.log); ok = false; }
     profile_close(&profile);
     renderer_close(r);
     typefaces_close(&type);
     if (window) SDL_DestroyWindow(window);
+    diagnostics_event("exit ok=%d", ok);
+    diagnostics_close();
     SDL_Quit();
     return ok ? 0 : 1;
 }

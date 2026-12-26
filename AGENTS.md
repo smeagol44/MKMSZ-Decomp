@@ -68,6 +68,13 @@ for resource changes. Keep movement cues quiet without changing random draws.
 When changing player options, update the native editor and check its exported
 files with the actual generator. Keep connection setup under Play.
 
+[Sentinel I](docs/campaigns/sentinel/sentinel1.md) documents local error reports.
+Record controlled stops before cleanup. Keep the engine's fault handler
+independent of the game. Never forward arbitrary logs, network or text input,
+player files, media, credentials or process memory to a report. Keep all
+real reports out of version control. For combat and diagnostic changes see
+[the private regressions](absolute-zero/README.md#failure-diagnostics-and-private-reproduction).
+
 For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
 [private tests](absolute-zero/README.md#campaign-private-regression). Gate all
 overlay calls and measurements on the loaded bank and PC. Keep the stock

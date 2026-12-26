@@ -36,6 +36,7 @@ typedef enum {
     REQUEST_READ_PLAYER,
     REQUEST_EXPORT_PLAYER,
     REQUEST_PLAYERS_FOLDER,
+    REQUEST_DIAGNOSTICS,
     REQUEST_IMPORT,  /* Front.path is offered as a character */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
@@ -69,6 +70,7 @@ typedef enum {
     ITEM_SETTING,
     ITEM_ROM,
     ITEM_TRILOGY,
+    ITEM_DIAGNOSTICS,
     ITEM_BACK,
     ITEM_RESUME,
     ITEM_TITLE

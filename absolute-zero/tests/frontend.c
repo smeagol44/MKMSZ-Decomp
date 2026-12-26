@@ -335,6 +335,9 @@ static bool menus(void)
     /* Options change the shared settings and stay within their range. */
     front_nav(&f, NAV_DOWN);
     CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));
+    CHECK(choose(&f, ITEM_DIAGNOSTICS, 0) && fits(&f));
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(front_take(&f) == REQUEST_DIAGNOSTICS && choose(&f, ITEM_PAGE, PAGE_VIDEO));
     CHECK(press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_VIDEO)) && fits(&f));
     CHECK(choose(&f, ITEM_SETTING, SETTING_FRAME_RATE));
     front_nav(&f, NAV_RIGHT);
@@ -458,7 +461,7 @@ static bool menus(void)
     CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));
     front_nav(&f, NAV_DOWN);
     CHECK(press(&f, NAV_ACCEPT, SCREEN_OPTIONS));
-    CHECK(!choose(&f, ITEM_ROM, 0) && choose(&f, ITEM_PAGE, PAGE_GAME));
+    CHECK(!choose(&f, ITEM_ROM, 0) && !choose(&f, ITEM_DIAGNOSTICS, 0) && choose(&f, ITEM_PAGE, PAGE_GAME));
     CHECK(press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_GAME)));
     CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS));
     CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));

@@ -4,6 +4,7 @@
 #include "shell.h"
 #include "resources.h"
 #include "cartridge.h"
+#include <byward/diagnostics.h>
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <string.h>
@@ -30,6 +31,7 @@ static int play(Play *game, const char *what)
         if (i > 500 && frame.stage->state->player.x != first) moved = true;
     }
     CHECK(moved && session.clock.tick == 840);
+    CHECK(diagnostics_export());
     printf("%s: 840 live ticks, digest %08x\n", what, session.digest);
     play_close(game);
     return 0;
@@ -58,6 +60,7 @@ int main(int argc, char **argv)
           (shell.chime.frames[CUE_PICK] != shell.chime.frames[CUE_BACK] ||
            memcmp(shell.chime.clip[CUE_PICK], shell.chime.clip[CUE_BACK], 4 * shell.chime.frames[CUE_PICK])));
     if (!strcmp(argv[1], "play")) {
+        CHECK(diagnostics_open("./", "private installation check"));
         desk_enter(d, HUB_TALE);
         CHECK(!play(desk_tell(d, shell.rom, true), "Story"));
         desk_enter(d, HUB_SOUL);
@@ -102,6 +105,7 @@ int main(int argc, char **argv)
         CHECK(!play(game, "Archipelago offline seat"));
     }
     shell_close(&shell);
+    diagnostics_close();
     SDL_Quit();
     return 0;
 }
