@@ -121,6 +121,26 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("no game media", notes)
             self.assertNotIn("DRY RUN", release.notes("0.7.0", REV, "release"))
 
+    def test_custom_summary_hides_subjects(self):
+        changes = "Secret mode Alpha (#220)\nSecret mode Beta (#221)\nAnother title (#220)\nInternal surprise without a PR"
+        with patch.object(release, "tags", return_value=[(0, 7, 2)]), patch.object(release, "git", return_value=changes):
+            for kind in ("release", "dry-run"):
+                notes = release.notes("0.8.0", REV, kind, "New special modes await discovery.")
+                self.assertIn("New special modes await discovery.", notes)
+                for phrase in ("Secret mode", "Another title", "Internal surprise"):
+                    self.assertNotIn(phrase, notes)
+                self.assertEqual(notes.count("[#220]("), 1)
+                self.assertIn("[#221](https://github.com/smeagol44/MKMSZ-Decomp/pull/221)", notes)
+                self.assertIn(REV, notes)
+                self.assertIn("no game media", notes)
+                self.assertEqual("DRY RUN" in notes, kind == "dry-run")
+            self.assertIn("Secret mode Alpha", release.notes("0.8.0", REV, "release"))
+
+    def test_reject_whitespace_summary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, "whitespace only"):
+                release.assemble(Path(folder), Path(folder) / "out", "0.8.0", REV, "release", "  ")
+
     def test_reject_unexpected_artifact(self):
         with tempfile.TemporaryDirectory() as folder:
             p = Path(folder)
