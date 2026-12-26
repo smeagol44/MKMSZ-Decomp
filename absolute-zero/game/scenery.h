@@ -49,6 +49,10 @@ typedef struct {
 
 /* What the game itself put into the queue in this step: draw nodes of
  * scenery and of the sky are replaced, and tell when each was drawn. */
+/* Read one installed stage model in local space, including faces outside
+ * the source camera. The caller supplies its placement in a new layout. */
+bool scenery_model(Scenery *scenery, Machine *s, unsigned id);
+bool scenery_visible(float at[4][3], const View *view, float half_width);
 bool scenery_owns(Machine *s, Word node, unsigned bucket);
 /* half_width: of the picture, at the focal length. before: the view one step
  * ago, NULL after a cut. */

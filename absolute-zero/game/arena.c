@@ -14,7 +14,7 @@ const Arena stages[VS_ARENAS] = {
     {"The Monastery", "Approach a column to trigger it. Get clear before it drops.",
      650, 155, 1, 2, {{-704,704,0}}, {-468,468}},
     {"The Floating Gardens", "Face a ledge to catch it as you fall. Press Up to climb or Down to drop.",
-     882, 380, 3, 0, {{-737,-314,0}, {-221,210,-82}, {325,753,0}}, {0}},
+     882, 380, 3, 0, {{-737,-314,0}, {-221,210,-82}, {309,737,0}}, {0}},
     {"The Foundry", "Three Prison hammers strike in turn. The gaps between them are safe.",
      728, 268, 1, 3, {{-768,768,0}}, {-512,0,512}}
 };
@@ -249,7 +249,9 @@ uint32_t duel_digest(uint32_t h, const Duel *d)
     for (unsigned i = 0; i < (d->env.active ? V_COUNT : V_IMPACT); i++) MIX(d->rules.value[i]);
     if (d->env.active) {
         MIX(d->env.plunging); MIX(d->env.shake);
-        for (unsigned i = 0; i < 2; i++) MIX(d->env.landed[i]);
+        for (unsigned i = 0; i < 2; i++) {
+            MIX(d->env.landed[i]); MIX(d->env.falling[i]); MIX(d->env.crushed[i]);
+        }
         for (unsigned i = 0; i < VS_TRAPS; i++) {
             const Mechanism *m = &d->env.device[i];
             MIX(m->phase); MIX(m->wait); MIX(m->hit); MIX(m->y); MIX(m->speed); MIX(d->env.tremor[i]);

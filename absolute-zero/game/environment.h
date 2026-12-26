@@ -6,7 +6,7 @@
 /* Resident coordinates, positive y down. A mechanism samples both bodies
  * before publishing any reactions. It owns neither controllers nor lives. */
 enum { MECHANISMS = 3, COLUMN_UP = -324, HAMMER_HIT = 16, HAMMER_LAST = 50,
-       FALL_COMMITTED = 304, FALL_LIMIT = 820 };
+       FALL_COMMITTED = 304, FALL_LIMIT = 1100 };
 typedef struct {
     bool live, held;
     int x, y, left, right, top, bottom;
@@ -18,7 +18,7 @@ typedef struct {
 typedef struct {
     bool active;
     Mechanism device[MECHANISMS];
-    unsigned plunging, landed[2], tremor[MECHANISMS], shake;
+    unsigned plunging, crushed[2], falling[2], landed[2], tremor[MECHANISMS], shake;
 } Environment;
 typedef struct {
     unsigned crush, graze, strike, retract, scream, lost, landing;

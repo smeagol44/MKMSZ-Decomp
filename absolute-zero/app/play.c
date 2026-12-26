@@ -301,7 +301,7 @@ bool play_look(Play *p, Frame *f)
     const float reach = f->shape.reach > 160 ? f->shape.reach : 160;
     /* At the console's own size and resolution show what the game drew. */
     const bool plain = !f->look || (reach == 160 && f->look->resolution == 1);
-    const QueueLook look = {.half_width = reach, .local = p->look.local, .art = p->art, .scenery = !plain && !p->art, .edges = f->look && f->look->hud == HUD_EDGES,
+    const QueueLook look = {.half_width = reach, .local = p->look.local, .art = p->art, .scenery = p->art ? p->look.scenery : !plain, .edges = f->look && f->look->hud == HUD_EDGES,
                             .text = f->look ? (TextLook)f->look->text : TEXT_ORIGINAL,
                             .scale = SDL_roundf(f->shape.height * f->density) / 240, .letters = f->letters};
     if (queue_looks_equal(&look, &p->look)) return true;
@@ -539,13 +539,15 @@ static bool start_bout(Play *p, TrainingEdit edit, Duel start)
 {
     edit.reset = true;
     if (!prepare_room(p, &edit)) return false;
-    if (!p->art && start.rules.value[V_ARENA] != VS_MONASTERY) {
-        p->art = arena_art(p->rom, ROM_SIZE, start.rules.value[V_ARENA]);
+    if (!p->art && (start.env.active || start.rules.value[V_ARENA] != VS_MONASTERY)) {
+        p->art = start.env.active ? arena_build(p->rom, ROM_SIZE, &start) :
+                 arena_art(p->rom, ROM_SIZE, start.rules.value[V_ARENA]);
         if (!p->art) return SDL_SetError("Cannot load arena scenery");
-        p->look.scenery = false;
+        p->look.scenery = start.rules.value[V_ARENA] == VS_MONASTERY;
         p->look.art = p->art;
         visual_look(p->visual, p->look);
     }
+    arena_snapshot(p->art, &start);
     if (!fighter_arena(p->stage, &start)) return SDL_SetError("Cannot place fighters in this arena");
     /* Give the recovered camera and contact solver both neutral samples
      * before the introduction freezes on the opening poses. */
@@ -565,6 +567,12 @@ static bool versus_tick(Play *p, const TrainingEdit *edit, uint32_t pad)
     uint16_t key[2] = {(uint16_t)pad, (uint16_t)(pad >> 16)};
     if (d->phase == VS_FINISHED) return true;
     if (d->phase == VS_BREAK_TIME) {
+        if (d->env.active && (d->moving & d->ko) && d->wait > (d->result ? 33u : 15u)) {
+            training_input(p->stage, 0);
+            if (!room_step(p, 0)) return false;
+            if (!fighter_contest(p->stage, (uint16_t[2]){0})) return false;
+            arena_snapshot(p->art, d);
+        }
         if (--d->wait) return true;
         if (d->result) {
             d->phase = VS_FINISHED;
@@ -583,10 +591,13 @@ static bool versus_tick(Play *p, const TrainingEdit *edit, uint32_t pad)
         d->ignore[i] &= key[i];
         key[i] &= ~d->ignore[i];
     }
+    if (d->env.active) for (unsigned i = 0; i < 2; ++i)
+        if (d->env.plunging & (1u << i)) key[i] = 0;
     /* Inventory is per fighter. Never open the campaign inventory. */
     training_input(p->stage, key[1] & ~0x102u);
     if (!room_step(p, key[0] & ~0x102u)) return false;
-    fighter_contest(p->stage, key);
+    if (!fighter_contest(p->stage, key)) return false;
+    arena_snapshot(p->art, d);
     return true;
 }
 
@@ -606,7 +617,7 @@ static bool training_tick(Play *p, const TrainingEdit *edit, uint32_t pad)
             uint16_t key[2] = {(uint16_t)pad, (uint16_t)(pad >> 16)};
             training_input(p->stage, key[1] & ~0x102u);
             if (!room_step(p, key[0] & ~0x102u)) return false;
-            fighter_contest(p->stage, key);
+            if (!fighter_contest(p->stage, key)) return false;
             return true;
         }
         training_input(p->stage, (uint16_t)(pad >> 16));

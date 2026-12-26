@@ -84,7 +84,7 @@ bool fighter_service(Machine *s, Word pc, const Match *match);
 void fighter_step(Machine *s);
 bool fighter_arena(Stage *stage, const Duel *start);
 bool fighter_drop(Stage *stage, unsigned pickup);
-void fighter_contest(Stage *stage, const uint16_t buttons[2]);
+bool fighter_contest(Stage *stage, const uint16_t buttons[2]);
 uint16_t fighter_pad(Machine *s, uint16_t now);
 unsigned fighter_owner(Machine *s, Word process, ActKind kind);
 void fighter_child(Machine *s, Word child);

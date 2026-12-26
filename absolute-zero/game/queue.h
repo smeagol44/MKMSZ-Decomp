@@ -21,6 +21,8 @@ typedef struct {
 } QueueView;
 typedef struct ArenaArt ArenaArt;
 ArenaArt *arena_art(const uint8_t *rom, size_t size, unsigned number);
+ArenaArt *arena_build(const uint8_t *rom, size_t size, const Duel *start);
+void arena_snapshot(ArenaArt *art, const Duel *d);
 void arena_art_close(ArenaArt *art);
 typedef struct Queue Queue;
 Queue *queue_open(void);

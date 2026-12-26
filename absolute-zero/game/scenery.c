@@ -56,7 +56,7 @@ static void place(Machine *s, Word actor, Word object, Placed *p)
     for (Word i = 0; i < 3; ++i) p->at[i] = w(s, object + 0x2c + 4 * i);
     p->object = object;
     p->actor = actor;
-    if (!(word_at(s, actor + 0x64) & 0x40)) {
+    if (!actor || !(word_at(s, actor + 0x64) & 0x40)) {
         memcpy(p->turn, own, sizeof(own));
         return;
     }
@@ -159,13 +159,14 @@ static void object(Scenery *y, Machine *s, Word actor, Word at, Word id, const S
         for (Word j = 0; j < 4; ++j) {
             const Word v = points + 6 * (Word)h(s, face + 8 * j);
             for (Word k = 0; k < 3; ++k) in[j][k] = h(s, v + 2 * k);
-            point(p, now, in[j], f->at[j]);
+            if (now) point(p, now, in[j], f->at[j]);
+            else for (int k = 0; k < 3; ++k) f->at[j][k] = in[j][k];
         }
-        if (!shows(f->at, now, half_width, y->room, from->dust)) continue;
+        if (now && !shows(f->at, now, half_width, y->room, from->dust)) continue;
         int depth = 0;
         for (Word j = 0; j < 4; ++j) {
             depth += f->at[j][2] > 1 ? (int)f->at[j][2] : 1;
-            point(&old, before ? before : now, in[j], f->was[j]);
+            if (now) point(&old, before ? before : now, in[j], f->was[j]);
             f->s[j] = (int16_t)h(s, face + 8 * j + 2);
             f->t[j] = (int16_t)h(s, face + 8 * j + 4);
             for (Word k = 0; k < 3; ++k) f->rgb[j][k] = from->dust ? 255 : (uint8_t)byte_at(s, color + 4 * j + k);
@@ -188,7 +189,8 @@ static void object(Scenery *y, Machine *s, Word actor, Word at, Word id, const S
             f->mode = 0xc084000;
             f->alpha = 255;
         }
-        put(y, layer + (Word)(depth >> 4 >> from->shift));
+        if (now) put(y, layer + (Word)(depth >> 4 >> from->shift));
+        else ++y->faces;
     }
 }
 
@@ -487,4 +489,19 @@ float scenery_lean(const Scenery *y, const View *now, float half_width)
     }
     /* Not if that opens a gap on the other side. */
     return covered(y, now->focal, side * slope, good) >= enough ? good : 0;
+}
+
+bool scenery_model(Scenery *y, Machine *s, unsigned id)
+{
+    if (id >= word_at(s, 0x8009a630)) return false;
+    const Source from = {0x800bf28c, word_at(s, 0x802e82b4), 0, false};
+    y->count[y->now] = y->faces = 0;
+    y->full = false;
+    object(y, s, 0, word_at(s, 0x80111ff8) + id * 72, id, &from, NULL, NULL, 0, 0);
+    return y->faces && !y->full;
+}
+
+bool scenery_visible(float at[4][3], const View *v, float half_width)
+{
+    return shows(at, v, half_width, 0, false);
 }

@@ -33,11 +33,32 @@ typedef struct {
     Word objects;
     bool visible;
     float depth;
+    Environment env;
 } Sample;
+
+enum { PARTS = 32, MODEL_FACES = 1400 };
+typedef struct {
+    Placed bind;
+    unsigned start, count;
+    int device, deck;
+    bool pivots;
+} Part;
+typedef struct {
+    SceneQuad quad;
+    float local[4][3];
+} Surface;
+typedef struct {
+    Part part[PARTS];
+    Surface surface[MODEL_FACES];
+    unsigned parts, faces;
+    Placed stroke[HAMMER_LAST + 1];
+    Environment sample;
+} Assembly;
 struct ArenaArt {
     unsigned kind, count, rows;
     float focal;
     SceneQuad material, face[QUEUE_LIMIT / 2];
+    Assembly *models;
     Word atlas[];
 };
 struct Queue {
@@ -559,6 +580,7 @@ static void landscape(Queue *q, Sample *b)
     memcpy(q->atlas, art->atlas, sizeof(Word) * QUEUE_SIDE * art->rows);
     q->top = (int)art->rows;
     float scale = fmaxf(1, q->look.half_width / 215);
+    if (art->models && art->kind == VS_GARDENS) scale = fmaxf(scale, 1.48f);
     for (unsigned i = 0; i < art->count; i++) {
         SceneQuad *out = &q->out.quads[i];
         *out = art->face[i];
@@ -634,6 +656,87 @@ static void platforms(Queue *q, Sample *b, const Sample *a)
     }
 }
 
+static void project_part(const Part *part, const Assembly *model, const Sample *sample, Placed *p)
+{
+    *p = part->bind;
+    if (part->device >= 0) {
+        const Mechanism *m = &sample->env.device[part->device];
+        if (part->pivots) {
+            const Placed *pose = model->stroke + m->phase;
+            memcpy(p->turn, pose->turn, sizeof p->turn);
+            for (int i = 0; i < 3; i++) p->at[i] += pose->at[i];
+        } else p->at[1] += m->y;
+    }
+    if (part->deck >= 0 && sample->env.tremor[part->deck]) {
+        unsigned t = sample->env.tremor[part->deck];
+        p->at[0] += (int)(t * 7 % 5) - 2;
+        p->at[2] += (int)(t * 3 % 5) - 2;
+    }
+    p->at[0] += ARENA_X;
+    p->at[2] += sample->depth;
+}
+
+static void corners(const Placed *p, const View *v, const Surface *f, float at[4][3])
+{
+    for (int j = 0; j < 4; j++) {
+        const float *in = f->local[j];
+        float world[3];
+        for (int k = 0; k < 3; k++)
+            world[k] = p->at[k] + p->turn[k][0]*in[0] + p->turn[k][1]*in[1] + p->turn[k][2]*in[2];
+        view_turn(v, world, at[j]);
+    }
+}
+
+/* The original draw queue sorts far to near. Preserve surface identity
+ * across changes of depth order, including between two hammer frames. */
+typedef struct { unsigned index; float depth; } Order;
+static int farther(const void *a, const void *b)
+{
+    const Order *x = a, *y = b;
+    return x->depth > y->depth ? -1 : x->depth < y->depth ? 1 : (int)x->index - (int)y->index;
+}
+
+static void assembly(Queue *q, Sample *b, const Sample *a, bool front)
+{
+    const Assembly *model = q->look.art->models;
+    b->env = model->sample;
+    Order list[MODEL_FACES];
+    unsigned count = 0;
+    for (unsigned i = 0; i < model->parts; ++i) {
+        const Part *part = model->part + i;
+        if ((part->device >= 0) != front) continue;
+        Placed now;
+        project_part(part, model, b, &now);
+        for (unsigned j = part->start; j < part->start + part->count; ++j) {
+            float at[4][3];
+            corners(&now, &b->view, model->surface + j, at);
+            if (scenery_visible(at, &b->view, q->look.half_width))
+                list[count++] = (Order){j, at[0][2]+at[1][2]+at[2][2]+at[3][2]};
+        }
+    }
+    qsort(list, count, sizeof *list, farther);
+    for (unsigned i = 0; i < count; i++) {
+        unsigned j = list[i].index, n = b->count;
+        if (n >= QUEUE_LIMIT) { ++q->out.missing; return; }
+        const Surface *f = model->surface + j;
+        const Part *part = model->part;
+        while (part->start + part->count <= j) ++part;
+        Placed now, old;
+        project_part(part, model, b, &now);
+        q->out.quads[n] = f->quad;
+        q->leans[n] = true;
+        corners(&now, &b->view, f, b->shape[n].at);
+        if (!q->out.cut && a->env.active) {
+            project_part(part, model, a, &old);
+            corners(&old, &a->view, f, q->moved[n]);
+            for (int l = 0; l < 4; l++) for (int k = 0; k < 3; k++)
+                q->moved[n][l][k] -= b->shape[n].at[l][k];
+            ++q->out.interpolated;
+        }
+        b->count++;
+    }
+}
+
 void queue_sample(Queue *q, Stage *stage)
 {
     Machine *s = &stage->machine;
@@ -655,7 +758,9 @@ void queue_sample(Queue *q, Stage *stage)
     if (q->look.local && b->visible)
         b->depth = (int32_t)word_at(s, word_at(s, 0x2e73dc) + 0x34) >> 8;
     landscape(q, b);
-    if (q->look.art) platforms(q, b, a);
+    const bool assembled = q->look.art && q->look.art->models;
+    if (assembled) assembly(q, b, a, false);
+    else if (q->look.art) platforms(q, b, a);
     q->edges = q->look.edges && !stage->host.state.inventory;
     unsigned seen = 0;
     if (q->look.scenery) {
@@ -676,6 +781,7 @@ void queue_sample(Queue *q, Stage *stage)
         }
         for (; at; at = q->scenery.face[at - 1].next) emit_face(q, s, &q->scenery.face[at - 1], brightness);
     }
+    if (assembled) assembly(q, b, a, true);
     q->out.count = b->count;
     q->out.rows = (unsigned)(q->top + q->height);
 }
@@ -737,18 +843,113 @@ const QueueView *queue_present(Queue *q, double alpha)
     return &q->out;
 }
 
+/* Copy decoded faces and placement, never guest addresses. A source
+ * machine is alive only while assembling the reusable match scenery. */
+static bool piece(Assembly *model, Queue *q, Machine *s, unsigned id, int x, int y, int deck, int device, bool pivots)
+{
+    Scenery *scene = &q->scenery;
+    if (model->parts == PARTS || !scenery_model(scene, s, id) || model->faces + scene->faces > MODEL_FACES)
+        return false;
+    Part *part = &model->part[model->parts++];
+    part->bind = scene->placed[scene->now][0];
+    part->bind.object = 0;
+    part->pivots = pivots;
+    part->bind.at[0] -= x;
+    part->bind.at[1] -= y;
+    part->deck = deck;
+    part->device = device;
+    part->start = model->faces;
+    part->count = scene->faces;
+    Sample *b = q->sample + q->current;
+    for (unsigned i = 0; i < scene->faces; ++i) {
+        Surface *f = model->surface + model->faces++;
+        unsigned n = b->count;
+        emit_face(q, s, &scene->face[i], 128);
+        if (b->count == n) return false;
+        f->quad = q->out.quads[n];
+        memcpy(f->local, scene->face[i].at, sizeof f->local);
+        b->count = n;
+    }
+    return true;
+}
+
+static bool construct(Assembly *model, Queue *q, Machine *s, const Duel *start)
+{
+    const Arena *a = duel_layout(start);
+    const bool enabled = start->rules.value[V_TRAPS] != 0;
+    switch (start->rules.value[V_ARENA]) {
+    case VS_MONASTERY:
+        /* Extend the Temple tiles towards the pulled-back camera. */
+        if (!piece(model, q, s, 73, 0, -1, -1, -1, false)) return false;
+        model->part[0].bind.at[0] = 88;
+        model->part[0].bind.at[2] -= 768;
+        for (int sign = -1; sign <= 1; sign += 2) {
+            if (!piece(model, q, s, 73, -6912 - 1536*sign, -2, -1, -1, false)) return false;
+            model->part[model->parts-1].bind.at[2] -= 512;
+        }
+        for (int j = 0; enabled && j < 2; j++)
+            if (!piece(model, q, s, 313+j, -2432 + 512*j - a->hammer[j], COLUMN_UP, -1, j, false)) return false;
+        return true;
+    case VS_GARDENS:
+        for (int j = 0; j < 3; j++) {
+            /* Each contact row and its four-object group move together. */
+            const unsigned index = (unsigned[]){42,43,45}[j];
+            const Word row = word_at(s, 0xc2568) + index * 0xb8;
+            const Platform *p = &a->floor[j];
+            if (index >= word_at(s, 0x290998) || word_at(s, row+12) != 2 || !(word_at(s, row+148) & 0x800) ||
+                h(s,row+24) - h(s,row+16) != p->right - p->left) return false;
+            const int dx = (Signed)word_at(s, row) + h(s,row+16) - p->left;
+            const int dy = (Signed)word_at(s, row+4) - p->y;
+            for (int k = 0; k < 4; k++) {
+                int id = h(s, 0x802f5f24 + 20*(index-39) + 4*k);
+                if (id < 0 || !piece(model, q, s, id, dx, dy, j, -1, false)) return false;
+            }
+        }
+        return true;
+    case VS_FOUNDRY:
+        for (unsigned id = 31; id <= 39; id++)
+            if (!piece(model, q, s, id, 6400, 192, -1, -1, false)) return false;
+        for (unsigned id = 191; id <= 193; id++)
+            if (!piece(model, q, s, id, 6400, 192, -1, -1, false)) return false;
+        if (!enabled) return true;
+        for (int j = 0; j < 3; j++) {
+            int id = h(s, 0x802f2448 + 2*j);
+            if (id < 0 || !piece(model, q, s, id+1, 6400, 192, -1, -1, false) ||
+                !piece(model, q, s, id, 6400, 192, -1, j, true)) return false;
+        }
+        /* All three crusher arms take their animation from object 0x34. */
+        Word src = word_at(s, 0x111ff8) + 72*52;
+        if (h(s,src+58) != HAMMER_LAST+1) return false;
+        for (unsigned j = 0; j <= HAMMER_LAST; j++) {
+            Word frame = word_at(s,src+60) + 32*j;
+            Placed *r = model->stroke + j;
+            for (unsigned k = 0; k < 9; k++) r->turn[k/3][k%3] = h(s,frame+2*k)/4096.f;
+            for (unsigned k = 0; k < 3; k++)
+                r->at[k] = (Signed)word_at(s, frame+20+4*k) - (Signed)word_at(s, src+44+4*k);
+        }
+        return true;
+    }
+    return false;
+}
+
+void arena_snapshot(ArenaArt *art, const Duel *d)
+{
+    if (art && art->models) art->models->sample = d->env;
+}
+
 /* Photograph the original scenery in an isolated, disposable campaign
  * machine. Keep the static draw list and its decoded atlas in memory only.
  * No campaign actors, HUD, encounter scripts or save callback follow it. */
-ArenaArt *arena_art(const uint8_t *rom, size_t size, unsigned number)
+static ArenaArt *load_art(const uint8_t *rom, size_t size, unsigned number, const Duel *start)
 {
-    if (number != VS_GARDENS && number != VS_FOUNDRY) return NULL;
-    Stage *source = campaign_start(rom, size, number == VS_GARDENS ? 1 : 9,
-                                   number == VS_GARDENS ? 2 : 5, 2, CAMPAIGN_LIVE);
+    if (number >= VS_ARENAS || (!start && number == VS_MONASTERY)) return NULL;
+    const unsigned stage = number == VS_MONASTERY ? 0 : number == VS_GARDENS ? 1 : start ? 4 : 9;
+    Stage *source = campaign_start(rom, size, stage, stage == 0 ? 0 : stage == 9 ? 5 : 2, 2, CAMPAIGN_LIVE);
     if (!source) return NULL;
     ArenaArt *art = NULL;
+    Assembly *model = start ? calloc(1, sizeof *model) : NULL;
     Queue *q = queue_open();
-    if (!q || *stage_error(source)) goto done;
+    if (!q || *stage_error(source) || (start && !model)) goto done;
     unsigned ready = 0;
     for (unsigned t = 0; t < 700; t++) {
         if (!stage_step(source, stage_reading(source) && t % 4 < 2 ? 2 : 0)) goto done;
@@ -758,10 +959,23 @@ ArenaArt *arena_art(const uint8_t *rom, size_t size, unsigned number)
     queue_look(q, (QueueLook){.scenery = true, .landscape = true, .half_width = 255});
     if (setjmp(source->machine.trap)) goto done;
     queue_sample(q, source);
+    if (model) {
+        Sample *b = q->sample + q->current;
+        b->count = 0;
+        if (number != VS_MONASTERY) {
+            /* Distant layers only. Never bake the source floor into the sky. */
+            for (unsigned i = q->scenery.first[1000]; i; i = q->scenery.face[i-1].next)
+                if (q->scenery.face[i-1].layer) emit_face(q, &source->machine, &q->scenery.face[i-1], 128);
+        }
+        if (!construct(model, q, &source->machine, start)) goto done;
+        q->out.count = b->count;
+        q->out.rows = (unsigned)(q->top + q->height);
+    }
     const QueueView *view = queue_present(q, 1);
-    if (!view->count || view->missing || view->count >= QUEUE_LIMIT / 2 || view->rows > QUEUE_SIDE / 2) goto done;
+    if ((!model && !view->count) || view->missing || view->count >= QUEUE_LIMIT / 2 || view->rows > QUEUE_SIDE / 2) goto done;
     art = calloc(1, sizeof *art + sizeof(Word) * QUEUE_SIDE * view->rows);
     if (!art) goto done;
+    art->models = model;
     art->count = view->count;
     art->rows = view->rows;
     art->kind = number;
@@ -776,12 +990,24 @@ ArenaArt *arena_art(const uint8_t *rom, size_t size, unsigned number)
         }
     }
 done:
+    if (!art) free(model);
     queue_close(q);
     stage_close(source);
     return art;
 }
 
+ArenaArt *arena_art(const uint8_t *rom, size_t size, unsigned number)
+{
+    return load_art(rom, size, number, NULL);
+}
+
+ArenaArt *arena_build(const uint8_t *rom, size_t size, const Duel *start)
+{
+    return load_art(rom, size, start->rules.value[V_ARENA], start);
+}
+
 void arena_art_close(ArenaArt *art)
 {
+    if (art) free(art->models);
     free(art);
 }

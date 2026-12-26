@@ -1139,7 +1139,6 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 }
                 if (r->match.training > TRAINING_V5 && r->match.start.behavior == PLAYER_TWO) {
                     const Lesson t = r->match.start;
-                    const bool ledge = r->match.training == ARENA_REVISION;
                     for (unsigned back = 0; back < 2; ++back) {
                         const Word table = back ? 0xa04e4 : 0xa046c;
                         r->match.walk[0][back] = image_word(&r->image, table + 4u * t.hero);
