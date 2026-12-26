@@ -20,10 +20,11 @@ struct Randomizer {
     Extension extension;
     bool told; /* no run */
     Extras extras;
+    Regions layout;
     Build build; /* of the character, if there is one */
     Rival rival; /* and whom he meets in Temple */
     Clothes clothes;
-    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + RIVAL_HOOKS + 1];
+    ExtensionHook hooks[HOOKS + MOVE_HOOKS + ACT_HOOKS + RIVAL_HOOKS + POOL_KINDS + 1];
     const ExtensionHook *act_hook; /* the character's among them */
     unsigned act_hooks;
     uint32_t toasty[TOASTY_WIDTH * TOASTY_HEIGHT];
@@ -232,6 +233,27 @@ enum { RESIDENT = -0xc00 }; /* from places in the image to the game's memory */
 static const Randomizer *of(const Machine *s)
 {
     return stage_extension(s)->context;
+}
+
+/* The progress record retains its original shape. SOUL state is local
+ * to one stage, never part of a profile, clip or network message. */
+typedef struct {
+    RunState run;
+    ActNotes notes;
+    ExtraPools pools;
+} ExtensionState;
+
+ActNotes *act_notes(Machine *s)
+{
+    ExtensionState *local = stage_extra(s);
+    return &local->notes;
+}
+
+void act_request(Machine *s, PoolKind kind)
+{
+    ExtensionState *local = stage_extra(s);
+    const Randomizer *r = of(s);
+    if (r->build.region && !r->extras.original_pools) pool_request(s, &local->pools, kind);
 }
 
 static RunState *state(Machine *s)
@@ -564,13 +586,19 @@ static void arrives(Machine *s, Word file, Word address, Word size)
     const Randomizer *r = of(s);
     (void)size;
     if (file != FIGHTER_FILE) return;
-    if (r->build.region) build_arrives(s, &r->build, address);
+    if (r->build.region) {
+        memset(act_notes(s), 0, sizeof(ActNotes));
+        build_arrives(s, &r->build, address);
+    }
     if (r->rival.body.region) rival_arrives(s, &r->rival);
 }
 
 static void tale_opened(Machine *s)
 {
-    arrives(s, FIGHTER_FILE, 0, 0);
+    const Randomizer *r = of(s);
+    if (!regions_copy(&s->regions, &r->layout)) machine_fail(s, "fighter regions", 0);
+    if (r->build.region) act_code(span(s, ACT_DISPATCH, ACT_SIZE));
+    if (r->rival.body.region) rival_arrives(s, &r->rival);
 }
 
 static bool struck(Machine *s, Word pc)
@@ -584,6 +612,11 @@ static bool struck(Machine *s, Word pc)
 static bool beside(Machine *s, Word pc)
 {
     const Randomizer *r = of(s);
+    if (pc == VA(ACTOR_RESET) || pc == VA(CONTROLLER_RESET)) {
+        ExtensionState *local = stage_extra(s);
+        local->pools.pool[pc == VA(ACTOR_RESET) ? ACTOR_POOL : CONTROLLER_POOL].linked = false;
+        return false; /* let the original replace both active and free lists */
+    }
     for (unsigned i = 0; i < r->act_hooks; ++i)
         if (r->act_hook[i].pc == pc) return act_service(s, pc, &r->build.cast);
     if (r->rival.body.region && rival_service(s, pc, &r->rival)) return true;
@@ -881,10 +914,13 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
                 if (character) {
                     if (!options) image_open_levels(&r->image);
-                    character_build(&r->build, character, &r->image, rom);
+                    character_build(&r->build, &r->layout, character, &r->image, rom);
                 }
                 /* Without an imported player the game has its own rival already. */
-                if (character || r->extras.rival) rival_build(&r->rival, r->extras.rival, &r->image, rom);
+                if (!*r->image.error && (character || r->extras.rival)) {
+                    if (rival_build(&r->rival, &r->layout, r->extras.rival, rom)) rival_bind(&r->rival, &r->image);
+                    else image_fail(&r->image, "Cannot allocate rival data", 0);
+                }
                 for (unsigned i = 0; r->rival.body.region && r->extras.everywhere && i < ENEMY_RECORDS; ++i) image_put(&r->image, enemy_records[i].record, 0x12);
                 r->extras.toasty &= r->extras.donor && toasty_picture(r->extras.donor, r->toasty);
                 if (r->extras.toasty) image_toasty(&r->image, rom, r->extras.donor);
@@ -902,14 +938,18 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
             r->act_hook = r->hooks + count;
             r->act_hooks = character ? act_hooks(&r->build.cast, r->hooks + count) : 0;
             count += r->act_hooks;
+            if (character && !r->extras.original_pools) {
+                r->hooks[count++] = (ExtensionHook){VA(ACTOR_RESET), 0};
+                r->hooks[count++] = (ExtensionHook){VA(CONTROLLER_RESET), 0};
+            }
             if (r->rival.body.region) count += rival_hooks(r->hooks + count);
             if (r->extras.toasty) r->hooks[count++] = (ExtensionHook){VA(TOASTY_HOOK), 0};
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .state_size = sizeof(RunState), .open = tale_opened, .service = tale_service, .loaded = arrives,
+                                       .hook_count = count, .state_size = sizeof(ExtensionState), .open = tale_opened, .service = tale_service, .loaded = arrives,
                                        .stepped = dress};
             if (!options) return r;
             r->extension = (Extension){.context = r, .image = r->image.data, .image_size = IMAGE_SIZE, .hooks = r->hooks,
-                                       .hook_count = count, .state_size = sizeof(RunState),
+                                       .hook_count = count, .state_size = sizeof(ExtensionState),
                                        .open = opened, .started = started, .service = service, .loaded = arrives,
                                        .pad = pad, .stepped = stepped};
             return r;

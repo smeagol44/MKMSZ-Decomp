@@ -100,12 +100,16 @@ Assign another in **Options → Controls → Keys and buttons** or save from pau
 3. Return to **Replays** and choose **Play**. Cards sort by recording time.
    Reopen the gallery if the new file hasn't appeared.
 
-Use the same game build when possible. Different builds can work when
-their replay format and simulation revisions agree. Each player needs their
-own game installation, any required Trilogy resources and the same versions
-of any recorded fighters. A matching name alone isn't enough. For older
-Windows and Linux imports, update the player that watches the replay first.
-It recognizes both original SOUL V import variants without reimporting.
+Use the same game build when possible. Different builds work if the
+viewer supports the clip's format and simulation. This build reads format 1
+with simulations 1 and 2. Older clips keep the original behavior. New clips
+with an imported player use simulation 2 and need Prometheus IV or later.
+
+Each player needs their own game installation, any required Trilogy
+resources and the same versions of any recorded fighters. A matching name
+alone isn't enough. If clean Windows and Linux imports disagree, update
+the viewer to this build. It recognizes both original SOUL V import
+variants without reimporting.
 For modified fighters, keep your edits safe and use the recorded version.
 For a damaged file, ask for a fresh copy. If playback goes out of sync,
 try the exact recording build and report the step where it stopped.

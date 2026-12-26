@@ -280,7 +280,12 @@ Word lift_aside(Machine *s, Word fp)
     const Word at = fp - 0x80000000u;
     const MachineMap *map = &s->host->map;
     if (at >= map->threads && at < map->threads_end) return fp + map->threads_aside;
-    if (at < map->host_stacks || at >= RAM_SIZE) machine_fail(s, "frame outside the stacks", fp);
+    if (at >= RAM_SIZE) {
+        const Region *r = region_find(&s->regions, fp);
+        if (r && fp - r->base < r->aside) return fp + r->aside;
+        machine_fail(s, "frame outside the stacks", fp);
+    }
+    if (at < map->host_stacks) machine_fail(s, "frame outside the stacks", fp);
     return fp - map->host_aside;
 }
 
@@ -506,6 +511,31 @@ bool machine_effect(Machine *s, const uint32_t *words, unsigned count)
     return !l->mute;
 }
 
+static bool native_local(const Machine *s, Word address)
+{
+    const Word off = address & 0x1fffffffu;
+    if (off < RAM_SIZE) return machine_aside(&s->host->map, off);
+    const Word cached = 0x80000000u | off;
+    const Region *r = region_find(&s->regions, cached);
+    return r && r->aside && cached - r->base >= r->aside;
+}
+
+/* The journal has already checked this byte. Resolve aliases by guest
+ * address, never by subtracting pointers into unrelated host allocations. */
+static uint16_t *expected_byte(Machine *s, Word address)
+{
+    Word off = address & 0x1fffffffu;
+    if (off < RAM_SIZE) return s->lift.expected + off;
+    Word cached = 0x80000000u | off;
+    Region *r = region_find(&s->regions, cached);
+    if (!r) machine_fail(s, "journal region", address);
+    if (!r->expected) {
+        r->expected = calloc(r->size, sizeof *r->expected);
+        if (!r->expected) machine_fail(s, "region comparison", address);
+    }
+    return r->expected + (cached - r->base);
+}
+
 void lift_journal(Machine *s, Word a, Word n)
 {
     LiftState *l = &s->lift;
@@ -615,7 +645,7 @@ static void compare(Machine *s, unsigned k, Word pc)
     for (size_t i = native_len; i-- > 0;) {
         LiftWrite w = l->journal[i];
         uint8_t *p = span(s, w.addr, 1);
-        uint16_t *expected = &l->expected[p - s->ram];
+        uint16_t *expected = expected_byte(s, w.addr);
         if (!*expected) *expected = (uint16_t)(*p + 1);
         *p = w.old;
     }
@@ -637,14 +667,14 @@ static void compare(Machine *s, unsigned k, Word pc)
      * is the byte before its first store. */
     for (size_t i = native_len; i < l->journal_len; ++i) {
         LiftWrite w = l->journal[i];
-        uint16_t *expected = &l->expected[span(s, w.addr, 1) - s->ram];
+        uint16_t *expected = expected_byte(s, w.addr);
         if (!*expected) *expected = (uint16_t)(w.old + 1);
     }
     bool different = false;
     for (size_t i = 0; i < l->journal_len; ++i) {
         Word a = l->journal[i].addr;
         uint8_t *p = span(s, a, 1);
-        uint16_t *expected = &l->expected[p - s->ram];
+        uint16_t *expected = expected_byte(s, a);
         if (!*expected) continue;
         Word value = *expected - 1u;
         *expected = 0;
@@ -652,7 +682,7 @@ static void compare(Machine *s, unsigned k, Word pc)
          * caller's stack and the one aside. */
         if ((a >= l->min_sp && a < entry_sp) || (a >= l->side_sp && a < side + 32) || in_saved(l, a))
             continue;
-        if (i < native_len && machine_aside(&s->host->map, (Word)(p - s->ram))) continue; /* locals that the original keeps in registers */
+        if (i < native_len && native_local(s, a)) continue; /* locals that the original keeps in registers */
         if (!different && value != *p) {
             mismatch(s, k, "byte", a, value, *p);
             different = true;

@@ -9,7 +9,7 @@
 /* Format and simulation compatibility evolve separately. Bump the latter
  * when a change invalidates old starts, event order or state checks. */
 enum {
-    FORMAT = 1, SIMULATION = 1, HEADER = 256, HASH = 32,
+    FORMAT = 1, ORIGINAL = 1, EXPANDED_POOLS = 2, HEADER = 256, HASH = 32,
     MAX_TICKS = 24 * 3600 * 30, MAX_EVENTS = 65536, MAX_FILE = 10 << 20
 };
 /* Wire sizes are independent of the process memory model. This is the
@@ -55,6 +55,8 @@ Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *sa
     Clip *c = SDL_calloc(1, sizeof *c);
     if (!c) return NULL;
     c->info.start = start;
+    /* Only new imported-player sessions can replenish empty pools. */
+    c->info.simulation = rules && *rules->hero.id && !rules->extras.original_pools ? EXPANDED_POOLS : ORIGINAL;
     const char *build = SDL_GetAppMetadataProperty(SDL_PROP_APP_METADATA_VERSION_STRING);
     SDL_strlcpy(c->info.version, build && *build ? build : CLIP_RELEASE, sizeof c->info.version);
     if (rules) {
@@ -186,7 +188,8 @@ static bool header(Wire *w, ClipInfo *i)
     uint8_t magic[] = {'A', 'Z', 'R', FORMAT};
     ARRAY(magic);
     if (memcmp(magic, "AZR", 3)) return SDL_SetError("This is not an Absolute Zero replay");
-    if (magic[3] != FORMAT || number(w, SIMULATION, 4, UINT32_MAX) != SIMULATION)
+    WORD(i->simulation, UINT32_MAX);
+    if (magic[3] != FORMAT || (i->simulation != ORIGINAL && i->simulation != EXPANDED_POOLS))
         return SDL_SetError("Incompatible replay version");
     label(w, i->version, sizeof i->version);
     i->when = (int64_t)number(w, (uint64_t)i->when, 8, INT64_MAX);
@@ -199,6 +202,7 @@ static bool header(Wire *w, ClipInfo *i)
     FLAG(i->start.resume);
     actor(w, &i->hero);
     actor(w, &i->rival);
+    if (i->simulation == EXPANDED_POOLS && !*i->hero.id) w->bad = true;
     if (w->bad || w->pos > HEADER || w->length < HEADER || !i->ticks || !i->when)
         return SDL_SetError("Invalid replay header");
     w->pos = HEADER;
@@ -327,6 +331,7 @@ static void rules(Wire *w, Clip *c)
             for (unsigned i = 0; i < r->progress.owed_count; ++i)
                 if (r->progress.owed[i] >= PLACES) w->bad = true;
     }
+    r->extras.original_pools = c->info.simulation == ORIGINAL;
     r->hero = c->info.hero;
     r->rival = c->info.rival;
     Extras *x = &r->extras;

@@ -51,7 +51,11 @@ void history_reset(History *h)
 static const uint8_t *record(const Machine *m, Word address, size_t size)
 {
     Word off = address - 0x80000000u;
-    return m->ram && !(off & 3) && off <= RAM_SIZE - size ? m->ram + off : NULL;
+    if (!m->ram || (off & 3)) return NULL;
+    if (off < RAM_SIZE) return size <= RAM_SIZE - off ? m->ram + off : NULL;
+    const Region *r = region_find(&m->regions, address);
+    if (!r || size > r->size - (address - r->base)) return NULL;
+    return r->bytes + (address - r->base);
 }
 
 static Word global(const Machine *m, Word address)

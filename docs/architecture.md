@@ -57,6 +57,25 @@ Everything specific to MKMSZ reaches Byward through one of these:
 | Randomizer | [randomizer/](../absolute-zero/randomizer/), its choices in [choices.c](../absolute-zero/randomizer/choices.c) |
 | Characters | [soul/](../absolute-zero/soul/): what a definition may say in this game, how a package becomes its tables, and how moves run. The packages themselves are read by `byward/soul`. See [SOUL](soul.md). |
 
+### Memory ownership
+
+[Prometheus IV](campaigns/prometheus/prometheus4.md) separates instruction
+identity, data storage and native state. Use the smallest representation
+that can be shared with every reader.
+
+| Reader | Storage and lifetime |
+|---|---|
+| Instruction fetch, services and overlays | Byward keeps the original addresses in an 8 MiB core. Absolute Zero supplies the bank and hooks. Only code inside this core can be hooked. |
+| Interpreted and recovered code sharing data | Use big-endian accessors and 32-bit references. [Regions](../byward/include/byward/regions.h) add data beyond the core with stable guest bases and separately allocated backing. Views expire on resize. Removal ends the identity. |
+| SOUL, Randomizer and the game | A loadout owns the compiled templates. Each stage owns an independent writable copy and the original file fixups. [Pool policy](../absolute-zero/game/pools.c) belongs to the game. Only an imported player's native requests can replenish an empty list. |
+| Native code alone | Stage state owns SOUL notes, texture leases and pool bookkeeping. Use value fields for reversible state. Keep pointers to runtime services and compiled templates out of persistent data. |
+
+A layout change must be outside a speculative comparison. Full local test
+snapshots include the core, hooks, live regions and host state. Suspended
+native call stacks require reconstruction from the entry. User replays
+store inputs and logical checks. Save, clip and network formats never
+acquire an allocator layout. See [the private controls](../absolute-zero/README.md#memory-and-allocation-checks).
+
 ### Remaining coupling
 
 Known, accepted and worth removing only for a reason:
@@ -88,7 +107,7 @@ None of this exists yet. The boundaries were drawn so that it has a place.
 | Character, move and stage editors | A second program beside `app/` that links `game` and `byward_desktop` |
 | Local cooperative play | The clock has one player's actions. A second needs its own `Devices` and `Clock`, or a player index in `Input`. The game reads a second controller, but whether its scenes support two players is unresearched. |
 | Rollback networking | Needs a machine that can be copied. With the interpreter alone, `Registers`, RAM and `Hosted` are the whole state. With native code, thread stacks are not in it. Either rebuild them from their records at a tick boundary, which exact layouts bring closer, or resimulate from a checkpoint. |
-| RetroAchievements | Guest RAM is one block at the console's offsets in big-endian order. Read it between ticks. Their N64 memory map and byte order have to be checked, and there is no client code. |
+| RetroAchievements | The core preserves console offsets in big-endian order. Extra data has a separate lifetime. Read it between ticks. Their N64 memory map and byte order have to be checked, and there is no client code. |
 | Another Midway title | [byward/README.md](../byward/README.md#another-title) |
 
 ## Find a function
@@ -209,9 +228,9 @@ versioned entry, multiworld event journal, 450-tick check ring, gallery and
 viewer. Reconstruction starts at the entry and steps the input prefix
 without displaying it. It gets a private save service, separate SOUL and
 Randomizer state and no network client. Byward can connect an offline mixer
-to the device without losing its cursor. Future memory work should preserve
-these logical boundaries and test the simulation version independently of
-the wire format.
+to the device without losing its cursor. Format 1 clips use simulation 1 for original pool
+semantics and simulation 2 for new imported-player sessions. Test both
+contracts independently of the wire format.
 
 [Atlas II](campaigns/atlas/atlas2.md) puts the application in front:
 menus, splash, options and pause live in `absolute-zero/app` and only start, hold

@@ -136,7 +136,9 @@ static void extend(Machine *s)
                 s->hooks[(at - 0x80000000u) / 4] = 0;
     }
     for (unsigned i = 0; i < e->hook_count; ++i) {
-        uint8_t *hook = &s->hooks[(e->hooks[i].pc - 0x80000000u) / 4];
+        const Word pc = e->hooks[i].pc;
+        if ((pc & 3) || pc - 0x80000000u >= RAM_SIZE) machine_fail(s, "extension hook", pc);
+        uint8_t *hook = &s->hooks[(pc - 0x80000000u) / 4];
         unsigned bank = 0;
         while (bank < COUNT(extension_banks) && extension_banks[bank] != e->hooks[i].bank) ++bank;
         if (bank == COUNT(extension_banks) || *hook == SERVICE_HOOK || *hook >= CONTEXT_HOOK)

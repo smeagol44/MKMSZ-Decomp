@@ -42,6 +42,7 @@ static int play(Play *game, const char *what, Stage *network)
     CHECK(moved && session.clock.tick == 840);
     const Clip *clip = play_clip(game);
     CHECK(clip && clip->info.ticks == 840 && (!network || clip->count == 5));
+    CHECK(clip->info.simulation == (*clip->info.hero.id ? 2u : 1u));
     char path[40];
     SDL_snprintf(path, sizeof path, "check%d.azclip", clip->info.start.mode);
     CHECK(clip_store(clip, path));
@@ -62,7 +63,8 @@ int main(int argc, char **argv)
     Desk *d = &shell.desk;
     Hub *h = &d->hub;
     CHECK(shell.front.screen == SCREEN_MAIN && shell.rom && strstr(shell.rom, "mythologies.azr"));
-    const bool watch = !strcmp(argv[1], "watch");
+    const bool legacy = !strcmp(argv[1], "watch-v1");
+    const bool watch = legacy || !strcmp(argv[1], "watch");
     if (argc == 3 && !watch) {
         CHECK(!strcmp(argv[1], "independent") && !h->installed && !d->donor);
         desk_enter(d, HUB_SOUL);
@@ -86,6 +88,10 @@ int main(int argc, char **argv)
             CHECK(clip && clip->info.ticks == 840 && (int)clip->info.start.mode == i);
             if (i == PLAY_STOCK) CHECK(!watch_open("absent.azr", NULL, NULL, clip, true) &&
                                        strstr(SDL_GetError(), "Install the game"));
+            if (*clip->info.hero.id) {
+                CHECK(clip->info.simulation == (legacy ? 1u : 2u));
+                CHECK(clip->rules.extras.original_pools == legacy);
+            } else CHECK(clip->info.simulation == 1);
             if (i == PLAY_RANDOMIZER) CHECK(!watch_open(shell.rom, NULL, d->roster, clip, true));
             Play *game = watch_open(shell.rom, d->donor, d->roster, clip, true);
             CHECK(game);
@@ -98,7 +104,8 @@ int main(int argc, char **argv)
                 CHECK(watch_reach(game, tick, alpha, &frame));
                 CHECK(frame.stage && !frame.stage->misses && frame.stage->state->step == tick);
             }
-            printf("%s at %d Hz: %u checks matched, last %08x\n", path, hz, clip->info.ticks - clip_first(clip),
+            printf("%s sim %u at %d Hz: %u checks matched, last %08x\n", path, clip->info.simulation, hz,
+                   clip->info.ticks - clip_first(clip),
                    clip->check[(clip->info.ticks - 1) % CLIP_WINDOW]);
             play_close(game);
             clip_free(clip);

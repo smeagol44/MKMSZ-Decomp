@@ -175,8 +175,8 @@ The `--replay` and `--verify` reference routes retain their own inputs and
 digests. The interactive viewer starts in **Extras → Replays**.
 
 `frontend_test` covers migrations, browsing and malformed recordings.
-Each host also reads a synthetic v1 Story file with a known fighter digest,
-hue, timestamp and pad, then must reproduce every byte.
+Each host also reads synthetic Story files for simulations 1 and 2 with a
+known fighter digest, hue, timestamp and pad, then must reproduce every byte.
 `platform_test` exercises the editable virtual pad and keyboard map. The
 private `installation.py` command above also needs `instant_test`. It records
 and watches after a clean restart. The `sentinel.py` command below runs three
@@ -188,10 +188,38 @@ use a **disposable** working directory per build with installed
 `mythologies.azr` and `trilogy.azr`. Run `installed_test play` there. Save
 the four `check*.azclip` files separately, copy the other build's four
 into their place and run `installed_test watch 144` in a fresh process.
+For files recorded before Prometheus IV, use `installed_test watch-v1 144`
+to assert that the imported fighter uses the original pools.
 This checks each visible tick at a simulated presentation rate, including
 the final check printed for each file. Reverse the exchange at a different
 rate. Omit the rate to sample once per simulation tick. Never run these
 drivers in a player's profile or attach their outputs to CI.
+
+### Memory and allocation checks
+
+With the same private build and roster, run the real actor reset, free
+lists, wait, scheduler and exit paths in both modes. These disposable
+tests exhaust the lists on purpose. The ordinary game keeps its stock
+pools. See [Prometheus IV](../docs/campaigns/prometheus/prometheus4.md).
+
+```sh
+BYWARD_LIFT_VERIFY=strict "$b/capacity" "$ROM" "$cast/jax"
+BYWARD_LIFT=off BYWARD_THREADS=off "$b/capacity" "$ROM" "$cast/jax"
+"$b/probe" "$ROM" --tape 37376 --memory 1
+"$b/probe" "$ROM" --seed A --stage 0 --retry 3 --character "$cast/jax" \
+    --rival "$cast/scorpion" --run 240:0,20:8000,300:0,3440:2000 \
+    --heal 60 --memory 1 --digests 1
+```
+
+Compare the last run's `tick` lines with a second run adding
+`--fill-sprites 1`. This builds two oversized bodies in memory by filling
+the unused sprite slots. The addresses and raw memory hash will differ.
+For the local rewind control, run the ordinary pair twice with
+`BYWARD_THREADS=off`, first with `--rewind 0` and then `--rewind 7`.
+Compare the tick lines, final memory hash and combat notes. The hash
+includes the core and mapped bytes. It is a same-build diagnostic.
+Peak lists are sampled after each tick and can miss shorter bursts.
+The `characters` and `byward_regions` tests need no media.
 
 ### Failure diagnostics and private reproduction
 

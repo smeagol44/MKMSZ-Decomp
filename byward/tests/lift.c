@@ -529,6 +529,15 @@ int main(void)
     CHECK(compared(s, 0x80000340u) == 0);
     code(s, 0x80000340u, extra, 5);
     CHECK(compared(s, 0x80000340u) == 1 && strstr(s->lift.first_mismatch, "byte 80000e06")); /* 1234 */
+    /* Only the interpreted side writes through the uncached alias. */
+    Region *block = region_new(&s->regions, 4);
+    CHECK(block);
+    Word alias = block->base | 0x20000000u;
+    const Word outside[] = {0x3c088000u, 0x8d020e00u, 0x3c090000u | (alias >> 16),
+                            0xad220000u | (alias & 0xffff), 0x03e00008u, 0};
+    code(s, 0x80000340u, outside, 6);
+    CHECK(compared(s, 0x80000340u) == 1 && strstr(s->lift.first_mismatch, "byte ") && word_at(s, block->base) == 1234);
+    CHECK(compared(s, 0x80000340u) == 0); /* same final value */
     const Word cue_as_written[] = {0x27bdffe8u, 0xafbf0014u, 0x24040006u, 0x0c000100u, 0x2405005au,
                                    0x8fbf0014u, 0x03e00008u, 0x27bd0018u};
     events = 0;

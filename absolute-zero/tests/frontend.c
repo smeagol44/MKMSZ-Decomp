@@ -545,7 +545,7 @@ static void sign_fixture(uint8_t *data, size_t n)
     sha_end(&sha, data + n - 32);
 }
 
-/* A completely synthetic v1 Story file. Every CI host reads and rewrites
+/* Synthetic format 1 Story files for both simulation revisions. Every CI host reads and rewrites
  * the same bytes, independently of its native types and current build ID. */
 static bool replay_wire(void)
 {
@@ -559,19 +559,23 @@ static bool replay_wire(void)
         [HEADER + 13] = 10, 0, 0, 0, 0, 0, 0x80, 0x46, 0x40, /* custom hue 45 */
         [HEADER + RULES + 4] = 0x80, 0x20, 4, 3, 2, 1 /* pad and check */
     };
-    sign_fixture(file, sizeof file);
     const char *path = "fixture.azclip";
-    CHECK(SDL_SaveFile(path, file, sizeof file));
-    Clip *c = clip_load(path);
-    CHECK(c && !strcmp(c->info.version, "old") && c->info.start.mode == PLAY_STORY);
-    CHECK(c->info.when == INT64_C(0x0102030405060708) && c->info.hero.digest == UINT64_C(0x0807060504030201));
-    CHECK(c->rules.extras.outfit.mode == OUTFIT_HUE && c->rules.extras.outfit.hue == 45);
-    CHECK(c->pad[0] == 0x2080 && c->check[0] == 0x01020304 && clip_store(c, path));
-    clip_free(c);
-    size_t n;
-    void *out = SDL_LoadFile(path, &n);
-    CHECK(out && n == sizeof file && !memcmp(out, file, n));
-    SDL_free(out);
+    for (uint8_t revision = 1; revision <= 2; ++revision) {
+        file[4] = revision;
+        sign_fixture(file, sizeof file);
+        CHECK(SDL_SaveFile(path, file, sizeof file));
+        Clip *c = clip_load(path);
+        CHECK(c && !strcmp(c->info.version, "old") && c->info.start.mode == PLAY_STORY);
+        CHECK(c->info.simulation == revision && c->rules.extras.original_pools == (revision == 1));
+        CHECK(c->info.when == INT64_C(0x0102030405060708) && c->info.hero.digest == UINT64_C(0x0807060504030201));
+        CHECK(c->rules.extras.outfit.mode == OUTFIT_HUE && c->rules.extras.outfit.hue == 45);
+        CHECK(c->pad[0] == 0x2080 && c->check[0] == 0x01020304 && clip_store(c, path));
+        clip_free(c);
+        size_t n;
+        void *out = SDL_LoadFile(path, &n);
+        CHECK(out && n == sizeof file && !memcmp(out, file, n));
+        SDL_free(out);
+    }
     file[3]++; /* valid checksum, incompatible format */
     sign_fixture(file, sizeof file);
     CHECK(SDL_SaveFile(path, file, sizeof file) && !clip_load(path) && strstr(SDL_GetError(), "version"));
@@ -621,7 +625,13 @@ static bool replay_files(void)
     data[4] ^= 1;
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
-    data[4] ^= 1;
+    data[4] = 3; /* future simulation */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
+    data[4] = 2; /* no imported player */
+    sign_fixture(data, n);
+    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
+    data[4] = 1;
     data[n - 32 - 5] = 8; /* high pad byte, an undefined action */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
@@ -630,7 +640,7 @@ static bool replay_files(void)
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
     SDL_free(data);
     Clip *shorter = clip_load(path);
-    CHECK(shorter && shorter->info.ticks == 1 && shorter->pad[0] == 4 && shorter->check[0] == 77);
+    CHECK(shorter && shorter->info.simulation == 1 && shorter->info.ticks == 1 && shorter->pad[0] == 4 && shorter->check[0] == 77);
     clip_free(shorter);
     for (unsigned i = 1; i < 1000; ++i) clip_tick(c, (uint16_t)(i & 1), 3, i);
     CHECK(clip_store(c, "replays/long.azclip"));

@@ -73,9 +73,11 @@ complete example. [stage.c](../absolute-zero/game/stage.c) is the real one.
 These hold for every change. The first four are what makes a recovered game
 faithful.
 
-- **Addresses are identities.** Guest memory is one big-endian block at the
-  console's addresses. A guest pointer is a 32-bit word and never a host
-  pointer, not in a file either. Saves, tools and watchers can rely on it.
+- **Addresses are identities.** The core retains its big-endian console
+  layout. Extra data can live in [owned regions](include/byward/regions.h).
+  Use checked accessors across both. Keep guest references as 32-bit words.
+  Host pointers and allocator order must never enter files or simulation
+  decisions.
 - **The interpreter is the reference.** It runs any code without recovered C
   and must be able to run all of it (`BYWARD_LIFT=off`,
   `BYWARD_THREADS=off`). Nothing may make it depend on the lifter's output.
@@ -140,7 +142,13 @@ These assumptions come from having had one game so far.
 - The interpreter knows the instructions that this compiler and library emit in
   the paths played. Others end the step by name. There is no RCP, TLB, cache or
   exception model: hardware is replaced above that level, by services.
-- RAM is 8 MB. `RETURN_PC` takes one address near its end.
+- Instruction fetch, hooks and `RETURN_PC` use the 8 MiB core. A region
+  owns exactly its accessible bytes in the rest of the direct segments.
+  Only change layout at an idle boundary outside comparison. A resize can
+  move host views and removal ends the address lifetime. Keep references
+  by address while live and invalidate them before reuse. `regions_copy`
+  clones all live bytes, including the parallel locals of stack regions.
+  It excludes comparison scratch and suspended native fibers.
 - `context.c` handles the four-routine scheduler above and no other.
 - The lifter lowers C with the habits of GCC 2.7.2 and IDO.
 - `wess.h` has the voice, track and slot counts of one driver configuration as
