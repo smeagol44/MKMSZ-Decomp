@@ -9,7 +9,13 @@ multi-scope and include layout under `src/n64/`. Keep path moves separate
 from grouping. Preserve profiles and digests, verify every peer and check
 host tools, evidence links and fixtures. Run `python3 tools/source_tree.py`.
 Use [the build checks](docs/targets.md) with a retained baseline for source changes.
-[CI](docs/engineering/ci.md) reuses a report only for identical non-Markdown inputs.
+Follow the [iteration guide](docs/engineering/iteration.md). Configure once per
+toolchain and option set, keep the build directory, and start each edit with
+the affected `check-<CTest name>` or Python module. At integration build all
+affected targets and run unfiltered CTest. Retain every applicable final PR
+and private check. Check the current PR revision and report actual skips.
+Only [CI](docs/engineering/ci.md) may reuse audited console reports for
+identical isolated inputs. Never share a private workspace cache.
 
 Use [domain probes](tools/traces/README.md), the corresponding test package
 and the [campaign archive](docs/README.md#campaign-archive). Keep original

@@ -8,11 +8,11 @@ compiler, linker, Node.js, Python and installed Python package the jobs use). Eq
 mean byte-identical inputs, so an earlier successful result of the same job is the result
 this run would compute.
 
-Markdown is the only exclusion, and every fresh measurement proves it holds: `run` executes
-the report tool under a Python audit hook and fails the job if the tool opens a tracked
-Markdown file, or hands one to a subprocess. Every other tracked file counts, including the
-workflows, this tool, the requirements and every test, so any change outside Markdown
-measures again. A result is stored only after a fresh, audited, successful measurement.
+The default hashes every non-Markdown input. With --isolated the five report
+jobs additionally omit the native engine and application. Neither directory
+may exist in that checkout. This bounds even the inputs of compiler subprocesses.
+New report dependencies on these directories must restore full checkout and hashing.
+The audit hook still rejects excluded reads. Unit and native jobs use full trees.
 
     python3 tools/ci_inputs.py digest --job platform-foundations-abi
     python3 tools/ci_inputs.py run    --job platform-foundations-abi -- tools/platform_foundations.py --part abi
@@ -28,7 +28,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-SCHEMA = 1
+SCHEMA = 2
 ROOT = Path(__file__).resolve().parents[1]
 JOBS = ("native-readiness", "dependency-core", "platform-foundations-abi", "platform-foundations-declarations",
         "platform-foundations-services")
@@ -37,9 +37,17 @@ RESULT = {job: (f"{job}.json", "summary.txt") for job in JOBS}
 PROVENANCE = "provenance.json"
 
 
-def excluded(path):
-    """Inputs no report tool reads. Only Markdown."""
-    return path.endswith(".md")
+NATIVE = ("absolute-zero", "byward")
+
+
+def check_isolation(root):
+    for name in NATIVE:
+        if os.path.lexists(Path(root) / name):
+            raise SystemExit(f"--isolated requires a report checkout without {name}/")
+
+
+def excluded(path, isolated=False):
+    return path.endswith(".md") or (isolated and path.split("/", 1)[0] in NATIVE)
 
 
 def tracked(root=ROOT):
@@ -79,15 +87,17 @@ def toolchain():
     return "\n".join(lines) + "\n"
 
 
-def digest(job, toolchain_text, root=ROOT):
+def digest(job, toolchain_text, root=ROOT, *, isolated=False):
     if job not in JOBS:
         raise SystemExit(f"unknown job {job}")
+    if isolated:
+        check_isolation(root)
     h = hashlib.sha256()
-    h.update(f"delta11-ci-inputs schema {SCHEMA}\njob {job}\n".encode())
+    h.update(f"delta11-ci-inputs schema {SCHEMA} isolated={isolated}\njob {job}\n".encode())
     h.update(b"toolchain\n" + toolchain_text.encode() + b"\nfiles\n")
     count = 0
     for mode, oid, path in tracked(root):
-        if excluded(path):
+        if excluded(path, isolated):
             continue
         h.update(f"{mode} {oid} {path}\n".encode("utf-8", "surrogateescape"))
         count += 1
@@ -138,13 +148,15 @@ def check(job, value, directory):
     return problems
 
 
-def audited_run(script, args, root=ROOT):
+def audited_run(script, args, root=ROOT, *, isolated=False):
     """Run a report tool in this process under an audit hook. Returns (exit code, excluded reads).
 
     The hook sees every open() of the tool and of its threads, and every subprocess it starts;
     an excluded tracked file in either is a read the digest did not cover.
     """
     import runpy
+    if isolated:
+        check_isolation(root)
     names = {p for _, _, p in tracked(root)}
     root_s = str(Path(root).resolve())
     seen = set()
@@ -157,7 +169,7 @@ def audited_run(script, args, root=ROOT):
         full = os.path.abspath(os.fspath(value))
         if full.startswith(root_s + os.sep):
             rel = os.path.relpath(full, root_s).replace(os.sep, "/")
-            if rel in names and excluded(rel):
+            if rel in names and excluded(rel, isolated):
                 seen.add(rel)
 
     def hook(event, hargs):
@@ -191,6 +203,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("command", choices=("digest", "run", "stamp", "check"))
     ap.add_argument("--job", required=True, choices=JOBS)
+    ap.add_argument("--isolated", action="store_true", help="report checkout without the two native directories")
     ap.add_argument("--toolchain", type=Path, help="digest: a fingerprint file in place of probing this host")
     ap.add_argument("--digest", help="stamp, check: the digest of this run")
     ap.add_argument("--dir", type=Path, help="stamp, check: the result directory")
@@ -202,17 +215,17 @@ def main(argv=None):
             ap.error("run needs -- TOOL [ARGS]")
         sys.stdout.flush()
         top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True)
-        code, reads = audited_run(Path(tool[0]), tool[1:], Path(top.stdout.strip()))
+        code, reads = audited_run(Path(tool[0]), tool[1:], Path(top.stdout.strip()), isolated=args.isolated)
         sys.stdout.flush()
         if reads:
-            print(f"{args.job}: read {len(reads)} Markdown input(s) the cache digest excludes: "
+            print(f"{args.job}: read {len(reads)} input(s) the cache digest excludes: "
                   + ", ".join(reads) + ". Remove the exclusion in tools/ci_inputs.py.", file=sys.stderr)
             return 3
         print(f"[ci_inputs] {args.job}: audited; no excluded input was read (exit {code})", file=sys.stderr)
         return code
     if args.command == "digest":
         text = args.toolchain.read_text() if args.toolchain else toolchain()
-        value, count = digest(args.job, text)
+        value, count = digest(args.job, text, isolated=args.isolated)
         if args.dir:
             args.dir.mkdir(parents=True, exist_ok=True)
             (args.dir / "toolchain.txt").write_text(text)

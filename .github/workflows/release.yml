@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/release.yml'
+      - '.github/actions/native-cache/**'
       - 'absolute-zero/VERSION'
       - 'absolute-zero/package/version.py'
       - 'absolute-zero/package/release.py'
@@ -126,6 +127,8 @@ jobs:
         with:
           name: distribution-${{ needs.plan.outputs.kind }}-v${{ needs.plan.outputs.version }}
           path: distribution/
+          # AppImages, the Windows ZIP and APWorld are already compressed.
+          compression-level: 0
           if-no-files-found: error
           retention-days: 14
 

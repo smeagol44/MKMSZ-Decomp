@@ -372,8 +372,8 @@ def compile_all(opt="-O2", *, vectors=None, only=None, sources=None, jobs=1):
     jobs > 1 compiles the units, then links the functions, in that many processes. Every
     file a unit or a function writes in OUT carries its own unique name (the unit stem
     while compiling, the function name while linking), the two phases do not overlap,
-    and the results are yielded in the same order as the serial path. The ROM builds
-    keep the default serial path.
+    and the results are yielded in the same order as the serial path. Direct callers
+    default to serial. The Makefile passes JOBS for each independent ROM build.
     """
     from gcc_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)

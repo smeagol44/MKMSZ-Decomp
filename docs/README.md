@@ -48,3 +48,4 @@ translates their commands.
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |
 
 - [Versioning and releases (Atlas IV)](releases.md) — owner-authorized publication only.
+- [Build and verification (Atlas VI)](campaigns/atlas/atlas6.md) · [Development checks](engineering/iteration.md) · [CI](engineering/ci.md)

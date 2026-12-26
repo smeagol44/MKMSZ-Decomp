@@ -2,6 +2,7 @@ name: Archipelago
 on:
   pull_request:
     paths:
+      - '.github/actions/native-cache/**'
       - 'absolute-zero/archipelago/**'
       - 'absolute-zero/randomizer/**'
       - 'byward/net/**'
@@ -35,6 +36,10 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: ./.github/actions/native-cache
+        with:
+          profile: archipelago-24
+          revision: ${{ inputs.revision }}
       - uses: actions/checkout@v4
         with:
           repository: ArchipelagoMW/Archipelago
@@ -44,6 +49,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            byward/lift/requirements.txt
+            ap/requirements.txt
       - name: Install what Archipelago and the build need
         run: |
           python -m pip install -r byward/lift/requirements.txt
@@ -74,6 +83,9 @@ jobs:
           name: mkmsz-apworld
           path: release
           if-no-files-found: error
+      - name: Compiler cache statistics
+        if: always() && runner.os == 'Linux' && env.CCACHE_DIR != ''
+        run: '"$CMAKE_C_COMPILER_LAUNCHER" --show-stats --verbose'
 
   windows-certificates:
     # The client asks Windows itself for the certificates that it trusts.
@@ -85,6 +97,10 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - uses: ./.github/actions/native-cache
+        with:
+          profile: certificates
+          revision: ${{ inputs.revision }}
       - run: cmake -S byward -B out -G "Visual Studio 17 2022" -A x64 -T ClangCL
       - run: cmake --build out --config Release --parallel 4 --target byward_wire_test
       - shell: bash

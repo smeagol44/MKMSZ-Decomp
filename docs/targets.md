@@ -1,5 +1,6 @@
 # Selecting a build or research task
 
+For repeated edits use [targeted checks](engineering/iteration.md).
 Run from the repository root. Select a make goal explicitly. No target
 discovers media or downloads it. Keep the originals outside the checkout.
 Use a separate working tree for concurrent jobs. The existing build
@@ -26,6 +27,15 @@ the appropriate environment for each goal. Set `PS1_WORK` to the same
 private absolute directory outside the checkout for preparation, analysis
 and queries to survive cleaning. The default is `build/ps1/ghidra`.
 Direct Python commands and legacy make goals remain available.
+
+The N64 recipes pass the existing `JOBS` setting (default 4) to each
+C compile and link phase. Use `make n64-check JOBS=1` with the same media
+and SDK arguments for serial reproduction, or lower the count on smaller
+hosts. Direct invocations of `tools/build.py` are serial unless given
+`--jobs N`. Without fork support the existing worker implementation stays
+serial. Top-level recipes still run in order. Never launch concurrent
+builds in the same checkout. Both mixed and external passes recompile,
+relink and check the vector data independently.
 
 For comparisons across revisions copy the earlier verified
 `build/functions-O2.json` outside the checkout and pass its absolute path

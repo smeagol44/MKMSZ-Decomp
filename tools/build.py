@@ -26,11 +26,11 @@ def compare(actual, expected, start):
                          f"(lengths {len(actual)}/{len(expected)})")
 
 
-def c_report(rom, opt="-O2", strict=True, vectors=None):
+def c_report(rom, opt="-O2", strict=True, vectors=None, *, jobs=1):
     matched, report = {}, []
     failed = []
     regions = {r.name: r for r in layout()[0]}
-    for r, code in compile_all(opt, vectors=vectors):
+    for r, code in compile_all(opt, vectors=vectors, jobs=jobs):
         region = regions[r["scope"]]
         a, e = (int(r[k], 16) - region.vma + region.start for k in ("start", "end"))
         original = rom[a:e]
@@ -139,12 +139,12 @@ def assemble(regions, rom, matched, metadata):
             run(CROSS+"objcopy", "-O", "binary", "-j", "."+r.name, OUT/"cpu.elf", OUT/(r.name+".bin"))
 
 
-def build(rom, mode, metadata, ultra=None):
+def build(rom, mode, metadata, ultra=None, *, jobs=1):
     regions, table = layout()
     audit_audio(rom)
     audit_code(rom, regions)
     vectors = []
-    matched = c_report(rom, vectors=vectors) if mode != "asm" else {}
+    matched = c_report(rom, vectors=vectors, jobs=jobs) if mode != "asm" else {}
     replacements = {}
     claims = {}
 
@@ -240,7 +240,11 @@ if __name__ == "__main__":
     parser.add_argument("rom")
     parser.add_argument("--ghidra", type=Path)
     parser.add_argument("--ultra", type=Path, default=Path("../ultralib"))
+    parser.add_argument("-j", "--jobs", type=int, default=1,
+                        help="ordered C compile and link workers per build (default 1)")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     rom = read_rom(args.rom)
     require(not Path(args.rom).resolve().is_relative_to(OUT.resolve()),
             "keep the original outside build/")
@@ -251,6 +255,6 @@ if __name__ == "__main__":
         names = ingest(rom, args.ghidra)
     if args.mode == "matrix":
         for opt in ("-O1", "-O2", "-O3"):
-            c_report(rom, opt, strict=False)
+            c_report(rom, opt, strict=False, jobs=args.jobs)
     else:
-        build(rom, args.mode, names, args.ultra)
+        build(rom, args.mode, names, args.ultra, jobs=args.jobs)

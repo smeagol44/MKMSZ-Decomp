@@ -42,8 +42,11 @@ In GitHub Actions, select **Absolute Zero release**, **Run workflow**, choose
 for a rehearsal. An actual release requires explicit owner authorization
 and `publish=true` on the canonical repository's main. Mark should record
 the requested version and check the run's actual revision before dispatch.
-PRs touching the release system automatically run the same read-only
-rehearsal. Ordinary CI continues independently.
+PRs touching the release system, including the shared build cache action,
+automatically run the same read-only rehearsal. Ordinary CI continues
+independently. Both rehearsal and publication use fresh compiler work and
+new console reports. They may restore [hash-checked downloads](engineering/ci.md#build-inputs-and-test-scheduling).
+A passing PR package is never substituted for a release build.
 
 The workflow pins one exact revision, runs the existing ROM-free Verify,
 native Linux/Windows/Steam Runtime, Archipelago and tracker checks, assembles

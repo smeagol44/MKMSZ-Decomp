@@ -56,12 +56,32 @@ set(n64 "${repository}/src/n64")
 # set available to Visual Studio, GNU Make and Ninja without globbing the
 # production tree.
 set(projected "${CMAKE_CURRENT_BINARY_DIR}/projected")
-execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/practice/project.py" "${projected}"
-                COMMAND_ERROR_IS_FATAL ANY)
-file(STRINGS "${projected}/sources.txt" inputs)
+# Run the existing validation on every configure, but do not invalidate
+# consumers of identical headers on every commit or version change.
+function(az_project script directory)
+  set(stage "${directory}.new")
+  file(REMOVE_RECURSE "${stage}")
+  execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/${script}" "${stage}"
+                  COMMAND_ERROR_IS_FATAL ANY)
+  file(MAKE_DIRECTORY "${directory}")
+  file(GLOB outputs RELATIVE "${stage}" "${stage}/*.inc" "${stage}/sources.txt")
+  file(GLOB previous RELATIVE "${directory}" "${directory}/*.inc")
+  foreach(name IN LISTS previous)
+    if(NOT name IN_LIST outputs)
+      file(REMOVE "${directory}/${name}")
+    endif()
+  endforeach()
+  foreach(name IN LISTS outputs)
+    file(COPY_FILE "${stage}/${name}" "${directory}/${name}" ONLY_IF_DIFFERENT)
+  endforeach()
+  file(REMOVE_RECURSE "${stage}")
+  file(STRINGS "${directory}/sources.txt" inputs)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${script}" ${inputs})
+endfunction()
+az_project(practice/project.py "${projected}")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  practice/project.py "${n64}/include/fighter_image.h" "${n64}/include/palette_slots.h"
-  "${repository}/config/functions.tsv" "${n64}/resident/render/fighter_decoder.c" ${inputs})
+  "${n64}/include/fighter_image.h" "${n64}/include/palette_slots.h"
+  "${repository}/config/functions.tsv" "${n64}/resident/render/fighter_decoder.c")
 add_library(practice STATIC game/cartridge.c practice/media.c practice/player.c practice/temple.c practice/process.c)
 target_include_directories(practice PUBLIC practice game PRIVATE "${projected}" "${n64}/include")
 target_link_libraries(practice PUBLIC byward_core)
@@ -74,7 +94,11 @@ add_custom_command(OUTPUT index.inc
   DEPENDS game/index.py "${repository}/config/files.tsv"
           "${repository}/docs/campaigns/sigma/sigma5/temple-tape.tsv" ${tapes} VERBATIM)
 byward_lift(recovered TREE "${repository}" RULES "${CMAKE_CURRENT_SOURCE_DIR}/lift")
-add_library(game STATIC game/stage.c game/queue.c game/letters.c game/pictures.c game/scenery.c game/pulse.c game/visual.c game/sound.c game/bridge.c index.inc)
+# The table needs no linked library. Give its rule a separate owner so
+# compiling the game can overlap the large recovered object.
+add_custom_target(game_index DEPENDS index.inc)
+add_library(game STATIC game/stage.c game/queue.c game/letters.c game/pictures.c game/scenery.c game/pulse.c game/visual.c game/sound.c game/bridge.c)
+add_dependencies(game game_index)
 target_include_directories(game PUBLIC game PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${projected}" "${n64}/include")
 target_link_libraries(game PUBLIC practice recovered byward_core byward_audio)
 byward_warnings(game)
@@ -156,12 +180,14 @@ function(az_program target)
   endif()
   if(arg_TEST)
     add_test(NAME ${arg_TEST} COMMAND ${target})
+    byward_check(${arg_TEST} ${target})
   endif()
 endfunction()
 # az_script(<test> <script in tests/> <target>)
 function(az_script name script target)
   add_test(NAME ${name} COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${script}"
     $<TARGET_FILE:${target}>)
+  byward_check(${name} ${target})
 endfunction()
 
 # Makes, checks and packs character packages from the command line.
@@ -173,7 +199,9 @@ if(BUILD_TESTING)
   az_program(randomizer_test SOURCES tests/randomizer.c LIBRARIES randomizer TEST randomizer)
   az_program(character_test SOURCES tests/character.c LIBRARIES randomizer)
   add_test(NAME characters COMMAND character_test "${CMAKE_CURRENT_BINARY_DIR}/characters")
+  byward_check(characters character_test)
   add_test(NAME fighter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fighter_test.py")
+  byward_check(fighter)
   az_program(night_signal_test SOURCES tests/night_signal.c app/night_signal.c app/session.c LIBRARIES byward_core
     TEST night_signal)
   target_include_directories(night_signal_test PRIVATE app)
@@ -191,10 +219,7 @@ if(BUILD_TESTING)
   set_tests_properties(queue PROPERTIES TIMEOUT 15)
 
   # The engine's sound arithmetic against the matched bodies.
-  execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/project_audio.py" "${projected}/audio"
-                  COMMAND_ERROR_IS_FATAL ANY)
-  file(STRINGS "${projected}/audio/sources.txt" inputs)
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tests/project_audio.py ${inputs})
+  az_project(tests/project_audio.py "${projected}/audio")
   az_program(audio_numerics_test SOURCES tests/audio_numerics.c LIBRARIES byward_audio TEST audio_numerics)
   target_include_directories(audio_numerics_test PRIVATE "${projected}/audio")
 
@@ -202,10 +227,12 @@ if(BUILD_TESTING)
   set(other "${CMAKE_CURRENT_BINARY_DIR}/not_the_image.z64")
   file(WRITE "${other}" "not a cartridge image\n")
   add_test(NAME wess_render_refuses_other_images COMMAND wess_render --rom "${other}" --verify)
+  byward_check(wess_render_refuses_other_images wess_render)
   set_tests_properties(wess_render_refuses_other_images PROPERTIES
     PASS_REGULAR_EXPRESSION "is not the clean USA Rev. 0 big-endian image")
   # Output contract: an existing file, here the supplied image, is never replaced.
   add_test(NAME wess_render_refuses_existing_output COMMAND wess_render --rom "${other}" --event 1 --wav "${other}")
+  byward_check(wess_render_refuses_existing_output wess_render)
   set_tests_properties(wess_render_refuses_existing_output PROPERTIES
     PASS_REGULAR_EXPRESSION "already exists; choose a new output file")
 
@@ -232,7 +259,7 @@ endif()
 # Native YAML reader. Only the parser and its support units, with the
 # release pinned independently of the game and Archipelago.
 include(FetchContent)
-FetchContent_Declare(az_yaml
+byward_archive(az_yaml
   URL https://codeload.github.com/yaml/libyaml/tar.gz/refs/tags/0.2.5
   URL_HASH SHA256=fa240dbf262be053f3898006d502d514936c818e422afdcf33921c63bed9bf2e
   SOURCE_SUBDIR no-upstream-targets)
@@ -290,7 +317,7 @@ if(BUILD_TESTING)
   az_script(frontend frontend.py frontend_test)
   az_program(shell_test SOURCES tests/shell.c app/shell.c randomizer/desk.c LIBRARIES app_support archipelago game)
   az_script(shell frontend.py shell_test)
-  set_tests_properties(shell PROPERTIES TIMEOUT 240)
+  set_tests_properties(shell PROPERTIES TIMEOUT 240 COST 60)
   az_program(installed_test SOURCES tests/installed.c app/shell.c app/rom.c app/play.c randomizer/desk.c
              LIBRARIES app_support archipelago game)
   az_program(sentinel_test SOURCES tests/sentinel.c app/play.c LIBRARIES app_support game)
@@ -300,6 +327,7 @@ endif()
 if(BUILD_TESTING)
   az_program(archipelago_test SOURCES tests/archipelago.c LIBRARIES archipelago app_support)
   add_test(NAME archipelago COMMAND archipelago_test "${CMAKE_CURRENT_BINARY_DIR}/sessions")
+  byward_check(archipelago archipelago_test)
   # Needs a real Archipelago: archipelago/tests/multiworld.py.
   az_program(archipelago_bot SOURCES archipelago/tests/bot.c LIBRARIES archipelago app_support)
 endif()
@@ -319,6 +347,7 @@ add_dependencies(absolute-zero az_build_version)
 target_include_directories(absolute-zero PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 if(BUILD_TESTING)
   add_test(NAME version COMMAND absolute-zero --version)
+  byward_check(version absolute-zero)
   set_tests_properties(version PROPERTIES PASS_REGULAR_EXPRESSION "Absolute Zero v[0-9]+\.[0-9]+\.[0-9]+.*revision")
 endif()
 byward_warnings(absolute-zero)

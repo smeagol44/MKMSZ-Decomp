@@ -1,7 +1,7 @@
 name: Verify without game files
 # Delta XI (docs/engineering/ci.md): one run per pull request revision, superseded runs
-# cancelled, and the three whole-tree report jobs reuse an earlier result only when every
-# tracked input except Markdown, and the runner's toolchain, are byte-identical. Main, the
+# cancelled, and the five report jobs reuse an earlier result only when every
+# non-Markdown input in the isolated report tree and the runner toolchain match. Main, the
 # weekly run and a manual run always measure afresh.
 on:
   push:
@@ -24,13 +24,13 @@ env:
   REUSE: ${{ github.event_name == 'pull_request' && inputs.revision == '' }}
 jobs:
   verify:
-    # make test, as two shards on two runners (tools/ci_tests.py): tests/toolchain, and
+    # make test, as three shards (tools/ci_tests.py): toolchain, matching and
     # every other test. Together they are exactly the tests make test discovers.
     name: verify (${{ matrix.shard }})
     strategy:
       fail-fast: false
       matrix:
-        shard: [toolchain, other]
+        shard: [toolchain, matching, other]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -70,6 +70,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.revision || github.sha }}
+          # Exclude the native directories from these console reports only.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/absolute-zero/
+            !/byward/
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -81,7 +87,8 @@ jobs:
       - run: gcc --version && clang --version
       - name: Fingerprint the inputs
         id: inputs
-        run: python3 tools/ci_inputs.py digest --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
+        shell: bash
+        run: python3 tools/ci_inputs.py digest --isolated --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
       - name: Look for a result of identical inputs
         id: cache
         if: env.REUSE == 'true'
@@ -99,7 +106,7 @@ jobs:
         run: |
           set -o pipefail
           rm -rf "$RESULT" && mkdir -p "$RESULT"
-          python3 tools/ci_inputs.py run --job "$JOB" -- tools/native_readiness.py --row 2>&1 | tee "$RESULT/summary.txt"
+          python3 tools/ci_inputs.py run --isolated --job "$JOB" -- tools/native_readiness.py --row 2>&1 | tee "$RESULT/summary.txt"
           cp build/native-readiness.json build/ci/toolchain.txt "$RESULT/"
           python3 tools/ci_inputs.py stamp --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT"
       - name: Keep the result for identical inputs
@@ -119,12 +126,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
+      # Counter.most_common resolves tied hub references by iteration order.
+      PYTHONHASHSEED: '0'
       JOB: dependency-core
       RESULT: build/ci-results/dependency-core
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.revision || github.sha }}
+          # Exclude the native directories from these console reports only.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/absolute-zero/
+            !/byward/
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -136,7 +151,8 @@ jobs:
       - run: gcc --version && clang --version
       - name: Fingerprint the inputs
         id: inputs
-        run: python3 tools/ci_inputs.py digest --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
+        shell: bash
+        run: python3 tools/ci_inputs.py digest --isolated --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
       - name: Look for a result of identical inputs
         id: cache
         if: env.REUSE == 'true'
@@ -154,7 +170,7 @@ jobs:
         run: |
           set -o pipefail
           rm -rf "$RESULT" && mkdir -p "$RESULT"
-          python3 tools/ci_inputs.py run --job "$JOB" -- tools/dependency_core.py --row 2>&1 | tee "$RESULT/summary.txt"
+          python3 tools/ci_inputs.py run --isolated --job "$JOB" -- tools/dependency_core.py --row 2>&1 | tee "$RESULT/summary.txt"
           cp build/dependency-core.json build/ci/toolchain.txt "$RESULT/"
           python3 tools/ci_inputs.py stamp --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT"
       - name: Keep the result for identical inputs
@@ -186,6 +202,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.revision || github.sha }}
+          # Exclude the native directories from these console reports only.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/absolute-zero/
+            !/byward/
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -208,7 +230,8 @@ jobs:
       - run: gcc --version && clang --version && ld.lld --version && wasm-ld --version && llvm-nm --version && node --version
       - name: Fingerprint the inputs
         id: inputs
-        run: python3 tools/ci_inputs.py digest --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
+        shell: bash
+        run: python3 tools/ci_inputs.py digest --isolated --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
       - name: Look for a result of identical inputs
         id: cache
         if: env.REUSE == 'true'
@@ -226,7 +249,7 @@ jobs:
         run: |
           set -o pipefail
           rm -rf "$RESULT" && mkdir -p "$RESULT"
-          python3 tools/ci_inputs.py run --job "$JOB" -- tools/platform_foundations.py --part "${{ matrix.part }}" 2>&1 | tee "$RESULT/summary.txt"
+          python3 tools/ci_inputs.py run --isolated --job "$JOB" -- tools/platform_foundations.py --part "${{ matrix.part }}" 2>&1 | tee "$RESULT/summary.txt"
           cp "build/$JOB.json" build/ci/toolchain.txt "$RESULT/"
           python3 tools/ci_inputs.py stamp --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT"
       - name: Keep the result for identical inputs

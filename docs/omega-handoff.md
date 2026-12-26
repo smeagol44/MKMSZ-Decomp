@@ -17,6 +17,12 @@ it teaches a decision the next lead will still face.
 
 ## Resume from a known tree
 
+[Atlas VI](campaigns/atlas/atlas6.md) starts from v0.7.2. Use the
+[iteration guide](engineering/iteration.md) first. Keep the configured
+build directory, try `check-player`, then build and run the entire affected
+configuration before review. If a console report starts to need the native
+tree, restore full report inputs in [CI](engineering/ci.md).
+
 1. Fetch `origin/main`, record its SHA and inspect open PRs, their bases and
    reservations. Use a clean worktree at that SHA. Check [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68)
    and the [scoped notes](../tools/gap_audit.py) before assigning work.

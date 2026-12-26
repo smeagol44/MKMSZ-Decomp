@@ -1,6 +1,32 @@
 # Functions for the engine's own build and for the games on top of it.
 set(BYWARD_ROOT "${CMAKE_CURRENT_LIST_DIR}/.." CACHE INTERNAL "The engine's folder")
 
+# Cache only upstream archives. FetchContent still validates URL_HASH
+# before extraction into each new build tree.
+set(BYWARD_DOWNLOAD_DIR "$ENV{BYWARD_DOWNLOAD_DIR}" CACHE PATH "Directory for hash-checked upstream archives")
+function(byward_archive name)
+  set(download "")
+  if(BYWARD_DOWNLOAD_DIR)
+    file(TO_CMAKE_PATH "${BYWARD_DOWNLOAD_DIR}" root)
+    set(download DOWNLOAD_DIR "${root}/${name}")
+  endif()
+  FetchContent_Declare(${name} ${ARGN} ${download})
+endfunction()
+
+# Opt-in development targets. Run the registered CTest (including its
+# arguments, timeout and pass criteria) after building just its prerequisites.
+# The default build and unfiltered CTest stay independent of these shortcuts.
+function(byward_check name)
+  # A CTest name need not be a portable target name or a literal regex.
+  if(NOT name MATCHES "^[a-zA-Z0-9_-]+$")
+    return()
+  endif()
+  add_custom_target(check-${name}
+    COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${CMAKE_CURRENT_BINARY_DIR}"
+            -C "$<CONFIG>" --no-tests=error --output-on-failure -R "^${name}$"
+    DEPENDS ${ARGN} USES_TERMINAL VERBATIM)
+endfunction()
+
 function(byward_warnings target)
   if(MSVC)
     target_compile_options(${target} PRIVATE /W4 /fp:precise)
@@ -115,11 +141,18 @@ function(byward_generate out)
   cmake_parse_arguments(arg "REPORT" "TREE;RULES" "" ${ARGN})
   file(GLOB_RECURSE inputs CONFIGURE_DEPENDS "${arg_TREE}/src/n64/*.c" "${arg_TREE}/src/n64/*.h")
   file(GLOB rules CONFIGURE_DEPENDS "${arg_RULES}/*.tsv" "${arg_RULES}/assembly/*.c" "${arg_TREE}/config/overlay_*.ld")
-  foreach(name functions.tsv symbols.ld lift_holds.tsv ido_bss.tsv)
-    if(EXISTS "${arg_TREE}/config/${name}")
-      list(APPEND rules "${arg_TREE}/config/${name}")
-    endif()
-  endforeach()
+  file(GLOB tables CONFIGURE_DEPENDS "${arg_TREE}/config/functions.tsv" "${arg_TREE}/config/symbols.ld"
+       "${arg_TREE}/config/lift_holds.tsv" "${arg_TREE}/config/ido_bss.tsv")
+  list(APPEND rules ${tables})
+  # File removals and newly discovered inputs with old mtimes must also
+  # invalidate the rule. Ninja can retain consumers when the bytes agree.
+  file(CONFIGURE OUTPUT "${out}/lift-inputs.txt" CONTENT "${inputs};${rules}" @ONLY)
+  set(destination "${out}")
+  set(sync "")
+  if(CMAKE_GENERATOR MATCHES "Ninja")
+    set(destination "${out}/generated")
+    set(sync COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${destination}/lifted.c" "${out}/lifted.c")
+  endif()
   set(files "${out}/lifted.c")
   set(options --cpp "${BYWARD_LIFT_CPP}" --cache "${out}/parsed")
   if(arg_REPORT)
@@ -127,8 +160,9 @@ function(byward_generate out)
     list(APPEND options --report "${out}/lift-report.tsv")
   endif()
   add_custom_command(OUTPUT ${files}
-    COMMAND "${BYWARD_LIFT_PYTHON}" "${BYWARD_ROOT}/lift/lift.py" "${arg_TREE}" "${arg_RULES}" "${out}" ${options}
-    DEPENDS "${BYWARD_ROOT}/lift/lift.py" ${inputs} ${rules}
+    COMMAND "${BYWARD_LIFT_PYTHON}" "${BYWARD_ROOT}/lift/lift.py" "${arg_TREE}" "${arg_RULES}" "${destination}" ${options}
+    ${sync}
+    DEPENDS "${out}/lift-inputs.txt" "${BYWARD_ROOT}/lift/lift.py" ${inputs} ${rules}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
 endfunction()
 
@@ -148,7 +182,8 @@ function(byward_lift target)
     byward_generate("${CMAKE_CURRENT_BINARY_DIR}" TREE "${arg_TREE}" RULES "${arg_RULES}" REPORT)
   else()
     message(STATUS "Nothing is lifted: the interpreter runs every function")
-    file(WRITE "${lifted}" "#include <byward/lift.h>\nconst LiftModule lift_module = {0};\n")
+    set(lifted "${CMAKE_CURRENT_BINARY_DIR}/lift-disabled.c")
+    file(CONFIGURE OUTPUT "${lifted}" CONTENT "#include <byward/lift.h>\nconst LiftModule lift_module = {0};\n")
   endif()
   add_library(${target} STATIC "${lifted}")
   target_link_libraries(${target} PUBLIC byward_core)
