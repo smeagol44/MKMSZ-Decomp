@@ -6,6 +6,8 @@
 #include <byward/mixer.h>
 typedef struct Play Play;
 Play *play_training(const char *path, const Roster *roster, bool muted);
+void play_portrait(const char *path, unsigned kind, RosterMember *m);
+bool play_versus(Play *p, Ruleset rules, TrainingEdit edit);
 bool play_configure(Play *p, TrainingEdit edit);
 unsigned play_rate(const Play *p);
 const Fighters *play_fighters(const Play *p);

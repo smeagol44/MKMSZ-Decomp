@@ -33,6 +33,7 @@ typedef struct Build {
 
 /* Everything that a character changes, into an image that a plan may already
  * have changed. A reason is in image->error if it can't be. */
+uint32_t character_walk(const Character *character, unsigned backwards);
 void character_build(Build *out, Regions *layout, const Character *character, Image *image, const uint8_t *clean);
 void build_free(Build *build);
 /* His file has just been loaded to `address`, or a stage begins (0). */
@@ -56,7 +57,7 @@ typedef struct {
 /* Prepare as many independent bodies as needed. Binding the one that
  * replaces the original opponent is a separate game policy. */
 bool rival_build(Rival *out, Regions *layout, const Character *character, const uint8_t *clean);
-bool rival_fighter(Rival *rival, Regions *layout, const Character *character, Image *image, const uint8_t *clean);
+bool rival_fighter(Rival *rival, Regions *layout, const Character *character, Image *image, const uint8_t *clean, bool human);
 void rival_bind(const Rival *rival, Image *image);
 void rival_free(Rival *rival);
 /* A stage has loaded the player's file, or begins. */

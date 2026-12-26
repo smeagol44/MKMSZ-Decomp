@@ -28,7 +28,9 @@ typedef struct {
     bool typing;          /* the system sends text */
     bool stopped;         /* the game itself reported an error */
     bool away;            /* another window has the focus */
-    ControlMap keys;      /* the player's own, for the session */
+    RosterMember *native;
+    LocalPlayer local[2];
+    ControlMap keys, other;      /* the player's own, for the session */
     int held;             /* direction kept pressed on the pad, or -1 */
     uint64_t repeat, clock;
 } Shell;

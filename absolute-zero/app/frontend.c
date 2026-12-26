@@ -37,7 +37,10 @@ static void add_number(Front *f, Item item, const char *label, int number)
 
 static void add_page(Front *f, Page page)
 {
-    if (page == PAGE_CONTROLS) add(f, ITEM_BINDS, "Keys and buttons");
+    if (page == PAGE_CONTROLS) {
+        add_number(f, ITEM_BINDS, "P1 keys and buttons", 0);
+        add_number(f, ITEM_BINDS, "P2 keys and buttons", 1);
+    }
     for (int i = 0; i < SETTING_COUNT; ++i) {
         if (setting_page((Setting)i) != page) continue;
         add_setting(f, ITEM_SETTING, setting_label((Setting)i), (Setting)i);
@@ -61,7 +64,7 @@ static void fields(Front *f, int first, int end)
 
 static void say(Front *f, const char *text, bool good);
 
-enum { HUMAN, OPPONENT, BEHAVIOR, ENEMY_HP, HUMAN_HP, ENERGY_MODE, SPEED, LOOT };
+enum { HUMAN, OPPONENT, BEHAVIOR, ENEMY_HP, HUMAN_HP, ENERGY_MODE, SPEED, LOOT, SECOND_ENERGY };
 
 static void practice_defaults(Front *f)
 {
@@ -86,9 +89,26 @@ static void command_rows(Front *f)
     static const char *const keys[NATIVE_COMMANDS] = {
         "Run + HP", "Run + LP", "Run + HK", "Run + LK", "Forward + Run + HP", "Forward + Run + LP"
     };
-    const unsigned kind = f->practice.lesson.hero;
+    const unsigned pick = f->practice.second_moves ? f->practice.enemy : f->practice.hero;
+    if (pick >= native_count) {
+        const Roster *r = f->hub->tale.roster;
+        if (r && pick - native_count < r->ready) {
+            const RosterMember *member = r->member + (pick - native_count);
+            for (unsigned i = 0; i < member->guides && i < 10; i++)
+                command_row(f, member->guide[i].title, member->guide[i].command);
+        }
+        add(f, ITEM_BACK, "Back");
+        return;
+    }
+    const unsigned kind = f->practice.second_moves ? f->practice.lesson.enemy : f->practice.lesson.hero;
     for (unsigned i = 0; i < native_count_moves(kind, false); ++i)
         command_row(f, native_move(kind, i)->name, keys[i]);
+    if (!native_count_moves(kind, false)) {
+        command_row(f, "Turn", "Turn button");
+        command_row(f, "Uppercut", "Down + HP");
+        command_row(f, "Sweep", "Back + LK");
+        if (kind == SUB_ZERO) command_row(f, "Ice blast", "Down, forward, LP");
+    }
     switch (kind) {
     case 9:
         command_row(f, "Close combo", "HK, HK");
@@ -109,29 +129,93 @@ static void command_rows(Front *f)
     add(f, ITEM_BACK, "Back");
 }
 
+static void device_rows(Front *f)
+{
+    for (int i = 0; i < 2; i++) {
+        add_number(f, ITEM_DEVICE, i ? "P2 device" : "P1 device", i);
+        Row *row = &f->rows[f->count - 1];
+        row->steps = true;
+        SDL_strlcpy(row->value, *f->device[i] ? f->device[i] : "Choose device", sizeof row->value);
+    }
+}
+
+static void versus_rows(Front *f)
+{
+    static const char *const labels[V_COUNT] = {
+        "Arena", "Format", "Rounds to win", "Stocks", "Time limit", "Health", "Damage",
+        "Energy", "Hazards", "Falling", "Items", "Item pool", "Starting items", "Speed"
+    };
+    static const char *const values[V_COUNT][5] = {
+        {NULL}, {"Rounds", "Stocks", "Timed"}, {"1","2","3","4","5"}, {"1","2","3","4","5"},
+        {"Unlimited","30 s","60 s","90 s","180 s"}, {"83","166","250","332"}, {"75%","100%","125%"},
+        {"Infinite","Normal","Recharge"}, {"Off","Slow","Normal","Fast"}, {"Ring out","40 HP"},
+        {"Off","Every 12 s","Every 7 s","Every 4 s"}, {"All","Recovery","Power-ups"},
+        {"None","Herbs","Armor","Herbs + Fury"}, {"0.5x","1x","2x"}
+    };
+    const Ruleset *rules = &f->prefs->versus;
+    add(f, ITEM_SELECT, "Choose fighters");
+    device_rows(f);
+    for (int i = 0; i < V_COUNT; i++) {
+        if (!rule_visible(rules, (Rule)i)) continue;
+        add_number(f, ITEM_RULE, labels[i], i);
+        Row *row = &f->rows[f->count - 1];
+        const unsigned choice = rules->value[i];
+        row->steps = true;
+        SDL_strlcpy(row->value, i == V_ARENA ? arenas[choice].name : values[i][choice], sizeof row->value);
+    }
+    add(f, ITEM_CONTROLS, "Controls");
+    add(f, ITEM_STANDARD, "Restore match defaults");
+    add(f, ITEM_BACK, "Back");
+}
+
+static void versus_pause(Front *f)
+{
+    if (f->result) add(f, ITEM_REMATCH, "Rematch");
+    else add(f, ITEM_RESUME, "Resume");
+    add(f, ITEM_SAVE_REPLAY, "Save Replay");
+    add(f, ITEM_CHANGE, "Choose fighters");
+    add(f, ITEM_RULES, "Arena and rules");
+    device_rows(f);
+    if (!f->result) {
+        add_number(f, ITEM_NATIVE_MOVES, "P1 moves", 0);
+        add_number(f, ITEM_NATIVE_MOVES, "P2 moves", 1);
+    }
+    add(f, ITEM_CONTROLS, "Controls");
+    add(f, ITEM_TITLE, "Main menu");
+}
+
 static void practice_rows(Front *f)
 {
     const PracticeMenu *p = &f->practice;
     const Lesson t = p->lesson;
-    const char *const modes[] = {"Static", "Jump", "Block", "Follow", "Attack"};
+    const char *const modes[] = {"Static", "Jump", "Block", "Follow", "Attack", "Player 2"};
     const char *const meters[] = {"Infinite", "Normal", "Recharge"};
     const char *const rates[] = {"0.5x", "1x", "2x"};
     const char *const names[] = {"Character", "Enemy", "Enemy behavior", "Enemy health", "Player health",
                                  "Player energy", "Simulation speed", "Spawn item"};
     const char *const values[] = {fighter_name(f, p->hero), fighter_name(f, p->enemy), modes[t.behavior],
                                   meters[t.enemy_health], meters[t.player_health], meters[t.energy], rates[t.speed],
-                                  reward_info[p->item].name};
+                                  t.behavior == PLAYER_TWO ? pickup_name[1 + p->item % VS_PICKUPS] : reward_info[p->item].name};
     for (int i = 0; i <= LOOT; i++) {
         add_number(f, i == LOOT ? ITEM_DROP : ITEM_LESSON, names[i], i);
         Row *row = &f->rows[f->count - 1];
         row->steps = true;
         SDL_strlcpy(row->value, values[i], sizeof row->value);
     }
+    if (t.behavior == PLAYER_TWO) {
+        add_number(f, ITEM_LESSON, "P2 energy", SECOND_ENERGY);
+        Row *row = &f->rows[f->count - 1];
+        row->steps = true;
+        SDL_strlcpy(row->value, meters[t.second_energy], sizeof row->value);
+        device_rows(f);
+    }
     add(f, ITEM_SAVE_REPLAY, "Save Replay");
     add(f, ITEM_QUICK, "Quick Reset");
     add(f, ITEM_DEFAULT_TRAINING, "Reset Training");
-    if (p->hero < native_count && native_count_moves(t.hero, false))
-        add(f, ITEM_NATIVE_MOVES, "Move list");
+    if (t.behavior == PLAYER_TWO || (p->hero < native_count && native_count_moves(t.hero, false)))
+        add_number(f, ITEM_NATIVE_MOVES, t.behavior == PLAYER_TWO ? "P1 move list" : "Move list", 0);
+    if (t.behavior == PLAYER_TWO)
+        add_number(f, ITEM_NATIVE_MOVES, "P2 move list", 1);
     add(f, ITEM_CONTROLS, "Controls");
     add(f, ITEM_TITLE, "Quit Training");
 }
@@ -154,20 +238,36 @@ static void practice_change(Front *f, int field, int direction)
         t->hero = p->hero < native_count ? natives[p->hero].kind : SUB_ZERO;
         break;
     case OPPONENT:
-        p->enemy = cycle(p->enemy, count, direction);
+        do p->enemy = cycle(p->enemy, count, direction);
+        while (t->behavior == PLAYER_TWO && p->enemy < native_count && !natives[p->enemy].human);
         t->enemy = p->enemy < native_count ? natives[p->enemy].kind : SCORPION;
         break;
-    case BEHAVIOR: t->behavior = (uint8_t)cycle(t->behavior, BEHAVIORS, direction); break;
+    case BEHAVIOR:
+        if (t->behavior == PLAYER_TWO) p->item = 0;
+        t->behavior = (uint8_t)cycle(t->behavior, BEHAVIORS, direction);
+        if (t->behavior == PLAYER_TWO) p->item = 0;
+        if (t->behavior == PLAYER_TWO && p->enemy < native_count && !natives[p->enemy].human) {
+            p->enemy = 0;
+            t->enemy = SUB_ZERO;
+        }
+        break;
+    case SECOND_ENERGY: t->second_energy = (uint8_t)cycle(t->second_energy, METERS, direction); break;
     case ENEMY_HP: t->enemy_health = (uint8_t)cycle(t->enemy_health, METERS, direction); break;
     case HUMAN_HP: t->player_health = (uint8_t)cycle(t->player_health, METERS, direction); break;
     case ENERGY_MODE: t->energy = (uint8_t)cycle(t->energy, METERS, direction); break;
     case SPEED: t->speed = (uint8_t)cycle(t->speed, RATES, direction); break;
     case LOOT:
-        do p->item = cycle(p->item, REWARDS, direction); while (p->item == POWER);
+        if (t->behavior == PLAYER_TWO) p->item = cycle(p->item, VS_PICKUPS, direction);
+        else do p->item = cycle(p->item, REWARDS, direction); while (p->item == POWER);
         break;
     }
     say(f, NULL, false);
     front_refresh(f);
+}
+
+static Controls *bindings(Front *f)
+{
+    return f->second_bindings ? &f->prefs->second : &f->prefs->controls;
 }
 
 void front_refresh(Front *f)
@@ -190,8 +290,11 @@ void front_refresh(Front *f)
         add(f, ITEM_RANDOMIZER, "Randomizer");
         add(f, ITEM_ARCHIPELAGO, "Archipelago");
         add(f, ITEM_TRAINING, "Training");
+        add(f, ITEM_VERSUS, "Versus");
         add(f, ITEM_BACK, "Back");
         break;
+    case SCREEN_VERSUS: versus_rows(f); break;
+    case SCREEN_SELECT: break;
     case SCREEN_REPLAYS:
         bind_name(&f->prefs->controls, BIND_REPLAY, false, NULL, f->gallery.key, sizeof f->gallery.key);
         bind_name(&f->prefs->controls, BIND_REPLAY, true, f->pad, f->gallery.pad, sizeof f->gallery.pad);
@@ -235,13 +338,14 @@ void front_refresh(Front *f)
         for (int i = 0; i < BIND_COUNT; ++i) {
             add_number(f, ITEM_BIND, bind_label((Bind)i), i);
             Row *row = &f->rows[f->count - 1];
-            bind_name(&f->prefs->controls, (Bind)i, false, NULL, row->value, sizeof row->value);
-            bind_name(&f->prefs->controls, (Bind)i, true, f->pad, row->button, sizeof row->button);
+            bind_name(bindings(f), (Bind)i, false, NULL, row->value, sizeof row->value);
+            bind_name(bindings(f), (Bind)i, true, f->pad, row->button, sizeof row->button);
         }
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_PAUSE:
         if (f->practice.active && f->practice.moves) { command_rows(f); break; }
+        if (f->versus) { versus_pause(f); break; }
         add(f, ITEM_RESUME, "Resume");
         if (f->practice.active) { practice_rows(f); break; }
         add(f, ITEM_CONTROLS, "Controls");
@@ -300,6 +404,7 @@ const char *front_note(const Front *f)
 {
     if (f->screen == SCREEN_BROWSE || !f->count) return "";
     switch (f->rows[f->selected].item) {
+    case ITEM_VERSUS: return "Two local players. Choose fighters, an arena and your own rules";
     case ITEM_TRAINING: return "Practice moves and combos in Temple. Pause to change fighters and rules";
     case ITEM_STORY: return "The original campaign, with any character you have";
     case ITEM_RANDOMIZER: return "Eight open stages. Keys, powers and items lie somewhere else each time";
@@ -545,6 +650,52 @@ void front_pause(Front *f)
     enter(f, SCREEN_PAUSE);
 }
 
+static void setup_match(Front *f)
+{
+    f->result = 0;
+    f->after = ITEM_TITLE;
+    f->practice.active = f->versus = true;
+    f->practice.lesson.behavior = PLAYER_TWO;
+    f->leave_label = "Main menu";
+    f->leave_text = "Leave this match?";
+    f->behind = SCREEN_MAIN;
+    say(f, NULL, false);
+    front_story(f);
+}
+
+void front_versus(Front *f, Item action)
+{
+    f->behind = SCREEN_MAIN;
+    f->result = 0;
+    f->practice.moves = false;
+    f->versus = f->practice.active = false;
+    f->ready[0] = f->ready[1] = false;
+    f->leave_label = f->leave_text = NULL;
+    f->last[SCREEN_VERSUS] = f->last[SCREEN_SELECT] = 0;
+    say(f, NULL, false);
+    if (action == ITEM_REMATCH) setup_match(f);
+    else enter(f, action == ITEM_SELECT || action == ITEM_CHANGE ? SCREEN_SELECT : SCREEN_VERSUS);
+}
+
+void front_fighter(Front *f, unsigned side, Nav nav)
+{
+    if (f->screen != SCREEN_SELECT || f->leaving || side > 1) return;
+    if (nav == NAV_BACK) {
+        if (f->ready[side]) f->ready[side] = false;
+        else go(f, SCREEN_VERSUS);
+        f->cue = CUE_BACK;
+    } else if (nav == NAV_ACCEPT) {
+        f->ready[side] = true;
+        f->cue = CUE_PICK;
+        if (f->ready[0] && f->ready[1]) setup_match(f);
+    } else if (!f->ready[side] && nav <= NAV_RIGHT) {
+        int n = nav == NAV_UP || nav == NAV_DOWN ? 5 : 1;
+        while (n--) practice_change(f, side ? OPPONENT : HUMAN, nav == NAV_UP || nav == NAV_LEFT ? -1 : 1);
+        f->cue = CUE_MOVE;
+        f->settled = 0;
+    }
+}
+
 void front_menu(Front *f)
 {
     f->behind = SCREEN_MAIN;
@@ -597,6 +748,8 @@ static void leave(Front *f)
     case SCREEN_YAML_GAME:
     case SCREEN_YAML_TRAPS:
     case SCREEN_YAML_COMMON: say(f, NULL, false); go(f, SCREEN_YAML); break;
+    case SCREEN_VERSUS: f->practice = (PracticeMenu){0}; go(f, SCREEN_PLAY); break;
+    case SCREEN_SELECT: go(f, SCREEN_VERSUS); break;
     case SCREEN_PLAY:
     case SCREEN_EXTRAS: go(f, SCREEN_MAIN); break;
     case SCREEN_OPTIONS:
@@ -611,7 +764,7 @@ static void leave(Front *f)
             f->practice.moves = false;
             f->selected = f->last[SCREEN_PAUSE];
             front_refresh(f);
-        } else f->request = REQUEST_RESUME;
+        } else if (!f->result) f->request = REQUEST_RESUME;
         break;
     case SCREEN_LEAVE: go(f, SCREEN_PAUSE); break;
     default:
@@ -630,7 +783,7 @@ void front_assign(Front *f, bool on_pad, int code)
         return;
     }
     f->cue = CUE_PICK;
-    if (!bind_set(&f->prefs->controls, (Bind)f->rows[f->selected].number, on_pad, code)) {
+    if (!bind_set(bindings(f), (Bind)f->rows[f->selected].number, on_pad, code)) {
         say(f, on_pad ? "That button opens the menu." : "The program itself uses that key.", false);
         return;
     }
@@ -644,6 +797,22 @@ static void change(Front *f, const Row *row, int direction)
         if (row->item == ITEM_PRESET) f->preset = (f->preset + direction + PLAYER_PRESETS) % PLAYER_PRESETS;
         else sheet_step(f->player, row->number, direction);
         say(f, NULL, false);
+        return;
+    }
+    if (row->item == ITEM_RULE) {
+        int key = row->number;
+        rule_change(&f->prefs->versus, (Rule)key, direction);
+        f->request = REQUEST_RULES;
+        say(f, NULL, false);
+        front_refresh(f);
+        for (int i = 0; i < f->count; i++)
+            if (f->rows[i].item == ITEM_RULE && f->rows[i].number == key) f->selected = i;
+        return;
+    }
+    if (row->item == ITEM_DEVICE) {
+        f->device_slot = row->number;
+        f->device_step = direction;
+        f->request = REQUEST_DEVICE;
         return;
     }
     if (row->item == ITEM_LESSON || row->item == ITEM_DROP) {
@@ -686,12 +855,35 @@ static void activate(Front *f)
         say(f, NULL, false);
         go(f, SCREEN_PLAY);
         break;
+    case ITEM_VERSUS:
+        practice_defaults(f);
+        f->practice.active = false;
+        f->practice.lesson.behavior = PLAYER_TWO;
+        f->last[SCREEN_VERSUS] = 0;
+        go(f, SCREEN_VERSUS);
+        break;
+    case ITEM_RULE: change(f, row, 1); break;
+    case ITEM_SELECT: f->request = REQUEST_SELECT; break;
+    case ITEM_STANDARD:
+        f->prefs->versus = rules_default();
+        f->request = REQUEST_RULES;
+        f->selected = 0;
+        front_refresh(f);
+        say(f, "Match defaults restored.", true);
+        break;
+    case ITEM_CHANGE:
+    case ITEM_RULES:
+    case ITEM_REMATCH:
+        f->after = row->item;
+        f->request = REQUEST_TITLE;
+        break;
     case ITEM_TRAINING:
         practice_defaults(f);
         f->leave_label = "Quit Training";
         f->leave_text = "Unsaved attempts will be lost.";
         front_story(f);
         break;
+    case ITEM_DEVICE:
     case ITEM_LESSON: change(f, row, 1); break;
     case ITEM_DROP:
         f->practice.drop = true;
@@ -700,6 +892,7 @@ static void activate(Front *f)
     case ITEM_NATIVE_MOVES:
         f->last[SCREEN_PAUSE] = f->selected;
         f->selected = 0;
+        f->practice.second_moves = row->number != 0;
         f->practice.moves = true;
         front_refresh(f);
         break;
@@ -765,6 +958,7 @@ static void activate(Front *f)
         go(f, (Screen)(SCREEN_PAGE + row->number));
         break;
     case ITEM_BINDS:
+        f->second_bindings = row->number != 0;
         f->last[SCREEN_BINDS] = 0;
         say(f, NULL, false);
         go(f, SCREEN_BINDS);
@@ -776,6 +970,7 @@ static void activate(Front *f)
     case ITEM_DEFAULTS: {
         const Settings standard = defaults();
         f->prefs->controls = standard.controls;
+        f->prefs->second = standard.second;
         for (int i = 0; i < SETTING_COUNT; ++i)
             if (setting_page((Setting)i) == PAGE_CONTROLS) setting_copy(f->prefs, &standard, (Setting)i);
         f->request = REQUEST_CONTROLS;
@@ -794,7 +989,8 @@ static void activate(Front *f)
     case ITEM_SAVE_REPLAY: f->request = REQUEST_SAVE_REPLAY; break;
     case ITEM_RESUME: f->request = REQUEST_RESUME; break;
     case ITEM_TITLE:
-        if (f->screen == SCREEN_LEAVE) f->request = REQUEST_TITLE;
+        f->after = ITEM_TITLE;
+        if (f->screen == SCREEN_LEAVE || f->result) f->request = REQUEST_TITLE;
         else go(f, SCREEN_LEAVE);
         break;
     }
@@ -886,7 +1082,7 @@ void front_nav(Front *f, Nav nav)
         leave(f);
         break;
     case NAV_MENU:
-        if (f->behind == SCREEN_PAUSE) {
+        if (f->behind == SCREEN_PAUSE && !f->result) {
             f->cue = CUE_BACK;
             f->request = REQUEST_RESUME;
         }
@@ -907,17 +1103,26 @@ Box front_box(const Front *f, int row)
         const float pitch = SDL_min(49.f, 492.f / (float)f->count);
         return (Box){78, 106 + pitch * y, 674, pitch - 3};
     }
+    case SCREEN_VERSUS: {
+        float pitch = 505.f / (float)f->count;
+        return (Box){76, 100 + pitch * y, 652, pitch - 1};
+    }
     case SCREEN_OPTIONS: return (Box){80, 190 + 52 * y, 470, 48};
     case SCREEN_BINDS: return (Box){184, 109 + 30.f * y, 912, 30};
     case SCREEN_PAUSE:
-        if (f->practice.moves) return (Box){270, 124 + 50 * y, 740, 48};
+        if (f->practice.moves) return (Box){206, 117 + 43 * y, 868, 41};
+        if (f->versus) return (Box){310, 144 + 44 * y, 660, 41};
+        if (f->practice.active && f->count > 15) {
+            float pitch = 514.f / (float)f->count;
+            return (Box){310, 96 + pitch * y, 660, pitch - 1};
+        }
         if (f->practice.active && f->count > 14) return (Box){310, 96 + 34 * y, 660, 33};
         if (f->practice.active) return (Box){310, 96 + 37 * y, 660, 35};
         /* fall through */
     case SCREEN_LEAVE: return (Box){424, 308 + 58 * y, 432, 50};
     case SCREEN_MAIN:
     case SCREEN_PLAY:
-        if (f->screen == SCREEN_PLAY) return (Box){70, 351 + 52 * y, 470, 47};
+        if (f->screen == SCREEN_PLAY) return (Box){70, 343 + 44 * y, 470, 42};
         /* fall through */
     case SCREEN_EXTRAS: return (Box){70, 362 + 58 * y, 470, 50};
     default: { /* a page of settings, closer together the more it has */

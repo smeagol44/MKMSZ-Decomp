@@ -116,3 +116,64 @@ bool route_input(Devices *d, const SDL_Event *e, Clock *c)
     }
     return true;
 }
+
+SDL_JoystickID local_id(const LocalPlayer *player)
+{
+    return player->device.pad ? SDL_GetGamepadID(player->device.pad) : 0;
+}
+
+void local_clear(LocalPlayer *player, Clock *clock)
+{
+    SDL_zero(player->device.axes);
+    if (!clock) return;
+    clock->count = 0;
+    clock->released = clock->held[KEYS] | clock->held[PAD] | clock->held[STICK];
+    SDL_zero(clock->held);
+}
+
+void local_leave(LocalPlayer *player, Clock *clock)
+{
+    local_clear(player, clock);
+    shake_pad(&player->device, 0);
+    close_pad(&player->device);
+    player->keyboard = false;
+}
+
+bool local_assign(LocalPlayer *players, size_t count, size_t slot, SDL_JoystickID id, bool share, Clock *clock)
+{
+    if (slot >= count) return false;
+    for (size_t i = 0; i < count; i++) {
+        if (i == slot) continue;
+        if (id ? local_id(&players[i]) == id : players[i].keyboard && !share) return false;
+    }
+    SDL_Gamepad *pad = id ? SDL_OpenGamepad(id) : NULL;
+    if (id && !pad) return false;
+    local_leave(&players[slot], clock);
+    players[slot].device.pad = pad;
+    players[slot].keyboard = !id;
+    return true;
+}
+
+bool local_route(LocalPlayer *player, const SDL_Event *e, Clock *clock)
+{
+    const SDL_JoystickID id = local_id(player);
+    switch (e->type) {
+    case SDL_EVENT_GAMEPAD_REMOVED:
+        if (id && e->gdevice.which == id) local_leave(player, clock);
+        return true;
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
+        local_clear(player, clock);
+        return true;
+    case SDL_EVENT_KEY_DOWN:
+    case SDL_EVENT_KEY_UP:
+        if (!player->keyboard) return true;
+        break;
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+        if (!id) return true;
+        break;
+    default: return true; /* A newly connected device must be assigned. */
+    }
+    return route_input(&player->device, e, clock);
+}

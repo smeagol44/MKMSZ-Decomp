@@ -261,12 +261,16 @@ const Fighters *training_state(const Stage *stage)
     return fighters(s);
 }
 
-/* This source is used by the private combat tests. Device assignment and
- * recording a second input stream are separate multiplayer work. */
+/* Human play supplies a logical sample. Preserve the private policy driver
+ * separately for the original combat regressions. */
 void training_input(Stage *stage, uint16_t pad)
 {
     if (!training_state(stage)) return;
     Machine *s = stage_machine(stage);
+    if (fighters(s)->lesson.behavior == PLAYER_TWO) {
+        fighters(s)->second = pad;
+        return;
+    }
     Fighter *f = &fighters(s)->fighter[1];
     const Match *match = &of(s)->match;
     const Word now = word_at(s, 0x2e7dc0) + 1;
@@ -1074,6 +1078,7 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
         if (extras) r->extras = *extras;
         const Character *character = r->extras.character;
         r->match.training = r->extras.training;
+        r->match.imported_enemy = r->extras.rival != NULL;
         r->match.independent = r->extras.training || (r->extras.independent && r->extras.rival);
         r->match.start = r->extras.training ? r->extras.lesson : (Lesson){.hero = SUB_ZERO, .enemy = SCORPION, .behavior = ATTACKING};
         r->clothes = character ? character->clothes : subzero_clothes;
@@ -1092,11 +1097,25 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                     else image_fail(&r->image, "Training pickups", 0);
                     const Lesson t = r->match.start;
                     if (options || !native_fighter(t.hero) || !native_fighter(t.hero)->human || !native_fighter(t.enemy) ||
+                        (t.behavior == PLAYER_TWO && !native_fighter(t.enemy)->human) ||
                         (character && t.hero != SUB_ZERO) || (r->extras.rival && t.enemy != SCORPION) ||
                         (t.hero != SUB_ZERO && !native_build(&r->match.body[0], &r->layout, &r->image, t.hero,
-                                                             r->match.training == TRAINING_NOW)) ||
-                        (!r->extras.rival && !native_build(&r->match.body[1], &r->layout, &r->image, t.enemy, false)))
+                                                             r->match.training >= TRAINING_V4)) ||
+                        (!r->extras.rival && !native_build(&r->match.body[1], &r->layout, &r->image, t.enemy, t.behavior == PLAYER_TWO)))
                         image_fail(&r->image, "Training roster", t.hero);
+                }
+                if (r->match.start.behavior == PLAYER_TWO && r->match.start.enemy == SUB_ZERO) {
+                    r->match.input[0] = VA(0xb1028);
+                    r->match.input[1] = VA(0xb0f0c);
+                    r->match.input[3] = VA(0xb0f98);
+                    r->match.input[4] = VA(0xb0f68);
+                    /* The stock kind-4 directional handlers are null.
+                     * The unused double-tap turn tables break commands
+                     * which end in two back inputs. Preserve the pilot. */
+                    if (r->match.training == TRAINING_V5) {
+                        r->match.input[8] = VA(0xb0ff8);
+                        r->match.input[9] = VA(0xb0fc8);
+                    }
                 }
                 if (options) image_plan(&r->image, &options->plan, &r->plan);
                 if (character) {
@@ -1117,10 +1136,30 @@ Randomizer *randomizer_open(const uint8_t *rom, const RunOptions *options, const
                     }
                     character_build(&r->build, &r->layout, character, &r->image, rom);
                 }
+                if (r->match.training > TRAINING_V5 && r->match.start.behavior == PLAYER_TWO) {
+                    const Lesson t = r->match.start;
+                    for (unsigned back = 0; back < 2; ++back) {
+                        const Word table = back ? 0xa04e4 : 0xa046c;
+                        r->match.walk[0][back] = image_word(&r->image, table + 4u * t.hero);
+                        r->match.walk[1][back] = r->extras.rival || t.enemy == SUB_ZERO ?
+                            character_walk(r->extras.rival, back) : image_word(&r->image, table + 4u * t.enemy);
+                    }
+                }
                 /* Without an imported player the game has its own rival already. */
                 if (!*r->image.error && ((character && !r->match.training) || r->extras.rival)) {
                     if (r->match.independent && r->extras.rival) {
-                        if (rival_fighter(&r->rival, &r->layout, r->extras.rival, &r->image, rom)) {
+                        const bool human = r->match.start.behavior == PLAYER_TWO;
+                        if (rival_fighter(&r->rival, &r->layout, r->extras.rival, &r->image, rom, human)) {
+                            if (human) {
+                                const Cast *cast = &r->rival.body.cast;
+                                r->match.input[0] = cast->attacks[TABLE_HIGH_PUNCH];
+                                r->match.input[1] = cast->attacks[TABLE_LOW_PUNCH];
+                                r->match.input[3] = cast->attacks[TABLE_HIGH_KICK];
+                                r->match.input[4] = cast->attacks[TABLE_LOW_KICK];
+                                r->match.input[5] = cast->run_table;
+                                for (unsigned k = 6; k < 10; ++k) r->match.input[k] = cast->stick_table;
+                                r->match.release = cast->release_table;
+                            }
                             rival_bind(&r->rival, &r->image);
                             r->match.commands = r->extras.rival->commands;
                             memcpy(r->match.command, r->extras.rival->command, sizeof r->match.command);

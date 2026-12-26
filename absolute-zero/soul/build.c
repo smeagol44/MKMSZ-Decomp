@@ -592,6 +592,14 @@ static void combos(Build *b, const Character *c, Image *image)
     if (image && c->knockback_damage && !*image->error) image->data[KNOCKBACK_STRIKE + DAMAGE] = (uint8_t)c->knockback_damage;
 }
 
+uint32_t character_walk(const Character *c, unsigned back)
+{
+    const Word base = back ? 0x00042066 : 0x00032ecc;
+    const Word rate = c && c->walk_rate[back] ? (Word)c->walk_rate[back] : base >> 16;
+    const Word speed = c && c->walk_speed[back] ? (Word)c->walk_speed[back] : base & 0xffff;
+    return rate << 16 | speed;
+}
+
 /* The blows that everybody has. The game keeps their records for the player alone; only how far
  * they reach is the fighter's own, what they do stays as it is balanced for the game's enemies. */
 static void normals(const Character *c, Image *image)
@@ -610,13 +618,8 @@ static void normals(const Character *c, Image *image)
     enum { STANCE_RATES = 0xa044c + 4, FOUR_KINDS = 0x06060606 };
     image_expect(image, STANCE_RATES, FOUR_KINDS, (FOUR_KINDS & 0xffffff) | (Word)c->stance_rate << 25);
     /* How he walks forward and back: steps for each picture, and the speed. */
-    static const struct {
-        uint32_t at, old;
-    } walks[2] = {{0xa047c, 0x00032ecc}, {0xa04f4, 0x00042066}};
-    for (int i = 0; i < 2; ++i) {
-        const Word rate = c->walk_rate[i] ? (Word)c->walk_rate[i] : walks[i].old >> 16, speed = c->walk_speed[i] ? (Word)c->walk_speed[i] : walks[i].old & 0xffff;
-        image_expect(image, walks[i].at, walks[i].old, rate << 16 | speed);
-    }
+    for (unsigned i = 0; i < 2; i++)
+        image_expect(image, i ? 0xa04f4 : 0xa047c, character_walk(NULL, i), character_walk(c, i));
 }
 
 /* ---- Commands ----------------------------------------------------------------------------------- */
@@ -684,14 +687,16 @@ static void commands(Build *b, const Character *c, Image *image, const uint8_t *
         put(b, 0); /* no buttons: the end */
         at[t] = start;
     }
+    memcpy(cast->attacks, at, sizeof cast->attacks);
+    cast->run_table = at[TABLE_RUN];
+    cast->stick_table = at[TABLE_STICK];
+    cast->release_table = at[TABLE_RELEASE];
+    if (!image) return; /* A second player owns tables without changing P1's loads. */
     for (int t = 0; t < TABLES; ++t) {
         const Word lui = 0x3c04800b, low = 0x24840000 | (loads[t].table & 0xffff);
         image_expect(image, ROM(loads[t].load), lui, 0x3c040000 | (at[t] + 0x8000) >> 16);
         image_expect(image, ROM(loads[t].load) + 4, low, 0x24840000 | (at[t] & 0xffff));
     }
-    cast->run_table = at[TABLE_RUN];
-    cast->stick_table = at[TABLE_STICK];
-    cast->release_table = at[TABLE_RELEASE];
     /* What the game does when a button goes down or up. */
     const struct {
         bool wanted;
@@ -971,7 +976,7 @@ static void rival_normals(Rival *r, const Character *c, const uint8_t *clean)
     }
 }
 
-static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8_t *clean, Word initial, Image *duel)
+static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8_t *clean, Word initial, Image *duel, bool human)
 {
     Build *b = &r->body;
     memset(r, 0, sizeof *r);
@@ -1022,6 +1027,14 @@ static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8
             programs(y, d);
             free(d);
             combos(b, c, NULL);
+            if (human) {
+                commands(b, c, NULL, clean);
+                grab_files(cast, duel);
+                cast->overdrive.time = c->overdrive.time;
+                cast->overdrive.fade = c->overdrive.fade;
+                cast->overdrive.colors = c->overdrive.colors;
+                memcpy(cast->overdrive.color, c->overdrive.color, sizeof cast->overdrive.color);
+            }
             rival_normals(r, c, clean);
             for (unsigned i = 0; i < c->reactions; i++) {
                 const Word at = REACTION_TABLE + 4u * reaction_slots[i];
@@ -1051,7 +1064,7 @@ bool rival_build(Rival *r, Regions *layout, const Character *c, const uint8_t *c
      * and rebuild in the next fitting gap. The minimum strictly increases.
      * A real allocation failure or invalid body is final. */
     Word initial = FROZEN_PALETTE + PALETTE_BYTES;
-    while (!try_rival(r, layout, c, clean, initial, NULL)) {
+    while (!try_rival(r, layout, c, clean, initial, NULL, false)) {
         initial = r->body.retry_size;
         rival_free(r);
         if (!initial) return false;
@@ -1059,10 +1072,10 @@ bool rival_build(Rival *r, Regions *layout, const Character *c, const uint8_t *c
     return true;
 }
 
-bool rival_fighter(Rival *r, Regions *layout, const Character *c, Image *image, const uint8_t *clean)
+bool rival_fighter(Rival *r, Regions *layout, const Character *c, Image *image, const uint8_t *clean, bool human)
 {
     /* Always built last, so there is no neighboring allocation to grow into. */
-    return try_rival(r, layout, c, clean, FROZEN_PALETTE + PALETTE_BYTES, image);
+    return try_rival(r, layout, c, clean, FROZEN_PALETTE + PALETTE_BYTES, image, human);
 }
 
 void rival_bind(const Rival *r, Image *image)

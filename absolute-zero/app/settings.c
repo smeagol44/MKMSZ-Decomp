@@ -137,7 +137,16 @@ Settings defaults(void)
 {
     Settings s = {0};
     for (int i = 0; i < SETTING_COUNT; ++i) put(&s, (Setting)i, i == SETTING_PICTURE ? PICTURE_CUSTOM : table[i].standard);
-    s.controls = standard_controls();
+    s.versus = rules_default();
+    s.controls = s.second = standard_controls();
+    /* Two distinct keyboard layouts. Buttons are per physical pad. */
+    const SDL_Scancode second[BIND_COUNT] = {
+        SDL_SCANCODE_F, SDL_SCANCODE_H, SDL_SCANCODE_T, SDL_SCANCODE_G,
+        SDL_SCANCODE_RSHIFT, SDL_SCANCODE_Y, SDL_SCANCODE_N,
+        SDL_SCANCODE_U, SDL_SCANCODE_J, SDL_SCANCODE_O, SDL_SCANCODE_K,
+        SDL_SCANCODE_L, SDL_SCANCODE_P, SDL_SCANCODE_F7, SDL_SCANCODE_B
+    };
+    SDL_memcpy(s.second.key, second, sizeof second);
     s.overlay = true;
     return s;
 }
@@ -222,6 +231,11 @@ static bool read_control(Controls *c, const char *line, const char *value)
     return false;
 }
 
+static const char *const versus_key[V_COUNT] = {
+    "arena", "format", "wins", "stocks", "time", "health", "damage",
+    "energy", "hazards", "fall", "items", "pool", "kit", "rate"
+};
+
 bool setting_read(Settings *s, const char *line)
 {
     const char *value = strchr(line, '=');
@@ -236,6 +250,14 @@ bool setting_read(Settings *s, const char *line)
             put(s, (Setting)i, (unsigned)n);
         return true;
     }
+    if (length > 7 && !strncmp(line, "versus.", 7)) for (unsigned i = 0; i < V_COUNT; i++) {
+        if (strlen(versus_key[i]) != length - 7 || strncmp(line + 7, versus_key[i], length - 7)) continue;
+        if (value[0] >= '0' && value[0] < '0' + (int)rule_limit((Rule)i) && !value[1])
+            s->versus.value[i] = (uint8_t)(value[0] - '0');
+        if (!rule_valid(&s->versus)) s->versus.value[V_TIMER] = 2;
+        return true;
+    }
+    if (!strncmp(line, "p2.", 3)) return read_control(&s->second, line + 3, value);
     return read_control(&s->controls, line, value);
 }
 
@@ -354,11 +376,14 @@ bool profile_save(const Profile *p)
     bool ok = path && text && SDL_IOprintf(text, "# Absolute Zero settings\n");
     for (int i = 0; i < SETTING_COUNT; ++i)
         if (table[i].key) ok = ok && SDL_IOprintf(text, "%s=%u\n", table[i].key, value_of(&p->prefs, (Setting)i));
-    for (int i = 0; i < BIND_COUNT; ++i) {
-        const Controls *c = &p->prefs.controls;
+    for (unsigned i = 0; i < V_COUNT; i++)
+        ok = ok && SDL_IOprintf(text, "versus.%s=%u\n", versus_key[i], (unsigned)p->prefs.versus.value[i]);
+    for (int side = 0; side < 2; side++) for (int i = 0; i < BIND_COUNT; ++i) {
+        const Controls *c = side ? &p->prefs.second : &p->prefs.controls;
+        const char *prefix = side ? "p2." : "";
         const char *key = bind_key((Bind)i);
-        ok = ok && SDL_IOprintf(text, "key.%s=%s\n", key, c->key[i] ? SDL_GetScancodeName(c->key[i]) : "none") &&
-             SDL_IOprintf(text, "pad.%s=%s\n", key, pad_token(c->pad[i]));
+        ok = ok && SDL_IOprintf(text, "%skey.%s=%s\n", prefix, key, c->key[i] ? SDL_GetScancodeName(c->key[i]) : "none") &&
+             SDL_IOprintf(text, "%spad.%s=%s\n", prefix, key, pad_token(c->pad[i]));
     }
     ok = ok && SDL_IOprintf(text, "rom=%s\n%s", p->rom ? p->rom : "", p->extra ? p->extra : "");
     if (ok) {

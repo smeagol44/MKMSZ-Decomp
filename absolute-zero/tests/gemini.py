@@ -1,4 +1,4 @@
-"""Local only. python3 tests/gemini.py BUILD/probe MKMSZ.z64 CHARACTERS [--sweep]
+"""Local only. python3 tests/gemini.py BUILD/probe MKMSZ.z64 CHARACTERS [--sweep | --local-sweep]
 
 Use a clean SOUL extraction. The close tests set distance once with --foe.
 No health, timing, RNG or attack fixtures. All other setups use inputs only.
@@ -111,6 +111,92 @@ def practice():
     print("Training policies, inventory limits, combat, combos, native techniques and Temple replacement passed", flush=True)
 
 
+def humans():
+    mirror = ("--character", jax, "--rival", jax, "--meters", "1:1:1")
+    first = "52:0,8:8000,5:0,2:8000,1:0,2:2000,1:0,2:10,70:0"
+    second = "65:0,2:2000,1:0,2:8000,1:0,2:10,70:0"
+    log = fight("4:12:5", first, "77,80,90", *mirror, "--pad2", second, "--listen", "1")
+    for marker in ("75 sound 590", "75 sound 159", "80 pair 1:1 shots 1:1 energy 140:140",
+                   "hp 150 mana 140", "hp 150 act 603", "90 pair 0:0 shots 0:0"):
+        assert marker in log, log
+    wrong = "65:0,2:8000,1:0,2:2000,1:0,2:10,70:0"
+    assert "shots 1:0 energy 140:166" in fight("4:12:5", first, "80", *mirror, "--pad2", wrong)
+    # Sai Blast requires 40 move-clock units, or 20 simulation ticks.
+    # At starting distance the first shot can already hit on its spawn tick.
+    mileena = roster / "mileena"
+    sai = ("--character", mileena, "--rival", mileena, "--meters", "1:1:1")
+    short, full = "62:0,19:10,112:0", "62:0,20:10,112:0"
+    for a, b, cost, shots in ((short, short, "166:166", "0:0"), (short, full, "166:138", "0:1"),
+                              (full, short, "138:166", "1:0"), (full, full, "138:138", "1:1")):
+        log = fight("4:12:5", a, "84,93,135", *sai, "--pad2", b)
+        assert f"84 pair 0:0 shots 0:0 energy {cost}" in log and f"93 pair {shots} shots {shots}" in log, log
+        if shots == "1:1":
+            assert log.split("135 stage 0")[-1].count("hp 139") == 2, log
+    normal = ("--meters", "1:1:1", "--pad2")
+    close = ("--foe", "60:0:64", *normal)
+    hit, guard = "62:0,2:10,105:0", "60:0,40:8,70:0"
+    trade = fight("4:4:5", hit, "74,130", *close, hit)
+    assert trade.count("act 503") == 2 and trade.count("hp 150") == 4 and trade.count("act 303") == 2, trade
+    for a, b in ((hit, guard), (guard, hit)):
+        log = fight("4:4:5", a, "73,130", *close, b)
+        assert log.count("hp 163") == 2 and log.count("hp 166") == 2 and "act 700" in log, log
+    throw, wait = "78:0,2:80,132:0", "212:0"
+    for a, b in ((throw, wait), (wait, throw)):
+        log = fight("4:4:5", a, "82,172", "--foe", "76:0:63", *normal, b)
+        assert log.count("act 504") == 2 and log.count("act 303") == 2 and "hp 136" in log, log
+        assert "act 504" not in fight("4:4:5", a, "82", *normal, b)
+    freeze = fight("4:4:5", "250:0", "82,140,230", *normal, "62:0,2:4000,2:8000,2:80,182:0")
+    assert freeze.count("act 610") == 2 and "230 stage 0 act 303" in freeze and "energy 166:137" in freeze, freeze
+    polar = "130:0,2:8000,2:0,2:2000,2:0,2:2000,2:0,4:10,140:0"
+    log = fight("4:4:5", "320:0", "152,180,269", *normal, polar)
+    assert "energy 166:2" in log and "180 stage 0 act 503" in log and "269 stage 0 act 303" in log, log
+    for buttons, action, energy in (("20c8", "210", "166"), ("2098", "215", "72")):
+        slide = fight("4:4:5", "310:0", "140,160,210", *normal, f"130:0,5:{buttons},162:0")
+        assert f"act {action}" in slide and f"energy 166:{energy}" in slide and "160 stage 0 act 50b" in slide, slide
+    air = fight("4:4:5", "196:0", "77,100,117", *normal, "60:0,2:1,25:0,2:1,17:0,2:1000,4:0,2:20,82:0")
+    assert "face 0:0" in air and "face 0:1" in air and "act 10b y -" in air, air
+    print("Human trades, charges, negative commands, guards, throws, air attack, manual turn and freeze passed", flush=True)
+
+
+def local_sweep():
+    native = [0, 1, 3, 4, 9, 10, 11, 12, 13, 14, 17, 18, 19, 20, 26, 27, 28, 29]
+    characters = native + sorted(p for p in roster.iterdir() if (p / "character.json").is_file())
+    assert len(characters) >= 46
+    n = len(characters)
+    # Exercise mirror and exchanged ownership with identical logical input
+    # sequences. Each side gets its own seeded stream followed by release.
+    keys = (0, 0, 0, 0, 0x8004, 0x2004, 0x8010, 0x2010, 0x2080, 0x1000, 0x3000, 0x9000,
+            0x4000, 0x4020, 0x4010, 0x4040, 0x14, 0x84, 0x24, 0x44, 1, 8, 0x88, 16, 32, 64, 128, 8192, 32768)
+
+    def tape(seed):
+        rng = random.Random(seed)
+        return "62:0," + ",".join(f"{rng.randint(1, 6)}:{rng.choice(keys):x}" for _ in range(260)) + ",240:0"
+
+    def trial(i):
+        seed = i if i < 3*n else i - 2*n
+        a = characters[seed % n]
+        b = a if seed < n else characters[(seed * 7 + seed // n + 9) % n]
+        left, right = tape(seed), tape(seed + 1234)
+        if i >= 3*n:
+            a, b, left, right = b, a, right, left
+        options = []
+        if isinstance(a, Path):
+            options.extend(("--character", a))
+            a = 4
+        if isinstance(b, Path):
+            options.extend(("--rival", b))
+            b = 18
+        steps = sum(int(p.split(":")[0]) for p in left.split(","))
+        log = fight(f"{a:x}:{b:x}:5", left, str(steps), *options, "--pad2", right, "--memory", "1")
+        assert f"{steps} stage 0" in log and "missing 0" in log, log[-400:]
+        return steps, int(re.search(r"regions \d+ bytes (\d+)", log)[1])
+
+    with ThreadPoolExecutor(4) as pool:
+        results = list(pool.map(trial, range(n * 5)))
+    print(f"{len(results)} local pairs, {sum(r[0] for r in results)} ticks, largest final region total "
+          f"{max(r[1] for r in results)} bytes", flush=True)
+
+
 def sweep():
     rng = random.Random(145)
     tape = "55:0," + ",".join(f"{rng.randint(1, 8)}:{rng.choice([0, 0, 0, 0, 0x2010, 32, 128, 64, 8, 4, 8192, 8192, 32768, 4096, 16384, 12288, 16400, 1, 16]):x}" for _ in range(330))
@@ -153,6 +239,10 @@ def sweep():
 
 
 if __name__ == "__main__":
+    humans()
+    if "--local-sweep" in sys.argv[4:]:
+        local_sweep()
+        sys.exit(0)
     mirror()
     practice()
     if "--sweep" in sys.argv[4:]:

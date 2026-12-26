@@ -14,7 +14,7 @@ enum { RUN_BUTTON = 64, TURN_BUTTON = 128, BLOCK_BUTTON = 256,
 
 /* One run of the game, the practice modes or Night Signal. */
 typedef struct {
-    Clock clock;
+    Clock clock, second; /* one simulation tick, two timestamp queues */
     uint64_t epoch;  /* completed ticks at the last rate change */
     uint64_t now;    /* time of the last advance */
     uint32_t digest; /* trace of what was simulated */

@@ -14,7 +14,7 @@ typedef enum {
     SCREEN_BROWSE,
     SCREEN_MAIN,
     SCREEN_PLAY,
-    SCREEN_EXTRAS,
+    SCREEN_EXTRAS, SCREEN_VERSUS, SCREEN_SELECT,
     SCREEN_REPLAYS,
     SCREEN_YAML,
     SCREEN_YAML_GAME,
@@ -43,6 +43,7 @@ typedef enum {
     REQUEST_IMPORT,  /* Front.path is offered as a character */
     REQUEST_CHECK,   /* check Front.path, answer with front_checked */
     REQUEST_SETTING, /* Front.setting has a new value in Front.prefs */
+    REQUEST_SELECT, REQUEST_RULES, REQUEST_DEVICE,
     REQUEST_CONTROLS, /* keys or buttons were assigned, or all of a page reset */
     REQUEST_LOAD,    /* open the game while the splash covers it */
     REQUEST_START,
@@ -59,6 +60,7 @@ typedef enum {
     ITEM_BROWSE,
     ITEM_EXIT,
     ITEM_PLAY,
+    ITEM_VERSUS, ITEM_SELECT, ITEM_RULE, ITEM_STANDARD, ITEM_REMATCH, ITEM_RULES, ITEM_CHANGE,
     ITEM_TRAINING, ITEM_LESSON, ITEM_DROP, ITEM_QUICK, ITEM_DEFAULT_TRAINING, ITEM_NATIVE_MOVES,
     ITEM_STORY,
     ITEM_RANDOMIZER,
@@ -67,7 +69,7 @@ typedef enum {
     ITEM_SOUL, ITEM_REPLAYS,
     ITEM_YAML, ITEM_FIELD, ITEM_PRESET, ITEM_GROUP, ITEM_READ_PLAYER, ITEM_EXPORT_PLAYER, ITEM_PLAYERS_FOLDER,
     ITEM_OPTIONS,
-    ITEM_CONTROLS,
+    ITEM_DEVICE, ITEM_CONTROLS,
     ITEM_PAGE,
     ITEM_BINDS,
     ITEM_BIND,
@@ -98,16 +100,23 @@ typedef struct {
     float x, y, w, h;
 } Box;
 
-enum { ROW_LIMIT = 16, LIST_VISIBLE = 9 };
+enum { ROW_LIMIT = 24, LIST_VISIBLE = 9 };
 typedef struct {
     Lesson lesson;
     unsigned hero, enemy; /* native row, then installed roster row */
     unsigned item, hits, xp, occupied;
-    bool active, drop, reset, moves;
+    bool active, drop, reset, moves, second_moves;
 } PracticeMenu;
 
 typedef struct Front {
     PracticeMenu practice;
+    bool versus, ready[2];
+    unsigned result, score[2];
+    Item after;
+    const RosterMember *portrait[2];
+    char device[2][48];
+    int device_slot, device_step;
+    bool second_bindings;
     Screen screen, next;
     Screen behind;    /* where Options returns to */
     Screen reader;    /* where Controls returns to */
@@ -172,6 +181,8 @@ void front_checked(Front *f, const char *problem);
 void front_failed(Front *f, Screen screen, const char *problem);
 void front_pause(Front *f);
 void front_menu(Front *f);
+void front_versus(Front *f, Item action);
+void front_fighter(Front *f, unsigned side, Nav nav);
 /* The hub as it is, one step back from its doors, and from there into a run's
  * stage at once or into the story behind the splash. */
 void front_hub(Front *f);

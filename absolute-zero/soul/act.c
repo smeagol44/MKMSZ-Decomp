@@ -239,6 +239,13 @@ static Word clock(Machine *s)
     return (Word)W(VA(G_CLOCK)) + 1;
 }
 
+/* Charge windows and cooldowns both use the move clock (60 Hz).
+ * The controller's direction-history clock has a different origin. */
+void act_press_punch(Machine *s, ActNotes *notes)
+{
+    notes->punch = clock(s);
+}
+
 /* The nearest enemy's actor, if it is on the same path and no farther than
  * `range` in either direction. */
 static Word enemy_within(Machine *s, int range)
@@ -2717,7 +2724,7 @@ static void act_next(Machine *s, const Cast *cast)
     else if (kind == ACT_MOVE) action(x);
     else if (kind == ACT_TEST) {
         const CastCommand *c = &cast->command[x->who];
-        if (((Word)H(VA(G_HELD)) & c->held) != c->held || elsewhere(x, c->move)) { /* the lines after it */
+        if (((Word)H(VA(G_HELD) - (act_rival(s) ? 2 : 0)) & c->held) != c->held || elsewhere(x, c->move)) { /* the lines after it */
             s->cpu.r[4] = c->next;
             leave(x, VA(F_PARSE));
         } else {
@@ -2726,10 +2733,13 @@ static void act_next(Machine *s, const Cast *cast)
             leave(x, 0);
         }
     } else if (kind == ACT_TRANSFER) {
-        /* The table has room for few, so each takes the same place in turn. */
-        PW(VA(G_TRANSFERS) + 4 * FIRST_TRANSFER, act_start(ACT_MOVE, (unsigned)x->who));
-        s->cpu.r[4] = FIRST_TRANSFER;
-        leave(x, VA(F_TRANSFER));
+        if (act_rival(s)) leave(x, act_start(ACT_MOVE, (unsigned)x->who));
+        else {
+            /* The table has room for few, so each takes the same place in turn. */
+            PW(VA(G_TRANSFERS) + 4 * FIRST_TRANSFER, act_start(ACT_MOVE, (unsigned)x->who));
+            s->cpu.r[4] = FIRST_TRANSFER;
+            leave(x, VA(F_TRANSFER));
+        }
     } else if (kind == ACT_SHOT) shot_process(x);
     else if (kind == ACT_REACTION) reaction(x);
     else if (kind == ACT_EFFECT || kind == ACT_MARKER) effect_process(x, kind == ACT_MARKER);
@@ -2750,7 +2760,7 @@ static void act_next(Machine *s, const Cast *cast)
         s->cpu.r[4] = table;
         leave(x, kind != ACT_RUN || (H(VA(G_HELD)) & BLOCK_AND_RUN) == BLOCK_AND_RUN ? VA(F_PARSE) : 0);
     } else if (kind == ACT_PUNCH) {
-        act_notes(s)->punch = clock(s);
+        act_press_punch(s, act_notes(s));
         for (int i = 0; i < 4; ++i) s->cpu.r[4 + i] = given[i];
         leave(x, VA(F_STOCK_PUNCH));
     } else if (kind == ACT_BLOCK) {

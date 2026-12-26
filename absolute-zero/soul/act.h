@@ -33,6 +33,7 @@ typedef struct {
     KeptTexture pool[KEPT_TEXTURES];
 } ActNotes;
 ActNotes *act_notes(Machine *s);
+void act_press_punch(Machine *s, ActNotes *notes);
 void act_request(Machine *s, PoolKind kind);
 
 /* Places are offsets in the fighter's file, or addresses in allocated data. */
@@ -92,6 +93,7 @@ typedef struct Cast {
         uint32_t color[PULSE_COLORS];
     } overdrive;
     Word combo[2];
+    Word attacks[4]; /* HP, LP, LK, HK in command table order */
     Word run_table, release_table; /* commands for the press of Run and the release of High Punch; or 0 */
     Word stick_table;              /* and for a direction */
 } Cast;

@@ -626,12 +626,15 @@ static bool replay_files(void)
     data[4] ^= 1;
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
-    data[4] = 5; /* future simulation */
+    data[4] = TRAINING_NOW + 1; /* future simulation */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad) && strstr(SDL_GetError(), "version"));
-    data[4] = 4; /* Training only */
-    sign_fixture(data, n);
-    CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
+    for (unsigned revision = TRAINING_V4; revision <= TRAINING_NOW; ++revision) {
+        /* Training and Versus revisions cannot label a campaign. */
+        data[4] = (uint8_t)revision;
+        sign_fixture(data, n);
+        CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));
+    }
     data[4] = 3; /* neither Training nor an independent opponent */
     sign_fixture(data, n);
     CHECK(SDL_SaveFile(bad, data, n) && !clip_load(bad));

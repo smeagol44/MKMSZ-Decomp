@@ -30,12 +30,12 @@ space and write access to the folder below before moving your image.
 
 | Main menu | What is in it |
 |---|---|
-| **Play** | **Story**, the original game, the **Randomizer**, and [**Archipelago**](#archipelago), the Randomizer together with others. Each has *Start* or *New run*, *Continue* when there is something to continue, *Character*, and *Settings* of its own |
+| **Play** | [**Versus**](#local-versus), [**Training**](#training), **Story**, the original game, the **Randomizer**, and [**Archipelago**](#archipelago), the Randomizer together with others. Each has *Start* or *New run*, *Continue* when there is something to continue, *Character*, and *Settings* of its own |
 | **Options** | What holds for the whole program: *Video*, *Audio*, *Controls*, *Gameplay* and installation |
 | **Extras** | **Replays** for recent highlights, **S.O.U.L.** for characters and **Archipelago** for player YAML files |
 | **Quit** | |
 
-Every screen ends with **Back**.
+Use **Back** to return to the previous menu.
 
 | Menus | Keyboard | Gamepad (Xbox labels) |
 |---|---|---|
@@ -43,7 +43,7 @@ Every screen ends with **Back**.
 | Choose | Enter or Space | A |
 | Back | Escape | B |
 
-The mouse works everywhere too.
+You can also use the mouse for the shared menus. Each fighter uses their assigned controls on the selection screen.
 
 | Campaign action | Keyboard | Gamepad (Xbox labels) |
 |---|---|---|
@@ -69,6 +69,80 @@ action another key or button. One that is taken changes places with it.
 Pause holds the game and its sound. The program starts Vulkan
 first on Windows too. The reported D3D12 crash in duel mode is still open,
 and `--gpu d3d12` exists for deliberate comparison.
+
+## Two-player practice
+
+Open **Play → Training**. Pause with Start or Escape. Set **Enemy behavior**
+to **Player 2** (one step left from Static). Choose Character and Enemy,
+then use left or right on **P1 device** and **P2 device**. Both players
+can select Keyboard. On Steam Deck assign the built-in pad and the external
+pad separately. To swap two pads, temporarily set one seat to Keyboard.
+Start or Escape resumes. A disconnected pad pauses play. Reconnect and
+select it again before resuming.
+
+Both pads start with the normal layout. Change either layout in
+**Controls**. P1 keeps the usual keys. P2 uses F/H to move, T/G to jump
+or crouch, right Shift to run, Y to turn, N to block, U/J for punches,
+O/K for kicks, L to use, P for inventory, B to reset and F7 for replay.
+Some keyboards cannot report many keys together. Avoid overlapping keys.
+Either player can pause, reset the room or save a clip.
+
+Try a Sub-Zero mirror. Walk through a crossover, turn manually and try
+one block against a jump kick. With Jax installed, try back, forward, HP
+at the same time from range. Watch both energy bars. To report a problem
+save a replay and note the build, fighters, settings, device assignments
+and expected outcome. Keep clips private and leave game files out.
+
+## Local Versus
+
+1. Open **Play → Versus**. Assign **P1 device** and **P2 device** as
+   [above](#two-player-practice). Try two pads, a keyboard and pad in
+   either order, or a shared keyboard. Check the assignments after reconnecting.
+2. For a first match choose **The Monastery**, **Rounds**, **Hazards → Off**
+   and **Items → Off**. Other settings start at two wins, 60 seconds per
+   round, 166 HP, normal damage and normal energy. The game remembers
+   rules. **Restore match defaults** turns hazards back on.
+3. Open **Choose fighters**. Each player browses with left/right or skips
+   five with up/down. Confirm with low punch and unlock with low kick.
+   On default pads use A/B. P1 uses arrows and Z/X, P2 uses F/H, T/G
+   and J/K. Backing out while unlocked returns to the lobby. The second
+   confirmation starts the countdown. Release held buttons and wait for
+   **Fight**. Blue marks P1 and amber marks P2, even after crossing over.
+   Turn manually with LT, C or Y.
+4. Pause to check either move list, change players or rules, or save a
+   replay. At the result try **Rematch**, then **Choose fighters** or
+   **Arena and rules**. Fight the same matchup with players swapped.
+
+| Try next | What to watch for |
+|---|---|
+| The Monastery with hazards on | Step away from a warning near either end before the pillar hits. |
+| The Floating Gardens with three stocks | Jump diagonally toward the high deck and release the direction in flight. Try both **Ring out** and **40 HP**. After a return release and press the direction again. |
+| The Foundry with a timed match | Watch the central hammer warnings. Try knocking a rival underneath a falling hammer. Switch hazards off to practice in safety. |
+| Items every 4 seconds | Stand near the drop and press Use (RT, D or L). If both press together the nearer eligible player wins. At identical distances the item stays put. |
+
+**Scoring.** In Rounds a double KO or equal HP at timeout repeats the
+round. In Stocks, each KO costs a life. At timeout lives take priority,
+then remaining health when neither fighter fell on the last tick.
+In Timed, the most KOs wins. A tied final score can end in a draw.
+In Stocks and Timed, both players return to their starting positions
+after a KO. A survivor keeps health, energy and items. Temporary effects
+expire. The timer stops during breaks.
+
+**Items.** Each fighter carries three items. Cycle with Inventory
+(View, I or P). Press Use away from the drop to activate the selection.
+Herbs restore a third of starting health. Energy fills the meter. Armor
+halves incoming combat damage and Fury boosts outgoing damage by half,
+each for six game seconds. A new drop replaces the previous loose one.
+In two-player Training use **Spawn item** to place one of the same four
+items between the fighters. No campaign inventory is involved.
+
+**Limits.** Versus gives fighters common health settings and lets bosses
+take damage. Move reach, animation, throws and air attacks still vary.
+Staff Monk is an automatic training opponent only. Test custom fighters
+with their current installed packages. The arenas use installed scenery
+and new layouts. They share the practice room's sound environment.
+Physical pad combinations, Steam Input and native Windows play still
+need hardware testing.
 
 ## Training
 
@@ -143,7 +217,7 @@ ordinary damage even on Normal. Staff Monk is an opponent only.
   into fragments still ends the attempt and starts a new one.
 - **Simulation speed** changes the number of ticks played each second to
   15, 30 or 60. The number of ticks in an input window stays the same.
-- **Spawn item** places the selected item nearby. Use the normal interaction
+- In solo Training, **Spawn item** places the selected item nearby. Use the normal interaction
   button to collect it. Collect or clear the eight floor items before placing
   more. Keys go in the inventory. The room has no stage exits.
 - **Quick Reset** clears loose items and starts a fresh fight with the
@@ -154,7 +228,7 @@ ordinary damage even on Normal. Staff Monk is an opponent only.
 
 ## Instant replay
 
-Press **F6** or **click the right stick** in Story, Training, Randomizer or Archipelago.
+Press **F6** or **click the right stick** in Story, Training, Versus, Randomizer or Archipelago. P2 can also use **F7** in local play.
 **Replay saved** confirms the write. **Pause → Save Replay** does the same
 thing. You get up to 450 simulation ticks. That's 15 seconds at normal
 speed, 30 at half speed or 7.5 at double speed. Training clips include
@@ -186,9 +260,13 @@ Assign another in **Options → Controls → Keys and buttons** or save from pau
 
 Use the same game build when possible. Different builds work if the
 viewer supports the clip's format and simulation. This build reads format 1
-with simulations 1 through 4. New Training clips use simulation 4.
-Older Training clips retain simulation 3, including the half-speed
-start, original boundary and earlier combat behavior. Independent
+with simulations 1 through 9. Versus uses simulation 8 and saves the
+match rules, arena, fighters and both logical pads. Current Training uses
+simulation 9 and includes changes made in the room. Device IDs stay on
+your computer. Earlier Training clips retain their recorded behavior in
+simulations 3, 4 and 5, including the first two-player builds. The earlier
+Versus and Training readers (6 and 7) preserve the old charge timing and
+projectile reactions. Independent
 Temple opponents still use simulation 3. Keep every
 character used since the beginning of the recording installed, including
 ones you switched away from before the visible part of a clip.

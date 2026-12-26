@@ -125,7 +125,7 @@ void binds(const Style &s, const Front &f, float a)
 {
     constexpr float KEY = 690, BUTTON = 940;
     const bool pad = f.input == INPUT_PAD;
-    s.title({MIDDLE, 40}, 36, "Keys and buttons", .5f, a);
+    s.title({MIDDLE, 40}, 36, f.second_bindings ? "P2 keys and buttons" : "P1 keys and buttons", .5f, a);
     s.plate({170, 74}, {1110, 600}, a);
     s.words({KEY, 94}, 18, fade(pad ? DIM : ICE, a), s.name("Keyboard"), FACE_BLOCK, .5f, 1);
     s.words({BUTTON, 94}, 18, fade(pad ? ICE : DIM, a), s.name("Gamepad"), FACE_BLOCK, .5f, 1);
@@ -149,28 +149,136 @@ void binds(const Style &s, const Front &f, float a)
     footer(s, f, a, "Assign", "Back");
 }
 
+const char *chosen_name(const Front &f, int i)
+{
+    const unsigned pick = i ? f.practice.enemy : f.practice.hero;
+    const Roster *r = f.hub->tale.roster;
+    return pick < native_count ? natives[pick].name :
+           r && pick - native_count < r->ready ? r->member[pick - native_count].file.name : "Unavailable";
+}
+
+void lobby(const Style &s, const Front &f, float a)
+{
+    const auto &r = f.prefs->versus.value;
+    const Arena &arena = arenas[r[V_ARENA]];
+    s.title({70,51},43,"Versus",0,a);
+    s.words({1206,51},21,fade(ICE,a),s.name("Local   /   Two players"),FACE_BLOCK,1,1.2f);
+    s.plate({58,88},{744,618},a);
+    rows(s, f, a, false, 21);
+    s.plate({768,88},{1220,618},a);
+    const float x = 994;
+    s.words({x,134},29,fade(WHITE,a),s.name(arena.name),FACE_ITALIC,.5f);
+    const Color hue[] = {ICE, GREEN, AMBER};
+    const Color color = fade(hue[r[V_ARENA]],a);
+    s.c.wash({794,173},{1194,339},fade(0x07111dff,a),fade(0x1c3147ff,a));
+    for (int i = 0; i < arena.decks; i++) {
+        const auto &p = arena.floor[i];
+        float y = 295+p.y*.36f;
+        s.c.box({x+p.left*.32f,y},{x+p.right*.32f,y+9},0,color);
+        s.c.box({x+p.left*.32f+7,y+9},{x+p.right*.32f-7,y+14},0,fade(STEEL,a*.55f));
+    }
+    if (r[V_TRAPS]) for (int i=0; i<arena.traps; i++) {
+        float h = x + .32f*arena.hammer[i], y = 222 + 16*std::sin(float(f.time*2.4+i*2));
+        s.c.box({h-6,173},{h+6,y},0,fade(STEEL,a));
+        s.c.box({h-17,y},{h+17,y+24},1,fade(RUST,a));
+        s.c.box({h-17,y+20},{h+17,y+24},0,fade(AMBER,a));
+    }
+    for (int i = 0; i < 2; i++) {
+        const float at = x + (i ? 1 : -1)*arena.spawn*.32f;
+        s.c.triangle({at-7,277},{at+7,277},{at,287},fade(i ? AMBER : ICE,a));
+        s.words({at,259},18,fade(i ? AMBER : ICE,a),i ? "P2" : "P1",FACE_BLOCK,.5f);
+    }
+    s.paragraph({800,371},22,388,fade(WHITE,a),!r[V_TRAPS] && arena.decks == 1 ?
+                "An uninterrupted fighting floor. All overhead hazards are disabled." : arena.description);
+    s.c.line({800,448},{1188,448},fade(STEEL,a*.45f),1);
+    s.words({800,481},19,fade(ICE,a),s.name("Victory"),FACE_BLOCK,0,1.5f);
+    const char *win[] = {"Win the required rounds. Tied rounds replay.",
+                         "Last stock wins. At time, stocks count first, then health.",
+                         "Most knockouts at time wins. Equal scores draw."};
+    s.paragraph({800,522},21,384,fade(WHITE,a),win[r[V_MODE]]);
+    if (!notice(s,f,a,642)) s.note(f.rows[f.selected].item == ITEM_DEVICE ?
+        "Assign a pad or choose Keyboard for both players." :
+        "Left or right to change. Choose fighters when ready.",Style::NOTE,642,a);
+    footer(s,f,a,"Select","Play menu");
+}
+
+void selection(const Style &s, const Front &f, float a)
+{
+    heading(s,a,"Choose fighters");
+    s.title({640,341},46,"VS",.5f,a);
+    for (int i = 0; i < 2; i++) {
+        const unsigned pick = i ? f.practice.enemy : f.practice.hero;
+        const RosterMember *m = f.portrait[i];
+        const float x = i ? 931 : 349;
+        Color tone = fade(i ? AMBER : ICE,a), ink = fade(WHITE,a);
+        s.plate({x-240,104},{x+240,605},a,.84f);
+        s.c.box({x-228,111},{x+228,115},0,tone);
+        s.words({x-210,146},22,tone,i ? "P2" : "P1",FACE_BLOCK);
+        s.words({x+210,146},18,fade(STEEL,a),s.clip(f.device[i],18,330),FACE_PLAIN,1);
+        s.words({x,199},34,ink,s.clip(s.name(chosen_name(f,i)),34,355,FACE_ITALIC),FACE_ITALIC,.5f,1);
+        const float glow = .1f + .04f*std::sin(float(f.time*3));
+        s.c.disc({x,333},101,fade(tone,glow));
+        s.c.ellipse({x,434},100,11,fade(0x000000aa,a));
+        if (m && m->width && m->height) {
+            unsigned slot = i ? OPPONENT : PLAYER;
+            s.c.load(slot,m->key,m->portrait,PORTRAIT_SIDE,PORTRAIT_SIDE,m->width,m->height);
+            const float zoom = std::min(205.f/m->height,245.f/m->width), w=m->width*zoom/2;
+            const float u = float(m->width)/PORTRAIT_SIDE;
+            s.c.crisp(true);
+            s.c.sprite(slot,{x-w,433-m->height*zoom},{x+w,433},{i ? u : 0,0},{i ? 0 : u,float(m->height)/PORTRAIT_SIDE},fade(0xffffffff,a));
+            s.c.crisp(false);
+        } else s.medal({x,333},106,a);
+        if (!f.ready[i]) for (int side : {-1,1}) {
+            float tx = x + side*188;
+            s.c.triangle({tx,316},{tx,346},{tx + side*17,331},tone);
+        }
+        std::string move;
+        if (pick >= native_count && m && m->guides) move = std::string(m->guide[0].title) + "   " + m->guide[0].command;
+        else if (pick == 0) move = "Ice blast   /   Down, forward, LP";
+        else if (pick < native_count && native_count_moves(natives[pick].kind,false))
+            move = std::string(native_move(natives[pick].kind,0)->name) + "   /   Run + HP";
+        else move = "Uppercut   /   Down + HP";
+        s.words({x,472},20,ink,s.clip(move,20,416,FACE_STORY),FACE_STORY,.5f);
+        if (f.ready[i]) s.bar({x-224,512},{x+224,570},a);
+        s.words({x,541},24,f.ready[i] ? fade(YELLOW,a) : tone,
+                s.name(f.ready[i] ? "Ready" : pick < native_count ? "Mythologies" : "S.O.U.L."),FACE_BLOCK,.5f,1);
+    }
+    s.note("Left or right to browse. Up or down to skip five. Low punch confirms. Low kick cancels.",Style::NOTE,642,a);
+    footer(s,f,a,"Ready","Arena and rules");
+}
+
 void game_menu(const Style &s, const Front &f, float a)
 {
     const bool leaving = f.screen == SCREEN_LEAVE;
     const Box last = front_box(&f, f.count - 1);
     if (f.practice.active && !leaving) {
         if (f.practice.moves) {
-            heading(s, a, natives[f.practice.hero].name);
-            s.plate({252, 110}, {1028, last.y + last.h + 14}, a, .85f);
+            heading(s, a, chosen_name(f, f.practice.second_moves));
+            s.plate({188, 103}, {1092, last.y + last.h + 14}, a, .85f);
             rows(s, f, a, false, 23);
-            s.note("Hold Run while standing. Forward is toward your opponent.", Style::NOTE, 643, a);
+            s.note("Forward follows your facing. Use Turn after crossing sides.", Style::NOTE, 643, a);
             footer(s, f, a, "Back", "Back");
+            return;
+        }
+        if (f.versus) {
+            heading(s,a,!f.result ? "Versus" : f.result == 5 ? "Player 1 wins" : f.result == 6 ? "Player 2 wins" : "Draw");
+            s.words({640,109},23,fade(WHITE,a),std::to_string(f.score[0])+"    /    "+std::to_string(f.score[1]),FACE_BLOCK,.5f);
+            s.plate({292,132},{988,last.y+last.h+12},a,.86f);
+            rows(s,f,a,false,24);
+            if (!notice(s,f,a,642)) s.note(arenas[f.prefs->versus.value[V_ARENA]].name,Style::NOTE,642,a);
+            footer(s,f,a,"Select", f.result ? nullptr : "Resume");
             return;
         }
         heading(s, a, "Training");
         s.plate({292, 84}, {988, last.y + last.h + 12}, a, .85f);
-        rows(s, f, a, false, 23);
+        rows(s, f, a, false, f.count > 15 ? 20 : 23);
         const Row &row = f.rows[f.selected];
         if (!notice(s, f, a, 643)) {
             std::string hint = "Left or right to change. Resume to apply.";
             if ((row.item == ITEM_LESSON && row.number == 0 && native_count_moves(f.practice.lesson.hero, false)) ||
                 row.item == ITEM_NATIVE_MOVES)
                 hint = "Choose Move list for standing specials and close combos.";
+            else if (row.item == ITEM_DEVICE) hint = "Left or right to assign. Choose Keyboard twice to share.";
             else if (row.item == ITEM_DROP) hint = "Select to place the item. Use it within reach.";
             else if (row.item == ITEM_QUICK) hint = "Restart the fight with these fighters and settings.";
             else if (row.item == ITEM_DEFAULT_TRAINING) hint = "Restore Sub-Zero, Monk and all defaults.";
@@ -274,7 +382,7 @@ void draw_front_end(Canvas &c, const Front &f)
     if (f.behind == SCREEN_PAUSE) c.cover(f.screen == SCREEN_PAGE + PAGE_VIDEO ? 0x02060e60 : 0x02060eb0, 0x02060ec8);
     else {
         c.cover(0x000000ff, 0x000000ff);
-        const bool busy = f.screen == SCREEN_REPLAYS || page_ || front_editor(&f) || f.screen == SCREEN_BINDS || f.screen == SCREEN_BROWSE || f.screen == SCREEN_ROM ||
+        const bool busy = f.screen == SCREEN_VERSUS || f.screen == SCREEN_SELECT || f.screen == SCREEN_REPLAYS || page_ || front_editor(&f) || f.screen == SCREEN_BINDS || f.screen == SCREEN_BROWSE || f.screen == SCREEN_ROM ||
                           (f.screen == SCREEN_HUB && (hub_scrolls(f.hub) || f.hub->screen == HUB_MAP));
         s.wall(steps(f.backdrop), busy ? .55f : 1);
     }
@@ -284,6 +392,8 @@ void draw_front_end(Canvas &c, const Front &f)
     case SCREEN_MAIN:
     case SCREEN_PLAY:
     case SCREEN_EXTRAS: front_door(s, f, a); break;
+    case SCREEN_VERSUS: lobby(s, f, a); break;
+    case SCREEN_SELECT: selection(s, f, a); break;
     case SCREEN_REPLAYS: draw_gallery(c, f, a); break;
     case SCREEN_YAML:
     case SCREEN_YAML_GAME:

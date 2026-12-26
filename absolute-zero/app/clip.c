@@ -55,6 +55,10 @@ Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *sa
     Clip *c = SDL_calloc(1, sizeof *c);
     if (!c) return NULL;
     c->info.start = start;
+    if (start.mode == PLAY_TRAINING) {
+        c->info.first_kind = SUB_ZERO;
+        c->info.second_kind = MONK;
+    }
     c->info.simulation = start.mode == PLAY_TRAINING ? TRAINING_NOW : (rules && rules->extras.independent && *rules->rival.id)
                        ? FIGHTERS : rules && *rules->hero.id && !rules->extras.original_pools ? EXPANDED_POOLS : ORIGINAL;
     const char *build = SDL_GetAppMetadataProperty(SDL_PROP_APP_METADATA_VERSION_STRING);
@@ -109,16 +113,23 @@ void clip_event(void *context, InKind kind, uint32_t value, int place, const uin
 void clip_training(Clip *c, const TrainingEdit *edit)
 {
     if (!c || c->info.start.mode != PLAY_TRAINING) return;
+    if (c->info.simulation >= TRAINING_V5) {
+        c->info.local = edit->lesson.behavior == PLAYER_TWO;
+        c->info.first_kind = edit->lesson.hero;
+        c->info.second_kind = edit->lesson.enemy;
+        c->info.hero = edit->hero;
+        c->info.rival = edit->rival;
+    }
     clip_event(c, IN_ITEM, 0, 0, NULL);
     if (!c->failed) c->events[c->count - 1].edit = *edit;
 }
 
-void clip_tick(Clip *c, uint16_t buttons, unsigned stage, uint32_t check)
+void clip_tick(Clip *c, uint32_t buttons, unsigned stage, uint32_t check)
 {
     if (!c || c->failed) return;
     if (c->info.ticks == c->capacity) {
         unsigned capacity = c->capacity ? SDL_min(2 * c->capacity, MAX_TICKS) : 4096;
-        uint16_t *pad = capacity == c->capacity ? NULL : SDL_realloc(c->pad, capacity * sizeof *pad);
+        uint32_t *pad = capacity == c->capacity ? NULL : SDL_realloc(c->pad, capacity * sizeof *pad);
         if (!pad) {
             c->failed = true;
             return;
@@ -196,8 +207,10 @@ static bool header(Wire *w, ClipInfo *i)
     ARRAY(magic);
     if (memcmp(magic, "AZR", 3)) return SDL_SetError("This is not an Absolute Zero replay");
     WORD(i->simulation, UINT32_MAX);
-    if (magic[3] != FORMAT || (i->simulation != ORIGINAL && i->simulation != EXPANDED_POOLS && i->simulation != FIGHTERS &&
-                               i->simulation != TRAINING_NOW))
+    const bool room = i->simulation == FIGHTERS || i->simulation == TRAINING_V4 ||
+                      i->simulation == TRAINING_V5 || i->simulation == TRAINING_V7 ||
+                      i->simulation == TRAINING_NOW || clip_versus(i->simulation);
+    if (magic[3] != FORMAT || (!room && i->simulation != ORIGINAL && i->simulation != EXPANDED_POOLS))
         return SDL_SetError("Incompatible replay version");
     label(w, i->version, sizeof i->version);
     i->when = (int64_t)number(w, (uint64_t)i->when, 8, INT64_MAX);
@@ -210,10 +223,17 @@ static bool header(Wire *w, ClipInfo *i)
     FLAG(i->start.resume);
     actor(w, &i->hero);
     actor(w, &i->rival);
+    if (i->simulation >= TRAINING_V5) {
+        if (clip_versus(i->simulation)) BYTE(i->arena, VS_ARENAS - 1);
+        BYTE(i->local, 1);
+        BYTE(i->first_kind, NATIVE_KINDS - 1);
+        BYTE(i->second_kind, NATIVE_KINDS - 1);
+        if (!native_fighter(i->first_kind) || !native_fighter(i->second_kind)) w->bad = true;
+    }
     if (i->start.mode == PLAY_TRAINING) {
-        if ((i->simulation != FIGHTERS && i->simulation != TRAINING_NOW) || *i->hero.id || *i->rival.id || i->start.resume || i->start.stage ||
+        if (!room || (i->simulation < TRAINING_V5 && (*i->hero.id || *i->rival.id)) || i->start.resume || i->start.stage ||
             i->stage || i->start.retry || i->start.difficulty != 2) w->bad = true;
-    } else if (i->simulation == TRAINING_NOW) w->bad = true;
+    } else if (i->simulation >= TRAINING_V4) w->bad = true;
     else if (i->simulation == FIGHTERS &&
                (!*i->rival.id || i->start.mode == PLAY_STOCK || i->start.mode == PLAY_PRACTICE)) w->bad = true;
     if (i->simulation == EXPANDED_POOLS && !*i->hero.id) w->bad = true;
@@ -339,6 +359,11 @@ static void rules(Wire *w, Clip *c)
     if (mode == PLAY_STOCK || mode == PLAY_PRACTICE) return;
     r->extras.independent = c->info.simulation == FIGHTERS;
     if (mode == PLAY_TRAINING) {
+        if (clip_versus(c->info.simulation)) {
+            ARRAY(r->versus.value);
+            if (!rule_valid(&r->versus) || r->versus.value[V_ARENA] != c->info.arena || !c->info.local)
+                w->bad = true;
+        }
         r->extras.training = (uint8_t)c->info.simulation;
         r->extras.independent = true;
         r->extras.lesson = lesson_start(c->info.simulation);
@@ -377,22 +402,24 @@ static void rules(Wire *w, Clip *c)
     if (!(x->outfit.hue >= 0 && x->outfit.hue <= 360)) w->bad = true;
 }
 
-static void training_edit(Wire *w, TrainingEdit *edit)
+static void training_edit(Wire *w, TrainingEdit *edit, bool pair)
 {
     Lesson *t = &edit->lesson;
     BYTE(t->hero, NATIVE_KINDS - 1);
     BYTE(t->enemy, NATIVE_KINDS - 1);
-    BYTE(t->behavior, BEHAVIORS - 1);
+    BYTE(t->behavior, pair ? PLAYER_TWO : ATTACKING);
     BYTE(t->enemy_health, METERS - 1);
     BYTE(t->player_health, METERS - 1);
     BYTE(t->energy, METERS - 1);
     BYTE(t->speed, RATES - 1);
+    if (pair) BYTE(t->second_energy, METERS - 1);
     actor(w, &edit->hero);
     actor(w, &edit->rival);
     FLAG(edit->reset);
     BYTE(edit->drop, REWARDS);
     const NativeFighter *hero = native_fighter(t->hero);
-    if (!hero || !hero->human || !native_fighter(t->enemy) || (edit->hero.id[0] && t->hero != SUB_ZERO) ||
+    if (!hero || !hero->human || !native_fighter(t->enemy) ||
+        (t->behavior == PLAYER_TWO && !native_fighter(t->enemy)->human) || (edit->hero.id[0] && t->hero != SUB_ZERO) ||
         (edit->rival.id[0] && t->enemy != SCORPION) || edit->drop == POWER + 1) w->bad = true;
 }
 
@@ -402,7 +429,9 @@ static void records(Wire *w, Clip *c)
     const unsigned ticks = c->info.ticks;
     const bool training = c->info.start.mode == PLAY_TRAINING;
     WORD(c->count, training || c->info.start.mode == PLAY_NETWORK ? MAX_EVENTS : 0);
-    if (w->bad || 2 * ticks + 4 * (ticks - clip_first(c)) + 5 * c->count > w->length - w->pos) {
+    const bool pair = c->info.simulation >= TRAINING_V5;
+    if (clip_versus(c->info.simulation) && c->count != 1) w->bad = true;
+    if (w->bad || (pair ? 4 : 2) * ticks + 4 * (ticks - clip_first(c)) + 5 * c->count > w->length - w->pos) {
         w->bad = true;
         return;
     }
@@ -417,7 +446,18 @@ static void records(Wire *w, Clip *c)
         if (i && e->tick < c->events[i - 1].tick) w->bad = true;
         if (training) {
             if (i && e->tick == c->events[i - 1].tick) w->bad = true;
-            training_edit(w, &e->edit);
+            training_edit(w, &e->edit, pair);
+            if (c->info.simulation > TRAINING_V5 && e->edit.lesson.behavior == PLAYER_TWO &&
+                e->edit.drop > VS_PICKUPS) w->bad = true;
+            if (clip_versus(c->info.simulation)) {
+                const Lesson *t = &e->edit.lesson;
+                if (e->tick || !e->edit.reset || e->edit.drop || t->behavior != PLAYER_TWO ||
+                    t->energy != c->rules.versus.value[V_ENERGY] || t->second_energy != t->energy ||
+                    t->speed != c->rules.versus.value[V_RATE] || t->hero != c->info.first_kind ||
+                    t->enemy != c->info.second_kind || t->player_health != ORDINARY || t->enemy_health != ORDINARY ||
+                    e->edit.hero.digest != c->info.hero.digest || e->edit.rival.digest != c->info.rival.digest)
+                    w->bad = true;
+            }
             continue;
         }
         BYTE(e->kind, IN_DEATH);
@@ -434,8 +474,8 @@ static void records(Wire *w, Clip *c)
         }
     }
     for (unsigned i = 0; i < ticks && !w->bad; ++i) {
-        c->pad[i] = (uint16_t)number(w, c->pad[i], 2, UINT16_MAX);
-        if (c->pad[i] & ~0xf1ffu) w->bad = true;
+        c->pad[i] = (uint32_t)number(w, c->pad[i], pair ? 4 : 2, pair ? UINT32_MAX : UINT16_MAX);
+        if (c->pad[i] & ~0xf1fff1ffu) w->bad = true;
     }
     for (unsigned i = clip_first(c); i < ticks && !w->bad; ++i) WORD(c->check[i % CLIP_WINDOW], UINT32_MAX);
 }
@@ -502,7 +542,7 @@ bool clip_store(const Clip *clip, const char *path)
     if (!copy.info.when) SDL_GetCurrentTime(&copy.info.when);
     /* A multiworld update waiting for its next tick isn't visible yet. */
     while (copy.count && copy.events[copy.count - 1].tick >= copy.info.ticks) --copy.count;
-    size_t cap = HEADER + 8192 + 2 * copy.info.ticks + copy.count * sizeof(ClipEvent);
+    size_t cap = HEADER + 8192 + 4 * copy.info.ticks + copy.count * sizeof(ClipEvent);
     if (cap > MAX_FILE) cap = MAX_FILE;
     uint8_t *data = SDL_calloc(1, cap);
     if (!data) return false;

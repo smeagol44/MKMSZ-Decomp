@@ -197,6 +197,20 @@ installation. The reader verifies all visible ticks without a window.
 "$b/absolute-zero" --verify-clip "$PROFILE/training.azclip" "$PROFILE"
 ```
 
+### Two local players
+
+See [the controls and rules](RUN.md#local-versus) and the
+[Gemini II handoff](../docs/campaigns/gemini/gemini2.md).
+The installation suite also runs `installed_test local`, `versus` and
+`traverse`. The first two write private `local.azclip` and
+`versus0.azclip` through `versus2.azclip` in the disposable profile.
+Use the same cold verifier as above. For just the command probes run
+`gemini.py` without flags. To add the seeded local combat sweep use
+
+```sh
+python3 absolute-zero/tests/gemini.py "$b/probe" "$ROM" "$PROFILE/characters" --local-sweep
+```
+
 ### Instant replay
 
 See [player controls and local storage](RUN.md#instant-replay) and the

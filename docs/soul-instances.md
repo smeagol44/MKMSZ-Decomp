@@ -6,6 +6,7 @@ The original investigation and roadmap below describe the earlier prototype.
 
 *Seen* means that it ran in this campaign. *Read* means that the recovered code says so. *Plan* is neither yet.
 
+* [Gemini II](#gemini-ii)
 * [Gemini I](#gemini-i)
 * [First SOUL prototype](#first-soul-prototype)
 * [What a fighter is made of](#what-a-fighter-is-made-of)
@@ -13,6 +14,24 @@ The original investigation and roadmap below describe the earlier prototype.
 * [Architecture](#architecture)
 * [Roadmap](#roadmap)
 * [Try it](#try-it)
+
+## Gemini II
+
+[Local Training and Versus](campaigns/gemini/gemini2.md) let a second
+human take the opposing role. In these rooms both fighters use the
+player process. The second receives its own action map, direction history,
+body-specific walk steps and power callbacks. The service routes original
+reads of player state at identified instruction sites. It leaves the
+campaign's player globals intact. A fighter's controller owns the action
+in progress. A paired reaction can still use its attacker's resources.
+
+A fighter change rebuilds the pair. A round restart rebuilds the private
+stage from that loadout. The match carries only the survivor state that
+the active rules allow. Local input, replay masks, camera tracking and
+the two hit indicators are indexed by player. Class searches for a foe,
+throws and projectile victims still assume opposing roles. Gemini III
+needs friendly actors and independently chosen enemy targets before it
+can use this path in Temple.
 
 ## Gemini I
 
@@ -29,10 +48,9 @@ The broad enemy substitution experiment below still tests bodies only.
 * **Runtime state** includes separate action notes, inputs, meters, normal
   strike records where they could alias and choices for the opponent. The
   second sound set extends the session bank. Each side has its own shot class.
-* **Scope** is one player and one opponent. A private scripted pad exercises
-  the second input path. The public game uses a decision policy for that
-  position. Multi-ally targeting, indexed physical devices, two-pad recording
-  and full command parity remain open.
+* **Scope in Gemini I** was one player and one opponent. A private scripted
+  pad exercised the second input path. The public game used a decision
+  policy for that position. Those policies remain available in Training.
 
 See [the capability table and handoff](campaigns/gemini/gemini1.md) for
 the tested range, adaptations and reproduction steps.

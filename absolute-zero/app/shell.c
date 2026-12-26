@@ -74,6 +74,84 @@ static void set_levels(const Shell *s, Play *game)
 static void set_controls(Shell *s)
 {
     control_map(&s->keys, &s->live->controls, s->live->stick);
+    control_map(&s->other, &s->live->second, s->live->stick);
+    s->local[0].device.map = &s->keys.map;
+    s->local[1].device.map = &s->other.map;
+}
+
+static void devices_label(Shell *s)
+{
+    for (int i = 0; i < 2; i++) {
+        const LocalPlayer *p = s->local + i;
+        char *label = s->front.device[i];
+        const char *name = p->device.pad ? SDL_GetGamepadName(p->device.pad) : NULL;
+        if (local_id(p)) SDL_snprintf(label, sizeof s->front.device[i], "#%u  %.20s", local_id(p), name ? name : "Gamepad");
+        else SDL_strlcpy(label, p->keyboard ? "Keyboard" : "Choose device", sizeof s->front.device[i]);
+    }
+}
+
+/* The initial suggestions live only for this launch. Never move a surviving
+ * device to another seat when SDL reports a removal or a new arrival. */
+static void devices_start(Shell *s)
+{
+    int count = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+    local_assign(s->local, 2, 0, ids && count ? ids[0] : 0, false, NULL);
+    if (ids && count) local_assign(s->local, 2, 1, count > 1 ? ids[1] : 0, false, NULL);
+    SDL_free(ids);
+    devices_label(s);
+}
+
+static void choose_device(Shell *s)
+{
+    Front *f = &s->front;
+    const int slot = f->device_slot;
+    const LocalPlayer *p = s->local + slot;
+    int count = 0, pos = p->keyboard ? 0 : -1;
+    SDL_JoystickID *ids = SDL_GetGamepads(&count);
+    if (!ids) count = 0;
+    for (int i = 0; i < count; i++) if (ids[i] == local_id(p)) pos = i + 1;
+    for (int n = 0; n <= count; n++) {
+        pos = pos < 0 ? (count ? 1 : 0) : (pos + (f->device_step < 0 ? count : 1)) % (count + 1);
+        if (local_assign(s->local, 2, (unsigned)slot, pos ? ids[pos - 1] : 0, true, NULL)) break;
+    }
+    SDL_free(ids);
+    s->held = -1;
+    *f->notice = 0;
+    devices_label(s);
+    front_refresh(f);
+}
+
+static bool devices_ready(Shell *s)
+{
+    Front *f = &s->front;
+    f->good = false;
+    for (int i = 0; i < 2; i++) {
+        LocalPlayer *p = s->local + i;
+        if (!p->keyboard && (!p->device.pad || !SDL_GamepadConnected(p->device.pad))) {
+            SDL_snprintf(f->notice, sizeof f->notice, "Choose a device for P%d before playing.", i + 1);
+            return false;
+        }
+    }
+    if (s->local[0].keyboard && s->local[1].keyboard) {
+        for (int i = 0; i < BIND_COUNT; i++) for (int j = 0; j < BIND_COUNT; j++) {
+            const SDL_Scancode key = s->live->controls.key[i];
+            if (key && key == s->live->second.key[j]) {
+                SDL_snprintf(f->notice, sizeof f->notice, "Both players use %s. Change one binding in Controls.", SDL_GetScancodeName(key));
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+static Devices *menu_pad(Shell *s, const SDL_Event *e)
+{
+    SDL_JoystickID id = e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION ? e->gaxis.which :
+        e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || e->type == SDL_EVENT_GAMEPAD_BUTTON_UP ? e->gbutton.which : 0;
+    if (id) for (int i = 0; i < 2; i++)
+        if (id == local_id(&s->local[i])) return &s->local[i].device;
+    return &s->devices;
 }
 
 void shell_focus(Shell *s, Play *game, const SDL_Event *e)
@@ -167,13 +245,16 @@ void shell_open(Shell *s, SDL_Window *window, Renderer *renderer, Options *o, Pr
     front_open(&s->front, s->live, &s->desk.hub, s->rom != NULL, notice);
     if (s->profile.folder) s->front.gallery.folder = join_path(s->profile.folder, "replays/");
     dress(s);
+    devices_start(s);
     open_pad(&s->devices);
     if (s->devices.pad) s->front.input = INPUT_PAD;
 }
 
 void shell_close(Shell *s)
 {
+    for (int i = 0; i < 2; i++) local_leave(s->local + i, NULL);
     close_pad(&s->devices);
+    SDL_free(s->native);
     front_close(&s->front);
     desk_close(&s->desk);
     decor_close(&s->decor);
@@ -229,7 +310,7 @@ static void hold(Shell *s, int nav, bool down)
 
 static void pad_event(Shell *s, const SDL_Event *e)
 {
-    Devices *d = &s->devices;
+    Devices *d = menu_pad(s, e);
     SDL_JoystickID id = d->pad ? SDL_GetGamepadID(d->pad) : 0;
     if (e->type == SDL_EVENT_GAMEPAD_ADDED) {
         open_pad(d);
@@ -285,7 +366,7 @@ static bool typed(Shell *s, const SDL_KeyboardEvent *key)
 static bool assign(Shell *s, const SDL_Event *e)
 {
     Source kind;
-    const int code = pressed_input(&s->devices, e, &kind);
+    const int code = pressed_input(menu_pad(s, e), e, &kind);
     if (code == PAD_NONE) return e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION;
     if (kind == KEYS) {
         s->front.input = INPUT_KEYBOARD;
@@ -336,6 +417,74 @@ static void point(Shell *s, float x, float y, bool click)
     front_point(&s->front, 640 + (x - (float)w / 2) / scale, 360 + (y - (float)h / 2) / scale, click);
 }
 
+/* During selection both seats listen concurrently. Re-use their gameplay
+ * mappings and stick hysteresis. No selection event enters a game clock. */
+static bool select_event(Shell *s, const SDL_Event *e)
+{
+    Front *f = &s->front;
+    if (e->type == SDL_EVENT_KEY_DOWN && e->key.scancode == SDL_SCANCODE_ESCAPE) {
+        front_nav(f, NAV_BACK);
+        return true;
+    }
+    bool key = e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_KEY_UP;
+    if (!key && e->type != SDL_EVENT_GAMEPAD_BUTTON_DOWN && e->type != SDL_EVENT_GAMEPAD_BUTTON_UP &&
+        e->type != SDL_EVENT_GAMEPAD_AXIS_MOTION) return false;
+    for (unsigned i = 0; i < 2; i++) {
+        LocalPlayer *seat = s->local + i;
+        Clock input;
+        clock_open(&input, TICK_HZ);
+        if (!local_route(seat, e, &input)) continue;
+        unsigned press = 0;
+        for (unsigned k = 0; k < input.count; k++) if (input.queue[k].down) press |= input.queue[k].action;
+        if (seat->keyboard && e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat && e->key.scancode == SDL_SCANCODE_RETURN)
+            press |= LOW_PUNCH;
+        if (e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && local_id(seat) == e->gbutton.which &&
+            e->gbutton.button == SDL_GAMEPAD_BUTTON_START) press |= LOW_PUNCH;
+        if (!press) continue;
+        if (key) f->input = INPUT_KEYBOARD;
+        else use_pad(s);
+        if (press & (LEFTWARD | RIGHTWARD | UPWARD | DOWNWARD | LOW_PUNCH | LOW_KICK))
+            front_fighter(f, i, press & LEFTWARD ? NAV_LEFT : press & RIGHTWARD ? NAV_RIGHT :
+                          press & UPWARD ? NAV_UP : press & DOWNWARD ? NAV_DOWN :
+                          press & LOW_PUNCH ? NAV_ACCEPT : NAV_BACK);
+        if (key) break;
+    }
+    return true;
+}
+
+static void portraits(Shell *s)
+{
+    Front *f = &s->front;
+    const Roster *roster = s->desk.roster;
+    if (!s->native) s->native = SDL_calloc(native_count, sizeof *s->native);
+    for (unsigned i = 0; i < 2; i++) {
+        const unsigned pick = i ? f->practice.enemy : f->practice.hero;
+        f->portrait[i] = NULL;
+        if (pick >= native_count) {
+            if (roster && pick - native_count < roster->ready) f->portrait[i] = roster->member + (pick - native_count);
+        } else if (s->native) {
+            RosterMember *m = s->native + pick;
+            if (!m->key && f->settled > .12f && !f->leaving) {
+                m->key = 0x40000000 + pick;
+                play_portrait(s->rom, natives[pick].kind, m);
+            }
+            f->portrait[i] = m;
+        }
+    }
+}
+
+static bool fighters_chosen(Shell *s, TrainingEdit *edit)
+{
+    const PracticeMenu *p = &s->front.practice;
+    const Roster *roster = s->desk.roster;
+    *edit = (TrainingEdit){.lesson = p->lesson, .drop = p->drop ? p->item + 1 : 0, .reset = p->reset};
+    if (p->hero >= native_count && (!roster || p->hero - native_count >= roster->ready ||
+        !clip_actor(&edit->hero, &roster->member[p->hero - native_count].file))) return false;
+    if (p->enemy >= native_count && (!roster || p->enemy - native_count >= roster->ready ||
+        !clip_actor(&edit->rival, &roster->member[p->enemy - native_count].file))) return false;
+    return true;
+}
+
 void shell_event(Shell *s, const SDL_Event *e)
 {
     if (e->type == chosen) {
@@ -344,6 +493,18 @@ void shell_event(Shell *s, const SDL_Event *e)
         else if (e->user.code < 0) front_browse(&s->front);
         SDL_free(e->user.data1);
         return;
+    }
+    if (s->front.screen == SCREEN_SELECT && select_event(s, e)) return;
+    if (e->type == SDL_EVENT_GAMEPAD_REMOVED) {
+        for (int i = 0; i < 2; i++) if (local_id(s->local + i) == e->gdevice.which) {
+            local_leave(s->local + i, NULL);
+            if (s->front.screen == SCREEN_SELECT) front_versus(&s->front, ITEM_RULES);
+            s->held = -1;
+            s->front.good = false;
+            SDL_snprintf(s->front.notice, sizeof s->front.notice, "P%d disconnected. Choose a device to continue.", i + 1);
+        }
+        devices_label(s);
+        front_refresh(&s->front);
     }
     if (s->front.waiting > 0 && assign(s, e)) return;
     switch (e->type) {
@@ -388,6 +549,10 @@ void shell_pause(Shell *s, Play *game, bool pause)
     if (pause) {
         const Fighters *pair = play_fighters(game);
         if (pair) {
+            if (s->front.versus) {
+                s->front.result = pair->duel.phase == VS_FINISHED ? pair->duel.result : 0;
+                for (int i = 0; i < 2; i++) s->front.score[i] = pair->duel.score[i];
+            }
             s->front.practice.hits = pair->last_hits;
             s->front.practice.xp = pair->last_xp;
         }
@@ -425,15 +590,32 @@ Request shell_step(Shell *s, Play *game)
 {
     if (!s->front.practice.active) desk_poll(&s->desk);
     Request r = step(s);
+    if (s->front.screen == SCREEN_SELECT) portraits(s);
+    if (r == REQUEST_RULES) {
+        s->profile.prefs.versus = s->live->versus;
+        save(s);
+        return REQUEST_NONE;
+    }
+    if (r == REQUEST_SELECT) {
+        if (devices_ready(s)) {
+            s->held = -1;
+            for (int i = 0; i < 2; i++) local_clear(s->local + i, NULL);
+            front_versus(&s->front, ITEM_SELECT);
+        }
+        return REQUEST_NONE;
+    }
+    if (r == REQUEST_TITLE && s->front.versus && s->front.after == ITEM_REMATCH && !devices_ready(s))
+        return REQUEST_NONE;
+    if (r == REQUEST_DEVICE) {
+        choose_device(s);
+        return REQUEST_NONE;
+    }
     if (r == REQUEST_RESUME && s->front.practice.active) {
         PracticeMenu *p = &s->front.practice;
-        TrainingEdit edit = {.lesson = p->lesson, .drop = p->drop ? p->item + 1 : 0, .reset = p->reset};
-        const Roster *roster = s->desk.roster;
-        bool ok = true;
-        if (p->hero >= native_count)
-            ok = roster && p->hero - native_count < roster->ready && clip_actor(&edit.hero, &roster->member[p->hero - native_count].file);
-        if (p->enemy >= native_count)
-            ok = ok && roster && p->enemy - native_count < roster->ready && clip_actor(&edit.rival, &roster->member[p->enemy - native_count].file);
+        if (p->lesson.behavior == PLAYER_TWO && !devices_ready(s)) return REQUEST_NONE;
+        if (s->front.versus) return r;
+        TrainingEdit edit;
+        bool ok = fighters_chosen(s, &edit);
         p->drop = p->reset = false;
         if (!ok || !play_configure(game, edit)) {
             s->front.good = false;
@@ -448,6 +630,7 @@ Request shell_step(Shell *s, Play *game)
     if (r == REQUEST_CONTROLS) {
         set_controls(s);
         s->profile.prefs.controls = s->live->controls;
+        s->profile.prefs.second = s->live->second;
         for (int i = 0; i < SETTING_COUNT; ++i)
             if (setting_page((Setting)i) == PAGE_CONTROLS) setting_copy(&s->profile.prefs, s->live, (Setting)i);
         save(s);
@@ -505,6 +688,14 @@ static Play *load(Shell *s)
     if (!game) {
         SDL_Log("Game: %s", SDL_GetError());
         return NULL;
+    }
+    if (s->front.versus) {
+        TrainingEdit edit;
+        if (!devices_ready(s) || !fighters_chosen(s, &edit) || !play_versus(game, s->live->versus, edit)) {
+            play_close(game);
+            SDL_SetError("Check both players and their devices.");
+            return NULL;
+        }
     }
     set_levels(s, game);
     return game;
@@ -617,7 +808,7 @@ Play *shell_menu(Shell *s)
                                       check ? NULL : "Resources unavailable. Choose your ROM to reinstall.";
                 SDL_free(check);
                 if (s->front.practice.active) {
-                    s->front.practice.active = false;
+                    s->front.versus = s->front.practice.active = false;
                     s->front.leave_label = s->front.leave_text = NULL;
                     front_failed(&s->front, problem ? SCREEN_ROM : SCREEN_PLAY, problem ? problem : reason);
                 } else if (problem) front_failed(&s->front, SCREEN_ROM, problem);
@@ -651,6 +842,13 @@ Play *shell_menu(Shell *s)
 
 void shell_return(Shell *s, const char *problem)
 {
+    if (s->front.versus && !problem && s->front.after != ITEM_TITLE) {
+        front_versus(&s->front, s->front.after);
+        SDL_ShowCursor();
+        return;
+    }
+    s->front.versus = false;
+    s->front.result = 0;
     if (s->front.practice.active) {
         s->front.practice = (PracticeMenu){0};
         s->front.leave_label = s->front.leave_text = NULL;
@@ -756,6 +954,24 @@ bool shell_tour(SDL_Window *window, Renderer *renderer, const Options *o)
     front.practice = (PracticeMenu){.active = true, .lesson = lesson_defaults(), .enemy = 1};
     front_pause(&front);
     SHOT("training", 1);
+    front.practice.lesson.behavior = PLAYER_TWO;
+    SDL_strlcpy(front.device[0], "Keyboard", sizeof front.device[0]);
+    SDL_strlcpy(front.device[1], "Gamepad", sizeof front.device[1]);
+    front_refresh(&front);
+    SHOT("two-players", 1);
+    front_versus(&front, ITEM_RULES);
+    SHOT("versus", 1);
+    front_versus(&front, ITEM_SELECT);
+    RosterMember *preview = SDL_calloc(2, sizeof *preview);
+    if (o->rom && preview) for (unsigned i = 0; i < 2; i++) {
+        preview[i].key = i + 1;
+        play_portrait(o->rom, natives[i].kind, preview + i);
+        front.portrait[i] = preview + i;
+    }
+    front_fighter(&front, 0, NAV_ACCEPT);
+    SHOT("versus-select", 1);
+    SDL_free(preview);
+    front.portrait[0] = front.portrait[1] = NULL;
     front.practice = (PracticeMenu){0};
     front_menu(&front);
     front_story(&front);

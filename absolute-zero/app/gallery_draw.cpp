@@ -40,9 +40,17 @@ void card(const Style &s, const Card &item, int offset, float slide, bool chosen
         c.box({right - 88, bottom - 37}, {right - 7, bottom - 7}, 3, fade(0x000000df, a));
         s.words({right - 47, bottom - 22}, 17, fade(WHITE, a), time, FACE_CLEAR, .5f);
         const float size = middle ? 30.f : 23.f;
-        const auto hero = s.name(training ? "Training" : *info.hero.name ? info.hero.name : "Sub-Zero");
+        std::string label = training ? "Training" : *info.hero.name ? info.hero.name : "Sub-Zero";
+        if (info.local) {
+            label = *info.hero.name ? info.hero.name : native_fighter(info.first_kind)->name;
+            label += " vs ";
+            label += *info.rival.name ? info.rival.name : native_fighter(info.second_kind)->name;
+        }
+        const auto hero = s.name(label);
         s.words({x, bottom + size}, size, fade(edge, a), s.clip(hero, size, w - 12), FACE_PLAIN, .5f);
         std::string caption = stage ? stage->name : "Ending";
+        if (clip_versus(info.simulation)) caption = std::string("Versus   /   ") + arenas[info.arena].name;
+        else if (info.local) caption = "Training   /   Two players";
         if (!training) {
             caption += "   /   ";
             caption += modes[info.start.mode];

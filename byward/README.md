@@ -83,6 +83,11 @@ faithful.
   `BYWARD_THREADS=off`). Nothing may make it depend on the lifter's output.
 - **A tick depends on its input alone.** Display rate, sound device and host
   time never reach the guest. Input is applied by timestamp at tick boundaries.
+  For local players, assign each `LocalPlayer` a bindings table and call
+  `local_assign` with an SDL instance ID, or zero for keyboard. Sharing a
+  keyboard is explicit. Pass events through `local_route` with the slot's
+  own clock and latch all slots at the same simulation boundary. Use
+  `local_clear` on interruption and `local_leave` to release a device.
 - **What nobody has shown is reported.** A bad address, an unknown opcode or an
   empty loop ends the step with an error. An
   [unproven place](lift/README.md#unproven-places) warns and counts, and

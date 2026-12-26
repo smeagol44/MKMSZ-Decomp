@@ -23,6 +23,8 @@ if(BYWARD_DESKTOP)
     add_test(NAME byward_diagnostics COMMAND "${Python3_EXECUTABLE}"
              "${CMAKE_CURRENT_SOURCE_DIR}/diagnostics.py" "$<TARGET_FILE:byward_diagnostics_test>")
   endif()
+  engine_test(local byward_desktop)
+  byward_copy_sdl(byward_local_test)
   engine_test(mixer byward_desktop)
   engine_test(lettering byward_desktop)
   byward_copy_sdl(byward_lettering_test)

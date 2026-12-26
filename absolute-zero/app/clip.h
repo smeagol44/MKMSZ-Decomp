@@ -8,7 +8,11 @@
 
 /* A clip always starts at a reproducible game entry. The prefix is only
  * inputs and logical events. The view is the last 450 simulation ticks. */
-enum { CLIP_WINDOW = 450 };
+enum { CLIP_WINDOW = 450, VERSUS_V6 = 6, VERSUS_REVISION = 8 };
+static inline bool clip_versus(unsigned revision)
+{
+    return revision == VERSUS_V6 || revision == VERSUS_REVISION;
+}
 #define CLIP_SUFFIX ".azclip"
 typedef struct {
     char id[SOUL_ID], name[SOUL_ID];
@@ -25,6 +29,7 @@ typedef struct {
 
 typedef struct {
     ClipActor hero, rival;
+    Ruleset versus;
     RunOptions options;
     Progress progress;
     Extras extras; /* all pointers cleared */
@@ -37,6 +42,7 @@ typedef struct {
     uint32_t simulation;
     int64_t when;
     char version[32];
+    uint8_t local, first_kind, second_kind, arena;
     ClipActor hero, rival;
 } ClipInfo;
 
@@ -53,7 +59,7 @@ typedef struct Clip {
     ClipInfo info;
     ClipRules rules;
     CampaignSave save; /* data only, no callbacks */
-    uint16_t *pad;
+    uint32_t *pad; /* logical samples, P2 in the upper half since simulation 5 */
     ClipEvent *events;
     unsigned count, capacity, space;
     uint32_t check[CLIP_WINDOW];
@@ -65,7 +71,7 @@ bool clip_same_actor(const ClipActor *recorded, const ClipActor *installed);
 Clip *clip_begin(PlayStart start, const ClipRules *rules, const CampaignSave *save);
 void clip_event(void *clip, InKind kind, uint32_t value, int place, const uint8_t *checks);
 void clip_training(Clip *c, const TrainingEdit *edit);
-void clip_tick(Clip *clip, uint16_t buttons, unsigned stage, uint32_t check);
+void clip_tick(Clip *clip, uint32_t buttons, unsigned stage, uint32_t check);
 void clip_free(Clip *clip);
 unsigned clip_first(const Clip *clip);
 bool clip_info(const char *path, ClipInfo *info);

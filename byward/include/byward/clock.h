@@ -24,7 +24,7 @@ typedef struct {
     unsigned hz;
     uint64_t tick; /* complete ticks. Whoever runs the simulation counts them. */
     uint64_t late, consumed;
-    unsigned held[SOURCES], count;
+    unsigned held[SOURCES], count, released; /* last-source releases at the last latch */
     Input queue[CLOCK_QUEUE];
 } Clock;
 

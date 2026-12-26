@@ -87,12 +87,34 @@ The victim can execute the attacker's reaction on its own controller.
 [Dispatch](../absolute-zero/randomizer/run.c) resolves that distinction
 before entering [the move runtime](../absolute-zero/soul/act.c).
 
-The opponent can take decisions from a policy or a scripted logical pad.
-The encounter still owns progression. Allegiance still uses the game's
-player and enemy classes. A new body pair gets a fresh stage and its own
-sound bank. A quick reset can reuse the compiled pair. The application
-records inputs and Training edits at simulation boundaries and reconstructs
-the stage for playback. See [the ownership limits](soul-instances.md#gemini-i).
+The encounter owns progression. Allegiance still uses the game's player
+and enemy classes. A new body pair gets a fresh stage and its own sound
+bank. A quick reset can reuse the compiled pair.
+
+### Local play
+
+[Gemini II](campaigns/gemini/gemini2.md) puts two human players in the
+same stage. A device belongs to a local input slot. A slot supplies a
+logical pad. The fighter receiving that pad owns its own actions.
+The encounter still determines whom those actions can target.
+
+- [Byward](../byward/include/byward/devices.h) associates each local
+  player with a gamepad instance or keyboard and routes timed edges to
+  its clock. [Shell](../absolute-zero/app/shell.c) owns assignments,
+  sharing, binding conflicts, focus and menu policy.
+- [Play](../absolute-zero/app/play.c) latches both streams on one tick,
+  runs one simulation and records logical masks. Playback reconstructs
+  from the starting rules, fighter identities, edits and input history.
+  Only the live session needs devices.
+- [Arena](../absolute-zero/game/arena.h) owns layouts and deterministic
+  scoring, traps, drops and belts. [Fighters](../absolute-zero/soul/fighters.c)
+  binds those rules to a private stage, installs contact rows and resolves
+  reactions for both actors. The renderer reads the resulting state.
+  Scenery for the two non-Temple arenas comes from isolated stage samples.
+  No campaign or connected world supplies match progress.
+
+See [fighter ownership](soul-instances.md#gemini-ii) for the command and
+targeting boundaries that matter to cooperative play.
 
 ### Remaining coupling
 
@@ -125,7 +147,7 @@ None of this exists yet. The boundaries were drawn so that it has a place.
 | More graphics, audio and input settings | One row in `settings.c` each. The effect belongs in `SceneLook`, `QueueLook`, `MixerLevels` or `Bindings`. |
 | Randomization, SMRE characters | The game's. Placement in `rules/`, characters in `characters/`. They write guest memory between ticks or through a service, never from the renderer, and keep their own random numbers. |
 | Character, move and stage editors | A second program beside `app/` that links `game` and `byward_desktop` |
-| Local cooperative play | The Training probe can drive the opponent from a second input stream. Device assignment, two recorded pads, allies, shared camera and progression remain open. |
+| Local cooperative play | Reuse the two input streams, bindings, replay and pair tracking. Separate team and target from player slot. Resolve shared triggers, camera volumes, checkpoints, deaths and progress in the campaign. |
 | Rollback networking | Needs a machine that can be copied. With the interpreter alone, `Registers`, RAM and `Hosted` are the whole state. With native code, thread stacks are not in it. Either rebuild them from their records at a tick boundary, which exact layouts bring closer, or resimulate from a checkpoint. |
 | RetroAchievements | The core preserves console offsets in big-endian order. Extra data has a separate lifetime. Read it between ticks. Their N64 memory map and byte order have to be checked, and there is no client code. |
 | Another Midway title | [byward/README.md](../byward/README.md#another-title) |

@@ -1,21 +1,22 @@
 #ifndef AZ_FIGHTERS_H
 #define AZ_FIGHTERS_H
 #include "build.h"
+#include "arena.h"
 #include "native.h"
 
-typedef enum { STILL, JUMPING, BLOCKING, FOLLOWING, ATTACKING, BEHAVIORS } Behavior;
+typedef enum { STILL, JUMPING, BLOCKING, FOLLOWING, ATTACKING, PLAYER_TWO, BEHAVIORS } Behavior;
 typedef enum { UNLIMITED, ORDINARY, RECHARGE, METERS } TrainingMeter;
 typedef enum { HALF_RATE, FULL_RATE, DOUBLE_RATE, RATES } Rate;
 typedef struct {
     uint8_t hero, enemy; /* native kinds, 4 and 18 are the two SOUL hosts */
-    uint8_t behavior, enemy_health, player_health, energy, speed;
+    uint8_t behavior, enemy_health, player_health, energy, speed, second_energy;
 } Lesson;
 /* Zero outside Training. Version 3 must reconstruct the original room. */
-enum { TRAINING_V3 = 3, TRAINING_NOW = 4 };
+enum { TRAINING_V3 = 3, TRAINING_V4 = 4, TRAINING_V5 = 5, TRAINING_V7 = 7, TRAINING_NOW = 9 };
 static inline Lesson lesson_start(unsigned revision)
 {
     Lesson t = {SUB_ZERO, MONK, STILL, UNLIMITED, UNLIMITED, UNLIMITED,
-                (uint8_t)(revision == TRAINING_V3 ? HALF_RATE : FULL_RATE)};
+                (uint8_t)(revision == TRAINING_V3 ? HALF_RATE : FULL_RATE), UNLIMITED};
     return t;
 }
 
@@ -36,14 +37,17 @@ typedef struct {
     NativeBody body[2];
     CharacterCommand command[COMMANDS_MOST];
     unsigned commands;
+    Word input[12], release, walk[2][2];
     uint8_t training;
-    bool independent;
+    bool independent, imported_enemy;
     Lesson start;
 } Match;
 typedef struct {
-    Word controller, actor, generation;
+    Word controller, actor, generation, reaction, slide;
     uint16_t pad, previous, pressed, health;
     unsigned choice, next;
+    unsigned life, energy, impact;
+    unsigned hits, xp, display;
     /* A separate local input stream can drive the opponent instead of a policy. */
     bool scripted;
     uint8_t direction[TOKENS_IN_COMMAND];
@@ -57,16 +61,19 @@ typedef struct {
 } FighterBinding;
 typedef struct {
     Fighter fighter[2];
+    Duel duel;
     FighterBinding child[FIGHTER_PROCESSES]; /* covers both controller lists, including overflow */
     unsigned acting;
     Lesson lesson;
     unsigned last_hits, last_xp, last_step;
     RoomItems items;
     unsigned drops, since_ko;
+    bool settling;
+    uint16_t second;
     uint8_t training;
 } Fighters;
 
-enum { FIGHTER_HOOKS = 100 };
+enum { FIGHTER_HOOKS = 152 };
 Fighters *fighters(Machine *s);
 const Fighters *training_state(const Stage *stage);
 bool training_drop(Stage *stage, unsigned item);
@@ -75,6 +82,9 @@ unsigned fighter_command(Machine *s, const Fighter *f, unsigned count);
 void fighters_open(Machine *s, const Match *match);
 bool fighter_service(Machine *s, Word pc, const Match *match);
 void fighter_step(Machine *s);
+bool fighter_arena(Stage *stage, const Duel *start);
+bool fighter_drop(Stage *stage, unsigned pickup);
+void fighter_contest(Stage *stage, const uint16_t buttons[2]);
 uint16_t fighter_pad(Machine *s, uint16_t now);
 unsigned fighter_owner(Machine *s, Word process, ActKind kind);
 void fighter_child(Machine *s, Word child);

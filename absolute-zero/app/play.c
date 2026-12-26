@@ -27,12 +27,13 @@ struct Play {
     Randomizer *room;
     const Roster *roster;
     TrainingEdit current, pending;
-    bool changed, muted;
+    bool changed, muted, versus;
     MixerLevels levels;
     unsigned audio_time; /* units of one 60 Hz interval */
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
+    ArenaArt *art;
     QueueLook look;
     Mixer *mixer;
     CampaignSave save;
@@ -85,6 +86,13 @@ static uint32_t fingerprint(uint32_t h, const Stage *stage)
     const Fighters *p = training_state(stage);
     if (p) {
         const Lesson t = p->lesson;
+        if (p->training >= TRAINING_V5 && t.behavior == PLAYER_TWO) {
+            h = duel_digest(h, &p->duel);
+            const Fighter *other = &p->fighter[1];
+            const unsigned extra[] = {other->pad, other->previous, t.second_energy, other->generation, p->second,
+                                      other->life, other->energy, p->fighter[0].energy};
+            for (unsigned i = 0; i < SDL_arraysize(extra); i++) h = (h ^ extra[i]) * 16777619u;
+        }
         const unsigned local[] = {t.hero, t.enemy, t.behavior, t.enemy_health, t.player_health, t.energy, t.speed,
                                   p->since_ko, p->drops, p->items.occupied, p->last_hits, p->last_xp, p->fighter[1].choice};
         for (unsigned i = 0; i < SDL_arraysize(local); ++i) h = (h ^ local[i]) * 16777619u;
@@ -219,6 +227,7 @@ void play_close(Play *p)
     if (!p) return;
     close_mixer(p);
     visual_close(p->visual);
+    arena_art_close(p->art);
     stage_close(p->stage);
     randomizer_close(p->room);
     if (p->watch) {
@@ -266,12 +275,33 @@ uint16_t play_buttons(unsigned keys)
            ((keys & LOW_PUNCH) ? 128 : 0) | ((keys & HIGH_KICK) ? 32 : 0) | ((keys & LOW_KICK) ? 64 : 0);
 }
 
+static void local_view(const Play *p, Frame *f)
+{
+    f->local = p->room && p->current.lesson.behavior == PLAYER_TWO;
+    if (!f->local) return;
+    const Fighters *pair = play_fighters(p);
+    f->duel = pair->duel;
+    for (unsigned i = 0; i < 2; i++) {
+        const Fighter *fighter = pair->fighter + i;
+        const ClipActor *actor = i ? &p->current.rival : &p->current.hero;
+        const unsigned kind = i ? pair->lesson.enemy : pair->lesson.hero;
+        const char *name = *actor->id ? actor->name : native_fighter(kind)->name;
+        SDL_strlcpy(f->players[i].name, name, sizeof f->players[i].name);
+        f->players[i].hp = fighter->life;
+        f->players[i].full = fighter->health;
+        f->players[i].energy = fighter->energy;
+        f->players[i].impact = fighter->impact;
+        f->players[i].hits = fighter->display ? fighter->hits : 0;
+        f->players[i].xp = fighter->xp;
+    }
+}
+
 bool play_look(Play *p, Frame *f)
 {
     const float reach = f->shape.reach > 160 ? f->shape.reach : 160;
     /* At the console's own size and resolution show what the game drew. */
     const bool plain = !f->look || (reach == 160 && f->look->resolution == 1);
-    const QueueLook look = {.half_width = reach, .scenery = !plain, .edges = f->look && f->look->hud == HUD_EDGES,
+    const QueueLook look = {.half_width = reach, .local = p->look.local, .art = p->art, .scenery = !plain && !p->art, .edges = f->look && f->look->hud == HUD_EDGES,
                             .text = f->look ? (TextLook)f->look->text : TEXT_ORIGINAL,
                             .scale = SDL_roundf(f->shape.height * f->density) / 240, .letters = f->letters};
     if (queue_looks_equal(&look, &p->look)) return true;
@@ -342,7 +372,8 @@ static bool room_step(Play *p, uint16_t buttons)
 
 static bool different_fighters(const TrainingEdit *old, const TrainingEdit *edit)
 {
-    return old->lesson.hero != edit->lesson.hero || old->lesson.enemy != edit->lesson.enemy ||
+    return (old->lesson.behavior == PLAYER_TWO) != (edit->lesson.behavior == PLAYER_TWO) ||
+           old->lesson.hero != edit->lesson.hero || old->lesson.enemy != edit->lesson.enemy ||
            ((old->hero.digest || edit->hero.digest) && !clip_same_actor(&old->hero, &edit->hero)) ||
            ((old->rival.digest || edit->rival.digest) && !clip_same_actor(&old->rival, &edit->rival));
 }
@@ -390,6 +421,7 @@ static bool prepare_room(Play *p, const TrainingEdit *edit)
             mixer_levels(p->mixer, p->levels);
         }
         p->visual = visual;
+        p->look.local = t.behavior == PLAYER_TWO;
         visual_look(visual, p->look);
         p->audio_time = 0;
         if (!mixer_reset(p->mixer)) return SDL_SetError("Cannot reset training audio");
@@ -403,7 +435,11 @@ static bool prepare_room(Play *p, const TrainingEdit *edit)
         if (!visual_sample(visual, s)) return SDL_SetError("Cannot draw Temple");
     }
     fighters(stage_machine(p->stage))->lesson = t;
-    if (edit->drop && !training_drop(p->stage, edit->drop - 1)) return SDL_SetError("Cannot spawn item");
+    if (edit->drop) {
+        const bool belts = t.behavior == PLAYER_TWO && play_fighters(p)->training > TRAINING_V5;
+        if (!(belts ? fighter_drop(p->stage, edit->drop) : training_drop(p->stage, edit->drop - 1)))
+            return SDL_SetError("Cannot spawn item");
+    }
     p->current = *edit;
     p->current.reset = false;
     p->current.drop = 0;
@@ -436,12 +472,39 @@ Play *play_training(const char *path, const Roster *roster, bool muted)
     return p;
 }
 
+/* Cache just a stance from the installed fighter's real draw command.
+ * No disk cache, no persistent game and no special asset path. */
+void play_portrait(const char *path, unsigned kind, RosterMember *m)
+{
+    Play *p = play_training(path, NULL, true);
+    if (!p) return;
+    TrainingEdit edit = {.lesson = lesson_defaults()};
+    edit.lesson.hero = (uint8_t)kind;
+    edit.lesson.behavior = PLAYER_TWO;
+    if (prepare_room(p, &edit)) {
+        const QueueView *q = visual_present(p->visual, 1)->queue;
+        if (q && q->mark[0].shown) {
+            const SceneQuad *face = q->quads + q->mark[0].index;
+            int w = face->right - face->left + 1, h = face->bottom - face->top + 1;
+            if (w > 0 && w <= PORTRAIT_SIDE && h > 0 && h <= PORTRAIT_SIDE && face->bottom < q->rows) {
+                m->width = w;
+                m->height = h;
+                for (int y = 0; y < h; y++)
+                    SDL_memcpy(m->portrait + y * w, q->pixels + (y + face->top) * QUEUE_SIDE + face->left, (size_t)w * 4);
+            }
+        }
+    }
+    play_close(p);
+}
+
 bool play_configure(Play *p, TrainingEdit edit)
 {
-    if (!p || !p->room || p->watch) return false;
+    if (!p || !p->room || p->watch || p->versus) return false;
     const Lesson t = edit.lesson;
-    if (t.speed >= RATES || t.energy >= METERS || t.behavior >= BEHAVIORS || t.player_health >= METERS ||
+    if (t.speed >= RATES || t.energy >= METERS || t.second_energy >= METERS || t.behavior >= BEHAVIORS || t.player_health >= METERS ||
         t.enemy_health >= METERS || edit.drop > REWARDS || edit.drop == POWER + 1) return false;
+    if (!native_fighter(t.hero) || !native_fighter(t.hero)->human || !native_fighter(t.enemy) ||
+        (t.behavior == PLAYER_TWO && (!native_fighter(t.enemy)->human || edit.drop > VS_PICKUPS))) return false;
     const TrainingEdit *old = &p->current;
     if (!edit.reset && !different_fighters(old, &edit)) {
         if (edit.drop && play_fighters(p)->items.occupied == (1u << ROOM_ITEMS) - 1) return false;
@@ -452,9 +515,84 @@ bool play_configure(Play *p, TrainingEdit edit)
     return true;
 }
 
-/* Both replay and live execution take the KO branch on the very same step. */
-static bool training_tick(Play *p, const TrainingEdit *edit, uint16_t pad)
+/* Versus has its own rules, score and lifetime. Its isolated room shares
+ * the fighter installer and fixed-step input path with local Training. */
+bool play_versus(Play *p, Ruleset rules, TrainingEdit edit)
 {
+    if (!rule_valid(&rules) || !p || !p->record || p->record->info.ticks || p->versus) return false;
+    edit.lesson.behavior = PLAYER_TWO;
+    edit.lesson.energy = edit.lesson.second_energy = rules.value[V_ENERGY];
+    edit.lesson.speed = rules.value[V_RATE];
+    edit.lesson.enemy_health = edit.lesson.player_health = ORDINARY;
+    edit.drop = 0;
+    edit.reset = true;
+    if (!play_configure(p, edit)) return false;
+    p->versus = true;
+    p->rules.versus = p->record->rules.versus = rules;
+    p->record->info.arena = rules.value[V_ARENA];
+    p->record->info.simulation = VERSUS_REVISION;
+    return true;
+}
+
+static bool start_bout(Play *p, TrainingEdit edit, Duel start)
+{
+    edit.reset = true;
+    if (!prepare_room(p, &edit)) return false;
+    if (!p->art && start.rules.value[V_ARENA] != VS_MONASTERY) {
+        p->art = arena_art(p->rom, ROM_SIZE, start.rules.value[V_ARENA]);
+        if (!p->art) return SDL_SetError("Cannot load arena scenery");
+        p->look.scenery = false;
+        p->look.art = p->art;
+        visual_look(p->visual, p->look);
+    }
+    if (!fighter_arena(p->stage, &start)) return SDL_SetError("Cannot place fighters in this arena");
+    /* Give the recovered camera and contact solver both neutral samples
+     * before the introduction freezes on the opening poses. */
+    for (unsigned i = 0; i < 3; i++)
+        if (!room_step(p, 0)) return SDL_SetError("Arena setup failed. %s", stage_error(p->stage));
+    return true;
+}
+
+static bool versus_tick(Play *p, const TrainingEdit *edit, uint32_t pad)
+{
+    if (edit) {
+        Duel start;
+        duel_begin(&start, p->rules.versus);
+        if (!start_bout(p, *edit, start)) return false;
+    }
+    Duel *d = &fighters(stage_machine(p->stage))->duel;
+    uint16_t key[2] = {(uint16_t)pad, (uint16_t)(pad >> 16)};
+    if (d->phase == VS_FINISHED) return true;
+    if (d->phase == VS_BREAK_TIME) {
+        if (--d->wait) return true;
+        if (d->result) {
+            d->phase = VS_FINISHED;
+            return true;
+        }
+        Duel next = *d;
+        duel_next(&next);
+        return start_bout(p, p->current, next);
+    }
+    if (d->phase == VS_READY) {
+        for (int i = 0; i < 2; i++) d->ignore[i] = key[i];
+        if (!--d->wait) d->phase = VS_FIGHT;
+        return true;
+    }
+    for (int i = 0; i < 2; i++) {
+        d->ignore[i] &= key[i];
+        key[i] &= ~d->ignore[i];
+    }
+    /* Inventory is per fighter. Never open the campaign inventory. */
+    training_input(p->stage, key[1] & ~0x102u);
+    if (!room_step(p, key[0] & ~0x102u)) return false;
+    fighter_contest(p->stage, key);
+    return true;
+}
+
+/* Both replay and live execution take the KO branch on the very same step. */
+static bool training_tick(Play *p, const TrainingEdit *edit, uint32_t pad)
+{
+    if (p->versus) return versus_tick(p, edit, pad);
     const Fighters *state = play_fighters(p);
     const bool ko = state->since_ko >= 30 || stage_state(p->stage)->ended;
     if (edit || ko) {
@@ -462,7 +600,18 @@ static bool training_tick(Play *p, const TrainingEdit *edit, uint16_t pad)
         next.reset |= ko;
         if (!prepare_room(p, &next)) return false;
     }
-    return room_step(p, pad);
+    if (p->current.lesson.behavior == PLAYER_TWO) {
+        if (play_fighters(p)->training > TRAINING_V5) {
+            uint16_t key[2] = {(uint16_t)pad, (uint16_t)(pad >> 16)};
+            training_input(p->stage, key[1] & ~0x102u);
+            if (!room_step(p, key[0] & ~0x102u)) return false;
+            fighter_contest(p->stage, key);
+            return true;
+        }
+        training_input(p->stage, (uint16_t)(pad >> 16));
+    }
+    else if (pad >> 16) return SDL_SetError("Unexpected second input in replay");
+    return room_step(p, (uint16_t)pad);
 }
 
 static bool rebuild(Play *p, const char *donor, const Roster *roster)
@@ -516,6 +665,8 @@ Play *watch_open(const char *rom, const char *donor, const Roster *roster, const
     p->watch = SDL_calloc(1, sizeof *p->watch);
     p->rom = resources_load(rom, MYTHOLOGIES);
     if (p->watch) p->watch->clip = clip;
+    p->versus = clip_versus(clip->info.simulation);
+    if (p->versus) p->rules.versus = clip->rules.versus;
     bool training = clip->info.start.mode == PLAY_TRAINING;
     if (!p->rom) SDL_SetError("Install the game in Options to watch");
     if (!p->watch || !p->rom || !(training ? open_room(p, roster, muted) : rebuild(p, donor, roster))) {
@@ -568,7 +719,7 @@ bool watch_reach(Play *p, unsigned tick, double alpha, Frame *f)
         }
         if (p->room) {
             if (!training_tick(p, edit, c->pad[w->tick])) return false;
-        } else if (!stage_step(p->stage, c->pad[w->tick])) return SDL_SetError("Replay simulation stopped");
+        } else if (!stage_step(p->stage, (uint16_t)c->pad[w->tick])) return SDL_SetError("Replay simulation stopped");
         const StageState *v = stage_state(p->stage);
         if (w->tick + 1 >= first && !visual_sample(p->visual, p->stage)) return SDL_SetError("Replay graphics failed");
         p->check = fingerprint(p->check, p->stage);
@@ -582,6 +733,7 @@ bool watch_reach(Play *p, unsigned tick, double alpha, Frame *f)
     if (tick <= first) return true;
     f->view.tick = tick - first;
     f->view.alpha = alpha;
+    local_view(p, f);
     f->stage = visual_present(p->visual, alpha);
     f->view.cut = f->stage->cut;
     f->temple = f->stage->scene;
@@ -610,6 +762,15 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
     while (clock->tick < target) {
         unsigned pressed = 0;
         unsigned held = p->replay ? 0 : session_input(session, &pressed);
+        uint32_t second = 0;
+        if (p->room && (p->changed ? p->pending.lesson.behavior : p->current.lesson.behavior) == PLAYER_TWO) {
+            unsigned edge;
+            session->second.hz = clock->hz;
+            session->second.tick = clock->tick;
+            unsigned other = clock_latch(&session->second, &edge, NULL, NULL);
+            second = (uint32_t)play_buttons(other | edge) << 16;
+            pressed |= edge & (SAVE_REPLAY_BUTTON | QUICK_RESET_BUTTON);
+        }
         if (pressed & SAVE_REPLAY_BUTTON) p->requested = true;
         uint16_t buttons = p->replay ? campaign_pad((unsigned)clock->tick) : play_buttons(held | pressed);
         /* The original turns pages with Use and Turn only. */
@@ -634,12 +795,12 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
         history_input(p->history, p->stage, buttons, session->digest);
         bool stepped;
         if (p->room) {
-            if (pressed & QUICK_RESET_BUTTON) {
+            if (!p->versus && (pressed & QUICK_RESET_BUTTON)) {
                 if (!p->changed) p->pending = p->current;
                 p->changed = p->pending.reset = true;
             }
             if (p->changed) clip_training(p->record, &p->pending);
-            stepped = training_tick(p, p->changed ? &p->pending : NULL, buttons);
+            stepped = training_tick(p, p->changed ? &p->pending : NULL, buttons | second);
             p->changed = false;
             if (!stepped) return false;
         } else stepped = stage_step(p->stage, buttons);
@@ -655,10 +816,11 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
         session->digest = stage_digest(session->digest, v);
         if (p->record) {
             p->check = fingerprint(p->check, p->stage);
-            clip_tick(p->record, buttons, (unsigned)v->stage, p->check);
+            clip_tick(p->record, buttons | second, (unsigned)v->stage, p->check);
         }
     }
     f->view = session_view(session);
+    local_view(p, f);
     f->stage = visual_present(p->visual, blend ? f->view.alpha : 1);
     f->view.cut = f->stage->cut;
     f->temple = f->stage->scene;
