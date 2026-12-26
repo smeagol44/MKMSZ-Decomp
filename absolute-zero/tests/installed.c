@@ -729,6 +729,19 @@ static int versus_test(Shell *s)
             }
             CHECK(play_advance(game, &run, clock_ns(&run.clock, tick + 1), true, &f));
             CHECK(f.local && !f.stage->misses && f.duel.round && !play_ended(game));
+            if (arena == VS_FOUNDRY && tick == 58) {
+                /* At rest the entire hammer is behind the fighters. A shaft
+                 * left in the foreground cuts across a jumping player. */
+                const QueueView *q = f.stage->queue;
+                CHECK(q && q->mark[0].shown && q->mark[1].shown && q->unit > 0);
+                const float plane = q->focal / q->unit;
+                const unsigned first = SDL_min(q->mark[0].index, q->mark[1].index);
+                for (unsigned j = first; j < q->count; ++j) {
+                    const SceneCorner *v = q->quads[j].corner;
+                    CHECK(v[0].z <= plane + 1 || v[1].z <= plane + 1 ||
+                          v[2].z <= plane + 1 || v[3].z <= plane + 1);
+                }
+            }
             if (tick == 58) CHECK(f.duel.phase == VS_READY && !play_fighters(game)->fighter[0].pressed);
             if (arena == VS_GARDENS && tick == 145)
                 CHECK(f.duel.phase == VS_FIGHT && f.duel.env.plunging == 3 && !f.duel.ko);
