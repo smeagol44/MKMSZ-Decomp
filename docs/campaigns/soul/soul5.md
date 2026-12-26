@@ -36,17 +36,17 @@ The format has new words for all this ([soul.md](../../soul.md)). Nothing in the
 ### Bodies that are close
 
 The game has one countdown for this (`separation_pause`, `0x802E83E0`). While it runs, `actor_separation_process` neither slows nor pushes the player and any of his enemies. Its own slides, throws and freezing blows set it too, for 30 steps and more.
-SOUL sets it the same way, so this isn't only about the fighter who moves and the enemy he hits: another enemy beside them may be passed in that time as well. Enemies never push each other through this process.
+SOUL sets it the same way, so this isn't only about the fighter who moves and the enemy he hits. Another enemy beside them can be passed in that time as well. Enemies never push each other through this process.
 
 * **For how long:** SOUL renews it in each step of the move or the flight, to 2 steps at most. When a move is broken off or somebody lands early, the push is back 2 steps later. A longer value of the game's own is left alone.
 * **Who:** nobody who plays without imported fighters. The game's own fighter never starts it.
 
 A first version guessed the length of a flight when it began. In 15 of 702 scenes with two enemies the pause outlived an interrupted flight, by up to 70 steps. Mark's review asked for this case.
-`roster_play around` tests it now, with two enemies near, with moves repeated, and at a wall and a ledge. It found three older mistakes besides, which are corrected:
+`roster_play around` tests it now, with two enemies near, with moves repeated, and at a wall and a ledge. It found three older mistakes besides, which SOUL IV on `main` has too. They are corrected:
 
 | Move | What happened | Cause |
 |---|---|---|
-| Noob Saibot, Teleport Slam | On Wind he died as he landed. SOUL IV has this too | The fall was as fast as one into a pit, which that stage's watch takes for one |
+| Noob Saibot, Teleport Slam | On Wind he died as he landed | The fall was as fast as one into a pit, which that stage's watch takes for one |
 | Noob Saibot, Teleport Slam | The enemy was gone, unhurt | He is held below the floor for a moment, and the game takes away who is far below its view |
 | Stryker, Baton Toss | Next to a wall the enemy ended up behind it | Below the floor the game finds no walls |
 
