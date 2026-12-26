@@ -73,6 +73,8 @@ static void close_mixer(Play *p)
 {
     if (!p->mixer) return;
     const MixerStats s = mixer_stats(p->mixer);
+    diagnostics_event("audio starts=%u dropped=%u delayed=%u pending=%u failed=%d",
+                      s.starts, s.dropped, s.delayed, s.pending, s.failed);
     printf("WESS music=%u effects=%u updates=%u starts=%u peak=%u dropped=%u delayed=%u worst_blocks=%u "
            "retimed=%u max_trim_blocks=%u pending=%u failed=%d\n",
            s.music, s.effects, s.controls, s.starts, s.peak, s.dropped, s.delayed, s.worst, s.retimed, s.trim,
@@ -107,14 +109,18 @@ static Play *open_game(const char *path, const char *folder, const PlaySource *s
                                               p->number, retry, difficulty, resume, 0, 0});
     }
     if (!ok || !begin(p)) {
+        char error[256];
+        SDL_strlcpy(error, SDL_GetError(), sizeof error);
         if (p) history_error(p->history, p->stage, "open");
         play_close(p);
+        SDL_SetError("%s", error);
         return NULL;
     }
     if (!muted) {
         p->mixer = open_mixer(p, false);
         if (!p->mixer) SDL_Log("Audio disabled: %s", SDL_GetError());
-        diagnostics_event("play audio=%s", p->mixer ? SDL_GetCurrentAudioDriver() : "unavailable");
+        const char *driver = SDL_GetCurrentAudioDriver();
+        diagnostics_event("play audio=%s", p->mixer && driver ? driver : "unavailable");
     }
     return p;
 }
@@ -204,7 +210,10 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
     uint64_t target;
     if (!session_reach(session, now, &target)) return SDL_SetError("Clock moved backwards");
     Clock *clock = &session->clock;
-    if (!play_look(p, f)) return false;
+    if (!play_look(p, f)) {
+        diagnostics_event("visual sample failed");
+        return false;
+    }
     while (clock->tick < target) {
         unsigned pressed = 0;
         unsigned held = p->replay ? 0 : session_input(session, &pressed);
@@ -222,12 +231,18 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
          * and pipeline creation. Anchor deadlines to the first simulation
          * step, including the first step after an explicit restart. */
         if (!stage_state(p->stage)->step && p->mixer) {
-            if (!mixer_reset(p->mixer)) return false;
+            if (!mixer_reset(p->mixer)) {
+                diagnostics_event("audio reset failed");
+                return false;
+            }
             stage_listen(p->stage, p->offline ? mixer_post : audible, p->mixer);
         }
         history_input(p->history, p->stage, buttons, session->digest);
-        if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
+        bool stepped = stage_step(p->stage, buttons);
+        if (!stepped || !visual_sample(p->visual, p->stage)) {
+            diagnostics_event("%s failed", stepped ? "visual sample" : "simulation");
             return SDL_SetError("%s", stage_error(p->stage));
+        }
         if (p->source.stepped && !p->source.stepped(p->source.context, p->stage)) p->over = true;
         const StageState *v = stage_state(p->stage);
         if (p->offline && !check_sound(p->mixer, v->step, p->length)) return false;

@@ -171,6 +171,9 @@ void history_input(History *h, Stage *stage, uint16_t pad, uint32_t digest)
         h->stage = v->stage;
         diagnostics_event("stage=%d tick=%u selector=%d", h->stage, v->step, v->selector);
     }
+    if (v->step % (30 * STAGE_HZ) == 0)
+        diagnostics_event("tick=%u stage=%d action=%x hp=%d enemies=%d digest=%08x", v->step,
+                          v->stage, (unsigned)v->player.action, v->player.health, v->enemy_count, digest);
     char row[ROW + 1];
     SDL_snprintf(row, sizeof row, "tick %010u %04x %08x\n", v->step + 1, (unsigned)pad, digest);
     if (h->count == TICKS) extend(h, h->buttons[h->next]);

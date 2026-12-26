@@ -1,5 +1,7 @@
 """Run a real fault only in a disposable child. No game or window needed."""
 import os
+import platform
+import re
 from pathlib import Path
 import signal
 import subprocess as sp
@@ -41,6 +43,13 @@ def main():
         assert not (dest / "fault.pending").exists()
         assert all(p.stat().st_size <= 32768 for p in dest.glob("*.log"))
         assert sum(p.stat().st_size for p in dest.iterdir()) < 400 * 1024
+        if sys.platform.startswith("linux") and platform.machine() == "x86_64":
+            trapped = sp.run(command + ["trap"], timeout=15)
+            assert trapped.returncode == -signal.SIGILL
+            interrupted = (dest / "fault.pending").read_text()
+            assert re.search(r"image_offset=[0-9a-f]{8}\n$", interrupted), interrupted[-90:]
+            sp.run(command + ["export"], check=True)
+            assert "fault=00000004" in (dest / "crash.txt").read_text()
         # Failure to write diagnostics must remain recoverable.
         with tempfile.NamedTemporaryFile() as bad:
             assert sp.run([command[0], bad.name + os.sep, "stop"]).returncode == 2

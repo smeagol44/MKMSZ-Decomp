@@ -80,7 +80,8 @@ void diagnostics_snapshot(const char *facts, const char *history, size_t length)
 void diagnostics_event(const char *format, ...)
 {
     if (!diagnostics_active()) return;
-    char message[384], line[448];
+    char saved[512], message[384], line[448];
+    SDL_strlcpy(saved, SDL_GetError(), sizeof saved);
     va_list args;
     va_start(args, format);
     SDL_vsnprintf(message, sizeof message, format, args);
@@ -98,6 +99,8 @@ void diagnostics_event(const char *format, ...)
     if (first != session.tail) memmove(session.tail, first, kept);
     memcpy(session.tail + kept, line, count + 1);
     diagnostics_snapshot(NULL, NULL, 0);
+    if (*saved) SDL_SetError("%s", saved);
+    else SDL_ClearError();
 }
 
 bool diagnostics_open(const char *folder, const char *build)

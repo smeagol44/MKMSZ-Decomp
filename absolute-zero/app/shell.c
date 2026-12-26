@@ -42,7 +42,10 @@ static void open_dialog(Shell *s, bool packages)
 
 static void save(Shell *s)
 {
-    if (!profile_save(&s->profile)) SDL_Log("Settings: %s", SDL_GetError());
+    if (!profile_save(&s->profile)) {
+        SDL_Log("Settings: %s", SDL_GetError());
+        diagnostics_event("settings write failed");
+    }
 }
 
 void shell_keep(Shell *s, const Settings *before)
@@ -125,7 +128,10 @@ static void dress(Shell *s)
     chime_close(&s->chime);
     if (!decor_open(&s->decor, image)) SDL_Log("The menus have no pictures: out of memory");
     s->front.decor = &s->decor;
-    if (image && !s->muted && !chime_open(&s->chime, image)) SDL_Log("The menus are silent: %s", SDL_GetError());
+    if (image && !s->muted && !chime_open(&s->chime, image)) {
+        SDL_Log("The menus are silent: %s", SDL_GetError());
+        diagnostics_event("menu audio unavailable");
+    }
     SDL_free(image);
 }
 

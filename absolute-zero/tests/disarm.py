@@ -6,10 +6,10 @@ The Temple Jax cases have no fixture writes. Start at checkpoint 2, walk
 left into the monk's attack range, then make five-tick button intervals.
 Water and Prison use --put once to isolate distance from currents or guards.
 Jade's Temple control moves the enemy once. No edits to health, RNG or rules.
+Run again with BYWARD_THREADS=off for the non-threaded guest path.
 """
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -56,8 +56,7 @@ def check(case):
         cmd += ["--put", f"{first - 1}:{place[0]}:{place[1]}"]
     elif fighter == "jade":
         cmd += ["--foe", f"{first - 1}:0:-64"]
-    result = subprocess.run(cmd, env=dict(os.environ, BYWARD_THREADS="off"),
-                            text=True, capture_output=True, timeout=40)
+    result = subprocess.run(cmd, text=True, capture_output=True, timeout=40)
     label = f"{scene} {'Story' if story else 'Randomizer'} {fighter} {index % 3 + 1}"
     if result.returncode:
         return f"{label} failed ({result.returncode}) {result.stderr.strip()}"

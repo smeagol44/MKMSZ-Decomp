@@ -98,6 +98,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     uint64_t last = 0, first = 0;
     Pace pace = {d.origin, 0, p->cap};
     bool ok = true, done = false, paused = false, advance_failed = false;
+    const char *operation = "session";
     uint64_t frozen = 0, motor = 0;
     while (!done) {
         uint64_t now = paused ? frozen : SDL_GetTicksNS() - d.origin;
@@ -144,6 +145,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
             if (shell) shell_keep(shell, &before);
             if (!o->replay && !route_input(&d, &e, clock)) {
+                operation = "input queue full";
                 ok = SDL_SetError("Input queue capacity exceeded");
                 done = true;
                 break;
@@ -207,7 +209,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         f.pad = d.pad != NULL;
         const char *shot = now >= 800000000 || o->at ? o->capture : NULL;
         Present result = present(renderer, draw_frame, &f, shot);
-        if (result == PRESENT_FAILED) { ok = false; break; }
+        if (result == PRESENT_FAILED) { operation = "presentation"; ok = false; break; }
         if (result == PRESENT_SKIPPED) {
             SDL_Delay(10);
             continue;
@@ -231,7 +233,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     if (!ok) {
         /* A device close or a return to the shell can replace the SDL error. */
         SDL_Log("Session: %s", SDL_GetError());
-        if (!advance_failed) diagnostics_failure("session");
+        if (!advance_failed) diagnostics_failure(operation);
     }
     diagnostics_event("frames=%llu ticks=%llu late=%llu digest=%08x ok=%d",
                       (unsigned long long)f.frames, (unsigned long long)clock->tick,
@@ -420,10 +422,11 @@ int main(int argc, char **argv)
     if (r) diagnostics_event("video=%s gpu=%s", SDL_GetCurrentVideoDriver(), renderer_backend(r));
     if (!r) {
         SDL_Log("Startup: %s", SDL_GetError());
-        diagnostics_failure(!window ? "window or player startup" : "renderer startup");
+        if (window) diagnostics_failure("renderer startup");
+        else if (o.rom && !game && !level && o.temple) diagnostics_event("campaign unavailable");
+        else diagnostics_failure("window or player startup");
         ok = false;
-    }
-    else if (o.menus) ok = shell_tour(window, r, &o);
+    } else if (o.menus) ok = shell_tour(window, r, &o);
     else if (o.app) ok = application(window, r, &o, &profile);
     else {
         bool started_with_player = game || level;

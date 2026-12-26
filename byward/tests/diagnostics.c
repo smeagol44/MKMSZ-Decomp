@@ -24,7 +24,7 @@ int main(int argc, char **argv)
         diagnostics_snapshot("hero 4\n", "tick 90\n", 8);
         if (!diagnostics_failure("simulation")) return 3;
         diagnostics_snapshot("menu\n", NULL, 0);
-    } else if (!strcmp(argv[2], "crash")) {
+    } else if (!strcmp(argv[2], "crash") || !strcmp(argv[2], "trap")) {
         diagnostics_snapshot("hero 6\n", "tick 91\n", 8);
 #ifdef _WIN32
         SetErrorMode(SEM_NOGPFAULTERRORBOX);
@@ -32,6 +32,9 @@ int main(int argc, char **argv)
 #else
         const struct rlimit limit = {0, 0};
         if (setrlimit(RLIMIT_CORE, &limit)) return 5;
+#if defined(__linux__) && defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
+        if (!strcmp(argv[2], "trap")) __builtin_trap();
+#endif
         raise(SIGABRT);
 #endif
         return 6;
