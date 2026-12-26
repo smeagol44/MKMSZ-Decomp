@@ -55,6 +55,8 @@ static void hear(void *context, const Sound *sound)
     for (unsigned i = 0; build && who && i < build->cast.sounds; ++i)
         for (unsigned k = 0; k < build->cast.sound[i].count && !who->sound[i].any_count; ++k)
             if (build->cast.sound[i].event[k] == sound->event) name = who->sound[i].name;
+    for (int i = 0; build && who && !name && i < VOICES_OF_PLAYER; ++i)
+        if (who->voice[i] >= 0 && character_voice(i) == sound->event) name = who->sound[who->voice[i]].name;
     tell_name("sound", name, sound->event);
 }
 static const char *drawn_in(Machine *s, Word script, const RowList *rows, Word file, Word frame)

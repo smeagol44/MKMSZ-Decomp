@@ -8,8 +8,6 @@
   "arm-out": {"wave": "sounds/arm-out.wav", "level": 90, "length": 0.383},
   "arm-throw": {"wave": "sounds/arm-throw.wav", "level": 100, "length": 0.642},
   "arm-in": {"wave": "sounds/arm-in.wav", "level": 80, "length": 0.25},
-  "voice-attack-1": {"wave": "sounds/voice-attack-1.wav", "level": 100, "length": 0.267},
-  "voice-attack-2": {"wave": "sounds/voice-attack-2.wav", "level": 105, "length": 0.304},
   "voice-hit-1": {"wave": "sounds/voice-hit-1.wav", "level": 105, "length": 0.45},
   "voice-hit-2": {"wave": "sounds/voice-hit-2.wav", "level": 105, "length": 0.671},
   "voice-launched-1": {"wave": "sounds/voice-launched-1.wav", "level": 100, "length": 0.917},

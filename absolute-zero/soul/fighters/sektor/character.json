@@ -53,11 +53,7 @@
     },
     "polar-blast": {"icon": "stock", "help": "stock"}
   },
-  "voices": {
-    "attack": ["voice-attack-1", "voice-attack-2"],
-    "hit": ["voice-hit-1", "voice-hit-2"],
-    "launched": ["voice-launched-1", "voice-launched-2"]
-  },
+  "voices": {"hit": ["voice-hit-1", "voice-hit-2"], "launched": ["voice-launched-1", "voice-launched-2"]},
   "throw_sounds": {"reach": "arm-out", "throw": "arm-throw", "release": "arm-in"},
   "combos": {
     "high-punch": [

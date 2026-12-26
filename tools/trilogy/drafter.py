@@ -1383,7 +1383,7 @@ def told(v, indent=0, width=110):
     return "[\n" + ",\n".join(pad + told(x, indent + 2, width) for x in v) + "\n" + " " * indent + "]"
 
 
-STEPS, STOCK_RUN = (144, 145, 146, 147), 2  # how his feet sound, one by chance; and the steps for each picture that everybody runs with
+STEPS, STOCK_RUN = compare.STEPS, 2  # the steps for each picture that everybody runs with
 
 
 def running(t, rows):
@@ -1420,6 +1420,21 @@ def running(t, rows):
     path.write_text(t.text(shown) + "\n")
     path = t.folder / "character.json"
     path.write_text(t.text(json.loads(path.read_text()) | {"run_rate": STOCK_RUN}) + "\n")
+
+
+def shouting(t, takes):
+    """Who gives no shout with his blows has only the swing in that place of his voice, which the game plays anyway."""
+
+    path = t.folder / "character.json"
+    made = json.loads(path.read_text())
+    shouts = made["voices"].get("attack")
+    if not shouts:
+        return
+    shouts = {t.sounds[n]["wave"] for n in ([shouts] if isinstance(shouts, str) else shouts)}
+    heard = {e[1] for k, rows in takes.items() if k.startswith("basic/") for r in rows for e in r["events"] if e[0] == "sound"} - compare.THE_GAMES
+    if not any(t.sounds[n].get("wave") in shouts for n in filter(None, (t.sound(n, "shout") for n in heard))):
+        del made["voices"]["attack"]
+        path.write_text(t.text(made) + "\n")
 
 
 def fighter(args, name, moves):
@@ -1467,6 +1482,7 @@ def fighter(args, name, moves):
     for path, whole in done.items():
         path.write_text(told(whole) + "\n")
     running(t, theirs["basic/run"])
+    shouting(t, theirs)
     # Sounds that nothing plays any more would only take room.
     used = json.dumps([json.loads(p.read_text()) for p in (t.folder / "moves").glob("*.json")] + [t.shots, t.new, json.loads((t.folder / "character.json").read_text()),
                                                                                                       json.loads((t.folder / "animations.json").read_text())])

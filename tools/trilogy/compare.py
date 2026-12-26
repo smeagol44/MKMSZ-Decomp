@@ -187,8 +187,9 @@ def sounds_of(args, fighter):
         return [tuple(waves.get(one["wave"][len("sounds/") : -len(".wav")]) for one in row.get("layers", [row]))]
 
     out |= {n: said(n) for n in made}
-    # Which of his shouts goes with a blow is chance.
-    for some in [[n for n in made if n.startswith("voice-attack")], *(row["any"] for row in made.values() if "any" in row)]:
+    # Which of his shouts goes with a blow is chance, and so is how a step sounds.
+    steps = [n for n in out if n in STEPS or n in made and any(w in out.get(s, []) for w in said(n) for s in STEPS)]
+    for some in [[n for n in made if n.startswith("voice-attack")], steps, *(row["any"] for row in made.values() if "any" in row)]:
         some = [w for n in some for w in out[n]]
         out = {n: w + some if any(one in some for one in w) else w for n, w in out.items()}
     return out
@@ -464,7 +465,7 @@ def edge_of(ours):
     return None
 
 
-def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
+def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False, basic=False):
     """How far a take is from the original one. None where there is nothing to compare."""
 
     if not theirs:
@@ -475,7 +476,7 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False):
         dx, dy = first[0][0] - first[1][0], first[0][1] - first[1][1]
         moved = lambda e: (e[0], (e[1][0] - round(dx), e[1][1] - round(dy), max(e[1][2], min(e[1][2] + 2 * REACH, e[1][0] - round(dx) - 2)), e[1][3]), *e[2:]) if e[0] == "its strike" else e
         ours = [dict(r, shots=[(s[0] + dx, s[1] + dy, *s[2:]) for s in r["shots"]], events=[moved(e) for e in r["events"]]) for r in ours]
-    end = length_of(theirs, lambda r: r["act"] in REST or r["act"] == 0 and r["pic"].startswith("stance"))
+    end = length_of(theirs, lambda r: r["act"] in REST and not (basic and r["pic"].startswith("duck")) or r["act"] == 0 and r["pic"].startswith("stance"))
     # Mythologies takes projectiles away at the edge of the screen: from then on there is nothing to compare.
     if edge and (theirs[0]["foe"][0] > 150 or ours[0]["foe"][0] > 150) and all(r["foe"][3] == ours[0]["foe"][3] for r in ours):
         theirs = [dict(r, foe=theirs[0]["foe"], events=[e for e in r["events"] if e[0] != "its strike"], shots=[]) if r["t"] >= edge else r for r in theirs]
@@ -595,7 +596,8 @@ def recordings(events, sounds):
     return out
 
 
-THE_GAMES = {173, 175, 176, 177, 358, 417, 146}  # a swing, a turn in the air and a landing: Mythologies plays its own at the same places
+STEPS = (144, 145, 146, 147)  # how feet sound, one by chance
+THE_GAMES = {173, 174, 175, 176, 177, 178, 358, 417, 146}  # a swing, a turn in the air and a landing: Mythologies plays its own at the same places
 
 
 def faults(m, case="far", sounds={}, basic=False):
@@ -675,7 +677,7 @@ def fighter_takes(args, name):
     only = args.moves[name] if isinstance(args.moves, dict) else args.moves
     wanted = [t for t in theirs if not only or t.split("/")[0] in only]
     ours = play(args, name, wanted, theirs)
-    return name, known, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known, roped(args, name, t.split("/")[0])) for t in wanted}
+    return name, known, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known, roped(args, name, t.split("/")[0]), t.startswith("basic/")) for t in wanted}
 
 
 def takes_of(args, names, workers=None):

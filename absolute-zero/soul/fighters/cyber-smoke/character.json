@@ -42,11 +42,7 @@
     "freeze-on-contact": {"icon": "empty", "help": "empty"},
     "polar-blast": {"icon": "stock", "help": "stock"}
   },
-  "voices": {
-    "attack": ["voice-attack-1", "voice-attack-2"],
-    "hit": ["voice-hit-1", "voice-hit-2"],
-    "launched": ["voice-launched-1", "voice-launched-2"]
-  },
+  "voices": {"hit": ["voice-hit-1", "voice-hit-2"], "launched": ["voice-launched-1", "voice-launched-2"]},
   "combos": {
     "high-punch": [
       {

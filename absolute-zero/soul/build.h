@@ -69,4 +69,6 @@ uint8_t *body_encode(const CharacterPicture *pictures, unsigned count, uint32_t 
 bool character_icons(Image *image, const Character *character, const uint8_t *clean);
 /* The sounds and his voice. */
 void character_sounds(Build *out, const Character *character, Image *image);
+/* The event that says what a character has for one of the occasions of his voice. */
+unsigned character_voice(int occasion);
 #endif

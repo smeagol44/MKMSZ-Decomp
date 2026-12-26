@@ -19,6 +19,10 @@ static const struct {
     uint8_t descriptor, event;
 } said[VOICES_OF_PLAYER] = {{0x20, 31}, {0x21, 32}, {0x27, 38}, {0x28, 39}, {0x25, 36}, {0x26, 37}, {0x23, 34}, {0x24, 35}, {0x2c, 43}, {0x29, 40}, {0x2a, 41}, {0x2b, 42}};
 
+unsigned character_voice(int occasion)
+{
+    return said[occasion].event;
+}
 static void half(uint8_t *p, unsigned n)
 {
     p[0] = (uint8_t)(n >> 8);

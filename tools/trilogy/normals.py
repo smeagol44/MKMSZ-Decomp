@@ -23,8 +23,8 @@ import drafter
 import record
 
 # Which take shows a blow, and how many steps the game shows each picture on the way to it.
-BLOWS = {"high-punch": 0, "low-punch": 0, "high-kick": 1, "low-kick": 1, "roundhouse": 1, "sweep-kick": 2, "uppercut": 0, "duck-punch": 0,
-         "duck-low-kick": 0, "duck-high-kick": 0, "jump-kick": 0, "jump-punch": 0, "flip-punch": 0, "flip-kick": 0}
+BLOWS = {"high-punch": 0, "low-punch": 0, "high-kick": 1, "low-kick": 1, "roundhouse": 1, "sweep-kick": 2, "uppercut": 0, "duck-punch": 1,
+         "duck-low-kick": 1, "duck-high-kick": 1, "jump-kick": 0, "jump-punch": 0, "flip-punch": 0, "flip-kick": 0}
 TAKES = {"sweep-kick": "sweep"}
 KICKS = ("high-kick", "roundhouse")  # they have to touch the game's enemies, who are lower than the Trilogy's
 
@@ -32,11 +32,11 @@ WALKS = {"forward": 3, "back": 4}  # and the steps for each picture that the gam
 NEAREST, WIDEST = 48, 60  # the game looks at nine points of a blow, and an enemy is no broader than half of this
 
 
-def way(rows, at, every, own):
+def way(rows, at, every, own, quick):
     """The pictures up to a blow at the row `at` as the game shows them, one for each `every` steps."""
 
     begun = next(i for i, r in enumerate(rows) if r["act"] >> 8 == 1)
-    count = max(2, round((at - begun) / 2 / every) + (every == 1))
+    count = max(2, round((at - begun) / 2 / every) + (every == 1 and quick))  # one that is on to the next at once takes no step
     shown = [rows[min(begun + 2 * every * i + every, at)]["pic"] for i in range(count)]
     shown[-1] = rows[at]["pic"]
     return shown if all(p in own for p in shown) else None
@@ -89,8 +89,10 @@ def main():
             strikes[blow][0] = min(strikes[blow][0], strikes[blow][2] + NEAREST)  # nobody is too near for it
             old = shown.get(blow, [[]])[0]
             if every and old and all(isinstance(p, str) or set(p) == {"quick"} for p in old):
-                new = way(rows, hits[0][0], every, own)
+                new = way(rows, hits[0][0], every, own, isinstance(old[-1], dict))
                 last = old[-1]["quick"] if isinstance(old[-1], dict) else old[-1]
+                if new and new[-1] != last and last in own and any(r["pic"] == last for r in rows[:hits[0][0]]):
+                    new[-1] = last  # his strikes on the way back from it, the game's while it is there
                 if not new or new[-1] != last:
                     said.append(f"{blow} keeps its pictures")
                 elif [p if isinstance(p, str) else p["quick"] for p in old] != new:
