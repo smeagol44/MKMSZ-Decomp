@@ -2,7 +2,7 @@
 #include <byward/sha256.h>
 #include <string.h>
 
-bool cartridge_authentic(const uint8_t *rom, size_t size)
+static bool check(const uint8_t *rom, size_t size, bool resources)
 {
     static const uint8_t stock[32] = {
         0x9c,0x18,0x25,0x4a,0xbf,0x67,0x22,0xb9,0x5a,0xa7,0x82,0xfc,0xd3,0x10,0xbd,0x95,
@@ -14,5 +14,23 @@ bool cartridge_authentic(const uint8_t *rom, size_t size)
     sha_init(&sha);
     sha_add(&sha, rom, ROM_SIZE);
     sha_end(&sha, digest);
-    return !memcmp(stock, digest, sizeof(stock));
+    /* A sparse guest view has no boot code or RSP images. This hash is
+     * independent of the manifest and never authorizes an installation. */
+    static const uint8_t view[32] = {
+        0x21, 0x58, 0x86, 0xf1, 0x8c, 0x26, 0xa5, 0xde,
+        0x6d, 0xc0, 0x67, 0xc9, 0xcf, 0x30, 0x38, 0x20,
+        0x87, 0x15, 0x54, 0xe5, 0xa9, 0x86, 0x90, 0x5c,
+        0x89, 0x4f, 0x76, 0xcb, 0xe5, 0x2d, 0x40, 0xcb
+    };
+    return !memcmp(stock, digest, sizeof stock) || (resources && !memcmp(view, digest, sizeof view));
+}
+
+bool cartridge_authentic(const uint8_t *rom, size_t size)
+{
+    return check(rom, size, false);
+}
+
+bool cartridge_playable(const uint8_t *rom, size_t size)
+{
+    return check(rom, size, true);
 }

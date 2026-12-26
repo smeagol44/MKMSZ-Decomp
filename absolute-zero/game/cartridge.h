@@ -8,4 +8,6 @@
  * player supplies it. It is only ever read. */
 enum { ROM_SIZE = 0x1000000 };
 bool cartridge_authentic(const uint8_t *rom, size_t size);
+/* The original or the exact verified resource view. */
+bool cartridge_playable(const uint8_t *rom, size_t size);
 #endif

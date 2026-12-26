@@ -72,7 +72,10 @@ void front_refresh(Front *f)
         break;
     case SCREEN_OPTIONS:
         for (int i = 0; i < PAGE_COUNT; ++i) add_number(f, ITEM_PAGE, page_names[i], i);
-        if (f->behind != SCREEN_PAUSE) add(f, ITEM_ROM, "Change ROM");
+        if (f->behind != SCREEN_PAUSE) {
+            add(f, ITEM_ROM, "Reinstall Mythologies");
+            add(f, ITEM_TRILOGY, f->hub->installed ? "Reinstall Trilogy" : "Install Trilogy");
+        }
         add(f, ITEM_BACK, "Back");
         break;
     case SCREEN_BINDS:
@@ -329,10 +332,16 @@ void front_checked(Front *f, const char *problem)
 {
     f->checking = false;
     if (!problem) {
+        if (f->trilogy) {
+            f->trilogy = false;
+            say(f, "Trilogy installed. Import characters in Extras, S.O.U.L.", true);
+            go(f, SCREEN_OPTIONS);
+            return;
+        }
         bool changed = !f->first;
         f->first = false;
         f->last[SCREEN_MAIN] = 0;
-        say(f, changed ? "ROM changed." : NULL, true);
+        say(f, changed ? "Mythologies reinstalled." : "Installed. The original ROM can be moved.", true);
         go(f, SCREEN_MAIN);
         return;
     }
@@ -345,6 +354,7 @@ void front_checked(Front *f, const char *problem)
 void front_failed(Front *f, Screen screen, const char *problem)
 {
     say(f, problem, false);
+    f->trilogy = false;
     f->first = screen == SCREEN_ROM;
     f->last[screen] = 0;
     enter(f, screen);
@@ -398,6 +408,7 @@ static void leave(Front *f)
 {
     switch (f->screen) {
     case SCREEN_ROM:
+        f->trilogy = false;
         if (f->first) f->request = REQUEST_EXIT;
         else go(f, SCREEN_OPTIONS);
         break;
@@ -520,7 +531,12 @@ static void activate(Front *f)
         break;
     }
     case ITEM_SETTING: change(f, row, 0); break;
-    case ITEM_ROM: go(f, SCREEN_ROM); break;
+    case ITEM_TRILOGY:
+    case ITEM_ROM:
+        f->trilogy = row->item == ITEM_TRILOGY;
+        say(f, NULL, false);
+        go(f, SCREEN_ROM);
+        break;
     case ITEM_BACK: leave(f); break;
     case ITEM_RESUME: f->request = REQUEST_RESUME; break;
     case ITEM_TITLE:

@@ -59,6 +59,7 @@ typedef enum {
     ITEM_DEFAULTS,
     ITEM_SETTING,
     ITEM_ROM,
+    ITEM_TRILOGY,
     ITEM_BACK,
     ITEM_RESUME,
     ITEM_TITLE
@@ -86,6 +87,7 @@ typedef struct Front {
     Screen behind;    /* where Options returns to */
     Screen reader;    /* where Controls returns to */
     Screen picker;    /* where the list of files returns to */
+    bool trilogy;     /* target of the Options installer */
     bool packages;    /* that list shows characters and no images */
     bool leaving, checking, hover, first, loaded, asked;
     Row rows[ROW_LIMIT];

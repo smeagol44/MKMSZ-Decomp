@@ -303,7 +303,7 @@ static bool menus(void)
     CHECK(run(&f, 1) == REQUEST_CHECK);
     front_checked(&f, NULL);
     run(&f, 1);
-    CHECK(f.screen == SCREEN_MAIN && !*f.notice && !f.selected);
+    CHECK(f.screen == SCREEN_MAIN && strstr(f.notice, "Installed") && !f.selected);
     front_cue(&f);
     CHECK(press(&f, NAV_BACK, SCREEN_MAIN) && !front_cue(&f));
 

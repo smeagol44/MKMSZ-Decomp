@@ -5,6 +5,7 @@ Branch `atlas/v-installation`, based on `3168ea8` (SOUL V and v0.7.1).
 
 - Added a distinct Back action, including mouse rows and pause. USA Rev 0 uses 0x1fc for undoing password confirmation but shares 0x1fd for both exits and selections on other screens. This is a deliberate choice of the former convention.
 - Quiet SOUL run and step callbacks preserve random draws and package files. Stock Temple run/walk probes had no repeating step requests. Frontend test passed.
-- Pending installation and recovery, offline gameplay checks, Extras YAML editor, real generation, full regressions, docs, tracker and builds.
+- AZR1 installs, loads and migrates both resource sets. Options can reinstall and SOUL can pick the installed bank or another file. For private checks use --install / --install-trilogy and --rom <profile>/mythologies.azr --campaign --verify. First installed replay passed 37,376 ticks, 0 mismatches, digest 7dc16d36. Verify a true cold start without source access separately.
+- Pending offline/migration and imported-fighter checks, Extras YAML configuration, AP generation, complete regression checks, documentation, tracker and packages.
 
 Resume from this branch with `AGENTS.md`, `absolute-zero/README.md`, Nexus I and SOUL V. Use a disposable SDL profile for migration tests. Never commit ROMs, generated resources, player files or captures.

@@ -1,4 +1,5 @@
 #include "desk.h"
+#include "resources.h"
 #include "cartridge.h"
 #include "character.h"
 #include "donor.h"
@@ -65,7 +66,7 @@ static void save_extras(Desk *d)
     const char *seed = d->hub.draft.seed;
     /* The rules of the last new run are kept as well, as a start for the next. */
     size_t n = choices_write(&d->hub.draft, 0, CHOICE_COUNT, text, sizeof text);
-    n += (size_t)SDL_snprintf(text + n, sizeof text - n, "seed=%s\ndonor=%s\n", seed, d->donor ? d->donor : "");
+    n += (size_t)SDL_snprintf(text + n, sizeof text - n, "seed=%s\ndonor=%s\n", seed, d->original ? d->original : "");
     if (n < sizeof text) save_text(d, file_extras, text, n);
 }
 
@@ -132,19 +133,9 @@ static bool load_run(Desk *d)
 /* The checked image, or NULL and why not. SDL_free() it. */
 static uint8_t *load_donor(const char *path, const char **problem)
 {
-    SDL_IOStream *io = SDL_IOFromFile(path, "rb");
-    const Sint64 size = io ? SDL_GetIOSize(io) : -1;
-    uint8_t *rom = size == DONOR_SIZE ? SDL_malloc(DONOR_SIZE) : NULL;
-    *problem = "The Mortal Kombat Trilogy image can't be read.";
-    if (io && size >= 0 && size != DONOR_SIZE) *problem = donor_check(NULL, (size_t)size);
-    if (rom && SDL_ReadIO(io, rom, DONOR_SIZE) == DONOR_SIZE) {
-        donor_order(rom, DONOR_SIZE);
-        *problem = donor_check(rom, DONOR_SIZE);
-    }
-    if (io) SDL_CloseIO(io);
-    if (!*problem) return rom;
-    SDL_free(rom);
-    return NULL;
+    uint8_t *rom = resources_load(path, TRILOGY);
+    *problem = rom ? NULL : "Choose a clean Mortal Kombat Trilogy N64 image (USA, Rev. 2).";
+    return rom;
 }
 
 /* ---- Characters ----------------------------------------------------------- */
@@ -330,11 +321,27 @@ static bool from_donor(const char *id)
 
 static void remember_donor(Desk *d, const char *path)
 {
-    char *donor = SDL_strdup(path);
-    if (!donor) return;
-    SDL_free(d->donor);
-    d->donor = donor; /* also for Toasty and the voices */
+    if (path == d->donor) return;
+    char *copy = SDL_strdup(path);
+    if (!copy) return;
+    SDL_free(d->original);
+    d->original = copy;
+    if (!d->hub.installed) {
+        SDL_free(d->donor);
+        d->donor = SDL_strdup(path);
+    }
     save_extras(d);
+}
+
+bool desk_install(Desk *d, const char *path)
+{
+    char *installed = resources_install(d->home, TRILOGY, path);
+    if (!installed) return false;
+    SDL_free(d->donor);
+    d->donor = installed;
+    d->hub.installed = true;
+    remember_donor(d, path);
+    return true;
 }
 
 /* Why the chosen character can't be played and what helps. False if he can.
@@ -442,6 +449,11 @@ void desk_open(Desk *d, const char *folder)
     hub_open(&d->hub);
     look(d);
     load_extras(d);
+    d->original = d->donor;
+    d->donor = resources_find(folder, TRILOGY);
+    if (!d->donor && d->original) d->donor = resources_install(folder, TRILOGY, d->original);
+    d->hub.installed = d->donor != NULL;
+    if (!d->donor && d->original) d->donor = SDL_strdup(d->original);
     find_saves(d);
     load_tale(d);
     lobby_open(&d->lobby, folder);
@@ -462,6 +474,7 @@ void desk_close(Desk *d)
     lobby_close(&d->lobby);
     close_engine(d);
     SDL_free(d->rom);
+    SDL_free(d->original);
     SDL_free(d->home);
     SDL_free(d->folder);
     SDL_free(d->donor);
@@ -625,13 +638,8 @@ static void serve_net(Desk *d, HubRequest request)
 static bool load_rom(Desk *d, const char *path)
 {
     if (d->rom) return true;
-    SDL_IOStream *io = SDL_IOFromFile(path, "rb");
-    d->rom = io ? SDL_malloc(ROM_SIZE) : NULL;
-    const bool ok = d->rom && SDL_ReadIO(io, d->rom, ROM_SIZE) == ROM_SIZE && cartridge_authentic(d->rom, ROM_SIZE);
-    if (io) SDL_CloseIO(io);
-    if (ok) return true;
-    SDL_free(d->rom);
-    d->rom = NULL;
+    d->rom = resources_load(path, MYTHOLOGIES);
+    if (d->rom) return true;
     return SDL_SetError("The game's image can't be read");
 }
 

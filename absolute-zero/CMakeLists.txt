@@ -230,7 +230,7 @@ endif()
 
 # ---- The application
 add_library(app_support STATIC app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
-  app/frontend.c app/save_file.c app/typefaces.c app/decor.c app/chime.c)
+  app/frontend.c app/resources.c app/save_file.c app/typefaces.c app/decor.c app/chime.c)
 target_include_directories(app_support PUBLIC app game)
 target_link_libraries(app_support PUBLIC byward_desktop randomizer)
 # Shapes of the letters. Where they come from: assets/fonts/make.py.

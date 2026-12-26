@@ -120,7 +120,7 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
 bool media_open(FighterMedia *m, const byte *rom, size_t size)
 {
     memset(m, 0, sizeof(*m));
-    if (!cartridge_authentic(rom,size)) return false;
+    if (!cartridge_playable(rom,size)) return false;
 
     /* File 87 (kind 4) and file 88 (kind 0). Keep independent bases,
      * dictionaries and palettes even when descriptor offsets coincide. */

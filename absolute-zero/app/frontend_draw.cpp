@@ -33,7 +33,7 @@ void footer(const Style &s, const Front &f, float a, const char *enter, const ch
 
 bool notice(const Style &s, const Front &f, float a, float y)
 {
-    if (f.checking) s.note("Checking the image", Style::NOTE, y, a);
+    if (f.checking) s.note("Checking and installing resources", Style::NOTE, y, a);
     else if (f.notice[0]) s.note(f.notice, f.good ? Style::GOOD : Style::BAD, y, a);
     return f.checking || f.notice[0];
 }
@@ -45,9 +45,9 @@ void rom(const Style &s, const Front &f, float a)
     s.plate(p, q, a, .8f);
     if (f.hover) s.bar({p.x + 8, p.y + 8}, {q.x - 8, q.y - 8}, a * .8f);
     s.title({MIDDLE, 256}, 44, "Drop your ROM here", .5f, a);
-    s.words({MIDDLE, 318}, 23, fade(WHITE, a), "Mortal Kombat Mythologies: Sub-Zero", FACE_STORY, .5f);
-    s.words({MIDDLE, 350}, 19, fade(STEEL, a), "Nintendo 64, USA release, .z64 file", FACE_STORY, .5f);
-    s.words({MIDDLE, 386}, 19, fade(DIM, a), "or", FACE_STORY, .5f);
+    s.words({MIDDLE, 318}, 23, fade(WHITE, a), f.trilogy ? "Mortal Kombat Trilogy" : "Mortal Kombat Mythologies: Sub-Zero", FACE_STORY, .5f);
+    s.words({MIDDLE, 350}, 19, fade(STEEL, a), f.trilogy ? "Nintendo 64, USA Rev. 2" : "Nintendo 64, USA release, .z64 file", FACE_STORY, .5f);
+    s.words({MIDDLE, 386}, 19, fade(DIM, a), "Install once. Keep your original file wherever you like.", FACE_STORY, .5f);
     rows(s, f, a, true, 30);
     notice(s, f, a, 546);
     footer(s, f, a, "Select", f.first ? "Quit" : "Back");
