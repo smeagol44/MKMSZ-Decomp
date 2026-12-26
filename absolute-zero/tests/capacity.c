@@ -110,7 +110,7 @@ static bool exhausted(Machine *s)
     return false;
 }
 
-static bool pressure(Stage *stage, bool legacy)
+static bool pressure(Stage *stage, volatile bool legacy)
 {
     Machine *s = stage_machine(stage);
     if (setjmp(s->trap)) {

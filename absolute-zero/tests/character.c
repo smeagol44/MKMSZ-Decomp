@@ -3,6 +3,7 @@
  *   character_test FOLDER    (made anew, in the build folder) */
 #include "build.h"
 #include "character.h"
+#include "fill_sprites.h"
 #include "extract.h"
 #include "merge.h"
 #include "poses.h"
@@ -290,9 +291,16 @@ static int rival(void)
     CHECK(rival_build(&body[3], &templates, NULL, clean) && body[3].body.at == hole);
     CHECK(regions_copy(&m->regions, &templates));
     CHECK(word_at(m, body[3].pointer) == hole && body[3].fall == hole + 0x1000);
+    /* A larger replacement must skip the now too small hole, leaving
+     * every other body at its prior address. */
+    rival_free(&body[3]);
+    CHECK(fill_sprites(c) && rival_build(&body[3], &templates, c, clean));
+    CHECK(body[3].body.size > 0xf0000 && body[3].body.at > body[BODIES - 1].body.at);
+    CHECK(!region_find(&templates, hole) && regions_copy(&m->regions, &templates));
+    for (unsigned i = 0; i < BODIES; ++i) CHECK(word_at(m, body[i].pointer) == body[i].body.at);
     for (unsigned i = 0; i < BODIES; ++i) rival_free(&body[i]);
     CHECK(!templates.first);
-    printf("%u independent bodies, %zu live bytes and one replacement\n", BODIES, bytes);
+    printf("%u independent bodies, %zu live bytes and two replacements\n", BODIES, bytes);
     machine_close(m);
     free(m);
     free(body);

@@ -27,6 +27,7 @@ typedef struct Build {
     Word next_sound; /* where the image has room for the next one */
     Word image[SPRITES_MOST], blank; /* the pictures of his poses, and the one with nothing on it */
     unsigned sprites;
+    Word retry_size; /* minimum needed if another allocation fenced this build */
     bool full;
 } Build;
 

@@ -42,3 +42,10 @@ and versions that policy in clips. Private capacity runs on both execution
 paths reached 160 actors and 130 suspended test jobs. Older clips load
 under the original rules. Rebuild the execution receipts, verify installed
 and randomized routes, finish the report and collect all three CI packages.
+
+Checkpoint 4 covers fragmented replacement and a reproducible oversized
+fixture. The new test first failed in the small middle hole and now passes.
+Both enlarged fighters and the normal pair matched every pre-input check
+in 4,000 ticks against main. All four game modes, strict tapes, installed
+restart, older clips, diagnostics and roster sweeps passed. Complete the
+tracker receipts, report, documentation and review using this source.

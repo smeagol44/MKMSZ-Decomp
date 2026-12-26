@@ -1,6 +1,7 @@
 /* Private driver: play a scripted stage with an extension and take pictures
  * without a window. Never run with media in CI.
  *   probe ROM [--image FILE] [--stage N] [--retry N] [--run STEPS:PAD,...]
+ *         [--fill-sprites 1] enlarge both loaded bodies with unused poses
  *         [--memory 1] peak active lists, region bytes, host stacks and local rewind check
  *         [--digests 1] the pre-input digest for each tick [--difficulty 0-4]
  *         [--shot STEP,STEP,...] [--out FOLDER] [--state STEP,...] [--debris STEP,...]
@@ -34,6 +35,7 @@
 #include "build.h"
 #include "cartridge.h"
 #include "character.h"
+#include "fill_sprites.h"
 #include "extension.h"
 #include "moment.h"
 #include "stage_digest.h"
@@ -370,10 +372,11 @@ int main(int argc, char **argv)
     const char *image = NULL, *run = "300:0", *shots = NULL, *out = ".", *states = NULL, *debris = NULL, *sets = NULL, *dumps = NULL;
     unsigned number = 0, retry = 0, difficulty = 2;
     uint32_t trace = 2166136261u;
-    bool digests = false, memory = false;
+    bool digests = false, memory = false, fill = false;
     Word actors = 0, controllers = 0;
     for (int i = 2; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--image")) image = argv[i + 1];
+        else if (!strcmp(argv[i], "--fill-sprites")) fill = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--memory")) memory = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--digests")) digests = atoi(argv[i + 1]) != 0;
         else if (!strcmp(argv[i], "--difficulty")) difficulty = (unsigned)atoi(argv[i + 1]);
@@ -426,6 +429,8 @@ int main(int argc, char **argv)
         if (package && !character) return fprintf(stderr, "%s\n", reason), 1;
         rival = opponent ? character_open(opponent, reason) : NULL;
         if (opponent && !rival) return fprintf(stderr, "%s\n", reason), 1;
+        if (fill && (!fill_sprites(character) || !fill_sprites(rival)))
+            return fprintf(stderr, "Need two imported fighters and space to expand both\n"), 1;
         const Extras x = {.moves = {option(extras, "turn"), option(extras, "attack"), option(extras, "specials"), option(extras, "jump"),
                                     option(extras, "run")},
                           .outfit = {outfit, 60}, .character = character, .rival = rival, .everywhere = everywhere, .toasty = donor != NULL, .voice = donor && seed ? voice_of_seed(seed) : -1, .donor = donor ? load(donor, 12 << 20) : NULL};

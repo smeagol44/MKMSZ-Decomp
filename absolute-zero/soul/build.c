@@ -52,6 +52,7 @@ static uint8_t *room(Build *b, unsigned size)
     if (need > capacity) {
         Word more = capacity + capacity / 2;
         if (!(more > need && region_resize(b->region, more)) && !region_resize(b->region, need)) {
+            if (b->region->next && need > b->region->next->base - b->at) b->retry_size = need;
             b->full = true;
             return NULL;
         }
@@ -923,27 +924,21 @@ void build_arrives(Machine *s, const Build *b, Word address)
 
 /* ---- The rival ------------------------------------------------------------ */
 
-bool rival_build(Rival *r, Regions *layout, const Character *c, const uint8_t *clean)
+static bool try_rival(Rival *r, Regions *layout, const Character *c, const uint8_t *clean, Word initial)
 {
     Build *b = &r->body;
     memset(r, 0, sizeof *r);
     Body *y = calloc(1, sizeof *y);
-    if (!y || !begin_build(b, layout, FIGHTER_FILE_SIZE)) {
+    if (!y || !begin_build(b, layout, initial)) {
         free(y);
         return false;
     }
-    b->size = FIGHTER_FILE_SIZE;
-    uint8_t *file = b->region->bytes;
-    memcpy(file, clean + FIGHTER_FILE_ROM, FIGHTER_FILE_SIZE);
     /* Temple reads 256 colors starting at DOUBLE_PALETTE. The frozen
      * effect starts even later. The end of the file is not the end of
      * the transfer. Keep both reads inside this allocation. */
-    if (!room(b, FROZEN_PALETTE + PALETTE_BYTES - FIGHTER_FILE_SIZE)) {
-        free(y);
-        rival_free(r);
-        return false;
-    }
-    file = b->region->bytes;
+    b->size = FROZEN_PALETTE + PALETTE_BYTES;
+    uint8_t *file = b->region->bytes;
+    memcpy(file, clean + FIGHTER_FILE_ROM, FIGHTER_FILE_SIZE);
     if (c) {
         y->c = c;
         y->b = b;
@@ -967,9 +962,22 @@ bool rival_build(Rival *r, Regions *layout, const Character *c, const uint8_t *c
     r->pointer = HERE(b);
     put(b, b->at);
     free(y);
-    if (finish_build(b)) return true;
-    rival_free(r);
-    return false;
+    return finish_build(b);
+}
+
+bool rival_build(Rival *r, Regions *layout, const Character *c, const uint8_t *clean)
+{
+    /* The final size depends on the encoder. A replacement can outgrow
+     * a gap after embedding its own addresses. Discard just this attempt
+     * and rebuild in the next fitting gap. The minimum strictly increases.
+     * A real allocation failure or invalid body is final. */
+    Word initial = FROZEN_PALETTE + PALETTE_BYTES;
+    while (!try_rival(r, layout, c, clean, initial)) {
+        initial = r->body.retry_size;
+        rival_free(r);
+        if (!initial) return false;
+    }
+    return true;
 }
 
 void rival_bind(const Rival *r, Image *image)

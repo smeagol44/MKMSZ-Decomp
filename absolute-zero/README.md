@@ -181,6 +181,32 @@ and watches after a clean restart. The `sentinel.py` command below runs three
 Jax strings and exercises overlapping writes. Keep all clips, previews and
 profiles local. The gallery only reads installed packages by roster identity.
 
+### Memory and allocation checks
+
+With the same private build and roster, run the real actor reset, free
+lists, wait, scheduler and exit paths in both modes. These disposable
+tests exhaust the lists on purpose. The ordinary game keeps its stock
+pools. See [Prometheus IV](../docs/campaigns/prometheus/prometheus4.md).
+
+```sh
+BYWARD_LIFT_VERIFY=strict "$b/capacity" "$ROM" "$cast/jax"
+BYWARD_LIFT=off BYWARD_THREADS=off "$b/capacity" "$ROM" "$cast/jax"
+"$b/probe" "$ROM" --tape 37376 --memory 1
+"$b/probe" "$ROM" --seed A --stage 0 --retry 3 --character "$cast/jax" \
+    --rival "$cast/scorpion" --run 240:0,20:8000,300:0,3440:2000 \
+    --heal 60 --memory 1 --digests 1
+```
+
+Compare the last run's `tick` lines with a second run adding
+`--fill-sprites 1`. This builds two oversized bodies in memory by filling
+the unused sprite slots. The addresses and raw memory hash will differ.
+For the local rewind control, run the ordinary pair twice with
+`BYWARD_THREADS=off`, first with `--rewind 0` and then `--rewind 7`.
+Compare the tick lines, final memory hash and combat notes. The hash
+includes the core and mapped bytes. It is a same-build diagnostic.
+Peak lists are sampled after each tick and can miss shorter bursts.
+The `characters` and `byward_regions` tests need no media.
+
 ### Failure diagnostics and private reproduction
 
 See [Report a problem](RUN.md#report-a-problem) for the player path. From
