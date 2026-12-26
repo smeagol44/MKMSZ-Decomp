@@ -30,6 +30,9 @@ Extent cutout_extent(const Cutout *c); /* of what isn't empty */
 /* A piece, also one that reaches beyond the edges. */
 Cutout cutout_cut(Easel *easel, const Cutout *c, Extent piece);
 Cutout cutout_trim(Easel *easel, const Cutout *c, Extent *kept);
+/* Takes the piece out that this dot belongs to: all that hang together, also
+ * by their corners. It comes back in a frame of the same size. */
+Cutout cutout_lift(Easel *easel, Cutout *c, int x, int y);
 /* Everything in `from` that isn't empty, with its corner at x, y. */
 void cutout_paste(Cutout *to, const Cutout *from, int x, int y);
 /* The first and the last dot of a row. False if it's empty. */

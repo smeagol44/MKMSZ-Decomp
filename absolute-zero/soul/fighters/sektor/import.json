@@ -166,10 +166,8 @@
     "open-chest-2": {"frame": "0x29b4"},
     "teleport-sink-1": {"frame": "0x2f08"},
     "side-1": {"frame": "0x2780"},
-    "balance-1": {"frame": "0x250c"},
     "balance-2": {"frame": "0x2524"},
     "balance-3": {"frame": "0x2538"},
-    "balance-4": {"frame": "0x254c"},
     "cast-1": {"frame": "0x2ecc"},
     "cast-2": {"frame": "0x2ee0"},
     "cast-3": {"frame": "0x2ef4"}

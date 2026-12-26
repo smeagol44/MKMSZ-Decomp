@@ -361,7 +361,7 @@ static void animations(Reading *r)
         out->first = -1;
         if (a->kind == JSON_TEXT) continue;
         if (a->kind != JSON_LIST || !a->count || a->count > PHASES_MOST) {
-            complain(r, a, "\"%.60s\" has to be a list of up to 8 phases, each a list", a->key);
+            complain(r, a, "\"%.60s\" has to be a list of up to 32 phases, each a list", a->key);
             break;
         }
         out->first = (int)c->tokens;

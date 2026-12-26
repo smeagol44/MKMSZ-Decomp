@@ -61,11 +61,11 @@
     ["low-punch-5", "high-punch-5", {"go": ["high-punch", 0, 2]}]
   ],
   "combo": [
-    [{"move": 2.5}, "combo-1", {"move": 2.5}, "combo-2", "combo-3"],
+    [{"move": 5}, "combo-1", {"move": 5}, "combo-2", "combo-3"],
     ["combo-2", "combo-1"],
-    [{"move": 2.5}, "combo-4", "combo-5"],
-    [{"move": 2.5}, "combo-2", "combo-3"],
-    [{"move": 2}, "combo-6", {"move": 2}, "combo-7", "combo-8", "combo-9", "combo-10"],
+    [{"move": 5}, "combo-4", "combo-5", "combo-5"],
+    [{"move": 5}, "combo-2", "combo-3", "combo-3"],
+    [{"move": 4}, "combo-6", {"move": 4}, "combo-7", "combo-7", "combo-8", "combo-9", "combo-9", "combo-10"],
     ["combo-9", "combo-8", "combo-7"]
   ],
   "high-kick": [
@@ -77,9 +77,9 @@
     ["high-kick-5", "high-kick-4", "high-kick-3", "high-kick-2", "high-kick-1"]
   ],
   "knee": [
-    [{"move": 2}, "knee-1", {"move": 2}, "knee-2", "knee-3"],
+    [{"move": 4}, "knee-1", {"move": 4}, "knee-2", "knee-3"],
     ["knee-2", "knee-1"],
-    [{"move": 2}, "high-kick-4", {"move": 2}, "high-kick-5", {"move": 2}, "low-kick-1"],
+    [{"move": 4}, "high-kick-4", {"move": 4}, "high-kick-5", {"move": 4}, "low-kick-1"],
     ["knee-2", "knee-1"]
   ],
   "sweep-kick": [

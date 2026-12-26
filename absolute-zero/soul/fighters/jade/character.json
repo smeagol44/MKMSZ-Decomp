@@ -79,7 +79,7 @@
                     "press": "high-kick",
                     "within": 9,
                     "hit": ["knee", 3],
-                    "rate": 3,
+                    "rate": 2,
                     "recover": ["knee", 2],
                     "strike": "stumble",
                     "then": [
@@ -87,7 +87,7 @@
                         "press": "low-kick",
                         "within": 9,
                         "hit": ["knee", 4],
-                        "rate": 3,
+                        "rate": 2,
                         "recover": ["knee", 2],
                         "strike": "stumble",
                         "then": [
@@ -95,8 +95,8 @@
                             "press": "high-kick",
                             "within": 9,
                             "hit": ["knee", 5],
-                            "rate": 3,
-                            "recover": ["knee", 2],
+                            "rate": 2,
+                            "recover": ["knee", 6],
                             "strike": "knockback",
                             "when": "away",
                             "wait": 14
@@ -112,7 +112,7 @@
                 "within": 9,
                 "hit": ["combo", 5],
                 "rate": 2,
-                "recover": ["combo", 2],
+                "recover": ["combo", 6],
                 "strike": 3,
                 "when": "down",
                 "wait": 16
@@ -127,7 +127,7 @@
         "press": "high-kick",
         "within": 9,
         "hit": ["knee", 3],
-        "rate": 3,
+        "rate": 2,
         "recover": ["knee", 2],
         "strike": "stumble",
         "then": [
@@ -135,7 +135,7 @@
             "press": "low-kick",
             "within": 9,
             "hit": ["knee", 4],
-            "rate": 3,
+            "rate": 2,
             "recover": ["knee", 2],
             "strike": "stumble",
             "then": [
@@ -143,8 +143,8 @@
                 "press": "high-kick",
                 "within": 9,
                 "hit": ["knee", 5],
-                "rate": 3,
-                "recover": ["knee", 2],
+                "rate": 2,
+                "recover": ["knee", 6],
                 "strike": "knockback",
                 "when": "away",
                 "wait": 14

@@ -40,7 +40,7 @@
         "press": "high-punch",
         "within": 9,
         "hit": ["combo", 3],
-        "rate": 3,
+        "rate": 2,
         "recover": ["combo", 2],
         "strike": 7,
         "then": [
@@ -48,7 +48,7 @@
             "press": "high-punch",
             "within": 9,
             "hit": ["combo", 3],
-            "rate": 3,
+            "rate": 2,
             "recover": ["combo", 2],
             "strike": 7,
             "when": "away",
@@ -57,8 +57,8 @@
                 "press": "high-punch",
                 "within": 9,
                 "hit": ["combo", 3],
-                "rate": 3,
-                "recover": ["combo", 2],
+                "rate": 2,
+                "recover": ["combo", 4],
                 "strike": 8,
                 "when": "toward",
                 "wait": 16
@@ -80,7 +80,7 @@
           {
             "press": "low-kick",
             "within": 9,
-            "hit": ["low-kick", 1],
+            "hit": ["low-kick", 3],
             "rate": 2,
             "recover": ["knee", 2],
             "strike": "stumble",
@@ -88,9 +88,9 @@
               {
                 "press": "high-kick",
                 "within": 9,
-                "hit": ["roundhouse", 1],
+                "hit": ["roundhouse", 3],
                 "rate": 2,
-                "recover": ["low-kick", 2],
+                "recover": ["roundhouse", 4],
                 "strike": "knockback",
                 "when": "away",
                 "wait": 16
@@ -101,7 +101,7 @@
             "press": "high-punch",
             "within": 9,
             "hit": ["combo", 3],
-            "rate": 3,
+            "rate": 2,
             "recover": ["combo", 2],
             "strike": 7,
             "then": [
@@ -109,7 +109,7 @@
                 "press": "high-punch",
                 "within": 9,
                 "hit": ["combo", 3],
-                "rate": 3,
+                "rate": 2,
                 "recover": ["combo", 2],
                 "strike": 7,
                 "when": "away",
@@ -118,8 +118,8 @@
                     "press": "high-punch",
                     "within": 9,
                     "hit": ["combo", 3],
-                    "rate": 3,
-                    "recover": ["combo", 2],
+                    "rate": 2,
+                    "recover": ["combo", 4],
                     "strike": 8,
                     "when": "toward",
                     "wait": 16

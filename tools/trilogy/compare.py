@@ -292,7 +292,12 @@ def script(command, held):
 
 
 OUT_OF_REACH = 600
+EVERYBODY = ("basic/", "combo/")  # what is no move of his own
+# How a combo's presses are tried: each so many steps after the original's and the last one so many more, or one every so many.
+RHYTHMS = ("0,0", "1,0", "2,0", "-1,0", "0,-1", "0,-2", "1,-2", 6, 5, 7, 8, 9, 4)
 LATE = 3  # a command's last press comes so many steps after the first one at which the move may begin
+COMBO_TAIL = 60
+NARROWER = 12  # dots; so much nearer somebody has to be here for a combo
 WAITS = range(1, 22)  # how many steps after leaving the ground a move in the air is tried
 
 
@@ -301,7 +306,7 @@ def play(args, name, wanted, theirs):
 
     first = played(args, name, wanted, theirs, {})
     # Both walk a little while they enter the command, but not equally far.
-    off = {t: theirs[t][0]["foe"][0] - r[0]["foe"][0] for t, r in first.items() if r and theirs[t] and not t.startswith("basic/")}
+    off = {t: theirs[t][0]["foe"][0] - r[0]["foe"][0] for t, r in first.items() if r and theirs[t] and not t.startswith(EVERYBODY)}
     ways = [t for t, r in first.items() if r and theirs[t] and "places" in theirs[t][0]]  # a jump is seen from where he is then
     off = {t: d for t, d in off.items() if abs(d) > 1 and not t.endswith(record.MISS) and t not in ways}
     off |= {t: first[t][0]["moved"] for t in ways}
@@ -318,13 +323,24 @@ def played(args, name, wanted, theirs, nearer, late={}):
 
     folder, lines, before = Path(args.packages) / name, [], {}
     air = {p.stem for p in folder.glob("moves/*.json") if {"only_in_air", "grab"} & set(json.loads(p.read_text()))}
-    for take, wait in [(t, n) for t in wanted for n in (WAITS if t.split("/")[0] in air else (6,))]:
+    for take, wait in [(t, n) for t in wanted for n in (WAITS if t.split("/")[0] in air else RHYTHMS if t.startswith("combo/") else (6,))]:
         (move, case), wanted_as = take.split("/"), take
-        take = f"{take}#{wait}" if move in air else take
+        take = f"{take}#{wait}" if move in air or move == "combo" else take
         distance, guard = record.CASES.get(case, (record.NEAR, False))
         if move == "basic":
             distance = 60 if case not in ("walk-forward", "run", "flip-forward") else record.FAR
             tape = [((n + 1) // 2, pads(words)) for n, words in record.BASICS[case]]
+            before[take] = 0
+        elif move == "combo":
+            string, (presses, distance) = record.strings(name)[int(case) - 1], theirs[wanted_as][0]["rhythm"]
+            distance -= NARROWER
+            if isinstance(wait, str) and len(presses) == len(string):
+                later, last = map(int, wait.split(","))
+                at = [(p + 1) // 2 + later * (i > 0) + last * (i + 1 == len(string)) for i, p in enumerate(presses)]
+            else:
+                at = [i * (6 if isinstance(wait, str) else wait) for i in range(len(string))]
+            at.append(at[-1] + 6)
+            tape = [part for a, b, press in zip(at, at[1:], string) for part in ((2, pads(press)), (b - a - 2, 0))] + [(COMBO_TAIL, 0)]
             before[take] = 0
         else:
             made = json.loads((folder / "moves" / f"{move}.json").read_text())
@@ -355,17 +371,27 @@ def played(args, name, wanted, theirs, nearer, late={}):
             out[now].append(line)
     ground = json.loads((folder / "character.json").read_text()).get("ground", 119)
     let_go = {p.stem for p in folder.glob("moves/*.json") if "release" in json.loads(p.read_text())["commands"][0]}
-    made = {t: native(out[t], n, ground) if not t.startswith("basic/") else native(out[t], 0, special=range(0x10000)) for t, n in before.items()}
+    made = {t: native(out[t], n, ground) if not t.startswith(EVERYBODY) else native(out[t], 0, special=range(0x10000)) for t, n in before.items()}
     for t, rows in made.items():
         if rows and "onset" in rows[0] and t.split("/")[0] in let_go:
             rows[0]["onset"] -= 3  # the last of the command is letting go, after the press
     for take in wanted:
+        if take.startswith("combo/"):  # the first at which as many blows hit
+            tried = [made.pop(f"{take}#{n}") for n in RHYTHMS]
+            made[take] = max(tried, key=lambda rows: min(len(hits_of(rows)), len(hits_of(theirs[take]))))
         if take.split("/")[0] in air:
             tried = [(n, made.pop(f"{take}#{n}")) for n in WAITS]
             tried = [r for _, r in tried if len(r) > 1 and r[0]["y"] < -4]
             want = theirs[take][0]["y"] - theirs[take][0]["step"][1] if theirs[take] else -60
             made[take] = min(tried, key=lambda r: abs(r[0]["from"] - want), default=[])
     return {t: made[t] for t in wanted}
+
+
+def hits_of(rows):
+    """[when, how much, what the enemy does then] for every blow that cost him health."""
+
+    return [(b["t"], a["foe"][3] - b["foe"][3], next((r["foe"][2] for r in rows[i + 1 : i + 5] if r["foe"][2] >> 8 == 5), 0))
+            for i, (a, b) in enumerate(zip(rows, rows[1:])) if b["foe"][3] < a["foe"][3]]
 
 
 def extra(name):
@@ -380,7 +406,10 @@ def reference(args, name):
     names, body = names_of(name), names_of(name, True)
     shown = {move: {int(k, 16) for k in how.get("shots", []) + how.get("also", [])} for move, how in extra(name).items()}
     high = {move for move, how in extra(name).items() if "foe_when_hit" in how}
-    out = {t: donor(v["rows"], names, body, 0 if t.startswith("basic/") else None, shown.get(t.split("/")[0], ()), t.split("/")[0] in high) for t, v in own.items()}
+    out = {t: donor(v["rows"], names, body, 0 if t.startswith(EVERYBODY) else None, shown.get(t.split("/")[0], ()), t.split("/")[0] in high) for t, v in own.items()}
+    for t, v in own.items():
+        if t.startswith("combo/"):
+            out[t][0]["rhythm"] = v["presses"], v["distance"]
     for move, how in extra(name).items():
         if "like" in how:
             who, theirs = how["like"].split("/")
@@ -391,7 +420,7 @@ def reference(args, name):
     for who in {name} | {how["like"].split("/")[0] for how in extra(name).values() if "like" in how}:
         for take, how in record.takes(who):  # how long after the command the move began
             for t in [take] if who == name else [f"{m}/{take.split('/')[1]}" for m, e in extra(name).items() if e.get("like") == f"{who}/{take.split('/')[0]}"]:
-                if out.get(t) and "start" in out[t][0] and not t.startswith("basic/"):
+                if out.get(t) and "start" in out[t][0] and not t.startswith(EVERYBODY):
                     out[t][0]["onset"] = (out[t][0]["start"] - record.pressed(how["script"], how.get("air", 0))) / 2
     return out
 
@@ -586,6 +615,40 @@ def measure(theirs, ours, own_shot=shot_kinds({}), sounds={}, roped=False, basic
     return out
 
 
+def chained(theirs, ours, string):
+    """How a string of a combo differs: when each blow hits, what it costs and how he comes back from the last one."""
+
+    def back(rows, last):
+        out = []
+        for r in rows:
+            if r["t"] >= last and r["pic"].startswith("stance"):
+                break
+            if r["t"] >= last and out[-1:] != [r["pic"]]:
+                out.append(r["pic"])
+        return out[1:]
+
+    hits = hits_of(theirs), hits_of(ours)
+    ends = [back(rows, h[-1][0]) if h else [] for rows, h in zip((theirs, ours), hits)]
+    ends[0] = [p for p in ends[0] if not all(c in "0123456789abcdef" for c in p)]  # how the winner of that round poses
+    return {"string": string, "hits": hits, "back": ends, "seen": bool(theirs), "began": bool(ours)}
+
+
+def broken(m):
+    """The same in words. Mythologies has its own numbers for what most blows of a combo cost."""
+
+    (there, here), n, out = m["hits"], len(m["string"]), []
+    if len(here) < n:
+        out.append(f"{len(here)} of {n} blows hit" + (f", {len(there)} there" if len(there) != len(here) else ", as there"))
+    elif len(there) < n:
+        out.append(f"the recording has only {len(there)} of the {n} blows")
+    between = [[b[0] - a[0] for a, b in zip(h, h[1:])] for h in (there, here)]
+    late = [(i + 2, x, y) for i, (x, y) in enumerate(zip(*between)) if abs(x - y) > 3]
+    out += [f"blow {i} comes {number(y)} steps after the last one, not {number(x)}" for i, x, y in late]
+    if len(there) == len(here) == n and m["back"][0] != m["back"][1]:
+        out.append("comes back with " + ", ".join(m["back"][1]) + " not " + ", ".join(m["back"][0]))
+    return out
+
+
 def recordings(events, sounds):
     """Each recording that is heard, on its own: [when, whose, what may be heard]. Some sounds are several at once."""
 
@@ -607,6 +670,8 @@ def faults(m, case="far", sounds={}, basic=False):
         return ["not recorded"]
     if not m["began"]:
         return ["did not begin"]
+    if "string" in m:
+        return broken(m)
     out = []
     theirs, ours = m.get("onset") or (None, None)  # what everybody does has none
     if not basic and (theirs is None) != (ours is None) or theirs is not None and abs(theirs - ours) > 1:
@@ -677,7 +742,8 @@ def fighter_takes(args, name):
     only = args.moves[name] if isinstance(args.moves, dict) else args.moves
     wanted = [t for t in theirs if not only or t.split("/")[0] in only]
     ours = play(args, name, wanted, theirs)
-    return name, known, {t: measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known, roped(args, name, t.split("/")[0]), t.startswith("basic/")) for t in wanted}
+    strings = record.strings(name)
+    return name, known, {t: chained(theirs[t], ours[t], strings[int(t[6:]) - 1]) if t.startswith("combo/") else measure(theirs[t], ours[t], shot_kinds(extra(name).get(t.split("/")[0], {})), known, roped(args, name, t.split("/")[0]), t.startswith(EVERYBODY)) for t in wanted}
 
 
 def takes_of(args, names, workers=None):
@@ -698,7 +764,7 @@ def receipt(path, out, known):
     for name, takes in sorted(out.items()):
         for take, m in takes.items():
             move, case = take.split("/")
-            if move == "basic":
+            if move in ("basic", "combo"):
                 continue
             said = faults(m, case, known[name])
             times = ["-\t-"] * 4
@@ -719,9 +785,9 @@ def table(args):
     good = every = 0
     for name, takes in out.items():
         for take, m in takes.items():
-            if take.startswith("basic/") and not args.basics:
+            if take.startswith(EVERYBODY) and not args.basics:
                 continue
-            said = faults(m, take.split("/")[1], known[name], take.startswith("basic/"))
+            said = faults(m, take.split("/")[1], known[name], take.startswith(EVERYBODY))
             every += 1
             good += not said
             if said:

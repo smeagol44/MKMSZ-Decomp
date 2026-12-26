@@ -184,7 +184,7 @@ class Fighter:
                 elif kind == "flip":
                     row.append({"do": "flip"})
                 elif v:
-                    row.append({"move": v / 2 if v % 2 else v // 2})
+                    row.append({"move": v})  # the Trilogy counts here in what Mythologies counts by halves
             if row:
                 out.append(row)
         return out

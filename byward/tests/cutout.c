@@ -50,6 +50,13 @@ int main(void)
     cutout_paste(&to, &c, 0, 1);
     CHECK(is(&to, 3, 3, "333313312"));
 
+    /* Two pieces, one of them held together by a corner. */
+    Cutout apart = drawn(e, 4, 3, "1..2.1.2...2");
+    c = cutout_lift(e, &apart, 1, 1);
+    CHECK(is(&c, 4, 3, "1....1......") && is(&apart, 4, 3, "...2...2...2"));
+    c = cutout_lift(e, &apart, 0, 0);
+    CHECK(is(&c, 4, 3, "............") && is(&apart, 4, 3, "...2...2...2"));
+
     /* A quarter counterclockwise around the middle of the middle dot, and four of them. */
     const Cutout odd = drawn(e, 5, 5, "............122............");
     c = cutout_turn(e, &odd, 90, 2.5, 2.5);

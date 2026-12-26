@@ -77,9 +77,9 @@
               {
                 "press": "high-kick",
                 "within": 9,
-                "hit": ["roundhouse", 1],
+                "hit": ["roundhouse", 5],
                 "rate": 2,
-                "recover": ["high-kick", 2],
+                "recover": ["roundhouse", 6],
                 "strike": "knockback",
                 "when": "away",
                 "wait": 16
@@ -91,7 +91,7 @@
             "within": 9,
             "hit": ["combo", 4],
             "rate": 2,
-            "recover": ["combo", 2],
+            "recover": ["combo", 5],
             "strike": "uppercut",
             "when": "down",
             "wait": 16
@@ -111,9 +111,9 @@
           {
             "press": "high-kick",
             "within": 9,
-            "hit": ["roundhouse", 1],
+            "hit": ["roundhouse", 5],
             "rate": 2,
-            "recover": ["high-kick", 2],
+            "recover": ["roundhouse", 6],
             "strike": "knockback",
             "when": "away",
             "wait": 16

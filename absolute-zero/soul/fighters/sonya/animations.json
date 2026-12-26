@@ -57,11 +57,14 @@
   "combo": [
     ["combo-1", "combo-2", "combo-3"],
     ["combo-2", "combo-1"],
-    [{"move": 4}, "combo-4", {"move": 4}, "combo-5", "high-punch-2", {"quick": "combo-6"}],
-    [{"move": 4}, "combo-7", {"move": 4}, "combo-8", "combo-9"],
-    [{"move": 4}, "combo-10", {"move": 4}, "combo-11", "combo-12", "combo-13", "combo-14"],
+    [{"move": 8}, "combo-4", {"move": 8}, "combo-5", "combo-5", "high-punch-2", {"quick": "combo-6"}],
+    [{"move": 8}, "combo-7", {"move": 8}, "combo-8", "combo-8", "combo-9"],
+    [
+      {"move": 8}, "combo-10", {"move": 8}, "combo-11", "combo-11", "combo-12", "combo-13", "combo-13",
+      "combo-14"
+    ],
     ["combo-13", "combo-12", "combo-11", "combo-10", "combo-5", "combo-4"],
-    [{"move": 5}, "combo-1", {"move": 5}, "combo-2", "combo-3"]
+    [{"move": 10}, "combo-1", {"move": 10}, "combo-2", "combo-3"]
   ],
   "high-kick": [
     ["high-kick-2", "high-kick-4", "high-kick-6"],

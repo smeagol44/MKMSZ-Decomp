@@ -46,7 +46,7 @@
         "press": "high-punch",
         "within": 9,
         "hit": ["combo", 3],
-        "rate": 3,
+        "rate": 2,
         "recover": ["combo", 2],
         "strike": "stumble",
         "then": [
@@ -54,16 +54,16 @@
             "press": "low-punch",
             "within": 9,
             "hit": ["combo", 4],
-            "rate": 3,
+            "rate": 2,
             "recover": ["combo", 2],
             "strike": "stumble",
             "then": [
               {
                 "press": "high-kick",
                 "within": 9,
-                "hit": ["roundhouse", 1],
+                "hit": ["roundhouse", 3],
                 "rate": 2,
-                "recover": ["combo", 2],
+                "recover": ["roundhouse", 4],
                 "strike": "knockback",
                 "when": "away",
                 "wait": 16
@@ -86,7 +86,7 @@
             "press": "high-punch",
             "within": 9,
             "hit": ["combo", 3],
-            "rate": 3,
+            "rate": 2,
             "recover": ["combo", 2],
             "strike": "stumble",
             "then": [
@@ -94,16 +94,16 @@
                 "press": "low-punch",
                 "within": 9,
                 "hit": ["combo", 4],
-                "rate": 3,
+                "rate": 2,
                 "recover": ["combo", 2],
                 "strike": "stumble",
                 "then": [
                   {
                     "press": "high-kick",
                     "within": 9,
-                    "hit": ["roundhouse", 1],
+                    "hit": ["roundhouse", 3],
                     "rate": 2,
-                    "recover": ["combo", 2],
+                    "recover": ["roundhouse", 4],
                     "strike": "knockback",
                     "when": "away",
                     "wait": 16
@@ -117,7 +117,7 @@
       {
         "press": "high-kick",
         "within": 9,
-        "hit": ["high-kick", 1],
+        "hit": ["high-kick", 3],
         "rate": 2,
         "recover": ["knee", 2],
         "strike": "stumble",
@@ -125,9 +125,9 @@
           {
             "press": "high-kick",
             "within": 9,
-            "hit": ["roundhouse", 1],
+            "hit": ["roundhouse", 3],
             "rate": 2,
-            "recover": ["combo", 2],
+            "recover": ["roundhouse", 4],
             "strike": "knockback",
             "when": "away",
             "wait": 16

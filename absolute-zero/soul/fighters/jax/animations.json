@@ -56,11 +56,11 @@
     ["combo-1", "combo-2", "combo-3"],
     ["combo-2", "combo-1"],
     ["combo-4", "combo-5", "combo-6", "combo-7"],
-    [{"move": 4}, "combo-8", {"move": 4}, "combo-9", "combo-10", "combo-3"],
-    ["combo-11", {"move": 4}, "combo-12", {"move": 4}, "combo-13", "uppercut-5"],
+    [{"move": 8}, "combo-8", {"move": 8}, "combo-9", "combo-10", "combo-3"],
+    ["combo-11", {"move": 8}, "combo-12", {"move": 8}, "combo-13", "uppercut-5"],
     [
-      "uppercut-5", "combo-14", {"move": 4}, "combo-15", {"move": 4}, "combo-16", {"move": 4}, "combo-17",
-      {"move": 4}, "combo-18"
+      "uppercut-5", "combo-14", {"move": 8}, "combo-15", {"move": 8}, "combo-16", {"move": 8}, "combo-17",
+      {"move": 8}, "combo-18"
     ],
     ["combo-19"]
   ],
@@ -79,6 +79,8 @@
       "roundhouse-1", "roundhouse-2", "roundhouse-2", "roundhouse-3", "roundhouse-4", "roundhouse-4",
       {"quick": "roundhouse-5"}
     ],
+    ["roundhouse-6", "roundhouse-7", "roundhouse-8"],
+    ["roundhouse-1", "roundhouse-2", "roundhouse-3", "roundhouse-4", {"quick": "roundhouse-5"}],
     ["roundhouse-6", "roundhouse-7", "roundhouse-8"]
   ],
   "jump": [["jump-1", "jump-2", "jump-3"]],

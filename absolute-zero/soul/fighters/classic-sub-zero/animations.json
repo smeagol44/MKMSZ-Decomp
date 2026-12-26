@@ -58,46 +58,43 @@
     ["low-punch-4", "high-punch-5", {"go": ["high-punch", 0, 2]}]
   ],
   "combo": [
-    [{"move": 3}, "combo-1", {"move": 3}, "combo-2", "combo-3"],
+    [{"move": 6}, "combo-1", {"move": 6}, "combo-2", "combo-3"],
     ["combo-2", "combo-1"],
     ["combo-4", "combo-5", "combo-6", {"quick": "combo-7"}],
     ["combo-6", "combo-5", "combo-4"],
     ["combo-1", "combo-2", "combo-3"],
     ["combo-2", "combo-1"],
-    [{"move": 3}, "combo-1", {"move": 3}, "combo-2", {"move": 3}, "combo-3"],
+    [{"move": 6}, "combo-1", {"move": 6}, "combo-2", {"move": 6}, "combo-3"],
     ["combo-6", "combo-5", "combo-4"],
     [
-      {"move": 3}, "uppercut-1", {"move": 3}, "uppercut-2", {"move": 3}, "uppercut-3", "uppercut-4",
+      {"move": 6}, "uppercut-1", {"move": 6}, "uppercut-2", {"move": 6}, "uppercut-3", "uppercut-4",
       {"quick": "uppercut-5"}
     ],
     ["combo-6", "combo-5", "combo-4"],
     [
-      {"move": 3}, "combo-8", {"move": 3}, "combo-9", {"move": 3}, "combo-10", "combo-11", "combo-12",
+      {"move": 6}, "combo-8", {"move": 6}, "combo-9", {"move": 6}, "combo-10", "combo-11", "combo-12",
       "combo-13"
     ],
     [
-      {"move": 3}, "combo-8", {"move": 3}, "combo-9", {"move": 3}, "combo-14", "combo-15", "combo-16",
+      {"move": 6}, "combo-8", {"move": 6}, "combo-9", {"move": 6}, "combo-14", "combo-15", "combo-16",
       "combo-17"
     ],
     ["combo-6", "combo-5", "combo-4"],
     ["combo-4", "combo-5", "combo-6", {"quick": "combo-7"}],
     ["combo-6", "combo-5", "combo-4"],
-    [{"move": 3}, "combo-1", {"move": 3}, "combo-2", "combo-3"],
+    [{"move": 6}, "combo-1", {"move": 6}, "combo-2", "combo-3"],
     ["combo-18", "combo-19", "combo-20", "combo-21", "combo-22"],
     ["combo-21", "combo-20", "combo-19", "combo-18"]
   ],
   "combo-2": [
     ["combo-4", "combo-5", "combo-6", {"quick": "combo-7"}],
     ["combo-6", "combo-5", "combo-4"],
-    [{"move": 3}, "combo-1", {"move": 3}, "combo-2", "combo-3"],
+    [{"move": 6}, "combo-1", {"move": 6}, "combo-2", "combo-3"],
     ["combo-18", "combo-19", "combo-20", "combo-21", "combo-22"],
     ["combo-21", "combo-20", "combo-19", "combo-18"]
   ],
   "combo-3": [
-    [
-      "combo-3-1", {"move": 4}, "combo-3-2", {"move": 4}, "combo-3-3", {"move": 4}, "combo-3-4",
-      {"move": 3}, "combo-3-5"
-    ],
+    ["combo-3-1", {"move": 8}, {"move": 8}, "combo-3-3", {"move": 8}, {"move": 6}, "combo-3-5"],
     ["combo-3-4", "combo-3-3", "combo-3-2", "combo-3-1"]
   ],
   "high-kick": [["combo-9", "combo-11", "combo-13"], ["combo-12", "combo-11", "combo-10", "combo-9", "combo-8"]],
@@ -105,12 +102,12 @@
   "knee": [
     ["knee-1", "knee-2", "knee-3"],
     ["knee-2", "knee-1"],
-    [{"move": 2}, "knee-4", {"move": 2}, "combo-3-5", "knee-5"],
-    [{"move": 2}, "knee-6", {"move": 2}, "knee-7", {"move": 2}, "knee-8", {"move": 2}, "knee-9", "knee-10"],
-    [{"move": 2}, "knee-9", {"move": 2}, "knee-8", {"move": 2}, "knee-7", {"move": 2}, "knee-6", "knee-5"],
+    [{"move": 4}, "knee-4", {"move": 4}, "combo-3-5", "knee-5"],
+    [{"move": 4}, "knee-6", {"move": 4}, "knee-7", {"move": 4}, "knee-8", {"move": 4}, "knee-9", "knee-10"],
+    [{"move": 4}, "knee-9", {"move": 4}, "knee-8", {"move": 4}, "knee-7", {"move": 4}, "knee-6", "knee-5"],
     ["combo-3-5", "knee-4", "knee-3", "knee-2", "knee-1"],
     [
-      "combo-3-1", {"move": 4}, "combo-3-2", {"move": 4}, "combo-3-3", {"move": 4}, "combo-3-4", {"move": 3},
+      "combo-3-1", {"move": 8}, "combo-3-2", {"move": 8}, "combo-3-3", {"move": 8}, "combo-3-4", {"move": 6},
       "combo-3-5"
     ],
     ["combo-3-4", "combo-3-3", "combo-3-2", "combo-3-1"]
@@ -129,6 +126,8 @@
       "roundhouse-1", "roundhouse-2", "roundhouse-3", "combo-3-1", "combo-3-2", "combo-3-3",
       "combo-3-4", {"quick": "combo-3-5"}
     ],
+    ["roundhouse-1", "roundhouse-2", "roundhouse-3"],
+    ["combo-3-1", "combo-3-2", "combo-3-3", "combo-3-4", {"quick": "combo-3-5"}],
     ["roundhouse-1", "roundhouse-2", "roundhouse-3"]
   ],
   "jump": [["jump-1", "jump-2", "jump-3"]],

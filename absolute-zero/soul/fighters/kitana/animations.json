@@ -58,17 +58,17 @@
     ["low-punch-3", "high-punch-4", {"go": ["high-punch", 0, 2]}]
   ],
   "combo": [
-    [{"move": 2.5}, "combo-1", {"move": 2.5}, "combo-2", "combo-3", "combo-4"],
+    [{"move": 5}, "combo-1", {"move": 5}, "combo-2", "combo-3", "combo-4"],
     ["combo-4", "combo-3", "combo-2", "combo-1"],
-    ["combo-5", {"move": 4}, "combo-6", {"move": 4}, "combo-7", "combo-8"],
-    [{"move": 4}, "combo-1", {"move": 4}, "combo-2", "combo-3", "combo-4"],
-    ["combo-5", {"move": 4}, "combo-6", {"move": 4}, "combo-7", "combo-8"],
+    ["combo-5", {"move": 8}, "combo-6", {"move": 8}, "combo-7", "combo-8"],
+    [{"move": 8}, "combo-1", {"move": 8}, "combo-2", "combo-3", "combo-4"],
+    ["combo-5", {"move": 8}, "combo-6", {"move": 8}, "combo-7", "combo-8"],
     ["high-punch-1", "uppercut-6"],
-    ["combo-9", {"move": 4}, "combo-10", {"move": 4}, "combo-11"],
+    ["combo-9", {"move": 8}, "combo-10", {"move": 8}, "combo-11"],
     ["combo-9", "combo-12"],
-    [{"move": 4}, "combo-11", {"move": 4}, "combo-13", {"move": 4}, "combo-14", {"move": 4}, "combo-15"],
-    [{"move": 4}, "combo-16", {"move": 4}, "combo-17", {"move": 4}, "combo-18", {"move": 4}, "combo-10"],
-    [{"move": 4}, "combo-11", {"move": 4}, "combo-13", {"move": 4}, "combo-14", {"move": 4}, "combo-15"],
+    [{"move": 8}, "combo-11", {"move": 8}, "combo-13", {"move": 8}, "combo-14", {"move": 8}, "combo-15"],
+    [{"move": 8}, "combo-16", {"move": 8}, "combo-17", {"move": 8}, "combo-18", {"move": 8}, "combo-10"],
+    [{"move": 8}, "combo-11", {"move": 8}, "combo-13", {"move": 8}, "combo-14", {"move": 8}, "combo-15"],
     ["combo-9", "combo-12"]
   ],
   "high-kick": [
@@ -82,11 +82,14 @@
   "knee": [
     ["knee-1", "knee-2", "knee-3"],
     ["knee-2", "knee-1"],
-    [{"move": 3}, "knee-4", {"move": 3}, "knee-5", "knee-6"],
-    [{"move": 4}, "knee-1", {"move": 4}, "knee-7", {"move": 4}, "knee-8", {"move": 4}, "knee-9"],
+    [{"move": 6}, "knee-4", {"move": 6}, "knee-5", "knee-5", "knee-6"],
     [
-      {"move": 2.5}, "knee-10", {"move": 2.5}, "knee-11", {"move": 2.5}, "knee-2", {"move": 2.5}, "knee-12",
-      {"quick": "knee-13"}
+      {"move": 8}, "knee-1", {"move": 8}, "knee-7", "knee-7", {"move": 8}, "knee-8", {"move": 8}, "knee-9",
+      "knee-9"
+    ],
+    [
+      {"move": 5}, "knee-10", {"move": 5}, "knee-11", "knee-11", {"move": 5}, "knee-2", {"move": 5},
+      "knee-12", "knee-12", {"quick": "knee-13"}
     ],
     ["knee-12", "knee-2", "knee-11", "knee-10"],
     ["knee-8", "knee-7", "knee-1"]

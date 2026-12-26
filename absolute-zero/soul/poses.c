@@ -229,6 +229,27 @@ typedef struct {
 static const double WAIST = .45, NECK = .14;
 enum { SEAM = 4 }; /* the body fades into the legs in so many rows on both sides */
 
+/* Takes away what is left of other parts: specks, and pieces that hang in the
+ * air behind him, like the foot of a leg that isn't there any more. */
+static void tidy(Easel *e, Cutout *c, double behind)
+{
+    enum { SPECK = 2 };
+    const Cutout all = cutout_cut(e, c, (Extent){0, 0, c->width, c->height});
+    Cutout rest = cutout_cut(e, c, (Extent){0, 0, c->width, c->height}), body = {0};
+    int most_dots = 0;
+    memset(c->dots, 0, c->dots ? (size_t)c->width * (size_t)c->height : 0);
+    for (int i = 0; all.dots && rest.dots && i < all.width * all.height; ++i) {
+        if (!rest.dots[i]) continue;
+        const Cutout piece = cutout_lift(e, &rest, i % all.width, i / all.width);
+        if (!piece.dots) return;
+        int dots = 0;
+        for (int k = 0; k < all.width * all.height; ++k) dots += piece.dots[k] != 0;
+        if (dots > most_dots) most_dots = dots, body = piece;
+        if (dots > SPECK && cutout_extent(&piece).right > behind) cutout_paste(c, &piece, 0, 0);
+    }
+    cutout_paste(c, &body, 0, 0);
+}
+
 static Runner runner(Easel *e, Cutout body)
 {
     static const uint8_t threshold[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
@@ -281,6 +302,7 @@ static Runner runner(Easel *e, Cutout body)
             stays |= behind_y > waist - 4 && x <= behind_x + 6 && y <= behind_y + 5;
             if (dot && stays) cutout_set(&r.upper, x, y, dot);
         }
+    tidy(e, &r.upper, left);
     /* A forearm in the row of the waist would push the legs aside. */
     r.hips = r.waist.x;
     if (fabs(r.fist.y - waist) <= 4) {
@@ -640,6 +662,7 @@ static void climb(Job *j, const char *name, const Json *plan)
         Cutout whole_body = cutout_new(e, pad.width + legs.width + 40, pad.height + legs.height + 40);
         cutout_paste(&whole_body, &legs, whole(waist.x + hang.x - hips), whole(waist.y + hang.y) - SEAM);
         cutout_paste(&whole_body, &pad, 0, 0);
+        tidy(e, &whole_body, 0);
         Extent kept;
         const Cutout done = cutout_trim(e, &whole_body, &kept);
         keep(j, name, (unsigned)i + 1, &done, waist.x + fist.x - kept.left, done.height - feet);
