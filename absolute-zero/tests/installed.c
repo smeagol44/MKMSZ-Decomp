@@ -62,7 +62,8 @@ int main(int argc, char **argv)
     Desk *d = &shell.desk;
     Hub *h = &d->hub;
     CHECK(shell.front.screen == SCREEN_MAIN && shell.rom && strstr(shell.rom, "mythologies.azr"));
-    if (argc == 3) {
+    const bool watch = !strcmp(argv[1], "watch");
+    if (argc == 3 && !watch) {
         CHECK(!strcmp(argv[1], "independent") && !h->installed && !d->donor);
         desk_enter(d, HUB_SOUL);
         desk_import(d, argv[2]);
@@ -73,20 +74,32 @@ int main(int argc, char **argv)
     CHECK(shell.chime.clip[CUE_PICK] && shell.chime.clip[CUE_BACK] &&
           (shell.chime.frames[CUE_PICK] != shell.chime.frames[CUE_BACK] ||
            memcmp(shell.chime.clip[CUE_PICK], shell.chime.clip[CUE_BACK], 4 * shell.chime.frames[CUE_PICK])));
-    if (!strcmp(argv[1], "watch")) {
+    if (watch) {
+        /* Optional presentation rate for cold exchange between test builds.
+         * The default installation test still observes each completed tick. */
+        const int hz = argc == 3 ? SDL_atoi(argv[2]) : STAGE_HZ;
+        CHECK(hz >= STAGE_HZ && hz <= 1000);
         for (int i = 0; i < 4; ++i) {
             char path[40];
             SDL_snprintf(path, sizeof path, "check%d.azclip", i);
             Clip *clip = clip_load(path);
-            CHECK(clip && clip->info.ticks == 840);
+            CHECK(clip && clip->info.ticks == 840 && (int)clip->info.start.mode == i);
+            if (i == PLAY_STOCK) CHECK(!watch_open("absent.azr", NULL, NULL, clip, true) &&
+                                       strstr(SDL_GetError(), "Install the game"));
             if (i == PLAY_RANDOMIZER) CHECK(!watch_open(shell.rom, NULL, d->roster, clip, true));
             Play *game = watch_open(shell.rom, d->donor, d->roster, clip, true);
             CHECK(game);
             Frame frame = {0};
-            for (unsigned tick = 391; tick <= 840; ++tick) {
-                CHECK(watch_reach(game, tick, 1, &frame));
-                CHECK(frame.stage && !frame.stage->misses);
+            for (unsigned n = 0; ; ++n) {
+                unsigned time = n * STAGE_HZ;
+                unsigned tick = clip_first(clip) + 1 + time / (unsigned)hz;
+                if (tick > clip->info.ticks) break;
+                double alpha = argc == 3 ? (double)(time % (unsigned)hz) / hz : 1;
+                CHECK(watch_reach(game, tick, alpha, &frame));
+                CHECK(frame.stage && !frame.stage->misses && frame.stage->state->step == tick);
             }
+            printf("%s at %d Hz: %u checks matched, last %08x\n", path, hz, clip->info.ticks - clip_first(clip),
+                   clip->check[(clip->info.ticks - 1) % CLIP_WINDOW]);
             play_close(game);
             clip_free(clip);
         }
