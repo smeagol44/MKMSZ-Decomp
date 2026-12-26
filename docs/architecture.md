@@ -106,12 +106,15 @@ The encounter still determines whom those actions can target.
   runs one simulation and records logical masks. Playback reconstructs
   from the starting rules, fighter identities, edits and input history.
   Only the live session needs devices.
-- [Arena](../absolute-zero/game/arena.h) owns layouts and deterministic
-  scoring, traps, drops and belts. [Fighters](../absolute-zero/soul/fighters.c)
-  binds those rules to a private stage, installs contact rows and resolves
-  reactions for both actors. The renderer reads the resulting state.
-  Scenery for the two non-Temple arenas comes from isolated stage samples.
-  No campaign or connected world supplies match progress.
+- [Arena](../absolute-zero/game/arena.h) owns layouts, match rules, scoring,
+  drops and belts. [Environment](../absolute-zero/game/environment.h) advances
+  a mechanism against both bodies and returns contacts without changing lives.
+  [Fighters](../absolute-zero/soul/fighters.c) installs stage contact rows,
+  runs the resident terrain and reaction paths, and applies both outcomes.
+  [Queue](../absolute-zero/game/queue.c) assembles the original models from
+  disposable installed stage samples and projects the same simulation poses.
+  See [arena recovery](campaigns/gemini/arenas.md) for replay boundaries and
+  single-player assumptions. Campaign saves remain outside the match.
 
 See [fighter ownership](soul-instances.md#gemini-ii) for the command and
 targeting boundaries that matter to cooperative play.

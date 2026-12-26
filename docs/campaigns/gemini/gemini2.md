@@ -5,6 +5,10 @@
 · [Architecture](../../architecture.md#local-play) ·
 [Earlier combat findings](stabilization.md) · [Verification policy](../../engineering/verification.md).
 
+[Arena fidelity](arenas.md) continues this work in PR #221. The layouts,
+hazard rules and replay revision below describe #220 and remain relevant
+to playback of older matches.
+
 Two players can practice in Training or play a match from Play → Versus.
 Both use the same 30 Hz simulation, independently of presentation. Play
 remains local. No change to the matching reference, campaign allegiance,
