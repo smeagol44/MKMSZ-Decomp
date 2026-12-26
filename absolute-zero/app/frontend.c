@@ -110,6 +110,7 @@ void front_refresh(Front *f)
         if (f->behind != SCREEN_PAUSE) {
             add(f, ITEM_ROM, "Reinstall Mythologies");
             add(f, ITEM_TRILOGY, f->hub->installed ? "Reinstall Trilogy" : "Install Trilogy");
+            add(f, ITEM_DIAGNOSTICS, "Export diagnostics");
         }
         add(f, ITEM_BACK, "Back");
         break;
@@ -190,6 +191,7 @@ const char *front_note(const Front *f)
     case ITEM_PRESET: return "Choose with left and right. Apply to reset all options while keeping your player name.";
     case ITEM_READ_PLAYER: return "Open or drop a single player file to replace this draft. The original file stays untouched.";
     case ITEM_EXPORT_PLAYER: return "Write a new file in your Archipelago folder. Give that YAML to the host before generation.";
+    case ITEM_DIAGNOSTICS: return "Save a local report. No upload.";
     case ITEM_PLAYERS_FOLDER: return "Find exported YAML files in your AbsoluteZero data folder, under Archipelago.";
     case ITEM_SOUL: return "Scriptable Object & Unit Loader: import characters and manage them";
     case ITEM_SETTING: return setting_note(f->prefs, f->rows[f->selected].setting);
@@ -576,6 +578,7 @@ static void activate(Front *f)
         else f->request = REQUEST_DIALOG;
         break;
     case ITEM_EXPORT_PLAYER: f->request = REQUEST_EXPORT_PLAYER; break;
+    case ITEM_DIAGNOSTICS: f->request = REQUEST_DIAGNOSTICS; break;
     case ITEM_PLAYERS_FOLDER: f->request = REQUEST_PLAYERS_FOLDER; break;
     case ITEM_SOUL: go_in(f, HUB_SOUL); break;
     case ITEM_EXTRAS:
@@ -734,7 +737,7 @@ Box front_box(const Front *f, int row)
         const float pitch = SDL_min(49.f, 492.f / (float)f->count);
         return (Box){78, 106 + pitch * y, 674, pitch - 3};
     }
-    case SCREEN_OPTIONS: return (Box){80, 206 + 58 * y, 470, 50};
+    case SCREEN_OPTIONS: return (Box){80, 190 + 52 * y, 470, 48};
     case SCREEN_BINDS: return (Box){184, 109 + 34.5f * y, 912, 32};
     case SCREEN_PAUSE:
     case SCREEN_LEAVE: return (Box){424, 308 + 58 * y, 432, 50};

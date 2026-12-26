@@ -7,6 +7,17 @@ char *join_path(const char *folder, const char *name)
     return SDL_asprintf(&path, "%s%s", folder, name) < 0 ? NULL : path;
 }
 
+bool open_directory(const char *path)
+{
+    char *url = NULL;
+    SDL_asprintf(&url, "file://%s%s", *path == '/' ? "" : "/", path);
+    for (char *p = url; p && *p; ++p)
+        if (*p == '\\') *p = '/';
+    bool ok = url && SDL_OpenURL(url);
+    SDL_free(url);
+    return ok;
+}
+
 bool replace_file(const char *path, const void *data, size_t size)
 {
     char *pending = join_path(path, ".tmp");

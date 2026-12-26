@@ -4,6 +4,8 @@
 #include "resources.h"
 #include "save_file.h"
 #include "starter.h"
+#include <byward/diagnostics.h>
+#include <byward/files.h>
 #include <string.h>
 
 enum { FIRST_REPEAT = 380, NEXT_REPEAT = 90 };
@@ -524,11 +526,20 @@ Play *shell_menu(Shell *s)
         Present shown = present(s->renderer, draw_frame, &f, NULL);
         if (shown == PRESENT_FAILED) {
             s->failed = true;
+            diagnostics_failure("menu presentation");
             play_close(game);
             return NULL;
         }
         switch (r) {
         case REQUEST_DIALOG: open_dialog(s, false); break;
+        case REQUEST_DIAGNOSTICS:
+            s->front.good = diagnostics_export();
+            if (s->front.good) open_directory(diagnostics_directory());
+            SDL_strlcpy(s->front.notice, s->front.good
+                        ? "Saved diagnostics/diagnostics.txt locally. Review it before sharing."
+                        : "Cannot save diagnostics. Check permissions and other running copies.",
+                        sizeof s->front.notice);
+            break;
         case REQUEST_READ_PLAYER:
         case REQUEST_EXPORT_PLAYER:
         case REQUEST_PLAYERS_FOLDER: player_file(&s->front, r, s->profile.folder); break;
@@ -562,6 +573,7 @@ Play *shell_menu(Shell *s)
             else {
                 char reason[sizeof s->desk.hub.notice];
                 SDL_strlcpy(reason, SDL_GetError(), sizeof reason);
+                diagnostics_failure("story load");
                 uint8_t *check = s->temporary ? NULL : resources_load(s->rom, MYTHOLOGIES);
                 const char *problem = s->temporary ? rom_problem(s->rom) :
                                       check ? NULL : "Resources unavailable. Choose your ROM to reinstall.";

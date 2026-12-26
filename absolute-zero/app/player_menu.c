@@ -125,12 +125,7 @@ void player_file(Front *f, Request request, const char *folder)
     char *path = folder ? join_path(folder, "Archipelago/") : NULL;
     f->good = path && SDL_CreateDirectory(path);
     if (f->good && request == REQUEST_PLAYERS_FOLDER) {
-        char *url = NULL;
-        SDL_asprintf(&url, "file://%s%s", *path == '/' ? "" : "/", path);
-        for (char *p = url; p && *p; ++p)
-            if (*p == '\\') *p = '/';
-        f->good = url && SDL_OpenURL(url);
-        SDL_free(url);
+        f->good = open_directory(path);
     } else if (f->good) f->good = write_player(f, path);
     if (!f->good && !*f->notice) SDL_strlcpy(f->notice, "Check your Archipelago folder and permissions.", sizeof f->notice);
     SDL_free(path);
