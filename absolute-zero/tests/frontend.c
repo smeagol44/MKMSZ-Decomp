@@ -47,6 +47,15 @@ static bool settings(void)
     }
     /* Assignments as well, and no two actions share an input. */
     Controls *c = &p.prefs.controls;
+    CHECK(c->key[BIND_REPLAY] == SDL_SCANCODE_F6 && c->pad[BIND_REPLAY] == SDL_GAMEPAD_BUTTON_RIGHT_STICK);
+    const char legacy[] = "key.run=F6\npad.run=rightstick\n";
+    CHECK(SDL_SaveFile("settings.ini", legacy, sizeof legacy - 1));
+    Profile prior;
+    profile_open(&prior, SDL_strdup("./"));
+    CHECK(prior.prefs.controls.key[BIND_RUN] == SDL_SCANCODE_F6 && prior.prefs.controls.key[BIND_REPLAY] == SDL_SCANCODE_UNKNOWN);
+    CHECK(prior.prefs.controls.pad[BIND_RUN] == SDL_GAMEPAD_BUTTON_RIGHT_STICK && prior.prefs.controls.pad[BIND_REPLAY] == PAD_NONE);
+    profile_close(&prior);
+    CHECK(bind_set(c, BIND_REPLAY, false, SDL_SCANCODE_F7) && bind_set(c, BIND_REPLAY, true, SDL_GAMEPAD_BUTTON_LEFT_STICK));
     CHECK(bind_set(c, BIND_BLOCK, false, SDL_SCANCODE_A) && c->key[BIND_HIGH_PUNCH] == SDL_SCANCODE_SPACE);
     CHECK(bind_set(c, BIND_RUN, true, PAD_RIGHT_TRIGGER) && c->pad[BIND_USE] == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
     CHECK(!bind_set(c, BIND_RUN, false, SDL_SCANCODE_ESCAPE) && !bind_set(c, BIND_RUN, true, SDL_GAMEPAD_BUTTON_START));
@@ -465,6 +474,9 @@ static bool menus(void)
     CHECK(press(&f, NAV_ACCEPT, (Screen)(SCREEN_PAGE + PAGE_GAME)));
     CHECK(press(&f, NAV_BACK, SCREEN_OPTIONS));
     CHECK(press(&f, NAV_BACK, SCREEN_PAUSE));
+    front_nav(&f, NAV_DOWN);
+    front_nav(&f, NAV_ACCEPT);
+    CHECK(f.screen == SCREEN_PAUSE && front_take(&f) == REQUEST_SAVE_REPLAY);
     /* Giving up a game takes a second, separate choice. */
     front_nav(&f, NAV_DOWN);
     CHECK(press(&f, NAV_ACCEPT, SCREEN_LEAVE) && f.rows[f.selected].item == ITEM_BACK);

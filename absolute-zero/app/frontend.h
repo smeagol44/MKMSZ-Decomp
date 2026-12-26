@@ -44,6 +44,7 @@ typedef enum {
     REQUEST_LOAD,    /* open the game while the splash covers it */
     REQUEST_START,
     REQUEST_RESUME,
+    REQUEST_SAVE_REPLAY,
     REQUEST_TITLE, /* give up the running game */
     REQUEST_EXIT
 } Request;
@@ -73,6 +74,7 @@ typedef enum {
     ITEM_DIAGNOSTICS,
     ITEM_BACK,
     ITEM_RESUME,
+    ITEM_SAVE_REPLAY,
     ITEM_TITLE
 } Item;
 typedef struct {

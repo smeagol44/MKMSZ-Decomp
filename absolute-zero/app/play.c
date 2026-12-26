@@ -34,12 +34,20 @@ struct Play {
     PlaySource source;
     History *history;
     Clip *record;
+    bool requested;
     ClipRules rules;
     uint32_t check;
     bool replay, campaign, resume, offline, over;
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
 };
+
+bool play_requested_clip(Play *p)
+{
+    bool requested = p && p->requested;
+    if (p) p->requested = false;
+    return requested;
+}
 
 const Clip *play_clip(const Play *p)
 {
@@ -419,6 +427,7 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
     while (clock->tick < target) {
         unsigned pressed = 0;
         unsigned held = p->replay ? 0 : session_input(session, &pressed);
+        if (pressed & SAVE_REPLAY_BUTTON) p->requested = true;
         uint16_t buttons = p->replay ? campaign_pad((unsigned)clock->tick) : play_buttons(held | pressed);
         /* The original turns pages with Use and Turn only. */
         if (!p->replay && (held | pressed) & (HIGH_PUNCH | LOW_PUNCH | HIGH_KICK | LOW_KICK) && stage_reading(p->stage))

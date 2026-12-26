@@ -28,6 +28,7 @@ typedef struct {
     unsigned cap;
     bool overlay, blend, pad, can_drop;
     Meter meter;
+    const char *toast;
 } Frame;
 
 #ifdef __cplusplus

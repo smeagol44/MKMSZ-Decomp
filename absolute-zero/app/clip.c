@@ -403,6 +403,7 @@ bool clip_store(const Clip *clip, const char *path)
 
 struct ClipWriter {
     Clip snapshot;
+    Still *still;
     char *path;
     SDL_Thread *thread;
 };
@@ -410,7 +411,9 @@ struct ClipWriter {
 static int SDLCALL write_clip(void *context)
 {
     ClipWriter *writer = context;
-    return clip_store(&writer->snapshot, writer->path) ? 0 : 1;
+    if (!clip_store(&writer->snapshot, writer->path)) return 1;
+    preview_save(writer->path, writer->still);
+    return 0;
 }
 
 bool clip_finished(ClipWriter *writer, bool wait, bool *ok)
@@ -419,6 +422,7 @@ bool clip_finished(ClipWriter *writer, bool wait, bool *ok)
     int status = 1;
     if (writer->thread) SDL_WaitThread(writer->thread, &status);
     *ok = status == 0;
+    SDL_free(writer->still);
     SDL_free(writer->snapshot.events);
     SDL_free(writer->snapshot.pad);
     SDL_free(writer->path);
@@ -426,7 +430,7 @@ bool clip_finished(ClipWriter *writer, bool wait, bool *ok)
     return true;
 }
 
-ClipWriter *clip_write(const Clip *c, const char *directory)
+ClipWriter *clip_write(const Clip *c, const char *directory, const QueueView *view)
 {
     if (!c || !c->info.ticks || c->failed || !directory || !SDL_CreateDirectory(directory)) return NULL;
     ClipWriter *writer = SDL_calloc(1, sizeof *writer);
@@ -449,6 +453,7 @@ ClipWriter *clip_write(const Clip *c, const char *directory)
     if (s->pad && (!m || s->events) && writer->path) {
         memcpy(s->pad, c->pad, n);
         if (m) memcpy(s->events, c->events, m);
+        writer->still = preview_take(view);
         writer->thread = SDL_CreateThread(write_clip, "Save replay", writer);
         if (writer->thread) return writer;
     }

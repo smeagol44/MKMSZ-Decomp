@@ -127,6 +127,7 @@ void front_refresh(Front *f)
         add(f, ITEM_RESUME, "Resume");
         add(f, ITEM_CONTROLS, "Controls");
         add(f, ITEM_OPTIONS, "Options");
+        add(f, ITEM_SAVE_REPLAY, "Save Replay");
         add(f, ITEM_TITLE, f->leave_label ? f->leave_label : "Main menu");
         break;
     case SCREEN_LEAVE:
@@ -626,6 +627,7 @@ static void activate(Front *f)
         go(f, SCREEN_ROM);
         break;
     case ITEM_BACK: leave(f); break;
+    case ITEM_SAVE_REPLAY: f->request = REQUEST_SAVE_REPLAY; break;
     case ITEM_RESUME: f->request = REQUEST_RESUME; break;
     case ITEM_TITLE:
         if (f->screen == SCREEN_LEAVE) f->request = REQUEST_TITLE;
@@ -738,7 +740,7 @@ Box front_box(const Front *f, int row)
         return (Box){78, 106 + pitch * y, 674, pitch - 3};
     }
     case SCREEN_OPTIONS: return (Box){80, 190 + 52 * y, 470, 48};
-    case SCREEN_BINDS: return (Box){184, 109 + 34.5f * y, 912, 32};
+    case SCREEN_BINDS: return (Box){184, 109 + 33.f * y, 912, 31};
     case SCREEN_PAUSE:
     case SCREEN_LEAVE: return (Box){424, 308 + 58 * y, 432, 50};
     case SCREEN_MAIN:

@@ -102,6 +102,7 @@ int main(int argc, char **argv)
     bool overflow = !strcmp(argv[3], "overflow");
     Session run;
     session_open(&run);
+    ClipWriter *writers[2] = {0};
     unsigned held = 0;
     Frame frame = {0};
     for (unsigned i = 0; i < (overflow ? 1560u : 840u); ++i) {
@@ -113,17 +114,34 @@ int main(int argc, char **argv)
         held = now;
         if (!corrupt && !overflow && (i == 402 || i == 680))
             CHECK(clip_store(play_clip(game), i == 402 ? "early.azclip" : "long.azclip"));
+        if (!corrupt && !overflow && i == 390) {
+            CHECK(clock_input(&run.clock, (Input){clock_ns(&run.clock, i), KEYS, SAVE_REPLAY_BUTTON, true}));
+        }
         if (corrupt && i == 379) put32(stage_machine(f.stage), 0x8021b988, 0x10000000);
         if (!play_advance(game, &run, clock_ns(&run.clock, i + 1), true, &frame)) {
             CHECK(corrupt && i == 385 && strstr(SDL_GetError(), "address 9021b910"));
             stopped = true;
             break;
         }
+        bool request = play_requested_clip(game);
+        CHECK(request == (!overflow && i == 390));
+        if (request) {
+            for (unsigned n = 0; n < 2; ++n) {
+                uint64_t start = SDL_GetTicksNS();
+                writers[n] = clip_write(play_clip(game), "replays/", frame.stage->queue);
+                CHECK(writers[n]);
+                printf("save snapshot %.2f ms\n", (double)(SDL_GetTicksNS() - start) / 1e6);
+            }
+        }
     }
     CHECK(stopped == corrupt);
     if (!stopped) CHECK(diagnostics_export());
     SDL_SetError("private-token");
     play_close(game);
+    if (!overflow && !corrupt) for (unsigned i = 0; i < 2; ++i) {
+        bool ok;
+        CHECK(clip_finished(writers[i], true, &ok) && ok);
+    }
     randomizer_close(f.engine);
     character_close(jax);
     SDL_free(f.rom);

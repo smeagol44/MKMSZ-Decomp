@@ -28,6 +28,7 @@ typedef struct {
 Play *play_from(const char *path, const char *folder, const PlaySource *source, bool muted);
 bool campaign_verify(const char *path);
 void play_close(Play *game);
+bool play_requested_clip(Play *game);
 const Clip *play_clip(const Play *game);
 /* Sound only. The caller stops passing time to play_advance. */
 void play_pause(Play *game, bool pause);

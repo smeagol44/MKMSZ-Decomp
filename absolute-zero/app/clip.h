@@ -3,6 +3,7 @@
 
 #include "incident.h"
 #include "run.h"
+#include "preview.h"
 #include <byward/soul.h>
 
 /* A clip always starts at a reproducible game entry. The prefix is only
@@ -61,6 +62,6 @@ bool clip_store(const Clip *clip, const char *path);
 
 /* The writer owns a snapshot. The live game can change or end immediately. */
 typedef struct ClipWriter ClipWriter;
-ClipWriter *clip_write(const Clip *clip, const char *directory);
+ClipWriter *clip_write(const Clip *clip, const char *directory, const QueueView *view);
 bool clip_finished(ClipWriter *writer, bool wait, bool *ok);
 #endif
