@@ -734,6 +734,12 @@ static int versus_test(Shell *s)
                 CHECK(f.duel.phase == VS_FIGHT && f.duel.env.plunging == 3 && !f.duel.ko);
             if (arena == VS_GARDENS && tick == 155)
                 CHECK(f.duel.phase == VS_BREAK_TIME && f.duel.ko == 3 && f.duel.fall == 3);
+            /* At zero blend the last swing pose would leave both players
+             * standing under open air after a scored double crush. */
+            if (arena == VS_FOUNDRY && tick == 92) {
+                CHECK(f.duel.ko == 3 && f.duel.env.device[1].phase == HAMMER_HIT);
+                CHECK(f.stage->queue && f.stage->queue->cut);
+            }
             if (arena == VS_FOUNDRY && tick == 100)
                 CHECK(f.duel.ko == 3 && !f.players[0].hp && !f.players[1].hp && f.duel.env.device[1].phase == 16);
             if (f.duel.phase == VS_FINISHED) break;

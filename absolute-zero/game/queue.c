@@ -753,12 +753,22 @@ void queue_sample(Queue *q, Stage *stage)
     anchors(s, b);
     q->out.cut = !a->visible || !b->visible || a->stage != b->stage || a->objects != b->objects ||
                  fabsf(b->view.move[0] - a->view.move[0]) > 128 || fabsf(b->view.move[1] - a->view.move[1]) > 128;
+    const bool assembled = q->look.art && q->look.art->models;
+    /* Damage, sound and sprite changes are discrete. On the contact tick
+     * present the striking pose too, even at zero interpolation. Leave the
+     * approach and untouched mechanisms smooth on all other ticks. */
+    if (assembled) {
+        const Environment *now = &q->look.art->models->sample;
+        for (int i = 0; i < MECHANISMS; ++i) {
+            const Mechanism *m = now->device + i, *old = a->env.device + i;
+            if ((m->hit & ~old->hit) || (m->killed & ~old->killed)) q->out.cut = true;
+        }
+    }
     q->zoomed = q->out.cut ? 0 : a->view.focal - b->view.focal;
     unsigned brightness = stage->mode == CAMPAIGN_REFERENCE ? 128 : half_at(s, 0x800c1f80);
     if (q->look.local && b->visible)
         b->depth = (int32_t)word_at(s, word_at(s, 0x2e73dc) + 0x34) >> 8;
     landscape(q, b);
-    const bool assembled = q->look.art && q->look.art->models;
     if (assembled) assembly(q, b, a, false);
     else if (q->look.art) platforms(q, b, a);
     q->edges = q->look.edges && !stage->host.state.inventory;
