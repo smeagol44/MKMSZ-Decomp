@@ -49,7 +49,7 @@ void card(const Style &s, const Card &item, int offset, float slide, bool chosen
         const auto hero = s.name(label);
         s.words({x, bottom + size}, size, fade(edge, a), s.clip(hero, size, w - 12), FACE_PLAIN, .5f);
         std::string caption = stage ? stage->name : "Ending";
-        if (info.simulation == VERSUS_REVISION) caption = std::string("Versus   /   ") + arenas[info.arena].name;
+        if (clip_versus(info.simulation)) caption = std::string("Versus   /   ") + arenas[info.arena].name;
         else if (info.local) caption = "Training   /   Two players";
         if (!training) {
             caption += "   /   ";

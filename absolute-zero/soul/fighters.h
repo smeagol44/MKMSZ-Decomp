@@ -12,7 +12,7 @@ typedef struct {
     uint8_t behavior, enemy_health, player_health, energy, speed, second_energy;
 } Lesson;
 /* Zero outside Training. Version 3 must reconstruct the original room. */
-enum { TRAINING_V3 = 3, TRAINING_V4 = 4, TRAINING_V5 = 5, TRAINING_NOW = 7 };
+enum { TRAINING_V3 = 3, TRAINING_V4 = 4, TRAINING_V5 = 5, TRAINING_V7 = 7, TRAINING_NOW = 9 };
 static inline Lesson lesson_start(unsigned revision)
 {
     Lesson t = {SUB_ZERO, MONK, STILL, UNLIMITED, UNLIMITED, UNLIMITED,

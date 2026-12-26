@@ -260,11 +260,13 @@ Assign another in **Options → Controls → Keys and buttons** or save from pau
 
 Use the same game build when possible. Different builds work if the
 viewer supports the clip's format and simulation. This build reads format 1
-with simulations 1 through 7. Versus uses simulation 6 and saves the
+with simulations 1 through 9. Versus uses simulation 8 and saves the
 match rules, arena, fighters and both logical pads. Current Training uses
-simulation 7 and includes changes made in the room. Device IDs stay on
+simulation 9 and includes changes made in the room. Device IDs stay on
 your computer. Earlier Training clips retain their recorded behavior in
-simulations 3, 4 and 5, including the first two-player builds. Independent
+simulations 3, 4 and 5, including the first two-player builds. The earlier
+Versus and Training readers (6 and 7) preserve the old charge timing and
+projectile reactions. Independent
 Temple opponents still use simulation 3. Keep every
 character used since the beginning of the recording installed, including
 ones you switched away from before the visible part of a clip.

@@ -207,8 +207,10 @@ static bool header(Wire *w, ClipInfo *i)
     ARRAY(magic);
     if (memcmp(magic, "AZR", 3)) return SDL_SetError("This is not an Absolute Zero replay");
     WORD(i->simulation, UINT32_MAX);
-    if (magic[3] != FORMAT || (i->simulation != ORIGINAL && i->simulation != EXPANDED_POOLS && i->simulation != FIGHTERS &&
-                               i->simulation != TRAINING_V4 && i->simulation != TRAINING_V5 && i->simulation != TRAINING_NOW && i->simulation != VERSUS_REVISION))
+    const bool room = i->simulation == FIGHTERS || i->simulation == TRAINING_V4 ||
+                      i->simulation == TRAINING_V5 || i->simulation == TRAINING_V7 ||
+                      i->simulation == TRAINING_NOW || clip_versus(i->simulation);
+    if (magic[3] != FORMAT || (!room && i->simulation != ORIGINAL && i->simulation != EXPANDED_POOLS))
         return SDL_SetError("Incompatible replay version");
     label(w, i->version, sizeof i->version);
     i->when = (int64_t)number(w, (uint64_t)i->when, 8, INT64_MAX);
@@ -222,15 +224,14 @@ static bool header(Wire *w, ClipInfo *i)
     actor(w, &i->hero);
     actor(w, &i->rival);
     if (i->simulation >= TRAINING_V5) {
-        if (i->simulation == VERSUS_REVISION) BYTE(i->arena, VS_ARENAS - 1);
+        if (clip_versus(i->simulation)) BYTE(i->arena, VS_ARENAS - 1);
         BYTE(i->local, 1);
         BYTE(i->first_kind, NATIVE_KINDS - 1);
         BYTE(i->second_kind, NATIVE_KINDS - 1);
         if (!native_fighter(i->first_kind) || !native_fighter(i->second_kind)) w->bad = true;
     }
     if (i->start.mode == PLAY_TRAINING) {
-        if ((i->simulation != FIGHTERS && i->simulation != TRAINING_V4 && i->simulation != TRAINING_V5 && i->simulation != TRAINING_NOW && i->simulation != VERSUS_REVISION) ||
-            (i->simulation < TRAINING_V5 && (*i->hero.id || *i->rival.id)) || i->start.resume || i->start.stage ||
+        if (!room || (i->simulation < TRAINING_V5 && (*i->hero.id || *i->rival.id)) || i->start.resume || i->start.stage ||
             i->stage || i->start.retry || i->start.difficulty != 2) w->bad = true;
     } else if (i->simulation >= TRAINING_V4) w->bad = true;
     else if (i->simulation == FIGHTERS &&
@@ -358,7 +359,7 @@ static void rules(Wire *w, Clip *c)
     if (mode == PLAY_STOCK || mode == PLAY_PRACTICE) return;
     r->extras.independent = c->info.simulation == FIGHTERS;
     if (mode == PLAY_TRAINING) {
-        if (c->info.simulation == VERSUS_REVISION) {
+        if (clip_versus(c->info.simulation)) {
             ARRAY(r->versus.value);
             if (!rule_valid(&r->versus) || r->versus.value[V_ARENA] != c->info.arena || !c->info.local)
                 w->bad = true;
@@ -429,7 +430,7 @@ static void records(Wire *w, Clip *c)
     const bool training = c->info.start.mode == PLAY_TRAINING;
     WORD(c->count, training || c->info.start.mode == PLAY_NETWORK ? MAX_EVENTS : 0);
     const bool pair = c->info.simulation >= TRAINING_V5;
-    if (c->info.simulation == VERSUS_REVISION && c->count != 1) w->bad = true;
+    if (clip_versus(c->info.simulation) && c->count != 1) w->bad = true;
     if (w->bad || (pair ? 4 : 2) * ticks + 4 * (ticks - clip_first(c)) + 5 * c->count > w->length - w->pos) {
         w->bad = true;
         return;
@@ -448,7 +449,7 @@ static void records(Wire *w, Clip *c)
             training_edit(w, &e->edit, pair);
             if (c->info.simulation > TRAINING_V5 && e->edit.lesson.behavior == PLAYER_TWO &&
                 e->edit.drop > VS_PICKUPS) w->bad = true;
-            if (c->info.simulation == VERSUS_REVISION) {
+            if (clip_versus(c->info.simulation)) {
                 const Lesson *t = &e->edit.lesson;
                 if (e->tick || !e->edit.reset || e->edit.drop || t->behavior != PLAYER_TWO ||
                     t->energy != c->rules.versus.value[V_ENERGY] || t->second_energy != t->energy ||

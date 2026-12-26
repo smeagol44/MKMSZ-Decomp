@@ -19,9 +19,10 @@ save format, Randomizer progression, Archipelago protocol or tracker metrics.
 | `f593094` | Rules, selection, match lifecycle, contact geometry, two masks and Versus simulation 6 |
 | `c98882e` | Arena materials and scenery from the installation, world projection, hazards and HUD |
 | `d84e4e2` | Both slots' commands, contact timing, camera, item practice, Training simulation 7, regression checks and packaged guide |
+| `fcea8ef` | Matched the release command clock and resolved launch-tick trades. A private test at this point showed why the new behavior needs separate replay revisions. |
 
-The final change on `gemini/local-versus` aligns release commands with
-the SOUL move clock and resolves the launch-tick trade described below.
+The final change on `gemini/local-versus` separates the new 8 and 9
+recordings from the earlier 6 and 7 playback paths.
 The PR description carries the build revision and final package results
 so those receipts can refer to the exact binaries submitted for review.
 
@@ -154,8 +155,17 @@ No physical IDs, profile, media or network connection are replay inputs.
 | 1 and 2 | Existing campaign, Randomizer and Archipelago paths, retaining their original pool and character dependency handling |
 | 3 and 4 | Historical Training rules, plus the established independent Temple opponent path for 3 |
 | 5 | The first two-player build. Keep its movement, item and command behavior for old recordings. |
-| 6 | Versus. Require one initial reset with both fighters and matching rules. Record two logical masks. |
-| 7 | New Training, including policy changes, second energy, current player controls, belts and quick resets |
+| 6 and 7 | Earlier Versus and Training clips from the gameplay checkpoint. Preserve their charge timing and projectile reaction order. |
+| 8 | Versus. Require one initial reset with both fighters and matching rules. Record two logical masks. |
+| 9 | Current Training, including policy changes, second energy, independent controls, belts and quick resets |
+
+Replaying a two-Jax simulation 7 clip from `d84e4e2` with the new trade
+policy first diverged at tick 91. Its dedicated reader now matches all
+450 checks, as do the three saved simulation 6 matches. A separate live
+Mileena mirror in the Monastery verifies simulation 8. At 19 ticks neither
+fighter spends energy. At 20 both spend it, both projectiles land and
+both end at 128 HP after the two punches and the trade. Keep the
+unversioned intermediate experiment `fcea8ef` out of distribution.
 
 Do not silently apply later changes to an earlier reader. A simulation
 change that affects recorded outcomes needs a new revision or proof that
@@ -184,10 +194,12 @@ For presentation sampling, a private variant of the installed viewer test
 opened the two-Jax clip and three arena clips at 30, 60, 144 and 240 Hz.
 For frame index `n`, advance to `clip_first + 1 + floor(30*n / Hz)`
 with interpolation fraction `(30*n % Hz) / Hz`, stopping at the end.
-Every run matched 450 checks per clip, with final digests `e920dbb9`,
+Every run matched 450 checks per clip. The earlier gameplay checkpoint
+ended at `e920dbb9` for the two-Jax highlight. With the new contact
+handling that ends at `06dd4a38`. The three arena tests retained
 `ecf0afdc`, `de1d1a3b` and `a715d99f` respectively. The four clips
-together took 4.82–5.24 seconds per rate on the Linux worker, with peak
-RSS 148,192 KiB across the processes. This measures reconstruction and
+together took 4.92–5.01 seconds per rate after the change on the Linux
+worker, with peak RSS 148,216 KiB across the processes. This measures reconstruction and
 sampling including cold setup. It does not measure rendering FPS or input
 latency on a player's machine.
 

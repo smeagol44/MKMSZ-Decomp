@@ -254,7 +254,8 @@ static bool human_service(Machine *s, Word pc, const Match *m, Fighters *p, Word
         const unsigned from = half_at(s, source->controller + ACTION);
         const unsigned to = half_at(s, target->controller + ACTION);
         const bool strike = c == source->controller && (from >> 8) == 1 && (to >> 8) == 1;
-        const bool shot = from == 0x603 && to == 0x603 && source->notes.rope_pending != (int32_t)c &&
+        const bool shot = m->training > TRAINING_V7 && from == 0x603 && to == 0x603 &&
+                          source->notes.rope_pending != (int32_t)c &&
                           half_at(s, c + CLASS) == (source == a ? 0x700 : 0x800) &&
                           fighter_owner(s, c, ACT_SHOT) == (unsigned)(source == b);
         if (strike || shot) {
@@ -345,7 +346,8 @@ static bool human_service(Machine *s, Word pc, const Match *m, Fighters *p, Word
             }
         }
         if (down && !id) {
-            if (m->training > TRAINING_V5) act_press_punch(s, &b->notes);
+            /* Revisions 5–7 used the history timestamp for release commands. */
+            if (m->training > TRAINING_V7) act_press_punch(s, &b->notes);
             else b->notes.punch = word_at(s, 0x2c0ce8);
         }
         if (down && id == 5 && !(p->second & 8)) return true;

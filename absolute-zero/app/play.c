@@ -665,7 +665,7 @@ Play *watch_open(const char *rom, const char *donor, const Roster *roster, const
     p->watch = SDL_calloc(1, sizeof *p->watch);
     p->rom = resources_load(rom, MYTHOLOGIES);
     if (p->watch) p->watch->clip = clip;
-    p->versus = clip->info.simulation == VERSUS_REVISION;
+    p->versus = clip_versus(clip->info.simulation);
     if (p->versus) p->rules.versus = clip->rules.versus;
     bool training = clip->info.start.mode == PLAY_TRAINING;
     if (!p->rom) SDL_SetError("Install the game in Options to watch");
