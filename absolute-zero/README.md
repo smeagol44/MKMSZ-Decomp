@@ -174,9 +174,15 @@ Start with [the player guide](RUN.md#training) and the
 Use clean imports from the installed roster. The quick run covers the
 two Jax inputs, failed commands, recovery, combos, item limits and a
 Temple rival. Add `--sweep` for the native and imported roster matrix.
+The [stabilization audit](../docs/campaigns/gemini/stabilization.md)
+adds controls, contact, audio, recoil, the wider room and recovery.
+Run the short command during development. Add `--full` for all 18
+playable bodies and 19 targets, including Staff Monk. Set `JOBS` to
+limit concurrent probes (default four).
 
 ```sh
 python3 absolute-zero/tests/gemini.py "$b/probe" "$ROM" "$PROFILE/characters" --sweep
+python3 absolute-zero/tests/native_combat.py "$b/probe" "$ROM"
 ```
 
 Set `PROFILE` to the disposable installation folder containing the two

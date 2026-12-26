@@ -82,15 +82,54 @@ or Archipelago progress.
 Press **Escape** or **Start** and use left or right to change a setting.
 Resume applies your selections. Both lists include installed fighters.
 Choose the same one twice for a mirror match. Native guest fighters are
-exclusive to Training. Try these from a standing start.
+exclusive to Training. **Move list** appears on the pause menu when
+the selected character has standing specials. It includes tested close
+combos where available. The list follows the Character selection.
 
-| Try | Input |
-|---|---|
-| Strong Monk, close | High kick twice |
-| Quan Chi, close | High punch twice, then back + high punch |
-| Sareena, close | High punch, down + high punch, high punch twice |
-| Water God, Fire God, Guard, Kia, Jataaka, Quan Chi, Sareena | Hold Run, press High Punch for a Training adaptation of a native attack |
-| Jax, at range | Back, forward, high punch |
+**Standing specials**
+
+Stand still, hold **Run** and tap the indicated attack. For the last
+two columns hold toward the opponent as well. Forward changes sides
+when you cross over. HP and LP mean high and low punch. HK and LK mean
+high and low kick. These are new Training bindings for enemy routines.
+An empty cell means there is no extra binding on that button.
+
+| Fighter | HP | LP | HK | LK | Forward + HP | Forward + LP |
+|---|---|---|---|---|---|---|
+| Quan Chi | Flying shot | Burst | Thrown shot | Alignment | Vanish | Pulse |
+| Shinnok | Descending shot | Trailing shot | Volley | | | |
+| Sareena | Projectile | Dash | Kick pair | Retreating strike | Punch pair | Strike |
+| Kia | Looping blade | Returning attack | | | | |
+| Jataaka | Strike | Thrown shot | Leap | Double strike | | |
+| Undead Scorpion | Spear | Teleport dive | | | | |
+| Strong Monk | Power grab | Leaping slam | | | | |
+| Guard | High shot | Low shot | | | | |
+| Water God | Ground wave | High wave | Ground strike | Rising strikes | | |
+| Fire God | Short flame | Advance | Uppercut | Relocate | | |
+
+**First drills**
+
+1. Select **Quan Chi**, leave Monk on Static and set Enemy health to
+   Normal. From the starting gap try Run + LP. Burst pulls Monk past
+   you and takes 18 of his 83 health. Quick Reset, then try Run + HK
+   for a thrown shot. It takes 20. Back up about one extra body width
+   for Run + LK. Alignment lifts a target about 250 units ahead. It
+   can miss at point blank. Try forward + Run + HP to change sides,
+   then forward + Run + LP to pull a nearby opponent in.
+2. Try **Shinnok** and **Sareena**. Tap HP as fast as possible from
+   the starting gap, release, jump and attack again. Try their Run
+   commands against Block and Attack, then choose a mirror opponent.
+3. With **Undead Scorpion** use Run + HP for the spear, then try
+   Run + LP for a diving crossover. A blocked spear releases without
+   the pull. With **Strong Monk** walk up close for the power grab.
+4. For close combos release Run. Try Strong Monk's HP, HP, LP, LK,
+   HK, Quan Chi's HP, HP, back + HP or Sareena's HK, HP, HP.
+   For an imported Jax try back, forward, HP at range.
+
+The starting distance stays short. Jump over Monk and run to the
+right to use the longer floor. The camera widens, then follows you
+if you leave a static target far behind. Use Follow to bring him
+back into range, or Quick Reset to return to the starting positions.
 
 Some native guests have limited air attacks or no safe ground throw.
 A close low punch stays a punch for those fighters. Shinnok ignores
@@ -100,14 +139,16 @@ ordinary damage even on Normal. Staff Monk is an opponent only.
   **Follow** and **Attack** repeat a simple behavior when the opponent is free.
 - **Normal** allows knockouts. Both fighters return after a short delay.
   **Recharge** restores a point every three simulation ticks while alive.
-  **Infinite** lets you keep practicing through an otherwise lethal hit.
+  **Infinite** restores health after damage. A frozen enemy shattered
+  into fragments still ends the attempt and starts a new one.
 - **Simulation speed** changes the number of ticks played each second to
   15, 30 or 60. The number of ticks in an input window stays the same.
 - **Spawn item** places the selected item nearby. Use the normal interaction
   button to collect it. Collect or clear the eight floor items before placing
   more. Keys go in the inventory. The room has no stage exits.
 - **Quick Reset** clears loose items and starts a fresh fight with the
-  current settings. **Reset Training** also restores the original choices.
+  current settings. **Reset Training** restores Sub-Zero, Monk and
+  normal speed (1×). The other speeds are ½× and 2×.
   Changing a fighter starts a fresh fight. The pause screen shows the last
   combo's hit count and XP on Resume when available.
 
@@ -145,8 +186,10 @@ Assign another in **Options → Controls → Keys and buttons** or save from pau
 
 Use the same game build when possible. Different builds work if the
 viewer supports the clip's format and simulation. This build reads format 1
-with simulations 1, 2 and 3. Older clips keep the original behavior.
-Training and independent Temple opponents use simulation 3. Keep every
+with simulations 1 through 4. New Training clips use simulation 4.
+Older Training clips retain simulation 3, including the half-speed
+start, original boundary and earlier combat behavior. Independent
+Temple opponents still use simulation 3. Keep every
 character used since the beginning of the recording installed, including
 ones you switched away from before the visible part of a clip.
 

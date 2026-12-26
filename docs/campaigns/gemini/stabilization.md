@@ -16,11 +16,10 @@ After the change both recover and accept a jump and a fresh attack.
 
 Training uses simulation 4 with a 1× default and more Temple floor to the
 right. Keep simulation 3 playback on its original timing, data and bounds.
-The next checkpoint adds private recovery phases, a native move list
-and 35 standing commands. The first isolated sweep exposed unsupported
-victim streams and the stationary Staff Monk transition. Long simultaneous
-casts also exposed a lack of texture storage and a short reservation for
-Quan Chi. Before review finish the full roster regression, extended
-mirror, floor and camera checks, replay exchange and package verification.
-Track forced ice shatter separately from ordinary damage and preserve
-the original Water God exemption.
+The runtime checkpoint includes 35 commands, the Training move list and
+camera, full-file Staff Monk reactions, ice shatter and paired movement
+handling. See the [owner drills](../../../absolute-zero/RUN.md#training)
+and the [full local matrix](../../../absolute-zero/tests/native_combat.py).
+Long simultaneous casts exposed a lack of texture storage and a short
+reservation for Quan Chi. Keep both mirror regressions. Complete installed
+and CI checks, cross-build replay exchange and packaging before review.

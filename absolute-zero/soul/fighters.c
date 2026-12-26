@@ -16,13 +16,13 @@ enum {
 
 /* Specific enemy routines read g_player_controller directly, even while
  * standing on the player side. Intercept only the consumer of each known
- * load. The global and every other process keep the original player.
+ * load. The global and unrelated processes keep the original player.
  * These functions run through the interpreter in the affected room. */
 typedef struct { unsigned kind; Word load; } TargetRead;
 static const TargetRead target_read[] = {
     {0x0b, 0x3db78}, {0x0b, 0x3f3f8}, {0x0b, 0x3f410}, {0x0b, 0x3f4d4}, {0x0b, 0x3f4ec},
     {0x0c, 0x40470}, {0x0c, 0x40490},
-    {0x11, 0x4110c}, {0x11, 0x41124}, {0x11, 0x4113c}, {0x11, 0x412cc},
+    {0x11, 0x4110c}, {0x11, 0x41124}, {0x11, 0x4113c},
     {0x11, 0x41638}, {0x11, 0x41650}, {0x11, 0x416dc}, {0x11, 0x416f4}, {0x11, 0x41888}, {0x11, 0x419f0},
     {0x13, 0x42ca0}, {0x13, 0x42cb8},
     {0x1b, 0x44dc0}, {0x1b, 0x44dd4}, {0x1b, 0x4515c}, {0x1b, 0x4517c},
@@ -58,6 +58,8 @@ unsigned fighter_hooks(ExtensionHook *out, const Match *match)
              * for either side, including its late hit and miss branches. */
             if (match->start.hero != 0x1b) out[n++] = (ExtensionHook){VA(0x46410), 0};
         }
+        if (match->start.hero == 0x11 || match->start.enemy == 0x11)
+            out[n++] = (ExtensionHook){VA(0x412a0), 0};
         if (match->start.hero == 0x11) out[n++] = (ExtensionHook){VA(0x328fc), 0};
         out[n++] = (ExtensionHook){VA(0x3e68), 0};
         if (match->start.hero == 0x1d || match->start.enemy == 0x1d)
@@ -208,10 +210,26 @@ bool fighter_service(Machine *s, Word pc, const Match *m)
         }
     }
     switch (pc) {
+    case VA(0x412a0): { /* enemy_teleport_dive_tick */
+        /* The campaign wraps across 700 units after leaving the player's
+         * padded view (320 + 112). The Training camera follows the pair.
+         * Measure against the target and wrap at an earlier room edge too. */
+        if (!a->controller || !b->controller || (c != a->controller && c != b->controller)) break;
+        const Word actor = word_at(s, c + ACTOR);
+        const int x = (int32_t)word_at(s, actor + X);
+        const int target = (int32_t)word_at(s, (c == a->controller ? b : a)->actor + X);
+        const int sign = (int32_t)word_at(s, actor + VX) < 0 ? -1 : 1;
+        if ((x - target) * sign >= 432 * 256 || x <= ROOM_LEFT * 256 || x >= room_right(p->training) * 256) {
+            put32(s, actor + X, (Word)(target - sign * (700 - 432) * 256));
+            put32(s, c + 0x68c, VA(0x41094)); /* original hit, block and landing */
+        }
+        return true;
+    }
     case VA(0x1c2b4):
         /* The flying effect requests 80 by 80, then uploads an 88 by
          * 90 frame. Reserve for the animation, including a partial row. */
-        if (r[4] == 80 && r[5] == 80 && c && half_at(s, word_at(s, c + ACTOR) + KIND) == 0x1b)
+        if ((t->hero == 0x1b || t->enemy == 0x1b) && r[31] == VA(0x4708c) &&
+            r[4] == 80 && r[5] == 80)
             r[4] = r[5] = 128;
         room_texture(s, (uint16_t)r[4], (uint16_t)r[5]);
         break;
@@ -467,6 +485,23 @@ void fighter_step(Machine *s)
             put32(s, f->actor + X, (Word)((x < ROOM_LEFT * 256 ? ROOM_LEFT : room_right(p->training)) * 256));
             put32(s, f->actor + VX, 0);
         }
+    }
+    if (p->training == TRAINING_NOW && b->controller && b->actor) {
+        /* Feed the same lock, limits and scale as camera_track_opponent.
+         * Limit the pullback to keep Temple's floor in frame. The player
+         * can run past a stationary dummy without dragging it along. */
+        const int hero = (int32_t)word_at(s, a->actor + X) >> 8;
+        const int rival = (int32_t)word_at(s, b->actor + X) >> 8;
+        const int gap = rival - hero, span = gap > 0 ? gap : -gap;
+        const int scale = span > 568 ? 640 : span > 440 ? span + 72 : 512;
+        const int focus = gap < -580 ? -580 : gap > 580 ? 580 : gap;
+        const int center = hero * 256 + focus * 128;
+        put16(s, 0x9fbe8, 1);
+        put32(s, 0x111e18, 1);
+        put32(s, 0x111e10, center);
+        put32(s, 0x111e14, center);
+        put32(s, 0x2c1bb4, scale);
+        put32(s, 0x9a8e4, (140 + (scale - 512) / 2) * 256);
     }
     if (!p->since_ko && (!half_at(s, a->controller + HP) || (b->controller && !half_at(s, b->controller + HP))))
         p->since_ko = 1;

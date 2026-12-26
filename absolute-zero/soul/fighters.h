@@ -15,7 +15,7 @@ enum { TRAINING_V3 = 3, TRAINING_NOW = 4 };
 static inline Lesson lesson_start(unsigned revision)
 {
     Lesson t = {SUB_ZERO, MONK, STILL, UNLIMITED, UNLIMITED, UNLIMITED,
-                revision == TRAINING_V3 ? HALF_RATE : FULL_RATE};
+                (uint8_t)(revision == TRAINING_V3 ? HALF_RATE : FULL_RATE)};
     return t;
 }
 

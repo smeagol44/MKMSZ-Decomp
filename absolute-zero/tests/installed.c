@@ -68,6 +68,55 @@ static void button(Shell *s, SDL_GamepadButton which)
     shell_event(s, &e);
 }
 
+/* A separate native-only exchange clip exercises the new command path
+ * without requiring any donor roster on the receiving machine. */
+static int combat_clip(Shell *s)
+{
+    Play *p = play_training(s->rom, s->desk.roster, true);
+    CHECK(p);
+    Session session;
+    session_open(&session);
+    Frame frame = {0};
+    TrainingEdit edit = {.lesson = lesson_defaults(), .reset = true};
+    unsigned held = 0;
+    for (unsigned i = 0; i < 900; ++i) {
+        unsigned next = 0, tick = i % 300;
+        if (!tick) {
+            edit.lesson.hero = i == 0 ? 0x1d : i == 300 ? 0x1c : 0x1b;
+            edit.lesson.enemy_health = ORDINARY;
+            CHECK(play_configure(p, edit));
+        }
+        if (i < 600) {
+            if (tick < 180 && !(tick % 3)) next = HIGH_PUNCH;
+            if (tick == 240) next = UPWARD;
+        } else {
+            if (tick == 12) next = RUN_BUTTON | LOW_PUNCH;
+            if (tick == 110) next = RUN_BUTTON | HIGH_KICK;
+            if (tick == 200) next = RIGHTWARD | RUN_BUTTON | HIGH_PUNCH;
+        }
+        for (unsigned bit = 1; bit <= LOW_KICK; bit <<= 1) {
+            if ((held ^ next) & bit)
+                CHECK(clock_input(&session.clock, (Input){clock_ns(&session.clock, i), PAD, bit, (next & bit) != 0}));
+        }
+        held = next;
+        CHECK(play_advance(p, &session, clock_ns(&session.clock, i + 1), true, &frame));
+        CHECK(frame.stage && !frame.stage->misses && !play_ended(p));
+        const StageState *v = frame.stage->state;
+        CHECK(v->player.kind == edit.lesson.hero);
+        if (i < 600 && tick == 250) CHECK(v->player.action == 0x30a && v->player.y < 0);
+        if (tick == 299) CHECK(v->player.action == 0x303 && !v->player.y);
+        if (i == 697) CHECK(v->enemies[0].health == 65);
+        if (i == 785) CHECK(v->enemies[0].health == 45);
+        if (i == 899) CHECK(v->player.x > v->enemies[0].x);
+    }
+    const Clip *c = play_clip(p);
+    CHECK(c && c->info.simulation == TRAINING_NOW && c->count == 3 && c->info.ticks == 900);
+    CHECK(clip_store(c, "combat.azclip"));
+    play_close(p);
+    puts("Native punches, jumps, Burst, throw and crossover recorded");
+    return 0;
+}
+
 static int repetitions(Shell *s)
 {
     Play *p = play_training(s->rom, s->desk.roster, true);
@@ -263,6 +312,7 @@ int main(int argc, char **argv)
         CHECK(!train(&shell));
         CHECK(!repetitions(&shell));
     }
+    if (!strcmp(argv[1], "combat")) CHECK(!combat_clip(&shell));
     if (!strcmp(argv[1], "watch-training")) CHECK(!review_training(&shell));
     if (watch) {
         /* Optional presentation rate for cold exchange between test builds.
