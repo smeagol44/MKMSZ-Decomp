@@ -21,10 +21,31 @@ struct Play {
     char *save_path;
     PlaySource source;
     History *history;
+    Clip *record;
+    ClipRules rules;
+    uint32_t check;
     bool replay, campaign, resume, offline, over;
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
 };
+
+const Clip *play_clip(const Play *p)
+{
+    return p ? p->record : NULL;
+}
+
+/* Keep the existing verification and diagnostic digest unchanged. The
+ * replay also checks inventory, powers and the presentation queue. */
+static uint32_t fingerprint(uint32_t h, const StageState *v)
+{
+    h = stage_digest(h, v);
+    const unsigned values[] = {(unsigned)v->xp, (unsigned)v->tier, (unsigned)v->mana, v->awards, v->overlay,
+                               v->inventory, (unsigned)v->item_slot, (unsigned)v->power_index,
+                               (unsigned)v->power_page, v->projected, v->entries};
+    for (unsigned i = 0; i < SDL_arraysize(values); ++i) h = (h ^ values[i]) * 16777619u;
+    for (int i = 0; i < 10; ++i) h = (h ^ (unsigned)v->slots[i]) * 16777619u;
+    return h;
+}
 
 static bool begin(Play *p)
 {
@@ -34,6 +55,13 @@ static bool begin(Play *p)
     StageMode mode = !p->campaign ? TEMPLE_REGRESSION : p->replay ? CAMPAIGN_REFERENCE : CAMPAIGN_LIVE;
     p->over = false;
     history_reset(p->history);
+    if (!p->replay && (!p->source.open || p->source.rules)) {
+        clip_free(p->record);
+        if (p->source.current) p->rules.progress = *p->source.current;
+        p->record = clip_begin(p->source.start, &p->rules, &p->save);
+        if (p->source.engine) randomizer_observe(p->source.engine, clip_event, p->record);
+        p->check = 2166136261u;
+    }
     p->stage = p->source.open ? p->source.open(p->source.context, &p->save)
                : mode == CAMPAIGN_LIVE
                    ? campaign_play(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, &p->save, p->resume)
@@ -104,9 +132,13 @@ static Play *open_game(const char *path, const char *folder, const PlaySource *s
         p->length = p->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
         p->retry = retry;
         p->difficulty = difficulty;
-        p->history = history_open(source ? source->start :
-                                  (PlayStart){p->campaign ? PLAY_STOCK : PLAY_PRACTICE,
-                                              p->number, retry, difficulty, resume, 0, 0});
+        if (!source) p->source.start = (PlayStart){p->campaign ? PLAY_STOCK : PLAY_PRACTICE,
+                                                   p->number, retry, difficulty, resume, 0, 0};
+        if (source && source->rules) {
+            p->rules = *source->rules;
+            p->source.rules = &p->rules;
+        }
+        p->history = history_open(p->source.start);
     }
     if (!ok || !begin(p)) {
         char error[256];
@@ -144,6 +176,8 @@ void play_close(Play *p)
     stage_close(p->stage);
     SDL_free(p->save_path);
     SDL_free(p->rom);
+    if (p->source.engine) randomizer_observe(p->source.engine, NULL, NULL);
+    clip_free(p->record);
     history_close(p->history);
     SDL_free(p);
 }
@@ -249,6 +283,10 @@ static bool advance(Play *p, Session *session, uint64_t now, bool blend, Frame *
         if ((v->ended || (!p->campaign && v->stage)) && !p->exit_step) p->exit_step = v->step;
         if (v->player.action) ++p->active_steps;
         session->digest = stage_digest(session->digest, v);
+        if (p->record) {
+            p->check = fingerprint(p->check, v);
+            clip_tick(p->record, buttons, (unsigned)v->stage, p->check);
+        }
     }
     f->view = session_view(session);
     f->stage = visual_present(p->visual, blend ? f->view.alpha : 1);

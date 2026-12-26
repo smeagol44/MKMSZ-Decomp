@@ -759,6 +759,9 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
     if (other && !rival) SDL_Log("%s can't be loaded: %s", other->file.name, reason);
     x.rival = rival;
     d->engine = randomizer_open(d->rom, story ? NULL : &o, &x, error, sizeof error);
+    bool with_character = character != NULL, with_rival = rival != NULL, with_donor = donor != NULL;
+    x.character = x.rival = NULL;
+    x.donor = NULL;
     character_close(character);
     character_close(rival);
     SDL_free(donor);
@@ -779,7 +782,13 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
         story ? 0 : (unsigned)d->entered, 0,
         (unsigned)(story ? h->tale.value[CHOICE_DIFFICULTY] : o.difficulty),
         story ? h->resume : h->run.steps != 0, diagnostic_id(member), diagnostic_id(other)};
-    const PlaySource source = {d, open_stage, after_step, take_picture, image, size, initial};
+    ClipRules rules = {.extras = x, .donor = with_donor, .map = own.value[CHOICE_MAP] != 0,
+                       .news = own.value[CHOICE_NEWS] != 0};
+    if (!story) rules.options = o;
+    bool record = clip_actor(&rules.hero, with_character ? &member->file : NULL) &&
+                  clip_actor(&rules.rival, with_rival ? &other->file : NULL);
+    const PlaySource source = {d, open_stage, after_step, take_picture, image, size, initial,
+                               record ? &rules : NULL, story ? NULL : &h->run, d->engine};
     return play_from(rom, folder, &source, muted);
 }
 

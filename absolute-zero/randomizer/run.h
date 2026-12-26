@@ -74,6 +74,11 @@ typedef struct {
 } RunState;
 
 typedef struct Randomizer Randomizer;
+/* Only the changes made between steps by the multiworld. No connection,
+ * player, text or server information crosses this boundary. */
+typedef enum { IN_ITEM, IN_COUNT, IN_CHECKS, IN_CLEARS, IN_DEATH } InKind;
+typedef void (*RunObserver)(void *context, InKind kind, uint32_t value, int place, const uint8_t *checks);
+void randomizer_observe(Randomizer *r, RunObserver observe, void *context);
 /* What the player changes beside the run, or beside the game as it is. */
 typedef struct {
     Moves moves;

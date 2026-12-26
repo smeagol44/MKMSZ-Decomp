@@ -282,7 +282,7 @@ target_include_directories(player_config PUBLIC archipelago PRIVATE "${CMAKE_CUR
 target_link_libraries(player_config PRIVATE player_yaml)
 byward_warnings(player_config)
 
-add_library(app_support STATIC app/incident.c app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
+add_library(app_support STATIC app/clip.c app/incident.c app/session.c app/night_signal.c app/controls.c app/options.c app/settings.c
   app/frontend.c app/player_menu.c app/resources.c app/save_file.c app/typefaces.c app/decor.c app/chime.c)
 target_include_directories(app_support PUBLIC app game)
 target_link_libraries(app_support PUBLIC byward_desktop randomizer player_config)
@@ -290,6 +290,7 @@ target_link_libraries(app_support PUBLIC byward_desktop randomizer player_config
 byward_embed(app_support face_roman=assets/fonts/Roman.ttf face_italic=assets/fonts/Italic.ttf
   face_block=assets/fonts/Block.ttf face_plain=assets/fonts/Plain.ttf
   face_story=assets/fonts/Story.ttf face_clear=assets/fonts/Clear.ttf)
+target_compile_definitions(app_support PRIVATE CLIP_RELEASE="${PROJECT_VERSION}")
 byward_warnings(app_support)
 target_link_libraries(wess_render PRIVATE byward_desktop)
 target_compile_definitions(wess_render PRIVATE WESS_WITH_SDL)

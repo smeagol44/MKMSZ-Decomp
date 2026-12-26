@@ -2,4 +2,5 @@
 
 Base 5ed51fe, branch `sentinel/instant-replay`. Follow AGENTS.md and Atlas VII. Keep all game data and captures private. No merge or release.
 
-Merged Sentinel I records 600 detailed attempts plus at most 896 earlier runs. docs/soul-instances.md shows the rewind experiment lacks host stacks. Investigate deterministic reconstruction from session entry with an exact visible suffix, safe data-only storage and isolated progress. Pending implementation, private tests, gallery, docs and builds. No other open PR at intake.
+- Draft #215. First code checkpoint builds the desktop, shell and Sentinel tests locally. Live plays now capture entry data, normalized pads, rolling state checks and inbound multiworld changes. Versioned file codec and async writer in app/clip.c. No UI yet, execution tests pending.
+- Next implement isolated reconstruction with playback progress and offline mixer catch-up, then bind controls and pause, add Extras gallery, verify, measure, document and deliver CI test packages. See docs/soul-instances.md for why a session prefix is required with host stacks.
