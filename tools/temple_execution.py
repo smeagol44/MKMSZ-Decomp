@@ -97,7 +97,7 @@ static void discard(void *ctx, const Sound *event) {}
         exe = tmp / "measure"
         subprocess.run(["cc", "-O2", "-std=c11", "-ffp-contract=off", "-fwrapv", "-I", work,
                         "-Iabsolute-zero/game", "-Iabsolute-zero/practice", "-Ibyward/include", "-Isrc/n64/include",
-                        tmp / "machine.c", tmp / "stage.c", tmp / "driver.c",
+                        tmp / "machine.c", "byward/execution/regions.c", tmp / "stage.c", tmp / "driver.c",
                         "absolute-zero/game/sound.c", "absolute-zero/game/bridge.c", "byward/execution/lift.c",
                         "byward/execution/context.c", "byward/execution/fiber.c",
                         *(f"byward/audio/{name}.c" for name in

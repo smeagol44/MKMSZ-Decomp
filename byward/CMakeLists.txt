@@ -15,7 +15,7 @@ include(cmake/Byward.cmake)
 option(BYWARD_DESKTOP "Build the SDL3 parts" ON)
 option(BYWARD_SYSTEM_SDL "Use an installed SDL3 instead of the pinned SDL" OFF)
 
-add_library(byward_core STATIC execution/machine.c execution/context.c execution/lift.c execution/fiber.c
+add_library(byward_core STATIC execution/regions.c execution/machine.c execution/context.c execution/lift.c execution/fiber.c
   execution/coroutine.c simulation/clock.c)
 target_include_directories(byward_core PUBLIC include)
 add_library(byward_audio STATIC audio/bank.c audio/vadpcm.c audio/sequencer.c audio/synth.c audio/numerics.c

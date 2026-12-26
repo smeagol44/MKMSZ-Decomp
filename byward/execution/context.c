@@ -15,9 +15,10 @@
 #include <byward/lift.h>
 #include <stdlib.h>
 
-enum { RECORD_WORDS = 12, THREADS = 128, STACK_SIZE = 256 << 10 };
+enum { RECORD_WORDS = 12, STACK_SIZE = 256 << 10 };
 
-typedef struct {
+typedef struct Thread {
+    struct Thread *spare;
     Machine *machine;
     Fiber *fiber;
     Word record, image[RECORD_WORDS]; /* where and what it saved, or record 0 */
@@ -28,10 +29,10 @@ typedef struct {
 } Thread;
 
 struct Contexts {
-    Thread host, thread[THREADS];
+    Thread host, **thread, *spare;
     Thread *current, *main; /* main: the suspended call of context_run */
     Word paused;
-    unsigned spare[THREADS], spares, opened;
+    unsigned opened, capacity;
     bool leaving;
     Word leave;
     ContextStats stats;
@@ -60,10 +61,15 @@ static Contexts *contexts(Machine *s)
     Contexts *c = s->contexts;
     if (c) return c;
     c = calloc(1, sizeof(*c));
-    if (!c || !(c->host.fiber = fiber_host())) machine_fail(s, "context allocation", 0);
+    if (!c) machine_fail(s, "context allocation", 0);
+    s->contexts = c;
+    if (!(c->host.fiber = fiber_host())) {
+        s->contexts = NULL;
+        free(c);
+        machine_fail(s, "context allocation", 0);
+    }
     c->host.machine = s;
     c->current = &c->host;
-    s->contexts = c;
     return c;
 }
 
@@ -125,22 +131,37 @@ static void run(void *opaque)
 static void discard(Contexts *c, Thread *t)
 {
     t->record = 0;
-    c->spare[c->spares++] = (unsigned)(t - c->thread);
+    t->spare = c->spare;
+    c->spare = t;
 }
 
 static Thread *begin(Machine *s, Contexts *c, Word start)
 {
     Thread *t;
-    if (c->spares) {
-        t = &c->thread[c->spare[--c->spares]];
+    if (c->spare) {
+        t = c->spare;
+        c->spare = t->spare;
         t->fresh = true;
     } else {
-        if (c->opened == THREADS) machine_fail(s, "guest threads", start);
-        t = &c->thread[c->opened];
+        /* A fiber and its pending calls retain Thread pointers. Grow only
+         * the index. Keep first-open search order and LIFO reuse. */
+        if (c->opened == c->capacity) {
+            unsigned n = c->capacity ? 2 * c->capacity : 16;
+            if (n <= c->capacity || SIZE_MAX / n < sizeof *c->thread) machine_fail(s, "thread index", start);
+            Thread **index = realloc(c->thread, n * sizeof *index);
+            if (!index) machine_fail(s, "thread index", start);
+            c->thread = index;
+            c->capacity = n;
+        }
+        t = calloc(1, sizeof *t);
+        if (!t) machine_fail(s, "thread record", start);
         t->machine = s;
         t->fiber = fiber_open(STACK_SIZE, run, t);
-        if (!t->fiber) machine_fail(s, "host stack", start);
-        ++c->opened;
+        if (!t->fiber) {
+            free(t);
+            machine_fail(s, "host stack", start);
+        }
+        c->thread[c->opened++] = t;
     }
     t->start = start;
     ++c->stats.started;
@@ -183,7 +204,7 @@ static Thread *target(Machine *s, Contexts *c, Word record)
     Thread *t = NULL;
     if (c->host.record == record) t = &c->host;
     for (unsigned i = 0; !t && i < c->opened; i++)
-        if (c->thread[i].record == record) t = &c->thread[i];
+        if (c->thread[i]->record == record) t = c->thread[i];
     if (t) {
         bool same = true;
         for (unsigned i = 0; same && i < RECORD_WORDS; i++)
@@ -216,7 +237,7 @@ void context_switch(Machine *s, Word to, Word from)
     store(s, from);
     /* Two suspended stacks cannot share one record. The older is dead. */
     for (unsigned i = 0; i < c->opened; i++)
-        if (c->thread[i].record == from) discard(c, &c->thread[i]);
+        if (c->thread[i]->record == from) discard(c, c->thread[i]);
     self->record = from;
     for (unsigned i = 0; i < RECORD_WORDS; i++)
         self->image[i] = s->cpu.r[saved_register[i]];
@@ -305,8 +326,11 @@ void context_release(Machine *s)
 {
     Contexts *c = s->contexts;
     if (!c) return;
-    for (unsigned i = 0; i < c->opened; i++)
-        fiber_close(c->thread[i].fiber);
+    for (unsigned i = 0; i < c->opened; i++) {
+        fiber_close(c->thread[i]->fiber);
+        free(c->thread[i]);
+    }
+    free(c->thread);
     fiber_close(c->host.fiber);
     free(c);
     s->contexts = NULL;

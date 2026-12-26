@@ -20,3 +20,10 @@ allocator consumers and host stack ownership before changing capacities.
 Compare both stock tapes and older replay files, measure real packages and
 exercise pressure, reload and teardown. Record evidence and outstanding
 limits here before review.
+
+Checkpoint 1 adds Byward regions, comparison and shared test snapshots,
+and replaces the fixed 128-entry context array. Engine machine, region and
+lift tests passed locally, including 160 suspended stacks. The next consumer
+is the SOUL builder. Keep executable stubs in the core, map owned templates
+once per stage and use journaled reset on reload. Private verification and
+packages are pending.

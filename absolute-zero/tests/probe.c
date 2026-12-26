@@ -34,6 +34,7 @@
 #include "cartridge.h"
 #include "character.h"
 #include "extension.h"
+#include "moment.h"
 #include "stage_digest.h"
 #include "run.h"
 #include "voice.h"
@@ -232,46 +233,14 @@ static void told_state(Machine *s, Word base, Word at, char *out, size_t size)
     snprintf(out + used, size - used, "+%x", at - base - best);
 }
 
-/* All that a stage is, apart from what it reads. Threads on the host's stacks
- * aren't in it, so the original's own switches have to be in use. */
-typedef struct {
-    Registers cpu;
-    Word bank;
-    bool side;
-    uint8_t *ram, *hooks, *state;
-} Moment;
-
-static bool keep(Moment *m, const Machine *s)
-{
-    if (!m->ram) {
-        m->ram = malloc(RAM_SIZE);
-        m->hooks = malloc(sizeof s->hooks);
-        m->state = malloc(s->state_size);
-    }
-    if (!m->ram || !m->hooks || !m->state) return false;
-    m->cpu = s->cpu;
-    m->bank = s->bank;
-    m->side = s->side;
-    memcpy(m->ram, s->ram, RAM_SIZE);
-    memcpy(m->hooks, s->hooks, sizeof s->hooks);
-    memcpy(m->state, s->state, s->state_size);
-    return true;
-}
-
-static void back_to(const Moment *m, Machine *s)
-{
-    s->cpu = m->cpu;
-    s->bank = m->bank;
-    s->side = m->side;
-    memcpy(s->ram, m->ram, RAM_SIZE);
-    memcpy(s->hooks, m->hooks, sizeof s->hooks);
-    memcpy(s->state, m->state, s->state_size);
-}
-
 static unsigned long long digest(const Machine *s)
 {
     unsigned long long h = 0xcbf29ce484222325;
     for (unsigned i = 0; i < RAM_SIZE; ++i) h = (h ^ s->ram[i]) * 0x100000001b3;
+    for (const Region *r = s->regions.first; r; r = r->next) {
+        h = ((h ^ r->base) * 0x100000001b3 ^ r->size) * 0x100000001b3;
+        for (Word i = 0; i < r->size; ++i) h = (h ^ r->bytes[i]) * 0x100000001b3;
+    }
     return h;
 }
 
@@ -464,7 +433,7 @@ int main(int argc, char **argv)
             gather(stage_machine(s), foes, step);
             start(stage_machine(s), starts, step);
             if (rewind_by && step % rewind_by == 0) {
-                if (!keep(&moment, stage_machine(s))) return 1;
+                if (!keep(&moment, stage_machine(s))) return fprintf(stderr, "Cannot capture stage, rewind needs BYWARD_THREADS=off\n"), 1;
                 for (unsigned i = 0; i < rewind_by; ++i)
                     if (!stage_step(s, (uint16_t)(pad ^ 0xa010))) printf("%u the wrong way: %s\n", step, stage_error(s));
                 back_to(&moment, stage_machine(s));
@@ -519,8 +488,6 @@ int main(int argc, char **argv)
     character_close(rival);
     free(rom);
     free(other);
-    free(moment.ram);
-    free(moment.hooks);
-    free(moment.state);
+    forget(&moment);
     return result;
 }
