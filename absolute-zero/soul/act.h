@@ -33,6 +33,7 @@ typedef struct {
     KeptTexture pool[KEPT_TEXTURES];
 } ActNotes;
 ActNotes *act_notes(Machine *s);
+void act_press_punch(Machine *s, ActNotes *notes);
 void act_request(Machine *s, PoolKind kind);
 
 /* Places are offsets in the fighter's file, or addresses in allocated data. */

@@ -239,6 +239,13 @@ static Word clock(Machine *s)
     return (Word)W(VA(G_CLOCK)) + 1;
 }
 
+/* Charge windows and cooldowns both use the move clock (60 Hz).
+ * The controller's direction-history clock has a different origin. */
+void act_press_punch(Machine *s, ActNotes *notes)
+{
+    notes->punch = clock(s);
+}
+
 /* The nearest enemy's actor, if it is on the same path and no farther than
  * `range` in either direction. */
 static Word enemy_within(Machine *s, int range)
@@ -2753,7 +2760,7 @@ static void act_next(Machine *s, const Cast *cast)
         s->cpu.r[4] = table;
         leave(x, kind != ACT_RUN || (H(VA(G_HELD)) & BLOCK_AND_RUN) == BLOCK_AND_RUN ? VA(F_PARSE) : 0);
     } else if (kind == ACT_PUNCH) {
-        act_notes(s)->punch = clock(s);
+        act_press_punch(s, act_notes(s));
         for (int i = 0; i < 4; ++i) s->cpu.r[4 + i] = given[i];
         leave(x, VA(F_STOCK_PUNCH));
     } else if (kind == ACT_BLOCK) {

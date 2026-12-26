@@ -121,6 +121,17 @@ def humans():
         assert marker in log, log
     wrong = "65:0,2:8000,1:0,2:2000,1:0,2:10,70:0"
     assert "shots 1:0 energy 140:166" in fight("4:12:5", first, "80", *mirror, "--pad2", wrong)
+    # Sai Blast requires 40 move-clock units, or 20 simulation ticks.
+    # At starting distance the first shot can already hit on its spawn tick.
+    mileena = roster / "mileena"
+    sai = ("--character", mileena, "--rival", mileena, "--meters", "1:1:1")
+    short, full = "62:0,19:10,112:0", "62:0,20:10,112:0"
+    for a, b, cost, shots in ((short, short, "166:166", "0:0"), (short, full, "166:138", "0:1"),
+                              (full, short, "138:166", "1:0"), (full, full, "138:138", "1:1")):
+        log = fight("4:12:5", a, "84,93,135", *sai, "--pad2", b)
+        assert f"84 pair 0:0 shots 0:0 energy {cost}" in log and f"93 pair {shots} shots {shots}" in log, log
+        if shots == "1:1":
+            assert log.split("135 stage 0")[-1].count("hp 139") == 2, log
     normal = ("--meters", "1:1:1", "--pad2")
     close = ("--foe", "60:0:64", *normal)
     hit, guard = "62:0,2:10,105:0", "60:0,40:8,70:0"
@@ -144,7 +155,7 @@ def humans():
         assert f"act {action}" in slide and f"energy 166:{energy}" in slide and "160 stage 0 act 50b" in slide, slide
     air = fight("4:4:5", "196:0", "77,100,117", *normal, "60:0,2:1,25:0,2:1,17:0,2:1000,4:0,2:20,82:0")
     assert "face 0:0" in air and "face 0:1" in air and "act 10b y -" in air, air
-    print("Human trades, negative commands, guards, throws, air attack, manual turn and freeze passed", flush=True)
+    print("Human trades, charges, negative commands, guards, throws, air attack, manual turn and freeze passed", flush=True)
 
 
 def local_sweep():

@@ -242,16 +242,25 @@ static bool human_service(Machine *s, Word pc, const Match *m, Fighters *p, Word
         stage_call(s, VA(0x34578), 0, 0, 0, 0);
         put32(s, CURRENT, c);
     }
-    /* During simultaneous ordinary strikes the first controller used
-     * to replace the other's action before its contact test. Score each
-     * real hit normally, but install reactions after both jobs ran.
-     * Projectiles, grabs, counters and special processes retain their
-     * own protocols. No inferred reciprocal damage. */
-    if (pc == VA(INSTALL) && r[31] == VA(0x2e0dc) && !p->settling && a->controller && b->controller &&
-        ((c == a->controller && r[4] == b->controller) || (c == b->controller && r[4] == a->controller)) &&
-        (half_at(s, a->controller + ACTION) >> 8) == 1 && (half_at(s, b->controller + ACTION) >> 8) == 1) {
-        (c == a->controller ? b : a)->reaction = r[5];
-        return true;
+    /* An earlier contact must not preempt the other fighter's strike
+     * or projectile launch on the very same tick. Resolve actual hits,
+     * then install the reactions once both jobs ran. Capture and rope
+     * scripts require the immediate victim transition. */
+    if (m->training > TRAINING_V5 && pc == VA(INSTALL) && r[31] == VA(0x2e0dc) &&
+        !p->settling && c && a->controller && b->controller &&
+        (r[4] == a->controller || r[4] == b->controller)) {
+        Fighter *target = r[4] == a->controller ? a : b;
+        Fighter *source = target == a ? b : a;
+        const unsigned from = half_at(s, source->controller + ACTION);
+        const unsigned to = half_at(s, target->controller + ACTION);
+        const bool strike = c == source->controller && (from >> 8) == 1 && (to >> 8) == 1;
+        const bool shot = from == 0x603 && to == 0x603 && source->notes.rope_pending != (int32_t)c &&
+                          half_at(s, c + CLASS) == (source == a ? 0x700 : 0x800) &&
+                          fighter_owner(s, c, ACT_SHOT) == (unsigned)(source == b);
+        if (strike || shot) {
+            target->reaction = r[5];
+            return true;
+        }
     }
     /* The recovered step builders consume the row synchronously before
      * yielding. Resolve it for the current owner even if two different
@@ -335,7 +344,10 @@ static bool human_service(Machine *s, Word pc, const Match *m, Fighters *p, Word
                 return true;
             }
         }
-        if (down && !id) b->notes.punch = word_at(s, 0x2c0ce8);
+        if (down && !id) {
+            if (m->training > TRAINING_V5) act_press_punch(s, &b->notes);
+            else b->notes.punch = word_at(s, 0x2c0ce8);
+        }
         if (down && id == 5 && !(p->second & 8)) return true;
         const Word table = down ? m->input[id] : id == 0 ? m->release : 0;
         if (table) {
