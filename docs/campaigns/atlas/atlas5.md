@@ -159,6 +159,22 @@ passed, including the native exports, APWorld tests, 100 fills and live local
 server runs. Private images never went to CI. The headless shell driver
 and the packaged GPU executable are distinct parts of the private test.
 
+Both packages also ran the isolated save-file regression. The Linux
+AppImage took a clean image and the Deck AppImage the installed archive.
+Each preserved the existing save's identity, bytes and modification time
+through the complete tour.
+
+### Execution receipts
+
+Reproduce the [paired measurements](../../../tracker/README.md#temple-execution)
+from `6f3da12`. Both traces agree between normal execution, interpreter-only
+control and checked native execution. The 37,376-step campaign also matches
+the independent Sigma VI digest. The five-stage measurement counted
+87,622,376 lifted C calls, 1,515,760 assembly calls and 5,677,099 bridge
+calls. No interpreter instruction fetches remained in the measured native
+route. Unvisited code can still use the interpreter. These totals measure
+the reference policy and do not establish timing or coverage of a live run.
+
 The original build inputs, matching code, symbol identities and coverage
 denominator are unchanged. No fresh console rebuild is claimed.
 
