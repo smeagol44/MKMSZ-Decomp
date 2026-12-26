@@ -733,7 +733,7 @@ static Play *start(Desk *d, const char *rom, bool muted, bool story, const char 
     /* Toasty and the voices are left out without their image. */
     const char *problem = "none";
     uint8_t *donor = d->donor && (x.toasty || x.voice >= 0) ? load_donor(d->donor, &problem) : NULL;
-    if (d->donor && !donor) SDL_Log("Trilogy image: %s", problem);
+    if (d->donor && (x.toasty || x.voice >= 0) && !donor) SDL_Log("Trilogy image: %s", problem);
     x.donor = donor;
     const RosterMember *member = choices_character(&own);
     Character *character = member ? character_open(member->file.path, reason) : NULL;

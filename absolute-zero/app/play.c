@@ -197,6 +197,15 @@ bool play_look(Play *p, Frame *f)
     return true;
 }
 
+/* actor_start_run requests descriptor 0x17d for kind 10. It is the only
+ * descriptor for event 391. Leave the shared random draw, sequencer status
+ * and reference stream intact. Jump and floor effects have other uses. */
+static void audible(void *context, const Sound *sound)
+{
+    if (sound->kind == SOUND_PLAY && sound->event == 391) return;
+    mixer_post(context, sound);
+}
+
 bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
 {
     uint64_t target;
@@ -221,7 +230,7 @@ bool play_advance(Play *p, Session *session, uint64_t now, bool blend, Frame *f)
          * step, including the first step after an explicit restart. */
         if (!stage_state(p->stage)->step && p->mixer) {
             if (!mixer_reset(p->mixer)) return false;
-            stage_listen(p->stage, mixer_post, p->mixer);
+            stage_listen(p->stage, p->offline ? mixer_post : audible, p->mixer);
         }
         if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
             return SDL_SetError("%s", stage_error(p->stage));

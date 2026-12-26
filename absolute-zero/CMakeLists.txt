@@ -291,6 +291,8 @@ if(BUILD_TESTING)
   az_program(shell_test SOURCES tests/shell.c app/shell.c randomizer/desk.c LIBRARIES app_support archipelago game)
   az_script(shell frontend.py shell_test)
   set_tests_properties(shell PROPERTIES TIMEOUT 240)
+  az_program(installed_test SOURCES tests/installed.c app/shell.c app/rom.c app/play.c randomizer/desk.c
+             LIBRARIES app_support archipelago game)
   az_program(temple_live SOURCES tests/temple_live.c app/play.c LIBRARIES app_support game)
 endif()
 

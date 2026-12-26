@@ -22,15 +22,17 @@ The Windows program is not signed, so SmartScreen may ask first.
 The first launch asks for the image. Drop it on the window or choose
 **Browse**. With a gamepad, Browse opens a file list inside the program. An
 image named `MKMSZ.z64` next to the program or AppImage is found without
-asking. The location is remembered and checked at every launch. If the
-image is gone or has changed, the same screen returns. The main menu
-follows:
+asking. Wait for installation to finish. Once installed, you can move the
+image and launch normally. Older installations upgrade automatically if
+the remembered image is still available. Otherwise choose it once more.
+If the program reports that it cannot save the installation, check free
+space and write access to the folder below before moving your image.
 
 | Main menu | What is in it |
 |---|---|
 | **Play** | **Story**, the original game, the **Randomizer**, and [**Archipelago**](#archipelago), the Randomizer together with others. Each has *Start* or *New run*, *Continue* when there is something to continue, *Character*, and *Settings* of its own |
-| **Options** | What holds for the whole program: *Video*, *Audio*, *Controls*, *Gameplay* and *Change ROM* |
-| **Extras** | **S.O.U.L.**, where characters are imported and managed for all modes |
+| **Options** | What holds for the whole program: *Video*, *Audio*, *Controls*, *Gameplay* and installation |
+| **Extras** | **S.O.U.L.** for characters and **Archipelago** for player YAML files |
 | **Quit** | |
 
 Every screen ends with **Back**.
@@ -68,8 +70,8 @@ and `--gpu d3d12` exists for deliberate comparison.
 
 ## Options
 
-The main menu and the pause menu have the same options, except for *Change ROM*,
-which only the main menu has. Changes show at once and are saved.
+The main menu and the pause menu have the same options, except that only
+the main menu can install game resources. Changes show at once and are saved.
 
 | Page | What it has |
 |---|---|
@@ -77,7 +79,10 @@ which only the main menu has. Changes show at once and are saved.
 | Audio | Volume, separate music and effects, stereo or mono, sound in the background |
 | Controls | Keys and buttons, stick threshold, vibration |
 | Gameplay | Pause in the background |
-| Change ROM | Another copy of your image, for example after it moved |
+| Reinstall Mythologies | Choose the original game image again to rebuild the local resources |
+| Install Trilogy / Reinstall Trilogy | Optionally install or refresh the fighter and audio banks from your own Trilogy image |
+
+**Back** uses the game's undo sound. Repeating running and footstep sounds are muted by design. Combat and landings keep their effects.
 
 Difficulty belongs to each mode and is in its *Settings*. No option changes how the
 game plays. A wide picture shows more of the
@@ -161,6 +166,11 @@ After the end of a game the main menu returns.
 | Linux and Deck | `~/.local/share/AbsoluteZero/` |
 | Windows | `%APPDATA%\AbsoluteZero\` |
 
+Keep `mythologies.azr` and optional `trilogy.azr` in this folder and private.
+If verification fails, the program tries the previous image if available.
+Otherwise select the game image on startup or use **Options** for Trilogy.
+Reinstalling these resources leaves saves, settings and character files alone.
+
 `campaign.sav` holds up to 14 records in the game's own format, `settings.ini`
 is plain text, and so is `story.txt` with the story's character and settings. The
 second save slot has both files in `randomizer`. Keep a backup of the save before you
@@ -197,15 +207,16 @@ pages: four boxes, the keys of this stage and the powers.
 
 Scorpion, Kitana, Liu Kang, Sektor and 24 more come from your own image of **Mortal
 Kombat Trilogy for Nintendo 64, USA Rev. 2** (12 MiB, `.z64`, `.v64` or `.n64`).
-In the main menu open **Extras**, **S.O.U.L.**, **Import character** and choose
-**From ROM**, or drop the image on the window while one of these screens is open. All 28 become packages in the folder `characters`, and from then on the image isn't
-needed for them. It is only read. While it stays where it was it also brings
-"Toasty!" and other voices for Temple's opening, both of which can be switched off.
+Choose **Options → Install Trilogy** once. Then use **Extras → S.O.U.L. →
+Import character → From installed Trilogy**. You can also use **From ROM**
+at any time or drop your own image on the import screen. All 28 fighters
+have packages in `characters`. The installed bank also supplies "Toasty!"
+and other voices for Temple's opening. Both can be switched off.
 
 **Manage characters** lists everybody who is installed, with his moves. Choose one to **import him again** or to **delete** him.
 Your saves stay, and the menu says so if one needs a character that is gone. **Update characters**
 appears when some were imported by an older version. Use it once after SOUL III: it corrects the moves of all fighters, and
-needs the Trilogy image. What you changed is never overwritten: a changed character gets the corrected files and keeps yours,
+uses the installed Trilogy bank or your image. What you changed is never overwritten: a changed character gets the corrected files and keeps yours,
 and his old folder moves to `characters-kept`. Those from SOUL I or II that you changed, and those that you made, are left alone. If you delete or replace one yourself, the folder moves there too.
 
 **Add an
@@ -232,6 +243,14 @@ Files are in the folder below, under `randomizer`: `run.txt`, the run before it,
 `extras.txt` with its character and settings, and the spoiler list. Characters lie beside it, in `characters`.
 
 ## Archipelago
+
+In **Extras → Archipelago**, enter your slot name, choose a preset or
+**Import YAML**, then edit the options. Use left and right to cycle choices
+or select a field to type or paste a value. **Export YAML** checks the
+configuration and writes a new numbered file. **Open player folder** takes
+you to `Archipelago` inside the folder above. Send the exported YAML to
+the host before generation. Export before quitting to keep your edits.
+You need neither Python nor Archipelago to prepare the file.
 
 **Play**, **Archipelago** joins a multiworld: several players, each with a game of
 their own, whose items lie in each other's games. [Archipelago](https://archipelago.gg)
